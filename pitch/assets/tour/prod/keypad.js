@@ -1,4 +1,4 @@
-// Keypad: Vivint wireless keypad, 80.0 x 150.1 x 16 mm (depth taken from the photos/renders: the spec sheet's 26.7 mm does not match them). Grey shell curved
+// Keypad: Vivint wireless keypad, 80.0 x 150.1 x 12-19 mm wedge, face tilted back (depth taken from the photos/renders: the spec sheet's 26.7 mm does not match them). Grey shell curved
 // round at the back that comes up the sides to the front, framing the flat white face flush with a thin grey rim. Soft-dome keys only
 // 0.8 mm proud with hairline outlines, a flush frosted motion lens, three emergency keys recessed in dark sloped rings with
 // dished tops, printed legends and wordmark, downcast-light slot under the bottom, buzzer holes on the right side.
@@ -124,6 +124,18 @@ export default H => {
     const m = new THREE.Mesh(geo, lightM); parts.slot = m; m.rotation.x = Math.PI / 2; add(g, m, 0, mm(-75.05 - .02 + .2), mm(10.5)); }   // on the flat underside (z 10.5), 0.02 mm proud
   for (let k = -1; k <= 1; k++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(mm(.5), mm(.5), mm(.6), 20), holeM); h.scale.set(1.6, 1, 1); h.rotation.z = Math.PI / 2; 
     add(g, h, mm(40 - .25), mm(-3 + k * 2.8), mm(10.5)); }
+  /* the face tilts back (renders): the body is a slim wedge, 19 mm deep at the bottom and 12 mm at the top, back flat on the wall.
+     Every part is remapped z -> z * k(y) in the keypad's own frame (normals by the map's inverse transpose). */
+  { const ZB = 19, ZT = 12, H2 = mm(Hh / 2), kf = y => (ZB + (ZT - ZB) * (y + H2) / (2 * H2)) / 16, dk = (ZT - ZB) / (2 * H2) / 16;
+    g.updateMatrixWorld(true); const gi = new THREE.Matrix4().copy(g.matrixWorld).invert(), done = new Set();
+    g.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return;
+      if (done.has(o.geometry)) o.geometry = o.geometry.clone(); done.add(o.geometry);
+      const rel = new THREE.Matrix4().multiplyMatrices(gi, o.matrixWorld), ri = rel.clone().invert(), nm = new THREE.Matrix3().getNormalMatrix(rel), nmi = new THREE.Matrix3().getNormalMatrix(ri);
+      const P = o.geometry.attributes.position, N = o.geometry.attributes.normal, v = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(rel); const k = kf(v.y), z = v.z;
+        if (N) { n.fromBufferAttribute(N, i).applyMatrix3(nm); n.set(n.x, n.y - z * dk / k * n.z, n.z / k).applyMatrix3(nmi).normalize(); N.setXYZ(i, n.x, n.y, n.z); }
+        v.z = z * k; v.applyMatrix4(ri); P.setXYZ(i, v.x, v.y, v.z); }
+      P.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); }); }
   g.userData.parts = parts;
   return g;
 };
