@@ -504,7 +504,7 @@ const PRODUCTS = [
   {k:'pendant',name:'Emergency Pendant',     where:'Great room wall',          img:'pendant',   side:'l'},
   {k:'icp',    name:'Indoor Camera Pro',     where:'Kitchen shelf',         img:'icp',       side:'l'},
   {k:'fire',   name:'Firefighter',           where:'Next to the smoke alarm',img:'fire',     side:'l'},
-  {k:'keypad', name:'Keypad',                where:'Garage entry',            img:'keypad',    side:'l'},
+  {k:'keypad', name:'Keypad',                where:'Inside the front door',            img:'keypad',    side:'l'},
   {k:'therm',  name:'Smart Thermostat',      where:'Great room',            img:'therm',     side:'l'},
   {k:'window', name:'Door & Window Sensor',  where:'Great room window',     img:'window',    side:'l'},
   {k:'glass',  name:'Glass Break Sensor',    where:'Great room',            img:'glass',     side:'l'},
@@ -1646,7 +1646,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 42;
+const TOURV = 43;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1685,7 +1685,7 @@ const PLACE = {
   pendant:{pos:V(GR.x1-.035,FL+1.62,-.45), view:V(-1,0,0), s:1.25, d:.82},
   icp:   {pos:V(3.5,FL+2.13,GR.cz-.15), view:V(.25,0,1), stand:true, s:1.1, d:.6},
   fire:  {pos:V(1.52,5.55,GR.z0+.01), view:V(0,0,1),           d:.75},
-  keypad:{pos:V(-6.93,FL+1.35,-.32),   view:V(-1,0,0), xray:true, d:.7},
+  keypad:{pos:V(-2.88,FL+1.35,3.795), view:V(0,0,-1), xray:true, d:.7},   // inside the house: entry hall wall beside the front door (latch side, clear of its swing)
   therm: {pos:V(3.1,FL+1.45,GR.cz+.01), view:V(0,0,1),          d:.66},
   window:{pos:V(-5.35,1.2935,3.880), view:V(0,0,-1), s:1.15, xray:true, d:.5},   // on the INSIDE of the front window: bottom rail (y 1.25-1.31), inner frame face z 3.88
   glass: {pos:V(GR.x1-.01,FL+2.75,1.8), view:V(-1,0,0),        d:.7},

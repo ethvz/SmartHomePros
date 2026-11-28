@@ -283,7 +283,7 @@ const SH = {
   garage:  () => shot(V(-8.4, 1.55, 3.6), V(.42, .26, 1), 7.2),
   therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(.28, .05, 1), .85); },
   hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(1, .08, .3), 1.05); },
-  keypad:  () => { const p = P('keypad'); return shot(p.center.clone(), V(-1, .08, .35), .8); },
+  keypad:  () => { const p = P('keypad'); return shot(p.center.clone(), V(-.3, .08, -1), .8); },   // from inside the entry hall
   smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.9, 0)), V(.2, -.25, 1), 3.1); },
   great:   () => shot(V(1.2, 1.6, -1.5), V(.15, .35, 1), 8.5),
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
