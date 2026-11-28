@@ -308,7 +308,7 @@ html.pp #dbVs .dbvs-im:nth-of-type(2){top:calc(234px + var(--vh))!important}
 html.pp #dbVs .dbwin{left:24px!important;right:24px!important;top:calc(258px + 2 * var(--vh))!important}
 
 /* Specs: the w/o-Spotlight hardware render has its old leader dots baked in: use the clean hero render here */
-html.pp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c0.webp?v=87)}
+html.pp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c1.webp?v=87)}   /* the red-ring render (as in landscape): its black rim alone vanished into the black page */
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .strip.fsx>.fsp-pane{padding-top:44px;overflow:hidden}
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp-im{object-position:50% 100%}
 

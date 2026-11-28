@@ -1,5 +1,5 @@
-// Keypad: Vivint wireless keypad, 80.0 x 150.1 x 16 mm (depth taken from the photos/renders: the spec sheet's 26.7 mm does not match them). One moulded body: grey back shell that flares out 2.1 mm toward the
-// wall, flush colour split at z = 10.5 mm into the white front cover (vertical band, R3 roll into a flat face). Soft-dome keys only
+// Keypad: Vivint wireless keypad, 80.0 x 150.1 x 16 mm (depth taken from the photos/renders: the spec sheet's 26.7 mm does not match them). Grey shell curved
+// round at the back that comes up the sides to the front, framing the flat white face flush with a thin grey rim. Soft-dome keys only
 // 0.8 mm proud with hairline outlines, a flush frosted motion lens, three emergency keys recessed in dark sloped rings with
 // dished tops, printed legends and wordmark, downcast-light slot under the bottom, buzzer holes on the right side.
 export default H => {
@@ -36,10 +36,9 @@ export default H => {
   const FONT = '"Vivint Sans", "Circular Std", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
   /* ---------- materials ---------- */
-  const grey = new THREE.MeshPhysicalMaterial({ color: 0x8a8a88, roughness: .62, envMapIntensity: .35 });
+  const grey = new THREE.MeshPhysicalMaterial({ color: 0xa3a3a0, roughness: .6, envMapIntensity: .35 });
   const white = new THREE.MeshPhysicalMaterial({ color: 0xeeeeed, roughness: .45, clearcoat: .1, clearcoatRoughness: .5 });
-  const body = splitMat(grey, white, 'z', mm(10.5), mm(.25), 0x707070);
-  const faceM = white.clone();
+    const faceM = white.clone();
   const keyM = new THREE.MeshPhysicalMaterial({ color: 0xefefee, roughness: .35, clearcoat: .3, clearcoatRoughness: .25 }), keyMV = keyM.clone(); keyMV.vertexColors = true;
   const hair = new THREE.MeshStandardMaterial({ color: 0x5a5a5a, roughness: .7 }), hairL = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .7 });
   const ringM = new THREE.MeshStandardMaterial({ color: 0x161617, emissive: 0x4a4c4d, roughness: .9, envMapIntensity: .15, side: THREE.DoubleSide });   // translucent grey ring: an even tone from every angle
@@ -50,12 +49,14 @@ export default H => {
   /* ---------- body ---------- */
   const W = 80.0, Hh = 150.1, FZ = mm(16.0), rings = [];
   const ring = (d, r, z) => rrPts(mm(W - 2 * d), mm(Hh - 2 * d), mm(r)).map(([x, y]) => [x, y, mm(z)]);
-  for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; const d = 1.5 * (1 - Math.sin(a)); rings.push(ring(d, 14.3 - d, 1.5 * (1 - Math.cos(a)))); }
-  for (let i = 1; i <= 6; i++) { const t = i / 6, d = .6 * t; rings.push(ring(d, 14.3 - d, 1.5 + 8.0 * t)); }          // grey sides, a gentle linear flare
-  for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2, d = .6 + 2.4 * (1 - Math.cos(a)); rings.push(ring(d, 14.3 - d, 9.5 + 1.0 * Math.sin(a))); }   // forward-facing grey shoulder: the white starts 3.0 mm in from the back outline on every side
-  rings.push(ring(3.15, 11.15, 11.8), ring(3.3, 11.0, 13.5));                                   // white side wall with ~6 deg draft inward
-  for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2, d = 3.3 + 2.5 * (1 - Math.cos(a)); rings.push(ring(d, 11.0 - 2.5 * (1 - Math.cos(a)), 13.5 + 2.5 * Math.sin(a))); }   // R2.5 roll into the face
-  add(g, ringMesh(rings, body, false, true));
+  /* grey shell (renders): the back curves round on a big R6.5 into straight grey sides, which run all the way forward and roll
+     over a small R1.2 onto the front, where a 0.9 mm flat grey rim frames the white face flush (same plane, no step or lip) */
+  const RB = 6.5, RF = 1.2, RIM = .9;
+  for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; const d = RB * (1 - Math.sin(a)); rings.push(ring(d, 14.3 - d, RB * (1 - Math.cos(a)))); }
+  for (let i = 1; i <= 4; i++) rings.push(ring(0, 14.3, RB + (16.0 - RF - RB) * i / 4));                // straight grey sides
+  for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2, d = RF * (1 - Math.cos(a)); rings.push(ring(d, 14.3 - d, 16.0 - RF + RF * Math.sin(a))); }   // R1.2 roll onto the front
+  rings.push(ring(RF + RIM, 14.3 - RF - RIM, 16.0));                                              // flat grey rim, flush with the face
+  add(g, ringMesh(rings, grey, false, true));
   // flat face with the three emergency openings
   const ER = 7.65, EY = -52.4, EX = [-21.1, 0, 21.1];
   { const R = rings[rings.length - 1], s = new THREE.Shape(R.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -120,9 +121,9 @@ export default H => {
   /* ---------- downcast light (bottom face) and buzzer holes (right side) ---------- */
   { const sh = new THREE.Shape(rrPts(mm(40), mm(2), mm(1)).map(([a, b]) => new THREE.Vector2(a, b)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: mm(.2), bevelEnabled: false });
-    const m = new THREE.Mesh(geo, lightM); parts.slot = m; m.rotation.x = Math.PI / 2 - .046; add(g, m, 0, mm(-74.89 - .02 + .2), mm(5)); }   // on the underside surface (inset 0.16 mm at z 5), 0.02 mm proud
-  for (let k = -1; k <= 1; k++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(mm(.5), mm(.5), mm(.6), 20), holeM); h.scale.set(1.6, 1, 1); h.rotation.z = Math.PI / 2; h.rotation.y = -.046;
-    add(g, h, mm(39.84 - .25), mm(-3 + k * 2.8), mm(5)); }
+    const m = new THREE.Mesh(geo, lightM); parts.slot = m; m.rotation.x = Math.PI / 2; add(g, m, 0, mm(-75.05 - .02 + .2), mm(10.5)); }   // on the flat underside (z 10.5), 0.02 mm proud
+  for (let k = -1; k <= 1; k++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(mm(.5), mm(.5), mm(.6), 20), holeM); h.scale.set(1.6, 1, 1); h.rotation.z = Math.PI / 2; 
+    add(g, h, mm(40 - .25), mm(-3 + k * 2.8), mm(10.5)); }
   g.userData.parts = parts;
   return g;
 };

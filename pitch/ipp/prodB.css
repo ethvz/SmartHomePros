@@ -145,7 +145,7 @@ html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fst .r span i{font-size:13px;l
 html.ipp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp.spill{left:calc(var(--gx) / 2 + 516px - 110px)!important;top:calc(var(--H) - var(--bF) - 84px)!important}
 html.ipp #ocScroll>[data-t=specs] .fsp.spill{left:calc(var(--gx) / 2 + 516px + 10px)!important}
 html.ipp #ocScroll>[data-t=specs] .fsp.spot{left:calc(var(--gx) / 2 + 516px - 10px - 322px)!important;top:calc(var(--H) - var(--bF) - 84px)!important}
-html.ipp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c0.webp?v=87)}
+html.ipp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c1.webp?v=87)}   /* the red-ring render (as in landscape): its black rim alone vanished into the black page */
 
 /* ---------- History (OCP): the landscape grid, re-spaced to the upright width ---------- */
 html.ipp #ocHist.hx{left:0!important;width:1032px;padding:calc(var(--bT) + 20px) 36px 0 calc(var(--gx) + 30px);box-sizing:border-box}

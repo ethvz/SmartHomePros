@@ -14,7 +14,6 @@ html.ipp #homeTrack,html.ipp #p-home .hpane{height:calc(var(--H,1485px) - var(--
 html.ipp #allTiles .ht.abs img.cp{height:60%}
 html.ipp #allTiles .ht .cl{font-size:15px!important}
 /* tiles keep the landscape artwork (same zoom and crop as iPad landscape), centred in each tile */
-html.ipp #allTiles .ht[data-k=ocspot]>img{top:auto!important;bottom:0!important;height:auto!important;aspect-ratio:375/286}   /* taller tile here: same zoom as landscape, resting on the bottom */
 /* category panes: the rows dissolve into one 12-column grid so tiles keep landscape proportions on the taller screen */
 html.ipp .hcat{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px!important;
   grid-auto-flow:row dense;align-content:stretch}

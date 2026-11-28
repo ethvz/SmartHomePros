@@ -12,7 +12,7 @@ export default H => {
   const barW = new THREE.MeshPhysicalMaterial({color:0xeeeff0, roughness:.5, clearcoat:.15, clearcoatRoughness:.45, sheen:.3, sheenRoughness:.7, sheenColor:0xffffff});
   const refl = new THREE.MeshPhysicalMaterial({color:0xf3f3f4, roughness:.7, sheen:.2, sheenColor:0xffffff});
   const capWall = new THREE.MeshPhysicalMaterial({color:0x8f9396, roughness:.7});
-  const capFloor = new THREE.MeshPhysicalMaterial({color:0xc9ccce, roughness:.75});
+  const capFloor = new THREE.MeshPhysicalMaterial({color:0xe6e8e9, roughness:.7});   // housing behind the glass: white, so the curved corners read as one sweep (no seams)
 
   // ---------------------------------------------------------------- light bar section / plan parameters
   // top at y = -85 (at z = 20) sloping down toward the front (the whole bar, tongue and saddle are sheared, slope S), bottom
@@ -63,8 +63,8 @@ export default H => {
 
   // ---------------------------------------------------------------- light bar housing
   const lines = (d, y) => [ [wing.x, wing.y, cW - d[1]], [0, 1, zF - d[0]], [-wing.x, wing.y, cW - d[1]], [0, -1, -zBack(y)] ];   // d = [centre inset, wing inset]   // CCW by normal angle
-  const RC = [8, 8, 14, 14];                                  // front corners R8, rounded wing/back ends
-  const nC = 10, nE = 14, B = nC + nE, NP = 4*B;
+  const RC = [18, 18, 16, 16];                                // broad front-to-wing curves (the glass sweeps round them), rounded wing/back ends
+  const nC = 10, nE = 14, B = nC + nE, NP = 4*B, GW = 5;        // GW: arc points the glass wraps round each wing end
   const outline = (d, y) => {                                 // rounded convex polygon from half-planes n.p <= c, fixed topology
     const L = lines(d, y), P = [];
     const isect = (a, b) => { const det = a[0]*b[1] - a[1]*b[0]; return [(a[2]*b[1] - b[2]*a[1])/det, (a[0]*b[2] - b[0]*a[2])/det]; };
@@ -77,8 +77,10 @@ export default H => {
   // how much of the window-band recess each outline point gets: full on the front and wings, fading out just behind the
   // window's rear ends, none round the back (so the rear ends stay one clean round surface)
   const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t*t*(3 - 2*t);
-  const recessW = i => { if(i < 2*B) { if(i >= B + nC + 1){ const j = i - (B + nC + 1); return sm((nE - 3 - j)/5); } return 1; }
-    if(i >= 3*B + nC + 1){ const j = i - (3*B + nC + 1); return sm((j - 1)/5); } return 0; };
+  // the window runs the full length of each wing and wraps on round its rounded end (owner: "the glass curves around and goes to
+  // the edge on the sides"): full recess through the wing/back corner arcs' first half, fading out before the back proper
+  const recessW = i => { if(i <= 2*B + GW) return 1; if(i < 2*B + nC) return sm((2*B + nC - 1 - i)/(nC - 1 - GW));
+    if(i < 3*B) return 0; if(i < 3*B + nC - GW) return sm((i - 3*B - 1)/(nC - 1 - GW)); return 1; };
   const LA = (y, e = 0) => { const t = (yT - y)/(yT - yB); return [lean*t + e, leanW*t + e]; };   // insets [centre, wing] at height y
   const dGlass = .6, dPlate = 1.6, band = 3.9;                 // window 0.6 under the lip, reflector face 1 mm behind it, housing behind the plates
   const wY0 = yT - 4.5, wY1 = yB + 4.5;
@@ -109,7 +111,7 @@ export default H => {
   const domeGeo = new THREE.SphereGeometry(5.1, 40, 16, 0, Math.PI*2, 0, Math.PI/2); domeGeo.scale(1, .56, 1);
   const coneGeo = new THREE.ConeGeometry(2.6, 1.8, 24, 1, true);
   const wallM = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.7});          // capsule walls shaded floor -> lip
-  const sW = 30, fc = V2(61, zF), wd = V2(wing.y, -wing.x), faces = [
+  const sW = 37, fc = V2(61, zF), wd = V2(wing.y, -wing.x), faces = [
     { n: V2(0, 1), p: V2(0, zF), w: 100, cols: [-28, 0, 28], ln: lean },
     { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 42, cols: [-14, 0, 14], ln: leanW },
     { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 42, cols: [-14, 0, 14], ln: leanW } ];
@@ -146,17 +148,17 @@ export default H => {
   // ---------------------------------------------------------------- clear wraparound window: 0.6 under the lip, R10 corners, ends 4 mm before
   // each wing's round back end, 2 mm smoky cut edge all round
   { const chainAt = (d, y) => { const P = outline(d, y), ring = P.concat(P), out = [];
-      for(let i = 3*B + nC + 1; i <= 6*B - 1; i++) out.push(ring[i]); return out; };   // right wing (from its back tangent) -> front -> left wing
+      for(let i = 3*B + nC - GW; i <= 6*B + GW; i++) out.push(ring[i]); return out; };   // round the right wing's end -> front -> round the left wing's end
     const sample = (C, u) => { const L = [0]; for(let i=1;i<C.length;i++) L.push(L[i-1] + Math.hypot(C[i][0]-C[i-1][0], C[i][1]-C[i-1][1]));
       const s = u*L[L.length-1]; let k = 1; while(k < L.length-1 && L[k] < s) k++; const fr = (s - L[k-1])/(L[k]-L[k-1] || 1);
       return [C[k-1][0] + (C[k][0]-C[k-1][0])*fr, C[k-1][1] + (C[k][1]-C[k-1][1])*fr, L[L.length-1]]; };
-    const Lall = sample(chainAt(LA(yc), yc), 1)[2], Ltot = Lall - 16, Rw = 12, K = 220;   // window length fixed: its ends are vertical lines 7 mm before the wing ends at mid height
+    const Lall = sample(chainAt(LA(yc), yc), 1)[2], Ltot = Lall - 4, Rw = 16, K = 260;   // window length fixed: its ends are vertical lines 7 mm before the wing ends at mid height
     const yTopAt = s => wY0 + .2 - (s < Rw ? Rw - Math.sqrt(Rw*Rw - (Rw - s)**2) : 0), yMid = (wY0 + wY1)/2;
     const glass = new THREE.MeshPhysicalMaterial({color:0xeef2f5, roughness:.03, metalness:0, transparent:true, opacity:.3, clearcoat:1, clearcoatRoughness:.02, specularIntensity:1, envMapIntensity:2.5, side:THREE.DoubleSide, depthWrite:false});
-    const smoke = new THREE.MeshPhysicalMaterial({color:0x55585b, roughness:.15, clearcoat:.8, side:THREE.DoubleSide});
+    const smoke = new THREE.MeshPhysicalMaterial({color:0xb4b8bb, roughness:.22, metalness:.55, clearcoat:.8, side:THREE.DoubleSide});   // bright silver cut edge (renders)
     const sheet = (rows, d, m, cols) => { const pos = [], idx = []; let R = 0;
       for(const v of cols){ const s = Math.min(v, 1 - v)*Ltot, ys = rows(s); R = ys.length;
-        for(const y of ys){ const C = chainAt(LA(y, d), y), Ly = sample(C, 1)[2], u = 8/Ly + v*(1 - 16/Ly); const [x, z] = sample(C, u); pos.push(x, y, z); } }   // ends 8 mm from the wing's rear edge on every row
+        for(const y of ys){ const C = chainAt(LA(y, d), y), Ly = sample(C, 1)[2], u = 2/Ly + v*(1 - 4/Ly); const [x, z] = sample(C, u); pos.push(x, y, z); } }   // ends 8 mm from the wing's rear edge on every row
       for(let c=0;c<cols.length-1;c++) for(let r=0;r<R-1;r++){ const a = c*R+r, b = a+1, cc = a+R, dd = cc+1; idx.push(a,cc,b, b,cc,dd); }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals();
       const m2 = new THREE.Mesh(ge, m); SG.add(m2); return m2; };
@@ -170,7 +172,7 @@ export default H => {
       { const t1 = yTopAt(0), b1 = bot(0); for(let k=1;k<8;k++) push(Ltot, t1 + (b1 - t1)*k/8); }    // right end, down
       for(let i=Ks;i>=0;i--){ const v = vv(i); push(v*Ltot, bot(Math.min(v, 1 - v)*Ltot)); }        // bottom, right -> left
       { const t1 = yTopAt(0), b1 = bot(0); for(let k=1;k<8;k++) push(0, b1 + (t1 - b1)*k/8); }       // left end, up
-      const n2 = L2.length, map = (sa, y) => { const C = chainAt(LA(y, dGlass - .05), y), Ly = sample(C, 1)[2]; const [x, z] = sample(C, 8/Ly + (sa/Ltot)*(1 - 16/Ly)); return [x, y, z]; };
+      const n2 = L2.length, map = (sa, y) => { const C = chainAt(LA(y, dGlass - .05), y), Ly = sample(C, 1)[2]; const [x, z] = sample(C, 2/Ly + (sa/Ltot)*(1 - 4/Ly)); return [x, y, z]; };
       const pos = [], idx = [];
       for(let i=0;i<n2;i++){ const a = L2[(i - 1 + n2) % n2], b = L2[(i + 1) % n2], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
         const nx = ty/tl, ny = -tx/tl, P = L2[i];                                            // inward normal of the clockwise loop

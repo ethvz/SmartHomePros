@@ -43,7 +43,7 @@ def sub(s, old, new, label, count=1):
 TITLE = '<meta name="apple-mobile-web-app-title" content="Smart Home Pros">'
 
 
-DOCK = '<script src="../dock.js" defer></script>\n'   # the shared editor dock (Edit layout + Screens)
+DOCK = '<script src="../dock.js?v=2" defer></script>\n'   # the shared editor dock (Edit layout + Screens)
 # the shared navigation (nav/: corner logo + hamburger, menu with the app selector), versioned by content so the
 # Fast Recruit offline helper (cache-first for scripts) picks up every change
 NAV_FILES = ('nav/shpnav.css', 'nav/shpnav.js')

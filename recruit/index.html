@@ -26,7 +26,7 @@ document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDe
 addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)$/.test(e.key))e.preventDefault()});})();</script>
 
-<script src="../dock.js" defer></script>
+<script src="../dock.js?v=2" defer></script>
 
 <script>window.SHPC = { app: 'recruit', picker: '../index.html?pick' }; try { localStorage.setItem('shpc_last', 'recruit'); } catch (e) {}
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-shpc-switch]')) { e.preventDefault(); e.stopPropagation(); location.href = window.SHPC.picker; } }, true);</script>
@@ -941,8 +941,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-p { background: transparent !important; border: 1px solid #ffffff !important; color: #ffffff !important; }
   #phdr .ph-p.g { background: rgb(var(--acr, 5,229,175)) !important; border-color: rgb(var(--acr, 5,229,175)) !important; color: #000000 !important; }
   .navmenu .nm-guide.nm-faq, .navmenu .nm-guide.nm-gd { background: transparent; border: 1.5px solid #ffffff; color: #ffffff; }
-  /* FAQs is not one of the main pages: its header link is gone (the other four close up), and it opens as a pop-over */
-  .board p.hot[data-name="(FAQs)"] { display: none !important; }
+  /* FAQs is a main page again (header link, Home menu, swipe order); its pill opens the page */
   .layer[data-fn="Main.dc.html"] .board > div > [data-name^="Photo"], .layer[data-fn="Main.dc.html"] .board [data-name="Background shade"] { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--hft, 0%), #000 calc(100% - var(--hfb, 0%)), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 var(--hft, 0%), #000 calc(100% - var(--hfb, 0%)), transparent 100%); }
   .board [data-x="FAQs button"] { cursor: pointer; pointer-events: auto !important; }
   /* FAQs and Guide: round, icon only */
@@ -1312,8 +1311,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=4f9ffbb2">
-<script src="../nav/shpnav.js?v=4f9ffbb2" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=9c79131d">
+<script src="../nav/shpnav.js?v=9c79131d" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1618,9 +1617,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // pages: the Custom flow / All Sections link in the bottom row, in the (hidden) next-page button's place, right edges lined up; syncPgFlow sets its words
     mk = mk.replace(/<div data-name="Glass arrow pill" aria-hidden="true" style="position: absolute; left: (1[2-4]\d\d)px; top: (\d+)px;([^"]*)">/, (m, l, t, rest) =>
       '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></div>' + m);
-    // FAQs pill: a copy of the Guide pill, just to its left (it opens the FAQs pop-over)
-    mk = mk.replace(/<div id="\w+" class="hot" data-x="Guide button" role="button" aria-label="Open the recruiting guide" style="position: absolute; left: (\d+)px;([^"]*)">GUIDE<\/div>/g,
-      (m, l, rest) => '<div class="faqp" data-x="FAQs button" role="button" aria-label="Open FAQs" style="position: absolute; left: ' + (+l - 112) + 'px;' + rest + '">FAQS</div>' + m);
+    // (FAQs is a page again, linked in the header: no separate FAQs pill)
     if (isLite()) mk = flat3d(mk);
     const pr = prep(mk), loops = pr.loops;
     // images wait until their section is near the screen (see setupVirtual)
@@ -2488,7 +2485,6 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   async function go(aid, tr, dur, ease, restore) {
     let t = P.artboards[aid];
     if (!t) return;
-    if (!FLOW && t.board === 'FAQs.dc.html') { if (!current) { const h = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home'); if (h) await go(h, 'none', 0); } openFaq(); return; }   // FAQs pops up over the page you're on
     let fresh = false, fSeg = null;
     if (FLOW) {
       const S = segs(), sx = secList(t.board)[t.section || 0];
@@ -3095,7 +3091,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       + '<button type="button" data-d="1" aria-label="Next page"' + (next ? '' : ' disabled') + '><span>' + (next ? esc2(pageName(next.fn)) : '') + '</span>' + CHEV(1) + '</button>'
       + '<button type="button" class="fb-x" data-d="x" aria-label="Exit custom flow">' + XIC + '</button>';
   }
-  const MENU = [['Main.dc.html', 'Home'], ['Why-Vivint.dc.html', 'Why Vivint'], ['Experience.dc.html', 'Experience'], ['Opportunity.dc.html', 'Opportunity']];   // (FAQs opens as a pop-over, from its own pill; Lifestyle's sections are part of Experience)
+  const MENU = [['Main.dc.html', 'Home'], ['Why-Vivint.dc.html', 'Why Vivint'], ['Experience.dc.html', 'Experience'], ['Opportunity.dc.html', 'Opportunity'], ['FAQs.dc.html', 'FAQs']];   // (Lifestyle's sections are part of Experience)
   const GUIDE_AID = 'f982be56-1f57-4211-aed1-03c8ea0a0da7';
   // ---- Feedback, crash reports and What's New (menu buttons) ----
   // Feedback and crash reports are emailed to Ethan through Web3Forms (web3forms.com). Anything that can't send right away
@@ -3336,7 +3332,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (phdr.__for === L) return; phdr.__for = L;
     const hrow = phdr.querySelector('.ph-scroll'); hrow.innerHTML = ''; const row = pfoot; row.innerHTML = '';
     { const sc = scrollerOf(L); if (sc && !sc.__pf) { sc.__pf = 1; let t = 0; sc.addEventListener('scroll', () => { pfoot.classList.add('sm'); clearTimeout(t); t = setTimeout(() => pfoot.classList.remove('sm'), 260); }, { passive: true }); } }
-    let PAGES = [['Why Vivint', 'Why-Vivint.dc.html'], ['Experience', 'Experience.dc.html'], ['Opportunity', 'Opportunity.dc.html']];
+    let PAGES = [['Why Vivint', 'Why-Vivint.dc.html'], ['Experience', 'Experience.dc.html'], ['Opportunity', 'Opportunity.dc.html'], ['FAQs', 'FAQs.dc.html']];
     const inFlow = FLOW && L.dataset.flow, FS = inFlow ? segs() : [];
     if (inFlow) { const ord = []; FS.forEach(g => { if (ord.indexOf(g.fn) < 0) ord.push(g.fn); }); PAGES = ord.map(fn => PAGES.find(x => x[1] === fn)).filter(Boolean); }
     PAGES.forEach(([t, fn]) => {
@@ -3616,6 +3612,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let faqEl = null;
   function closeFaq(instant) { const g = faqEl; if (!g) return; faqEl = null; if (instant) g.remove(); else { g.classList.add('out'); setTimeout(() => g.remove(), 240); } }
   async function openFaq() {
+    { const a = Object.keys(P.artboards).find(k => P.artboards[k].board === 'FAQs.dc.html' && !P.artboards[k].section) || Object.keys(P.artboards).find(k => P.artboards[k].board === 'FAQs.dc.html'); if (a) { closeMenu(true); if (overlay) closeOverlay(true); go(a); return; } }   // FAQs is a page again
     if (faqEl) return; closeMenu(true); if (overlay) closeOverlay(true);
     const g = document.createElement('div'); g.className = 'pguide pfaq'; faqEl = g;
     g.innerHTML = '<div class="pg-scrim"></div><div class="pg-panel"><div class="nm-top"><div><div class="nm-eye">FAQs</div><div class="nm-title">Questions? We’ve got answers.</div></div>'
@@ -4717,6 +4714,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }, true);
   }
 
+  // ---------------- outbound links (YouTube etc.) open only on a deliberate tap ----------------
+  // A drag, swipe, long press or pinch that ends on one of these links must never open it (iOS then asks to open YouTube).
+  { let tg = null;
+    viewport.addEventListener('touchstart', e => { const t = e.touches[0]; tg = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: performance.now(), mv: false, a: e.target && e.target.closest ? e.target.closest('a[href^="http"]') : null } : { mv: true }; }, { capture: true, passive: true });
+    viewport.addEventListener('touchmove', e => { const t = e.touches[0]; if (tg && (!t || e.touches.length > 1 || Math.hypot(t.clientX - tg.x, t.clientY - tg.y) > 10)) tg.mv = true; }, { capture: true, passive: true });
+    viewport.addEventListener('touchend', () => { if (tg && !tg.end) tg.end = performance.now(); }, { capture: true, passive: true });
+    viewport.addEventListener('touchcancel', () => { if (tg) tg.mv = true; }, { capture: true, passive: true });
+    viewport.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href^="http"]'); if (!a || !tg) return;
+      const ok = !tg.mv && tg.a === a && tg.end && tg.end - tg.t < 650 && performance.now() - tg.end < 900; if (!ok) { e.preventDefault(); e.stopPropagation(); } }, true); }
+
   // ---------------- in-app zoom ----------------
   // Safari's own pinch-zoom redraws the whole app at a huge resolution and crashes it, so pinching is handled here instead:
   // only the page content zooms; the header, side nav, menu and page arrows stay where they are.
@@ -4860,7 +4867,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }, { passive: false, capture: true });
 
   // ---------------- swipe between the main pages ----------------
-  const ORDER = ['Main.dc.html', 'Why-Vivint.dc.html', 'Experience.dc.html', 'Opportunity.dc.html'];   // (FAQs is a pop-over, not a page in the row)
+  const ORDER = ['Main.dc.html', 'Why-Vivint.dc.html', 'Experience.dc.html', 'Opportunity.dc.html', 'FAQs.dc.html'];
   const NOSWIPE = '.hsc, [data-name="Commercial player"], [data-name$="carousel"], .tlw, .sg, [data-name="History wheel"], [data-name="Award logos"], [data-vscroll], [data-name="Income rows"], input:not(.hapsw), textarea, select';
   const firstAid = fn => { const ks = Object.keys(P.artboards).filter(k => P.artboards[k].board === fn); return ks.find(k => !P.artboards[k].section) || ks[0]; };
   window.__lyGo = (fn, sid) => { const a = aidOf(fn, sid) || firstAid(fn); if (a) go(a); };   // art board: reopen at the last edit

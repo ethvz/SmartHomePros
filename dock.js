@@ -1,7 +1,8 @@
 /* Smart Home Pros: the editor dock, shared by Fast Pitch and Fast Recruit.
    One frosted-glass pill with Edit layout and Screens. Drag it by the six dots to anywhere on the screen; it stays
    there (in both apps) until it's moved again. It only shows for editors (when the app's own Edit layout button would),
-   and hides while editing or while the screen preview is open. */
+   and hides while editing or while the screen preview is open. The chevron tucks it away to the nearest side edge,
+   leaving a small pull tab: tap the tab or pull it in to bring the pill back (the tab also slides up and down the edge). */
 (function () {
   if (/[?&]sim=/.test(location.search) || window.__shpcDock) return; window.__shpcDock = 1;
   const APP = (window.SHPC && window.SHPC.app) || (/\/pitch\//.test(location.pathname) ? 'pitch' : 'recruit');
@@ -27,11 +28,28 @@
 @media (hover:hover){#shpcDock button:hover{background:rgba(255,255,255,.12)}#shpcDock .grip:hover{color:#fff}}
 #shpcDock i.sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 2px}
 body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:none}
+#shpcDock button.min{width:36px;padding:0;justify-content:center;color:rgba(255,255,255,.7)}
+#shpcDock button.min svg{width:16px;height:16px}
+#shpcDock.min{opacity:0!important;pointer-events:none;transform:translate3d(var(--mx,0px),var(--y,0px),0) scale(.9)!important}
+#shpcTab{position:fixed;top:0;z-index:9000;width:24px;height:64px;display:none;touch-action:none;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07)),rgba(22,24,26,.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.35);
+  transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .25s ease;opacity:0}
+#shpcTab::after{content:"";position:absolute;top:20px;bottom:20px;width:4px;border-radius:2px;background:rgba(255,255,255,.75)}
+#shpcTab.l{left:env(safe-area-inset-left,0px);border-radius:0 16px 16px 0;transform:translate3d(-30px,var(--ty,0px),0)}
+#shpcTab.r{right:env(safe-area-inset-right,0px);border-radius:16px 0 0 16px;transform:translate3d(30px,var(--ty,0px),0)}
+#shpcTab.l::after{left:8px} #shpcTab.r::after{right:8px}
+#shpcTab.on{display:block}
+#shpcTab.in{opacity:1;transform:translate3d(0,var(--ty,0px),0)}
+#shpcTab.drag{transition:opacity .25s ease}
+body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:none}
 #shpcScr{position:fixed;inset:0;z-index:9600;background:#070908;display:none}
 #shpcScr.open{display:block}
 #shpcScr iframe{width:100%;height:100%;border:0;display:block}`;
   const GRIP = '<svg viewBox="0 0 12 20"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="17" r="1.7"/><circle cx="9" cy="17" r="1.7"/></svg>';
   const EDIT = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+  const MIN = '<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>';
   const SCR = '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="12" height="15" rx="2"/><rect x="16.5" y="8" width="5" height="9" rx="1.5"/><path d="M7.5 17.5h2"/></svg>';
 
   function boot() {
@@ -39,18 +57,30 @@ body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:
     const d = document.createElement('div'); d.id = 'shpcDock'; d.setAttribute('role', 'toolbar'); d.setAttribute('aria-label', 'Editor');
     d.innerHTML = '<span class="grip" title="Drag to move" aria-label="Move">' + GRIP + '</span>'
       + '<button type="button" data-a="edit">' + EDIT + 'Edit layout</button><i class="sep"></i>'
-      + '<button type="button" data-a="scr">' + SCR + 'Screens</button>';
+      + '<button type="button" data-a="scr">' + SCR + 'Screens</button>'
+      + '<button type="button" class="min" data-a="min" aria-label="Tuck away" title="Tuck away">' + MIN + '</button>';
     document.body.appendChild(d);
+    const tab = document.createElement('div'); tab.id = 'shpcTab'; tab.setAttribute('role', 'button'); tab.setAttribute('aria-label', 'Show the editor tools'); document.body.appendChild(tab);
     const scr = document.createElement('div'); scr.id = 'shpcScr'; document.body.appendChild(scr);
 
     /* position: kept as a fraction of the room left around the pill, so it lands in the same spot on every size */
-    let fx = 0.5, fy = 0.86, x = 0, y = 0;   // first time: bottom centre, clear of the bottom bars
-    try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && isFinite(p.x) && isFinite(p.y)) { fx = p.x; fy = p.y; } } catch (e) {}
+    let fx = 0.5, fy = 0.86, x = 0, y = 0, mini = false;   // first time: bottom centre, clear of the bottom bars
+    try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && isFinite(p.x) && isFinite(p.y)) { fx = p.x; fy = p.y; mini = !!p.m; } } catch (e) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ x: +fx.toFixed(4), y: +fy.toFixed(4), m: mini ? 1 : 0 })); } catch (er) {} };
     const room = () => { const w = d.offsetWidth || 260, h = d.offsetHeight || 48, vv = window.visualViewport;
       const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
       return { x0: M, y0: M, x1: Math.max(M, W - w - M), y1: Math.max(M, H - h - M) }; };
     const place = () => { const R = room(); x = R.x0 + fx * (R.x1 - R.x0); y = R.y0 + fy * (R.y1 - R.y0);
-      d.style.setProperty('--x', Math.round(x) + 'px'); d.style.setProperty('--y', Math.round(y) + 'px'); };
+      d.style.setProperty('--x', Math.round(x) + 'px'); d.style.setProperty('--y', Math.round(y) + 'px'); tuck(); };
+    /* tucked away: the pill slides off past the nearer side, a pull tab waits at that edge, level with it */
+    const tuck = () => { const W = window.visualViewport ? visualViewport.width : innerWidth, w = d.offsetWidth || 260, left = fx < 0.5;
+      d.style.setProperty('--mx', (left ? -w - 24 : W + 24) + 'px'); tab.classList.toggle('l', left); tab.classList.toggle('r', !left);
+      tab.style.setProperty('--ty', Math.round(y + (d.offsetHeight || 48) / 2 - 32) + 'px');
+      const sw = d.querySelector('button.min svg'); if (sw) sw.style.transform = left ? '' : 'scaleX(-1)'; };
+    const setMini = (m) => { mini = m; tuck(); d.classList.toggle('min', m);
+      if (m) { tab.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => tab.classList.add('in'))); }
+      else { tab.classList.remove('in'); setTimeout(() => { if (!mini) tab.classList.remove('on'); }, 340); }
+      save(); };
     addEventListener('resize', place); window.visualViewport && visualViewport.addEventListener('resize', place);
 
     /* drag by the six dots */
@@ -61,13 +91,24 @@ body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:
       x = Math.min(R.x1, Math.max(R.x0, e.clientX - drag.dx)); y = Math.min(R.y1, Math.max(R.y0, e.clientY - drag.dy));
       fx = R.x1 > R.x0 ? (x - R.x0) / (R.x1 - R.x0) : 0.5; fy = R.y1 > R.y0 ? (y - R.y0) / (R.y1 - R.y0) : 0.5;
       d.style.setProperty('--x', Math.round(x) + 'px'); d.style.setProperty('--y', Math.round(y) + 'px'); };
-    const up = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; d.classList.remove('drag');
-      try { localStorage.setItem(KEY, JSON.stringify({ x: +fx.toFixed(4), y: +fy.toFixed(4) })); } catch (er) {} };
+    const up = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; d.classList.remove('drag'); tuck(); save(); };
     grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
     ['click', 'touchstart'].forEach(t => grip.addEventListener(t, e => e.stopPropagation(), { passive: false }));
 
+    /* the pull tab: tap it or pull it inward to bring the pill back; slide it along the edge to move it */
+    let tg = null;
+    tab.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tg = { id: e.pointerId, x0: e.clientX, y0: e.clientY, y: y, mv: false }; tab.classList.add('drag'); try { tab.setPointerCapture(e.pointerId); } catch (er) {} });
+    tab.addEventListener('pointermove', e => { if (!tg || e.pointerId !== tg.id) return; const dx = (tab.classList.contains('l') ? 1 : -1) * (e.clientX - tg.x0), dy = e.clientY - tg.y0;
+      if (dx > 28) { tg = null; tab.classList.remove('drag'); setMini(false); return; }
+      if (Math.abs(dy) > 6) tg.mv = true; if (!tg.mv) return; const R = room(); y = Math.min(R.y1, Math.max(R.y0, tg.y + dy)); fy = R.y1 > R.y0 ? (y - R.y0) / (R.y1 - R.y0) : 0.5;
+      d.style.setProperty('--y', Math.round(y) + 'px'); tuck(); });
+    const tup = e => { if (!tg || e.pointerId !== tg.id) return; const t = tg; tg = null; tab.classList.remove('drag'); if (!t.mv && e.type === 'pointerup') setMini(false); else save(); };
+    tab.addEventListener('pointerup', tup); tab.addEventListener('pointercancel', tup);
+    ['click', 'touchstart'].forEach(t => tab.addEventListener(t, e => e.stopPropagation(), { passive: false }));
+
     /* the buttons hand off to each app's own editor */
     d.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation();
+      if (b.dataset.a === 'min') { setMini(true); return; }
       if (b.dataset.a === 'edit') { const lb = document.getElementById('lyBtn'); lb && lb.click(); }
       else { if (!scr.firstChild) { const f = document.createElement('iframe'); f.src = '../screens.html?app=' + APP + (location.hash ? '&go=' + encodeURIComponent(location.hash.slice(1)) : ''); f.title = 'Screen preview'; scr.appendChild(f); }
         scr.classList.add('open'); document.body.classList.add('shpc-scr'); } });
@@ -75,8 +116,8 @@ body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:
 
     /* show it only for editors: follow the app's own Edit layout button */
     const sync = () => { const lb = document.getElementById('lyBtn'), on = !!(lb && lb.classList.contains('show'));
-      if (on && !d.classList.contains('on')) { d.classList.add('on'); place(); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); }
-      else if (!on && d.classList.contains('on')) d.classList.remove('on', 'in'); };
+      if (on && !d.classList.contains('on')) { d.classList.add('on'); place(); d.classList.toggle('min', mini); if (mini) tab.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add('in'); if (mini) tab.classList.add('in'); })); }
+      else if (!on && d.classList.contains('on')) { d.classList.remove('on', 'in'); tab.classList.remove('on', 'in'); } };
     let obs = null; const hook = () => { const lb = document.getElementById('lyBtn'); if (lb && !obs) { obs = new MutationObserver(sync); obs.observe(lb, { attributes: true, attributeFilter: ['class'] }); } sync(); return !!lb; };
     if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 400); setTimeout(() => clearInterval(t), 20000); }
   }

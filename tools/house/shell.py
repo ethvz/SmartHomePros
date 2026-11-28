@@ -76,15 +76,20 @@ def cutter(x0,x1,y0,y1,z0,z1): return box('cut', x0,x1,y0,y1,z0,z1, 'trim')
 
 # ---------------- ground: concrete pad (a model on a table), driveway with a side apron for the car, walk, stoop, beds, lawns
 PZ1 = 7.0
-box('pad', -14.6,9.4, -.35,.03, -8.4,PZ1, 'conc')
-box('drive', -14.2,-6.5, .03,.045, 4.0,8.7, 'conc')
+YZ0 = -17.6                                   # back of the pad (fenced back garden)
+box('pad', -15.3,9.4, -.35,.03, YZ0,PZ1, 'conc')
+box('drive', -14.9,-6.5, .03,.045, 4.0,8.7, 'conc')
 box('stoop', -4.65,-3.1, .03,.13, 4.0,5.1, 'conc'); box('step', -4.65,-3.1, .03,.08, 5.1,5.45, 'conc')
 box('walk', -4.5,-3.25, .03,.05, 5.45,PZ1, 'conc')
 box('bed', -6.5,-4.65, .03,.06, 4.0,5.15, 'mulch')
 box('lawnL', -6.5,-4.5, .03,.06, 5.15,PZ1, 'grass'); box('lawnF', -3.25,9.4, .03,.06, 4.12,PZ1, 'grass')
-box('lawnS', 6.5,9.4, .03,.06, -8.4,4.12, 'grass')
-box('lawnB', -14.2,6.5, .03,.06, -8.4,BZ0-.05, 'grass')                 # back garden
-box('lawnW', -14.2,-10.1, .03,.06, BZ0-.05,4.0, 'grass')                # side garden by the garage
+box('lawnS', 6.5,9.4, .03,.06, BZ0-.05,4.12, 'grass')
+box('lawnB', -14.9,9.4, .03,.06, YZ0+.4,BZ0-.05, 'grass')                 # back garden
+PAT = (-2.7, 5.7, -10.4)                                                    # covered back patio (x0, x1, z out)
+box('patio', PAT[0],PAT[1], .03,FL-.03, PAT[2],BZ0, 'conc')
+box('patio_step', 0.6,3.1, .03,.07, PAT[2]-.35,PAT[2], 'conc')               # a low step down onto the lawn
+box('bedB', -12.3,8.8, .03,.07, YZ0+.75,YZ0+1.6, 'mulch')                    # planting bed along the back fence
+box('lawnW', -14.9,-10.1, .03,.06, BZ0-.05,4.0, 'grass')                # side garden by the garage
 box('lawnG', -10.1,BX0, .03,.06, BZ0-.05,-2.6, 'grass')
 box('plinth', BX0-.05,BX1+.05, .03,FL-.025, BZ0-.05,BZ1+.02, 'plinth')
 box('gslab', -9.9,BX0, .03,.06, -2.6,4.0, 'plinth')
@@ -95,8 +100,10 @@ GA = math.atan((4.9 - 3.7) / (GXR - GXL))
 def gy(x): return 3.7 + (x - GXL) * math.tan(GA)     # roof underside at x
 gar = prism('garage', [(GXL,.04),(GXR,.04),(GXR,gy(GXR)),(GXL,gy(GXL))], 'z', GZ0, BZ1, 'stucco')
 GDOOR = (-9.6, -7.2, 2.75)
+GSD = (-2.3, -1.45)                                # garage side (service) door, z range, on the left wall
 boolean(gar, [prism('cut', [(GXL+.2,.06),(GXR-.02,.06),(GXR-.02,gy(GXR)-.22),(GXL+.2,gy(GXL+.2)-.22)], 'z', GZ0+.2, BZ1-.2, 'trim'),
-              cutter(GDOOR[0],GDOOR[1],.0,GDOOR[2],3.7,4.1), cutter(GXL-.1,GXL+.3,1.2,2.2,-1.4,.2)])
+              cutter(GDOOR[0],GDOOR[1],.0,GDOOR[2],3.7,4.1), cutter(GXL-.1,GXL+.3,1.2,2.2,-.9,.5),
+              cutter(GXL-.1,GXL+.3,.05,2.1,GSD[0],GSD[1])])
 t = .22; xa, xb = GXL-.42, GXR
 tn = t / math.cos(GA)
 prism('garage_roof', [(xa, gy(xa)), (xb, gy(xb)), (xb, gy(xb)+tn), (xa, gy(xa)+tn)], 'z', GZ0-.4, BZ1+.42, 'roof')
@@ -119,8 +126,9 @@ boolean(entry, cuts)
 CL = [(GC-.9+i*.6) for i in range(4)]                                 # four portrait clerestories on the back gable wall
 CLY = (5.5, 6.18)
 KWIN = (-1.0, .2, FL+1.12, FL+2.25)                                  # window over the sink
+SLD = (.95, 2.75, FL, FL+2.4)                                        # back sliding door onto the covered patio
 back = prism('gr_back', [(GX0,.03),(CORE[0]+.01,.03),(CORE[0]+.01,YS),(GX1,YS),(GX1,U(GX1)),(GC,U(GC)),(GX0,U(GX0))], 'z', BZ0, IZ0, 'stucco')
-boolean(back, [cutter(KWIN[0],KWIN[1],KWIN[2],KWIN[3],BZ0-.1,IZ0+.1)] + [cutter(c-.2,c+.2,CLY[0],CLY[1],BZ0-.1,IZ0+.1) for c in CL])
+boolean(back, [cutter(KWIN[0],KWIN[1],KWIN[2],KWIN[3],BZ0-.1,IZ0+.1), cutter(SLD[0],SLD[1],SLD[2]-.01,SLD[3],BZ0-.1,IZ0+.1)] + [cutter(c-.2,c+.2,CLY[0],CLY[1],BZ0-.1,IZ0+.1) for c in CL])
 right = box('gr_right', IX1, BX1, .03, YS, CORE[3], BZ1, 'stucco')
 core = box('core', CORE[0], CORE[1], .03, YS, CORE[2], CORE[3], 'stucco')
 NICHE = [(3.35, 5.15, FL+.75+.45*i, FL+1.05+.45*i) for i in range(4)]   # four wide oak-lined niches
@@ -151,6 +159,27 @@ box('porch_gutter', PX0, EX1+.2, py1-.06, py1+.08, PZE+.03, PZE+.16, 'fascia')
 box('porch_pipe', PX0+.06, PX0+.14, .05, py1, PZE+.04, PZE+.12, 'fascia')
 for bx in (BX0+.3, EX1-.1):
     prism('brk', [(PZ0, PY0-.9), (PZ0, PY0-.05), (PZE-.25, py1+.08), (PZE-.35, py1-.02)], 'x', bx-.035, bx+.035, 'fascia')
+# back patio cover: a dark lean-to off the back wall (below the clerestories), on a beam and four slim posts
+BPY0, BPY1, bpt = 3.3, 2.95, .16
+prism('patio_roof', [(BZ0, BPY0), (PAT[2], BPY1), (PAT[2], BPY1+bpt), (BZ0, BPY0+bpt*1.1)], 'x', PAT[0], PAT[1], 'roof')
+box('patio_fascia', PAT[0], PAT[1], BPY1-.04, BPY1+bpt+.01, PAT[2]-.03, PAT[2], 'fascia')
+box('patio_beam', PAT[0]+.05, PAT[1]-.05, BPY1-.26, BPY1, PAT[2]+.02, PAT[2]+.2, 'fascia')
+for px in (PAT[0]+.12, -.1, 3.6, PAT[1]-.12):        # the slider's path (x .95..2.75) stays clear
+    box('patio_post', px-.07, px+.07, FL-.03, BPY1-.26, PAT[2]+.04, PAT[2]+.18, 'fascia')
+bm = bmesh.new()
+def posts(a0, a1, f):                           # posts every ~2.4 m along a run, f(u) -> box
+    n = max(1, round((a1 - a0) / 2.4))
+    for i in range(n + 1): f(a0 + (a1 - a0) * i / n)
+def fence_x(x0, x1, z):                         # solid privacy panel along x at depth z (few faces: keeps the lightmap atlas sharp)
+    box_bm(bm, x0, x1, .1, 1.8, z-.02, z+.02); box_bm(bm, x0-.02, x1+.02, 1.8, 1.86, z-.05, z+.05)
+    posts(x0, x1, lambda u: box_bm(bm, u-.05, u+.05, .03, 1.9, z-.05, z+.05))
+def fence_z(z0, z1, x):                         # the same along z at x
+    box_bm(bm, x-.02, x+.02, .1, 1.8, z0, z1); box_bm(bm, x-.05, x+.05, 1.8, 1.86, z0-.02, z1+.02)
+    posts(z0, z1, lambda u: box_bm(bm, x-.05, x+.05, .03, 1.9, u-.05, u+.05))
+FB = YZ0 + .5                                  # back fence line
+fence_x(-12.6, 9.05, FB); fence_z(FB, -8.0, 9.01); fence_z(FB, -3.2, -12.6)
+fence_x(-12.6, -11.4, -3.2); fence_x(-10.35, -9.95, -3.2); fence_z(-3.2, -2.66, -9.95)      # side return with a gate gap (x -11.4..-10.35) to the side yard
+o = new_obj('fence_back', bm); o.data.materials.append(MATS['fence'])
 # downpipes
 for x, y1 in ((BX0+.08, gy(BX0)+.1), (EX1-.1, YS)):
     box('pipe', x-.04, x+.04, .05, y1, BZ1+.02, BZ1+.1, 'fascia')
@@ -190,7 +219,27 @@ for i,(a,b,lo,hi) in enumerate(WC): window('wc%d'%i, 'z-', BZ0, a,b,lo,hi, True,
 for i,(a,b,lo,hi) in enumerate(WCS): window('wcs%d'%i, 'x+', BX1, a,b,lo,hi, i == 1, mv=(.5,))
 window('wk', 'z-', BZ0, *KWIN, True, mv=(.5,), depth=.2)
 for i,c in enumerate(CL): window('cl%d'%i, 'z-', BZ0, c-.2, c+.2, CLY[0], CLY[1], False, depth=.2)
-window('gw', 'x-', GXL, -1.4, .2, 1.2, 2.2, False, mv=(.5,), depth=.2)
+window('gw', 'x-', GXL, -.9, .5, 1.2, 2.2, False, mv=(.5,), depth=.2)
+# back slider: black outer frame, a fixed panel (outer track, right) and the sliding panel (inner track, left), each its own frame
+def slider(a, b, lo, hi):
+    bm = bmesh.new(); fw = .05; zo = BZ0                                    # outer face of the back wall
+    for u0,u1,v0,v1 in [(a,a+fw,lo,hi),(b-fw,b,lo,hi),(a,b,hi-fw,hi)]: box_bm(bm, u0,u1, v0,v1, zo-.03, IZ0)
+    box_bm(bm, a, b, lo-.02, lo+.025, zo-.06, IZ0+.01)                      # sill / track
+    m = (a+b)/2; pf = .055
+    for (p0,p1,z0,z1) in [(m-.03, b-fw, zo+.05, zo+.09), (a+fw, m+.03, zo+.11, zo+.15)]:   # fixed (outer), sliding (inner)
+        for u0,u1,v0,v1 in [(p0,p0+pf,lo+.025,hi-fw),(p1-pf,p1,lo+.025,hi-fw),(p0,p1,lo+.025,lo+.025+pf+.03),(p0,p1,hi-fw-pf,hi-fw)]: box_bm(bm, u0,u1,v0,v1, z0,z1)
+    o = new_obj('slider_frame', bm); o.data.materials.append(MATS['trim'])
+    bm = bmesh.new()
+    box_bm(bm, m-.03+pf, b-fw-pf, lo+.025+pf+.03, hi-fw-pf, zo+.065, zo+.075)
+    box_bm(bm, a+fw+pf, m+.03-pf, lo+.025+pf+.03, hi-fw-pf, zo+.125, zo+.135)
+    o = new_obj('slider_glass', bm); o.data.materials.append(MATS['glassLit'])
+slider(*SLD)
+# garage side door: slab door (dark) in a trim frame
+bm = bmesh.new(); a, b = GSD
+for u0,u1,v0,v1 in [(a,a+.06,.05,2.1),(b-.06,b,.05,2.1),(a,b,2.04,2.1)]: box_bm(bm, GXL-.03, GXL+.06, v0, v1, u0, u1)
+o = new_obj('gsd_frame', bm); o.data.materials.append(MATS['trim'])
+box('gsd_door', GXL+.02, GXL+.07, .05, 2.04, a+.06, b-.06, 'garage')
+box('gsd_step', GXL-.75, GXL, .03, .09, a-.15, b+.15, 'conc')
 
 # tidy: every face gets the right material (great room inside painted, cut faces white, roof underside / edges)
 P, S, CUT, ROOF, SOF, FAS, CEIL = [MATS[k] for k in ('paint','stucco','cut','roof','soffit','fascia','ceil')]
@@ -232,7 +281,7 @@ for o in SC.objects:
             elif ax == 0: uv.data[li].uv = (-Z if n[0] > 0 else Z, Y)
             else: uv.data[li].uv = (X if -n[1] > 0 else -X, Y)
 # bevel the building's corners a touch so edges catch light like built walls
-for name in ('garage','entry','gr_back','gr_right','core','roof','garage_roof','porch_roof','tower','tower_cap','pad'):
+for name in ('garage','entry','gr_back','gr_right','core','roof','garage_roof','porch_roof','patio_roof','tower','tower_cap','pad','patio'):
     o = SC.objects[name]; md = o.modifiers.new('bv','BEVEL'); md.width = .012; md.segments = 2; md.limit_method = 'ANGLE'; md.angle_limit = math.radians(40)
     md.harden_normals = False; C.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=md.name)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(W, 'shell.blend'))

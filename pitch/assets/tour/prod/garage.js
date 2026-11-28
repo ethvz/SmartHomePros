@@ -1,6 +1,6 @@
 // Garage Door Controller: Chamberlain myQ Smart Garage Control hub (MYQ-G0401), 98.4 x 98.4 x 31 mm (depth measured from the angled photos; listings say 38 mm incl. the bracket).
-// One moulded superellipse body (n = 3, no straight sides): grey base flaring 1.9 mm out to the wall, flush colour split at
-// z = 10 mm into the white cover, big R6 roll into a gently domed face. A real 6 mm deep soft-walled light well holds a raised
+// One moulded superellipse body (n = 3, no straight sides): grey shell curved round at the back, coming up the sides to a thin
+// grey rim flush with the white, gently domed face. A real 6 mm deep soft-walled light well holds a raised
 // frosted lens over a 3 x 4 LED array; printed CHAMBERLAIN, zig-zag vent slots, myQ connected, three near-flush pill buttons
 // with hairline grooves, and the ribbed power-cord boot on the right side with the white cord running down the wall.
 export default H => {
@@ -36,7 +36,7 @@ export default H => {
   /* ---------- materials ---------- */
   const grey = new THREE.MeshPhysicalMaterial({ color: 0xb9b9b7, roughness: .58, clearcoat: .05 });
   const white = new THREE.MeshPhysicalMaterial({ color: 0xf1f1ef, roughness: .4, clearcoat: .15, clearcoatRoughness: .45 });
-  const bodyM = splitMat(grey, white, 'z', mm(10), mm(.2), 0x8e8e8c);
+  const bodyM = splitMat(grey, white, 'z', mm(29.47), mm(.15), 0xb0b0ae);   // grey shell up to the face; white only on the face itself
   const lensM = new THREE.MeshPhysicalMaterial({ color: 0xdedbd0, roughness: .05, clearcoat: .3, clearcoatRoughness: .1, specularIntensity: .25, envMapIntensity: .25, transparent: true, opacity: .1, depthWrite: false });   // keeps its sheen low so the well behind it reads
   const boardM = new THREE.MeshStandardMaterial({ color: 0x3e443c, roughness: .7 });
   const ledM = new THREE.MeshPhysicalMaterial({ color: 0xd8ab30, roughness: .35, emissive: 0xffb820, emissiveIntensity: .12, clearcoat: .6 });
@@ -45,14 +45,15 @@ export default H => {
   const cordM = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .45, clearcoat: .2 });
 
   /* ---------- body + face + light well: one watertight shell ---------- */
-  const N = 160, A0 = 49.2, A1 = 46.4, RR = 5.5, ZV = 24.0, ZE = 29.5, AF = A1 - RR;        // AF: where the roll meets the face
+  const N = 160, A0 = 49.2, A1 = 49.2, RR = 3.5, ZV = 26.0, ZE = 29.5, AF = A1 - RR, RB = 8;   // AF: where the roll meets the face; RB: the back's big curve
   const dome = (x, y) => { const rho = Math.cbrt(Math.abs(x) ** 3 + Math.abs(y) ** 3); return ZE + 1.5 * (1 - Math.min(1, rho / AF) ** 2); };   // mm
   const T = [...Array(N)].map((_, i) => i / N * Math.PI * 2);
   const ringA = (a, z) => T.map(t => { const [x, y] = sq(a, t); return [mm(x), mm(y), mm(z)]; });
   const rings = [];
-  for (let i = 0; i <= 5; i++) { const q = i / 5 * Math.PI / 2; rings.push(ringA(A0 - 1.5 * (1 - Math.sin(q)), 1.5 * (1 - Math.cos(q)))); }
-  for (let i = 1; i <= 8; i++) { const t = i / 8; rings.push(ringA(A0 - (A0 - A1) * t ** 1.5, 1.5 + 8.5 * t)); }
-  rings.push(ringA(A1, 15), ringA(A1, 19.5), ringA(A1, ZV));
+  // grey shell (renders): curved round at the back on a big R8, straight grey sides all the way forward, a small R3.5 roll onto
+  // the front where a thin grey rim frames the white face flush
+  for (let i = 0; i <= 12; i++) { const q = i / 12 * Math.PI / 2; rings.push(ringA(A0 - RB * (1 - Math.sin(q)), RB * (1 - Math.cos(q)))); }
+  rings.push(ringA(A1, 13), ringA(A1, 18), ringA(A1, 22), ringA(A1, ZV));
   for (let i = 1; i <= 10; i++) { const q = i / 10 * Math.PI / 2; rings.push(ringA(A1 - RR * (1 - Math.cos(q)), ZV + RR * Math.sin(q))); }
   // pocket opening: rounded rect 34 x 32, r 10, centred (0, 1); each face ray runs from the pocket centre to the outer ring point
   const PC = [0, -.5], PW = 35.5, PH = 34, PR = 10.5;
@@ -140,10 +141,10 @@ export default H => {
   { const prof = [[3.05, -1.0], [3.05, 1.0]]; for (let k = 0; k < 5; k++) { const y0 = 1.8 + k * 2.6; prof.push([2.95 - k * .1, y0], [3.3 - k * .1, y0 + .6], [3.3 - k * .1, y0 + 1.3], [2.95 - k * .1, y0 + 1.9]); }
     prof.push([2.3, 15.0], [1.9, 15.7], [1.6, 16.0], [0, 16.1]);
     const boot = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(mm(r), mm(y))), 48), cordM); boot.rotation.z = -Math.PI / 2; boot.castShadow = true;
-    add(g, boot, mm(47.95), mm(-1.5), mm(6.5));
+    add(g, boot, mm(49.15), mm(-1.5), mm(12));
     const sock = new THREE.Mesh(new THREE.RingGeometry(mm(3.05), mm(3.8), 48), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    sock.rotation.y = Math.PI / 2; add(g, sock, mm(47.97), mm(-1.5), mm(6.5));   // dark socket round the boot
-    const curve = new THREE.CatmullRomCurve3([[63.6, -1.5, 6.5], [67, -3.5, 6.0], [69.5, -11, 5.2], [70.5, -25, 3.2], [70.6, -50, 2.0], [70.4, -80, 1.9]].map(([x, y, z]) => new THREE.Vector3(mm(x), mm(y), mm(z))));
+    sock.rotation.y = Math.PI / 2; add(g, sock, mm(49.17), mm(-1.5), mm(12));   // dark socket round the boot
+    const curve = new THREE.CatmullRomCurve3([[64.8, -1.5, 21.8], [68.2, -3.5, 19], [70.7, -11, 12], [71.7, -25, 6], [71.8, -50, 3.6], [71.6, -80, 3.4]].map(([x, y, z]) => new THREE.Vector3(mm(x), mm(y), mm(z))));
     const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, mm(1.5), 16, false), cordM); cord.castShadow = true; cord.scale.z = .55; add(g, cord);   // flat twin-lead
     if (new URLSearchParams(location.search).get('part') === 'nocord') { g.remove(cord); g.remove(boot); g.remove(sock); } }   // DEBUG
   g.userData.parts = parts;
