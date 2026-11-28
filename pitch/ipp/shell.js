@@ -38,7 +38,7 @@
       t.insertAdjacentHTML('beforeend', '<img class="cp ippalt ipp-' + k + '" src="assets/cat/' + src + '.webp?v=176" alt="" draggable="false"><div class="cl ippalt">' + NAME[k] + '</div>');
     });
   };
-  whole();
+  /* whole(); retired: iPad portrait keeps the landscape zoom and crop */
 
   const orig = window.homeLayout;
   if (typeof orig === 'function') {

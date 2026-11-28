@@ -13,18 +13,8 @@ html.ipp #homeTrack,html.ipp #p-home .hpane{height:calc(var(--H,1485px) - var(--
 /* All grid: tiles are placed by ipp/shell.js (two-column portrait grid built like the landscape one) */
 html.ipp #allTiles .ht.abs img.cp{height:60%}
 html.ipp #allTiles .ht .cl{font-size:15px!important}
-/* whole-product cut-outs (added by ipp/shell.js) replace the cropped landscape artwork of hub / cameras / keypad / app */
-.ippalt{display:none}
-html.ipp .ht>.ippalt,html.ipp #flipLayer :is(.fa,.fb)>.ippalt{display:block}
-html.ipp #flipLayer :is(.fa,.fb):has(>img.ippalt)>img:not(.ippalt){display:none!important}
-html.ipp :is(.ht,.fa,.fb):has(>img.ippalt)>.hubt{display:none!important}
-html.ipp #allTiles .ht[data-k=shp2]::after,html.ipp #flipLayer .ht[data-f=shp2] .sm::after{content:none!important}
-/* name at the bottom like every other tile, above the glass layer (.lg refracts what sits under it) */
-html.ipp :is(.ht,.fa,.fb)>.cl.ippalt{top:auto!important;bottom:7%!important;z-index:3}
-html.ipp .hcat .ht[data-k=shp2]:has(img[src*="scr.webp"])>.cl.ippalt.ippalt{top:auto!important;bottom:7%!important;font-size:16px!important;color:rgba(255,255,255,.62)!important}
-html.ipp .ht:has(>img.ippalt)>img:not(.ippalt){display:none!important}
-html.ipp :is(.ht,.fa,.fb)>img.ippalt{transform:translate(-50%,-50%)!important;object-fit:contain!important}
-
+/* tiles keep the landscape artwork (same zoom and crop as iPad landscape), centred in each tile */
+html.ipp #allTiles .ht[data-k=ocspot]>img{top:auto!important;bottom:0!important;height:auto!important;aspect-ratio:375/286}   /* taller tile here: same zoom as landscape, resting on the bottom */
 /* category panes: the rows dissolve into one 12-column grid so tiles keep landscape proportions on the taller screen */
 html.ipp .hcat{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px!important;
   grid-auto-flow:row dense;align-content:stretch}

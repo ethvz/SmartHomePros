@@ -1410,8 +1410,8 @@ fit(); addEventListener('resize', () => { fit(); dirty = 3; });
 /* ---- framing: where the Hub sits on screen in Fast Pitch's Modes, Hardware and Specs views (pixel targets in this frame) ---- */
 const lerp = (a,b,t) => a + (b-a)*t, lp = (A,B,t) => ({ cx:lerp(A.cx,B.cx,t), cy:lerp(A.cy,B.cy,t), w:lerp(A.w,B.w,t), th:lerp(A.th,B.th,t), ph:lerp(A.ph,B.ph,t) });
 function presets(){ const Wi = innerWidth, Hi = innerHeight, tab = MODE.cur==='table', P = FR.pre || { modes:{a0:120, a1:Wi-222, top:150, bot:Hi-60}, hw:{cx:Wi/2, cy:Hi*.48, w:702}, sp:{cx:Wi*.3, cy:Hi*.45, w:480} };
-  const m = P.modes, kt = Math.max(0, Math.min(1, MODE.t||0)), mcx = Wi/2, w = Math.min(2*Math.min(mcx-m.a0, m.a1-mcx)*.92, 1.44*(Hi-2*Math.max(m.top, Hi-m.bot)-60)) * .88 * (1-.14*kt);   // centred on the screen, a little zoomed out
-  return { modes:{ cx:mcx, cy:Hi/2 + 10*kt, w, th:0, ph:Math.PI/2 - .4*kt },   // tabletop: look down onto the tilted glass
+  const m = P.modes, kt = Math.max(0, Math.min(1, MODE.t||0)), mcx = m.cx!=null ? m.cx : Wi/2, mh = m.cy!=null ? m.bot-m.top : Hi-2*Math.max(m.top, Hi-m.bot), w = Math.min(2*Math.min(mcx-m.a0, m.a1-mcx)*.92, 1.44*(mh-60)) * .88 * (1-.14*kt);   // a box above the Modes pill when the page gives one (cy), else centred on the screen   // centred on the screen, a little zoomed out
+  return { modes:{ cx:mcx, cy:(m.cy!=null ? m.cy : Hi/2) + 10*kt, w, th:0, ph:Math.PI/2 - .4*kt },   // tabletop: look down onto the tilted glass
            hw:{ cx:P.hw.cx, cy:P.hw.cy, w:P.hw.w, th:0, ph:Math.PI/2 },
            sp:{ cx:P.sp.cx, cy:P.sp.cy, w:P.sp.w, th:-.72, ph:tab ? 1.12 : 2.0 } }; }
 const P0 = new THREE.Vector3(), Pt = new THREE.Vector3(), dirV = new THREE.Vector3(), rgt = new THREE.Vector3(), upv = new THREE.Vector3(), Y = new THREE.Vector3(0,1,0);
