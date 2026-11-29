@@ -316,22 +316,22 @@ html.fl #cFeats{bottom:var(--featB)!important}
    catches the rim, a soft inner glow for thickness. Chromium also bends the scene at the edges (html.lgr: an SVG lens map in
    backdrop-filter); Safari has no SVG backdrop filters, so on iPad the rim highlights carry the lens look. Moving glass (rail tiles,
    orbiting benefit boxes, hotspot dots) stays without backdrop blur on iPad (Safari re-blurs every layer every frame). */
-:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.1));
-  --lgEdge:inset 0 0 0 .5px rgba(255,255,255,.42),inset 1.5px 2px 1px -1px rgba(255,255,255,.85),inset -1.5px -2px 1.5px -1px rgba(255,255,255,.42),inset 0 0 22px -6px rgba(255,255,255,.4),inset 0 -10px 18px -14px rgba(255,255,255,.35);
-  --lgDrop:0 10px 30px -6px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.12);
-  --lgBlur:blur(5px) saturate(1.9) brightness(1.1) contrast(1.05)}
-html.lgr{--lgBlur:url(#lgLens) blur(2.5px) saturate(1.9) brightness(1.1) contrast(1.05)}
+:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,0) 62%,rgba(255,255,255,.04));
+  --lgEdge:inset 0 0 0 .5px rgba(255,255,255,.26),inset 1px 1.2px .5px -.5px rgba(255,255,255,.55),inset -1px -1.2px .5px -.5px rgba(255,255,255,.2);
+  --lgDrop:0 8px 22px -8px rgba(0,0,0,.28);
+  --lgBlur:blur(2px) saturate(1.6) brightness(1.05)}
+html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
 .glass,.dmPill,#card,#cFeats .feat,#cFeats.orb .feat,#railIn .pi,#dmScenes,#dmAct,#hint,#back,#seg{
   background:var(--lgTint)!important;border:0!important;box-shadow:var(--lgEdge),var(--lgDrop)!important;
   -webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-#cFeats .feat,#cFeats.orb .feat{background:var(--lgTint),rgba(12,14,17,.3)!important}
+#cFeats .feat,#cFeats.orb .feat{background:var(--lgTint),rgba(12,14,17,.16)!important}
 #cFeats .feat b,#cFeats .feat p{text-shadow:0 1px 4px rgba(0,0,0,.65)}
 #card #dmAct{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cFeats .feat::before{background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%)!important}
 /* buttons inside glass: a drop of glass in the glass */
 #card #prev,#card #next,#card #cX,#card #dmAct button:not(.pri),#seg button,#dmPad .ks button,#dmScenes button{
-  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04))!important;
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),inset 1px 1.5px 1px -1px rgba(255,255,255,.8),inset -1px -1.5px 1px -1px rgba(255,255,255,.3)!important;border:0!important}
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01))!important;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.24),inset .5px 1px .5px -.5px rgba(255,255,255,.5)!important;border:0!important}
 #card #cX{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.14))!important}
 /* tinted glass for what is on */
 #railIn .pi[aria-current="true"],#seg button[aria-pressed="true"]{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 50%,rgba(255,255,255,.18))!important;color:#fff!important}
@@ -340,11 +340,11 @@ html.lgr{--lgBlur:url(#lgLens) blur(2.5px) saturate(1.9) brightness(1.1) contras
 #card #dmAct button.pri,.emb #card #cOpen,#cOpen{background:linear-gradient(180deg,rgba(80,255,205,.95),rgba(5,229,175,.92))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,90,65,.3),0 6px 18px -4px rgba(5,229,175,.55)!important;text-shadow:none;color:#04110d!important}
 /* hotspot rings: clear glass beads */
 .hs .dot{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,rgba(255,255,255,.02) 70%)!important;border:0!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset -1px -2px 3px rgba(255,255,255,.35),0 0 14px rgba(140,200,255,.25),0 2px 6px rgba(0,0,0,.3)!important}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset -1px -2px 2px rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.25)!important}
 .hs .lbl{background:var(--lgTint),rgba(14,16,18,.38)!important;box-shadow:var(--lgEdge),0 4px 12px rgba(0,0,0,.3)!important;border-radius:8px!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 /* iPad / iPhone (WebKit): moving glass keeps no backdrop blur, so it gets a touch more body to stay readable */
 html.wk #railIn .pi,html.wk #cFeats.orb .feat,html.wk .hs .lbl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.wk #railIn .pi,html.wk #cFeats.orb .feat{background:var(--lgTint),rgba(22,24,28,.4)!important}
+html.wk #railIn .pi,html.wk #cFeats.orb .feat{background:var(--lgTint),rgba(22,24,28,.22)!important}
 html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important}
 #railIn .pi span,#railIn .pi b{text-shadow:0 1px 3px rgba(0,0,0,.55)}
 </style>
@@ -357,13 +357,13 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-  <feImage id="lgMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".06" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <feImage id="lgMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".11" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>/* liquid-glass lens map (Chromium only): a rounded-rect edge band that pushes the backdrop inward, like thick glass at its rim */
 (function(){ var H=document.documentElement, ua=navigator.userAgent, wk=/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua) || /iP(ad|hone)/.test(ua) || (navigator.maxTouchPoints>1 && /Macintosh/.test(ua));
   if(wk){ H.classList.add('wk'); return; }
   if(!(window.CSS && CSS.supports('backdrop-filter','url(#lgLens)'))) return;
   var N=128, c=document.createElement('canvas'); c.width=c.height=N; var x=c.getContext('2d'), d=x.createImageData(N,N);
-  for(var j=0;j<N;j++) for(var i=0;i<N;i++){ var u=(i+.5)/N*2-1, v=(j+.5)/N*2-1, ax=Math.abs(u), ay=Math.abs(v), e=1-Math.max(ax,ay), b=.22, k=e<b?Math.pow(1-e/b,2):0, l=Math.hypot(u,v)||1, o=(j*N+i)*4;
+  for(var j=0;j<N;j++) for(var i=0;i<N;i++){ var u=(i+.5)/N*2-1, v=(j+.5)/N*2-1, ax=Math.abs(u), ay=Math.abs(v), e=1-Math.max(ax,ay), b=.3, k=e<b?Math.pow(1-e/b,1.6):0, l=Math.hypot(u,v)||1, o=(j*N+i)*4;
     d.data[o]=128-127*k*u/l*.9; d.data[o+1]=128-127*k*v/l*.9; d.data[o+2]=128; d.data[o+3]=255; }
   x.putImageData(d,0,0); document.addEventListener('DOMContentLoaded',function(){ var m=document.getElementById('lgMap'); m.setAttribute('href',c.toDataURL()); H.classList.add('lgr'); }); })();</script>
 <canvas id="scene" aria-label="3D model of a home with Vivint products"></canvas>
@@ -1723,7 +1723,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 48;
+const TOURV = 49;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
