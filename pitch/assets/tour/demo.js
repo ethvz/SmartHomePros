@@ -67,7 +67,7 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(false); return; }
   setFly(f, p0, t0);
-  const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } } };
+  const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } else res(false); } };
   const move = now => { if(state.fly !== f){ perFrame.delete(step); res(false); return; }
     const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
     if(walkC){ const pos = walkC.getPointAt(e); walkC.getPointAt(Math.min(1, e + 1.2/L), tmpA); tmpL.subVectors(tmpA, pos); tmpL.y = 0;
@@ -619,13 +619,13 @@ function fromApp(type, d){ if(MODE.run) return;
   if(type === 'lock' && d.k === 'front'){ if(M.locked !== d.lock) device('lock', d.lock); }
   if(type === 'gar' && d.k === 'main'){ if(M.garageOpen !== d.open) device('garage', d.open); }
   if(type === 'sec'){ if(d.k !== M.arm) automation(d.k === 'dis' ? 'disarm' : d.k, { from:'app' }); }
-  if(type === 'th' && d.k === 'hall'){ clearTimeout(appTh); appTh = setTimeout(() => { appTh = null; if(d.mode === 'off'){ if(M.th.mode !== 'off') sequence('dev-therm', async () => { caption('Thermostat', 'Off', ['temp']); await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUDO_therm(); capDone('Thermostat off'); await wait(.6); }); return; }
+  if(type === 'th' && d.k === 'hall'){ clearTimeout(appTh); appTh = setTimeout(() => { appTh = null; if(MODE.run) return;   /* something else started meanwhile: the app is put back in step when it ends */ if(d.mode === 'off'){ if(M.th.mode !== 'off') sequence('dev-therm', async () => { caption('Thermostat', 'Off', ['temp']); await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUDO_therm(); capDone('Thermostat off'); await wait(.8); }); return; }
       if(d.set !== M.th.sp || d.mode !== M.th.mode){ M.th.mode = d.mode; device('therm', d.set); } }, 900); }
   if(type === 'light'){ const S = APP.api.state, on = !!(S.light[3] || S.light[4]); if(on === (M.lights > .5)) return;
-    sequence('dev-lights', async () => { caption('Lights', on ? 'Lights on' : 'Lights off', ['bulb']); await fly(SH.great()); await LIT.to(on ? 1 : .15, 1.4); capDone(on ? 'Lights on' : 'Lights off'); await wait(.5); }); }
+    sequence('dev-lights', async () => { caption('Lights', on ? 'Lights on' : 'Lights off', ['bulb']); await fly(SH.great()); await LIT.to(on ? 1 : .15, 1.4); capDone(on ? 'Lights on' : 'Lights off'); await wait(.8); }); }
   if(type === 'deter'){ const ks = (d.keys || []).map(k => FROMAPP[k]).filter(k => k && M.deter[k] !== !!d.on); if(!ks.length) return;
-    sequence('dev-deter', async () => { caption('Smart Deter', d.on ? 'Turning deter on' : 'Turning deter off', ['eye']); await fly(SH.front()); setDeter(ks, d.on);
-      await wait(d.on ? 2.6 : 1.2); capDone(d.on ? 'Deter on · Scanning' : 'Deter off'); await wait(.6); }, { withHub:false }); }
+    sequence('dev-deter', async () => { caption('Smart Deter', d.on ? 'Turning deter on' : 'Turning deter off', ['eye']); await fly(ks.every(k => k === 'ocp') ? SH.back() : SH.front()); setDeter(ks, d.on);
+      await wait(d.on ? 2.6 : 1.2); capDone(d.on ? 'Deter on · Scanning' : 'Deter off'); await wait(.8); }, { withHub:false }); }
   if(type === 'sc') automation(d.k === 'leave' ? 'away' : d.k === 'bed' ? 'night' : 'welcome', d.k === 'arrive' ? { typed:true } : {});
 }
 const HUDO_therm = () => HUBDO.therm();
@@ -638,13 +638,16 @@ function context(){ if(MODE.kind === 'panel') return { kind:'panel' }; if(MODE.k
 async function restore(c){ document.body.classList.remove('dmMode'); setFill(0); state.idleAt = performance.now();
   if(c && c.kind === 'panel') return enterPanel(true);
   if(c && c.kind === 'app') return enterApp(true);
-  if(c && c.focus){ state.focus = null; T.focus(c.focus); return; }
+  if(c && c.focus){ state.focus = null; T.focus(c.focus); if(state.focus) return; }   // not shown any more (the host switched category meanwhile): the whole home
   T.overview(); }
 function panelPose(){ const p = P('hub'), g = p.model, c = g.localToWorld(SCR.c.clone()), n = V(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
   const s = g.scale.x, d = fitDist(SCR.w*s, SCR.h*s, .8, aspect() < 1 ? .56 : .68); return { pos:c.clone().addScaledVector(n, d), target:c }; }
-async function enterPanel(back){ if(MODE.run) return; await emu(); if(EMU.S && (EMU.S.open === 'sv' || EMU.S.open === 'pd')) emuClick('[data-act="close"]');   /* wake from the always-on view */ quietTour(); MODE.kind = 'panel'; MODE.lockCam = true; doneB.hidden = false; tryEl.classList.remove('vis'); hudOn();
-  if(!EMU.docked || !hubEl.classList.contains('vis')) showDock(true);
-  await fly(panelPose(), back ? 1.5 : 1.3); controls.enabled = false;
+async function enterPanel(back){ if(MODE.run) return; await emu(); if(MODE.run) return; if(EMU.S && (EMU.S.open === 'sv' || EMU.S.open === 'pd')) emuClick('[data-act="close"]');   /* wake from the always-on view */ pipCancel(hubEl, EMU); quietTour(); MODE.kind = 'panel'; MODE.lockCam = true; doneB.hidden = false; tryEl.classList.remove('vis'); hudOn();
+  const shown = EMU.docked && hubEl.classList.contains('vis');   // already on the glass: it rides along; otherwise it fades in on arrival (never drawn over a wall mid-flight)
+  if(!shown && EMU.docked) showDock(false);
+  const pose = panelPose(); if(!(await fly(pose, camera.position.distanceTo(pose.pos) > 2.5 ? null : back ? 1.5 : 1.3)) || MODE.kind !== 'panel') return;   // Done (or anything else) took the camera on the way
+  controls.enabled = false;
+  if(EMU.docked && !shown) showDock(true);
   if(!EMU.docked) await toDock();
   if(MODE.kind === 'panel') hubEl.classList.add('live'); }
 function padPose(k){ const p = P(k), g = p.model, keys = k === 'lock' ? parts('lock').keys : [...parts('keypad').keys, parts('keypad').stay, parts('keypad').away].filter(Boolean);
@@ -653,18 +656,19 @@ function padPose(k){ const p = P(k), g = p.model, keys = k === 'lock' ? parts('l
   const w = Math.max(Math.abs(sz.x*n.z) + Math.abs(sz.z*n.x), .01), h = sz.y;   // span across the device face
   const d = fitDist(w, h, aspect() < 1 ? .6 : .34, aspect() < 1 ? .4 : .5);
   return { pos:c.clone().addScaledVector(n, d).add(V(0, d*.06, 0)), target:c }; }
-const PAD = { k:null, code:'' };
+const PAD = { k:null, code:'' }; let padT = 0;   // padT: the one pending keypad action (a short beat after the key press)
+const padLater = (ms, fn) => { padT = setTimeout(() => { padT = 0; if(!MODE.run && (MODE.kind === 'lockpad' || MODE.kind === 'keypad')) fn(); }, ms); };
 function padDots(){ padEl.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i < PAD.code.length)); }
 async function enterPad(k){ if(MODE.run) return; emu(); quietTour(); MODE.kind = k === 'lock' ? 'lockpad' : 'keypad'; MODE.lockCam = true; PAD.k = k; PAD.code = ''; padDots();
   padEl.classList.remove('bad', 'ok'); padEl.hidden = false; doneB.hidden = false;
   padEl.querySelector('.ks').innerHTML = k === 'keypad' ? '<button data-k="away">Away</button><button data-k="stay">Stay</button>' : '';
-  await fly(padPose(k)); controls.enabled = false; }
-function leaveMode(){ const k = MODE.kind, pk = PAD.k; MODE.kind = null; setTimeout(hudOn, 0); MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hubEl.classList.remove('live'); appEl.classList.remove('live');
+  if(!(await fly(padPose(k))) || MODE.kind !== (k === 'lock' ? 'lockpad' : 'keypad') || MODE.run) return; controls.enabled = false; }
+function leaveMode(){ const k = MODE.kind, pk = PAD.k; clearTimeout(padT); padT = 0; MODE.kind = null; setTimeout(hudOn, 0); MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hubEl.classList.remove('live'); appEl.classList.remove('live');
   controls.enabled = true; document.body.classList.remove('dmMode');
-  if(k === 'panel'){ state.focus = null; T.focus('hub'); } else if(k === 'app'){ state.focus = null; T.focus('app'); } else if(pk){ state.focus = null; T.focus(pk); } else T.overview(); }
+  const fk = k === 'panel' ? 'hub' : k === 'app' ? 'app' : pk; if(fk){ state.focus = null; T.focus(fk); } if(!fk || !state.focus) T.overview(); }
 doneB.addEventListener('click', () => { if(MODE.run) return; leaveMode(); });
-padEl.querySelector('.ks').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const kp = parts('keypad'); pressKey(kp[b.dataset.k], GREEN);
-  setTimeout(() => automation(b.dataset.k === 'away' ? 'away' : 'stay', { from:'keypad' }), 350); });
+padEl.querySelector('.ks').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || padT || MODE.run) return; const kp = parts('keypad'); pressKey(kp[b.dataset.k], GREEN);
+  padLater(350, () => automation(b.dataset.k === 'away' ? 'away' : 'stay', { from:'keypad' })); });
 
 /* keys: the nearest key on screen to the tap (keys are small, so a near miss still counts) */
 function nearestKey(list, e){ let best = null, bd = 1e9; const W = innerWidth, H = innerHeight;
@@ -674,8 +678,8 @@ function nearestKey(list, e){ let best = null, bd = 1e9; const W = innerWidth, H
   if(!best) return null; const sp = list.length > 1 ? (() => { const a = list[0], b = list[1]; const pa = a.localToWorld(a.geometry.boundingBox.getCenter(V(0,0,0))).project(camera), pb = b.localToWorld(b.geometry.boundingBox.getCenter(V(0,0,0))).project(camera); return Math.hypot((pa.x - pb.x)/2*W, (pa.y - pb.y)/2*H); })() : 60;
   return best.d < Math.max(26, sp*.75) ? best : null; }
 const digitOf = m => (m.name || '').replace(/^key/, '');
-function padKey(m){ const d = digitOf(m); if(!/^\d$/.test(d) || PAD.code.length >= 4) return; pressKey(m, GREEN); PAD.code += d; padDots();
-  if(PAD.code.length === 4) setTimeout(padCheck, 260); }
+function padKey(m){ const d = digitOf(m); if(!/^\d$/.test(d) || PAD.code.length >= 4 || padT) return; pressKey(m, GREEN); PAD.code += d; padDots();
+  if(PAD.code.length === 4) padLater(260, padCheck); }
 async function padCheck(){ const ok = PAD.code === CODE, k = PAD.k;
   if(!ok){ padEl.classList.remove('bad'); void padEl.offsetWidth; padEl.classList.add('bad'); if(k === 'lock'){ LOCK.flash(BAD, 2); LOCK.shake(); } else KP.flashBad();
     await wait(.7); PAD.code = ''; padDots(); padEl.classList.remove('bad'); return; }
@@ -689,7 +693,7 @@ window.__tapHook = (ray, e) => {
   if(MODE.run){ nudgeSkip(); return true; }
   if(MODE.kind === 'lockpad'){ const n = nearestKey(parts('lock').keys || [], e); if(n) padKey(n.m); return true; }
   if(MODE.kind === 'keypad'){ const kp = parts('keypad'); const n = nearestKey([...(kp.keys || []), kp.stay, kp.away, kp.clear].filter(Boolean), e);
-    if(n){ if(n.m === kp.stay || n.m === kp.away){ pressKey(n.m); setTimeout(() => automation(n.m === kp.away ? 'away' : 'stay', { from:'keypad' }), 300); }
+    if(n && !padT){ if(n.m === kp.stay || n.m === kp.away){ pressKey(n.m); padLater(300, () => automation(n.m === kp.away ? 'away' : 'stay', { from:'keypad' })); }
       else if(n.m === kp.clear){ pressKey(n.m); PAD.code = ''; padDots(); } else padKey(n.m); } return true; }
   if(MODE.kind === 'panel' || MODE.kind === 'app') return true;
   const f = state.focus && state.focus.k;
@@ -757,6 +761,7 @@ function capStep(i, title){ const st = [...capEl.querySelectorAll('.st i')]; st.
 function capDone(title){ capEl.querySelectorAll('.st i').forEach(s => { s.classList.add('done'); s.classList.remove('cur'); }); if(title) capEl.querySelector('b').textContent = title; }
 function skip(){ if(!MODE.run || SKIP.on) return; if(performance.now() - MODE.runT0 < 800){ nudgeSkip(); return; } SKIP.on = true;
   hubEl.style.transition = 'none'; if(hubEl.classList.contains('pip')) hubEl.style.transform = pipMatrix(); appEl.style.transition = 'none'; if(appEl.classList.contains('pip')) appEl.style.transform = appPip();   // no half-way hub UI left floating
+  try { WH.a && WH.a.pause(); } catch(e){}
   flushAll(); }
 function nudgeSkip(){ const b = $('#dmSkip'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
 $('#dmSkip').addEventListener('click', e => { e.stopPropagation(); skip(); }); runShield.addEventListener('click', nudgeSkip); capEl.addEventListener('click', nudgeSkip);
@@ -766,13 +771,19 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
   const back = MODE.run ? null : context(), wasPanel = back && back.kind === 'panel', wasApp = back && back.kind === 'app'; MODE.back = back; MODE.viaApp = wasApp;
   MODE.run = name; MODE.runT0 = performance.now(); MODE.lockCam = true; PAD.k = null; padEl.hidden = true; doneB.hidden = true; quietTour(); actEl.classList.add('off'); runShield.hidden = false; setFill(1.6);
   if(wasApp){ await app(); await appToPip(); }   // started on the phone: the app floats, the hub only shows when the camera is at it
-  else { appShowDock(false); if(withHub){ await emu(); if(wasPanel && EMU.docked) await toPip(); else if(!hubEl.classList.contains('pip') || !hubEl.classList.contains('vis')) await toPip(); } }
-  try { await body(); } catch(e){ console.warn('demo', name, e); }
-  const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); EMU.pipWant = APP.pipWant = false;   // never carried into the next flight
+  else { appShowDock(false); if(withHub){ await Promise.race([emu(), wait(3)]);   // a hub that will not load never holds the house up
+      if(EMU.S){ if(wasPanel && EMU.docked) await toPip(); else if(!hubEl.classList.contains('pip') || !hubEl.classList.contains('vis')) await toPip(); } } }
+  try { await body(); } catch(e){ console.warn('demo', name, e); failed(); }
+  const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
   await wait(wasSkip ? .2 : 1.1); capEl.classList.add('off'); runShield.hidden = true; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; hudOn(); reconcile();
   if(wasPanel){ await restore({ kind:'panel' }); }
   else { hubEl.classList.remove('vis'); setTimeout(() => { if(MODE.kind !== 'panel' && !MODE.run && !(state.focus && state.focus.k === 'hub')){ hubEl.classList.remove('pip'); showDock(false); } }, 500); await restore(back); }
-  syncAct(); }); return queue; }
+  syncAct(); }).catch(e => { console.warn('demo queue', e); bail(); }); return queue; }   // one failure never blocks every later sequence
+/* a sequence threw half-way: nothing is left ringing, open or scanning */
+function failed(){ if(M.alarm || redEl.classList.contains('on')){ SMOKE.off(); M.alarm = false; M.arm = 'dis'; try { HUBDO.clearAlarm(); } catch(e){} } M.door = 0;
+  if(DT.auto){ DT.auto = false; setDeter(DCAM, false); } }
+function bail(){ SKIP.on = false; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; capEl.classList.add('off'); runShield.hidden = true; padEl.hidden = true; doneB.hidden = true;
+  hubEl.classList.remove('live'); appEl.classList.remove('live'); controls.enabled = true; document.body.classList.remove('dmMode'); hudOn(); try { T.overview(); } catch(e){} }
 /* make every device match the model in one go (after a skip) */
 function settle(){ GAR.place(M.garage = M.garageOpen ? 1 : 0); GAR.leds(0); const t = parts('lock').turn; if(t) t.rotation.z = M.locked ? 0 : -Math.PI/2;
   LAMP.apply(M.lamp ? 1 : 0);
@@ -784,9 +795,10 @@ function settle(){ GAR.place(M.garage = M.garageOpen ? 1 : 0); GAR.leds(0); cons
 function device(k, v){
   if(k === 'therm' && !MODE.run && !MODE.kind && state.focus && state.focus.k === 'therm'){ TH.to(v); setTimeout(() => HUBDO.therm(), 0); return; }   // already looking at it
   return sequence('dev-' + k, async () => {
-    if(k === 'lock'){ caption('Smart Lock', v ? 'Locking…' : 'Unlocking…', ['lock']); HUBDO.lock(v); await fly(SH.lock()); await LOCK.set(v); capDone(v ? 'Front door locked' : 'Front door unlocked'); await wait(.6); }
-    if(k === 'garage'){ caption('Garage', v ? 'Opening…' : 'Closing…', ['garage']); HUBDO.garage(v); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(v)]); capDone(v ? 'Garage open' : 'Garage closed'); }
-    if(k === 'plug'){ caption('Smart Plug', v ? 'Lamp on' : 'Lamp off', ['bulb']); await fly(SH.plug()); await LAMP.set(v); capDone(v ? 'Lamp on' : 'Lamp off'); await wait(1.6); }
+    if(k === 'lock'){ caption('Smart Lock', v ? 'Locking…' : 'Unlocking…', ['lock']); HUBDO.lock(v); const c = P('lock').center, near = !inside(camera.position) && camera.position.distanceTo(c) < 3.5;   // at the door, outside (its product view): round to the inside like Welcome Home, not up over the roof
+      await (near ? fly(SH.lock(), 1.9, { orbit:c.clone(), via:-1 }) : fly(SH.lock())); await LOCK.set(v); capDone(v ? 'Front door locked' : 'Front door unlocked'); await wait(.8); }
+    if(k === 'garage'){ caption('Garage', v ? 'Opening…' : 'Closing…', ['garage']); HUBDO.garage(v); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(v)]); capDone(v ? 'Garage open' : 'Garage closed'); await wait(.8); }
+    if(k === 'plug'){ caption('Smart Plug', v ? 'Lamp on' : 'Lamp off', ['bulb']); await fly(SH.plug()); await LAMP.set(v); capDone(v ? 'Lamp on' : 'Lamp off'); await wait(.8); }
     if(k === 'therm'){ caption('Thermostat', `Set to ${v}°`, ['temp']); await fly(SH.therm()); await TH.to(v); HUBDO.therm(); capDone(`${v}° · ${TH.active() === 'heat' ? 'Heating' : TH.active() === 'cool' ? 'Cooling' : 'Holding'}`); await wait(.8); }
   }); }
 /* the hub asked for something */
@@ -794,11 +806,11 @@ function fromHub(k, v){ if(MODE.run && k !== 'arm') return;
   if(k === 'lock'){ if(M.locked === v) return; device('lock', v); }
   if(k === 'garage'){ if(M.garageOpen === v) return; device('garage', v); }
   if(k === 'therm'){ const S = EMU.S; if(!S) return; const sp = S.th.sp, mode = S.th.mode === 'auto' ? M.th.mode : S.th.mode;
-    if(sp === M.th.sp && mode === M.th.mode) return; M.th.mode = mode; if(MODE.run) { TH.to(sp, mode); return; }
+    if(sp === M.th.sp && mode === M.th.mode) return; M.th.mode = mode;
     if(hubEl.classList.contains('live') && thermTimer){ TH.to(sp, mode); clearTimeout(thermTimer); thermTimer = setTimeout(() => { thermTimer = null; }, 1500); return; }
     thermTimer = setTimeout(() => { thermTimer = null; }, 1500);
     sequence('dev-therm', async () => { caption('Thermostat', `Set to ${sp}°`, ['temp']); await fly(SH.therm()); await TH.to(EMU.S.th.sp, mode); await wait(1.4); while(EMU.S.th.sp !== M.th.sp){ await TH.to(EMU.S.th.sp, mode); await wait(1.2); }
-      capDone(`${M.th.sp}° · ${TH.active() === 'heat' ? 'Heating' : TH.active() === 'cool' ? 'Cooling' : 'Holding'}`); await wait(.6); }); }
+      capDone(`${M.th.sp}° · ${TH.active() === 'heat' ? 'Heating' : TH.active() === 'cool' ? 'Cooling' : 'Holding'}`); await wait(.8); }); }
   if(k === 'arm') automation(v === 'dis' ? 'disarm' : v, { from:'hub' }); }
 let thermTimer = null;
 
@@ -811,10 +823,10 @@ function automation(name, o = {}){
     const away = name === 'away';
     caption('Automation', away ? 'Arm Away' : 'Arm Stay', away ? ['garage', 'lock', 'bulb', 'temp', 'shield'] : ['garage', 'lock', 'shield']);
     M.arm = name; paintArm();
-    capStep(0, M.garageOpen ? 'Closing the garage' : 'Garage closed'); await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); if(!M.garageOpen) await wait(.5);
+    capStep(0, M.garageOpen ? 'Closing the garage' : 'Garage closed'); if(M.garageOpen){ await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); await wait(.3); } else await wait(.5);   // already shut: no trip outside
     capStep(1, 'Locking the doors'); HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.3);
-    if(away){ capStep(2, 'Lights off'); await fly(SH.great()); await LIT.to(.15, 1.6);
-      capStep(3, `Eco mode ${ECO}°`); await fly(SH.therm()); await TH.to(ECO, 'cool'); HUBDO.therm(); await wait(.5); }
+    if(away){ capStep(2, 'Lights off'); if(M.lights > .2){ await fly(SH.great()); await LIT.to(.15, 1.6); } else await wait(.4);
+      capStep(3, `Eco mode ${ECO}°`); if(M.th.sp !== ECO || M.th.mode !== 'cool'){ await fly(SH.therm()); await TH.to(ECO, 'cool'); HUBDO.therm(); await wait(.5); } else await wait(.4); }
     capStep(away ? 4 : 2, away ? 'Armed Away' : 'Armed Stay'); await atHub(); HUBDO.home(); HUBDO.arm(name); paintArm(); await wait(1.6);
     capDone(away ? 'Armed Away' : 'Armed Stay'); await offHub(); await finale(); });
   if(name === 'welcome') return sequence('welcome', async () => {
@@ -833,13 +845,13 @@ function automation(name, o = {}){
   if(name === 'disarm' || name === 'kpok') return sequence('disarm', async () => {
     caption('Security', name === 'kpok' ? 'Code accepted' : 'Disarmed', ['shield']);
     M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
-    await Promise.all([LOCK.flash(GREEN, 1), M.lights < .9 ? LIT.to(1, 1.2) : null]); capDone('System disarmed'); await wait(.4); });
+    await Promise.all([LOCK.flash(GREEN, 1), M.lights < .9 ? LIT.to(1, 1.2) : null]); capDone('System disarmed'); await wait(.8); });
   if(name === 'night') return sequence('night', async () => {
-    caption('Automation', 'Goodnight', ['lock', 'garage', 'bulb', 'temp', 'shield']);
-    capStep(0, 'Doors locked'); HUBDO.lock(true); await fly(SH.lock()); if(M.door) await DOOR.swing(false, 1.4); await LOCK.set(true);
-    capStep(1, M.garageOpen ? 'Closing the garage' : 'Garage closed'); await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); await wait(.3);
-    capStep(2, 'Lights off'); await fly(SH.great()); await Promise.all([LIT.to(.15, 1.8), LAMP.set(false, 1.4)]);
-    capStep(3, 'Sleep 68°'); await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 72); await TH.to(68, 'cool'); HUBDO.therm(); await wait(.5);
+    caption('Automation', 'Goodnight', ['garage', 'lock', 'bulb', 'temp', 'shield']);   // the garage first (the only stop outside), then everything indoors in one pass
+    capStep(0, M.garageOpen ? 'Closing the garage' : 'Garage closed'); if(M.garageOpen){ await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); await wait(.3); } else await wait(.5);
+    capStep(1, 'Doors locked'); HUBDO.lock(true); await fly(SH.lock()); if(M.door) await DOOR.swing(false, 1.4); await LOCK.set(true); await wait(.3);
+    capStep(2, 'Lights off'); if(M.lights > .2 || M.lamp){ await fly(SH.great()); await Promise.all([LIT.to(.15, 1.8), LAMP.set(false, 1.4)]); } else await wait(.4);
+    capStep(3, 'Sleep 68°'); if(M.th.sp !== 68 || M.th.mode !== 'cool'){ await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 72); await TH.to(68, 'cool'); HUBDO.therm(); await wait(.5); } else await wait(.4);
     capStep(4, 'Armed Stay'); await atHub(); HUBDO.home(); M.arm = 'stay'; HUBDO.arm('stay'); paintArm(); await wait(1.6); await offHub();
     capDone('Goodnight'); await finale(); });
   if(name === 'smoke') return sequence('smoke', async () => {
@@ -1001,7 +1013,7 @@ function setDeter(keys, on){ keys.forEach(k => { if(!(k in M.deter)) return; M.d
 /* "Simulate visitor": someone walks up to the door at night, gets seen, lit and whistled at, lingers, gets whistled at again, leaves */
 function visitor(){ if(MODE.run) return; WH.prime();
   return sequence('deter', async () => {
-    const auto = !DCAM.some(k => M.deter[k]), cams = () => DCAM.filter(k => M.deter[k]);
+    const auto = DT.auto = !DCAM.some(k => M.deter[k]), cams = () => DCAM.filter(k => M.deter[k]);
     const lamp = M.lampAuto;
     caption('Smart Deter', 'Watching the yard', ['eye', 'person', 'bulb', 'clock', 'spk', ...(lamp ? ['home'] : [])]); capStep(0);
     const f = fly(SH.front()); if(auto){ await wait(.5); setDeter(DCAM, true); } await f; if(!SKIP.on) await wait(1.2);
@@ -1017,7 +1029,7 @@ function visitor(){ if(MODE.run) return; WH.prime();
     } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
     if(lamp){ capStep(5, 'Automation · Lamp on'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }
     capDone('Visitor deterred'); await wait(1);
-    if(auto){ setDeter(DCAM, false); }
+    if(auto){ DT.auto = false; setDeter(DCAM, false); }
   }, { withHub:false }); }
 /* scenes menu */
 $('#dmScB').addEventListener('click', e => { e.stopPropagation(); if(MODE.run) return; scenesEl.classList.toggle('off'); $('#dmScB').classList.toggle('on', !scenesEl.classList.contains('off')); });
@@ -1026,7 +1038,7 @@ scenesEl.addEventListener('click', e => { const b = e.target.closest('[data-sc]'
 addEventListener('pointerdown', e => { if(!scenesEl.classList.contains('off') && !e.target.closest('#dmScenes,#dmScB')){ scenesEl.classList.add('off'); $('#dmScB').classList.remove('on'); } }, true);
 $('#dmHubB').addEventListener('click', () => { if(MODE.run) return; if(MODE.kind === 'panel') return leaveMode(); if(MODE.kind) leaveModeQuiet(); enterPanel(); });
 $('#dmAppB').addEventListener('click', () => { if(MODE.run) return; if(MODE.kind === 'app') return leaveMode(); if(MODE.kind) leaveModeQuiet(); enterApp(); });
-function leaveModeQuiet(){ hubEl.classList.remove('live'); appEl.classList.remove('live'); MODE.kind = null; MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hudOn(); }
+function leaveModeQuiet(){ clearTimeout(padT); padT = 0; hubEl.classList.remove('live'); appEl.classList.remove('live'); MODE.kind = null; MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hudOn(); }
 function hudOn(){ $('#dmHubB').classList.toggle('on', MODE.kind === 'panel'); $('#dmAppB').classList.toggle('on', MODE.kind === 'app'); }
 addEventListener('keydown', e => { if(e.key === 'Escape'){ if(MODE.run) skip(); else if(MODE.kind) leaveMode(); } });
 addEventListener('resize', () => { if((MODE.kind === 'panel' || MODE.kind === 'app') && !MODE.run){ const p = MODE.kind === 'app' ? appPose() : panelPose(); camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); kick(); }
