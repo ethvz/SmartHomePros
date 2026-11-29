@@ -57,11 +57,7 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #spots{position:fixed;inset:0;pointer-events:none;z-index:3}
 /* depth of field on a product close-up: the frame's edges go soft once the camera lands, the product stays sharp (its centre and
    on-screen size are fed in as --px/--py/--rx/--ry every frame) */
-#dof{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .9s ease;-webkit-backdrop-filter:blur(16px) saturate(.9) brightness(.62);backdrop-filter:blur(16px) saturate(.9) brightness(.62);
-  -webkit-mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 48%,rgba(0,0,0,.7) 74%,#000 100%);
-  mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 48%,rgba(0,0,0,.7) 74%,#000 100%)}
-body.focus.dofon #dof{opacity:1}
-@media (prefers-reduced-motion:reduce){ #dof{transition:none} }
+
 .hs{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;will-change:transform}
 .hs .dot{position:absolute;inset:4px;border-radius:50%;background:rgba(10,16,16,.38);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 18px rgba(27,251,165,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hs .dot::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
@@ -371,7 +367,6 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
     d.data[o]=128-127*k*u/l*.9; d.data[o+1]=128-127*k*v/l*.9; d.data[o+2]=128; d.data[o+3]=255; }
   x.putImageData(d,0,0); document.addEventListener('DOMContentLoaded',function(){ var m=document.getElementById('lgMap'); m.setAttribute('href',c.toDataURL()); H.classList.add('lgr'); }); })();</script>
 <canvas id="scene" aria-label="3D model of a home with Vivint products"></canvas>
-<div id="dof" aria-hidden="true"></div>
 <div id="spots"></div>
 
 <header id="top">
@@ -664,6 +659,7 @@ const speckle = (base, n, a, blots, ba) => (g,w,h) => { g.fillStyle = base; g.fi
   for(let i=0;i<n;i++){ const d=rnd()<.55; g.fillStyle = d ? `rgba(0,0,0,${rnd()*a})` : `rgba(255,255,255,${rnd()*a})`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*1.6,1+rnd()*1.6); } };
 TXC.stucco = canvasTex(512,512, speckle('#f4f4f4', 30000, .08, 60, .012), [1.2,1.2]);
 TXC.roofVar = canvasTex(256,256, speckle('#e2e2e2', 0, 0, 70, .09), [9.5,7.3], false);   // weathering over the roof (aoMap)
+TXC.wallD = canvasTex(512,512, speckle('#f5f5f5', 26000, .055, 70, .02), [1.6,1.6]);   // painted drywall: faint roller texture and patching
 TXC.concD = canvasTex(512,512, speckle('#f2f2f1', 20000, .1, 80, .018), [2.0,2.0]);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.03, 400);
 
@@ -1075,14 +1071,25 @@ const SH_MAP = {stucco:M.siding, paint:M.paint, cut:M.cut, roof:M.roof, soffit:M
       const base = SH_MAP[(m.material.name||'').replace(/\.\d+$/,'')] || M.siding;
       if(shLM && base !== M.glassLit && base !== M.glassDark){
         /* grade: the outside sits low (dusk), the rooms stay bright so the cutaway is the brightest thing in frame */
-        const grade = (base === M.paint || base === M.ceil || base === M.cut) ? .64 : base === M.roof ? 1.5 : base === M.grass ? .8 : .32;
-        if(!cache.has(base)){ const bm = new THREE.MeshBasicMaterial({color:base.color.clone(), map:base.map||null, lightMap:shLM, lightMapIntensity:k*Math.PI*grade});
+        const grade = (base === M.paint || base === M.ceil || base === M.cut) ? .5 : base === M.roof ? 1.5 : base === M.grass ? .8 : .32;
+        if(!cache.has(base)){ const bm = new THREE.MeshBasicMaterial({color:base.color.clone(), map:base.map || ((base === M.paint || base === M.ceil || base === M.cut) ? TXC.wallD : base === M.siding ? TXC.stucco : null), lightMap:shLM, lightMapIntensity:k*Math.PI*grade});
           if(base === M.roof){ bm.aoMap = TXC.roofVar; bm.aoMap.channel = 0; bm.aoMapIntensity = 1; }   // large-scale weathering breaks up the shingle tile
           cache.set(base, bm); }
         m.material = cache.get(base); m.castShadow = m.receiveShadow = false;
       } else { m.material = base; m.castShadow = false; m.receiveShadow = !shLM; } });
     scene.add(o); done(); }).catch(e => { console.warn('house', e); done(); });
 }
+
+/* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a soft reflection of the room that
+   grows toward grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves */
+function gloss(m, rough, base, edge){
+  m.envMap = scene.environment; m.combine = THREE.AddOperation; m.reflectivity = 1;
+  m.onBeforeCompile = sh => { sh.uniforms.gR = {value:rough}; sh.uniforms.gB = {value:base}; sh.uniforms.gE = {value:edge};
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFr;')
+      .replace('#include <envmap_vertex>', '#include <envmap_vertex>\n#if defined(USE_ENVMAP) && !defined(ENV_WORLDPOS)\n vFr = pow(1. - clamp(dot(worldNormal, -cameraToVertex), 0., 1.), 4.);\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFr; uniform float gR, gB, gE;\n#include <cube_uv_reflection_fragment>')
+      .replace('#include <envmap_fragment>', '#ifdef USE_ENVMAP\n vec3 rv = normalize(vReflect + vec3(1e-4)); \n#ifdef ENVMAP_TYPE_CUBE_UV\n vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), gR).rgb;\n#else\n vec3 envC = vec3(.8);\n#endif\n\n float fr = clamp(vFr, 0., 1.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);\n outgoingLight += envC * mix(gB, gE, fr) * clamp(outgoingLight.g, 0., 2.) * 1.6;\n#endif'); };
+  m.customProgramCacheKey = () => 'gloss' + rough + base + edge; return m; }
 
 /* ------------------------------------------------------------------ baked lighting
    Every large diffuse surface (walls, floors, roof, lawn, hardscape, cabinets) gets a second UV set packed into one
@@ -1156,10 +1163,10 @@ BAKE.meshes = bakeTargets(); BAKE.density = packUV2(BAKE.meshes, BAKE.size);
 if(__PK['bake/lm.webp'] && !/nobake|bakeexport/.test(location.search)){
   const lm = texLoader.load(PK('bake/lm.webp')); lm.channel = 1; lm.colorSpace = THREE.SRGBColorSpace; lm.flipY = false;
   const LMK = await fetch(PK('bake/lm.json')).then(r=>r.json()).then(j=>j.k).catch(()=>2.5);
-  const K = LMK * Math.PI * .74, swap = new Map();   // same interior grade as the shell's rooms
+  const K = LMK * Math.PI * .56, swap = new Map();   // same interior grade as the shell's rooms
   const conv = m => { if(swap.has(m)) return swap.get(m);
     const n = new THREE.MeshBasicMaterial({color:m.color.clone(), map:m.map||null, lightMap:lm, lightMapIntensity:K});
-    if(m===M.floor || m===M.quartz || m===M.cab){ n.envMap = scene.environment; n.combine = THREE.MixOperation; n.reflectivity = m===M.floor ? .07 : .1; }
+    if(m===M.floor) gloss(n, .32, .03, .55); else if(m===M.quartz) gloss(n, .12, .05, .7); else if(m===M.cab) gloss(n, .25, .03, .5); else if(m===M.oak) gloss(n, .4, .02, .3);
     swap.set(m,n); return n; };
   for(const o of BAKE.meshes){ o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); o.castShadow = false; o.receiveShadow = false; }
   window.__baked = true;
@@ -1716,7 +1723,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 47;
+const TOURV = 48;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2175,13 +2182,61 @@ function updateViewOffset(dt){
 }
 
 /* keep the sharp zone of the close-up blur on the product: its screen centre and a radius from its real size */
-const dofEl = document.getElementById('dof'), dofV = new THREE.Vector3(); let dofS = '';
-function dofTrack(){ const p = state.focus; if(!p || !document.body.classList.contains('dofon')) return;
-  dofV.copy(p.bc || p.center).project(camera); const x = (dofV.x + 1)/2*innerWidth, y = (1 - dofV.y)/2*innerHeight;
+const dofV = new THREE.Vector3();
+function dofTrack(){ const p = state.focus; if(!p) return;
+  dofV.copy(p.bc || p.center).project(camera);
   const dist = camera.position.distanceTo(p.bc || p.center), rpx = (p.R || p.d*.25) / (dist * Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * innerHeight/2;
-  const rx = Math.max(rpx*2.5, Math.min(innerWidth, innerHeight)*.3), ry = Math.max(rpx*2.2, Math.min(innerWidth, innerHeight)*.26);
-  const k = `${x|0},${y|0},${rx|0},${ry|0}`; if(k === dofS) return; dofS = k;
-  dofEl.style.setProperty('--px', (x|0)+'px'); dofEl.style.setProperty('--py', (y|0)+'px'); dofEl.style.setProperty('--rx', (rx|0)+'px'); dofEl.style.setProperty('--ry', (ry|0)+'px'); }
+  const rx = Math.max(rpx*2.3, Math.min(innerWidth, innerHeight)*.28), ry = Math.max(rpx*2.0, Math.min(innerWidth, innerHeight)*.24);
+  POST.focusAt((dofV.x + 1)/2, (dofV.y + 1)/2, rx/innerWidth, ry/innerHeight); }
+
+/* ------------------------------------------------------------------ post: the frame is rendered in HDR, then one pass adds a soft
+   glow round bright lights, a filmic grade (neutral whites, deeper contrast), a vignette and fine grain; on a product close-up the
+   frame's edges go out of focus and fall darker, like a studio shot. Done in WebGL: a CSS backdrop blur over the canvas made Safari
+   re-blur the full screen every frame, which stalled touch on the iPad. tourLite / ?still skip it. */
+const POST = (() => {
+  const on = !LITE && !/still/.test(location.search);
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  const tri = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); tri.frustumCulled = false; const ps = new THREE.Scene(); ps.add(tri); const oc = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const blurM = new THREE.ShaderMaterial({uniforms:{t:{value:null}, d:{value:new THREE.Vector2()}, th:{value:0}}, vertexShader:vs, depthTest:false, depthWrite:false, toneMapped:false,
+    fragmentShader:`uniform sampler2D t; uniform vec2 d; uniform float th; varying vec2 vUv;
+      vec3 f(vec2 u){ return texture2D(t, u).rgb; }
+      void main(){ vec3 c = f(vUv)*.227027 + (f(vUv+d*1.384615)+f(vUv-d*1.384615))*.316216 + (f(vUv+d*3.230769)+f(vUv-d*3.230769))*.07027; gl_FragColor = vec4(c, 1.); }`});
+  const compM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, b:{value:null}, c:{value:new THREE.Vector2(.5,.5)}, r:{value:new THREE.Vector2(.3,.3)}, k:{value:0}, asp:{value:1}, seed:{value:0}},
+    vertexShader:vs, depthTest:false, depthWrite:false, toneMapped:false,
+    fragmentShader:`uniform sampler2D s, b; uniform vec2 c, r; uniform float k, asp, seed; varying vec2 vUv;
+      void main(){
+        vec3 sh = texture2D(s, vUv).rgb, bl = texture2D(b, vUv).rgb;
+        vec3 glow = max(bl - .78, 0.) * .5;                                   // bloom: the brightest parts (bulbs, lit shades, sun on white) bleed softly
+        float e = length((vUv - c) / r), m = smoothstep(.5, 1.05, e) * k;      // close-up: out of focus away from the product
+        vec3 col = mix(sh, bl * mix(1., .6, k), m) + glow;
+        col *= vec3(.975, 1., 1.03);                                          // white balance: take the orange cast off the walls
+        float g = dot(col, vec3(.2126,.7152,.0722)); col = mix(vec3(g), col, .93);   // a touch less saturation, more natural
+        col = mix(col, col*col*(3. - 2.*col), .18);                            // gentle filmic S-curve: richer shadows, softer highlights
+        vec2 q = (vUv - .5) * vec2(asp, 1.); col *= 1. - .2 * smoothstep(.45, 1.25, length(q));   // lens vignette
+        float n = fract(sin(dot(gl_FragCoord.xy + seed, vec2(12.9898, 78.233))) * 43758.5453);
+        gl_FragColor = vec4(col + (n - .5) / 255. * 2., 1.);                  // grain / dither: no banding in the soft gradients
+      }`});
+  let fb = null, rtA = null, rtB = null, W = 0, H = 0, k = 0, want = 0; const v2 = new THREE.Vector2();
+  const size = () => { renderer.getDrawingBufferSize(v2); if(v2.x === W && v2.y === H) return; W = v2.x; H = v2.y;
+    if(fb) fb.dispose(); fb = new THREE.FramebufferTexture(W, H); fb.minFilter = fb.magFilter = THREE.LinearFilter;
+    const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), o = {depthBuffer:false};
+    if(!rtA){ rtA = new THREE.WebGLRenderTarget(w, h, o); rtB = new THREE.WebGLRenderTarget(w, h, o); } else { rtA.setSize(w, h); rtB.setSize(w, h); } };
+  const pass = (src, dst) => { tri.material = blurM; blurM.uniforms.t.value = src; renderer.setRenderTarget(dst); renderer.render(ps, oc); };
+  return {
+    on,
+    focusAt(x, y, rx, ry){ compM.uniforms.c.value.set(x, y); compM.uniforms.r.value.set(rx, ry); },
+    draw(dt){
+      renderer.render(scene, camera); if(!on) return;   // the frame is drawn (tone-mapped, anti-aliased) as always; the pass works on a copy of it
+      want = state.focus && document.body.classList.contains('dofon') ? 1 : 0; k += (want - k) * Math.min(1, dt * (want ? 1.6 : 4));
+      size(); renderer.copyFramebufferToTexture(fb);
+      const ac = renderer.autoClear; renderer.autoClear = false;
+      const U = blurM.uniforms.d.value, sp = 1 + k * 1.6;
+      U.set(1.5/(W>>2), 0); pass(fb, rtA); U.set(0, 1.5/(H>>2)); pass(rtA.texture, rtB);
+      U.set(3*sp/(W>>2), 0); pass(rtB.texture, rtA); U.set(0, 3*sp/(H>>2)); pass(rtA.texture, rtB);
+      const cu = compM.uniforms; cu.s.value = fb; cu.b.value = rtB.texture; cu.k.value = k; cu.asp.value = W / H; cu.seed.value = (performance.now() % 997);
+      tri.material = compM; renderer.setRenderTarget(null); renderer.render(ps, oc); renderer.autoClear = ac; }
+  };
+})();
 
 /* ------------------------------------------------------------------ loop */
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w/h < .8 ? 52 : 38; camera.updateProjectionMatrix(); }
@@ -2211,7 +2266,7 @@ function frame(now){
   if(!STUDIO){ const c = camera.position, near = Math.hypot(c.x-TREE.position.x, c.z-TREE.position.z) < 2.8 && c.y < 8.5; if(TREE.visible === near) TREE.visible = !near; }   // never fly into the tree
   const nn = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)*.015, .02, .45);
   if(Math.abs(nn-camera.near) > .002){ camera.near = nn; camera.updateProjectionMatrix(); }
-  if(window.__warm || STUDIO) renderer.render(scene, camera);   // first frames wait for the shaders (compiled in the background below)
+  if(window.__warm || STUDIO) STUDIO ? renderer.render(scene, camera) : POST.draw(dt);   // first frames wait for the shaders (compiled in the background below)
   if(window.__still){ window.__stillN=(window.__stillN||0)+1; }
   if(window.__paused){ window.__resume=()=>{ window.__paused=false; window.__resume=null; requestAnimationFrame(t=>{ last=t; frame(t); }); }; return; }
   requestAnimationFrame(frame);
