@@ -21,7 +21,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 /* Layout: full-bleed 3D stage; floating glass controls on top (brand + mode switch), product rail at the bottom, detail card on the right (bottom sheet when narrow). Single dark look to match Fast Pitch. */
 :root{
   --bg:#030404; --glass:rgba(16,22,22,.78); --glass-2:rgba(255,255,255,.07); --line:rgba(255,255,255,.12);
-  --fg:#f3f5f4; --muted:#9aa6a3; --mint:#1bfba5; --vg:#05E5AF; --ink:#0b1412;
+  --fg:#f3f5f4; --muted:#9aa6a3; --mint:#05E5AF; --vg:#05E5AF; --ink:#0b1412;
   --f-display:"Vivint Sans",-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --f-body:"Vivint Sans",-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
   --ease:cubic-bezier(.2,.75,.2,1);
@@ -57,6 +57,7 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
    on-screen size are fed in as --px/--py/--rx/--ry every frame) */
 
 .hs{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;will-change:transform}
+.hs::before{content:"";position:absolute;inset:-6px;border-radius:50%}   /* a full-size tap target round the small ring */
 .hs .dot{position:absolute;inset:4px;border-radius:50%;background:rgba(10,16,16,.38);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 18px rgba(27,251,165,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hs .dot::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
 .hs .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--mint);opacity:0;animation:pulse 2.4s var(--ease) infinite}
@@ -547,12 +548,12 @@ const PRODUCTS = [
   {k:'pendant',name:'Emergency Pendant',     where:'Great room wall',          img:'pendant',   side:'l'},
   {k:'icp',    name:'Indoor Camera Pro',     where:'Living room',         img:'icp',       side:'l'},
   {k:'fire',   name:'Firefighter',           where:'Next to the smoke alarm',img:'fire',     side:'l'},
-  {k:'keypad', name:'Keypad',                where:'Inside the front door',            img:'keypad',    side:'l'},
+  {k:'keypad', name:'Keypad',                where:'By the back door',                 img:'keypad',    side:'l'},
   {k:'therm',  name:'Smart Thermostat',      where:'Great room',            img:'therm',     side:'l'},
   {k:'window', name:'Door & Window Sensor',  where:'Great room window',     img:'window',    side:'l'},
   {k:'glass',  name:'Glass Break Sensor',    where:'Great room',            img:'glass',     side:'l'},
   {k:'plug',   name:'Smart Plug',            where:'Dining room outlet',    img:'plug',      side:'l'},
-  {k:'ocp',    name:'Outdoor Camera Pro 3',  where:'House corner',          img:'ocp',       side:'r'},
+  {k:'ocp',    name:'Outdoor Camera Pro 3',  where:'Backyard',              img:'ocp',       side:'r'},
 ];
 /* which products each Fast Pitch home tab shows (matches the grid categories) */
 const CATS = {cams:['hub','app','ocp','ocspot','dbcp','icp'], smart:['hub','app','lock','garage','therm','plug'],
@@ -562,7 +563,7 @@ FEATS.fire = [["Monitors Your Existing Alarms","Listens for the smoke alarms you
 FEATS.pendant = [["Help Is One Press Away","Call for help from anywhere in the house."],["Responders Get In Fast","A press can unlock the front door, so there’s no broken door."],["Family Is Notified","Check on loved ones from anywhere with the Vivint app."]];
 FEATS.fob = [["Your Whole Home on Your Keychain","One press arms the system, locks every door, closes the garage and sets the thermostat."],["Arm or Disarm Without the Panel","Great for kids and guests."],["Panic Button","Alerts monitoring with one press."]];
 FEATS.chime = [["Hub Alerts in Every Room","Carries alarms, chimes and entry delay through the house."],["Know When Doors Open","Hear when kids come and go, upstairs and down."],["Plug In Anywhere","No wiring: it plugs into any outlet."]];
-FEATS.keypad = [["Control Where You Need It","Arm and disarm from any room with backlit, one-touch buttons."],["Arming Locks Every Door","One habit, whole home secure."],["Right by the Entry","Arm Away closes the garage on your way out."]];
+FEATS.keypad = [["Control Where You Need It","Arm and disarm from any room with backlit, one-touch buttons."],["Arming Locks Every Door","One habit, whole home secure."],["Right by the Door","Arm Away closes the garage on your way out."]];
 FEATS.plug = [["Power When You Need It","And not when you don’t."],["Lamps on a Schedule","If the alarm trips, lights turn on. It looks like someone’s home."],["One-Tap Routines","Arriving turns the lamp on; bedtime turns everything off."]];
 FEATS.garage = [["Never Forget to Close the Garage","Check it, close it and get alerts from anywhere."],["Auto-Close Every Night","Bedtime locks the doors and closes the garage."],["Open or Closed at a Glance","Right in the Vivint app."]];
 FEATS.ysign = [["Deter Before They Try","A Vivint sign tells would-be intruders the home is protected."],["Professionally Monitored","24/7 monitoring backs every sensor and camera."],["Matching Window Decals","Cover every side of the home."]];
@@ -761,6 +762,7 @@ TXC.subway = canvasTex(256, 256, (g,w,h) => { g.fillStyle = '#cfcfcb'; g.fillRec
     gr.addColorStop(0,'#fbfbf9'); gr.addColorStop(.5,'#f3f3f1'); gr.addColorStop(1,'#e9e9e6'); g.fillStyle = gr; g.fillRect(x+2,y+2,bw-4,rh-4); } }, [.6,.3]);
 TXC.lapW = canvasTex(256,512, lapDraw(['#f3f2ee','#e9e7e2'],'#a19d96'), [1.4,1.08]);
 TXC.grassD = canvasTex(512,512, speckle('#e6e6e6', 30000, .14, 90, .05), [3,3]);
+const GLOSS = [], GK = {int:{value:1.6}, ext:{value:1.6}, gnd:{value:1.6}};
 /* name -> look (c colour, map albedo texture, g = gloss(rough, base, edge) for floors, counters and fronts that should sheen) */
 const RM = {
   paint:{c:0xf1ede6, map:TXC.wallD}, gpaint:{c:0xe2dfd9, map:TXC.wallD},
@@ -785,7 +787,7 @@ function rmat(name, atlas){ const key = name + '@' + atlas; if(RANCH.mats.has(ke
   if(d.glass) m = phys(0xa8b6be, {r:.03, x:{transparent:true, opacity:.16, envMapIntensity:3, depthWrite:false, side:THREE.DoubleSide}});
   else if(d.emit){ m = new THREE.MeshBasicMaterial({color:d.c}); m.color.multiplyScalar(d.emit); m.toneMapped = true; }
   else if(!atlas || !LMT[atlas].t) m = new THREE.MeshLambertMaterial({color:d.c, map:d.map||null});
-  else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]}); if(d.g) gloss(m, ...d.g); }
+  else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]}); if(d.g) gloss(m, ...d.g, atlas); }
   if(d.ds) m.side = THREE.DoubleSide;
   m.name = name; RANCH.mats.set(key, m); return m; }
 
@@ -888,13 +890,13 @@ const OUTLETS = { chime:plate(...RJ.products.chime.pos, wallRY(RJ.products.chime
 
 /* baked surfaces draw unlit (albedo x lightmap); gloss() adds the one thing that misses: a soft reflection of the room that
    grows toward grazing angles (Fresnel), so floors, counters and cabinet fronts sheen like the real finish as the camera moves */
-function gloss(m, rough, base, edge){
+function gloss(m, rough, base, edge, atlas='int'){ GLOSS.push(m); m.userData.atlas = atlas;
   m.envMap = scene.environment; m.combine = THREE.AddOperation; m.reflectivity = 1;
-  m.onBeforeCompile = sh => { sh.uniforms.gR = {value:rough}; sh.uniforms.gB = {value:base}; sh.uniforms.gE = {value:edge};
+  m.onBeforeCompile = sh => { sh.uniforms.gR = {value:rough}; sh.uniforms.gB = {value:base}; sh.uniforms.gE = {value:edge}; sh.uniforms.gK = GK[atlas] || GK.int;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFr;')
       .replace('#include <envmap_vertex>', '#include <envmap_vertex>\n#if defined(USE_ENVMAP) && !defined(ENV_WORLDPOS)\n vFr = pow(1. - clamp(dot(worldNormal, -cameraToVertex), 0., 1.), 4.);\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFr; uniform float gR, gB, gE;\n#include <cube_uv_reflection_fragment>')
-      .replace('#include <envmap_fragment>', '#ifdef USE_ENVMAP\n vec3 rv = normalize(vReflect + vec3(1e-4)); \n#ifdef ENVMAP_TYPE_CUBE_UV\n vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), gR).rgb;\n#else\n vec3 envC = vec3(.8);\n#endif\n\n float fr = clamp(vFr, 0., 1.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);\n outgoingLight += envC * mix(gB, gE, fr) * clamp(outgoingLight.g, 0., 2.) * 1.6;\n#endif'); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFr; uniform float gR, gB, gE, gK;\n#include <cube_uv_reflection_fragment>')
+      .replace('#include <envmap_fragment>', '#ifdef USE_ENVMAP\n vec3 rv = normalize(vReflect + vec3(1e-4)); \n#ifdef ENVMAP_TYPE_CUBE_UV\n vec3 envC = textureCubeUV(envMap, envMapRotation * vec3(flipEnvMap * rv.x, rv.yz), gR).rgb;\n#else\n vec3 envC = vec3(.8);\n#endif\n\n float fr = clamp(vFr, 0., 1.); if(isnan(fr)) fr = 0.; if(any(isnan(envC)) || any(isinf(envC))) envC = vec3(0.);\n outgoingLight += envC * mix(gB, gE, fr) * clamp(outgoingLight.g, 0., 2.) * gK;\n#endif'); };
   m.customProgramCacheKey = () => 'gloss' + rough + base + edge; return m; }
 
 /* ------------------------------------------------------------------ product models (local +z = facing out of the mount) */
@@ -1471,7 +1473,7 @@ const prodLight = RIG[0];
 /* ------------------------------------------------------------------ product placement */
 const RAILG = [['Smart Hub & Mobile App',['hub','app']],['Cameras',['ocp','ocspot','dbcp','icp']],['Smart Home',['lock','garage','therm','plug']],
   ['Sensors',['keypad','motion','glass','window','water','smokeco','fire','pendant','fob','chime']],['Yard Sign',['ysign']]];
-const RLAB = {hub:'Smart Hub Pro 2',app:'Vivint App',ocp:'Outdoor Camera Pro',ocspot:'Outdoor Camera + Spotlight',dbcp:'Doorbell Camera Pro',icp:'Indoor Camera Pro',lock:'Smart Lock',garage:'Garage Control',therm:'Smart Thermostat',plug:'Smart Plug',keypad:'Keypad',motion:'Motion Sensor',glass:'Glass Break',window:'Door & Window',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Smoke/CO Monitor',pendant:'Panic Pendant',fob:'Key Fob',chime:'Chime Extender',ysign:'Yard Sign'};
+const RLAB = {hub:'Smart Hub Pro 2',app:'Vivint App',ocp:'Outdoor Camera Pro',ocspot:'Spotlight Pro',dbcp:'Doorbell Camera Pro',icp:'Indoor Camera Pro',lock:'Smart Lock',garage:'Garage Controller',therm:'Smart Thermostat',plug:'Smart Plug',keypad:'Keypad',motion:'Motion Sensor',glass:'Glass Break',window:'Door & Window',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Firefighter',pendant:'Emergency Pendant',fob:'Key Fob',chime:'Chime Extender',ysign:'Yard Sign'};
 { const ORD = RAILG.flatMap(g=>g[1]); PRODUCTS.sort((a,b)=>(ORD.indexOf(a.k)+99*(ORD.indexOf(a.k)<0))-(ORD.indexOf(b.k)+99*(ORD.indexOf(b.k)<0))); }
 /* where each product sits (from the plan, mdl/ranch.json); 'node' is the walk-graph spot the camera walks to before its close-up */
 const PLACE = {};
@@ -1609,11 +1611,12 @@ function focusPose(p){
 }
 const easeIO = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 function flyTo(pose, {dur=1.4, lim, done, noBump=false}={}){
+  state.walk = null; state.hop = false;   // a new move always replaces the one under way
   const p0 = camera.position.clone(), t0 = controls.target.clone();
   const s0 = new THREE.Spherical().setFromVector3(p0.clone().sub(t0));
   const s1 = new THREE.Spherical().setFromVector3(pose.pos.clone().sub(pose.target));
   const sep = t0.distanceTo(pose.target);
-  const r0 = Math.log(s0.radius), r1 = Math.log(s1.radius);
+  const r0 = Math.log(Math.max(1e-3, s0.radius)), r1 = Math.log(Math.max(1e-3, s1.radius));
   const rMid = Math.log(Math.max(s0.radius, s1.radius, sep*1.1 + (sep>1 ? 2.5 : 0)));
   const bump = noBump ? 0 : Math.max(0, rMid - (r0+r1)/2);
   state.fly = {t0, t1:pose.target.clone(), s0, s1, r0, r1, bump, dTheta:wrap(s1.theta-s0.theta), start:performance.now(), dur:(reduceMotion?.35:dur)*1000, lim, done};
@@ -1621,6 +1624,7 @@ function flyTo(pose, {dur=1.4, lim, done, noBump=false}={}){
 }
 function stepFly(now){
   const f = state.fly; if(!f) return;
+  if(f.glide){ stepGlide(f, now); return; }
   const k = Math.min(1,(now-f.start)/f.dur), e = easeIO(k);
   controls.target.lerpVectors(f.t0, f.t1, e);
   const r = Math.exp(f.r0 + (f.r1-f.r0)*e + f.bump*Math.sin(Math.PI*e));
@@ -1683,30 +1687,65 @@ function stepWalk(now){ const w = state.walk; if(!w) return;
   _wt.lerp(w.look0, 1 - THREE.MathUtils.smoothstep(e, 0, .16));                                   // start from where it was looking
   camera.position.copy(pos); controls.target.copy(_wt); camera.lookAt(_wt);
   if(k >= 1){ state.walk = null; w.done && w.done(); } }
-/* go to a product. A short trip between nearby rooms walks there at eye height. Anything longer, or between inside and
-   outside, rises up over the house (the roof lifts off as the camera looks down) and drops into the room: quick, and the
-   front door never opens on its own. */
-function goTo(p){
-  const land = () => { if(state.focus !== p) return; const pose = focusPose(p); p.outAt = pose.lim.outAt; state.node = p.node; state.eye = true;
-    flyTo(pose, {lim:pose.lim, dur:1.15, noBump:true, done:() => { if(state.focus === p) document.body.classList.add('dofon'); }}); };
-  const tgt = (p.bc || p.center).clone(), c = camera.position, inNow = inHouse(c.x, c.z) && c.y < EAVE;
-  if(state.eye && state.node && p.indoor && inNow){ const pts = walkPts(route(state.node, p.node)), L = pathLen(pts), d = c.distanceTo(NAV.n[p.node]);
-    if(L < 9 && L < d*1.7 + 1.5){ walk(pts, p, land); return; } }
-  if(!p.indoor){ state.eye = true;
-    if(inNow){ hop(V(p.pos.x, 0, p.pos.z), land); return; }
-    land(); return; }
-  const n = NAV.n[p.node], drop = () => flyTo({pos:n.clone(), target:n.clone().lerp(tgt, .5).setY(n.y - .1)}, {dur:1.5, done:land});
-  if(DH.on && c.y > EAVE){ drop(); return; }
-  hop(V(n.x, 0, n.z), drop); }
+/* go to a product: ONE continuous move from wherever the camera is to the close-up. In the same room it is a straight glide;
+   between nearby rooms it curves through the doorways; anything further, or between inside and outside, is a single arc up
+   over the house (the roof is off only while the camera is above the rooms). No stops on the way, one ease in and out, and
+   the camera turns to the product ahead of arriving. The front door never opens on its own. */
+const smoother = t => t*t*t*(t*(t*6 - 15) + 10);
+const _gr = new THREE.Ray(), _gh = new THREE.Vector3();
+function segClear(a, b){ const d = b.clone().sub(a), L = d.length(); if(L < 1e-3) return true; _gr.origin.copy(a); _gr.direction.copy(d).divideScalar(L);
+  for(const bx of OCC){ if(bx.containsPoint(a)) continue; if(_gr.intersectBox(bx, _gh) && _gh.distanceTo(a) < L - .02) return false; }
+  for(let i = 1; i < 12; i++){ const q = a.clone().lerp(b, i/12); if(inHouse(q.x, q.z, .3) && q.y < EAVE + 2.6 && q.y > FL + CH - .1) return false; }   // not through the roof
+  return true; }
+const nearHouse = q => inHouse(q.x, q.z, 3.5) && q.y < EAVE + 1.2;
+function glidePath(p0, p1, t0, t1){
+  const in0 = inHouse(p0.x, p0.z) && p0.y < FL + CH, in1 = inHouse(p1.x, p1.z) && p1.y < FL + CH, dist = p0.distanceTo(p1);
+  if(dist < .05) return {pts:[p0, p0.clone().lerp(p1, .5), p1], over:false};
+  if(in0 === in1 && segClear(p0, p1)) return {pts:[p0, p0.clone().lerp(p1, .5), p1], over:false};
+  if(in0 && in1){ const a = nodeNear(p0), b = nodeNear(p1);
+    if(a && b){ const raw = [p0.clone()]; for(const k of route(a, b)){ const n = NAV.n[k]; if(raw[raw.length-1].distanceTo(n) > .3) raw.push(n.clone()); } raw.push(p1.clone());
+      const pts = pull(raw), L = pathLen(pts);
+      if(L < 9 && L < dist*1.7 + 1.5){ if(pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], .5)); return {pts, over:false}; } } }
+  /* up and over, as one arch */
+  const pts = [p0.clone()], hd = Math.hypot(p1.x - p0.x, p1.z - p0.z), out = (q, t, d, y) => { const h = V(q.x - t.x, 0, q.z - t.z); if(h.lengthSq() < 1e-4) h.set(0, 0, 1); h.normalize(); return V(q.x + h.x*d, y, q.z + h.z*d); };
+  const low0 = p0.y < EAVE + 2.5;
+  if(in0) pts.push(V(p0.x + (p1.x - p0.x)*.12, FL + CH + 1.3, p0.z + (p1.z - p0.z)*.12));
+  else if(nearHouse(p0)) pts.push(out(p0, t0, 1.6, EAVE + 1.7));
+  if(low0) pts.push(V((p0.x + p1.x)/2, EAVE + 3 + Math.min(3.5, hd*.15), (p0.z + p1.z)/2));
+  if(in1) pts.push(V(p1.x + (p0.x - p1.x)*.12, FL + CH + 1.5, p1.z + (p0.z - p1.z)*.12));
+  else if(nearHouse(p1)) pts.push(out(p1, t1, 1.8, EAVE + 1.7));
+  pts.push(p1.clone()); if(pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], .5));
+  return {pts, over:in0 || in1}; }
+function nodeNear(q){ const r = roomAt(q.x, q.z); let best = null, bd = 1e9;
+  for(const [k, n] of Object.entries(NAV.n)){ if(roomAt(n.x, n.z) !== r) continue; const d = Math.hypot(n.x - q.x, n.z - q.z); if(d < bd && clear(V(q.x, n.y, q.z), n)){ bd = d; best = k; } }
+  if(!best) for(const [k, n] of Object.entries(NAV.n)){ const d = Math.hypot(n.x - q.x, n.z - q.z); if(d < bd){ bd = d; best = k; } }
+  return best; }
+function glide(pose, {lim, done, dur}={}){
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone();
+  const {pts, over} = glidePath(p0, p1, t0, t1), curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5), L = curve.getLength();
+  if(dur == null) dur = THREE.MathUtils.clamp(.85 + L*.17, 1.15, 3.4);
+  state.walk = null; state.hop = false;
+  state.fly = {glide:true, curve, L, over, p1, t0, t1, start:performance.now(), dur:(reduceMotion ? .35 : dur)*1000, lim, done};
+  controls.enabled = false; controls.autoRotate = false; openLimits(); }
+function stepGlide(f, now){
+  const k = Math.min(1, (now - f.start)/f.dur), e = smoother(k), c = camera.position;
+  if(k >= 1) c.copy(f.p1); else f.curve.getPointAt(e, c);
+  controls.target.lerpVectors(f.t0, f.t1, smoother(Math.min(1, k*1.22)));       // the eye gets there first, the camera follows
+  camera.lookAt(controls.target);
+  state.hop = f.over && k < 1 && inHouse(c.x, c.z, .4) && (c.y > FL + CH - .35 || DH.on);   // roof off only while the camera is over the rooms
+  if(k >= 1){ state.fly = null; state.hop = false; if(f.lim) applyLimits(f.lim); controls.enabled = true; controls.update(); f.done && f.done(); } }
+function goTo(p){ const pose = focusPose(p); p.outAt = pose.lim.outAt; state.node = p.node; state.eye = true;
+  glide(pose, {lim:pose.lim, done:() => { if(state.focus === p) document.body.classList.add('dofon'); }}); }
 /* up over the house toward a spot, looking down on it (dollhouse on the way) */
 function hop(at, done){ const c = camera.position, h = V(c.x - at.x, 0, c.z - at.z); if(h.lengthSq() < .01) h.set(0, 0, 1); h.normalize();
   const tg = V(at.x, FL, at.z), pos = tg.clone().addScaledVector(h, 4.5).add(V(0, 11, 0));
-  state.hop = true; flyTo({pos, target:tg}, {dur:1.35, done:() => { state.hop = false; done(); }}); }
+  flyTo({pos, target:tg}, {dur:1.35, done:() => { state.hop = false; done(); }}); state.hop = true; }
 function setView(mode){   // 'ext' = street view with the roof on, 'dh' = dollhouse
   state.eye = false; state.node = null; state.walk = null;
   const inside = inHouse(camera.position.x, camera.position.z) && camera.position.y < EAVE;
-  if(mode === 'dh'){ setDH(true); const v = dhView(); flyTo(poseFor(v), {lim:v.lim, dur:1.5, done:() => { state.idleAt = performance.now(); }}); }
-  else { if(inside) setDH(true); const v = homeView(); flyTo(poseFor(v), {lim:v.lim, dur:1.5, done:() => { setDH(false); state.idleAt = performance.now(); }}); } }
+  if(mode === 'dh'){ setDH(true); const v = dhView(); flyTo(poseFor(v), {lim:v.lim, dur:1.5, done:() => { state.hop = false; state.idleAt = performance.now(); }}); }
+  else { if(inside) setDH(true); const v = homeView(); flyTo(poseFor(v), {lim:v.lim, dur:1.5, done:() => { state.hop = false; setDH(false); state.idleAt = performance.now(); }}); }
+  state.hop = inside || mode === 'dh'; }   // the roof stays off for the whole way out of a room
 
 /* ------------------------------------------------------------------ UI */
 const $ = s => document.querySelector(s);
@@ -1828,7 +1867,9 @@ canvas.addEventListener('pointerup', e => {
   raycaster.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:-(e.clientY-r.top)/r.height*2+1}, camera);
   if(window.__tapHook && window.__tapHook(raycaster, e)) return;   // the live demo (demo.js) takes taps on keys/buttons
   const hits = raycaster.intersectObjects(hitMeshes.filter(h=>shown(h.userData.p)), false);
-  if(hits.length) focus(hits[0].object.userData.p);
+  if(hits.length){ let best = null, bd = 1e9;   // overlapping tap zones (lock + doorbell): the one the finger is nearest wins
+    for(const h of hits){ const d = raycaster.ray.distanceSqToPoint(h.object.position); if(d < bd){ bd = d; best = h.object.userData.p; } }
+    if(best !== state.focus) focus(best); }
 });
 controls.addEventListener('start', () => { state.idleAt = performance.now(); controls.autoRotate = false; state.touching = true; });
 controls.addEventListener('end', () => { state.touching = false; });
@@ -1923,18 +1964,18 @@ function updateViewOffset(dt){
   camera.setViewOffset(W, Hh, vo.x, vo.y, W, Hh);
 }
 
-/* keep the sharp zone of the close-up blur on the product: its screen centre and a radius from its real size */
-const dofV = new THREE.Vector3();
+/* the close-up's focus: the lens focuses at the product's distance; everything within its own depth stays sharp */
+const dofV = new THREE.Vector3(), dofF = new THREE.Vector3();
 function dofTrack(){ const p = state.focus; if(!p) return;
-  dofV.copy(p.bc || p.center).project(camera);
-  const dist = camera.position.distanceTo(p.bc || p.center), rpx = (p.R || p.d*.25) / (dist * Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * innerHeight/2;
-  const rx = Math.max(rpx*2.3, Math.min(innerWidth, innerHeight)*.28), ry = Math.max(rpx*2.0, Math.min(innerWidth, innerHeight)*.24);
-  POST.focusAt((dofV.x + 1)/2, (dofV.y + 1)/2, rx/innerWidth, ry/innerHeight); }
+  camera.getWorldDirection(dofF); const zf = Math.max(.05, dofV.copy(p.bc || p.center).sub(camera.position).dot(dofF));
+  POST.focusAt(zf, (p.R || p.d*.25)*1.3 + .03); }
 
-/* ------------------------------------------------------------------ post: the frame is rendered in HDR, then one pass adds a soft
-   glow round bright lights, a filmic grade (neutral whites, deeper contrast), a vignette and fine grain; on a product close-up the
-   frame's edges go out of focus and fall darker, like a studio shot. Done in WebGL: a CSS backdrop blur over the canvas made Safari
-   re-blur the full screen every frame, which stalled touch on the iPad. tourLite / ?still skip it. */
+/* ------------------------------------------------------------------ post: the frame is drawn as always, then one pass adds a soft
+   glow round bright lights, a filmic grade, a vignette and fine grain. On a product close-up the lens has real depth of field: the
+   scene's depth is drawn once more (small, no colour), each pixel's blur comes from how far it is from the focus distance, and a
+   disc-shaped gather (which never smears the sharp product into the background) gives soft bokeh with glowing highlights. A wall
+   right behind the product stays crisp; the room beyond it melts away. Done in WebGL: a CSS backdrop blur over the canvas made
+   Safari re-blur the full screen every frame, which stalled touch on the iPad. tourLite / ?still skip it. */
 const POST = (() => {
   const on = !LITE && !/still/.test(location.search);
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -1943,52 +1984,90 @@ const POST = (() => {
     fragmentShader:`uniform sampler2D t; uniform vec2 d; uniform float th; varying vec2 vUv;
       vec3 f(vec2 u){ return texture2D(t, u).rgb; }
       void main(){ vec3 c = f(vUv)*.227027 + (f(vUv+d*1.384615)+f(vUv-d*1.384615))*.316216 + (f(vUv+d*3.230769)+f(vUv-d*3.230769))*.07027; gl_FragColor = vec4(c, 1.); }`});
-  const compM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, b:{value:null}, c:{value:new THREE.Vector2(.5,.5)}, r:{value:new THREE.Vector2(.3,.3)}, k:{value:0}, asp:{value:1}, seed:{value:0}},
+  const DOF_GLSL = `uniform sampler2D dT; uniform vec2 nf; uniform float zf, band;
+      float viewZ(vec2 u){ float d = texture2D(dT, u).x; return nf.x*nf.y / (nf.y - d*(nf.y - nf.x)); }
+      float coc(float z){ float a = z - zf; return clamp(a > 0. ? (a - band)/max(zf*1.15, .55) : (-a - band)/max(zf*.5, .2), 0., 1.); }`;
+  const dofM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, dT:{value:null}, nf:{value:new THREE.Vector2(.1, 100)}, zf:{value:1}, band:{value:.2}, mr:{value:new THREE.Vector2()}, k:{value:0}},
     vertexShader:vs, depthTest:false, depthWrite:false, toneMapped:false,
-    fragmentShader:`uniform sampler2D s, b; uniform vec2 c, r; uniform float k, asp, seed; varying vec2 vUv;
+    fragmentShader:`uniform sampler2D s; uniform vec2 mr; uniform float k; varying vec2 vUv;` + DOF_GLSL + `
+      void main(){
+        float z = viewZ(vUv), c = coc(z)*k; vec3 acc = texture2D(s, vUv).rgb; acc *= acc; float ws = 1.;
+        if(c > .012){ vec2 px = floor(mod(gl_FragCoord.xy, 2.)); float a0 = (px.x + px.y*2.)*1.5708;        // 4 interleaved rotations hide the sample pattern
+          for(int i = 1; i <= 36; i++){ float fi = float(i), r = sqrt(fi/36.), a = fi*2.3999632 + a0; vec2 u = vUv + vec2(cos(a), sin(a))*r*c*mr;
+            float cs = coc(viewZ(u))*k; vec3 q = texture2D(s, u).rgb; q *= q;
+            float w = smoothstep(r*c - .1, r*c + .02, cs);                       // a sample only spreads as far as its own blur: sharp things do not bleed
+            w *= 1. + 3.*pow(max(dot(q, vec3(.2126, .7152, .0722)) - .45, 0.), 2.);   // bright points bloom into bokeh discs
+            acc += q*w; ws += w; } }
+        gl_FragColor = vec4(sqrt(acc/ws), c);
+      }`});
+  const compM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, b:{value:null}, df:{value:null}, k:{value:0}, asp:{value:1}, seed:{value:0}},
+    vertexShader:vs, depthTest:false, depthWrite:false, toneMapped:false,
+    fragmentShader:`uniform sampler2D s, b, df; uniform float k, asp, seed; varying vec2 vUv;
       void main(){
         vec3 sh = texture2D(s, vUv).rgb, bl = texture2D(b, vUv).rgb;
-        vec3 glow = max(bl - .78, 0.) * .5;                                   // bloom: the brightest parts (bulbs, lit shades, sun on white) bleed softly
-        float e = length((vUv - c) / r), m = smoothstep(.5, 1.05, e) * k;      // close-up: out of focus away from the product
-        vec3 col = mix(sh, bl * mix(1., .6, k), m) + glow;
+        vec3 glow = max(bl - .78, 0.) * .5;                                   // bloom: the brightest parts (bulbs, lit shades) bleed softly
+        vec3 col = sh;
+        if(k > .004){ vec4 d = texture2D(df, vUv); float m = smoothstep(.015, .16, d.a); col = mix(sh, d.rgb * mix(1., .86, m), m); }   // out of focus by depth, a touch darker
+        col += glow;
         col *= vec3(.975, 1., 1.03);                                          // white balance: take the orange cast off the walls
         float g = dot(col, vec3(.2126,.7152,.0722)); col = mix(vec3(g), col, .93);   // a touch less saturation, more natural
-        col = mix(col, col*col*(3. - 2.*col), .18);                            // gentle filmic S-curve: richer shadows, softer highlights
-        vec2 q = (vUv - .5) * vec2(asp, 1.); col *= 1. - .2 * smoothstep(.45, 1.25, length(q));   // lens vignette
+        col = mix(col, col*col*(3. - 2.*col), .26);                            // gentle filmic S-curve: richer shadows, softer highlights
+        vec2 q = (vUv - .5) * vec2(asp, 1.); col *= 1. - (.2 + .1*k) * smoothstep(.45, 1.25, length(q));   // lens vignette, a little deeper on a close-up
         float n = fract(sin(dot(gl_FragCoord.xy + seed, vec2(12.9898, 78.233))) * 43758.5453);
         gl_FragColor = vec4(col + (n - .5) / 255. * 2., 1.);                  // grain / dither: no banding in the soft gradients
       }`});
-  let fb = null, rtA = null, rtB = null, W = 0, H = 0, k = 0, want = 0; const v2 = new THREE.Vector2();
+  const depthM = new THREE.MeshBasicMaterial({colorWrite:false});
+  let fb = null, rtA = null, rtB = null, rtD = null, rtF = null, W = 0, H = 0, k = 0, want = 0, zf = 1, band = .2, skip = [], skipN = 0, skipAt = -1e9; const v2 = new THREE.Vector2(), hid = [];
   const size = () => { renderer.getDrawingBufferSize(v2); if(v2.x === W && v2.y === H) return; W = v2.x; H = v2.y;
     if(fb) fb.dispose(); fb = new THREE.FramebufferTexture(W, H); fb.minFilter = fb.magFilter = THREE.LinearFilter;
-    const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), o = {depthBuffer:false};
-    if(!rtA){ rtA = new THREE.WebGLRenderTarget(w, h, o); rtB = new THREE.WebGLRenderTarget(w, h, o); } else { rtA.setSize(w, h); rtB.setSize(w, h); } };
+    const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), o = {depthBuffer:false}, w2 = Math.max(1, W >> 1), h2 = Math.max(1, H >> 1);
+    if(!rtA){ rtA = new THREE.WebGLRenderTarget(w, h, o); rtB = new THREE.WebGLRenderTarget(w, h, o); rtF = new THREE.WebGLRenderTarget(w2, h2, o);
+      rtD = new THREE.WebGLRenderTarget(w2, h2, {depthTexture:new THREE.DepthTexture(w2, h2)}); rtD.depthTexture.minFilter = rtD.depthTexture.magFilter = THREE.NearestFilter; }
+    else { rtA.setSize(w, h); rtB.setSize(w, h); rtF.setSize(w2, h2); rtD.setSize(w2, h2); } };
   const pass = (src, dst) => { tri.material = blurM; blurM.uniforms.t.value = src; renderer.setRenderTarget(dst); renderer.render(ps, oc); };
+  /* what must not write depth: sprites, lines, glows and other see-through things (they would punch sharp holes in the blur) */
+  const noDepth = o => o.isSprite || o.isLine || o.isPoints || (o.isMesh && !Array.isArray(o.material) && o.material && ((o.material.transparent && (o.material.depthWrite === false || o.material.opacity < .5)) || o.material.blending === THREE.AdditiveBlending));
+  const depthPass = now => {
+    if(now - skipAt > 700){ skipAt = now; skip = []; scene.traverse(o => { if(noDepth(o)) skip.push(o); }); }
+    hid.length = 0; for(const o of skip) if(o.visible){ o.visible = false; hid.push(o); }
+    const om = scene.overrideMaterial, bg = scene.background; scene.overrideMaterial = depthM; scene.background = null;
+    renderer.setRenderTarget(rtD); renderer.clear(); try { renderer.render(scene, camera); } finally { scene.overrideMaterial = om; scene.background = bg; for(const o of hid) o.visible = true; } };
   return {
     on,
-    focusAt(x, y, rx, ry){ compM.uniforms.c.value.set(x, y); compM.uniforms.r.value.set(rx, ry); },
+    focusAt(z, b){ zf = z; band = b; },
     draw(dt){
-      renderer.render(scene, camera); if(!on) return;   // the frame is drawn (tone-mapped, anti-aliased) as always; the pass works on a copy of it
-      want = state.focus && document.body.classList.contains('dofon') ? 1 : 0; k += (want - k) * Math.min(1, dt * (want ? 1.6 : 4));
+      renderer.render(scene, camera); if(!on) return;   // the frame is drawn (tone-mapped, anti-aliased) as always; the passes work on a copy of it
+      want = state.focus && document.body.classList.contains('dofon') ? 1 : 0; k += (want - k) * Math.min(1, dt * (want ? 2.2 : 5)); if(Math.abs(want - k) < .003) k = want;
       size(); renderer.copyFramebufferToTexture(fb);
       const ac = renderer.autoClear; renderer.autoClear = false;
-      const U = blurM.uniforms.d.value, sp = 1 + k * 1.6;
+      const U = blurM.uniforms.d.value;
       U.set(1.5/(W>>2), 0); pass(fb, rtA); U.set(0, 1.5/(H>>2)); pass(rtA.texture, rtB);
-      U.set(3*sp/(W>>2), 0); pass(rtB.texture, rtA); U.set(0, 3*sp/(H>>2)); pass(rtA.texture, rtB);
-      const cu = compM.uniforms; cu.s.value = fb; cu.b.value = rtB.texture; cu.k.value = k; cu.asp.value = W / H; cu.seed.value = (performance.now() % 997);
+      U.set(3/(W>>2), 0); pass(rtB.texture, rtA); U.set(0, 3/(H>>2)); pass(rtA.texture, rtB);
+      if(k > .004){ renderer.autoClear = true; depthPass(performance.now()); renderer.autoClear = false;
+        const du = dofM.uniforms, R = H*.021; du.s.value = fb; du.dT.value = rtD.depthTexture; du.nf.value.set(camera.near, camera.far); du.zf.value = zf; du.band.value = band; du.mr.value.set(R/W, R/H); du.k.value = k;
+        tri.material = dofM; renderer.setRenderTarget(rtF); renderer.render(ps, oc); }
+      const cu = compM.uniforms; cu.s.value = fb; cu.b.value = rtB.texture; cu.df.value = rtF.texture; cu.k.value = k; cu.asp.value = W / H; cu.seed.value = (performance.now() % 997);
       tri.material = compM; renderer.setRenderTarget(null); renderer.render(ps, oc); renderer.autoClear = ac; }
   };
 })();
 
 /* ------------------------------------------------------------------ loop */
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = state.walk ? walkFov() : baseFov(); camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+let refitT = 0;
+addEventListener('resize', () => { resize(); clearTimeout(refitT);   /* turning the iPad: frame the same thing again for the new shape */
+  refitT = setTimeout(() => { if(state.fly || state.walk || !controls.enabled) return; const p = state.focus;
+    if(p){ const pose = focusPose(p); p.outAt = pose.lim.outAt; flyTo(pose, {lim:pose.lim, dur:.5, noBump:true}); } }, 260); }); resize();
 
 const intro = poseFor({...HOME, r:44, phi:1.12}, HOME.theta+.55);
 camera.position.copy(intro.pos); controls.target.copy(intro.target); camera.lookAt(intro.target);
 let last = performance.now();
 const STUDIO = /[?&]studio=/.test(location.search);
-function frame(now){
+function frame(now){   /* nothing that goes wrong inside one frame may stop the tour */
+  try { frame0(now); } catch(e){ if(!frame.err){ frame.err = true; console.error(e); } }
+  if(window.__paused){ window.__resume=()=>{ window.__paused=false; window.__resume=null; requestAnimationFrame(t=>{ last=t; frame(t); }); }; return; }
+  requestAnimationFrame(frame);
+}
+function frame0(now){
   const dt = Math.min(.05,(now-last)/1000); last = now;
   stepFly(now); stepWalk(now);
   if(!state.fly && !state.walk){
@@ -2013,8 +2092,6 @@ function frame(now){
   if(window.__preRender) window.__preRender(now);   // the demo's live screens follow the camera in this same frame
   if(window.__warm || STUDIO) STUDIO ? renderer.render(scene, camera) : POST.draw(dt);   // first frames wait for the shaders (compiled in the background below)
   if(window.__still){ window.__stillN=(window.__stillN||0)+1; }
-  if(window.__paused){ window.__resume=()=>{ window.__paused=false; window.__resume=null; requestAnimationFrame(t=>{ last=t; frame(t); }); }; return; }
-  requestAnimationFrame(frame);
 }
 /* Fast Pitch pauses the tour while it isn't on screen */
 addEventListener('message',e=>{ const d=e.data; if(!d||!d.fpTourCtl) return; if(d.fpTourCtl==='pause') window.__paused=true; else if(window.__resume) window.__resume(); else window.__paused=false; });
@@ -2039,11 +2116,39 @@ function capTextures(max0, maxLight = max0){ const seen = new Set();
             get(){ if(ver !== t.source.version){ ver = t.source.version; cache = small(); } return cache; } });
         } else { const c = small(); if(im.close) im.close(); t.image = c; }   // loaded images never change: swap once, free the big one
         t.needsUpdate = true; } catch(e){} } }); }
-Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!LITE && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+
+/* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
+   cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
+   instead of a generic studio. The lamps, the glowing windows and the dark glass show up in the sheen as the camera moves. */
+function roomProbes(){
+  const rt = new THREE.WebGLCubeRenderTarget(256, {type:THREE.HalfFloatType, generateMipmaps:false}), cc = new THREE.CubeCamera(.08, 80, rt);
+  const hide = []; scene.traverse(o => { if((o.isSprite || o.isLine || o.isPoints) && o.visible){ o.visible = false; hide.push(o); } });
+  const env = scene.environment, snap = (x, y, z) => { cc.position.set(x, y, z); cc.update(renderer, scene); return pmrem.fromCubemap(rt.texture).texture; };
+  try { const n = RJ.nodes.great, y = RJ.nodes.yard;
+    const tin = snap(n[0], FL + 1.15, n[1]), tout = snap(y[0], 1.5, y[1]);
+    for(const m of GLOSS){ m.envMap = m.userData.atlas === 'int' ? tin : tout; m.needsUpdate = true; }
+    GK.int.value = 2.5; GK.ext.value = 2.2; GK.gnd.value = 2.2;
+  } finally { for(const o of hide) o.visible = true; rt.dispose(); scene.environment = env; renderer.setRenderTarget(null); } }
+
+/* contact shadows: every product gets a soft dark pool on the surface it is mounted to or stands on, so it sits ON the wall or
+   the counter instead of floating in front of it */
+Promise.all(MODEL_P).then(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 6, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.45, 'rgba(0,0,0,.3)'); gr.addColorStop(.78, 'rgba(0,0,0,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1), box = new THREE.Box3(), sz = new THREE.Vector3(), ce = new THREE.Vector3();
+  for(const p of PRODUCTS){ if(!p.model || ['lock', 'motion', 'window', 'app', 'ysign'].includes(p.k)) continue;
+    p.model.updateMatrixWorld(true); box.setFromObject(p.model); if(box.isEmpty()) continue; box.getSize(sz); box.getCenter(ce);
+    const up = !!(p.flat || p.stand), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, opacity:up ? .5 : .5, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
+    if(up){ m.position.set(ce.x, box.min.y + .0025, ce.z); m.rotation.x = -Math.PI/2; m.scale.set(sz.x*1.5 + .02, sz.z*1.5 + .02, 1); }
+    else { const n = V(p.view.x, 0, p.view.z); if(n.lengthSq() < 1e-4) continue; n.normalize();
+      const half = (Math.abs(n.x)*sz.x + Math.abs(n.z)*sz.z)/2, w = Math.abs(n.z)*sz.x + Math.abs(n.x)*sz.z;
+      m.position.copy(ce).addScaledVector(n, -half + .0025); m.position.y -= sz.y*.1; m.lookAt(m.position.clone().add(n)); m.scale.set(w*1.55 + .02, sz.y*1.55 + .02, 1); }
+    m.renderOrder = 1; m.userData.cshadow = true; scene.add(m); p.model.attach(m); p.cshadow = m; } });
 
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
-  house: {clear, pull, hop, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
+  house: {clear, pull, hop, glide, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH });   // for the live demo
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a

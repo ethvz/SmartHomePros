@@ -21,19 +21,20 @@ const anims = new Set(), perFrame = new Set(), waits = new Set(); let raf = 0;
 const SKIP = { on:false };
 function kick(){ if(!raf) raf = requestAnimationFrame(tick); }
 function tick(now){ raf = 0;
-  for(const a of [...anims]){ const k = Math.min(1, (now - a.t0)/a.d); a.fn(a.ease(k), k); if(k >= 1){ anims.delete(a); a.res(); } }
-  for(const f of [...perFrame]) f(now);
+  for(const a of [...anims]){ let k = Math.min(1, (now - a.t0)/a.d); try { a.fn(a.ease(k), k); } catch(e){ k = 1; console.warn('demo anim', e); } if(k >= 1){ anims.delete(a); a.res(); } }   // a tween that throws ends: its sequence carries on
+  for(const f of [...perFrame]){ try { f(now); } catch(e){ perFrame.delete(f); console.warn('demo frame', e); } }
   if(anims.size || perFrame.size) kick(); }
 function tween(sec, fn, ease = easeIO){ return new Promise(res => {
   if(SKIP.on || sec <= 0){ fn(1, 1); res(); return; }
   anims.add({ t0:performance.now(), d:sec*1000*(reduce ? .5 : 1), fn, ease, res }); kick(); }); }
 function wait(sec){ return new Promise(res => { if(SKIP.on){ res(); return; } const w = { res, t:setTimeout(() => { waits.delete(w); res(); }, sec*1000) }; waits.add(w); }); }
-function flushAll(){ for(const a of [...anims]){ anims.delete(a); a.fn(1, 1); a.res(); } for(const w of [...waits]){ clearTimeout(w.t); waits.delete(w); w.res(); }
+function flushAll(){ for(const a of [...anims]){ anims.delete(a); try { a.fn(1, 1); } catch(e){} a.res(); } for(const w of [...waits]){ clearTimeout(w.t); waits.delete(w); w.res(); }
   if(state.fly) state.fly.start = -1e9; }
 /* cinematic camera move. Outside the house: a cubic Bezier that arcs over the yard. When either end is inside, the
    camera walks the plan's walk graph at eye height (room centres and doorways, so it never cuts through a wall),
    looking where it goes and turning to the shot near the end. It drives the tour's own fly state (index.html stepFly),
-   which keeps OrbitControls out of the way while the camera is ours. */
+   which keeps OrbitControls out of the way while the camera is ours. It always settles: true when it landed, false when
+   something else (the tour, another flight) took the camera on the way, so nothing awaiting it can hang. */
 const inside = p => HOUSE.inHouse ? HOUSE.inHouse(p.x, p.z, .02) && p.y < (HOUSE.RJ ? HOUSE.RJ.EAVE : 3) : false;
 function navNear(p){ const N = HOUSE.NAV, room = HOUSE.roomAt ? HOUSE.roomAt(p.x, p.z) : null, ins = inside(p); let best = null, bd = 1e9;
   for(const [k, n] of Object.entries(N.n)){ const r = HOUSE.roomAt ? HOUSE.roomAt(n.x, n.z) : null;
@@ -51,7 +52,7 @@ const sph = new THREE.Spherical();
 function setFly(f, pos, tg){ f.t0.copy(tg); f.t1.copy(tg); sph.setFromVector3(tmpF.copy(pos).sub(tg)); f.s0.copy(sph); f.s1.copy(sph); f.r0 = f.r1 = Math.log(sph.radius); f.bump = 0; f.dTheta = 0; }
 const tmpF = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpL = new THREE.Vector3();
 function fly(pose, dur, opt = {}){ return new Promise(res => {
-  if(SKIP.on){ pipLand(); res(); return; }
+  if(SKIP.on){ pipLand(); res(true); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone(), dist = p0.distanceTo(p1);
   const i0 = inside(p0), i1 = inside(p1), orb = opt.orbit || null, walkC = !orb && i0 && i1 && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
   const over = !orb && !walkC && (i0 || i1) && dist > 1.2;   // into, out of, or across the house: up over the roof (it lifts off as we look down)
@@ -61,11 +62,13 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
   if(orb){ let d = s1.theta - s0.theta; if(opt.via != null && Math.sign(d) !== Math.sign(opt.via)) d -= Math.sign(d)*Math.PI*2; s1.theta = s0.theta + d; }
   if(!walkC && !orb){ W = p0.clone().lerp(p1, .5); if(over){ W.y = Math.max(W.y, (HOUSE.RJ ? HOUSE.RJ.EAVE : 3) + 4 + dist*.25); } else if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
   const bz = e => { const u = 1 - e; return V(0,0,0).addScaledVector(p0, u*u*u).addScaledVector(W, 3*u*e).addScaledVector(p1, e*e*e); };   // C1 = C2 = W
-  flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(); } });
+  state.walk = null; state.hop = false;   // a tour walk or hop still playing would fight this flight
+  flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(true); } });
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
-  if(!f){ res(); return; }
+  if(!f){ res(false); return; }
   setFly(f, p0, t0);
-  const step = now => { if(state.fly !== f){ perFrame.delete(step); return; }
+  const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } } };
+  const move = now => { if(state.fly !== f){ perFrame.delete(step); res(false); return; }
     const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
     if(walkC){ const pos = walkC.getPointAt(e); walkC.getPointAt(Math.min(1, e + 1.2/L), tmpA); tmpL.subVectors(tmpA, pos); tmpL.y = 0;
       if(tmpL.lengthSq() < 1e-5) tmpL.subVectors(t1, pos).setY(0); tmpL.normalize();
@@ -117,7 +120,6 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmHub iframe{position:absolute;inset:0;width:1280px;height:750px;border:0;background:#000;display:block}
 #dmHub.pip{z-index:10}
 #dmHub.pip iframe{border-radius:44px;box-shadow:0 0 0 10px #0c0d0d,0 0 0 13px #d9dbd8,0 40px 90px rgba(0,0,0,.6)}
-#dmShield{position:absolute;inset:0;cursor:pointer}
 /* Vivint App emulator: one iframe, docked on the 3D phone's glass on the island (homography) or floating as picture-in-picture */
 #dmApp{position:fixed;left:0;top:0;width:440px;height:956px;transform-origin:0 0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s;border-radius:55px;overflow:hidden}
 #dmApp.vis{opacity:1}
@@ -125,12 +127,9 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmApp iframe{position:absolute;inset:0;width:440px;height:956px;border:0;background:#f3f3f3;display:block}
 #dmApp.pip{z-index:10;overflow:visible}
 #dmApp.pip iframe{border-radius:55px;box-shadow:0 0 0 12px #0c0d0d,0 0 0 15px #5d5e60,0 40px 90px rgba(0,0,0,.6)}
-#dmAppShield{position:absolute;inset:0;cursor:pointer}
-#dmApp.live #dmAppShield{display:none}
 #dmTryApp{position:fixed;z-index:5;left:0;top:0;padding:6px 11px 6px 9px;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:opacity .35s}
 #dmTryApp.vis{opacity:1}
 #dmTryApp b{width:8px;height:8px;border-radius:50%;background:var(--vg);box-shadow:0 0 10px var(--vg);animation:dmBlink 1.6s infinite}
-#dmHub.live #dmShield{display:none}
 #dmTry{position:fixed;z-index:5;left:0;top:0;padding:6px 11px 6px 9px;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:opacity .35s}
 #dmTry.vis{opacity:1}
 #dmTry b{width:8px;height:8px;border-radius:50%;background:var(--vg);box-shadow:0 0 10px var(--vg);animation:dmBlink 1.6s infinite}
@@ -262,8 +261,8 @@ const SCN = [['away','Arm Away','Leaving home', IC.shield, '#ff9a3c'], ['welcome
   ['night','Goodnight','Lock up for bed', IC.moon, '#8fa8ff'], ['smoke','Smoke Alarm','Fire safety', IC.fire, '#ff5a4a'], ['deter','Smart Deter','A visitor at night', IC.person, '#ff3b30']];
 const scenesEl = el('div', { id:'dmScenes', class:'glass off' }, '<h3>Automations</h3>' + SCN.map(([k, t, s, i, c]) =>
   `<button class="dmSc${k === 'deter' ? ' wide' : ''}" data-sc="${k}" style="--c:${c}"><i>${i}</i><span>${t}<small>${s}</small></span></button>`).join(''));
-const hubEl = el('div', { id:'dmHub' }, '<div id="dmShield"></div>');
-const appEl = el('div', { id:'dmApp' }, '<div id="dmAppShield"></div>');
+const hubEl = el('div', { id:'dmHub' });
+const appEl = el('div', { id:'dmApp' });
 const tryApp = el('div', { id:'dmTryApp', class:'glass' }, '<b></b>Tap the phone');
 const tryEl = el('div', { id:'dmTry', class:'glass' }, '<b></b>Tap the screen');
 const doneB = el('button', { id:'dmDone', class:'glass', hidden:'' }, IC.back + '<span>Done</span>');
@@ -298,17 +297,16 @@ const spread = () => aspect() < .6 ? 1.75 : aspect() < 1 ? 1.35 : 1;   // portra
 function shot(target, from, dist){ const d = from.clone().normalize().multiplyScalar(dist*spread()); return { pos:target.clone().add(d), target:target.clone() }; }
 const SH = {
   door:    () => shot(V(-1.3, 1.3, 5.2), V(.45, .26, 1), 4.2),
-  doorIn:  () => shot(V(-1.15, 1.3, 5.1), V(.45, .15, -1), 1.8),
   lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(HOUSE.RJ.front.z - .24).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
-  lockOut: () => { const p = P('lock'); return shot(p.center.clone(), V(.35, .12, 1), .62); },
   garage:  () => shot(V(-5.75, 1.3, 11.7), V(.8, .42, 1), 7.6),
   therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(-1, .05, .25), .85); },
   hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(-1, .08, .3), 1.05); },
-  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(.15, 0, .2)), V(1, .08, -.55), 1.35); },   // from inside the entry hall, the front door beside it
+  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(.22, 0, .1)), V(-.5, .08, 1), 1.35); },   // in the great room, the back slider beside it
   smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.35, 0)), V(-1, -.18, .3), 2.4); },
   great:   () => ({ pos:V(2.5, 1.95, 4.6), target:V(-1, .9, -2.5) }),
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
   plug:    () => { const c = P('plug').center; return shot(V(c.x + .2, c.y + .42, c.z - .3), V(-.35, .12, -1), 3.2); },   // the Smart Plug and the floor lamp it powers
+  back:    () => { const p = P('ocp'), v = p.view, tg = p.center.clone().addScaledVector(v, 2).setY(1.2); return shot(tg, V(v.x - v.z*.4, .5, v.z + v.x*.4), 8.5); },   // the backyard: the Outdoor Camera Pro on the back wall and the lawn it watches
   front:   () => { const port = aspect() < 1, tg = port ? V(-2.2, 2.2, 9.2) : V(-2.5, 1.9, 9.0), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
     return { pos:tg.clone().addScaledVector(V(0, .44, 1).normalize(), d), target:tg }; },
 };
@@ -363,11 +361,12 @@ const TH = {
   active(){ const t = M.th; return t.mode === 'cool' && t.cur > t.sp ? 'cool' : t.mode === 'heat' && t.cur < t.sp ? 'heat' : null; },
   paint(){ const p = parts('therm'); if(!p.setState) return; p.setState({ mode:M.th.mode, setpoint:M.th.sp, current:M.th.cur });
     const a = this.active(); if(p.led){ if(a){ p.led.setColor(p.led.colors[a]); p.led.setIntensity(this.glow ?? 1); } else p.led.setIntensity(0); } syncAct(); },
-  async to(sp, mode){ const t = M.th, from = t.sp; if(mode) t.mode = mode; else if(sp !== t.cur) t.mode = sp > t.cur ? 'heat' : 'cool';
-    const n = Math.abs(sp - from), dir = Math.sign(sp - from); this.glow = 0;
+  async to(sp, mode){ const t = M.th, from = t.sp, was = this.active(); if(mode) t.mode = mode; else if(sp !== t.cur) t.mode = sp > t.cur ? 'heat' : 'cool';
+    const will = t.mode === 'cool' && t.cur > sp ? 'cool' : t.mode === 'heat' && t.cur < sp ? 'heat' : null, fresh = !!will && will !== was;
+    const n = Math.abs(sp - from), dir = Math.sign(sp - from); if(fresh) this.glow = 0;
     for(let i = 1; i <= n; i++){ t.sp = from + dir*i; this.paint(); await wait(n > 4 ? .09 : .16); }
     if(!n) this.paint();
-    if(this.active()) await tween(.9, e => { this.glow = e; const p = parts('therm'); p.led && p.led.setIntensity(e); }, easeOut);
+    if(fresh && this.active()) await tween(.9, e => { this.glow = e; const p = parts('therm'); p.led && p.led.setIntensity(e); }, easeOut);
     this.glow = 1; },
 };
 /* Keypad: status ring + downcast slot follow the arm state */
@@ -509,14 +508,19 @@ function homog(pts, W = 1280, H = 750){ const [[x0, y0], [x1, y1], [x2, y2], [x3
 const PRE = new Set(); window.__preRender = now => { for(const f of PRE){ try { f(now); } catch(e){ console.error(e); } } };
 const occRC = new THREE.Raycaster();
 function blocks(o, skip){ if(o.isSprite || o.isLine || o.isPoints) return false; const m = o.material;
-  if(m && !Array.isArray(m) && (m.visible === false || (m.transparent && m.opacity < .6))) return false;
+  if(m && !Array.isArray(m) && (m.visible === false || (m.transparent && (m.opacity < .6 || m.depthWrite === false)))) return false;   // glows, deter cones, light pools: not walls
   for(let q = o; q; q = q.parent){ if(q === skip || !q.visible) return false; } return true; }
 function hidden(pts, skip, st){ if((st.n = (st.n || 0) + 1) % 2 && st.last != null) return st.last;
-  const cam = camera.position, c = pts.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1/pts.length); st.last = false;
+  const cam = camera.position, c = pts.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1/pts.length); let hit = false;
   for(const p0 of [c, ...pts]){ const p = p0.clone().lerp(c, .08), d = p.clone().sub(cam), L = d.length(); occRC.set(cam, d.divideScalar(L)); occRC.camera = camera; occRC.near = 0; occRC.far = L - .01;
-    if(occRC.intersectObjects(scene.children, true).some(h => blocks(h.object, skip))){ st.last = true; break; } }
+    if(occRC.intersectObjects(scene.children, true).some(h => blocks(h.object, skip))){ hit = true; break; } }
+  if(hit){ st.ok = 0; st.last = true; } else { st.ok = (st.ok || 0) + 1; st.last = st.ok < 2; }   // hides at once, shows after two clear tests in a row (no pulsing at a wall's edge)
   return st.last; }
 const OCH = {}, OCA = {};
+/* in its own close-up, at rest, nothing can be in the way; during a flight or an automation the test always runs */
+function occluded(kind, pts, skip, st){ if(MODE.kind === kind && !MODE.run && !state.fly){ st.ok = 2; st.last = false; return false; } return hidden(pts, skip, st); }
+/* off the glass at once (no fade): a fading screen must never show through a wall */
+function cut(el, vis){ const t = el.style.transition; el.style.transition = 'none'; vis ? vis(false) : el.classList.remove('vis'); void el.offsetWidth; el.style.transition = t; }
 function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = innerHeight, pts = [];
   const n = V(0, 0, 1).applyQuaternion(P('hub').model.getWorldQuaternion(new THREE.Quaternion()));
   if(tmpV.copy(camera.position).sub(P('hub').center).dot(n) < .02) return null;           // looking at the back of the hub
@@ -524,12 +528,14 @@ function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inn
   return homog(pts); }
 function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*.46)/1280, top = (document.documentElement.classList.contains('emb') ? 22 : 18) + 14;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 1280*s - 22},${top},0,1)`; }
-function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(); if(!m || (MODE.kind !== 'panel' && hidden(screenCorners(), P('hub').model, OCH))){ hubEl.classList.remove('vis'); return; }
-  if(m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }
+function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(), hub = P('hub').model; if(m && m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }   // the transform first: it rides the glass even while it fades
+  const off = !m || !hub.visible || occluded('panel', screenCorners(), hub, OCH);
+  if(EMU.fade){ if(off || performance.now() > EMU.fade){ EMU.fade = 0; PRE.delete(dockStep); cut(hubEl); } return; }   // fading out (showDock(false)): stay on the glass until it is gone
+  if(off){ if(hubEl.classList.contains('vis')) cut(hubEl); return; }
   if(!hubEl.classList.contains('vis')) hubEl.classList.add('vis');
   if(MODE.kind !== 'panel' && !MODE.run){ const r = hubEl.getBoundingClientRect(), b = P('hub').model.localToWorld(V(0, -.085, .02)).project(camera), by = (1 - b.y)/2*innerHeight; tryEl.style.transform = `translate3d(${(r.left + r.right)/2 - tryEl.offsetWidth/2}px,${by + 10}px,0)`; } }
-function showDock(on){ if(on){ emu(); EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; PRE.add(dockStep); kick(); }
-  else { PRE.delete(dockStep); hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); } }
+function showDock(on){ if(on){ emu(); clearTimeout(hubEl._pt); EMU.fade = 0; EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; OCH.ok = 0; OCH.last = null; PRE.add(dockStep); kick(); }
+  else { hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); if(EMU.docked && PRE.has(dockStep)) EMU.fade = performance.now() + 480; else PRE.delete(dockStep); } }
 /* to the corner: the screen never slides off its device. It stays on the glass while the camera leaves, and once the camera lands
    on the device that acts it fades out there and fades back in as the corner picture-in-picture (pipLand, called by fly). */
 async function toPip(){ if(SKIP.on){ snapPip(hubEl, pipMatrix(), on => hubEl.classList.toggle('vis', on)); EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; return; }
@@ -545,13 +551,14 @@ function pipLand(){
 /* coming back to a device whose screen never left: just keep it there */
 function pipCancel(el, S){ clearTimeout(el._pt); if(S.pipWant){ S.pipWant = false; return S.docked; } return false; }
 /* end of an automation: pull back to the whole home, unless we are about to return to the hub or a product anyway */
-function finale(){ const b = MODE.back; return b && (b.kind || b.focus) ? wait(.4) : fly(SH.home()); }
-async function atHub(){ pipCancel(hubEl, EMU); await fly(SH.hub()); if(!SKIP.on && !(MODE.viaApp && !EMU.S)) await toDock(); }   // from the app with the hub never opened: its 3D glass shows the arm state (one emulator in memory)
-async function offHub(){ if(MODE.viaApp){ hubEl.classList.remove('vis'); PRE.delete(dockStep); if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
+function finale(){ const b = MODE.back; if(b && (b.kind || b.focus)) return wait(.4); if(EMU.pipWant){ EMU.pipWant = false; showDock(false); }   // the run is over: the hub just fades on its glass, no corner picture
+  return fly(SH.home()); }
+async function atHub(){ pipCancel(hubEl, EMU); await fly(SH.hub()); if(!SKIP.on && EMU.S) await toDock(); }   // from the app with the hub never opened: its 3D glass shows the arm state (one emulator in memory)
+async function offHub(){ if(MODE.viaApp){ showDock(false); if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
   if(EMU.docked && !SKIP.on) await toPip(); }
 async function toDock(){ if(pipCancel(hubEl, EMU)){ kick(); return; } const m = dockMatrix(); if(!m){ showDock(false); return; }
   hubEl.classList.remove('vis'); await wait(.3); hubEl.style.transition = 'none'; hubEl.style.transform = m; EMU.mx = m; hubEl.classList.remove('pip'); void hubEl.offsetWidth;
-  hubEl.style.transition = ''; EMU.docked = true; PRE.add(dockStep); kick(); }
+  hubEl.style.transition = ''; EMU.fade = 0; EMU.docked = true; PRE.add(dockStep); kick(); }
 
 /* ------------------------------------------------------------------ the Vivint App emulator on the phone (../appemu, same-origin iframe)
    Works like the hub: docked on the phone's glass with a homography, live in a close-up looking down at the island, floating as
@@ -576,26 +583,29 @@ function appPip(){ const W = innerWidth, H = innerHeight, s = Math.min(300, H*.4
 let appHideT = 0;
 function appVis(on){ clearTimeout(appHideT); if(on){ appEl.style.visibility = ''; if(!appEl.classList.contains('vis')) appEl.classList.add('vis'); }
   else { appEl.classList.remove('vis'); appHideT = setTimeout(() => { if(!appEl.classList.contains('vis')) appEl.style.visibility = 'hidden'; }, 500); } }   // hidden: the app's own animations stop painting
-function appDockStep(){ if(!APP.docked) return; const m = appMatrix(); if(!m || (MODE.kind !== 'app' && hidden(appCorners(), P('app').model, OCA))){ appVis(false); return; }
-  if(m !== APP.mx){ APP.mx = m; appEl.style.transform = m; }
+function appDockStep(){ if(!APP.docked) return; const m = appMatrix(), ph = P('app').model; if(m && m !== APP.mx){ APP.mx = m; appEl.style.transform = m; }
+  const off = !m || !ph.visible || occluded('app', appCorners(), ph, OCA);
+  if(APP.fade){ if(off || performance.now() > APP.fade){ APP.fade = 0; PRE.delete(appDockStep); cut(appEl, appVis); } return; }
+  if(off){ if(appEl.classList.contains('vis')) cut(appEl, appVis); return; }
   if(!appEl.classList.contains('vis')) appVis(true);
   if(MODE.kind !== 'app' && !MODE.run){ const c = appCorners(), a = c[2].clone().project(camera), b = c[3].clone().project(camera), cx = ((a.x + b.x)/2 + 1)/2*innerWidth, by = (1 - Math.min(a.y, b.y))/2*innerHeight;
     tryApp.style.transform = `translate3d(${cx - tryApp.offsetWidth/2}px,${by + 14}px,0)`; } }
-function appShowDock(on){ if(on){ app(); APP.docked = true; appEl.classList.remove('pip'); appEl.style.transition = ''; PRE.add(appDockStep); kick(); }
-  else { PRE.delete(appDockStep); appVis(false); appEl.classList.remove('live'); tryApp.classList.remove('vis'); } }
+function appShowDock(on){ if(on){ app(); clearTimeout(appEl._pt); APP.fade = 0; APP.docked = true; appEl.classList.remove('pip'); appEl.style.transition = ''; OCA.ok = 0; OCA.last = null; PRE.add(appDockStep); kick(); }
+  else { if(appEl.classList.contains('vis')) appVis(false); appEl.classList.remove('live'); tryApp.classList.remove('vis'); if(APP.docked && PRE.has(appDockStep)) APP.fade = performance.now() + 480; else PRE.delete(appDockStep); } }
 async function appToPip(){ if(SKIP.on){ snapPip(appEl, appPip(), appVis); APP.docked = false; PRE.delete(appDockStep); APP.mx = ''; return; }
   appEl.classList.remove('live'); APP.pipWant = true; }   // stays on the phone until the camera lands (pipLand)
 async function appToDock(){ if(pipCancel(appEl, APP)){ kick(); return; } const m = appMatrix(); if(!m){ appShowDock(false); return; }
   appVis(false); await wait(.3); appEl.style.transition = 'none'; appEl.style.transform = m; APP.mx = m; appEl.classList.remove('pip'); void appEl.offsetWidth;
-  appEl.style.transition = ''; APP.docked = true; PRE.add(appDockStep); kick(); }
+  appEl.style.transition = ''; APP.fade = 0; APP.docked = true; PRE.add(appDockStep); kick(); }
 /* the close-up: look down at the phone from just past its bottom edge, so the screen reads upright */
 function appPose(){ const sc = appScr(), q = appQuat(), c = sc.obj.localToWorld(V(0, 0, sc.z)), n = V(0, 0, 1).applyQuaternion(q), dn = V(0, -1, 0).applyQuaternion(q);
   const s = P('app').model.scale.x, d = fitDist(sc.w*s, sc.h*s, .8, aspect() < 1 ? .74 : .8), dir = n.clone().addScaledVector(dn, .14).normalize();
   return { pos:c.clone().addScaledVector(dir, d), target:c }; }
-async function enterApp(back){ if(MODE.run) return; await app(); pipCancel(appEl, APP); quietTour(); MODE.kind = 'app'; MODE.lockCam = true; doneB.hidden = false; tryApp.classList.remove('vis'); hudOn();
+async function enterApp(back){ if(MODE.run) return; await app(); if(MODE.run) return; pipCancel(appEl, APP); quietTour(); MODE.kind = 'app'; MODE.lockCam = true; doneB.hidden = false; tryApp.classList.remove('vis'); hudOn();
   const shown = APP.docked && appEl.classList.contains('vis');   // already on the glass: it rides along; otherwise it fades in on arrival (never drawn over a wall mid-flight)
   if(!shown && APP.docked) appShowDock(false);
-  await fly(appPose(), back ? 1.5 : 1.3); controls.enabled = false; if(MODE.kind !== 'app') return;
+  const pose = appPose(); if(!(await fly(pose, camera.position.distanceTo(pose.pos) > 2.5 ? null : back ? 1.5 : 1.3)) || MODE.kind !== 'app') return;   // Done (or anything else) took the camera on the way
+  controls.enabled = false;
   if(APP.docked && !shown) appShowDock(true);
   if(!APP.docked) await appToDock();
   if(MODE.kind === 'app') appEl.classList.add('live'); }
@@ -619,7 +629,6 @@ function fromApp(type, d){ if(MODE.run) return;
   if(type === 'sc') automation(d.k === 'leave' ? 'away' : d.k === 'bed' ? 'night' : 'welcome', d.k === 'arrive' ? { typed:true } : {});
 }
 const HUDO_therm = () => HUBDO.therm();
-appEl.querySelector('#dmAppShield').addEventListener('click', () => enterApp());
 
 /* ------------------------------------------------------------------ modes: hub panel, lock keypad, keypad close-ups */
 const tour = { card:$('#card'), back:$('#back') };
@@ -654,7 +663,6 @@ function leaveMode(){ const k = MODE.kind, pk = PAD.k; MODE.kind = null; setTime
   controls.enabled = true; document.body.classList.remove('dmMode');
   if(k === 'panel'){ state.focus = null; T.focus('hub'); } else if(k === 'app'){ state.focus = null; T.focus('app'); } else if(pk){ state.focus = null; T.focus(pk); } else T.overview(); }
 doneB.addEventListener('click', () => { if(MODE.run) return; leaveMode(); });
-hubEl.querySelector('#dmShield').addEventListener('click', () => enterPanel());
 padEl.querySelector('.ks').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const kp = parts('keypad'); pressKey(kp[b.dataset.k], GREEN);
   setTimeout(() => automation(b.dataset.k === 'away' ? 'away' : 'stay', { from:'keypad' }), 350); });
 
@@ -983,6 +991,9 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
     w.m.visible = true; w.m.quaternion.copy(camera.quaternion); w.m.scale.setScalar(.08 + .85*e); w.m.material.opacity = .9*Math.pow(1 - e, 1.6); }
   if(DT.person) busy = true;
   if(!busy) stopDeter(); }
+/* does this camera's sweep cover a point? (the backyard camera never reports someone at the front door) */
+function seesPt(k, pt){ const c = DT.cones[k]; if(!c || !pt) return false; const dx = pt.x - c.A.x, dz = pt.z - c.A.z; let d = Math.atan2(dx, dz) - c.base; d = Math.atan2(Math.sin(d), Math.cos(d));
+  return Math.abs(d) <= Math.max(DCFG[k].amp*1.35, .45) && Math.hypot(dx, dz) < 14; }
 function runDeter(){ if(!perFrame.has(dtStep)){ DT.last = 0; perFrame.add(dtStep); } kick(); }
 function stopDeter(){ perFrame.delete(dtStep); DCAM.forEach(k => RING.set(k, M.deter[k] ? 0 : 1));
   if(!Object.keys(DT.cones).length && !DT.beam && !DT.waves.length){ [DT.geo, DT.pgeo, DT.wgeo, DT.tex].forEach(x => x && x.dispose()); DT.geo = DT.pgeo = DT.wgeo = DT.tex = null; } }
@@ -997,11 +1008,11 @@ function visitor(){ if(MODE.run) return; WH.prime();
     const per = DT.person = mkPerson(); runDeter();
     try {
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, .17)]);
-      DT.track = per.chest; capStep(1, 'Person detected · Whistle'); detect(cams(), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
+      DT.track = per.chest; capStep(1, 'Person detected · Whistle'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
       await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows');
       await per.walk(.32, 1); per.at(1, false, false);
       const n = LINGER.get(); for(let i = n; i > 0; i--){ capStep(3, `Lingering · ${i}s`); await wait(1); }
-      capStep(4, 'Strobe · Whistle'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams()])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
+      capStep(4, 'Strobe · Whistle'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
       await per.walk(1, .1, true); await Promise.all([tween(.6, e => per.fade(1 - e)), per.walk(.1, 0, true)]);
     } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
     if(lamp){ capStep(5, 'Automation · Lamp on'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }

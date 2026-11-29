@@ -572,6 +572,12 @@ for px in (.42, 6.08):
 for px in (11.2, 13.8, 16.4) + (1.6, 4.9):
   x = X(px); zz = (ZF + .25) if px > 7 else (GZ + .22); yy = EAVE - .13
   cyl('roof', x, yy - .006, yy - .001, zz, .045, 'led', seg=16); SPOTS.append((x, yy - .02, zz, 22))
+for px in (2.4, 5.4, 13.9, 16.9):            # back eave: the yard the Outdoor Camera Pro watches
+  x = X(px); zz = ZB - .25; yy = EAVE - .13
+  cyl('roof', x, yy - .006, yy - .001, zz, .045, 'led', seg=16); SPOTS.append((x, yy - .02, zz, 20))
+for px in (8.3, 10.1):                       # under the patio cover
+  x = X(px); zz = PATIO['z'][0] + 1.1; yy = EAVE - .103
+  cyl('roof', x, yy - .006, yy - .001, zz, .045, 'led', seg=16); SPOTS.append((x, yy - .02, zz, 16))
 
 # ---------------------------------------------------------------- recessed cans + their light (emit discs in the ceilings)
 CANS = []

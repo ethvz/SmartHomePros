@@ -114,8 +114,8 @@ PRODUCTS = {
   'ysign':  dict(pos=(10.6, .06, 9.6),        view=(-.2, 0, 1),  node='yard', stand=True, s=1, d=1.5, ay=1.0),          # 1
   'dbcp':   dict(pos=(8.5, F+1.3, ZF+.02),    view=(0, 0, 1),    node='porch', d=.72),                                  # 2
   'lock':   dict(pos=(8.02, F+1.05, ZF-.01),  view=(0, 0, 1),    node='porch', d=.72),                                  # 3
-  'keypad': dict(pos=(6.5+WI+.005, F+1.35, 4.45), view=(1, 0, 0), node='foyer', d=.7),                                  # 4
-  'ocp':    dict(pos=(.25, 2.55, GZ+.02),     view=(-.3, 0, 1),  node='drive', d=.95),                                  # 5
+  'keypad': dict(pos=(7.5, F+1.35, ZB+TE+.005), view=(0, 0, 1),  node='great', d=.7),                                   # 4 (by the back slider)
+  'ocp':    dict(pos=(12.0, 2.55, ZB-.02),    view=(.3, 0, -1),  node='patio', d=.95),                                  # 5 (backyard)
   'garage': dict(pos=(3.3, F+1.55, ZF+.005),  view=(0, 0, 1),    node='gar', d=.85),                                    # 6
   'hub':    dict(pos=(8.8-WI, F+1.45, 3.75),  view=(-1, 0, 0),   node='foyer', d=1.1),                                  # 7
   'icp':    dict(pos=(11.5, F+.62, -1.85),   view=(-1, 0, .15), node='great', stand=True, s=1.1, d=.6),                # 8
