@@ -382,7 +382,12 @@ html body #card #prev:active,html body #card #next:active,html body #card #cX:ac
 html body #card #prev svg,html body #card #next svg{width:24px;height:24px}
 html body #card #cX svg{width:17px;height:17px}
 html body #card .c-name{font-size:21px;font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 10px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.5);padding:0 4px}
-html body #card .c-body{padding:0}
+html body #card .c-body{display:none!important}   /* the name now sits above the product (#cTitle); the bar is just the arrows, the device's control and close */
+#cTitle{position:fixed;left:0;top:0;z-index:6;margin:0;padding:0 14px;max-width:min(70vw,560px);font-size:27px;font-weight:700;letter-spacing:-.015em;line-height:1.1;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .45s ease;will-change:transform}
+body.focus #cTitle.on{opacity:1} body.dmMode #cTitle{opacity:0!important}
+html body #card #dmAct .nm{display:none!important}   /* the name is above the product now, not repeated in the bar */
+@media (max-width:520px), (max-height:520px){ #cTitle{font-size:20px;max-width:82vw} }
 #fScrim{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;
   background:linear-gradient(270deg,rgba(6,9,11,.62),rgba(6,9,11,.34) 20%,rgba(6,9,11,0) 42%),linear-gradient(0deg,rgba(6,9,11,.55),rgba(6,9,11,0) 24%)}
 body.focus #fScrim{opacity:1} body.dmMode #fScrim{opacity:0}
@@ -418,7 +423,7 @@ html.rl #railIn .grp>span{width:auto;min-width:0;white-space:normal;padding-left
 html.rl #railIn .row{flex-direction:column;gap:8px}
 html.rl #railIn .pi{width:112px;height:118px}
 html.rl #railIn .pi img{width:62px;height:62px;margin-top:9px}
-html.rl body #card{left:calc(50% + var(--railW)/2)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--fb, 0px) + 16px)!important;margin-bottom:0}
+html.rl body #card{left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--fb, 0px) + 16px)!important;margin-bottom:0}
 html.rl #hint{left:calc(50% + var(--railW)/2);bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 html.rl body.focus #hint{display:none}
 @media (max-height:520px){   /* a phone on its side */
@@ -437,6 +442,7 @@ html.rl body.focus #hint{display:none}
 @media (prefers-reduced-motion:reduce){ html body #cFeats .feat{transform:none!important;transition:opacity .3s} }
 </style>
 <div id="fScrim"></div>
+<h2 id="cTitle" aria-hidden="true"></h2>
 <div id="spots"></div>
 
 <header id="top">
@@ -611,7 +617,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=25', 0), one('house.jpg?v=6', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b] = await Promise.all([one('pack.jpg?v=26', 0), one('house.jpg?v=6', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -1013,28 +1019,16 @@ for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]]) 
   model('fern_02', {pos:V(x,.055,5.72), rotY:r, fit:{w:1.05}, shadow:false});
 
 /* a second vehicle, parked inside the garage (right-hand bay), with a soft shadow under it */
-/* an SUV (boxy off-roader, built here from simple parts: the pack only has the sedan): 4.7 m long, nose to the garage door */
-{ const S = new THREE.Group(); S.position.set(-4.45, .05, 8.5); scene.add(S);
-  const paint = new THREE.MeshPhysicalMaterial({color:0x2f3d33, roughness:.38, metalness:.55, clearcoat:.8, clearcoatRoughness:.25}), trim = new THREE.MeshStandardMaterial({color:0x121314, roughness:.7}),
-    glassM = new THREE.MeshPhysicalMaterial({color:0x0a0e12, roughness:.08, metalness:.3, clearcoat:1}), rim = new THREE.MeshStandardMaterial({color:0x9a9da0, roughness:.35, metalness:.8}),
-    lamp = new THREE.MeshBasicMaterial({color:0xf2f4f6}), tail = new THREE.MeshStandardMaterial({color:0x5a0c0c, emissive:0x8a0c0c, emissiveIntensity:.9, roughness:.4});
-  const part = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); S.add(o); return o; }, rb = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 4, r);
-  part(rb(1.94, .7, 4.62, .12), paint, 0, .68, 0);                                             // body
-  part(rb(1.98, .2, 4.7, .06), trim, 0, .38, 0);                                               // sills + bumpers
-  part(rb(1.8, .12, 1.3, .05), paint, 0, 1.07, 1.62);                                          // bonnet bulge
-  part(rb(1.78, .6, 2.86, .1), glassM, 0, 1.33, -.52);                                         // glasshouse
-  part(rb(1.84, .1, 2.96, .04), paint, 0, 1.67, -.52);                                         // roof
-  for(const x of [-.86, .86]) for(const z of [.88, -.42, -1.9]) part(rb(.1, .6, .13, .03), paint, x, 1.33, z);   // pillars
-  part(rb(1.7, .6, .1, .03), paint, 0, 1.33, -1.94).visible = false;
-  for(const x of [-.62, .62]) part(rb(.05, .05, 2.5, .02), trim, x, 1.75, -.52);               // roof rails
-  part(rb(1.36, .34, .06, .02), trim, 0, .8, 2.3);                                             // grille
-  for(const x of [-.74, .74]){ part(rb(.3, .16, .06, .03), lamp, x, .84, 2.3); part(rb(.14, .34, .06, .03), tail, x, .92, -2.3); }
-  part(new THREE.CylinderGeometry(.36, .36, .2, 24), trim, 0, 1.0, -2.4).rotation.x = Math.PI/2;                // spare on the tailgate
-  for(const x of [-1.02, 1.02]) part(rb(.14, .12, .2, .04), trim, x, 1.12, .95);               // mirrors
-  for(const x of [-.9, .9]) for(const z of [1.45, -1.45]){ const t = part(new THREE.CylinderGeometry(.4, .4, .28, 28), trim, x, .4, z); t.rotation.z = Math.PI/2;
-    const r = part(new THREE.CylinderGeometry(.24, .24, .3, 20), rim, x, .4, z); r.rotation.z = Math.PI/2;
-    part(rb(.34, .14, 1.04, .05), trim, x*1.02, .86, z); }                                    // arch flares
-}
+/* an SUV in the garage: "SUV" by Quaternius (public domain, CC0), repainted deep green with glossy dark glass */
+model('suv', {pos:V(-4.45, .05, 8.5), rotY:0, scale:1.13, shadow:false, tweak:o => o.traverse(m => { if(!m.isMesh) return; const fix = a => { const n = a.name || '', q = new THREE.MeshPhysicalMaterial({color:a.color ? a.color.clone() : new THREE.Color(0x888888), roughness:.5, metalness:.1});
+    if(/white/i.test(n)){ q.color.set(0x2f3d33); q.roughness = .34; q.metalness = .55; q.clearcoat = .8; q.clearcoatRoughness = .25; }
+    else if(/window/i.test(n)){ q.color.set(0x0a0e12); q.roughness = .08; q.metalness = .3; q.clearcoat = 1; }
+    else if(/head/i.test(n)){ q.color.set(0xf2f4f6); q.emissive = new THREE.Color(0xfff2d8); q.emissiveIntensity = .25; }
+    else if(/tail/i.test(n)){ q.color.set(0x5a0c0c); q.emissive = new THREE.Color(0x8a0c0c); q.emissiveIntensity = .9; }
+    else if(/grey/i.test(n)){ q.color.set(0x9a9da0); q.roughness = .35; q.metalness = .8; }
+    else if(/black/i.test(n)){ q.color.set(0x121314); q.roughness = .7; }
+    return q; };
+  m.material = Array.isArray(m.material) ? m.material.map(fix) : fix(m.material); }) });
 { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64,64,10,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.7)'); gr.addColorStop(.7,'rgba(0,0,0,.35)'); gr.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0,0,128,128);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5.3), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})); m.rotation.x = -Math.PI/2; m.position.set(-4.45, .058, 8.55); m.renderOrder = 1; scene.add(m); }
 
@@ -1088,6 +1082,18 @@ for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]]) 
   const hipGeo = (w, d, h) => { const a = w/2 + .35, b = d/2 + .35, r = Math.max(.4, a - b), P = [[-a,0,b],[a,0,b],[a,0,-b],[-a,0,-b],[-r,h,0],[r,h,0]], F = [[0,1,5],[0,5,4],[2,3,4],[2,4,5],[1,2,5],[3,0,4]], pos = [], col = [], K = [1,1,.62,.62,.8,.8];
     F.forEach((f, i) => f.forEach(v => { pos.push(...P[v]); col.push(K[i], K[i], K[i]); }));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; };
+  /* cedar privacy fence, 1.8 m: dog-eared boards on a canvas (night tones), posts every 2.4 m, a cap rail */
+  const FENCE_T = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.clearRect(0,0,256,256); const N = 8, bw = 256/N, tones = ['#4a3524','#54402c','#44301f','#4f3a27','#3f2d1d','#584330'];
+    for(let i = 0; i < N; i++){ const x = i*bw; g.fillStyle = tones[Math.floor(nr()*tones.length)]; g.beginPath(); g.moveTo(x + 1, 256); g.lineTo(x + 1, 14); g.lineTo(x + 6, 4); g.lineTo(x + bw - 6, 4); g.lineTo(x + bw - 1, 14); g.lineTo(x + bw - 1, 256); g.closePath(); g.fill();
+      for(let k = 0; k < 9; k++){ g.fillStyle = `rgba(${nr()<.5?'20,12,6':'150,120,90'},${.05+nr()*.1})`; g.fillRect(x + 3 + nr()*(bw - 6), 14 + nr()*230, 1, 20 + nr()*90); } }
+    const sh = g.createLinearGradient(0,0,0,256); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.35)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0,0,256,256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; })();
+  const FENCE_M = new THREE.MeshBasicMaterial({map:FENCE_T, transparent:true, alphaTest:.5, side:THREE.DoubleSide}), POST_M = new THREE.MeshBasicMaterial({color:0x3a2a1c});
+  function fence(par, pts){ for(let i = 0; i < pts.length - 1; i++){ const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0); if(L < .2) continue;
+      const g = new THREE.PlaneGeometry(L, 1.8), u = g.attributes.uv; for(let k = 0; k < u.count; k++) u.setX(k, u.getX(k)*L/1.2);
+      const o = new THREE.Mesh(g, FENCE_M); o.position.set((x0 + x1)/2, .92, (z0 + z1)/2); o.rotation.y = -Math.atan2(z1 - z0, x1 - x0); par.add(o);
+      const n = Math.max(1, Math.round(L/2.4)); for(let k = 0; k <= n; k++){ const q = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.86, .11), POST_M); q.position.set(x0 + (x1 - x0)*k/n, .93, z0 + (z1 - z0)*k/n); par.add(q); }
+      const r = new THREE.Mesh(new THREE.BoxGeometry(L, .05, .09), POST_M); r.position.set((x0 + x1)/2, 1.5, (z0 + z1)/2); r.rotation.y = o.rotation.y; par.add(r); } }
   const TRUNK = new THREE.MeshBasicMaterial({color:0x17120d}), LEAF = [new THREE.MeshLambertMaterial({color:0x1b2c1c, flatShading:true}), new THREE.MeshLambertMaterial({color:0x223522, flatShading:true})];
   function tree(par, x, z, k){ const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = nr()*6; par.add(t);
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(.11*k, .19*k, 2.6*k, 7), TRUNK); tr.position.y = 1.3*k; t.add(tr);
@@ -1120,6 +1126,7 @@ for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]]) 
     for(const [fw, fd, fx_, fz_] of [[W + .7, D + .7, 0, 0], [gw + .7, gd + .5, gx, D/2 + gd/2 + .1]]){ const o = new THREE.Mesh(new THREE.BoxGeometry(fw, .17, fd), new THREE.MeshBasicMaterial({color:0x55585a})); o.position.set(fx_, hw + .02, fz_); G.add(o); }   // fascia: a crisp eave line
     { const o = new THREE.Mesh(new THREE.BoxGeometry(W + .06, .22, D + .06), new THREE.MeshBasicMaterial({color:0x2a2b2b})); o.position.set(0, .11, 0); G.add(o); }                                             // foundation
     tree(G, W/2 - 2.6 - nr()*2, D/2 + 5.5 + nr()*3, .9 + nr()*.4); if(nr() < .7) tree(G, -W/2 + 3 + nr()*8, -D/2 - 5 - nr()*3, 1 + nr()*.5); if(nr() < .5) tree(G, W/2 - 1, -D/2 - 4 - nr()*4, .8 + nr()*.4);
+    fence(G, [[-W/2, -D/2 + 2.2], [-W/2 - 3, -D/2 + 2.2], [-W/2 - 3, -D/2 - 12.5], [W/2 + 3, -D/2 - 12.5], [W/2 + 3, -D/2 + 2.2], [W/2, -D/2 + 2.2]]);   // the backyard, fenced from the side walls round the back
     H.userData.drive = new THREE.Vector3(gx*(v.mirror ? -1 : 1), 0, D/2 + gd + 4.2);
     const bush = new THREE.MeshBasicMaterial({color:0x131c12}); for(let i = 0; i < 6; i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(.45 + nr()*.2, 8, 6), bush); o.scale.y = .7; o.position.set(-W/2 + gw + pw + 1 + i*((W - gw - pw - 1.5)/5), .3, D/2 + .6); G.add(o); }
     return H; }
@@ -1132,6 +1139,8 @@ for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]]) 
     const a = ang*Math.PI/180, hx = CX + Math.cos(a)*LOT, hz = CZ + Math.sin(a)*LOT; HOMES.push(specHome(hx, hz, Math.atan2(CX - hx, CZ - hz), V_(i, w, m, l, LOT - 11.6 - CR + .6))); });
   HOMES.push(specHome(CX + 25.6, CZ + 50, -Math.PI/2, V_(2, 1, false, .45, 10.2)), specHome(CX - 25.6, CZ + 50, Math.PI/2, V_(5, .96, true, .5, 10.2)));   // the first two down the street
   [[-27, 1, false], [1, .95, true], [29, 1.04, false]].forEach(([x, w, m], i) => specHome(x, -41, Math.PI, V_(i + 3, w, m, .45, 8)));                       // over the back fence (we see their backs)
+  /* our own backyard: from the house's side walls out to the lot lines and round the back (a gap by the garage side for the gate) */
+  fence(NB, [[-9, 1.2], [-13.6, 1.2], [-13.6, -17.2], [14.4, -17.2], [14.4, 1.2], [9.8, 1.2]]);
   /* street lamps on the sidewalk, warm pools on the road */
   { const gc = document.createElement('canvas'); gc.width = gc.height = 64; const g = gc.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,224,170,1)'); gr.addColorStop(.3,'rgba(255,206,140,.4)'); gr.addColorStop(1,'rgba(255,200,130,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64);
     const gt = new THREE.CanvasTexture(gc), pole = new THREE.MeshBasicMaterial({color:0x1b1d1f});
@@ -1745,7 +1754,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 58;
+const TOURV = 59;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1889,7 +1898,8 @@ function fitDist(p){
     if(b.isEmpty()){ p.R = p.d*.25; p.bc = p.center.clone(); } else { const sp = b.getBoundingSphere(new THREE.Sphere()); p.R = sp.radius; p.bc = sp.center; } }
   const W = innerWidth, H = innerHeight, phone = W <= 520, sheet = sheetMQ.matches;
   const fr = freeRect(), freeH = fr.h;
-  const fv = phone ? .66 : .62, fw = fr.w/W * (phone ? .8 : .7);   // portrait: narrow enough that the orbiting boxes pass beside it   // the bounding sphere runs past the visible face, so these exceed the look   // share of free height / of screen width
+  const half = Math.max(40, Math.min(W/2 - fr.l, fr.r - W/2));   // the product sits on the screen's centre line, so it may only grow as far as the nearer side allows
+  const fv = phone ? .6 : .56, fw = 2*half/W * (phone ? .8 : .72);   // portrait: narrow enough that the orbiting boxes pass beside it   // the bounding sphere runs past the visible face, so these exceed the look   // share of free height / of screen width
   const tv = Math.tan(THREE.MathUtils.degToRad(baseFov())/2);
   const av = Math.atan(tv * freeH*fv / H), ah = Math.atan(tv * W/H * fw);
   return THREE.MathUtils.clamp(p.R / Math.sin(Math.min(av, ah)), p.d*.2, p.d*1.8);
@@ -2120,7 +2130,7 @@ function ficon(t){ t=t.toLowerCase();
   return '<svg viewBox="0 0 24 24">'+FI[k]+'</svg>'; }
 function fillCard(p){ document.body.dataset.fk=p.k;
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
-  $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name;
+  $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
   const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); void cf.offsetWidth; if(state.focus) cf.classList.add('on');
   const L = vis(), i = L.indexOf(p); $('#cCount').textContent = `${i+1} of ${L.length}`;
   $('#nextName').textContent = L[(i+1)%L.length].name;
@@ -2248,13 +2258,22 @@ const vo = {x:0, y:0};
 function updateViewOffset(dt){
   const W = innerWidth, Hh = innerHeight; let tx = 0, ty = 0;
   if(state.focus){
-    const fr = freeRect(); tx = W/2 - fr.cx; ty = Hh/2 - fr.cy;   // centre the product in the space the carousel, the benefit list and the product bar leave free
+    const fr = freeRect(); tx = 0; ty = Hh/2 - (fr.cy + 14);   // dead centre across the screen; up and down, in the space between the top bar and the product bar (a little low: its name sits above it)
   } else if(isRL() && !document.body.classList.contains('dmMode')){ tx = -$('#rail').getBoundingClientRect().right/2; }   // the whole home sits in the space beside the carousel
   const k = 1 - Math.exp(-dt*5);
   vo.x += (tx-vo.x)*k; vo.y += (ty-vo.y)*k;
   if(Math.abs(vo.x)<.3 && Math.abs(vo.y)<.3 && !tx && !ty){ if(camera.view && camera.view.enabled){ camera.clearViewOffset(); } return; }
   camera.setViewOffset(W, Hh, vo.x, vo.y, W, Hh);
 }
+
+/* the product's name rides just above the product, centred on it */
+const _tv = new THREE.Vector3();
+function titleTrack(){ const el = document.getElementById('cTitle'), p = state.focus; if(!p || !el){ return; }
+  const c = p.bc || p.center, d = camera.position.distanceTo(c); _tv.copy(c).project(camera);
+  const H = innerHeight, W = innerWidth, rpx = (p.R || p.d*.25) / (d*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * H/2;
+  const landed = !state.fly && !state.walk, w = el.offsetWidth, h = el.offsetHeight || 30;
+  const x = THREE.MathUtils.clamp((_tv.x + 1)/2*W - w/2, 8, W - w - 8), y = Math.max(70, (1 - _tv.y)/2*H - Math.min(rpx*1.12, H*.34) - h - 14);
+  el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; if(landed !== el.classList.contains('on')) el.classList.toggle('on', landed); }
 
 /* the close-up's focus: the lens focuses at the product's distance; everything within its own depth stays sharp */
 const dofV = new THREE.Vector3(), dofF = new THREE.Vector3();
@@ -2368,7 +2387,7 @@ function frame0(now){
   }
   if(state.focus && !state.fly && !state.walk){ const t = controls.target, dv = camera.position.clone().sub(t), L = dv.length(), f = freeDist(t, dv, L + .1) - .1;
     if(f < L) camera.position.copy(t).addScaledVector(dv, Math.max(.15, f)/L); }
-  autoDH(); updateViewOffset(dt); updateSpots(); orbitFeats(now, dt); dofTrack();
+  autoDH(); updateViewOffset(dt); updateSpots(); orbitFeats(now, dt); dofTrack(); titleTrack();
   { const want = state.focus && state.focus.k==='garage' ? .1 : 1; const m = GDM.door;
     if(Math.abs(m.opacity-want) > .004){ const o = m.opacity + (want-m.opacity)*Math.min(1,dt*5);
       for(const q of [GDM.door, GDM.groove]){ const o0 = q.userData.o0 ?? 1; q.opacity = o*o0; const tr = o*o0 < .995; if(q.transparent!==tr){ q.transparent = tr; q.depthWrite = !tr; q.needsUpdate = true; } } } }
