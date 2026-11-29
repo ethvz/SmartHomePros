@@ -330,6 +330,7 @@ html.lgr{--lgBlur:url(#lgLens) blur(2.5px) saturate(1.9) brightness(1.1) contras
   -webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 #cFeats .feat,#cFeats.orb .feat{background:var(--lgTint),rgba(12,14,17,.3)!important}
 #cFeats .feat b,#cFeats .feat p{text-shadow:0 1px 4px rgba(0,0,0,.65)}
+#card #dmAct{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cFeats .feat::before{background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%)!important}
 /* buttons inside glass: a drop of glass in the glass */
 #card #prev,#card #next,#card #cX,#card #dmAct button:not(.pri),#seg button,#dmPad .ks button,#dmScenes button{
@@ -522,7 +523,7 @@ import * as THREE from 'three';
 /* three.js r165 + the addons the tour uses, bundled locally so the tour works offline */
 import { OrbitControls, RoundedBoxGeometry, RoomEnvironment, GLTFLoader, MeshoptDecoder } from 'three';
 /* textures, decals and the sky come in one bundle (pack.jpg) so Fast Pitch stays under its file limit */
-const __PK = await (async()=>{ try{ const r=await fetch('pack.jpg?v=23'); if(!r.ok) throw new Error('pack '+r.status); const tot=+r.headers.get('content-length')||9e6, rd=r.body.getReader(), parts=[]; let got=0;
+const __PK = await (async()=>{ try{ const r=await fetch('pack.jpg?v=24'); if(!r.ok) throw new Error('pack '+r.status); const tot=+r.headers.get('content-length')||9e6, rd=r.body.getReader(), parts=[]; let got=0;
   for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; window.__ld&&__ld.p(0,got/tot); }
   const u8=new Uint8Array(got); let o=0; for(const p of parts){ u8.set(p,o); o+=p.length; } const buf=u8.buffer; const n=new DataView(buf).getUint32(0,true);
   const idx=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base=4+n, m={};
@@ -850,9 +851,8 @@ slab(-2.1,-1.02,FL,FL+.86,KZ,KZ+.6,M.cab); slab(.06,.6,FL,FL+.86,KZ,KZ+.6,M.cab)
   const pvc = mat(0xf2f2ef,{r:.45}), chrome = mat(0xd8dadc,{r:.18,m:1});
   const tp = cyl(.019,.2,pvc,24); tp.position.set(-.3,FL+.56,KZ+.31); scene.add(tp);                  // tailpiece
   const nut = cyl(.026,.03,pvc,24); nut.position.set(-.3,FL+.47,KZ+.31); scene.add(nut);
-  const trap = new THREE.Mesh(new THREE.TorusGeometry(.055,.019,16,40,Math.PI), pvc); trap.rotation.set(0,Math.PI/2,Math.PI); trap.position.set(-.3,FL+.46,KZ+.255); scene.add(trap);   // P-trap bend
-  const up = cyl(.019,.06,pvc,24); up.position.set(-.3,FL+.46,KZ+.2); scene.add(up);
-  const arm = cyl(.019,.2,pvc,24); arm.rotation.x = Math.PI/2; arm.position.set(-.3,FL+.49,KZ+.1); scene.add(arm);   // trap arm into the wall
+  const trap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.3,FL+.46,KZ+.31),V(-.3,FL+.4,KZ+.3),V(-.3,FL+.37,KZ+.25),V(-.3,FL+.4,KZ+.2),V(-.3,FL+.46,KZ+.19),V(-.3,FL+.49,KZ+.14),V(-.3,FL+.49,KZ+.02)]),48,.019,14), pvc); scene.add(trap);   // P-trap: down, round the U, up and back into the wall
+  const flange = cyl(.04,.012,chrome,28); flange.rotation.x = Math.PI/2; flange.position.set(-.3,FL+.49,KZ+.025); scene.add(flange);
   for(const x of [-.62,.02-.02]){ const v = cyl(.014,.05,chrome,20); v.rotation.x = Math.PI/2; v.position.set(x,FL+.34,KZ+.045); scene.add(v);   // angle stops
     const h = new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012), chrome); h.position.set(x,FL+.34,KZ+.08); scene.add(h);
     const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x,FL+.34,KZ+.07),V(x,FL+.38,KZ+.12),V(x*.7-.09,FL+.6,KZ+.2),V(x*.5-.15,FL+.66,KZ+.25)]),24,.006,8), chrome); scene.add(line); }   // braided supply lines
@@ -1716,7 +1716,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 46;
+const TOURV = 47;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
