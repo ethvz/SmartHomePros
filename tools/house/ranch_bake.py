@@ -113,30 +113,30 @@ for F in FURN:
 for o in sc.objects:
   if o.type == 'LIGHT' or o.type == 'CAMERA': bpy.data.objects.remove(o)
 
-# ---------------------------------------------------------------- daylight: sky + sun from the front right, warm cans and lamps on
+# ---------------------------------------------------------------- night: a deep blue sky and a low moon, every light in the house on
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; nt = w.node_tree
-sky = nt.nodes.new('ShaderNodeTexSky')
-SUN = Vector((.42, .78, .62)).normalized()      # three-space direction TO the sun
-sb = T(*SUN)
-try:
-  sky.sky_type = 'MULTIPLE_SCATTERING'; sky.sun_disc = False; sky.sun_elevation = math.asin(sb.z); sky.sun_rotation = math.atan2(sb.x, sb.y) if False else math.atan2(-sb.x, sb.y) + math.pi
-except Exception as e: print('sky', e)
-nt.links.new(sky.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = .32
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.2; sun.angle = math.radians(.8); sun.color = (1, .95, .88)
-so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (-sb).to_track_quat('-Z', 'Y').to_euler()
+nt.nodes['Background'].inputs[0].default_value = (.010, .016, .036, 1); nt.nodes['Background'].inputs[1].default_value = 1.0
+MOON = Vector((-.45, .62, -.64)).normalized()   # three-space direction TO the moon (back left)
+moon = bpy.data.lights.new('moon', 'SUN'); moon.energy = .32; moon.angle = math.radians(1.5); moon.color = (.62, .72, 1)
+mo = bpy.data.objects.new('moon', moon); sc.collection.objects.link(mo); mo.rotation_euler = (-T(*MOON)).to_track_quat('-Z', 'Y').to_euler()
 CJ = json.load(open(os.path.join(WORK, 'ranch_cans.json'))); cans = CJ['cans']
+def light(kind, name, loc, e, col, **kw):
+  L = bpy.data.lights.new(name, kind); L.energy = e; L.color = col
+  for k, v in kw.items(): setattr(L, k, v)
+  o = bpy.data.objects.new(name, L); sc.collection.objects.link(o); o.location = T(*loc); return o
+WARM = (1, .74, .5)
 for room, cx, cz in cans:
-  L = bpy.data.lights.new('can', 'AREA'); L.shape = 'DISK'; L.size = .12; L.energy = 28; L.color = (1, .8, .6)
-  o = bpy.data.objects.new('can', L); sc.collection.objects.link(o); o.location = T(cx, FL + CH - .01, cz)
-for (x, y, z, e) in CJ['lamps']:
-  L = bpy.data.lights.new('lamp', 'POINT'); L.energy = e; L.shadow_soft_size = .1; L.color = (1, .78, .55)
-  o = bpy.data.objects.new('lamp', L); sc.collection.objects.link(o); o.location = T(x, y, z)
-# porch + garage + patio fixtures
-for (x, y, z, e) in CJ['fx']:
-  L = bpy.data.lights.new('fx', 'POINT'); L.energy = e; L.shadow_soft_size = .15; L.color = (1, .85, .7)
-  o = bpy.data.objects.new('fx', L); sc.collection.objects.link(o); o.location = T(x, y, z)
+  o = light('AREA', 'can', (cx, FL + CH - .01, cz), 22 if room != 'garage' else 30, WARM, shape='DISK', size=.12)
+for (x, y, z, e) in CJ['lamps']: light('POINT', 'lamp', (x, y, z), e * 1.3, (1, .7, .45), shadow_soft_size=.08)
+for (x, y, z, e) in CJ['fx']: light('POINT', 'fx', (x, y, z), e * (.5 if z > ZF + 2 and z < GZ else 1.2), (1, .76, .52), shadow_soft_size=.12)
+for (x, y, z, e) in CJ.get('spots', []):
+  o = light('SPOT', 'soffit', (x, y, z), e, (1, .78, .55), spot_size=math.radians(95), spot_blend=.6, shadow_soft_size=.04)
+  o.rotation_euler = (0, 0, 0)                     # spot points down -Z (Blender) = down
+for (c, ax, n, Ln, Wd, e) in CJ.get('areas', []):
+  o = light('AREA', 'led', c, e, (1, .72, .45), shape='RECTANGLE', size=Ln, size_y=Wd)
+  Z = -Vector(T(*n)).normalized(); Xa = Vector(T(*ax)).normalized(); Ya = Z.cross(Xa)
+  o.matrix_world = Matrix.Translation(T(*c)) @ Matrix((Xa, Ya, Z)).transposed().to_4x4()
 
-# ---------------------------------------------------------------- bake
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'
 try:
   pr = C.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices()

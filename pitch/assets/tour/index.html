@@ -49,13 +49,7 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #brand p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:34ch}
 #back{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 12px;border-radius:24px;font-weight:600;font-size:16px}
 #back svg{width:22px;height:22px}
-#seg{display:flex;padding:4px;border-radius:26px;gap:2px}
-#seg button{height:42px;padding:0 20px;border-radius:21px;font-weight:600;font-size:15px;color:var(--muted);transition:background .25s,color .25s}
-#seg button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
-#seg button{display:flex;align-items:center;gap:8px} #seg svg{width:20px;height:20px;flex:none}
-body.focus #seg{display:none}
-@media (max-width:600px){ #seg button{padding:0 13px} #seg span{display:none} }
-@media (max-width:560px){ body:not(.focus) .lead{gap:5px} #seg button{height:34px} }   /* level with the demo's buttons, which drop to this row on phones */
+@media (max-width:560px){ body:not(.focus) .lead{gap:5px} }
 
 /* hotspots */
 #spots{position:fixed;inset:0;pointer-events:none;z-index:3}
@@ -186,7 +180,6 @@ body.focus #brand{display:none}
   .chip .im{height:40px;flex-basis:40px}
   #hint{bottom:calc(env(safe-area-inset-bottom,0px) + clamp(196px, 30vh, 256px))}   /* above the product rail */
   body.focus #hint{display:none}
-  #seg button{padding:0 14px}
 }
 @media (prefers-reduced-motion:reduce){ .hs .dot::after{animation:none} #card{transition:none} }
 </style>
@@ -325,7 +318,7 @@ html.fl #cFeats{bottom:var(--featB)!important}
   --lgDrop:0 8px 22px -8px rgba(0,0,0,.28);
   --lgBlur:blur(2px) saturate(1.6) brightness(1.05)}
 html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
-.glass,.dmPill,#card,#cFeats .feat,#cFeats.orb .feat,#railIn .pi,#dmScenes,#dmAct,#hint,#back,#seg{
+.glass,.dmPill,#card,#cFeats .feat,#cFeats.orb .feat,#railIn .pi,#dmScenes,#dmAct,#hint,#back{
   background:var(--lgTint)!important;border:0!important;box-shadow:var(--lgEdge),var(--lgDrop)!important;
   -webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 #cFeats .feat,#cFeats.orb .feat{background:var(--lgTint),rgba(12,14,17,.16)!important}
@@ -333,12 +326,12 @@ html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
 #card #dmAct{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cFeats .feat::before{background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%)!important}
 /* buttons inside glass: a drop of glass in the glass */
-#card #prev,#card #next,#card #cX,#card #dmAct button:not(.pri),#seg button,#dmPad .ks button,#dmScenes button{
+#card #prev,#card #next,#card #cX,#card #dmAct button:not(.pri),#dmPad .ks button,#dmScenes button{
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01))!important;
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.24),inset .5px 1px .5px -.5px rgba(255,255,255,.5)!important;border:0!important}
 #card #cX{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.14))!important}
 /* tinted glass for what is on */
-#railIn .pi[aria-current="true"],#seg button[aria-pressed="true"]{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 50%,rgba(255,255,255,.18))!important;color:#fff!important}
+#railIn .pi[aria-current="true"]{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 50%,rgba(255,255,255,.18))!important;color:#fff!important}
 .dmPill.on,#card #dmAct button.tog.on{background:linear-gradient(160deg,rgba(5,229,175,.42),rgba(5,229,175,.14))!important;box-shadow:inset 0 0 0 .5px rgba(120,255,220,.7),inset 1.5px 2px 1px -1px rgba(210,255,240,.9),inset 0 0 18px -6px rgba(5,229,175,.7),var(--lgDrop)!important}
 #card #dmAct button.dtr.on{background:linear-gradient(160deg,rgba(255,69,58,.45),rgba(255,59,48,.16))!important;box-shadow:inset 0 0 0 .5px rgba(255,150,140,.7),inset 1.5px 2px 1px -1px rgba(255,220,215,.85),var(--lgDrop)!important}
 #card #dmAct button.pri,.emb #card #cOpen,#cOpen{background:linear-gradient(180deg,rgba(80,255,205,.95),rgba(5,229,175,.92))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,90,65,.3),0 6px 18px -4px rgba(5,229,175,.55)!important;text-shadow:none;color:#04110d!important}
@@ -383,10 +376,6 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
       <div class="eb">Fast Pitch</div>
       <h1>Tour the smart home</h1>
       <p id="sub">Tap a ring to see a product up close.</p>
-    </div>
-    <div id="seg" role="group" aria-label="View">
-      <button id="vExt" aria-pressed="true" aria-label="Outside"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Outside</span></button>
-      <button id="vDh" aria-pressed="false" aria-label="Dollhouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 7.5v9l9 4.5 9-4.5v-9"/><path d="M12 12v9"/></svg><span>Dollhouse</span></button>
     </div>
   </div>
 </header>
@@ -528,7 +517,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=25', 0), one('house.jpg?v=2', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b] = await Promise.all([one('pack.jpg?v=25', 0), one('house.jpg?v=3', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -746,23 +735,27 @@ const inHouse = (x, z, pad=0) => (x > RJ.house.x[0]-pad && x < RJ.house.x[1]+pad
 const roomAt = (x, z) => Object.keys(RJ.rooms).find(k => inRoom(k, x, z));
 const onPorch = (x, z) => x > RJ.porch.x[0] && x < RJ.porch.x[1] && z > RJ.porch.z[0]-.05 && z < RJ.porch.z[1]+.3;
 
-/* daylight, like a listing photo: a soft blue sky, a warm sun from the front right (the same sun the bake used) */
-const SUN = V(.42, .78, .62).normalize();
-{ const c = document.createElement('canvas'); c.width = 8; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,0,512);
-  gr.addColorStop(0,'#4f86cf'); gr.addColorStop(.3,'#8fb5e3'); gr.addColorStop(.47,'#d5e4f0'); gr.addColorStop(.5,'#e9eff2'); gr.addColorStop(.505,'#c3c8bd'); gr.addColorStop(1,'#77806a');
-  g.fillStyle = gr; g.fillRect(0,0,8,512); const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+/* night: a deep blue sky with a few stars and a low moon behind the house (the same moon the bake used); the rooms glow warm */
+const SUN = V(-.45, .62, -.64).normalize();
+{ const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,0,512);
+  gr.addColorStop(0,'#03060f'); gr.addColorStop(.3,'#08112a'); gr.addColorStop(.44,'#1a2b52'); gr.addColorStop(.5,'#34466e'); gr.addColorStop(.505,'#0b0f0c'); gr.addColorStop(1,'#050705');
+  g.fillStyle = gr; g.fillRect(0,0,1024,512);
+  let r = 7; const rnd = () => (r = (r*16807) % 2147483647)/2147483647;
+  for(let i = 0; i < 420; i++){ const x = rnd()*1024, y = Math.pow(rnd(), 1.6)*235, a = .25 + rnd()*.6, sz = rnd() < .08 ? 1.3 : .7;
+    g.fillStyle = `rgba(220,230,255,${a})`; g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
   scene.background = t; scene.backgroundIntensity = 1; }
-scene.fog = new THREE.Fog(0xe2eaee, 60, 170);
-scene.environmentIntensity = .55;
-scene.add(new THREE.HemisphereLight(0xe4edff, 0x80796a, 1.25));
-const sunL = new THREE.DirectionalLight(0xfff0dc, 2.1); sunL.position.copy(SUN).multiplyScalar(40); scene.add(sunL, sunL.target);
+scene.fog = new THREE.Fog(0x0a1122, 55, 160);
+scene.environmentIntensity = .22;
+scene.add(new THREE.HemisphereLight(0xffe0c0, 0x30261c, .75));     // warm room light on the (unbaked) products
+const sunL = new THREE.DirectionalLight(0xa9bcff, .45); sunL.position.copy(SUN).multiplyScalar(40); scene.add(sunL, sunL.target);
 const LIGHTS = {interior:[], porch:[], sun:sunL};
 /* the lawn runs on past the modelled yard and fades into the haze */
-{ const g = new THREE.CircleGeometry(260, 48); g.rotateX(-Math.PI/2); const m = new THREE.MeshBasicMaterial({color:0x7c8a5c});
+{ const g = new THREE.CircleGeometry(260, 48); g.rotateX(-Math.PI/2); const m = new THREE.MeshBasicMaterial({color:0x0c120b});
   const o = new THREE.Mesh(g, m); o.position.y = -.13; scene.add(o); }
 
 /* textures for the baked surfaces (albedo only: the light is in the bake) */
-const TXR = { wall: tex('painted_plaster_wall_c', 2.6, true), tile: tex('large_floor_tiles_02_c', 1.3, true) };
+const TXR = { tile: tex('large_floor_tiles_02_c', 1.3, true) };
 TXC.subway = canvasTex(256, 256, (g,w,h) => { g.fillStyle = '#cfcfcb'; g.fillRect(0,0,w,h); const rh = h/4, bw = w/2;
   for(let r=0;r<4;r++) for(let i=-1;i<3;i++){ const x = i*bw + (r%2 ? bw/2 : 0), y = r*rh, gr = g.createLinearGradient(0,y,0,y+rh);
     gr.addColorStop(0,'#fbfbf9'); gr.addColorStop(.5,'#f3f3f1'); gr.addColorStop(1,'#e9e9e6'); g.fillStyle = gr; g.fillRect(x+2,y+2,bw-4,rh-4); } }, [.6,.3]);
@@ -770,7 +763,8 @@ TXC.lapW = canvasTex(256,512, lapDraw(['#f3f2ee','#e9e7e2'],'#a19d96'), [1.4,1.0
 TXC.grassD = canvasTex(512,512, speckle('#e6e6e6', 30000, .14, 90, .05), [3,3]);
 /* name -> look (c colour, map albedo texture, g = gloss(rough, base, edge) for floors, counters and fronts that should sheen) */
 const RM = {
-  paint:{c:0xf1ede6, map:TXR.wall}, gpaint:{c:0xe2dfd9, map:TXR.wall}, ceil:{c:0xf7f6f3, map:TXC.wallD},
+  paint:{c:0xf1ede6, map:TXC.wallD}, gpaint:{c:0xe2dfd9, map:TXC.wallD},
+  walnut:{c:0x7a5034, map:TX.floor, g:[.42,.02,.25]}, felt:{c:0x1d1d1f}, leaf:{c:0x2e6a36, g:[.35,.03,.28], ds:true}, pot:{c:0xe8e4db, g:[.22,.04,.4]}, led:{c:0xffd09a, emit:2.4}, ceil:{c:0xf7f6f3, map:TXC.wallD},
   siding:{c:0xd4d4cf, map:TXC.lapW}, batten:{c:0xffffff, map:TXC.batten}, trim:{c:0xf6f5f1}, soffit:{c:0xf2f1ed},
   black:{c:0x1d1e20, g:[.3,.03,.35]}, extdoor:{c:0x1d1e20, g:[.3,.03,.35]}, door:{c:0xf4f3ef, g:[.5,.02,.2]},
   wood:{c:0xffffff, map:TX.floor, g:[.3,.035,.55]}, oak:{c:0xeed7b6, map:TX.floor, g:[.45,.02,.3]},
@@ -782,7 +776,7 @@ const RM = {
   linen:{c:0xf4f2ed}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
   shade:{c:0xfff3df, emit:1.25}, emit:{c:0xfffaf0, emit:1.6}, glass:{glass:true}, mirror:{c:0x6d7478, g:[.02,.75,1]},
 };
-const LMT = {}, GRADE = {int:1.3, ext:.5, gnd:.5};
+const LMT = {}, GRADE = {int:1.15, ext:1.6, gnd:2.2};
 for(const a of ['int','ext','gnd']){ const t = __PK['bake/'+a+'.webp'] ? texLoader.load(PK('bake/'+a+'.webp')) : null; if(t){ t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; } LMT[a] = {t, k:2}; }
 await Promise.all(['int','ext','gnd'].map(a => __PK['bake/'+a+'.json'] ? fetch(PK('bake/'+a+'.json')).then(r=>r.json()).then(j=>{ LMT[a].k = j.k; }).catch(()=>{}) : 0));
 const RANCH = {root:null, groups:{}, mats:new Map()};
@@ -792,6 +786,7 @@ function rmat(name, atlas){ const key = name + '@' + atlas; if(RANCH.mats.has(ke
   else if(d.emit){ m = new THREE.MeshBasicMaterial({color:d.c}); m.color.multiplyScalar(d.emit); m.toneMapped = true; }
   else if(!atlas || !LMT[atlas].t) m = new THREE.MeshLambertMaterial({color:d.c, map:d.map||null});
   else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]}); if(d.g) gloss(m, ...d.g); }
+  if(d.ds) m.side = THREE.DoubleSide;
   m.name = name; RANCH.mats.set(key, m); return m; }
 
 /* the front door: black slab with frosted lites, hinged at its left edge (x = RJ.front.x[0]); FRONT_DOOR.rotation.y > 0 swings it in */
@@ -861,11 +856,18 @@ for(const [x,r] of [[-6.2,.3],[-4.9,2.1],[-3.6,1.2],[1.9,.8],[3.4,2.6],[5.0,1.4]
     o.updateMatrixWorld(true); o.traverse(m => { m.matrixAutoUpdate = false; });
     scene.add(o); RANCH.root = o; done(); }).catch(e => { console.warn('ranch', e); done(); });
 }
-/* dollhouse: roofs and ceilings lift off so the whole plan shows from above */
+/* dollhouse: roofs and ceilings lift off so the whole plan shows from above. There is no switch: it follows the camera.
+   Looking down on the house from above = dollhouse; at eye level (the street, or walking the rooms) = the real house. */
+function autoDH(){
+  const c = camera.position, t = controls.target;
+  if(state.hop && state.fly){ if(!DH.on) setDH(true); return; }
+  if(state.walk || (inHouse(c.x, c.z) && c.y < FL + CH - .05)){ if(DH.on) setDH(false); return; }
+  const d = c.distanceTo(t), down = d > 1e-3 ? (c.y - t.y)/d : 0;                 // cosine of the angle from straight down
+  const want = c.y > EAVE + 1 && down > (DH.on ? .6 : .72);                       // a little hysteresis so it never flickers
+  if(want !== DH.on) setDH(want); }
 const DH = { on:false };
 function setDH(on){ DH.on = on; for(const k of ['roof','ceil']) for(const m of RANCH.groups[k] || []) m.visible = !on;
-  document.body.classList.toggle('dh', on); const a = document.getElementById('vDh'), b = document.getElementById('vExt');
-  if(a){ a.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-pressed', String(!on)); } }
+  document.body.classList.toggle('dh', on); }
 
 /* outlets (Chime Extender and Smart Plug are plugged in here) */
 /* a full duplex outlet: 70 x 115 mm plate; the product plugs into the UPPER receptacle (centred on the product, y = py),
@@ -1445,7 +1447,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 51;
+const TOURV = 53;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1549,13 +1551,13 @@ controls.touches = {ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN};
 
 /* the street view: the whole front from across the lawn, a little to the left and above; portrait screens step back until
    the ~29 m front fits their width */
-const HOME = {target:V(.4,1.7,3.2), r:33, phi:1.32, theta:-.24, lim:{minD:12, maxD:50, minP:.55, maxP:1.48}};
+const HOME = {target:V(.4,1.7,3.2), r:33, phi:1.32, theta:-.24, lim:{minD:10, maxD:50, minP:.12, maxP:1.48}};   // one range for both: tilt down and the roof lifts off
 const baseFov = () => innerWidth/innerHeight < .8 ? 52 : 38, walkFov = () => innerWidth/innerHeight < .8 ? 76 : 64;
 const homeView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(85, Math.max(HOME.r, 11.5/(tv*a)));
   return {...HOME, r, lim:{...HOME.lim, maxD:Math.max(50, r*1.35)}}; };
 /* the dollhouse: roofs and ceilings off, the whole plan from above and a little in front */
 const dhView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(75, Math.max(25, 16/(tv*Math.min(a, 1.25))));
-  return {target:V(.4,0,6.6), r, phi:.6, theta:-.12, lim:{minD:10, maxD:Math.max(60, r*1.3), minP:.1, maxP:1.2}}; };
+  return {target:V(.4,0,6.6), r, phi:.6, theta:-.12, lim:{minD:10, maxD:Math.max(60, r*1.3), minP:.12, maxP:1.48}}; };
 const state = { focus:null, fly:null, walk:null, node:null, eye:false, idleAt:performance.now(), cat:'all' };
 const shown = p => state.cat==='all' || CATS[state.cat].includes(p.k);
 
@@ -1593,6 +1595,12 @@ function focusPose(p){
   s.phi = THREE.MathUtils.clamp(s.phi + (h.dp ?? (high ? .26 : -.2)), .25, 2.2); if(!p.flat) s.theta += h.yaw ?? .52;
   fitDist(p); const tgt = (p.bc || p.center).clone();   // aim at the product's body
   if(p.k==='chime'){ tgt.y -= (p.R||p.d*.25)*.55; s.radius *= 1.18; }   // show the outlet below it too
+  /* never through a wall: in a small room the hero angle can sit behind one, so try the other side and straight on, and keep
+     the camera on the product's side of the nearest wall */
+  if(!p.flat){ const want = s.radius, th0 = s.theta, yaw = h.yaw ?? .52; let best = null;
+    for(const t of [th0, th0 - 2*yaw, th0 - yaw, th0 - yaw*.5, th0 - yaw*1.5]){ const q = new THREE.Spherical(want, s.phi, t), f = freeDist(tgt, new THREE.Vector3().setFromSpherical(q), want + .2);
+      if(!best || f > best.f + .05) best = {t, f}; if(f >= want + .2) break; }
+    s.theta = best.t; s.radius = Math.max(.18, Math.min(want, best.f - .12)); }
   const pos = tgt.clone().add(new THREE.Vector3().setFromSpherical(s));
   const out = Math.max(p.d*2.6, s.radius*2);   // pinching out past this leaves the product for the whole home
   const lim = {minD:Math.min(p.d*.3, s.radius*.5), maxD:out*1.6, outAt:out*1.15, minP:Math.max(.12, base.phi-1.05), maxP:Math.min(p.flat?1.35:2.4, base.phi+.95)};
@@ -1638,13 +1646,33 @@ function route(a, b){
     for(const [v,d] of NAV.adj[u]) if(Q.has(v) && (dist[v] === undefined || dist[u] + d < dist[v])){ dist[v] = dist[u] + d; prev[v] = u; } }
   const out = [b]; while(out[0] !== a){ const q = prev[out[0]]; if(q === undefined) return [a, b]; out.unshift(q); } return out; }
 const DOORC = V((DOOR[0]+DOOR[1])/2, FL+1, RJ.front.z);
-function walk(keys, p, done){
-  const pts = [camera.position.clone()];
+/* how far the camera can back away from a point in a direction before it meets a wall (or the ceiling / floor) */
+const _fr = new THREE.Ray();
+function freeDist(o, dir, max){ _fr.origin.copy(o); _fr.direction.copy(dir).normalize(); let f = max;
+  const room = inHouse(o.x, o.z) && o.y < FL + CH;
+  for(const b of OCC){ if(b.containsPoint(o)) continue; if(_fr.intersectBox(b, _lh)) f = Math.min(f, _lh.distanceTo(o)); }
+  if(room && _fr.direction.y > 1e-3) f = Math.min(f, (FL + CH - .08 - o.y)/_fr.direction.y);
+  if(room && _fr.direction.y < -1e-3) f = Math.min(f, (FL + .15 - o.y)/_fr.direction.y);
+  return f; }
+/* line of sight at eye height between two points: the centre line and two lines 0.22 m to either side miss every wall */
+const _lr = new THREE.Ray(), _lh = new THREE.Vector3();
+function clear(a, b){ const d = V(b.x - a.x, 0, b.z - a.z), L = d.length(); if(L < 1e-3) return true; d.divideScalar(L); const sd = V(-d.z, 0, d.x);
+  for(const o of [0, .22, -.22]){ _lr.origin.set(a.x + sd.x*o, a.y, a.z + sd.z*o); _lr.direction.copy(d);
+    for(const b2 of OCC){ if(b2.containsPoint(_lr.origin)) continue; if(_lr.intersectBox(b2, _lh) && _lh.distanceTo(_lr.origin) < L) return false; } } return true; }
+/* the walk graph's corners, pulled tight: skip every node the camera can already see past, so it never doubles back */
+function pull(pts){ const out = [pts[0]]; let i = 0;
+  while(i < pts.length - 1){ let j = pts.length - 1; while(j > i + 1 && !clear(pts[i], pts[j])) j--; out.push(pts[j]); i = j; } return out; }
+const pathLen = pts => pts.reduce((s, q, i) => i ? s + q.distanceTo(pts[i-1]) : 0, 0);
+function walkPts(keys){ const pts = [camera.position.clone()];
   for(const k of keys){ const n = NAV.n[k]; if(pts[pts.length-1].distanceTo(n) > .3) pts.push(n.clone()); }
+  return pts.length < 2 ? pts : pull(pts); }
+function walk(keys, p, done){
+  const pts = Array.isArray(keys[0]) || keys[0]?.isVector3 ? keys : walkPts(keys);
   if(pts.length < 2){ done && done(); return; }
+  if(pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], .5));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5), L = curve.getLength();
   state.walk = {curve, L, start:performance.now(), dur:(reduceMotion ? .4 : THREE.MathUtils.clamp(L/2.7, 1.2, 7.5))*1000, p, done, look0:controls.target.clone(), dir:null};
-  state.fly = null; state.doorAuto = true; controls.enabled = false; controls.autoRotate = false; openLimits(); }
+  state.fly = null; controls.enabled = false; controls.autoRotate = false; openLimits(); }
 const _wa = new THREE.Vector3(), _wd = new THREE.Vector3(), _wt = new THREE.Vector3();
 function stepWalk(now){ const w = state.walk; if(!w) return;
   const k = Math.min(1, (now - w.start)/w.dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
@@ -1655,17 +1683,25 @@ function stepWalk(now){ const w = state.walk; if(!w) return;
   _wt.lerp(w.look0, 1 - THREE.MathUtils.smoothstep(e, 0, .16));                                   // start from where it was looking
   camera.position.copy(pos); controls.target.copy(_wt); camera.lookAt(_wt);
   if(k >= 1){ state.walk = null; w.done && w.done(); } }
-/* go to a product: walk there from where the camera stands, drop in from the dollhouse, or walk in from the street */
+/* go to a product. A short trip between nearby rooms walks there at eye height. Anything longer, or between inside and
+   outside, rises up over the house (the roof lifts off as the camera looks down) and drops into the room: quick, and the
+   front door never opens on its own. */
 function goTo(p){
   const land = () => { if(state.focus !== p) return; const pose = focusPose(p); p.outAt = pose.lim.outAt; state.node = p.node; state.eye = true;
     flyTo(pose, {lim:pose.lim, dur:1.15, noBump:true, done:() => { if(state.focus === p) document.body.classList.add('dofon'); }}); };
-  const tgt = (p.bc || p.center).clone();
-  if(DH.on){ const n = NAV.n[p.node];
-    flyTo({pos:n.clone(), target:n.clone().lerp(tgt, .5).setY(n.y - .1)}, {dur:1.6, done:() => { setDH(false); land(); }}); return; }
-  if(state.eye && state.node){ walk(route(state.node, p.node), p, land); return; }
-  if(!p.indoor){ state.eye = true; land(); return; }                                              // outside: straight there from the street
-  const st = NAV.n.street, pr = NAV.n.porch;
-  flyTo({pos:st.clone(), target:pr.clone().setY(FL+1.3)}, {dur:1.4, done:() => { if(state.focus !== p) return; walk(route('street', p.node), p, land); }}); }
+  const tgt = (p.bc || p.center).clone(), c = camera.position, inNow = inHouse(c.x, c.z) && c.y < EAVE;
+  if(state.eye && state.node && p.indoor && inNow){ const pts = walkPts(route(state.node, p.node)), L = pathLen(pts), d = c.distanceTo(NAV.n[p.node]);
+    if(L < 9 && L < d*1.7 + 1.5){ walk(pts, p, land); return; } }
+  if(!p.indoor){ state.eye = true;
+    if(inNow){ hop(V(p.pos.x, 0, p.pos.z), land); return; }
+    land(); return; }
+  const n = NAV.n[p.node], drop = () => flyTo({pos:n.clone(), target:n.clone().lerp(tgt, .5).setY(n.y - .1)}, {dur:1.5, done:land});
+  if(DH.on && c.y > EAVE){ drop(); return; }
+  hop(V(n.x, 0, n.z), drop); }
+/* up over the house toward a spot, looking down on it (dollhouse on the way) */
+function hop(at, done){ const c = camera.position, h = V(c.x - at.x, 0, c.z - at.z); if(h.lengthSq() < .01) h.set(0, 0, 1); h.normalize();
+  const tg = V(at.x, FL, at.z), pos = tg.clone().addScaledVector(h, 4.5).add(V(0, 11, 0));
+  state.hop = true; flyTo({pos, target:tg}, {dur:1.35, done:() => { state.hop = false; done(); }}); }
 function setView(mode){   // 'ext' = street view with the roof on, 'dh' = dollhouse
   state.eye = false; state.node = null; state.walk = null;
   const inside = inHouse(camera.position.x, camera.position.z) && camera.position.y < EAVE;
@@ -1761,8 +1797,6 @@ function overview(fresh){
   /* back from a product inside: the dollhouse; from one outside (or at the start): the street view */
   setView(fresh ? 'ext' : (DH.on || (from && from.indoor) ? 'dh' : 'ext'));
 }
-$('#vExt').addEventListener('click', () => { if(state.focus) overview(); setView('ext'); });
-$('#vDh').addEventListener('click', () => { if(state.focus) overview(); setView('dh'); });
 $('#back').addEventListener('click', () => overview()); $('#cX').addEventListener('click', () => overview());
 const vis = () => PRODUCTS.filter(shown);
 const step = d => { const L = vis(); if(!L.length) return; const i = state.focus ? L.indexOf(state.focus) : -1; const n = L[(i+d+L.length)%L.length]; if(n!==state.focus) focus(n); };
@@ -1961,7 +1995,9 @@ function frame(now){
     if(!state.focus && !reduceMotion && now - state.idleAt > 8000){ controls.autoRotate = true; controls.autoRotateSpeed = .35; }
     controls.update();
   }
-  updateViewOffset(dt); updateSpots(); orbitFeats(now, dt); dofTrack();
+  if(state.focus && !state.fly && !state.walk){ const t = controls.target, dv = camera.position.clone().sub(t), L = dv.length(), f = freeDist(t, dv, L + .1) - .1;
+    if(f < L) camera.position.copy(t).addScaledVector(dv, Math.max(.15, f)/L); }
+  autoDH(); updateViewOffset(dt); updateSpots(); orbitFeats(now, dt); dofTrack();
   { const want = state.focus && state.focus.k==='garage' ? .1 : 1; const m = GDM.door;
     if(Math.abs(m.opacity-want) > .004){ const o = m.opacity + (want-m.opacity)*Math.min(1,dt*5);
       for(const q of [GDM.door, GDM.groove]){ q.opacity = o; const tr = o < .995; if(q.transparent!==tr){ q.transparent = tr; q.depthWrite = !tr; q.needsUpdate = true; } } } }
@@ -1972,11 +2008,9 @@ function frame(now){
         l.angle = Math.min(.9, Math.atan((fp.R || fp.d*.25)*2.4 / l.position.distanceTo(c))); l.target.position.copy(c); l.target.updateMatrixWorld(); } }
     for(const l of RIG){ const want = fp ? l.userData.I : 0; l.intensity += (want - l.intensity) * Math.min(1, dt*2.5); } }
   { const want = STUDIO ? camera.fov : (state.walk ? walkFov() : baseFov()); if(Math.abs(camera.fov - want) > .05){ camera.fov += (want - camera.fov)*Math.min(1, dt*3); camera.updateProjectionMatrix(); } }
-  if(state.doorAuto){ const near = Math.hypot(camera.position.x - DOORC.x, camera.position.z - DOORC.z) < 2.6 && camera.position.y < 3;
-    const want = near ? 1.45 : 0, r = FRONT_DOOR.rotation.y; FRONT_DOOR.rotation.y += (want - r)*Math.min(1, dt*4);
-    if(!near && !state.walk && Math.abs(FRONT_DOOR.rotation.y) < .01){ FRONT_DOOR.rotation.y = 0; state.doorAuto = false; } }
   const nn = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)*.015, .02, .45);
   if(Math.abs(nn-camera.near) > .002){ camera.near = nn; camera.updateProjectionMatrix(); }
+  if(window.__preRender) window.__preRender(now);   // the demo's live screens follow the camera in this same frame
   if(window.__warm || STUDIO) STUDIO ? renderer.render(scene, camera) : POST.draw(dt);   // first frames wait for the shaders (compiled in the background below)
   if(window.__still){ window.__stillN=(window.__stillN||0)+1; }
   if(window.__paused){ window.__resume=()=>{ window.__paused=false; window.__resume=null; requestAnimationFrame(t=>{ last=t; frame(t); }); }; return; }
@@ -2009,7 +2043,7 @@ Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTexture
 
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
-  house: {garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
+  house: {clear, pull, hop, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH });   // for the live demo
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a

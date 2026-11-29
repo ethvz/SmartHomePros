@@ -40,27 +40,30 @@ function navNear(p){ const N = HOUSE.NAV, room = HOUSE.roomAt ? HOUSE.roomAt(p.x
     if(ins ? r !== room : inside(n)) continue; const d = Math.hypot(n.x - p.x, n.z - p.z); if(d < bd){ bd = d; best = k; } }
   if(best) return best; for(const [k, n] of Object.entries(N.n)){ const d = Math.hypot(n.x - p.x, n.z - p.z); if(d < bd){ bd = d; best = k; } } return best; }
 function navPath(p0, p1){ const a = navNear(p0), b = navNear(p1); if(!a || !b) return null;
-  const pts = [p0.clone()]; for(const k of HOUSE.route(a, b)){ const n = HOUSE.NAV.n[k]; if(pts[pts.length - 1].distanceTo(n) > .35) pts.push(n.clone()); }
+  let pts = [p0.clone()]; for(const k of HOUSE.route(a, b)){ const n = HOUSE.NAV.n[k]; if(pts[pts.length - 1].distanceTo(n) > .35) pts.push(n.clone()); }
   if(pts[pts.length - 1].distanceTo(p1) > .05) pts.push(p1.clone());
-  return pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5) : null; }
+  if(HOUSE.pull) pts = HOUSE.pull(pts);
+  const L = pts.reduce((s, q, i) => i ? s + q.distanceTo(pts[i - 1]) : 0, 0);
+  if(L > 9 || L > p0.distanceTo(p1)*1.7 + 1.5) return null;                       // too far round: go up and over instead
+  if(pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], .5));
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5); }
 const sph = new THREE.Spherical();
 function setFly(f, pos, tg){ f.t0.copy(tg); f.t1.copy(tg); sph.setFromVector3(tmpF.copy(pos).sub(tg)); f.s0.copy(sph); f.s1.copy(sph); f.r0 = f.r1 = Math.log(sph.radius); f.bump = 0; f.dTheta = 0; }
 const tmpF = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpL = new THREE.Vector3();
 function fly(pose, dur, opt = {}){ return new Promise(res => {
   if(SKIP.on){ pipLand(); res(); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone(), dist = p0.distanceTo(p1);
-  const i0 = inside(p0), i1 = inside(p1), orb = opt.orbit || null, walkC = !orb && (i0 || i1) && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
-  if(dur == null) dur = walkC ? THREE.MathUtils.clamp(walkC.getLength()/2.6, 1.4, 6) : THREE.MathUtils.clamp(1.15 + dist*.075, 1.3, 2.5);
+  const i0 = inside(p0), i1 = inside(p1), orb = opt.orbit || null, walkC = !orb && i0 && i1 && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
+  const over = !orb && !walkC && (i0 || i1) && dist > 1.2;   // into, out of, or across the house: up over the roof (it lifts off as we look down)
+  if(dur == null) dur = walkC ? THREE.MathUtils.clamp(walkC.getLength()/2.6, 1.2, 3.8) : THREE.MathUtils.clamp(1.15 + dist*.075, 1.3, over ? 2.8 : 2.5);
   let W = null;
   const s0 = orb && new THREE.Spherical().setFromVector3(p0.clone().sub(orb)), s1 = orb && new THREE.Spherical().setFromVector3(p1.clone().sub(orb));
   if(orb){ let d = s1.theta - s0.theta; if(opt.via != null && Math.sign(d) !== Math.sign(opt.via)) d -= Math.sign(d)*Math.PI*2; s1.theta = s0.theta + d; }
-  if(!walkC && !orb){ W = p0.clone().lerp(p1, .5); if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
+  if(!walkC && !orb){ W = p0.clone().lerp(p1, .5); if(over){ W.y = Math.max(W.y, (HOUSE.RJ ? HOUSE.RJ.EAVE : 3) + 4 + dist*.25); } else if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
   const bz = e => { const u = 1 - e; return V(0,0,0).addScaledVector(p0, u*u*u).addScaledVector(W, 3*u*e).addScaledVector(p1, e*e*e); };   // C1 = C2 = W
   flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(); } });
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(); return; }
-  const FD = HOUSE.frontDoor, RJ = HOUSE.RJ, thru = walkC && i0 !== i1 && FD && RJ && Math.abs(FD.rotation.y) < .01;   // passing through the front door: swing it open, then shut
-  const DC = thru ? V((RJ.front.x[0] + RJ.front.x[1])/2, 0, RJ.front.z) : null;
   setFly(f, p0, t0);
   const step = now => { if(state.fly !== f){ perFrame.delete(step); return; }
     const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
@@ -68,12 +71,12 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
       if(tmpL.lengthSq() < 1e-5) tmpL.subVectors(t1, pos).setY(0); tmpL.normalize();
       tg.copy(pos).addScaledVector(tmpL, 2.2); tg.y = pos.y - .18;
       tg.lerp(t1, THREE.MathUtils.smoothstep(e, .6, 1)); tg.lerp(t0, 1 - THREE.MathUtils.smoothstep(e, 0, .15)); setFly(f, pos, tg);
-      if(thru){ const near = Math.hypot(pos.x - DC.x, pos.z - DC.z) < 2.6 && k < .97; FD.rotation.y += ((near ? 1.45 : 0) - FD.rotation.y)*.12; } }
+    }
     else if(orb){ const r = THREE.MathUtils.lerp(s0.radius, s1.radius, e)*(1 - .45*Math.sin(Math.PI*e)), sp = new THREE.Spherical(r, THREE.MathUtils.lerp(s0.phi, s1.phi, e), THREE.MathUtils.lerp(s0.theta, s1.theta, e));
       tg.copy(t0).lerp(t1, e); setFly(f, V(0,0,0).setFromSpherical(sp).add(orb), tg); }
     else { tg.copy(t0).lerp(t1, easeIO(Math.min(1, k*1.06))); setFly(f, bz(e), tg); }
-    if(k >= 1){ setFly(f, p1, t1); f.dur = 1; f.start = -1e9; perFrame.delete(step);
-      if(thru && Math.abs(FD.rotation.y) > .001){ const r0 = FD.rotation.y; tween(.7, q => { FD.rotation.y = r0*(1 - q); }); } } };
+    if(over) state.hop = k < .8;
+    if(k >= 1){ setFly(f, p1, t1); f.dur = 1; f.start = -1e9; perFrame.delete(step); } };
   perFrame.add(step); kick(); }); }
 
 /* ------------------------------------------------------------------ styles + HUD */
@@ -501,6 +504,19 @@ function homog(pts, W = 1280, H = 750){ const [[x0, y0], [x1, y1], [x2, y2], [x3
   else { const den = dx1*dy2 - dx2*dy1; g = (dx3*dy2 - dx2*dy3)/den; h = (dx1*dy3 - dx3*dy1)/den; a = x1 - x0 + g*x1; b = x3 - x0 + h*x3; c = x0; d = y1 - y0 + g*y1; e = y3 - y0 + h*y3; f = y0; }
   const r = v => +v.toFixed(9);
   return `matrix3d(${r(a/W)},${r(d/W)},0,${r(g/W)},${r(b/H)},${r(e/H)},0,${r(h/H)},0,0,1,0,${r(c)},${r(f)},0,1)`; }
+/* the live screens ride on their device inside the tour's own frame (after the camera moved, before the frame is drawn), so they
+   never trail the glass; and they hide while anything stands between the camera and the glass, leaving the 3D screen */
+const PRE = new Set(); window.__preRender = now => { for(const f of PRE){ try { f(now); } catch(e){ console.error(e); } } };
+const occRC = new THREE.Raycaster();
+function blocks(o, skip){ if(o.isSprite || o.isLine || o.isPoints) return false; const m = o.material;
+  if(m && !Array.isArray(m) && (m.visible === false || (m.transparent && m.opacity < .6))) return false;
+  for(let q = o; q; q = q.parent){ if(q === skip || !q.visible) return false; } return true; }
+function hidden(pts, skip, st){ if((st.n = (st.n || 0) + 1) % 2 && st.last != null) return st.last;
+  const cam = camera.position, c = pts.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1/pts.length); st.last = false;
+  for(const p0 of [c, ...pts]){ const p = p0.clone().lerp(c, .08), d = p.clone().sub(cam), L = d.length(); occRC.set(cam, d.divideScalar(L)); occRC.camera = camera; occRC.near = 0; occRC.far = L - .01;
+    if(occRC.intersectObjects(scene.children, true).some(h => blocks(h.object, skip))){ st.last = true; break; } }
+  return st.last; }
+const OCH = {}, OCA = {};
 function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = innerHeight, pts = [];
   const n = V(0, 0, 1).applyQuaternion(P('hub').model.getWorldQuaternion(new THREE.Quaternion()));
   if(tmpV.copy(camera.position).sub(P('hub').center).dot(n) < .02) return null;           // looking at the back of the hub
@@ -508,15 +524,15 @@ function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inn
   return homog(pts); }
 function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*.46)/1280, top = (document.documentElement.classList.contains('emb') ? 22 : 18) + 14;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 1280*s - 22},${top},0,1)`; }
-function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(); if(!m){ hubEl.classList.remove('vis'); return; }
+function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(); if(!m || (MODE.kind !== 'panel' && hidden(screenCorners(), P('hub').model, OCH))){ hubEl.classList.remove('vis'); return; }
   if(m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }
   if(!hubEl.classList.contains('vis')) hubEl.classList.add('vis');
   if(MODE.kind !== 'panel' && !MODE.run){ const r = hubEl.getBoundingClientRect(), b = P('hub').model.localToWorld(V(0, -.085, .02)).project(camera), by = (1 - b.y)/2*innerHeight; tryEl.style.transform = `translate3d(${(r.left + r.right)/2 - tryEl.offsetWidth/2}px,${by + 10}px,0)`; } }
-function showDock(on){ if(on){ emu(); EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; perFrame.add(dockStep); kick(); }
-  else { perFrame.delete(dockStep); hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); } }
+function showDock(on){ if(on){ emu(); EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; PRE.add(dockStep); kick(); }
+  else { PRE.delete(dockStep); hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); } }
 /* to the corner: the screen never slides off its device. It stays on the glass while the camera leaves, and once the camera lands
    on the device that acts it fades out there and fades back in as the corner picture-in-picture (pipLand, called by fly). */
-async function toPip(){ if(SKIP.on){ snapPip(hubEl, pipMatrix(), on => hubEl.classList.toggle('vis', on)); EMU.docked = false; perFrame.delete(dockStep); EMU.mx = ''; return; }
+async function toPip(){ if(SKIP.on){ snapPip(hubEl, pipMatrix(), on => hubEl.classList.toggle('vis', on)); EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; return; }
   hubEl.classList.remove('live'); EMU.pipWant = true; }
 function snapPip(el, mx, vis){ clearTimeout(el._pt); el.style.transition = 'none'; el.style.transform = mx; el.classList.add('pip'); void el.offsetWidth; el.style.transition = ''; vis(true); }
 function fadePip(el, mx, stop, vis){ stop(); clearTimeout(el._pt);
@@ -524,18 +540,18 @@ function fadePip(el, mx, stop, vis){ stop(); clearTimeout(el._pt);
   const was = el.classList.contains('vis'); vis(false);
   el._pt = setTimeout(() => snapPip(el, mx(), vis), was ? 650 : 250); }   // the device acts first, then its screen appears in the corner
 function pipLand(){
-  if(EMU.pipWant){ EMU.pipWant = false; fadePip(hubEl, pipMatrix, () => { EMU.docked = false; perFrame.delete(dockStep); EMU.mx = ''; }, on => hubEl.classList.toggle('vis', on)); }
-  if(APP.pipWant){ APP.pipWant = false; fadePip(appEl, appPip, () => { APP.docked = false; perFrame.delete(appDockStep); APP.mx = ''; }, appVis); } }
+  if(EMU.pipWant){ EMU.pipWant = false; fadePip(hubEl, pipMatrix, () => { EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; }, on => hubEl.classList.toggle('vis', on)); }
+  if(APP.pipWant){ APP.pipWant = false; fadePip(appEl, appPip, () => { APP.docked = false; PRE.delete(appDockStep); APP.mx = ''; }, appVis); } }
 /* coming back to a device whose screen never left: just keep it there */
 function pipCancel(el, S){ clearTimeout(el._pt); if(S.pipWant){ S.pipWant = false; return S.docked; } return false; }
 /* end of an automation: pull back to the whole home, unless we are about to return to the hub or a product anyway */
 function finale(){ const b = MODE.back; return b && (b.kind || b.focus) ? wait(.4) : fly(SH.home()); }
 async function atHub(){ pipCancel(hubEl, EMU); await fly(SH.hub()); if(!SKIP.on && !(MODE.viaApp && !EMU.S)) await toDock(); }   // from the app with the hub never opened: its 3D glass shows the arm state (one emulator in memory)
-async function offHub(){ if(MODE.viaApp){ hubEl.classList.remove('vis'); perFrame.delete(dockStep); if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
+async function offHub(){ if(MODE.viaApp){ hubEl.classList.remove('vis'); PRE.delete(dockStep); if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
   if(EMU.docked && !SKIP.on) await toPip(); }
 async function toDock(){ if(pipCancel(hubEl, EMU)){ kick(); return; } const m = dockMatrix(); if(!m){ showDock(false); return; }
-  hubEl.style.transition = 'transform .75s cubic-bezier(.2,.75,.2,1), opacity .45s'; hubEl.style.transform = m; EMU.mx = m; await wait(.75);
-  hubEl.classList.remove('pip'); hubEl.style.transition = ''; EMU.docked = true; perFrame.add(dockStep); kick(); }
+  hubEl.classList.remove('vis'); await wait(.3); hubEl.style.transition = 'none'; hubEl.style.transform = m; EMU.mx = m; hubEl.classList.remove('pip'); void hubEl.offsetWidth;
+  hubEl.style.transition = ''; EMU.docked = true; PRE.add(dockStep); kick(); }
 
 /* ------------------------------------------------------------------ the Vivint App emulator on the phone (../appemu, same-origin iframe)
    Works like the hub: docked on the phone's glass with a homography, live in a close-up looking down at the island, floating as
@@ -560,18 +576,18 @@ function appPip(){ const W = innerWidth, H = innerHeight, s = Math.min(300, H*.4
 let appHideT = 0;
 function appVis(on){ clearTimeout(appHideT); if(on){ appEl.style.visibility = ''; if(!appEl.classList.contains('vis')) appEl.classList.add('vis'); }
   else { appEl.classList.remove('vis'); appHideT = setTimeout(() => { if(!appEl.classList.contains('vis')) appEl.style.visibility = 'hidden'; }, 500); } }   // hidden: the app's own animations stop painting
-function appDockStep(){ if(!APP.docked) return; const m = appMatrix(); if(!m){ appVis(false); return; }
+function appDockStep(){ if(!APP.docked) return; const m = appMatrix(); if(!m || (MODE.kind !== 'app' && hidden(appCorners(), P('app').model, OCA))){ appVis(false); return; }
   if(m !== APP.mx){ APP.mx = m; appEl.style.transform = m; }
   if(!appEl.classList.contains('vis')) appVis(true);
   if(MODE.kind !== 'app' && !MODE.run){ const c = appCorners(), a = c[2].clone().project(camera), b = c[3].clone().project(camera), cx = ((a.x + b.x)/2 + 1)/2*innerWidth, by = (1 - Math.min(a.y, b.y))/2*innerHeight;
     tryApp.style.transform = `translate3d(${cx - tryApp.offsetWidth/2}px,${by + 14}px,0)`; } }
-function appShowDock(on){ if(on){ app(); APP.docked = true; appEl.classList.remove('pip'); appEl.style.transition = ''; perFrame.add(appDockStep); kick(); }
-  else { perFrame.delete(appDockStep); appVis(false); appEl.classList.remove('live'); tryApp.classList.remove('vis'); } }
-async function appToPip(){ if(SKIP.on){ snapPip(appEl, appPip(), appVis); APP.docked = false; perFrame.delete(appDockStep); APP.mx = ''; return; }
+function appShowDock(on){ if(on){ app(); APP.docked = true; appEl.classList.remove('pip'); appEl.style.transition = ''; PRE.add(appDockStep); kick(); }
+  else { PRE.delete(appDockStep); appVis(false); appEl.classList.remove('live'); tryApp.classList.remove('vis'); } }
+async function appToPip(){ if(SKIP.on){ snapPip(appEl, appPip(), appVis); APP.docked = false; PRE.delete(appDockStep); APP.mx = ''; return; }
   appEl.classList.remove('live'); APP.pipWant = true; }   // stays on the phone until the camera lands (pipLand)
 async function appToDock(){ if(pipCancel(appEl, APP)){ kick(); return; } const m = appMatrix(); if(!m){ appShowDock(false); return; }
-  appEl.style.transition = 'transform .75s cubic-bezier(.2,.75,.2,1), opacity .45s'; appEl.style.transform = m; APP.mx = m; await wait(.75);
-  appEl.classList.remove('pip'); appEl.style.transition = ''; APP.docked = true; perFrame.add(appDockStep); kick(); }
+  appVis(false); await wait(.3); appEl.style.transition = 'none'; appEl.style.transform = m; APP.mx = m; appEl.classList.remove('pip'); void appEl.offsetWidth;
+  appEl.style.transition = ''; APP.docked = true; PRE.add(appDockStep); kick(); }
 /* the close-up: look down at the phone from just past its bottom edge, so the screen reads upright */
 function appPose(){ const sc = appScr(), q = appQuat(), c = sc.obj.localToWorld(V(0, 0, sc.z)), n = V(0, 0, 1).applyQuaternion(q), dn = V(0, -1, 0).applyQuaternion(q);
   const s = P('app').model.scale.x, d = fitDist(sc.w*s, sc.h*s, .8, aspect() < 1 ? .74 : .8), dir = n.clone().addScaledVector(dn, .14).normalize();
@@ -673,7 +689,7 @@ window.__tapHook = (ray, e) => {
   if(f === 'keypad' && hits(P('keypad').model, ray)){ enterPad('keypad'); return true; }
   if(f === 'hub' && hits(P('hub').model, ray)){ enterPanel(); return true; }
   if(f === 'app' && hits(P('app').model, ray)){ enterApp(); return true; }
-  if(f === 'garage'){ const b = parts('garage').buttons || []; const n = nearestKey(b, e); if(n){ const i = b.indexOf(n.m); if(i === 1){ pressKey(n.m, LIME); return true; } device('garage', i === 2); return true; } }
+  if(f === 'garage' && hits(P('garage').model, ray)){ const b = parts('garage').buttons || []; const n = nearestKey(b, e); if(n){ const i = b.indexOf(n.m); if(i === 1){ pressKey(n.m, LIME); return true; } device('garage', i === 2); return true; } }
   if(f === 'therm' && hits(P('therm').model, ray)){ const c = P('therm').center.clone().project(camera), y = (1 - c.y)/2*innerHeight; device('therm', M.th.sp + (e.clientY < y ? 1 : -1)); return true; }
   return false; };
 

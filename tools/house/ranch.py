@@ -13,7 +13,7 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 for m in list(bpy.data.meshes): bpy.data.meshes.remove(m)
 
 # ---------------------------------------------------------------- materials (bake albedo; the page swaps in its own textured ones by name)
-COL = dict(paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
+COL = dict(walnut=(.16, .09, .05), felt=(.03, .03, .03), leaf=(.05, .16, .05), pot=(.85, .84, .8), led=(1, .9, .75), paint=(.86, .85, .82), ceil=(.9, .9, .89), siding=(.74, .74, .72), batten=(.12, .13, .14), trim=(.9, .9, .88), black=(.03, .03, .035),
   wood=(.45, .32, .21), tile=(.72, .71, .69), tilew=(.85, .85, .84), conc=(.55, .54, .52), drive=(.6, .59, .57), asphalt=(.12, .12, .13),
   grass=(.16, .26, .08), mulch=(.12, .08, .06), roof=(.12, .12, .13), soffit=(.85, .85, .83), cab=(.86, .85, .8), cab2=(.2, .27, .25),
   quartz=(.88, .87, .85), steel=(.55, .55, .55), oak=(.5, .36, .22), linen=(.88, .87, .84), fabric=(.42, .41, .4), rug=(.6, .57, .52),
@@ -24,6 +24,7 @@ def mat(n):
   if n in MATS: return MATS[n]
   m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
   b.inputs['Base Color'].default_value = (*COL.get(n, (.7, .7, .7)), 1); b.inputs['Roughness'].default_value = .6
+  if n == 'led': b.inputs['Emission Color'].default_value = (1, .78, .5, 1); b.inputs['Emission Strength'].default_value = 4
   if n == 'emit': b.inputs['Emission Color'].default_value = (1, .85, .65, 1); b.inputs['Emission Strength'].default_value = 6
   if n == 'glass': b.inputs['Transmission Weight'].default_value = 1; b.inputs['Roughness'].default_value = 0
   MATS[n] = m; return m
@@ -406,10 +407,10 @@ box('house', X(.3), X(2.5), FL, FL + .45, -.3 + TI / 2, -.3 + TI / 2 + .4, 'oak'
 # ---------------------------------------------------------------- great room: rugs, TV above the console
 TVX = X(11.9) - TI / 2
 box('house', TVX - 3.5, TVX - .6, FL, FL + .012, -3.9, -.9, 'rug')
-box('house', TVX - .05, TVX, FL + 1.25, FL + 1.95, -3.05, -1.75, 'tv', bevel=.006, seg=1)
 box('house', X(9.2), X(11.2), FL, FL + .012, 3.1, 4.6, 'rug')
 box('house', X(3.4), X(5.9), FL, FL + .012, .9, 3.5, 'rug')           # dining rug
 
+WX = X(11.9) + TI / 2 + .028   # in front of the slat headboard wall (built with the decor below)
 # ---------------------------------------------------------------- bedrooms
 def bed(x0, x1, z0, z1, head):   # head: '-x' / '-z' (headboard side)
   if head == '-x': box('house', x0, x0 + .08, FL, FL + 1.25, z0 - .05, z1 + .05, 'fabric', bevel=.03, seg=3, smooth=True)
@@ -437,7 +438,6 @@ def nstand(x0, x1, z0, z1, lamp=True):
 def dresser(xw, z0, z1):   # against a wall at x = xw (right-hand wall of the room), fronts toward -x
   box('house', xw - .5, xw, FL, FL + .85, z0, z1, 'oak', bevel=.008, seg=1)
   for i in range(3): box('house', xw - .52, xw - .5, FL + .1 + i * .25, FL + .32 + i * .25, z0 + .03, z1 - .03, 'oak', bevel=.004, seg=1)
-WX = X(11.9) + TI / 2
 bed(WX, WX + 2.15, -3.95, -2.15, '-x'); nstand(WX, WX + .45, -4.55, -4.05, lamp=False); nstand(WX, WX + .45, -2.05, -1.55)
 box('house', WX + 1.7, WX + 3.2, FL, FL + .012, -4.5, -1.6, 'rug')
 dresser(X(15.8) - TI / 2, -4.4, -3.2)
@@ -494,6 +494,85 @@ box('house', (VX0 + VX1) / 2 - .2, (VX0 + VX1) / 2 + .2, CT - .004, CT + .006, H
 box('mirror', (VX0 + VX1) / 2 - .35, (VX0 + VX1) / 2 + .35, FL + 1.2, FL + 2.0, HB['z1'] - .012, HB['z1'], 'mirror')
 cyl('house', (VX0 + VX1) / 2, CT, CT + .22, HB['z1'] - .06, .014, 'steel')
 
+
+# ---------------------------------------------------------------- design: walnut slat walls, LED accents, monstera plants
+AREAS = []   # LED strips for the bake: (centre xyz, length axis xyz, normal xyz, length, width, watts)
+def slats(axis, w, a0, a1, face, y0=FL, y1=FL + CH, sw=.034, gap=.016, dep=.022):
+  """vertical walnut slats on a dark felt backing against a wall plane; axis 'x' = wall at x = w running along z (a0..a1),
+  face = +1 / -1 the side they stand out to"""
+  n = int((a1 - a0 + gap) / (sw + gap)); a0 += ((a1 - a0) - (n * (sw + gap) - gap)) / 2
+  if axis == 'x': box('house', w, w + face * .006, y0, y1, a0 - .01, a0 + n * (sw + gap) - gap + .01, 'felt')
+  else: box('house', a0 - .01, a0 + n * (sw + gap) - gap + .01, y0, y1, w, w + face * .006, 'felt')
+  for i in range(n):
+    b0 = a0 + i * (sw + gap)
+    if axis == 'x': box('house', w + face * .006, w + face * (.006 + dep), y0, y1, b0, b0 + sw, 'walnut')
+    else: box('house', b0, b0 + sw, y0, y1, w + face * .006, w + face * (.006 + dep), 'walnut')
+  return face * (.006 + dep)
+def strip(c, ax, nrm, L, W=.02, watts=10, vis=True):
+  """an LED strip: a thin glowing bar (seen) + a rectangular area light (baked)"""
+  if vis:
+    h = [L / 2 * ax[i] + (.006 if ax[i] == 0 else 0) for i in range(3)]
+    box('emit', c[0] - h[0], c[0] + h[0], c[1] - h[1], c[1] + h[1], c[2] - h[2], c[2] + h[2], 'led')
+  AREAS.append((c, ax, nrm, L, W, watts))
+# great room: slat feature wall behind the TV, washed from a floor strip and lit from behind the TV
+d = slats('x', TVX, ZB + TE + .05, -.4 - .05, -1)
+box('house', TVX + d - .05, TVX + d, FL + 1.25, FL + 1.95, -3.05, -1.75, 'tv', bevel=.006, seg=1)
+strip((TVX + d - .03, FL + .03, (ZB + TE - .45) / 2), (0, 0, 1), (0, 1, 0), 4.2, watts=14)
+strip((TVX + d - .055, FL + 1.6, -2.4), (0, 0, 1), (1, 0, 0), 1.1, W=.5, watts=10, vis=False)    # glow on the slats behind the TV
+# primary bedroom: slat headboard wall with a cove light over it
+WX0 = X(11.9) + TI / 2
+d2 = slats('x', WX0, -4.75, -1.25, 1)
+WX = WX0 + d2
+strip((WX + .03, FL + CH - .03, -3.0), (0, 0, 1), (0, -1, 0), 3.4, watts=12)
+# kitchen: under-cabinet strips and an island toe-kick glow
+for x0, x1 in ((X(1.8), RX0 - .05), (RX1 + .05, FX0)):
+  strip(((x0 + x1) / 2, FL + 1.443, KB + .3), (1, 0, 0), (0, -1, 0), x1 - x0 - .06, watts=8)
+strip(((IX0 + IX1) / 2, FL + .05, IZ0 + .1), (1, 0, 0), (0, -1, 0), IX1 - IX0 - .1, vis=False, watts=5)
+box('emit', IX0 + .06, IX1 - .06, FL + .085, FL + .095, IZ0 + .06, IZ0 + .075, 'led')
+# primary bath: backlit mirrors
+for c in (-3.55, -2.85): strip((PB['x0'] + .03, FL + 1.6, c), (0, 0, 1), (1, 0, 0), .7, W=.8, watts=4, vis=False)
+
+def monstera(px, pz, s=1.0, seed=1, face=0.0):
+  """a potted monstera: ribbed ceramic pot, stems, split leaves (lobes separated by the classic cuts)"""
+  import random; R = random.Random(seed); x, z = X(px), pz
+  cyl('house', x, FL, FL + .42 * s, z, .2 * s, 'pot', r2=.23 * s, seg=32)
+  cyl('house', x, FL + .4 * s, FL + .405 * s, z, .215 * s, 'mulch', seg=32)
+  top = FL + .4 * s
+  for i in range(9):
+    a = face + (i / 8 - .5) * 2.6 + R.uniform(-.2, .2); h = top + R.uniform(.35, 1.0) * s; rr = R.uniform(.18, .42) * s
+    d = Vector((math.cos(a), 0, math.sin(a))); B = (x + d.x * rr, h, z + d.z * rr)
+    base = (x + d.x * .03, top, z + d.z * .03); mid = (x + d.x * rr * .5, (top + h) / 2 + .08 * s, z + d.z * rr * .5)
+    tube('house', base, mid, .009 * s, 'leaf', seg=6); tube('house', mid, B, .008 * s, 'leaf', seg=6)
+    L = R.uniform(.36, .5) * s; Wd = L * .9; p = R.uniform(.15, .55); droop = R.uniform(.5, .9) / L
+    side = Vector((-d.z, 0, d.x))
+    def P(u, v):   # u along the midrib (0..L), v across (-1..1 of the half width)
+      cu = u * math.cos(p); up = u * math.sin(p) - droop * u * u + .05 * abs(v) * Wd
+      return (B[0] + d.x * cu + side.x * v * Wd / 2, B[1] + up, B[2] + d.z * cu + side.z * v * Wd / 2)
+    def hw(t): return max(.06, math.sin(math.pi * min(1, t * .92 + .08)) ** .6)
+    N = 8
+    for sg in (-1, 1):
+      for j in range(N):
+        t0, t1 = j / N, (j + 1) / N
+        quad('house', [P(t0 * L, 0), P(t1 * L, 0), P(t1 * L, sg * .32 * hw(t1)), P(t0 * L, sg * .32 * hw(t0))][::sg], 'leaf')
+        if j < N - 1 and j > 0:
+          g0, g1 = t0 + .012, t1 - .012
+          quad('house', [P(g0 * L, sg * .32 * hw(g0)), P(g1 * L, sg * .32 * hw(g1)), P(g1 * L, sg * hw(g1)), P(g0 * L, sg * hw(g0))][::sg], 'leaf')
+        else:
+          quad('house', [P(t0 * L, sg * .32 * hw(t0)), P(t1 * L, sg * .32 * hw(t1)), P(t1 * L, sg * hw(t1) * (.6 if j else 1)), P(t0 * L, sg * hw(t0) * (.9 if j else .5))][::sg], 'leaf')
+monstera(11.2, -4.3, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
+monstera(3.3, 4.65, .95, 7, -math.pi / 4)       # dining corner
+monstera(18.25, 4.68, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
+
+# ---------------------------------------------------------------- outside at night: garage lanterns, soffit downlights
+SPOTS = []   # (x, y, z, watts) pointing down
+for px in (.42, 6.08):
+  x = X(px); box('house', x - .08, x + .08, 1.85, 2.25, GZ, GZ + .12, 'black', bevel=.01, seg=1)
+  box('emit', x - .055, x + .055, 1.9, 2.18, GZ + .121, GZ + .125, 'led'); FXX = (x, 2.05, GZ + .3, 18)
+  LAMPS.append(FXX)
+for px in (11.2, 13.8, 16.4) + (1.6, 4.9):
+  x = X(px); zz = (ZF + .25) if px > 7 else (GZ + .22); yy = EAVE - .13
+  cyl('roof', x, yy - .006, yy - .001, zz, .045, 'led', seg=16); SPOTS.append((x, yy - .02, zz, 22))
+
 # ---------------------------------------------------------------- recessed cans + their light (emit discs in the ceilings)
 CANS = []
 for k, r in ROOMS.items():
@@ -524,6 +603,6 @@ def finish(g):
 OBJS = {k: finish(g) for k, g in GR.items()}
 import json
 FX = [(X((PORCH['x'][0] + PORCH['x'][1]) / 2), EAVE - .4, (ZF + PORCH['z'][1]) / 2, 30), (X(3.25), 2.4, (ZF + GZ) / 2, 60), (X((PATIO['x'][0] + PATIO['x'][1]) / 2), EAVE - .3, PATIO['z'][0] + 1.3, 20)]
-json.dump(dict(cans=CANS, lamps=LAMPS, fx=FX), open(os.path.join(WORK, 'ranch_cans.json'), 'w'))
+json.dump(dict(cans=CANS, lamps=LAMPS, fx=FX, areas=AREAS, spots=SPOTS), open(os.path.join(WORK, 'ranch_cans.json'), 'w'))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, 'ranch.blend'))
 print('RANCH_OK', {k: (len(o.data.polygons) if o else 0) for k, o in OBJS.items()})

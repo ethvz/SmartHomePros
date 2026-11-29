@@ -2,7 +2,8 @@
 
 The 3D Home tour (`pitch/assets/tour/index.html`) shows a one-storey 3 bed / 2 bath ranch with an attached two-car
 garage. The house (walls, trim, windows, doors, floors, ceilings, roofs, porch, kitchen, baths, beds, yard, street)
-is built in Blender and lit with a Cycles bake. The page adds the stock furniture models, the Vivint products, the
+is built in Blender and lit with a Cycles bake at night (moonlight, warm cans and lamps, soffit downlights, LED strips).
+Decor (walnut slat walls, monstera plants, LED coves, backlit mirrors) is built in `ranch.py`. The page adds the stock furniture models, the Vivint products, the
 front door and garage door (they move), and the live demo.
 
 The tour loads two packs, both `[u32 n][json index {key:[offset,len,mime]}][data]`:
@@ -36,7 +37,8 @@ kitchen, laundry and dining on the left behind the garage, entry and great room 
    (interior 4096, exterior 2048, ground 1024) into `bake/*.exr`. About 30-40 min on Metal. `--scale .5 --samples 16`
    gives a quick draft; `--nobake` only exports.
 4. `cd $HOUSE_WORK/bake; $B -b -P post.py -- --in int.exr --out int.webp --sigma 1 --pct 96` (and `ext`, `gnd` with the
-   default `--pct`), which also writes the .json.
+   default `--pct`), which also writes the .json. It runs Blender's OIDN denoiser on the bake first (`--nodn` skips it),
+   which keeps the walls clean instead of blotchy.
 5. `TOUR_PACK=../../pitch/assets/tour/house.jpg python3 packset.py mdl/ranch.glb $HOUSE_WORK/ranch.glb mdl/ranch.json $HOUSE_WORK/ranch.json bake/int.webp $HOUSE_WORK/bake/int.webp bake/int.json $HOUSE_WORK/bake/int.json ...`
 6. Bump the versions (above), then sync the artifact.
 

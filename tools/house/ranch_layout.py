@@ -118,7 +118,7 @@ PRODUCTS = {
   'ocp':    dict(pos=(.25, 2.55, GZ+.02),     view=(-.3, 0, 1),  node='drive', d=.95),                                  # 5
   'garage': dict(pos=(3.3, F+1.55, ZF+.005),  view=(0, 0, 1),    node='gar', d=.85),                                    # 6
   'hub':    dict(pos=(8.8-WI, F+1.45, 3.75),  view=(-1, 0, 0),   node='foyer', d=1.1),                                  # 7
-  'icp':    dict(pos=(11.55, F+.62, -1.85),   view=(-1, 0, .15), node='great', stand=True, s=1.1, d=.6),                # 8
+  'icp':    dict(pos=(11.5, F+.62, -1.85),   view=(-1, 0, .15), node='great', stand=True, s=1.1, d=.6),                # 8
   'motion': dict(pos=(11.77, F+2.45, -4.73),  view=(-.7, -.35, .7), node='great', d=.72),                               # 9
   'glass':  dict(pos=(6.5+WI+.005, F+2.38, -1.3), view=(1, 0, 0), node='great', d=.7),                                  # 10
   'window': dict(pos=(9.2, F+2.1, -4.85),     view=(0, 0, 1),    node='great', s=1.15, d=.5),                           # 11 (on the slider)
@@ -129,7 +129,7 @@ PRODUCTS = {
   'plug':   dict(pos=(10.9, F+.32, ZF-TE),    view=(-.3, 0, -1), node='great_f', d=.65, lamp=(.45, -.4)),               # 17
   'fob':    dict(pos=(3.3, F+.905, -2.25),    view=(.15, .8, .6), node='kit', flat=True, s=1.2, d=.5),                  # 18
   'app':    dict(pos=(4.15, F+.9, -2.35),     view=(.12, .85, .5), node='kit', flat=True, s=1.25, d=.55, ay=.7),        # 19
-  'pendant':dict(pos=(11.9+WI, F+1.0, -4.2),  view=(1, 0, 0),    node='prim', s=1.25, d=.82),                           # 20
+  'pendant':dict(pos=(11.9+WI+.028, F+1.0, -4.2),  view=(1, 0, 0),    node='prim', s=1.25, d=.82),                           # 20
   'chime':  dict(pos=(15.8-WI, F+.32, -.72),  view=(-1, 0, 0),   node='prim', d=.7),                                    # 21
   'ocspot': dict(pos=(3.25, 2.75, GZ+.02),    view=(0, 0, 1),    node='drive', d=1.1),                                  # 22
 }
@@ -172,7 +172,7 @@ FURN = [
   dict(m='velvetsofa', x=X(TVW - 3.15), z=-2.4, ry=1.5708, w=2.3),
   dict(m='modern_coffee_table_01', x=X(TVW - 1.9), z=-2.4, ry=1.5708, w=1.1),
   dict(m='mid_century_lounge_chair', x=X(TVW - 2.0), z=-4.3, ry=-.5),
-  dict(m='modern_wooden_cabinet', x=X(TVW - .21), z=-2.4, ry=-1.5708, w=1.6),
+  dict(m='modern_wooden_cabinet', x=X(TVW - .25), z=-2.4, ry=-1.5708, w=1.6),
   dict(m='round_wooden_table_01', x=X(4.65), z=2.2, w=1.15),
   dict(m='dining_chair_02', x=X(4.65), z=1.42, ry=0, tint=0xe9e3d8),
   dict(m='dining_chair_02', x=X(5.43), z=2.2, ry=-1.5708, tint=0xe9e3d8),

@@ -13,6 +13,21 @@ def gblur(x, s):
         for i, w in enumerate(k): acc += w * np.take(p, range(i, i + x.shape[ax]), axis=ax)
         x = acc
     return x
+def denoise(x):   # Intel Open Image Denoise through the compositor; the gaps between islands are filled first so seams stay clean
+    m = cov.astype(np.float32); f = x.copy()
+    for s in (2, 6, 18):
+        den = gblur(m, s); fill = np.stack([gblur(x[:,:,c]*m, s) for c in range(3)], 2)/(den[:,:,None] + 1e-6)
+        f = np.where((m > 0)[:,:,None] | (den[:,:,None] < 1e-3), f, np.where((f.max(axis=2) > 1e-6)[:,:,None], f, fill))
+    tmp = bpy.data.images.new('dn_in', W, H, alpha=False, float_buffer=True); tmp.pixels[:] = np.concatenate([f, np.ones((H,W,1),np.float32)],2).ravel()
+    sc = bpy.context.scene; sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100; sc.render.engine = 'BLENDER_WORKBENCH'
+    ng = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); sc.compositing_node_group = ng
+    i = ng.nodes.new('CompositorNodeImage'); i.image = tmp; d = ng.nodes.new('CompositorNodeDenoise'); ng.links.new(i.outputs[0], d.inputs[0])
+    o = ng.nodes.new('NodeGroupOutput'); ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); ng.links.new(d.outputs[0], o.inputs[0])
+    sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'
+    tp = out[:-5] + '.dn.exr'; sc.render.filepath = tp; bpy.ops.render.render(write_still=True)
+    r = bpy.data.images.load(tp); y = np.array(r.pixels[:], dtype=np.float32).reshape(H,W,4)[:,:,:3]; os.remove(tp)
+    return np.where(cov[:,:,None], np.maximum(y, 0), x)
+if '--nodn' not in sys.argv: a = denoise(a)
 if SIG > 0:   # light denoise: blur inside covered texels only (normalised), so islands don't pick up the black gaps
     m = cov.astype(np.float32); den = gblur(m, SIG) + 1e-6
     b = np.stack([gblur(a[:,:,c]*m, SIG)/den for c in range(3)], 2)
