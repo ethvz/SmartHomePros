@@ -419,29 +419,28 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
   function fy(y,x0,x1,z0,z1){ return [[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]; }
   function fx(x,y0,y1,z0,z1){ return [[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]]; }
   /* [threshold, kind, faces]; drawn in this order (back to front) */
-  var R = [
+  var R = [   /* the plan scaled to 9 m wide: house 9 x 4.5, two-car garage in front on the left */
     [.02,'slab', box(0,9,0,4.5,-.35,0)],
-    [.09,'slab', box(9,12.2,.8,4.5,-.35,0)],
+    [.07,'slab', box(0,3.1,4.5,7.6,-.35,0)],
     [.17,'wall', box(0,9,0,4.5,0,2.6)],          /* one-storey ranch, like the real house */
-    [.27,'wall', box(9,12.2,.8,4.5,0,2.3)],      /* garage */
-    [.36,'win',  [['g', fy(4.5,.6,1.8,1.0,2.0)]]],
-    [.40,'win',  [['g', fy(4.5,2.3,3.5,1.0,2.0)]]],
-    [.45,'door', [['d', fy(4.5,4.3,5.2,0,2.1)]]],
-    [.50,'win',  [['g', fy(4.5,6.0,7.2,1.0,2.0)]]],
-    [.54,'win',  [['g', fy(4.5,7.6,8.5,1.0,2.0)]]],
-    [.58,'door', [['gd', fy(4.5,9.5,11.7,0,1.9)], ['ln', fy(4.5,9.5,11.7,.63,.64)], ['ln', fy(4.5,9.5,11.7,1.26,1.27)]]],
-    [.63,'win',  [['g', fx(12.2,2.0,3.2,1.0,1.7)]]],
+    [.30,'door', [['d', fy(4.5,3.45,3.93,0,2.1)]]],
+    [.35,'win',  [['g', fy(4.5,4.45,5.03,1.0,2.0)]]],
+    [.39,'win',  [['g', fy(4.5,6.08,6.8,1.0,2.0)]]],
+    [.43,'win',  [['g', fy(4.5,7.71,8.48,1.0,2.0)]]],
+    [.47,'win',  [['g', fx(9,1.2,2.2,1.0,1.9)], ['g', fx(9,2.9,3.9,1.0,1.9)]]],
+    [.53,'wall', box(0,3.1,4.5,7.6,0,2.3)],      /* garage */
+    [.60,'door', [['gd', fy(7.6,.38,2.73,0,1.9)], ['ln', fy(7.6,.38,2.73,.63,.64)], ['ln', fy(7.6,.38,2.73,1.26,1.27)]]],
     [.72,'roof', [['rb', [[-.25,-.25,2.6],[9.25,-.25,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]], ['rb', [[-.25,-.25,2.6],[-.25,4.75,2.6],[2.25,2.25,4.0]]], ['rb', [[9.25,-.25,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0]]]]],
     [.77,'roof', [['rf', [[-.25,4.75,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]]]],
-    [.81,'roof', [['rb', [[8.8,.6,2.3],[12.4,.6,2.3],[10.6,2.4,3.3]]], ['rb', [[8.8,.6,2.3],[8.8,4.7,2.3],[10.6,2.9,3.3],[10.6,2.4,3.3]]], ['rb', [[12.4,.6,2.3],[12.4,4.7,2.3],[10.6,2.9,3.3],[10.6,2.4,3.3]]]]],
-    [.85,'roof', [['rf', [[8.8,4.7,2.3],[12.4,4.7,2.3],[10.6,2.9,3.3]]]]],
-    [.89,'prod', [5.6,4.5,1.15]],    /* doorbell camera */
-    [.93,'prod', [12.0,4.5,1.95]],   /* outdoor camera on the garage corner */
-    [.965,'prod',[.25,4.5,2.25]]     /* floodlight camera on the house corner */
+    [.81,'roof', [['rb', [[-.25,4.5,2.3],[-.25,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]], ['rb', [[3.35,4.5,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]]]],
+    [.85,'roof', [['rf', [[-.25,7.85,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2]]]]],
+    [.89,'prod', [3.7,4.5,1.15]],    /* doorbell camera */
+    [.93,'prod', [0,7.6,2.05]],      /* outdoor camera on the garage corner */
+    [.965,'prod',[1.55,7.6,2.15]]    /* spotlight camera over the garage door */
   ];
   function el(n,a,p){ var e = document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
   var ghost = el('g',{'class':'ld-ghost'},svg), build = el('g',{},svg), parts = [];
-  el('polygon',{points:poly([[-1,-1,-.36],[13.4,-1,-.36],[13.4,6.2,-.36],[-1,6.2,-.36]]),'class':'ld-lot'},ghost);
+  el('polygon',{points:poly([[-1,-1,-.36],[10.4,-1,-.36],[10.4,9,-.36],[-1,9,-.36]]),'class':'ld-lot'},ghost);
   R.forEach(function(r){
     var g = el('g',{'class':'ld-p ld-'+r[1]},build);
     if(r[1]==='prod'){ var q = P(r[2][0],r[2][1],r[2][2]);
@@ -452,9 +451,9 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
   });
   /* the green glint that runs along the rooflines when everything is in */
   el('polyline',{points:poly([[-.25,4.75,2.6],[2.25,2.25,4.0],[6.75,2.25,4.0],[9.25,4.75,2.6]]),'class':'ld-glint',pathLength:100},svg);
-  el('polyline',{points:poly([[8.8,4.7,2.3],[10.6,2.9,3.3],[12.4,4.7,2.3]]),'class':'ld-glint',pathLength:100,style:'animation-delay:.18s'},svg);
+  el('polyline',{points:poly([[-.25,7.85,2.3],[1.55,6.05,3.2],[3.35,7.85,2.3]]),'class':'ld-glint',pathLength:100,style:'animation-delay:.18s'},svg);
   /* viewBox from the lot and the ridge, fixed so it never jumps */
-  var a = P(-1,6.2,-.36), b = P(13.4,-1,-.36), top = P(2.25,2.25,4.0), bot = P(13.4,6.2,-.36);
+  var a = P(-1,9,-.36), b = P(10.4,-1,-.36), top = P(2.25,2.25,4.0), bot = P(10.4,9,-.36);
   svg.setAttribute('viewBox', (+a[0]-6)+' '+(+top[1]-14)+' '+(b[0]-a[0]+12)+' '+(bot[1]-top[1]+22));
   var msg = document.getElementById('loadMsg'), bar = document.getElementById('loadBar'), barI = bar && bar.firstElementChild;
   var WORDS = ['Building the house…','Pouring the foundation','Raising the walls','Setting the roof','Installing Vivint'], said = WORDS[0];
@@ -529,7 +528,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=25', 0), one('house.jpg?v=1', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b] = await Promise.all([one('pack.jpg?v=25', 0), one('house.jpg?v=2', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -878,9 +877,10 @@ const plate = (x,py,z,ry) => { const g = new THREE.Group(); g.position.set(x,py-
     if(ry2 < 0){ for(const sx of [-.0065,.0065]){ const s = new THREE.Mesh(new THREE.BoxGeometry(.0022,.0075,.002), OUTLET_M.slot); s.position.set(sx,ry2+.004,.0115); g.add(s); }
       const h = new THREE.Mesh(new THREE.CylinderGeometry(.0025,.0025,.002,12), OUTLET_M.slot); h.rotation.x = Math.PI/2; h.position.set(0,ry2-.007,.0115); g.add(h); } }
   return g; };
-const OUTLETS = { chime:plate(...RJ.products.chime.pos, Math.PI), plug:plate(...RJ.products.plug.pos, -Math.PI/2) };   // re-seated under each product once it is placed
+const wallRY = v => Math.round(Math.atan2(v[0], v[2])/(Math.PI/2))*(Math.PI/2);   // face the room the product is viewed from
+const OUTLETS = { chime:plate(...RJ.products.chime.pos, wallRY(RJ.products.chime.view)), plug:plate(...RJ.products.plug.pos, wallRY(RJ.products.plug.view)) };   // re-seated under each product once it is placed
 /* the home's existing smoke alarm, beside the Smoke/CO Monitor that listens for it */
-{ const f = RJ.products.fire.pos, sa = new THREE.Group(); sa.position.set(f[0]-.4, f[1], f[2]); sa.rotation.y = Math.PI; scene.add(sa);
+{ const f = RJ.products.fire.pos, sa = new THREE.Group(); sa.position.set(f[0]+.45, f[1], f[2]); sa.rotation.y = wallRY(RJ.products.fire.view); scene.add(sa);
   const b = cyl(.075,.035,M.cab,40); b.rotation.x = Math.PI/2; b.position.z = .018; sa.add(b);
   const d = new THREE.Mesh(new THREE.SphereGeometry(.05,32,12,0,Math.PI*2,0,Math.PI/2), M.cab); d.rotation.x = Math.PI/2; d.position.z = .035; d.scale.y = .35; sa.add(d); }
 
@@ -1445,7 +1445,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 50;
+const TOURV = 51;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1519,17 +1519,17 @@ for(const [k,o] of Object.entries(OUTLETS)){ const p = byKey[k]; if(!p) continue
 /* the floor lamp plugged into the Smart Plug: stands in the corner right of the outlet, its cord runs from the plug's cord end
    along the floor to the base. Off by default; the live demo switches it (house.plugLamp.set(0..1)). */
 const PLUG_LAMP = (() => { const P = byKey.plug; if(!P) return null;
-  const lp = V(P.pos.x - .34, FL, P.pos.z + .5), g = new THREE.Group(); g.position.copy(lp); scene.add(g);
+  const LO = RJ.products.plug.lamp || [.45,-.4], lp = V(P.pos.x + LO[0], FL, P.pos.z + LO[1]), g = new THREE.Group(); g.position.copy(lp); scene.add(g);
   const base = cyl(.12,.025,M.blackM,32); base.position.y = .012; g.add(base);
   const pole = cyl(.012,1.5,M.blackM,10); pole.position.y = .76; g.add(pole);
   const shadeM = phys(0xf2e8d8,{r:.8,x:{side:THREE.DoubleSide,emissive:0xffb466,emissiveIntensity:0,transmission:0}});
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.28,40,1,true), shadeM); shade.position.y = 1.52; g.add(shade);
   const bulbM = new THREE.MeshBasicMaterial({color:0x6d6a64}); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.04,20,12), bulbM); bulb.position.y = 1.47; g.add(bulb);
-  const light = new THREE.PointLight(0xffc489, 0, 5, 2); light.position.set(lp.x - .05, FL + 1.45, lp.z + .05); scene.add(light);
+  const light = new THREE.PointLight(0xffc489, 0, 5, 2); light.position.set(lp.x, FL + 1.45, lp.z); scene.add(light);
   /* floor cord: picks up where the plug's own cord ends */
   scene.updateMatrixWorld(true); let end = null;
   P.model.traverse(m => { if(!end && m.isMesh && m.geometry.type === 'TubeGeometry'){ end = m.geometry.parameters.path.getPoint(1).applyMatrix4(m.matrixWorld); } });
-  if(end){ const y = FL + .007, pts = [end.clone(), V(end.x + .1, y, end.z + .02), V(lp.x - .28, y, lp.z - .02), V(lp.x - .12, y + .004, lp.z)];
+  if(end){ const y = FL + .007, d = V(lp.x - end.x, 0, lp.z - end.z).normalize(), pts = [end.clone(), V(end.x + d.x*.1, y, end.z + d.z*.1), V(lp.x - d.x*.28, y, lp.z - d.z*.28), V(lp.x - d.x*.12, y + .004, lp.z - d.z*.12)];
     pts[0].y = Math.max(y, pts[0].y);
     const c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .0035, 8, false), mat(0x2b2826,{r:.5})); c.name = 'lampCord'; scene.add(c); }
   /* a soft warm halo around the shade so "on" reads even in a bright room */
@@ -1549,13 +1549,13 @@ controls.touches = {ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN};
 
 /* the street view: the whole front from across the lawn, a little to the left and above; portrait screens step back until
    the ~29 m front fits their width */
-const HOME = {target:V(.8,1.7,0), r:33, phi:1.32, theta:-.24, lim:{minD:12, maxD:50, minP:.55, maxP:1.48}};
+const HOME = {target:V(.4,1.7,3.2), r:33, phi:1.32, theta:-.24, lim:{minD:12, maxD:50, minP:.55, maxP:1.48}};
 const baseFov = () => innerWidth/innerHeight < .8 ? 52 : 38, walkFov = () => innerWidth/innerHeight < .8 ? 76 : 64;
-const homeView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(85, Math.max(HOME.r, 15.5/(tv*a)));
+const homeView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(85, Math.max(HOME.r, 11.5/(tv*a)));
   return {...HOME, r, lim:{...HOME.lim, maxD:Math.max(50, r*1.35)}}; };
 /* the dollhouse: roofs and ceilings off, the whole plan from above and a little in front */
-const dhView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(75, Math.max(25, 15.2/(tv*Math.min(a, 1.45))));
-  return {target:V(.2,0,.4), r, phi:.66, theta:-.12, lim:{minD:10, maxD:Math.max(60, r*1.3), minP:.1, maxP:1.2}}; };
+const dhView = () => { const a = innerWidth/innerHeight, tv = Math.tan(baseFov()*Math.PI/360), r = Math.min(75, Math.max(25, 16/(tv*Math.min(a, 1.25))));
+  return {target:V(.4,0,6.6), r, phi:.6, theta:-.12, lim:{minD:10, maxD:Math.max(60, r*1.3), minP:.1, maxP:1.2}}; };
 const state = { focus:null, fly:null, walk:null, node:null, eye:false, idleAt:performance.now(), cat:'all' };
 const shown = p => state.cat==='all' || CATS[state.cat].includes(p.k);
 

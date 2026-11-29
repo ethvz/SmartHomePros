@@ -23,7 +23,7 @@ gx0, gx1 = X(ROOMS['garage']['x'][0]) + .001, X(ROOMS['garage']['x'][1]) - .001
 def inside(c):     # c: three-space centroid
   x, y, z = c
   if y > EAVE + .01: return False
-  return (hx0 < x < hx1 and -5 + .001 < z < 5 - .001) or (gx0 < x < gx1 and -1.4 + .001 < z < 5.6 - .001)
+  return (hx0 < x < hx1 and ZB + .001 < z < ZF - .001) or (gx0 < x < gx1 and ROOMS['garage']['z'][0] + .001 < z < ROOMS['garage']['z'][1] - .001)
 def tri(o): pass
 house = OB['house']; bm = bmesh.new(); bm.from_mesh(house.data)
 ext_ix = set(); kill = []
@@ -81,8 +81,8 @@ def caster_box(x0, x1, y0, y1, z0, z1, col=(.3, .3, .3)):
   me = bpy.data.meshes.new('c'); bm = bmesh.new()
   bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(T((x0+x1)/2, (y0+y1)/2, (z0+z1)/2)) @ Matrix.Diagonal((abs(x1-x0), abs(z1-z0), abs(y1-y0), 1)))
   bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('caster', me); sc.collection.objects.link(o); m = cm.copy(); m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*col, 1); me.materials.append(m)
-caster_box(X(5.6), X(6.6), FL, FL + 2.15, 4.85, 4.91, (.03, .03, .035))                 # front door (closed)
-gd = GARAGE_WALLS[0][5][0]; caster_box(X(gd['a']), X(gd['b']), .05, 2.25, 5.45, 5.5, (.25, .26, .27))   # garage door
+caster_box(X(FRONT[0]), X(FRONT[1]), FL, FL + 2.15, ZF - .15, ZF - .09, (.03, .03, .035))                 # front door (closed)
+gd = GARAGE_WALLS[0][5][0]; caster_box(X(gd['a']), X(gd['b']), .05, 2.25, GZ - .15, GZ - .1, (.25, .26, .27))   # garage door
 MD = os.path.join(WORK, 'mdl')
 for F in FURN:
   p = os.path.join(MD, F['m'] + '.glb')
@@ -124,15 +124,15 @@ except Exception as e: print('sky', e)
 nt.links.new(sky.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = .32
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.2; sun.angle = math.radians(.8); sun.color = (1, .95, .88)
 so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (-sb).to_track_quat('-Z', 'Y').to_euler()
-cans = json.load(open(os.path.join(WORK, 'ranch_cans.json')))['cans']
+CJ = json.load(open(os.path.join(WORK, 'ranch_cans.json'))); cans = CJ['cans']
 for room, cx, cz in cans:
   L = bpy.data.lights.new('can', 'AREA'); L.shape = 'DISK'; L.size = .12; L.energy = 28; L.color = (1, .8, .6)
   o = bpy.data.objects.new('can', L); sc.collection.objects.link(o); o.location = T(cx, FL + CH - .01, cz)
-for (x, y, z, e) in [(X(1.8), FL + 1.5, -1.75, 18), (X(3.0), FL + 1.5, -1.75, 18), (X(12.4) + .28, FL + 1.0, -4.2, 14), (X(12.4) + .28, FL + 1.0, 1.38, 14), (X(17.8) + .27, FL + 1.0, .67, 14)]:
+for (x, y, z, e) in CJ['lamps']:
   L = bpy.data.lights.new('lamp', 'POINT'); L.energy = e; L.shadow_soft_size = .1; L.color = (1, .78, .55)
   o = bpy.data.objects.new('lamp', L); sc.collection.objects.link(o); o.location = T(x, y, z)
 # porch + garage + patio fixtures
-for (x, y, z, e) in [(X(6.5), EAVE - .4, 6.1, 30), (X(-3.3), 2.4, 3.0, 60), (X(7.6), EAVE - .3, -6.3, 20)]:
+for (x, y, z, e) in CJ['fx']:
   L = bpy.data.lights.new('fx', 'POINT'); L.energy = e; L.shadow_soft_size = .15; L.color = (1, .85, .7)
   o = bpy.data.objects.new('fx', L); sc.collection.objects.link(o); o.location = T(x, y, z)
 

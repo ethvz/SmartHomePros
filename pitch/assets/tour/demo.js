@@ -46,13 +46,15 @@ function navPath(p0, p1){ const a = navNear(p0), b = navNear(p1); if(!a || !b) r
 const sph = new THREE.Spherical();
 function setFly(f, pos, tg){ f.t0.copy(tg); f.t1.copy(tg); sph.setFromVector3(tmpF.copy(pos).sub(tg)); f.s0.copy(sph); f.s1.copy(sph); f.r0 = f.r1 = Math.log(sph.radius); f.bump = 0; f.dTheta = 0; }
 const tmpF = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpL = new THREE.Vector3();
-function fly(pose, dur){ return new Promise(res => {
+function fly(pose, dur, opt = {}){ return new Promise(res => {
   if(SKIP.on){ pipLand(); res(); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone(), dist = p0.distanceTo(p1);
-  const i0 = inside(p0), i1 = inside(p1), walkC = (i0 || i1) && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
+  const i0 = inside(p0), i1 = inside(p1), orb = opt.orbit || null, walkC = !orb && (i0 || i1) && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
   if(dur == null) dur = walkC ? THREE.MathUtils.clamp(walkC.getLength()/2.6, 1.4, 6) : THREE.MathUtils.clamp(1.15 + dist*.075, 1.3, 2.5);
   let W = null;
-  if(!walkC){ W = p0.clone().lerp(p1, .5); if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
+  const s0 = orb && new THREE.Spherical().setFromVector3(p0.clone().sub(orb)), s1 = orb && new THREE.Spherical().setFromVector3(p1.clone().sub(orb));
+  if(orb){ let d = s1.theta - s0.theta; if(opt.via != null && Math.sign(d) !== Math.sign(opt.via)) d -= Math.sign(d)*Math.PI*2; s1.theta = s0.theta + d; }
+  if(!walkC && !orb){ W = p0.clone().lerp(p1, .5); if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
   const bz = e => { const u = 1 - e; return V(0,0,0).addScaledVector(p0, u*u*u).addScaledVector(W, 3*u*e).addScaledVector(p1, e*e*e); };   // C1 = C2 = W
   flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(); } });
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
@@ -67,6 +69,8 @@ function fly(pose, dur){ return new Promise(res => {
       tg.copy(pos).addScaledVector(tmpL, 2.2); tg.y = pos.y - .18;
       tg.lerp(t1, THREE.MathUtils.smoothstep(e, .6, 1)); tg.lerp(t0, 1 - THREE.MathUtils.smoothstep(e, 0, .15)); setFly(f, pos, tg);
       if(thru){ const near = Math.hypot(pos.x - DC.x, pos.z - DC.z) < 2.6 && k < .97; FD.rotation.y += ((near ? 1.45 : 0) - FD.rotation.y)*.12; } }
+    else if(orb){ const r = THREE.MathUtils.lerp(s0.radius, s1.radius, e)*(1 - .45*Math.sin(Math.PI*e)), sp = new THREE.Spherical(r, THREE.MathUtils.lerp(s0.phi, s1.phi, e), THREE.MathUtils.lerp(s0.theta, s1.theta, e));
+      tg.copy(t0).lerp(t1, e); setFly(f, V(0,0,0).setFromSpherical(sp).add(orb), tg); }
     else { tg.copy(t0).lerp(t1, easeIO(Math.min(1, k*1.06))); setFly(f, bz(e), tg); }
     if(k >= 1){ setFly(f, p1, t1); f.dur = 1; f.start = -1e9; perFrame.delete(step);
       if(thru && Math.abs(FD.rotation.y) > .001){ const r0 = FD.rotation.y; tween(.7, q => { FD.rotation.y = r0*(1 - q); }); } } };
@@ -290,19 +294,19 @@ const fitDist = (w, h, fw = .8, fh = .7) => Math.max(w/2/Math.tan(hfov()/2)/fw, 
 const spread = () => aspect() < .6 ? 1.75 : aspect() < 1 ? 1.35 : 1;   // portrait screens need more distance for the same width
 function shot(target, from, dist){ const d = from.clone().normalize().multiplyScalar(dist*spread()); return { pos:target.clone().add(d), target:target.clone() }; }
 const SH = {
-  door:    () => shot(V(-.9, 1.3, 5.0), V(.45, .26, 1), 4.2),
-  doorIn:  () => shot(V(-.75, 1.3, 4.9), V(.45, .15, -1), 1.8),
-  lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(4.76).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
+  door:    () => shot(V(-1.3, 1.3, 5.2), V(.45, .26, 1), 4.2),
+  doorIn:  () => shot(V(-1.15, 1.3, 5.1), V(.45, .15, -1), 1.8),
+  lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(HOUSE.RJ.front.z - .24).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
   lockOut: () => { const p = P('lock'); return shot(p.center.clone(), V(.35, .12, 1), .62); },
-  garage:  () => shot(V(-10.3, 1.3, 5.6), V(.8, .42, 1), 7.6),
+  garage:  () => shot(V(-5.75, 1.3, 11.7), V(.8, .42, 1), 7.6),
   therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(-1, .05, .25), .85); },
-  hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(1, .08, .3), 1.05); },
-  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(-.35, 0, 0)), V(.25, .08, -1), 1.35); },   // from inside the entry hall, the front door beside it
-  smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.35, 0)), V(-1, -.18, .05), 2.4); },
-  great:   () => ({ pos:V(4.9, 1.95, 4.3), target:V(.6, .9, -1.8) }),
+  hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(-1, .08, .3), 1.05); },
+  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(.15, 0, .2)), V(1, .08, -.55), 1.35); },   // from inside the entry hall, the front door beside it
+  smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.35, 0)), V(-1, -.18, .3), 2.4); },
+  great:   () => ({ pos:V(2.5, 1.95, 4.6), target:V(-1, .9, -2.5) }),
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
-  plug:    () => { const c = P('plug').center; return shot(V(c.x - .3, c.y + .42, c.z + .2), V(-1, .12, -.35), 3.2); },   // the Smart Plug and the floor lamp it powers
-  front:   () => { const port = aspect() < 1, tg = port ? V(-1.2, 2.2, 6.6) : V(-1.6, 1.9, 6.6), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
+  plug:    () => { const c = P('plug').center; return shot(V(c.x + .2, c.y + .42, c.z - .3), V(-.35, .12, -1), 3.2); },   // the Smart Plug and the floor lamp it powers
+  front:   () => { const port = aspect() < 1, tg = port ? V(-2.2, 2.2, 9.2) : V(-2.5, 1.9, 9.0), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
     return { pos:tg.clone().addScaledVector(V(0, .44, 1).normalize(), d), target:tg }; },
 };
 
@@ -323,9 +327,9 @@ const KEYC = new THREE.Color();
 const LOCK = {
   flash(hex, n = 2){ const leds = (parts('lock').led || []).concat(parts('lock').interiorLed || []);
     return tween(.45*n, (e, k) => { const on = Math.sin(k*n*Math.PI) ** 2; leds.forEach(m => meshMats(m).forEach(x => { const bad = hex === BAD; glowMat(x, bad ? 0xff0000 : hex, (bad ? .42 : 2.4)*on); if(x.color){ if(x.userData.c0 == null) x.userData.c0 = x.color.getHex(); x.color.setHex(on > .05 ? (bad ? 0x500000 : hex) : x.userData.c0); }   /* red stays red under ACES only at low brightness */ })); }, t => t); },
-  async set(locked){ const t = parts('lock').turn; M.locked = locked; syncAct();
+  async set(locked, sec = .55){ const t = parts('lock').turn; M.locked = locked; syncAct();
     const from = t ? t.rotation.z : 0, to = locked ? 0 : -Math.PI/2;
-    await Promise.all([ t ? tween(.55, e => { t.rotation.z = from + (to - from)*e; }, easeIO) : Promise.resolve(), this.flash(locked ? 0xff7a1a : GREEN, 2) ]); },
+    await Promise.all([ t ? tween(sec, e => { t.rotation.z = from + (to - from)*e; }, easeIO) : Promise.resolve(), this.flash(locked ? 0xff7a1a : GREEN, 2) ]); },
   shake(){ const g = P('lock').model, x0 = g.position.x; return tween(.45, (e, k) => { g.position.x = x0 + Math.sin(k*Math.PI*6)*(1 - k)*.004; }, t => t); },
 };
 /* Front door on its hinge (house.frontDoor: rotate y; the sign that opens inward is measured once) */
@@ -791,17 +795,17 @@ function automation(name, o = {}){
     capDone(away ? 'Armed Away' : 'Armed Stay'); await offHub(); await finale(); });
   if(name === 'welcome') return sequence('welcome', async () => {
     const armed = M.arm !== 'dis';
-    caption('Automation', 'Welcome Home', ['keys', 'shield', 'unlock', 'door', 'bulb', 'temp']);
+    caption('Automation', 'Welcome Home', ['keys', 'shield', 'unlock', 'bulb', 'temp']);
     if(!o.typed){   // played from Scenes: the house is set as if nobody is home, then we walk up to the door and key in the code
       if(!armed){ M.arm = 'away'; paintArm(); HUBDO.arm('away'); }
       capStep(0, 'Code at the door'); const dim = M.lights > .5 ? LIT.to(.15, 1.2) : null; await fly(padPose('lock')); if(dim) await dim;
       for(const d of CODE){ await wait(.45); pressKey((parts('lock').keys || []).find(m => digitOf(m) === d)); } await wait(.4); }
     capStep(1, 'Alarm disarmed'); M.arm = 'dis'; paintArm(); HUBDO.home(); HUBDO.arm('dis'); await LOCK.flash(GREEN, 1);   // the hub card shows it disarm
-    capStep(2, 'Door unlocked'); HUBDO.lock(false); await LOCK.set(false);
-    capStep(3, 'Door opens'); await fly(SH.door()); await DOOR.swing(true);
-    capStep(4, 'Lights on'); if(M.lights < .9 || !M.lamp){ await fly(SH.great()); await Promise.all([LIT.to(1, 1.4), LAMP.set(true, 1.2)]); }
-    capStep(5, 'Comfort 72°'); await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 74); await TH.to(72, 'cool'); HUBDO.therm(); await wait(.6);
-    capDone('Welcome home'); await fly(SH.door()); await DOOR.swing(false, 1.8); M.th.cur = 72; TH.paint(); });   // by now the room has reached 72°
+    capStep(2, 'Door unlocked'); HUBDO.lock(false); if(M.door) await DOOR.swing(false, 1.2);   // the door stays shut: swing round to the inside and watch the thumb-turn
+    await fly(SH.lock(), 1.9, { orbit:P('lock').center.clone(), via:-1 }); await wait(.25); await LOCK.set(false, 1.1); await wait(.5);
+    capStep(3, 'Lights on'); if(M.lights < .9 || !M.lamp){ await fly(SH.great()); await Promise.all([LIT.to(1, 1.4), LAMP.set(true, 1.2)]); }
+    capStep(4, 'Comfort 72°'); await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 74); await TH.to(72, 'cool'); HUBDO.therm(); await wait(.6);
+    capDone('Welcome home'); await wait(1.2); M.th.cur = 72; TH.paint(); });   // by now the room has reached 72°
   if(name === 'disarm' || name === 'kpok') return sequence('disarm', async () => {
     caption('Security', name === 'kpok' ? 'Code accepted' : 'Disarmed', ['shield']);
     M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
@@ -817,7 +821,7 @@ function automation(name, o = {}){
   if(name === 'smoke') return sequence('smoke', async () => {
     caption('Life safety', 'Smoke detected', ['fire', 'bell', 'bulb', 'temp', 'unlock'], true);
     capStep(0); setFill(1.4, RED); await fly(SH.smoke()); SMOKE.on(); await wait(1.6);
-    capStep(1, 'Fire dept. alerted'); await atHub(); M.alarm = true; HUBDO.alarm('Smoke detected in the living room. The fire department has been requested.'); paintArm(); await wait(2);
+    capStep(1, 'Fire dept. alerted'); await atHub(); M.alarm = true; HUBDO.alarm('Smoke detected in the hallway. The fire department has been requested.'); paintArm(); await wait(2);
     await offHub(); capStep(2, 'Lights on'); await fly(SH.great()); await LIT.to(1, .8);
     capStep(3, 'HVAC off'); await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(.7);
     capStep(4, 'Doors unlock'); HUBDO.lock(false); await fly(SH.door()); await LOCK.set(false); await DOOR.swing(true, 1.8); await wait(.8);
@@ -897,7 +901,7 @@ function wave(k, delay = 0){ const p = P(k); if(!p) return;
 function detect(keys, msg){ const now = performance.now(); keys.forEach(k => { DT.alert[k] = now + 2800; wave(k); }); WH.play();
   if(msg && APP.api) try { APP.api.apply({ toast:msg }); } catch(e){} }
 /* a simple low-poly visitor (capsules, a hood, a walk cycle) on a path from the street to the front door */
-const VPATH = [V(4.6, 0, 12.6), V(1.8, 0, 10.6), V(-.9, 0, 9.0), V(-.9, 0, 7.4), V(-.9, 0, 5.75)];
+const VPATH = [V(3.5, 0, 18.6), V(.2, 0, 17.4), V(-1.3, 0, 15.5), V(-1.3, 0, 9.0), V(-1.3, 0, 5.95)];
 function mkPerson(){ const mk = (c, e) => new THREE.MeshStandardMaterial({ color:c, roughness:.85, emissive:e, transparent:true, opacity:0 });
   const top = mk(0x4b5563, 0x161a20), bot = mk(0x262b33, 0x0d0f13), skin = mk(0xc69c7e, 0x22170f), mats = [top, bot, skin], e0 = mats.map(m => m.emissive.clone()), geos = [];
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);

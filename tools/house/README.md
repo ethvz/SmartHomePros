@@ -20,8 +20,10 @@ Each pack must stay under 15 MB (the artifact's binary limit). After changing a 
 
 `ranch_layout.py` is the single source of truth: rooms, outer and inner walls with their doors and windows, the walk
 graph (`NODES`, `EDGES`: room centres and doorways, so the walking camera never passes through a wall), product spots
-(`PRODUCTS`) and furniture (`FURN`). Plan x maps to world x - 7; z is world z (front of the house at z = 5).
-`ranch_plan.png` is an early sketch; the code wins where they differ.
+(`PRODUCTS`, numbered like the floor plan's markers) and furniture (`FURN`). Plan x maps to world x - 9; z is world z
+(back wall at z = -5, front of the house at z = 5.2, garage door at z = 11.7). The layout follows `ranch_plan.png`:
+kitchen, laundry and dining on the left behind the garage, entry and great room in the middle, bedroom wing on the right.
+`ranch.py` writes the recessed cans, lamps and outdoor fixtures to `ranch_cans.json` for the bake.
 
 ## Rebuild
 
