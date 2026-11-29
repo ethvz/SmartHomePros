@@ -2,10 +2,16 @@
    One frosted-glass pill with Edit layout and Screens. Drag it by the six dots to anywhere on the screen; it stays
    there (in both apps) until it's moved again. It only shows for editors (when the app's own Edit layout button would),
    and hides while editing or while the screen preview is open. The chevron tucks it away to the nearest side edge,
-   leaving a small pull tab: tap the tab or pull it in to bring the pill back (the tab also slides up and down the edge). */
+   leaving a small pull tab: tap the tab or pull it in to bring the pill back (the tab also slides up and down the edge).
+   It starts tucked away (just the pull tab) until someone brings it out; after that their choice is remembered.
+   Script tag options: data-app="connect" names the page for Screens (else window.SHPC.app, else the folder);
+   data-free: until it is moved by hand, the tab picks the lowest stretch of the right edge with no control under it. */
 (function () {
   if (/[?&]sim=/.test(location.search) || window.__shpcDock) return; window.__shpcDock = 1;
-  const APP = (window.SHPC && window.SHPC.app) || (/\/pitch\//.test(location.pathname) ? 'pitch' : 'recruit');
+  const ME = document.currentScript, SRC = (ME && ME.src) || '';
+  const APP = (window.SHPC && window.SHPC.app) || (ME && ME.dataset.app) || (/\/pitch\//.test(location.pathname) ? 'pitch' : 'recruit');
+  const FREE = !!(ME && ME.hasAttribute('data-free'));
+  const SCREENS = SRC ? new URL('screens.html', SRC).href : '../screens.html';   // screens.html sits next to dock.js
   const KEY = 'shpc_dock', M = 10;   // M: the closest it may sit to a screen edge (inside the safe area)
   const css = `
 #lyBtn,#lySimBtn{display:none!important}
@@ -41,6 +47,7 @@ body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:
 #shpcTab.r{right:env(safe-area-inset-right,0px);border-radius:16px 0 0 16px;transform:translate3d(30px,var(--ty,0px),0)}
 #shpcTab.l::after{left:8px} #shpcTab.r::after{right:8px}
 #shpcTab.on{display:block}
+@media (max-height:500px){#shpcTab{height:44px}#shpcTab::after{top:12px;bottom:12px}}
 #shpcTab.in{opacity:1;transform:translate3d(0,var(--ty,0px),0)}
 #shpcTab.drag{transition:opacity .25s ease}
 body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:none}
@@ -64,9 +71,11 @@ body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:no
     const scr = document.createElement('div'); scr.id = 'shpcScr'; document.body.appendChild(scr);
 
     /* position: kept as a fraction of the room left around the pill, so it lands in the same spot on every size */
-    let fx = 0.5, fy = 0.86, x = 0, y = 0, mini = false;   // first time: bottom centre, clear of the bottom bars
-    try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && isFinite(p.x) && isFinite(p.y)) { fx = p.x; fy = p.y; mini = !!p.m; } } catch (e) {}
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ x: +fx.toFixed(4), y: +fy.toFixed(4), m: mini ? 1 : 0 })); } catch (er) {} };
+    let fx = 0.5, fy = 0.86, x = 0, y = 0, mini = true, auto = FREE;   // first time: tucked away; the pill comes out bottom centre, clear of the bottom bars
+    try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && isFinite(p.x) && isFinite(p.y)) { fx = p.x; fy = p.y; mini = !!p.m; auto = FREE && !!p.a; } } catch (e) {}
+    if (auto) fx = 1;
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ x: +fx.toFixed(4), y: +fy.toFixed(4), m: mini ? 1 : 0, a: auto ? 1 : 0 })); } catch (er) {} };
+    const TH = () => tab.offsetHeight || (innerHeight <= 500 ? 44 : 64);
     const room = () => { const w = d.offsetWidth || 260, h = d.offsetHeight || 48, vv = window.visualViewport;
       const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
       return { x0: M, y0: M, x1: Math.max(M, W - w - M), y1: Math.max(M, H - h - M) }; };
@@ -75,13 +84,28 @@ body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:no
     /* tucked away: the pill slides off past the nearer side, a pull tab waits at that edge, level with it */
     const tuck = () => { const W = window.visualViewport ? visualViewport.width : innerWidth, w = d.offsetWidth || 260, left = fx < 0.5;
       d.style.setProperty('--mx', (left ? -w - 24 : W + 24) + 'px'); tab.classList.toggle('l', left); tab.classList.toggle('r', !left);
-      tab.style.setProperty('--ty', Math.round(y + (d.offsetHeight || 48) / 2 - 32) + 'px');
+      tab.style.setProperty('--ty', Math.round(y + (d.offsetHeight || 48) / 2 - TH() / 2) + 'px');
       const sw = d.querySelector('button.min svg'); if (sw) sw.style.transform = left ? '' : 'scaleX(-1)'; };
+    /* data-free: the lowest stretch of the right edge (above the bottom margin, below the header) with nothing to tap under the tab */
+    const HIT = 'button,a[href],input,select,textarea,[role=button],[role=tab],[role=link],.card,.wg';
+    const freeSpot = (air, mb) => { const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight, th = TH();
+      const hit = (px, py) => document.elementsFromPoint(px, py).some(n => n !== tab && !d.contains(n) && n.closest && n.closest(HIT) && !n.closest('#shpcDock,#shpcTab'));
+      const clear = ty => { const ys = []; for (let py = ty - air; py < ty + th + air; py += 6) ys.push(py); ys.push(ty + th + air);
+        for (const py of ys) { if (py < 0 || py >= H) continue; for (const px of [W - 24 - air, W - 14, W - 3]) if (hit(px, py)) return false; } return true; };
+      for (let ty = Math.round(H - th - mb); ty >= M + 64; ty -= 4) if (clear(ty)) return ty;
+      return null; };
+    const autoPlace = () => { if (!auto || !d.classList.contains('on')) return; let ty = freeSpot(8, M); if (ty == null) ty = freeSpot(2, 4); if (ty == null) return;   // 8px of air; on a crowded phone landscape, 2px
+      const R = room(), h = d.offsetHeight || 48; fx = 1; fy = R.y1 > R.y0 ? Math.min(1, Math.max(0, (ty + TH() / 2 - h / 2 - R.y0) / (R.y1 - R.y0))) : 0.5; place();
+      const want = Math.round(ty) + 'px'; if (mini && Math.abs(parseFloat(tab.style.getPropertyValue('--ty')) - ty) > 1) tab.style.setProperty('--ty', want); };
+    let aT = 0; const autoSoon = (ms) => { if (!auto) return; clearTimeout(aT); aT = setTimeout(autoPlace, ms); };
+    const settled = () => { try { return Promise.all(document.getAnimations().filter(an => { const t = an.effect && an.effect.getComputedTiming(); return an.playState === 'running' && t && isFinite(t.endTime); }).map(an => an.finished.catch(() => {}))); } catch (e) { return Promise.resolve(); } };
+    const autoSettled = () => { if (auto) settled().then(() => autoSoon(60)); };   // again once the page's entrance animations are over
+    let shownAt = 0; document.addEventListener('animationend', () => { if (auto && shownAt && performance.now() - shownAt < 10000) autoSoon(120); }, true);   // and as the page's entrance finishes
     const setMini = (m) => { mini = m; tuck(); d.classList.toggle('min', m);
       if (m) { tab.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => tab.classList.add('in'))); }
       else { tab.classList.remove('in'); setTimeout(() => { if (!mini) tab.classList.remove('on'); }, 340); }
       save(); };
-    addEventListener('resize', place); window.visualViewport && visualViewport.addEventListener('resize', place);
+    addEventListener('resize', () => { place(); autoSoon(350); setTimeout(autoSettled, 400); }); window.visualViewport && visualViewport.addEventListener('resize', place);
 
     /* drag by the six dots */
     const grip = d.querySelector('.grip'); let drag = null;
@@ -91,7 +115,7 @@ body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:no
       x = Math.min(R.x1, Math.max(R.x0, e.clientX - drag.dx)); y = Math.min(R.y1, Math.max(R.y0, e.clientY - drag.dy));
       fx = R.x1 > R.x0 ? (x - R.x0) / (R.x1 - R.x0) : 0.5; fy = R.y1 > R.y0 ? (y - R.y0) / (R.y1 - R.y0) : 0.5;
       d.style.setProperty('--x', Math.round(x) + 'px'); d.style.setProperty('--y', Math.round(y) + 'px'); };
-    const up = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; d.classList.remove('drag'); tuck(); save(); };
+    const up = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; d.classList.remove('drag'); auto = false; tuck(); save(); };
     grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
     ['click', 'touchstart'].forEach(t => grip.addEventListener(t, e => e.stopPropagation(), { passive: false }));
 
@@ -102,7 +126,7 @@ body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:no
       if (dx > 28) { tg = null; tab.classList.remove('drag'); setMini(false); return; }
       if (Math.abs(dy) > 6) tg.mv = true; if (!tg.mv) return; const R = room(); y = Math.min(R.y1, Math.max(R.y0, tg.y + dy)); fy = R.y1 > R.y0 ? (y - R.y0) / (R.y1 - R.y0) : 0.5;
       d.style.setProperty('--y', Math.round(y) + 'px'); tuck(); });
-    const tup = e => { if (!tg || e.pointerId !== tg.id) return; const t = tg; tg = null; tab.classList.remove('drag'); if (!t.mv && e.type === 'pointerup') setMini(false); else save(); };
+    const tup = e => { if (!tg || e.pointerId !== tg.id) return; const t = tg; tg = null; tab.classList.remove('drag'); if (t.mv) auto = false; if (!t.mv && e.type === 'pointerup') setMini(false); else save(); };
     tab.addEventListener('pointerup', tup); tab.addEventListener('pointercancel', tup);
     ['click', 'touchstart'].forEach(t => tab.addEventListener(t, e => e.stopPropagation(), { passive: false }));
 
@@ -110,13 +134,14 @@ body.ly-on #shpcTab,body.shpc-scr #shpcTab{opacity:0!important;pointer-events:no
     d.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation();
       if (b.dataset.a === 'min') { setMini(true); return; }
       if (b.dataset.a === 'edit') { const lb = document.getElementById('lyBtn'); lb && lb.click(); }
-      else { if (!scr.firstChild) { const f = document.createElement('iframe'); f.src = '../screens.html?app=' + APP + (location.hash ? '&go=' + encodeURIComponent(location.hash.slice(1)) : ''); f.title = 'Screen preview'; scr.appendChild(f); }
+      else { if (!scr.firstChild) { const f = document.createElement('iframe'); f.src = SCREENS + '?app=' + APP + (location.hash ? '&go=' + encodeURIComponent(location.hash.slice(1)) : ''); f.title = 'Screen preview'; scr.appendChild(f); }
         scr.classList.add('open'); document.body.classList.add('shpc-scr'); } });
     addEventListener('message', e => { if (e.data && (e.data.frSim === 'close' || e.data.shpcScr === 'close')) { scr.classList.remove('open'); scr.innerHTML = ''; document.body.classList.remove('shpc-scr'); } });
 
     /* show it only for editors: follow the app's own Edit layout button */
-    const sync = () => { const lb = document.getElementById('lyBtn'), on = !!(lb && lb.classList.contains('show'));
-      if (on && !d.classList.contains('on')) { d.classList.add('on'); place(); d.classList.toggle('min', mini); if (mini) tab.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add('in'); if (mini) tab.classList.add('in'); })); }
+    let sT = 0; const sync = () => { const lb = document.getElementById('lyBtn'), on = !!(lb && lb.classList.contains('show'));
+      if (on && auto && !d.classList.contains('on') && performance.now() < 2400) { clearTimeout(sT); sT = setTimeout(sync, 2400 - performance.now()); return; }   // let the page's entrance settle before picking the spot
+      if (on && !d.classList.contains('on')) { d.classList.add('on'); place(); autoPlace(); d.classList.toggle('min', mini); if (mini) tab.classList.add('on'); shownAt = performance.now(); autoSettled(); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add('in'); if (mini) tab.classList.add('in'); })); }
       else if (!on && d.classList.contains('on')) { d.classList.remove('on', 'in'); tab.classList.remove('on', 'in'); } };
     let obs = null; const hook = () => { const lb = document.getElementById('lyBtn'); if (lb && !obs) { obs = new MutationObserver(sync); obs.observe(lb, { attributes: true, attributeFilter: ['class'] }); } sync(); return !!lb; };
     if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 400); setTimeout(() => clearInterval(t), 20000); }

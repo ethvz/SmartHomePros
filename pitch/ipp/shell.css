@@ -40,3 +40,9 @@ html.ipp .hcat .ht .cl{font-size:16px}
 /* 3D Home: the viewer fills the page above the footer, same as landscape */
 html.ipp #p-home #tour3d{left:0!important;right:0!important;width:auto!important}
 
+
+/* ---------- Monitoring "Video" modal (#m-video): the landscape artwork (1376x964, its close X drawn in at top right) was cropped to
+   the 1032 stage and its close button sat off-screen at x 1282. Show the whole artwork (scaled .75 to 1032x723), centred, and put the
+   real close button over the drawn X (landscape centre 1310,62 -> 982,46 + the image's top). ---------- */
+html.ipp #m-video img.full{inset:auto!important;left:0!important;top:calc((var(--H,1485px) - 723px)/2)!important;width:1032px!important;height:723px!important;object-fit:contain}
+html.ipp #m-video .mclose{left:954px!important;top:calc((var(--H,1485px) - 723px)/2 + 18px)!important}

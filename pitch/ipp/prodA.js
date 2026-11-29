@@ -155,7 +155,23 @@
     const k=(isI()?'ip':'ls')+(window.SH||0); if(fresh||hub.k!==k){ hub.k=k; } }
   { const f=$('#emuF'); if(f) f.addEventListener('load',()=>setTimeout(hub,50)); }
 
-  function run(){ strips(); focal(); specs(); art(); therm(); hub(); }
+  /* ---- Smart Actions: the product (its Hardware render) in the top-right room beside and above the headline, clear of the list,
+     so the product glide can carry it on from Specs. ---- */
+  function actImg(){ const on=isI();
+    BOX.forEach(q=>{ const b=$(q), sec=b&&b.querySelector(':scope>[data-t=act]'); if(!sec) return; let im=sec.querySelector(':scope>img.ipAct');
+      const hw=b.querySelector(':scope>[data-t=specs] .strip>.fsp-pane:first-child>img.fsp-im:not([src*="_phone"])'), u=hw?hw.getAttribute('src'):'';
+      const h=sec.querySelector('.xh'), l=sec.querySelector('.xa-list');
+      if(!on||!u||!h||!l||!sec.offsetHeight){ if(im&&!im.hidden) im.hidden=true; return; }
+      const rg=document.createRange(); rg.selectNodeContents(h); const r=rg.getBoundingClientRect(), s0=sec.getBoundingClientRect(), k=s0.width/(sec.offsetWidth||1)||1;
+      if(!r.width) return;
+      const x0=Math.max(560,(r.right-s0.left)/k+48), x1=W-R, y0=TOP()+24, y1=l.offsetTop-28;
+      if(x1-x0<160||y1-y0<200){ if(im&&!im.hidden) im.hidden=true; return; }
+      if(!im){ im=document.createElement('img'); im.className='ipAct'; im.alt=''; im.draggable=false; im.decoding='async'; sec.appendChild(im); }
+      if(im.getAttribute('src')!==u) im.setAttribute('src',u); if(im.hidden) im.hidden=false;
+      /* the .xs children carry a margin-top that centres the block (ipp/prodA.css): ours gets it too, so take it off */
+      const mt=parseFloat(getComputedStyle(im).marginTop)||0, hh=Math.min(460,y1-y0), st={left:x0.toFixed(0)+'px',top:(y1-hh-mt).toFixed(0)+'px',width:(x1-x0).toFixed(0)+'px',height:hh.toFixed(0)+'px'};
+      Object.keys(st).forEach(p=>{ if(im.style[p]!==st[p]) im.style[p]=st[p]; }); }); }
+  function run(){ strips(); focal(); specs(); art(); therm(); hub(); actImg(); }
   window.__ipA=run;
   let t=0, busy=false; later=()=>{ if(busy) return; cancelAnimationFrame(t); t=requestAnimationFrame(()=>{ busy=true; try{ run(); }catch(e){ window.__ipAerr=String(e&&e.stack||e); } finally{ setTimeout(()=>busy=false,0); } }); };
   BOX.forEach(q=>{ const b=$(q); if(b) new MutationObserver(later).observe(b,{childList:true,subtree:true}); });

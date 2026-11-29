@@ -141,7 +141,7 @@
         if(el.style.getPropertyValue('object-position')!==v||el.style.getPropertyPriority('object-position')!=='important') el.style.setProperty('object-position',v,'important'); }); }); }
 
   /* ---- Hardware | Specs panes: the copy sits at the bottom (above the pill) and the product render fills the room above it,
-     oversized and cut by the screen edge: Hardware bleeds off the right, Specs off the left. ---- */
+     centred on the screen; an app phone shown with it tucks in behind it (left of it on Hardware, right of it on Specs). ---- */
   function bleed(){ const pp=isPP();
     BOX.forEach(q=>{ const b=$(q); if(!b) return;
       b.querySelectorAll('.strip.fsx>.fsp-pane').forEach((pn,pi)=>{ const ims=[...pn.querySelectorAll(':scope>img.fsp-im')]; if(!ims.length) return;
@@ -159,12 +159,12 @@
         const T=100, free=Math.max(160,tTop-30-T);
         /* a render may not be blown up past ~1.15x its own pixels */
         let cap=9; P.forEach(i=>{ const im=ims[i]; if(im.naturalWidth) cap=Math.min(cap,im.naturalWidth*1.15/R[i][2]); else if(!im.__ppl){ im.__ppl=1; im.addEventListener('load',later,{once:true}); } });
-        const k=Math.min((Q.length?500:760)/gw,(Q.length?.86:1)*free/gh,cap), w=gw*k, h=gh*k, right=pi%2===0;
-        /* how much the screen edge cuts: less for narrow renders and long flat ones, so they still read as the product */
-        const off=w<=250?0:w<=320?.08:w/h>1.8?.1:Q.length?.18:.26, L=right?600-w*(1-off):-w*off, Y=T+(free-h)/2;
+        const k=Math.min((Q.length?330:520)/gw,(Q.length?.86:1)*free/gh,cap), w=gw*k, h=gh*k, right=pi%2===0;
+        /* centred on the screen (the product glide in index.html carries it here from the section before) */
+        const L=(600-w)/2, Y=T+(free-h)/2;
         P.forEach(i=>{ const r=R[i], im=ims[i]; setI(im,'left',(L+(r[0]-gx)*k).toFixed(1)+'px'); setI(im,'top',(Y+(r[1]-gy)*k).toFixed(1)+'px'); setI(im,'width',(r[2]*k).toFixed(1)+'px'); setI(im,'height',(r[3]*k).toFixed(1)+'px'); setI(im,'z-index','2'); });
         Q.forEach(i=>{ const r=R[i], im=ims[i], ph=Math.min(free,h*1.1), pw=ph*r[2]/r[3];
-          let x=right?L-pw*.88:L+w-pw*.12; x=right?Math.max(28,x):Math.min(600-28-pw,x);
+          let x=right?L-pw*.62:L+w-pw*.38; x=right?Math.max(20,x):Math.min(600-20-pw,x);
           setI(im,'left',x.toFixed(1)+'px'); setI(im,'top',(T+(free-ph)/2).toFixed(1)+'px'); setI(im,'width',pw.toFixed(1)+'px'); setI(im,'height',ph.toFixed(1)+'px'); setI(im,'z-index','1'); });
         const want=right?'ppA-br':'ppA-bl'; if(!pn.classList.contains(want)){ pn.classList.remove('ppA-bl','ppA-br'); pn.classList.add(want); } }); }); }
 
@@ -188,7 +188,22 @@
       if(f.style.getPropertyValue('top')!==top){ if(top) f.style.setProperty('top',top,'important'); else f.style.removeProperty('top'); }
       if(f.style.getPropertyValue('bottom')!==(top?'auto':'')){ if(top) f.style.setProperty('bottom','auto','important'); else f.style.removeProperty('bottom'); }
       if(f.style.getPropertyValue('visibility')!==(hide?'hidden':'')){ if(hide) f.style.setProperty('visibility','hidden','important'); else f.style.removeProperty('visibility'); } })); }
-  function run(){ strips(); art(); therm(); hub(); appEmu(); focal(); bleed(); cards(); title(); xaFoot(); }
+  /* ---- Smart Actions: the product (its Hardware render) beside the headline, in the room right of it and above the list, so the
+     product glide can carry it on from Specs. Inline styles only; removed when html.pp goes. ---- */
+  function actImg(){ const pp=isPP();
+    BOX.forEach(q=>{ const b=$(q), sec=b&&b.querySelector(':scope>[data-t=act]'); if(!sec) return; let im=sec.querySelector(':scope>img.ppAct');
+      const hw=b.querySelector(':scope>[data-t=specs] .strip>.fsp-pane:first-child>img.fsp-im:not([src*="_phone"])'), u=hw?hw.getAttribute('src'):'';
+      const h=sec.querySelector('.xh'), l=sec.querySelector('.xa-list');
+      if(!pp||!u||!h||!l||!sec.offsetHeight){ if(im&&!im.hidden) im.hidden=true; return; }
+      const rg=document.createRange(); rg.selectNodeContents(h); const r=rg.getBoundingClientRect(), s0=sec.getBoundingClientRect(), k=s0.width/(sec.offsetWidth||1)||1;
+      if(!r.width) return;
+      const x0=Math.max(380,(r.right-s0.left)/k+28), x1=572, y0=96, y1=l.offsetTop-20;
+      if(x1-x0<110||y1-y0<120){ if(im&&!im.hidden) im.hidden=true; return; }
+      if(!im){ im=document.createElement('img'); im.className='ppAct'; im.alt=''; im.draggable=false; im.decoding='async'; sec.appendChild(im); }
+      if(im.getAttribute('src')!==u) im.setAttribute('src',u); if(im.hidden) im.hidden=false;
+      const mt=parseFloat(getComputedStyle(im).marginTop)||0, st={left:x0.toFixed(0)+'px',top:(y0-mt).toFixed(0)+'px',width:(x1-x0).toFixed(0)+'px',height:(y1-y0).toFixed(0)+'px'};
+      Object.keys(st).forEach(p=>{ if(im.style[p]!==st[p]) im.style[p]=st[p]; }); }); }
+  function run(){ strips(); art(); therm(); hub(); appEmu(); focal(); bleed(); cards(); title(); xaFoot(); actImg(); }
   window.__ppA=run;
   let t=0, busy=false; const later=()=>{ if(busy) return; cancelAnimationFrame(t); t=requestAnimationFrame(()=>{ busy=true; try{ run(); }catch(e){ window.__ppAerr=String(e&&e.stack||e); } finally{ setTimeout(()=>busy=false,0); } }); };
   BOX.forEach(q=>{ const b=$(q); if(b) new MutationObserver(later).observe(b,{childList:true,subtree:true}); });

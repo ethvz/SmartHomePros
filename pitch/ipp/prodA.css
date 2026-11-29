@@ -244,3 +244,7 @@ html.ipp #prScroll .psec>.tip{width:400px!important;min-height:0!important;heigh
 html.ipp #prScroll .psec>.tip .tt{font-size:17px!important;line-height:1.4!important}
 /* Indoor Camera "Listening for Danger": the photo's right edge fades out instead of ending in a hard line mid-screen */
 html.ipp #prScroll .icm.solo .ocm-card{-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 100%)!important;mask-image:linear-gradient(90deg,#000 72%,transparent 100%)!important}
+
+/* ---------- Smart Actions: the product top right, beside the headline (placed by prodA.js actImg; the product glide carries it in from Specs) ---------- */
+.ipAct{display:none}
+html.ipp :is(#prScroll,#hbScroll,#thScroll)>[data-t=act]>img.ipAct:not([hidden]){display:block;position:absolute;z-index:0;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}

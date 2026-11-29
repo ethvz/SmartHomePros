@@ -20,8 +20,8 @@ GZ = 11.7                      # front of the garage (it stands out in front of 
 # ---------------------------------------------------------------- rooms (plan x0, x1, z0, z1), floor finish
 # the great room is two rectangles round the entry (roomAt() picks the first match, so the entry comes first)
 ROOMS = {
-  'kitchen':  dict(x=(0, 6.5),     z=(ZB, -.3),  floor='wood', name='Kitchen'),
-  'laundry':  dict(x=(0, 2.8),     z=(-.3, ZF),  floor='tile', name='Laundry'),
+  'kitchen':  dict(x=(0, 6.5),     z=(ZB, -.3),  floor='checker', name='Kitchen'),
+  'laundry':  dict(x=(0, 2.8),     z=(-.3, ZF),  floor='checker', name='Laundry'),
   'dining':   dict(x=(2.8, 6.5),   z=(-.3, ZF),  floor='wood', name='Dining'),
   'entry':    dict(x=(6.5, 8.8),   z=(2.8, ZF),  floor='wood', name='Entry'),
   'great':    dict(x=(6.5, 11.9),  z=(ZB, 2.8),  floor='wood', name='Great room'),
@@ -68,7 +68,7 @@ GARAGE_WALLS = [   # the garage box (its own walls; the house's front wall is it
 INT = [
   ('x', -.3, 0, 6.5, [D(3.3, 6.0, 'open', 2.2)]),                                  # kitchen | laundry + dining (open to dining)
   ('z', 2.8, -.3, ZF, [D(.9, 1.8, 'door', hinge='a', swing=-1)]),                  # laundry | dining
-  ('z', 6.5, ZB, ZF, [D(-4.7, -2.2, 'open', 2.4), D(.3, 2.3, 'open', 2.2)]),       # kitchen + dining | great room; dining | entry
+  ('z', 6.5, -.3, ZF, [D(.3, 2.3, 'open', 2.2)]),                                  # dining | great room + entry (the kitchen is OPEN to the great room: no wall)
   ('x', 2.8, 6.5, 8.8, [D(6.9, 8.4, 'open', 2.2)]),                                # entry | great room
   ('z', 8.8, 2.8, ZF, []),                                                          # entry | great room (the Smart Hub wall)
   ('z', 11.9, ZB, ZF, [D(-.4, .7, 'open', 2.2)]),                                  # great room | bedroom wing (hall)
@@ -112,7 +112,7 @@ EDGES = [('street', 'yard'), ('street', 'porch'), ('yard', 'porch'), ('street', 
 F = FL; WI = TI / 2           # half an interior wall
 PRODUCTS = {
   'ysign':  dict(pos=(10.6, .06, 9.6),        view=(-.2, 0, 1),  node='yard', stand=True, s=1, d=1.5, ay=1.0),          # 1
-  'dbcp':   dict(pos=(8.5, F+1.3, ZF+.02),    view=(0, 0, 1),    node='porch', d=.72),                                  # 2
+  'dbcp':   dict(pos=(8.5, F+1.3, ZF+.065),    view=(0, 0, 1),    node='porch', d=.72),                                  # 2
   'lock':   dict(pos=(8.02, F+1.05, ZF-.01),  view=(0, 0, 1),    node='porch', d=.72),                                  # 3
   'keypad': dict(pos=(7.5, F+1.35, ZB+TE+.005), view=(0, 0, 1),  node='great', d=.7),                                   # 4 (by the back slider)
   'ocp':    dict(pos=(12.0, 2.55, ZB-.02),    view=(.3, 0, -1),  node='patio', d=.95),                                  # 5 (backyard)
@@ -120,7 +120,7 @@ PRODUCTS = {
   'hub':    dict(pos=(8.8-WI, F+1.45, 3.75),  view=(-1, 0, 0),   node='foyer', d=1.1),                                  # 7
   'icp':    dict(pos=(11.5, F+.62, -1.85),   view=(-1, 0, .15), node='great', stand=True, s=1.1, d=.6),                # 8
   'motion': dict(pos=(11.77, F+2.45, -4.73),  view=(-.7, -.35, .7), node='great', d=.72),                               # 9
-  'glass':  dict(pos=(6.5+WI+.005, F+2.38, -1.3), view=(1, 0, 0), node='great', d=.7),                                  # 10
+  'glass':  dict(pos=(6.5+WI+.005, F+2.38, 0.0), view=(1, 0, 0), node='great', d=.7),                                  # 10
   'window': dict(pos=(9.2, F+2.1, -4.85),     view=(0, 0, 1),    node='great', s=1.15, d=.5),                           # 11 (on the slider)
   'therm':  dict(pos=(11.9-WI, F+1.45, 1.8),  view=(-1, 0, 0),   node='great_f', d=.66),                                # 12
   'smokeco':dict(pos=(13.8, F+2.45, -.4+WI),  view=(0, 0, 1),    node='hall1', d=.9),                                   # 13
@@ -134,6 +134,23 @@ PRODUCTS = {
   'ocspot': dict(pos=(3.25, 2.75, GZ+.02),    view=(0, 0, 1),    node='drive', d=1.1),                                  # 22
 }
 
+# ---------------------------------------------------------------- wall art (mid-century prints in thin walnut frames)
+# wall: 'x+' = on a wall facing +x (plan x = at), 'x-', 'z+', 'z-'; c = centre along the wall (z for x walls, plan x for z walls); y = centre height
+ART = [
+  dict(wall='z-', at=ZF - TE, c=4.9,  y=FL + 1.55, w=1.15, h=.8),     # dining room, front wall
+  dict(wall='x+', at=8.8 + TI/2, c=4.05, y=FL + 1.5, w=.85, h=1.1),   # great room, the wall behind the Smart Hub
+  dict(wall='z-', at=.7 - TI/2, c=15.1, y=FL + 1.5, w=.7, h=.9),      # hall
+  dict(wall='x-', at=15.8 - TI/2, c=-3.45, y=FL + 1.6, w=1.0, h=.75), # primary bedroom
+  dict(wall='x+', at=6.5 + TI/2, c=3.75, y=FL + 1.5, w=.62, h=.82),   # entry
+]
+def art_uv(a):   # the print's rectangle in the house's world-metre planar UVs (see ranch.py finish())
+  w, h, c = a['w'], a['h'], a['c']
+  if a['wall'] == 'x+': u0 = -(c + w/2)
+  elif a['wall'] == 'x-': u0 = c - w/2
+  elif a['wall'] == 'z+': u0 = X(c) - w/2
+  else: u0 = -(X(c) + w/2)
+  return dict(u0=u0, v0=a['y'] - h/2, w=w, h=h)
+
 def world(p): return [X(p[0]), p[1], p[2]]
 
 def out():
@@ -144,7 +161,7 @@ def out():
     products={k: dict(v, pos=world(v['pos'])) for k, v in PRODUCTS.items()},
     porch=dict(x=[X(PORCH['x'][0]), X(PORCH['x'][1])], z=list(PORCH['z'])),
     front=dict(x=[X(FRONT[0]), X(FRONT[1])], z=ZF), garageDoor=dict(x=[X(GDOOR[0]), X(GDOOR[1])], z=GZ, h=2.2),
-    walls=[], furniture=FURN)
+    walls=[], furniture=FURN, art=[art_uv(a) for a in ART])
   # wall boxes (for the page's hotspot occlusion): every solid run, in world coordinates
   for axis, at, a, b, sgn, ops, *_ in EXT + GARAGE_WALLS:
     t = TE

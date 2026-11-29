@@ -312,7 +312,8 @@ button { font: inherit; color: inherit; }
   .dstrip { padding: 6px; gap: 2px; } .dstrip button { height: 54px; }
   .dv .ec { font-size: 15.5px; padding: 10px 12px 10px 14px; gap: 12px; }
   .dv .ec .im { width: 96px; }
-  .tdy { padding: 0 13px; }
+  .tdy { padding: 0 12px; }
+  .calbar { gap: 6px; } .calbar .ttl { font-size: 20px; }   /* phone: "November 2026" fits beside Today and the arrows */
 }
 /* event detail */
 .evp { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); visibility: hidden; }
@@ -328,6 +329,12 @@ button { font: inherit; color: inherit; }
 .evp .x { margin-left: auto; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; }
 .evp .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .evp .open { width: 100%; height: 54px; margin-top: 16px; border: 0; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; font-weight: 700; color: #000; background: rgb(var(--g)); cursor: pointer; transition: transform .25s var(--ease); }
+@media (orientation: landscape) and (max-height: 500px) {   /* phone landscape: picture beside the details, so Open announcement is on screen */
+  .evp .pn:has(> .im) { width: min(700px, 100%); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 14px; }
+  .evp .pn:has(> .im) > .im { grid-row: 1 / span 2; margin-bottom: 0; align-self: center; }
+  .evp .pn:has(> .im) > .row, .evp .pn:has(> .im) > .open { grid-column: 2; }
+  .evp .pn:has(> .im) > .open { align-self: end; }
+}
 .evp .open:active { transform: scale(.97); }
 .evp .open svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .evp { align-items: flex-end; padding: 0; } .evp .pn { width: 100%; border-radius: 28px 28px 0 0; padding-bottom: calc(var(--sab) + 18px); transform: translateY(100%); } }
@@ -356,6 +363,7 @@ button { font: inherit; color: inherit; }
 .drawer .rw:hover { background: rgba(255,255,255,.05); } .drawer .rw:active { background: rgba(255,255,255,.1); }
 .drawer .rw span { flex: 1; }
 .drawer .rw svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: landscape) and (max-height: 500px) { .drawer { padding-top: calc(var(--sat) + 12px); padding-bottom: calc(var(--sab) + 12px); } .drawer .pn { padding-top: 14px; } .drawer .hd { padding-bottom: 8px; } .drawer .rw { padding-top: 11px; padding-bottom: 11px; } }   /* phone landscape: six links fit without scrolling */
 @media (max-width: 600px) { .drawer { align-items: flex-end; padding: 0; } .drawer .pn { width: 100%; border-radius: 28px 28px 0 0; padding-bottom: calc(var(--sab) + 18px); transform: translateY(100%); } }
 
 /* ---- story viewer: each announcement full screen ---- */
@@ -670,6 +678,7 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
   background: rgba(22,26,29,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 100px rgba(0,0,0,.7); }
 .wov .wb { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(16px, 2.6vmin, 24px) clamp(16px, 3vmin, 28px) clamp(18px, 3vmin, 28px); }
 .wov .wx > h2:first-child, .wov .wx > .calhd:first-child { padding-right: 52px; min-height: 44px; }
+@media (max-width: 480px) { .wov .wx > h2:first-child { flex-wrap: wrap; white-space: nowrap; row-gap: 4px; align-items: center; } .wov .wx > h2:first-child small { order: 3; flex-basis: 100%; } }   /* phone: "All hours MST" drops under the title instead of squeezing it */
 .wx .ongo { margin-left: 0; margin-right: 0; padding: 0; }
 .wov .x { position: absolute; z-index: 2; top: clamp(14px, 2.4vmin, 22px); right: clamp(14px, 2.4vmin, 22px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
 .wov .x:active { transform: scale(.9); }
@@ -697,6 +706,9 @@ body.wedit .toast { bottom: calc(var(--sab) + 86px); }
 .hscene canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated; }
 .hscene::before, .hscene::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; }
 .hscene::before { top: 0; height: calc(var(--sat) + clamp(120px, 16vmin, 170px)); background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.16) 60%, rgba(0,0,0,0)); }   /* header stays readable */
+/* editor dock (dock.js): out of the way while editing the home screen or while a panel is open */
+body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.on, .drawer.on, .mc.on, .wov.on, .evp.on, .gmenu.on) #shpcDock, body:has(.story.on, .annx.on, .sheet.on, .drawer.on, .mc.on, .wov.on, .evp.on, .gmenu.on) #shpcTab { opacity: 0 !important; pointer-events: none !important; }
+@media (orientation: landscape) and (max-height: 500px) { .hscene::before { background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.5) 55%, rgba(0,0,0,0)); } }   /* phone landscape: the street sits right behind the header */
 .hscene::after { top: var(--ft, 52%); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.62) 12%, rgba(0,0,0,.92) 30%, #000 48%); }   /* no hard edge into the sections */
 .more { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 0; }
 /* the pinned header (nav/shpnav.css, shpn-float) lives inside the hero, whose isolation makes it a stacking context: lift the whole
@@ -1721,9 +1733,20 @@ body.wedit .toast { bottom: calc(var(--sab) + 86px); }
     t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(hide, act ? 3000 : 2000); }
 })();
 </script>
-<script src="connect/hero/hero.js?v=5" defer></script>
+<script src="connect/hero/hero.js?v=10" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=9c79131d" data-app="home" defer></script>
+<!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
+     who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
+<script>
+(function () {
+  var b = document.createElement('button'); b.id = 'lyBtn'; b.type = 'button'; b.hidden = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1;
+  b.addEventListener('click', function () { if (window.shpcWidget) shpcWidget.edit(); });
+  document.body.appendChild(b);
+  (async function () { try { var u = await claude.use('user'); if (u && await u.canEdit()) b.classList.add('show'); } catch (e) {} })();
+})();
+</script>
+<script src="dock.js?v=8" data-app="connect" data-free defer></script>
 </body>
 </html>

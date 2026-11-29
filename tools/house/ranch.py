@@ -190,7 +190,7 @@ def opening(axis, c0, c1, oa, ob, lo, hi, o, inner, outer, ext):
     bx(oa, ob, FL, hi, mid - .022, mid + .022, 'extdoor', bevel=.005, seg=1)
     bx(ob - .12, ob - .08, FL + .98, FL + 1.0, mid - .07, mid + .07, 'steel')
   # threshold
-  if k in ('door', 'open', 'front', 'ext', 'slider'): bx(oa, ob, FL - .005, FL + .006, c0, c1, 'oak' if k in ('door', 'open') else 'stone')
+  if k in ('front', 'ext', 'slider'): bx(oa, ob, FL - .005, FL + .006, c0, c1, 'stone')   # inside, the oak floor runs through every doorway with no strip
 
 # exterior walls (thickness inward)
 for axis, at, a, b, sgn, ops, *ov in EXT:
@@ -208,12 +208,56 @@ for axis, at, a, b, ops in INT:
   wall(axis, at - TI / 2, at + TI / 2, a, b, ops, 'paint', 'paint')
 # the house's left wall above the garage ceiling stays siding-free (inside the garage it is painted): handled by 'gpaint' = same look
 COL['gpaint'] = (.82, .82, .8)
+# mid-century palette: olive kitchen, walnut island + vanities, warm oak floor, warm off-white walls, ledgestone outside
+COL.update(checker=(.74, .66, .54), cab=(.3, .34, .17), cab2=(.3, .18, .1), bsplash=(.32, .37, .19), paint=(.88, .86, .81), wood=(.56, .41, .26), stone=(.45, .42, .38))
+for i in range(len(ART)): COL['art%d' % i] = (.72, .6, .42)
+
+# ---------------------------------------------------------------- ledgestone: a wainscot round the house and garage, full height at the entry
+ST, SH_ = .045, FL + .8
+def stone_run(axis, at, a, b, sgn, ops, y0, y1, cap=True, cut=None):
+  segs = [(a, b)]
+  for o in ops:
+    if cut is None and o['lo'] + FL >= y1 - .02: continue      # a window that starts above the band
+    na = []
+    for s0, s1 in segs:
+      c0, c1 = o['a'] - .13, o['b'] + .13
+      if c1 <= s0 or c0 >= s1: na.append((s0, s1)); continue
+      if c0 > s0: na.append((s0, c0))
+      if c1 < s1: na.append((c1, s1))
+    segs = na
+  for s0, s1 in segs:
+    if s1 - s0 < .06: continue
+    e0 = s0 - (ST if abs(s0 - a) < 1e-6 else 0); e1 = s1 + (ST if abs(s1 - b) < 1e-6 else 0)
+    d0, d1 = (at, at + ST) if sgn > 0 else (at - ST, at); k0, k1 = (at, at + ST + .02) if sgn > 0 else (at - ST - .02, at)
+    if axis == 'x':
+      box('house', X(e0), X(e1), y0, y1, d0, d1, 'stone')
+      if cap: box('house', X(e0), X(e1), y1, y1 + .035, k0, k1, 'conc', bevel=.006, seg=1)
+    else:
+      box('house', d0, d1, y0, y1, e0, e1, 'stone')
+      if cap: box('house', k0, k1, y1, y1 + .035, e0, e1, 'conc', bevel=.006, seg=1)
+for axis, at, a, b, sgn, ops, *ov in EXT:
+  if ov: continue                                              # the wall the garage shares is inside the garage
+  stone_run(axis, X(at) if axis == 'z' else at, a, b, sgn, ops, -.02, SH_)
+for axis, at, a, b, sgn, ops in GARAGE_WALLS:
+  stone_run(axis, X(at) if axis == 'z' else at, a, b, sgn, ops, -.02, SH_)
+# the entry bay: stone to the eave on both sides of the front door and over it
+_fd = [o for o in EXT[2][5] if o['kind'] == 'front']
+stone_run('x', ZF, 6.5, 9.05, 1, _fd, SH_ + .035, EAVE - .02, cap=False, cut=True)
+box('house', X(FRONT[0] - .13), X(FRONT[1] + .13), FL + 2.15 + .15, EAVE - .02, ZF, ZF + ST, 'stone')
+
+# ---------------------------------------------------------------- wall art
+for i, a in enumerate(ART):
+  w, h, c, y, at = a['w'], a['h'], a['c'], a['y'], a['at']; m = 'art%d' % i; s = 1 if a['wall'][1] == '+' else -1
+  for (ww, hh, d0, d1, mm) in ((w + .07, h + .07, 0, .022, 'walnut'), (w, h, .022, .026, m)):
+    lo, hi = (at + d0 * s, at + d1 * s) if s > 0 else (at + d1 * s, at + d0 * s)
+    if a['wall'][0] == 'x': box('house', X(lo), X(hi), y - hh / 2, y + hh / 2, c - ww / 2, c + ww / 2, mm, bevel=.004 if mm == 'walnut' else 0, seg=1)
+    else: box('house', X(c - ww / 2), X(c + ww / 2), y - hh / 2, y + hh / 2, lo, hi, mm, bevel=.004 if mm == 'walnut' else 0, seg=1)
 
 # ---------------------------------------------------------------- floors, ceilings
 for k, r in ROOMS.items():
   x0, x1 = X(r['x'][0]), X(r['x'][1]); z0, z1 = r['z']
   if r.get('garage'):
-    box('house', x0, x1, -.2, .05, z0, z1, 'conc'); box('ceil', x0, x1, EAVE - .05, EAVE, z0, z1, 'gpaint')
+    box('house', x0, x1, -.2, .05, z0, z1, 'epoxy'); box('ceil', x0, x1, EAVE - .05, EAVE, z0, z1, 'gceil')
     continue
   box('house', x0, x1, FL - .12, FL, z0, z1, r['floor']); box('ceil', x0, x1, FL + CH, FL + CH + .06, z0, z1, 'ceil')
 box('house', X(0), X(W_), -.25, FL - .12, ZB, ZF, 'conc')          # foundation (shows as a grey band above the grade)
@@ -359,7 +403,7 @@ def uppers(x0, x1, z0, z1, face):
 uppers(X(1.8), RX0 - .05, KB, KB + .35, '+z'); uppers(RX1 + .05, FX0, KB, KB + .35, '+z')
 # left wall run (under the side window)
 cabs(KL, KL + .6, KB + .6, -1.2, face='+x')
-box('house', KL, X(4.5), CT, FL + 1.45, KB, KB + .008, 'tilew'); box('house', KL, KL + .008, CT, FL + 1.08, KB, -1.2, 'tilew')
+box('house', KL, X(4.5), CT, FL + 1.45, KB, KB + .008, 'bsplash'); box('house', KL, KL + .008, CT, FL + 1.08, KB, -1.2, 'bsplash')
 # fridge (tall, stainless, french doors) and a pantry tower beside it
 box('house', FX0, FX1, FL, FL + 1.8, KB, KB + .72, 'steel', bevel=.008, seg=2)
 box('house', FX0 + .005, (FX0 + FX1) / 2 - .003, FL + .75, FL + 1.78, KB + .72, KB + .745, 'steel', bevel=.006, seg=1)
@@ -559,9 +603,69 @@ def monstera(px, pz, s=1.0, seed=1, face=0.0):
           quad('house', [P(g0 * L, sg * .32 * hw(g0)), P(g1 * L, sg * .32 * hw(g1)), P(g1 * L, sg * hw(g1)), P(g0 * L, sg * hw(g0))][::sg], 'leaf')
         else:
           quad('house', [P(t0 * L, sg * .32 * hw(t0)), P(t1 * L, sg * .32 * hw(t1)), P(t1 * L, sg * hw(t1) * (.6 if j else 1)), P(t0 * L, sg * hw(t0) * (.9 if j else .5))][::sg], 'leaf')
-monstera(11.2, -4.3, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
-monstera(3.3, 4.65, .95, 7, -math.pi / 4)       # dining corner
-monstera(18.25, 4.68, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
+monstera(11.1, -4.1, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
+monstera(3.5, 4.15, .95, 7, -math.pi / 4)       # dining corner (clear of the wall: no leaves through into the garage)
+monstera(18.0, 4.3, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
+
+# ---------------------------------------------------------------- the garage: black walls, flake epoxy floor, steel cabinets, a slat wall of tools, bikes
+COL.update(gpaint=(.045, .047, .05), gceil=(.78, .78, .76), epoxy=(.42, .43, .45), gcab=(.1, .105, .11), gslat=(.5, .51, .52), toolred=(.55, .07, .05), rubber=(.025, .025, .028), bikeA=(.75, .32, .08), bikeB=(.12, .35, .42))
+GI = ZF + .001                                               # the garage's back wall (the house), inner face
+# back wall, right of the Garage Door Controller: base cabinets under a butcher-block top, uppers above, a tall locker at the end
+gx0, gx1 = X(4.15), X(6.5) - TE - .02
+box('house', gx0, gx1 - .62, .05, .14, GI, GI + .5, 'black')
+for i in range(3):
+  a = gx0 + i * (gx1 - .62 - gx0) / 3; b = gx0 + (i + 1) * (gx1 - .62 - gx0) / 3
+  box('house', a + .004, b - .004, .14, .92, GI, GI + .56, 'gcab', bevel=.006, seg=1)
+  box('house', a + .06, b - .06, .8, .815, GI + .56, GI + .585, 'steel')                       # pulls
+  box('house', a + .004, b - .004, 1.5, 2.2, GI, GI + .34, 'gcab', bevel=.006, seg=1)
+  box('house', a + .06, b - .06, 1.53, 1.545, GI + .34, GI + .365, 'steel')
+box('house', gx0 - .02, gx1 - .6, .92, .965, GI, GI + .62, 'oak', bevel=.006, seg=1)             # work top
+box('house', gx1 - .6, gx1, .05, 2.2, GI, GI + .58, 'gcab', bevel=.006, seg=1)                   # tall locker
+box('house', gx1 - .32, gx1 - .305, 1.0, 1.3, GI + .58, GI + .605, 'steel')
+strip(((gx0 + gx1 - .6) / 2, 1.49, GI + .2), (1, 0, 0), (0, -1, 0), gx1 - .6 - gx0 - .1, .02, 9)      # task light under the uppers
+# a rolling tool chest left of the controller
+tx0, tx1 = X(2.05), X(2.8)
+box('house', tx0, tx1, .12, .98, GI + .03, GI + .5, 'toolred', bevel=.008, seg=1)
+for yy in (.3, .47, .64, .8): box('house', tx0 + .05, tx1 - .05, yy, yy + .012, GI + .5, GI + .52, 'steel')
+for xx in (tx0 + .07, tx1 - .07):
+  for zz in (GI + .1, GI + .43): cyl('house', xx, .05, .12, zz, .04, 'rubber', seg=12)
+box('house', tx0 - .01, tx1 + .01, .98, 1.0, GI + .02, GI + .51, 'rubber')
+# right wall (toward the front walk): slat wall with long tools, a hose and a shelf of bins
+RWX = X(6.5) - TE                                            # inner face, facing -x
+sz0, sz1 = ZF + .5, 8.95
+box('house', RWX - .018, RWX, 1.0, 2.25, sz0, sz1, 'gslat')
+for i in range(13): box('house', RWX - .024, RWX - .018, 1.0 + i * .096 + .07, 1.0 + i * .096 + .084, sz0, sz1, 'black')    # the slat grooves
+def hang(z, head, hm, L=1.25):
+  tube('house', (RWX - .06, 2.12, z), (RWX - .06, 2.12 - L, z), .014, 'oak')
+  box('house', RWX - .05, RWX - .02, 2.1, 2.14, z - .03, z + .03, 'steel')
+  if head == 'shovel': box('house', RWX - .075, RWX - .05, 2.12 - L - .26, 2.12 - L + .02, z - .1, z + .1, hm, bevel=.02, seg=2)
+  elif head == 'rake': box('house', RWX - .08, RWX - .05, 2.12 - L - .06, 2.12 - L, z - .2, z + .2, hm)
+  elif head == 'broom': box('house', RWX - .1, RWX - .04, 2.12 - L - .12, 2.12 - L, z - .16, z + .16, hm, bevel=.01, seg=1)
+hang(sz0 + .3, 'shovel', 'steel'); hang(sz0 + .65, 'rake', 'toolred'); hang(sz0 + 1.0, 'broom', 'walnut'); hang(sz0 + 1.35, 'shovel', 'black', 1.1)
+box('house', RWX - .13, RWX - .02, 1.42, 1.82, sz0 + 1.75, sz0 + 2.15, 'leaf', bevel=.06, seg=3)             # coiled garden hose on its hanger
+box('house', RWX - .135, RWX - .125, 1.54, 1.7, sz0 + 1.87, sz0 + 2.03, 'black', bevel=.03, seg=2)
+box('house', RWX - .36, RWX, 1.55, 1.58, sz0 + 2.45, sz1 - .05, 'oak')                                       # shelf with storage bins
+for i, m_ in enumerate(('gcab', 'toolred', 'gcab')):
+  z_ = sz0 + 2.5 + i * .33
+  if z_ + .28 < sz1 - .05: box('house', RWX - .33, RWX - .03, 1.58, 1.82, z_, z_ + .28, m_, bevel=.012, seg=1)
+# left wall: two bikes parked along it (wheels, frame, bars, saddle from tubes)
+def bike(z, x, frame, lean=.06):
+  r = .335; zf, zr = z + .52, z - .52; y = .05 + r
+  for zz in (zf, zr):
+    for k in range(14):
+      a0 = k * math.tau / 14; a1 = (k + 1) * math.tau / 14
+      tube('house', (x, y + r * math.sin(a0), zz + r * math.cos(a0)), (x, y + r * math.sin(a1), zz + r * math.cos(a1)), .019, 'rubber', seg=8)
+    for k in range(6):
+      a0 = k * math.pi / 6
+      tube('house', (x, y + r * math.sin(a0), zz + r * math.cos(a0)), (x, y - r * math.sin(a0), zz - r * math.cos(a0)), .004, 'steel', seg=4)
+  bb = (x, y - .02, z - .05); seat = (x, y + .52, z - .2); head = (x, y + .5, z + .36); L = lean
+  for p0, p1, rr in ((bb, seat, .017), (bb, head, .02), (seat, head, .017), (seat, (x, y, zr), .012), (bb, (x, y, zr), .012), (head, (x, y, zf), .015)):
+    tube('house', p0, p1, rr, frame, seg=10)
+  tube('house', (x - .26, y + .6, z + .37), (x + .26, y + .6, z + .37), .012, 'black', seg=8); tube('house', head, (x, y + .6, z + .37), .014, 'steel', seg=8)
+  box('house', x - .06, x + .06, y + .56, y + .6, z - .32, z - .08, 'black', bevel=.015, seg=2); tube('house', seat, (x, y + .57, z - .2), .012, 'steel', seg=8)
+  tube('house', bb, (x + .09, y - .2, z - .05), .008, 'steel', seg=6)                                          # crank
+LWX = X(0) + TE
+bike(ZF + 1.25, LWX + .2, 'bikeA'); bike(ZF + 1.55, LWX + .52, 'bikeB')
 
 # ---------------------------------------------------------------- outside at night: garage lanterns, soffit downlights
 SPOTS = []   # (x, y, z, watts) pointing down

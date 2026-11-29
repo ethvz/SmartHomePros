@@ -1,5 +1,5 @@
 /* Smart Home Pros: offline copy of the app picker only. Fast Pitch (pitch/) and Fast Recruit (recruit/) run their own offline helpers. */
-const CACHE = 'shpc-23';
+const CACHE = 'shpc-24';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png?v=4', 'icon-512.png?v=4', 'apple-touch-icon.png?v=4', 'favicon-32.png?v=4', 'nav/shpnav.css', 'nav/shpnav.js',
   'pitch/assets/home2.webp', 'pitch/assets/vl/imagine.webp', 'pitch/assets/icon-192.png', 'recruit/a_470ace19f4f41e262a08af30291d0034.webp', 'recruit/icon.png', 'connect/bg.webp', 'connect/conveyour.jpg', 'connect/recruit_ho.jpg',
   'pitch/assets/fonts/VivintSans-Light.woff', 'pitch/assets/fonts/VivintSans-Regular.woff', 'pitch/assets/fonts/VivintSans-Medium.woff', 'pitch/assets/fonts/VivintSans-Bold.woff'];
@@ -8,20 +8,22 @@ const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png?v=4', '
  'smokeco', 'water', 'smartlock', 'appfeat', 'homeview', 'deter', 'comfort'].forEach(id => FILES.push('connect/ann/' + id + '.webp', 'connect/ann/c/' + id + '.webp'));
 const ROOT = new URL('./', self.location).href;
 /* SHP page extras: hero animation, More contacts (+ every vCard so Save to Contacts works offline) */
-FILES.push('connect/shp-mark.png?v=3', 'connect/hero/hero.js', 'connect/contacts.js', 'connect/contacts.css');
+FILES.push('connect/shp-mark.png?v=3', 'connect/hero/hero.js', 'connect/contacts.js', 'connect/contacts.css', 'dock.js');
 ["1stop", "account-creations", "add-payment", "amigo", "arbitrations", "assets", "backends", "buyouts", "campus-recruiting", "citizens-one", "city-permitting", "claims-damages", "collections", "customer-care", "customer-loyalty", "customer-support", "employee-licensing", "energy-commissions", "fortiva-retail-credit", "friends-and-family", "front-desk", "genie-bar", "housing", "hr", "incentives", "insurance", "legal", "manual-onboarding", "military-customers", "moves", "opportunities", "pay", "qrf-inbox", "rep-pay", "retention", "sales-support", "screening", "service-desk", "sos", "special-accounts", "state-licensing", "strategic-business-development-sbd", "tax-help", "training", "travel", "vivint-gives-back", "vivint-sales-contacts"].forEach(f => FILES.push('connect/vcf/' + f + '.vcf'));
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('shpc-') && k !== CACHE) await caches.delete(k);   // only its own: the apps keep theirs
   await self.clients.claim();
 })()));
+let KEYS = null;
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); u.search = ''; u.hash = '';
-  if (!FILES.some(f => new URL(f, ROOT).href === u.href)) return;   // everything else (the two apps) is left alone
+  if (!KEYS) KEYS = new Set(FILES.map(f => { const x = new URL(f, ROOT); x.search = ''; return x.href; }));   // compared without ?v=, like the request
+  if (!KEYS.has(u.href)) return;   // everything else (the two apps) is left alone
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try { const r = await fetch(req, { cache: 'no-store' }); if (r && r.ok) c.put(u.href, r.clone()); return r; }
-    catch (err) { return (await c.match(u.href)) || (await c.match(ROOT)) || Response.error(); }
+    catch (err) { return (await c.match(u.href, { ignoreSearch: true })) || (await c.match(ROOT)) || Response.error(); }
   })());
 });

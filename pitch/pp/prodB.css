@@ -416,3 +416,15 @@ html.pp :is(#ocScroll,#dbScroll)>.dbm .dbm-cap em{font-size:14px;margin-top:2px}
 @media (max-height:900px){html.pp :is(#ocScroll,#dbScroll)>.dbm .dbm-cap em{display:none!important}}
 /* OCP Spotlight on short screens: head ~1.4x bigger, still above the phone */
 @media (max-height:740px){html.pp #ocScroll .ocm-sv{scale:2.95;transform-origin:50% 18%}html.pp #ocScroll .ocm-card img[data-im="ocm/spotv"]{scale:2.95!important;transform-origin:50% 18%}}
+
+/* ===================== product glide (index.html): products centred; their entrances come from the glide ===================== */
+/* OCP hero: the camera centred on the screen (the w/ Spotlight renders' artwork sits right of centre, so they shift back by 7%) */
+html.pp #ocScroll .och-prod{left:20px!important;width:560px!important}
+html.pp #ocScroll .och-glow{left:-60px!important}
+html.pp #ocScroll .och-prod img[data-k^=s]{transform:translateX(-7%) scale(.96);transform-origin:50% 50%}
+html.pp #p-ocp:not(.on) #ocScroll .och-prod img{translate:none}
+/* Smart Actions product: no slide-in of its own (the glide carries the product here from Specs) */
+html.pp :is(#ocScroll,#dbScroll)>[data-t=act] .ppBleed{opacity:1;translate:none;transition:none}
+/* ...and it sits whole on the screen, clear of the list below the headline (it used to run off the right edge onto the list) */
+html.pp #ocScroll .ppBleed.oc{left:376px;top:34px;height:232px}
+html.pp #dbScroll .ppBleed.db{left:464px;top:26px;height:276px}

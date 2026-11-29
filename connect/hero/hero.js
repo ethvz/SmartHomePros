@@ -190,7 +190,9 @@
     var cw = LW * S + 'px', ch = LH * S + 'px'; if (cv.style.width !== cw || cv.style.height !== ch) { cv.style.width = cw; cv.style.height = ch; }
     G = floor((gy - 2) / S) - 8;   // sidewalk top: the 8-row sidewalk ends just above the tiles
     cnt.b = max(1, round(18 / (5 * S)));
-    cnt.y = round((bb.bottom - hr.top + 12) / S); cnt.x = floor((bb.right - hr.left) / S);
+    var lo = 0; if (br) [].forEach.call(br.querySelectorAll('button'), function (b) { var r = b.getBoundingClientRect(); if (r.width && r.bottom > lo) lo = r.bottom; });   // just under the header's buttons (bell, gear)
+    cnt.y = round(((lo || bb.bottom) - hr.top + (lo ? 6 : 12)) / S); cnt.x = floor((bb.right - hr.left) / S);
+    cnt.off = gy - (bb.bottom - hr.top) < 48;   // no sky between the header and the tiles (phone landscape): no counter, it would hide behind a tile
     var ft = round(gy + 4) + 'px'; if (wrap.style.getPropertyValue('--ft') !== ft) wrap.style.setProperty('--ft', ft);
     ctx.imageSmoothingEnabled = false;
   }
@@ -257,10 +259,11 @@
       if (c < .28) { var e = 1 - M.pow(1 - c / .28, 3); ccx = sx + e * 3; ccy = fy - 22 - e * 20; }
       else if (c < .62) { ccx = sx + 3; ccy = fy - 42 + round(sin((c - .28) * 18)); }
       else { var f = ease((c - .62) / .16); ccx = sx + 3 + (px + 3 - sx - 3) * f; ccy = fy - 42 + (py + ((ph - 10) >> 1) - fy + 42) * f - sin(f * PI) * 10; }
-      if (c < .78) ctx.drawImage(COIN[floor(t * 14) % 6], round(ccx), round(ccy));
+      if (c < (cnt.off ? .62 : .78)) ctx.drawImage(COIN[floor(t * 14) % 6], round(ccx), round(ccy));   // no counter: it pops and is gone
       if (c > .2 && c < .7) for (i = 0; i < 3; i++) { var a = t * 3 + i * 2.1, tw = (floor(t * 8) + i) % 3; sparkle(round(ccx + 4 + M.cos(a) * 9), round(ccy + 5 + sin(a) * 8), tw); }
     }
     // coin counter: a Vivint-green pill with the coin and the count in the pixel font
+    if (cnt.off) return;
     var bump = (s.coin > .78 && s.coin < .9) ? -1 : 0, y0 = py + bump;
     R(ctx, px + 1, y0 + 1, pw, ph, 'rgba(0,0,0,.3)');                         // soft drop
     R(ctx, px + 1, y0, pw - 2, ph, '#05e5af'); R(ctx, px, y0 + 1, pw, ph - 2, '#05e5af');
@@ -311,7 +314,8 @@
   if (rm) (rm.addEventListener ? rm.addEventListener('change', sync) : rm.addListener && rm.addListener(sync));
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v !== onScreen) { onScreen = v; sync(); } }).observe(wrap);
   var rq = 0; function later() { if (!rq) rq = requestAnimationFrame(function () { rq = 0; layout(); draw(now); }); }
-  if ('ResizeObserver' in window) new ResizeObserver(later).observe(hero); else addEventListener('resize', later);
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(later); ro.observe(hero); if (hero.querySelector('.brand')) ro.observe(hero.querySelector('.brand')); } else addEventListener('resize', later);
+  hero.addEventListener('animationend', later);   // the header settles (slides in, the stories row fills) after the first layout: keep the counter clear of it
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   now = (rm && rm.matches) ? STILL : D[0] * .35;
   layout(); draw(now); sync();

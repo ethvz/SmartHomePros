@@ -17,7 +17,9 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
   `house.jpg`) the camera walks through room to room (night lighting). It shows the outside at eye level and switches to the dollhouse
-  on its own when the camera looks down from above (no switch). See `tools/house/README.md`.
+  on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
+  room, oak planks, wall art, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. In a product
+  close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
 - `recruit/` - Fast Recruit (recruiting presentation). GENERATED: do not hand-edit. Its source is the
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.

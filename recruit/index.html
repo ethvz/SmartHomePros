@@ -26,7 +26,7 @@ document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDe
 addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)$/.test(e.key))e.preventDefault()});})();</script>
 
-<script src="../dock.js?v=2" defer></script>
+<script src="../dock.js?v=8" defer></script>
 
 <script>window.SHPC = { app: 'recruit', picker: '../index.html?pick' }; try { localStorage.setItem('shpc_last', 'recruit'); } catch (e) {}
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-shpc-switch]')) { e.preventDefault(); e.stopPropagation(); location.href = window.SHPC.picker; } }, true);</script>
@@ -162,7 +162,23 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .layer.pinon .board section.pinned[id^="sec-"] > [data-name^="Background (stays"] { visibility: hidden !important; content-visibility: hidden; }
   html.safe .pinbg { display: none !important; }
   /* iPad upright: the bottom row (page pills, Create Custom Flow) at a proper touch size, each pill growing from its own corner */
-  html.tport .layer.pinon .board .pdown > * { scale: var(--pk, 1); }
+  html.tport .layer:not([data-fn="Main.dc.html"]) .board .pdown > * { scale: var(--pk, 1); }   /* (also one-section pages like FAQs, and safe mode, which have no pinned photos) */
+  /* iPad upright, Home: Guide / Onboard and the bottom row at about their landscape size (the memorial line a little less, so it stays clear of Create Custom Flow) */
+  html.tport .board .ptop > [aria-label="Open the recruiting guide"] { scale: var(--TP, 1); transform-origin: 300px 0; }
+  html.tport .board .ptop > [aria-label="Open the onboarding tool"] { scale: var(--TP, 1); transform-origin: 188px 0; }
+  html.tport .layer[data-fn="Main.dc.html"] .board .pdown > :not([data-name="In memory"]) { scale: var(--TP, 1); }
+  html.tport .layer[data-fn="Main.dc.html"] .board .pdown > [data-name="In memory"] { scale: 1.2; }
+  /* iPad upright: the product card and the video player use more of the width (bigger text and close / arrow buttons); both stay on screen */
+  html.tport .board [data-name="Product card"] { scale: 1.2; }
+  /* iPhone upright: the product card a little bigger, and its tiny close / arrow buttons get finger-size invisible hit areas (nothing moves) */
+  html.pph .board [data-name="Product card"] { scale: 1.18; }
+  html.pph .board [data-name="Product card"] button[aria-label="Previous product"], html.pph .board [data-name="Product card"] button[aria-label="Next product"] { position: relative; }
+  html.pph .board [data-name="Product card"] button[aria-label="Previous product"]::after { content: ""; position: absolute; inset: -34px -5px -34px -34px; }
+  html.pph .board [data-name="Product card"] button[aria-label="Next product"]::after { content: ""; position: absolute; inset: -34px -34px -34px -5px; }
+  html.pph .board [data-name="Product card"] button[aria-label="Close"]::after { content: ""; position: absolute; inset: -30px; }
+  html.pph .board .pmid > button[aria-label="Close video"]::after { content: ""; position: absolute; inset: -30px; }
+  html.tport .board .pmid:has(> button[aria-label="Close video"]) { scale: 1.12; }
+  html.tport #frame { --TP: 1.35; --TL: 1.25; --TLL: 80px; }   /* iPad upright: header links and Guide / Onboard at about their landscape size (see phoneChrome) */
   /* iPads: while a long section's content runs past the bottom of the screen, the bottom row (page pills, Create Custom
      Flow) steps away; it comes back on the section's last screen and on one-screen sections */
   html:not(.pph) .layer.pinon .board :is(.pdown, .pgflow) { transition: opacity .25s ease; }
@@ -171,6 +187,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* (solid behind the menu row and the section dots row, so nothing scrolls through the dots; then a short fade) */
   html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 160px); z-index: -1; pointer-events: none;
     background: linear-gradient(180deg, rgba(0,0,0,.97) 0px, rgba(0,0,0,.95) calc(var(--sat, 0px) + 110px), rgba(0,0,0,.62) calc(var(--sat, 0px) + 132px), rgba(0,0,0,0) 100%); }
+  /* (with a hole where the section's Sales rules / star buttons sit in the dots row, so they don't look switched off under it) */
+  html.pph #phdr.on::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23h)' mask='url(%23m)'/%3E%3C/svg%3E"), linear-gradient(#000 0 0); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23h)' mask='url(%23m)'/%3E%3C/svg%3E"), linear-gradient(#000 0 0);
+    -webkit-mask-size: max(0px, 100vw - var(--fvl, 150vw) + 24px) 76px, 100% 100%; mask-size: max(0px, 100vw - var(--fvl, 150vw) + 24px) 76px, 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: calc(var(--fvl, 150vw) - 24px) calc(var(--sat, 0px) + 46px), 0 0; mask-position: calc(var(--fvl, 150vw) - 24px) calc(var(--sat, 0px) + 46px), 0 0;
+    -webkit-mask-composite: xor; mask-composite: exclude; }
   /* (its own layer under the tab bar: drawn inside the bar it covered the bar's white glass and made the labels unreadable) */
   #pband { display: none; }
   html.pph #pband.on { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--sab, 0px) + 92px); z-index: 69; pointer-events: none;
@@ -1816,8 +1837,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const isLink = el.tagName === 'P' && /^\(/.test(el.dataset.name || '');   // header page links: a second row when upright
         const tx = x < 110 ? 'var(--MXL, 0px)' : rp ? 'calc(-1 * var(--MXR, 0px))' : '0px', ty = low ? '0px' : 'var(--MY, 0px)';
         pcRule(id, '[data-pc="' + id + '"] { scale: var(--CS); translate: ' + tx + ' ' + ty + '; transform-origin: ' + ax + 'px ' + ay + 'px !important; }' +
-          (isLink ? ' html.stack [data-pc="' + id + '"] { scale: calc(var(--CS) * 0.8); translate: 0 calc(var(--CS) * 62px); }' : ''));
+          (isLink ? ' html.stack [data-pc="' + id + '"] { scale: calc(var(--CS) * 0.8); translate: 0 calc(var(--CS) * 62px); }' : '') +
+          (rp && !low ? ' html.tport [data-pc="' + id + '"] { scale: var(--TP, 1); }' : ''));   // iPad upright: Guide / Onboard at their landscape size
+        if (isLink && !low) links.push([id, x, y]);
       };
+      const links = [];
       const walk = (el, x0, y0, low) => {
         [...el.children].forEach(c => {
           if (c === sc || c.tagName === 'STYLE' || c.tagName === 'SC-SLOT' || c.classList.contains('pmid') || c.classList.contains('ptop') || c.classList.contains('pnavw')) return;
@@ -1841,6 +1865,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         nav.before(wrap); if (tog && tog.tagName === 'BUTTON') wrap.appendChild(tog); wrap.appendChild(nav);
       }
       walk(root, 0, 0, false);
+      // iPad upright: the page links grow to their landscape size too; centred they would run into Guide / Onboard, so the row
+      // starts further left (the top-left corner is empty on every page)
+      if (links.length) { const mx = Math.min(...links.map(k => k[1]));
+        links.forEach(([id, x, y]) => pcRule(id + '-t', 'html.tport [data-pc="' + id + '"] { scale: var(--TL, 1); transform-origin: ' + (-x) + 'px ' + (-y) + 'px !important; translate: calc(var(--TLL, ' + mx + 'px) - ' + mx + 'px * var(--TL, 1)) 0; }')); }
     }
     // the section menu grows as far as it can without running into the arrow buttons at the bottom
     const w = root.querySelector(':scope > .pnavw'), nav = w && w.querySelector('nav');
@@ -3291,6 +3319,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'FAQs.dc.html': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="9.4"/><path class="k" d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.9-2.6 2.4-2.6 4.1"/><circle class="kd" cx="12" cy="17.5" r=".9" fill="currentColor" stroke="none"/></svg>'
   };
   let phdr = null, pfoot = null;
+  // Calculator inputs: cap absurd entries so the results stay inside their cards (runs before the board's own onInput)
+  document.addEventListener('input', e => { const i = e.target; if (!i || i.tagName !== 'INPUT' || i.type !== 'number' || !i.closest('.board')) return;
+    const l = i.getAttribute('aria-label') || '', max = /PRMR/.test(l) ? 999 : /Percent/.test(l) ? 100 : /Investment|deductions|other earnings/.test(l) ? 99999 : 9999;
+    const v = parseFloat(i.value); if (isFinite(v) && v > max) i.value = String(max); }, true);
   function phdrSync() {
     const L = current && current.layer, on = pphOn() && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]');
     if (!phdr) {
@@ -3319,9 +3351,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const keepA = a => !L._keep || L._keep.has((a.getAttribute('href') || '').slice(5));
     { const pg = phdr.querySelector('.ph-prog'), nav = L.querySelector('.board nav'), as = nav ? [...nav.querySelectorAll('a')].filter(keepA).sort((p, q) => (parseFloat(p.style.top) || 0) - (parseFloat(q.style.top) || 0)) : [];   // (top to bottom as drawn: a reordered flow keeps the page's order in the markup)
       pg.hidden = !as.length;
+      const fl = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140; }).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.top < 160).map(r => r.left);
+      { const v = fl.length ? Math.round(Math.min(...fl) - 6) + 'px' : '150vw'; if (phdr.__fvl !== v) { phdr.__fvl = v; phdr.style.setProperty('--fvl', v); } }   // (the header's dark band leaves the section's Sales rules / star buttons uncovered)
       if (as.length) {
         const st = as.map(a => { const d = a.querySelector('span > span'), ds = d ? d.getAttribute('style') || '' : ''; return { f: /background: #05E5AF/i.test(ds), y: parseFloat(a.style.top) + 22 }; });
-        const fl = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140; }).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.top < 160).map(r => r.left);
         const W = innerWidth, inset = 64, w = Math.max(60, (fl.length ? Math.min(...fl) : W - 50) - 14 - inset), n = st.length, step = n > 1 ? w / (n - 1) : 0;
         const key = st.map(x => x.f ? 1 : 0).join('') + '|' + Math.round(w);
         if (pg.__k !== key) { pg.__k = key; pg.style.setProperty('--pw', w + 'px'); pg.style.setProperty('--pl', inset + 'px');

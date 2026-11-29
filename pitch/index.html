@@ -25,7 +25,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Home Pros">
-<script src="../dock.js?v=2" defer></script>
+<script src="../dock.js?v=8" defer></script>
 
 <script>window.SHPC = { app: 'pitch', picker: '../index.html?pick' }; try { localStorage.setItem('shpc_last', 'pitch'); } catch (e) {}
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-shpc-switch]')) { e.preventDefault(); e.stopPropagation(); location.href = window.SHPC.picker; } }, true);</script>
@@ -112,6 +112,11 @@ a.mi,a.bbtn{color:#fff;text-decoration:none}
 .modal{position:absolute;inset:0;z-index:60;display:none}
 .modal.on{display:block}
 .mclose{position:absolute;width:56px;height:56px;display:grid;place-items:center}
+/* Monitoring "Video" modal: its X is drawn in the artwork, which is cover-scaled to the stage width (W), so on wider stages the drawn
+   X moves right/up. Keep the (invisible) close button on it: X centre = W*.952 across, 482px - W*.30523 down (= 1310,62 at W 1376). */
+#m-video .mclose{left:auto!important;right:calc(var(--W,1376px)*.04797 - 28px);top:calc(454px - var(--W,1376px)*.30523)!important}
+/* iPhone landscape: the drawn X is cropped off the top, so draw a real one in the top-right corner */
+#stage.phl #m-video .mclose{right:28px;top:28px!important;width:110px;height:110px;border-radius:50%;background:rgba(28,28,30,.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/46px no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
 
 /* ---------- placeholder ---------- */
 .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--ink)}
@@ -2553,7 +2558,7 @@ body.hd3 #gTitle{opacity:0!important}
 
   <!-- MODALS -->
   <div class="modal" id="m-compat" style="background:rgba(10,14,14,.82)">
-    <img id="cmImg" src="" alt="" style="position:absolute;left:52px;top:150px;width:1272px;height:835px">
+    <img id="cmImg" alt="" style="position:absolute;left:52px;top:150px;width:1272px;height:835px">
     <button class="mclose" style="left:1235px;top:59px" data-close="m-compat"><svg width="38" height="38" viewBox="0 0 38 38" stroke="#fff" stroke-width="3"><path d="M3 3l32 32M35 3L3 35"/></svg></button>
   </div>
   <div class="modal" id="m-video" style="background:#000">
@@ -3544,6 +3549,101 @@ navify();
   window.addEventListener('resize',()=>{ fit(); });
   setTimeout(load,1500);
 });
+</script>
+<script>
+/* ===== Product glide: the secondary orientations only (iPad portrait html.ipp, iPhone portrait html.pp, iPhone landscape #stage.phl).
+   Between two sections the product render is lifted into a layer over the page and stays pinned to the screen while the copy
+   scrolls: scrubbed by the scroll position, it resizes, tilts and cross-fades (front render -> side render, which reads as a turn)
+   from where this section shows it to where the next one does. Next to a section with no render it eases in or out on the spot,
+   and into the 3D spin sequence it zooms in and dissolves. At rest the real element is shown and the layer is empty, so taps,
+   toggles and swipes are untouched. Transform/opacity only; the rAF loop runs only while a product page scrolls.
+   Off in iPad landscape (the primary layout) and for prefers-reduced-motion. Anchors per section: GA below. ===== */
+(function(){ try{
+  const RM=matchMedia('(prefers-reduced-motion: reduce)'), HTML=document.documentElement, $=q=>document.querySelector(q);
+  const live=()=>!RM.matches&&(HTML.classList.contains('pp')||HTML.classList.contains('ipp')||!!(document.getElementById('stage')||{classList:{contains:()=>false}}).classList.contains('phl'));
+  const css=document.createElement('style'); css.textContent='.pgl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:hidden}'+
+    '.pgl img{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;max-width:none;max-height:none;will-change:transform,opacity;-webkit-user-drag:none}.pg-hide{visibility:hidden!important}';
+  document.head.appendChild(css);
+  const shown=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'||(!!el&&el.classList.contains('pg-hide')&&el.getClientRects().length>0);
+  /* the Hardware | Specs pane that is on screen */
+  const pane=sec=>{ const s=sec.querySelector('.strip'); if(!s) return null; const r0=sec.getBoundingClientRect(), c0=(r0.left+r0.right)/2; let best=null,bd=1e9;
+    [...s.children].forEach(p=>{ const r=p.getBoundingClientRect(), d=Math.abs((r.left+r.right)/2-c0); if(r.width&&d<bd){ bd=d; best=p; } }); return best; };
+  const imgs=list=>list.filter(im=>im&&im.tagName==='IMG'&&shown(im)&&im.naturalWidth);
+  /* where each section shows the product (a group of <img>s; empty = no product render in that section) */
+  const GA=sec=>{ if(sec.hidden||sec.classList.contains('hum')) return [];
+    const t=sec.dataset.t;
+    if(t==='hero') return imgs([sec.querySelector('.och-prod img.on')]);
+    if(t==='cmp') return imgs([sec.querySelector('#ocPick:not([hidden]) .me img'),sec.querySelector('#dbGrid:not([hidden]) .dbc-me img')]);
+    if(t==='specs'){ const p=pane(sec); return p?imgs([...p.querySelectorAll(':scope>img.fsp-im')]):[]; }
+    if(t==='act') return imgs([...sec.querySelectorAll('.ppBleed,.ippBleed,.ppAct,.ipAct')]).slice(0,1);
+    if(t==='with') return imgs([sec.querySelector('.xw-p.a img')]);
+    if(t==='feat'&&sec.classList.contains('icm')) return imgs([sec.querySelector('.ocm-card img.on')]);
+    return []; };
+  /* the visible picture of an <img>: object-fit:contain draws it inside its box */
+  /* natural sizes, also for pictures swapped in by CSS (content:url(), e.g. the red-ring Outdoor Camera on its Specs page) */
+  const NAT=new Map(), nat=src=>{ let n=NAT.get(src); if(!n){ const i=new Image(); n={i}; NAT.set(src,n); i.decoding='async'; i.src=src; } return n.i.naturalWidth?[n.i.naturalWidth,n.i.naturalHeight]:null; };
+  const rectOf=(im,pr,k)=>{ const r=im.getBoundingClientRect(); let x=(r.left-pr.left)/k, y=(r.top-pr.top)/k, w=r.width/k, h=r.height/k;
+    const cs=getComputedStyle(im), cu=/^url\(["']?([^"')]+)/.exec(cs.content||''), src=cu?cu[1]:(im.currentSrc||im.src), n=cu?nat(src):[im.naturalWidth,im.naturalHeight];
+    if(!n) return null;
+    if(/contain|scale-down/.test(cs.objectFit)){ const f=Math.min(w/n[0],h/n[1]), cw=n[0]*f, ch=n[1]*f;
+      const op=cs.objectPosition.split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:.5); x+=(w-cw)*op[0]; y+=(h-ch)*(op[1]==null?.5:op[1]); w=cw; h=ch; }
+    return {x,y,w,h,src,el:im}; };
+  const grp=(els,pr,k,dy)=>{ if(!els.length) return null; const m=els.map(e=>rectOf(e,pr,k)).filter(Boolean); if(!m.length) return null; m.forEach(r=>r.y+=dy);
+    const x0=Math.min(...m.map(r=>r.x)), y0=Math.min(...m.map(r=>r.y)), x1=Math.max(...m.map(r=>r.x+r.w)), y1=Math.max(...m.map(r=>r.y+r.h));
+    return {m,cx:(x0+x1)/2,cy:(y0+y1)/2,sz:Math.sqrt((x1-x0)*(y1-y0))||1}; };
+  const sm=(a,b,x)=>{ const u=Math.max(0,Math.min(1,(x-a)/(b-a))); return u*u*(3-2*u); };
+  const lerp=(a,b,u)=>a+(b-a)*u;
+  const S=new Map();   /* per scroller: { layer, pool, hidden:Set } */
+  const state=box=>{ let o=S.get(box); if(!o){ const pg=box.parentElement, l=document.createElement('div'); l.className='pgl'; l.setAttribute('aria-hidden','true'); pg.appendChild(l); o={l,pool:[],hid:new Set()}; S.set(box,o); } return o; };
+  const reset=o=>{ o.pool.forEach(im=>{ if(im.style.opacity!=='0') im.style.opacity='0'; }); o.hid.forEach(e=>e.classList.remove('pg-hide')); o.hid.clear(); };
+  const layerAt=(o,i,src)=>{ let im=o.pool[i]; if(!im){ im=document.createElement('img'); im.alt=''; im.decoding='sync'; im.draggable=false; o.l.appendChild(im); o.pool[i]=im; }
+    if(im.getAttribute('src')!==src) im.setAttribute('src',src); return im; };
+  function frame(box){ if(!live()||!box.offsetParent){ const o0=S.get(box); if(o0) reset(o0); return; } const o=state(box);
+    const H=box.clientHeight, s=box.scrollTop, secs=[...box.children].filter(c=>!c.hidden&&c.offsetHeight>0&&c.dataset.t);
+    let A=null,B=null,t=0;
+    for(let i=1;i<secs.length;i++){ const a=secs[i-1], b=secs[i], st=a.offsetTop+a.offsetHeight-H, en=b.offsetTop;
+      if(s>st+.5&&s<en-.5&&en>st){ A=a; B=b; t=(s-st)/(en-st); break; } }
+    if(!A){ reset(o); return; }
+    const pg=box.parentElement, pr=pg.getBoundingClientRect(), k=pr.width/(pg.offsetWidth||1)||1;
+    const ea=GA(A), eb=GA(B), stA=A.offsetTop+A.offsetHeight-H, enB=B.offsetTop;
+    const gA=grp(ea,pr,k,s-stA), gB=grp(eb,pr,k,s-enB);
+    if(!gA&&!gB){ reset(o); return; }
+    const e=sm(0,1,t), sw=Math.sin(Math.PI*t), dr=H*.1, L=[];
+    let cx,cy,sz,rot=0,sx=1,oA=0,oB=0, same=false;
+    if(gA&&gB){ same=gA.m.map(r=>r.src).join()===gB.m.map(r=>r.src).join();
+      /* different renders (front -> side): the turn narrows it and the new picture comes in over the old one at the narrowest
+         point (the old one goes only once the new one is solid, so it never turns see-through); the same render just travels */
+      cx=lerp(gA.cx,gB.cx,e); cy=lerp(gA.cy,gB.cy,e); sz=lerp(gA.sz,gB.sz,e); rot=(same?-3:-6)*sw; sx=same?1:1-.18*sw;
+      oA=same?1:1-sm(.5,.6,t); oB=same?0:sm(.4,.5,t); }
+    else if(gA&&B.classList.contains('hum')){ cx=gA.cx; cy=gA.cy+dr*.6*t; sz=gA.sz*(1+1.4*e); oA=1-sm(.15,.7,t); }
+    /* leaving for a section without the product: it goes with its page (so it never crosses the copy around it), shrinking,
+       tilting and fading as it goes */
+    else if(gA){ cx=gA.cx; cy=gA.cy-(s-stA); sz=gA.sz*(1-.12*e); rot=-4*e; oA=1-sm(.15,.75,t); }
+    /* arriving from one: it comes up with its page, growing, straightening and fading in as it settles */
+    else { cx=gB.cx; cy=gB.cy+(enB-s); sz=gB.sz*(.88+.12*e); rot=4*(1-e); oB=sm(.1,.7,t); }
+    if(gA) gA.m.forEach(r=>L.push([r,gA,oA])); if(gB) gB.m.forEach(r=>L.push([r,gB,oB]));
+    /* a layer only takes over once its picture is decoded; until then the real element stays */
+    let ready=true; const ims=L.map(([r],i)=>{ const im=layerAt(o,i,r.src); if(!(im.complete&&im.naturalWidth)) ready=false; return im; });
+    for(let i=L.length;i<o.pool.length;i++) if(o.pool[i].style.opacity!=='0') o.pool[i].style.opacity='0';
+    if(!ready){ reset(o); requestAnimationFrame(()=>kick(box)); return; }
+    const keep=new Set();
+    L.forEach(([r,g,op],i)=>{ const im=ims[i], f=sz/g.sz, w=r.w.toFixed(1)+'px', h=r.h.toFixed(1)+'px';
+      if(im.style.width!==w) im.style.width=w; if(im.style.height!==h) im.style.height=h;
+      im.style.transform=`translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${rot.toFixed(3)}deg) scale(${sx.toFixed(4)},1) translate(${((r.x-g.cx)*f).toFixed(2)}px,${((r.y-g.cy)*f).toFixed(2)}px) scale(${f.toFixed(5)})`;
+      im.style.opacity=op.toFixed(3); keep.add(r.el); });
+    o.hid.forEach(el=>{ if(!keep.has(el)){ el.classList.remove('pg-hide'); o.hid.delete(el); } });
+    keep.forEach(el=>{ if(!o.hid.has(el)){ el.classList.add('pg-hide'); o.hid.add(el); } }); }
+  const run=new Map();
+  function kick(box){ if(run.get(box)) return; let last=-1, still=0; run.set(box,true);
+    const step=()=>{ try{ frame(box); }catch(err){ window.__pgErr=String(err&&err.stack||err); }
+      const s=box.scrollTop; still=s===last?still+1:0; last=s; if(still<8) requestAnimationFrame(step); else run.set(box,false); };
+    requestAnimationFrame(step); }
+  window.__pglide={kick,frame:b=>frame(b),S};
+  ['#ocScroll','#dbScroll','#hbScroll','#thScroll','#prScroll'].forEach(q=>{ const b=$(q); if(!b) return;
+    b.addEventListener('scroll',()=>kick(b),{passive:true}); });
+  const all=()=>S.forEach((o,b)=>{ kick(b); });
+  addEventListener('resize',all); new MutationObserver(all).observe(HTML,{attributes:true,attributeFilter:['class']}); RM.addEventListener&&RM.addEventListener('change',all);
+}catch(e){ window.__pgErr=String(e&&e.stack||e); } })();
 </script>
 <script src="assets/appemu/appemu.js?v=3"></script>
 <script>
@@ -5026,7 +5126,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=55&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=56&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in the bottom-right corner; the category pill stays centred unless that would touch it,
@@ -5158,7 +5258,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     /* 5.3X zoom: lens close-up spans the phone's width, filling the space above it */
     { const si=card.querySelector('img[data-im="ocm/zoom"]'); if(si&&!port){ const ptop=parseFloat(ph.style.top)||372, hh2=Math.max(260,ptop-22), zw=Math.min(w,hh2*1500/827); si.style.height=(zw*827/1500).toFixed(1)+'px'; si.style.width=zw.toFixed(1)+'px'; si.style.top=(ptop-10-zw*827/1500).toFixed(1)+'px'; si.style.left=(pl+w/2-zw/2-cl).toFixed(1)+'px'; } }
     { const c=$('#ocmCap'); if(c){ c.style.left=(parseFloat(ph.style.left)||pl).toFixed(1)+'px'; c.style.top=Math.max(20,(parseFloat(ph.style.top)||372)-24-c.offsetHeight).toFixed(1)+'px'; } }
-    /* spotlight video: camera centered over the phone, light bar just above it */ { const sv=$('#ocmSv'), si=card.querySelector('img[data-im="ocm/spotv"]'); if(!port){ const ptop=parseFloat(ph.style.top)||372, pcx=(parseFloat(ph.style.left)||pl)+w/2, hv=Math.max(760,1.9*(ptop-18)/.68), wv=hv*16/9, t=ptop-8-.82*hv; const cardL=cl, svw=$('#ocmSvw'), col=sec.querySelector('.ocm-col'), svL=col?Math.round(col.offsetLeft+col.offsetWidth-4):0; svw.style.left=svL+'px'; [sv,si].forEach(x=>{ if(!x) return; x.style.width=wv.toFixed(1)+'px'; x.style.height=hv.toFixed(1)+'px'; x.style.top=t.toFixed(1)+'px'; x.style.left=((pcx-wv/2)-(x===sv?svL:cardL)).toFixed(1)+'px'; }); } else { svw.style.left='0px'; } }
+    /* spotlight video: camera centered over the phone, light bar just above it */ { const sv=$('#ocmSv'), si=card.querySelector('img[data-im="ocm/spotv"]'); if(!port){ const ptop=parseFloat(ph.style.top)||372, pcx=(parseFloat(ph.style.left)||pl)+w/2, hv=Math.max(760,1.9*(ptop-18)/.68), wv=hv*16/9, t=ptop-8-.82*hv; const cardL=cl, svw=$('#ocmSvw'), col=sec.querySelector('.ocm-col'), svL=col?Math.round(col.offsetLeft+col.offsetWidth-4):0; svw.style.left=svL+'px'; [sv,si].forEach(x=>{ if(!x) return; x.style.width=wv.toFixed(1)+'px'; x.style.height=hv.toFixed(1)+'px'; x.style.top=t.toFixed(1)+'px'; x.style.left=((pcx-wv/2)-(x===sv?svL:cardL)).toFixed(1)+'px'; }); } else { const svw=$('#ocmSvw'); if(svw) svw.style.left='0px'; } }
     /* 140° lens: field-of-view render centered over the phone, camera head just above it */ { const si=card.querySelector('img[data-im="ocm/fov"]'); if(si&&!port){ const ptop=parseFloat(ph.style.top)||372, pcx=(parseFloat(ph.style.left)||pl)+w/2, hh2=Math.max(540,1.35*(ptop-10)/.506), ww=hh2*1600/1318; si.style.height=hh2.toFixed(1)+'px'; si.style.width=ww.toFixed(1)+'px'; si.style.top=(ptop-10-.506*hh2).toFixed(1)+'px'; si.style.left=(pcx-ww/2-cl).toFixed(1)+'px'; } }
     /* microSD: chip centered over the phone */ { const si=card.querySelector('img[data-im="ocm/sd2"]'); if(si&&!port){ const hh2=964*.7, ww=hh2*2000/965; si.style.height=hh2.toFixed(1)+'px'; si.style.width=ww.toFixed(1)+'px'; si.style.top='19px'; si.style.left=(cx-.19*ww-cl).toFixed(1)+'px'; } }
     /* 4K sensor: exploded view at phone width; lens stack and sensor sit above the phone, speaker parts tuck behind it */
@@ -5721,8 +5821,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
 <link rel="stylesheet" href="pp/shell.css?v=15"><script src="pp/shell.js?v=7" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=2"><script src="pp/prodA.js?v=2" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=3"><script src="pp/prodB.js?v=2" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=3"><script src="pp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=4"><script src="pp/prodB.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=1"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=1"><script src="pp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=2"><script src="pp/brand.js?v=1" defer></script>
@@ -5771,9 +5871,9 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 }
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
-<link rel="stylesheet" href="ipp/shell.css?v=3"><script src="ipp/shell.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=1"><script src="ipp/brand.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=1"><script src="ipp/prodA.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=2"><script src="ipp/prodA.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=2"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=1"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=1"><script src="ipp/sales.js?v=1" defer></script>
