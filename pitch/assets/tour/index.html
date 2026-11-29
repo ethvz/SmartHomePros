@@ -1711,7 +1711,7 @@ function glidePath(p0, p1, t0, t1){
   const low0 = p0.y < EAVE + 2.5;
   if(in0) pts.push(V(p0.x + (p1.x - p0.x)*.12, FL + CH + 1.3, p0.z + (p1.z - p0.z)*.12));
   else if(nearHouse(p0)) pts.push(out(p0, t0, 1.6, EAVE + 1.7));
-  if(low0) pts.push(V((p0.x + p1.x)/2, EAVE + 3 + Math.min(3.5, hd*.15), (p0.z + p1.z)/2));
+  if(low0) pts.push(V((p0.x + p1.x)/2, (in0 || in1) ? EAVE + .9 + Math.min(5.5, hd*.3) : EAVE + 3 + Math.min(3.5, hd*.15), (p0.z + p1.z)/2));   // a short hop over one wall stays low
   if(in1) pts.push(V(p1.x + (p0.x - p1.x)*.12, FL + CH + 1.5, p1.z + (p0.z - p1.z)*.12));
   else if(nearHouse(p1)) pts.push(out(p1, t1, 1.8, EAVE + 1.7));
   pts.push(p1.clone()); if(pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], .5));
@@ -1729,7 +1729,7 @@ function glide(pose, {lim, done, dur}={}){
   controls.enabled = false; controls.autoRotate = false; openLimits(); }
 function stepGlide(f, now){
   const k = Math.min(1, (now - f.start)/f.dur), e = smoother(k), c = camera.position;
-  if(k >= 1) c.copy(f.p1); else f.curve.getPointAt(e, c);
+  if(k >= 1 || !(e < .99999)) c.copy(f.p1); else f.curve.getPointAt(Math.max(0, e), c);   // never ask the curve for a point past its end
   controls.target.lerpVectors(f.t0, f.t1, smoother(Math.min(1, k*1.22)));       // the eye gets there first, the camera follows
   camera.lookAt(controls.target);
   state.hop = f.over && k < 1 && inHouse(c.x, c.z, .4) && (c.y > FL + CH - .35 || DH.on);   // roof off only while the camera is over the rooms
@@ -2148,7 +2148,7 @@ Promise.all(MODEL_P).then(() => {
 
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
-  house: {clear, pull, hop, glide, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
+  house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH });   // for the live demo
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a
