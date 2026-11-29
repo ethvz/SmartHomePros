@@ -248,10 +248,11 @@ box('house', X(FRONT[0] - .13), X(FRONT[1] + .13), FL + 2.15 + .15, EAVE - .02, 
 # ---------------------------------------------------------------- wall art
 for i, a in enumerate(ART):
   w, h, c, y, at = a['w'], a['h'], a['c'], a['y'], a['at']; m = 'art%d' % i; s = 1 if a['wall'][1] == '+' else -1
-  for (ww, hh, d0, d1, mm) in ((w + .07, h + .07, 0, .022, 'walnut'), (w, h, .022, .026, m)):
+  fm = a.get('f', 'walnut')
+  for (ww, hh, d0, d1, mm) in ((w + .07, h + .07, 0, .022, fm), (w, h, .022, .026, m)):
     lo, hi = (at + d0 * s, at + d1 * s) if s > 0 else (at + d1 * s, at + d0 * s)
-    if a['wall'][0] == 'x': box('house', X(lo), X(hi), y - hh / 2, y + hh / 2, c - ww / 2, c + ww / 2, mm, bevel=.004 if mm == 'walnut' else 0, seg=1)
-    else: box('house', X(c - ww / 2), X(c + ww / 2), y - hh / 2, y + hh / 2, lo, hi, mm, bevel=.004 if mm == 'walnut' else 0, seg=1)
+    if a['wall'][0] == 'x': box('house', X(lo), X(hi), y - hh / 2, y + hh / 2, c - ww / 2, c + ww / 2, mm, bevel=.004 if mm == fm else 0, seg=1)
+    else: box('house', X(c - ww / 2), X(c + ww / 2), y - hh / 2, y + hh / 2, lo, hi, mm, bevel=.004 if mm == fm else 0, seg=1)
 
 # ---------------------------------------------------------------- floors, ceilings
 for k, r in ROOMS.items():
@@ -606,6 +607,129 @@ def monstera(px, pz, s=1.0, seed=1, face=0.0):
 monstera(11.1, -4.1, 1.1, 3, 3 * math.pi / 4)    # great room, by the slat wall
 monstera(3.5, 4.15, .95, 7, -math.pi / 4)       # dining corner (clear of the wall: no leaves through into the garage)
 monstera(18.0, 4.3, .85, 11, -3 * math.pi / 4)       # bedroom 3 corner
+
+# ---------------------------------------------------------------- interior character: room colours, mouldings, lived-in pieces
+# A thin painted skin (4 mm) is laid over the walls of a room, cut round its doors and windows, so each room can have its own
+# colour without splitting the wall slabs; the mouldings (board and batten, wainscot, picture-frame boxes) sit on top of it.
+COL.update(p_plum=(.24, .13, .2), p_olive=(.33, .36, .2), p_taupe=(.62, .55, .47), p_clay=(.6, .38, .27), p_sage=(.56, .62, .5))
+def _inner(r):
+  x0, x1 = r['x']; z0, z1 = r['z']
+  return (x0 + (TE if x0 <= 0 else TI / 2), x1 - (TE if x1 >= W_ else TI / 2), z0 + (TE if z0 <= ZB else TI / 2), z1 - (TE if z1 >= ZF else TI / 2))
+def side_walls(rk, side):
+  r = ROOMS[rk]; x0, x1 = r['x']; z0, z1 = r['z']; ix0, ix1, iz0, iz1 = _inner(r)
+  axis = 'x' if side in 'NS' else 'z'; at = {'N': z0, 'S': z1, 'W': x0, 'E': x1}[side]; d = 1 if side in 'NW' else -1
+  ra, rb = (ix0, ix1) if axis == 'x' else (iz0, iz1); out = []
+  W = [(w[0], w[1], w[2], w[3], w[5], True) for w in EXT] + [(w[0], w[1], w[2], w[3], w[4], False) for w in INT]
+  for ax, wat, a, b, ops, ext in W:
+    if ax != axis or abs(wat - at) > .05: continue
+    lo, hi = max(a, ra), min(b, rb)
+    if hi - lo < .08: continue
+    out.append(dict(axis=axis, face=wat + d * (TE if ext else TI / 2), d=d, a=lo, b=hi, ops=ops))
+  return out
+def spans(rk, side, ylo, yhi):
+  res = []
+  for pc in side_walls(rk, side):
+    segs = [(pc['a'], pc['b'])]
+    for o in pc['ops']:
+      olo = FL + o['lo'] - (.12 if o['kind'] == 'window' else 0); ohi = FL + o['hi'] + TRIM_W + .004
+      if ohi <= ylo + 1e-4 or olo >= yhi - 1e-4: continue
+      c0, c1 = o['a'] - TRIM_W - .006, o['b'] + TRIM_W + .006; na = []
+      for s0, s1 in segs:
+        if c1 <= s0 or c0 >= s1: na.append((s0, s1)); continue
+        if c0 > s0: na.append((s0, c0))
+        if c1 < s1: na.append((c1, s1))
+      segs = na
+    res += [(pc, s0, s1) for s0, s1 in segs if s1 - s0 > .03]
+  return res
+def wbx(pc, s0, s1, ya, yb, t0, t1, m, **kw):
+  d = pc['d']
+  if pc['axis'] == 'x':
+    lo, hi = sorted((pc['face'] + d * t0, pc['face'] + d * t1)); box('house', X(s0), X(s1), ya, yb, lo, hi, m, **kw)
+  else:
+    lo, hi = sorted((X(pc['face']) + d * t0, X(pc['face']) + d * t1)); box('house', lo, hi, ya, yb, s0, s1, m, **kw)
+def skin(rk, sides, m, y0=FL + .1, y1=FL + CH, t=.004):
+  for side in sides:
+    ys = {y0, y1}
+    for pc in side_walls(rk, side):
+      for o in pc['ops']:
+        for y in (FL + o['lo'] - (.12 if o['kind'] == 'window' else 0), FL + o['hi'] + TRIM_W + .004):
+          if y0 + .02 < y < y1 - .02: ys.add(y)
+    ys = sorted(ys)
+    for ya, yb in zip(ys, ys[1:]):
+      for pc, s0, s1 in spans(rk, side, ya, yb): wbx(pc, s0, s1, ya, yb, 0, t, m)
+def wframe(pc, a, b, ya, yb, w=.03, t0=.004, t1=.014, m='trim'):
+  wbx(pc, a, b, ya, ya + w, t0, t1, m); wbx(pc, a, b, yb - w, yb, t0, t1, m); wbx(pc, a, a + w, ya + w, yb - w, t0, t1, m); wbx(pc, b - w, b, ya + w, yb - w, t0, t1, m)
+def board_batten(rk, sides, h, above=None):
+  skin(rk, sides, 'trim', FL + .1, FL + h, t=.006)
+  for side in sides:
+    for pc, s0, s1 in spans(rk, side, FL + .1, FL + h):
+      L = s1 - s0
+      if L < .2: continue
+      n = max(1, round(L / .42))
+      for i in range(n + 1):
+        c = s0 + .03 + (L - .06) * i / n; wbx(pc, c - .028, c + .028, FL + .1, FL + h - .09, .006, .02, 'trim')
+      wbx(pc, s0, s1, FL + h - .09, FL + h, .006, .022, 'trim'); wbx(pc, s0, s1, FL + h, FL + h + .022, 0, .036, 'trim', bevel=.004, seg=1)
+  if above: skin(rk, sides, above, FL + h + .022, FL + CH)
+def wainscot(rk, sides, h=.95, above=None):
+  skin(rk, sides, 'trim', FL + .1, FL + h, t=.006)
+  for side in sides:
+    for pc, s0, s1 in spans(rk, side, FL + .1, FL + h):
+      L = s1 - s0
+      if L < .2: continue
+      n = max(1, round(L / .62)); pw = L / n
+      for i in range(n):
+        a, b = s0 + i * pw + .07, s0 + (i + 1) * pw - .07
+        if b - a > .12: wframe(pc, a, b, FL + .22, FL + h - .15, w=.026, t0=.006, t1=.015)
+      wbx(pc, s0, s1, FL + h - .06, FL + h, .006, .024, 'trim', bevel=.005, seg=1); wbx(pc, s0, s1, FL + h, FL + h + .018, 0, .03, 'trim')
+  if above: skin(rk, sides, above, FL + h + .018, FL + CH)
+def box_mould(rk, sides):
+  for side in sides:
+    for pc, s0, s1 in spans(rk, side, FL + .12, FL + CH - .08):
+      L = s1 - s0
+      if L < .5: continue
+      n = max(1, round(L / .85)); pw = L / n
+      for i in range(n):
+        a, b = s0 + i * pw + .09, s0 + (i + 1) * pw - .09
+        wframe(pc, a, b, FL + .24, FL + .92); wframe(pc, a, b, FL + 1.08, FL + CH - .22)
+ALL = 'NSWE'
+board_batten('dining', ALL, 1.05, above='p_plum')                 # dining: low board and batten, plum above
+wainscot('entry', ALL, .95, above='p_olive')                      # entry: panelled wainscot, olive above
+skin('hall', ALL, 'p_taupe')                                      # hall: warm mushroom, a quiet backdrop for the photos
+skin('primary', 'NES', 'p_plum')                                  # primary bedroom: plum round the walnut slat wall
+board_batten('bed2', ALL, 1.5, above='p_olive')                   # bedroom 2: tall board and batten, olive above
+skin('bed3', ALL, 'p_clay'); box_mould('bed3', 'W')               # bedroom 3: clay, picture-frame moulding behind the bed
+skin('laundry', ALL, 'p_sage')                                    # laundry: soft sage
+# lived-in pieces ------------------------------------------------------------------------------------------------------------
+# entry: a walnut console under the print, a vase of branches, a copper bowl for keys, a basket below, a rug
+ex = X(6.5) + TI / 2 + .012
+box('house', ex, ex + .34, FL + .78, FL + .82, 3.25, 4.3, 'walnut', bevel=.006, seg=1)
+for zz in (3.3, 4.25):
+  for xx in (ex + .03, ex + .31): box('house', xx - .015, xx + .015, FL, FL + .78, zz - .015, zz + .015, 'black')
+cyl('house', ex + .17, FL + .82, FL + 1.04, 4.17, .055, 'pot', r2=.035)
+for dx, dz, hh in ((.0, .05, .42), (.06, -.04, .5), (-.05, .0, .36), (.03, .08, .3)):
+  tube('house', (ex + .17, FL + 1.02, 4.17), (ex + .17 + dx, FL + 1.04 + hh, 4.17 + dz), .004, 'walnut', seg=6)
+  box('house', ex + .17 + dx - .03, ex + .17 + dx + .03, FL + 1.0 + hh, FL + 1.06 + hh, 4.17 + dz - .012, 4.17 + dz + .012, 'leaf', bevel=.01, seg=1)
+cyl('house', ex + .17, FL + .82, FL + .86, 3.42, .1, 'copper', r2=.13)
+box('house', ex + .03, ex + .31, FL + .02, FL + .3, 3.5, 3.95, 'oak', bevel=.02, seg=2)
+box('house', X(7.05), X(8.35), FL, FL + .012, 3.15, 4.85, 'rug')
+# dining: a walnut sideboard under the print, a lamp and a few books on it
+sx0, sx1, sz1 = X(4.25), X(5.95), ZF - TE - .03
+box('house', sx0, sx1, FL + .14, FL + .78, sz1 - .42, sz1, 'walnut', bevel=.008, seg=1)
+for i in range(4): box('house', sx0 + .02 + i * (sx1 - sx0 - .04) / 4 + .01, sx0 + .02 + (i + 1) * (sx1 - sx0 - .04) / 4 - .01, FL + .18, FL + .74, sz1 - .44, sz1 - .42, 'walnut', bevel=.004, seg=1)
+for xx in (sx0 + .08, sx1 - .08):
+  for zz in (sz1 - .36, sz1 - .06): box('house', xx - .015, xx + .015, FL, FL + .14, zz - .015, zz + .015, 'black')
+lx = X(5.75); cyl('house', lx, FL + .78, FL + 1.06, sz1 - .2, .05, 'pot', r2=.03); cyl('emit', lx, FL + 1.06, FL + 1.3, sz1 - .2, .15, 'shade', r2=.11)
+LAMPS.append((lx, FL + 1.16, sz1 - .22, 12))
+for i, (m_, w_) in enumerate((('felt', .24), ('copper', .21), ('linen', .19))): box('house', X(4.42), X(4.42) + w_, FL + .78 + i * .035, FL + .812 + i * .035, sz1 - .33, sz1 - .16, m_)
+# kitchen island: a bowl of oranges at the far end from the phone and the key fob
+bx_, bz_ = X(2.38), -2.36; cyl('house', bx_, CT, CT + .07, bz_, .1, 'pot', r2=.16)
+for dx, dz in ((0, 0), (.07, .03), (-.06, .04), (.01, -.07)): cyl('house', bx_ + dx, CT + .05, CT + .12, bz_ + dz, .04, 'copper', seg=10)
+# primary bedroom: a bench at the foot of the bed; hall: a runner
+bx0 = WX + 2.27
+box('house', bx0, bx0 + .42, FL + .36, FL + .45, -3.7, -2.4, 'linen', bevel=.02, seg=2)
+for xx in (bx0 + .04, bx0 + .38):
+  for zz in (-3.64, -2.46): box('house', xx - .015, xx + .015, FL, FL + .36, zz - .015, zz + .015, 'walnut')
+box('house', X(12.3), X(18.3), FL, FL + .01, -.18, .48, 'rug')
 
 # ---------------------------------------------------------------- the garage: black walls, flake epoxy floor, steel cabinets, a slat wall of tools, bikes
 COL.update(gpaint=(.045, .047, .05), gceil=(.78, .78, .76), epoxy=(.42, .43, .45), gcab=(.1, .105, .11), gslat=(.5, .51, .52), toolred=(.55, .07, .05), rubber=(.025, .025, .028), bikeA=(.75, .32, .08), bikeB=(.12, .35, .42))

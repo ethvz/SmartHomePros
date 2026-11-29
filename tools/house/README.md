@@ -33,7 +33,9 @@ kitchen, laundry and dining on the left behind the garage, entry and great room 
 
 1. `python3 ranch_layout.py $HOUSE_WORK/ranch.json`
 2. `$B -b -P ranch.py` - builds `ranch.blend` and `ranch_cans.json` (recessed light positions).
-3. `$B -b -P ranch_bake.py -- --samples 128 --scale 1` - lightmap UVs, `ranch.glb`, and the Cycles bake of three atlases
+3. `$B -b -P ranch_bake.py -- --samples 64 --scale .75` (what the current pack uses: with the room mouldings the full
+   `--samples 128 --scale 1` bake takes over an hour instead of 15 min)
+   or `$B -b -P ranch_bake.py -- --samples 128 --scale 1` - lightmap UVs, `ranch.glb`, and the Cycles bake of three atlases
    (interior 4096, exterior 2048, ground 1024) into `bake/*.exr`. About 30-40 min on Metal. `--scale .5 --samples 16`
    gives a quick draft; `--nobake` only exports.
 4. `cd $HOUSE_WORK/bake; $B -b -P post.py -- --in int.exr --out int.webp --sigma 1 --pct 96` (and `ext`, `gnd` with the

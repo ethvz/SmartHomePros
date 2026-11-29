@@ -137,11 +137,20 @@ PRODUCTS = {
 # ---------------------------------------------------------------- wall art (mid-century prints in thin walnut frames)
 # wall: 'x+' = on a wall facing +x (plan x = at), 'x-', 'z+', 'z-'; c = centre along the wall (z for x walls, plan x for z walls); y = centre height
 ART = [
-  dict(wall='z-', at=ZF - TE, c=4.9,  y=FL + 1.55, w=1.15, h=.8),     # dining room, front wall
-  dict(wall='x+', at=8.8 + TI/2, c=4.05, y=FL + 1.5, w=.85, h=1.1),   # great room, the wall behind the Smart Hub
-  dict(wall='z-', at=.7 - TI/2, c=15.1, y=FL + 1.5, w=.7, h=.9),      # hall
-  dict(wall='x-', at=15.8 - TI/2, c=-3.45, y=FL + 1.6, w=1.0, h=.75), # primary bedroom
-  dict(wall='x+', at=6.5 + TI/2, c=3.75, y=FL + 1.5, w=.62, h=.82),   # entry
+  dict(wall='z-', at=ZF - TE, c=4.9,  y=FL + 1.62, w=1.15, h=.8, d='hills'),                 # dining room, over the sideboard
+  dict(wall='x+', at=8.8 + TI/2, c=4.05, y=FL + 1.5, w=.85, h=1.1, d='circles'),               # great room, the wall behind the Smart Hub
+  dict(wall='z-', at=.7 - TI/2, c=15.1, y=FL + 1.5, w=.7, h=.9, d='burst'),                    # hall
+  dict(wall='x-', at=15.8 - TI/2, c=-3.45, y=FL + 1.6, w=1.0, h=.75, d='stones'),              # primary bedroom, over the dresser
+  dict(wall='x+', at=6.5 + TI/2, c=3.75, y=FL + 1.55, w=.62, h=.82, d='peak'),                 # entry, over the console
+  # framed photographs: a row in the great room, a pair flanking the hall print, one in each bedroom, one in the dining room
+  dict(wall='x-', at=11.9 - TI/2, c=3.05, y=FL + 1.55, w=.46, h=.6, d='ph_lake', f='black'),
+  dict(wall='x-', at=11.9 - TI/2, c=3.75, y=FL + 1.55, w=.46, h=.6, d='ph_family', f='black'),
+  dict(wall='x-', at=11.9 - TI/2, c=4.45, y=FL + 1.55, w=.46, h=.6, d='ph_coast', f='black'),
+  dict(wall='z-', at=.7 - TI/2, c=14.25, y=FL + 1.5, w=.4, h=.5, d='ph_couple', f='black'),
+  dict(wall='z-', at=.7 - TI/2, c=15.95, y=FL + 1.5, w=.4, h=.5, d='ph_trees', f='black'),
+  dict(wall='x+', at=11.9 + TI/2, c=2.97, y=FL + 2.0, w=1.2, h=.5, d='ph_dunes', f='walnut'),    # bedroom 2, over the bed (above the board and batten)
+  dict(wall='z+', at=2.6 + TI/2, c=15.72, y=FL + 1.5, w=.55, h=.7, d='ph_city', f='black'),     # bedroom 3
+  dict(wall='x+', at=2.8 + TI/2, c=3.45, y=FL + 1.65, w=.6, h=.8, d='leaf', f='walnut'),        # dining room, beside the laundry door
 ]
 def art_uv(a):   # the print's rectangle in the house's world-metre planar UVs (see ranch.py finish())
   w, h, c = a['w'], a['h'], a['c']
@@ -149,7 +158,7 @@ def art_uv(a):   # the print's rectangle in the house's world-metre planar UVs (
   elif a['wall'] == 'x-': u0 = c - w/2
   elif a['wall'] == 'z+': u0 = X(c) - w/2
   else: u0 = -(X(c) + w/2)
-  return dict(u0=u0, v0=a['y'] - h/2, w=w, h=h)
+  return dict(u0=u0, v0=a['y'] - h/2, w=w, h=h, d=a.get('d', 'hills'))
 
 def world(p): return [X(p[0]), p[1], p[2]]
 
