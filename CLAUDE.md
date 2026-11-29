@@ -15,7 +15,8 @@ Vivint no longer sells solar: never show solar panels or solar products.
   who-to-call contacts, season calendar, feedback. Settings (gear): Open on launch (last used / SHP page / an app,
   localStorage `shpc_launch`, last app in `shpc_last`) and Offline downloads (drives each app's own service worker).
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
-  `pitch/assets/tour/` is the 3D Home (three.js); see `tools/house/README.md` for the house model and lighting bake.
+  `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
+  `house.jpg`) the camera walks through room to room, with an Outside / Dollhouse switch. See `tools/house/README.md`.
 - `recruit/` - Fast Recruit (recruiting presentation). GENERATED: do not hand-edit. Its source is the
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
@@ -47,7 +48,7 @@ one product on its own for close inspection.
 - SHP page: real links for the quick links (most show "link coming soon"), confirmed story copy (promo amounts,
   Fast Start tiers, drug-screen steps, Constructors Race), the 2027 season calendar, and a sharp photo of a rep
   actually knocking on a door for the background.
-- 3D Home: outside walls are still plain white (the reference house mixes in dark cladding and more trim). Only the
+- 3D Home: only the
   Smart Hub and the Outdoor Camera Pro mount come from CAD; the camera heads and the other products are modelled in
   `pitch/assets/tour/index.html` (MODELS) from the official renders and spec sheet in iCloud
   `Vivint/Vivint Products/` (Product Renders, Full Product Spec Sheets.pdf). Head CAD would still beat the model.

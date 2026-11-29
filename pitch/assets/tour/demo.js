@@ -30,32 +30,46 @@ function tween(sec, fn, ease = easeIO){ return new Promise(res => {
 function wait(sec){ return new Promise(res => { if(SKIP.on){ res(); return; } const w = { res, t:setTimeout(() => { waits.delete(w); res(); }, sec*1000) }; waits.add(w); }); }
 function flushAll(){ for(const a of [...anims]){ anims.delete(a); a.fn(1, 1); a.res(); } for(const w of [...waits]){ clearTimeout(w.t); waits.delete(w); w.res(); }
   if(state.fly) state.fly.start = -1e9; }
-/* cinematic camera move: a cubic Bezier through a waypoint, so a move from inside the house leaves through the open
-   front of the great room instead of cutting through walls. It drives the tour's own fly state (index.html stepFly),
+/* cinematic camera move. Outside the house: a cubic Bezier that arcs over the yard. When either end is inside, the
+   camera walks the plan's walk graph at eye height (room centres and doorways, so it never cuts through a wall),
+   looking where it goes and turning to the shot near the end. It drives the tour's own fly state (index.html stepFly),
    which keeps OrbitControls out of the way while the camera is ours. */
-const inside = p => p.z < 3.95 && p.x > -10.5 && p.x < 7.6 && p.y < 7;
+const inside = p => HOUSE.inHouse ? HOUSE.inHouse(p.x, p.z, .02) && p.y < (HOUSE.RJ ? HOUSE.RJ.EAVE : 3) : false;
+function navNear(p){ const N = HOUSE.NAV, room = HOUSE.roomAt ? HOUSE.roomAt(p.x, p.z) : null, ins = inside(p); let best = null, bd = 1e9;
+  for(const [k, n] of Object.entries(N.n)){ const r = HOUSE.roomAt ? HOUSE.roomAt(n.x, n.z) : null;
+    if(ins ? r !== room : inside(n)) continue; const d = Math.hypot(n.x - p.x, n.z - p.z); if(d < bd){ bd = d; best = k; } }
+  if(best) return best; for(const [k, n] of Object.entries(N.n)){ const d = Math.hypot(n.x - p.x, n.z - p.z); if(d < bd){ bd = d; best = k; } } return best; }
+function navPath(p0, p1){ const a = navNear(p0), b = navNear(p1); if(!a || !b) return null;
+  const pts = [p0.clone()]; for(const k of HOUSE.route(a, b)){ const n = HOUSE.NAV.n[k]; if(pts[pts.length - 1].distanceTo(n) > .35) pts.push(n.clone()); }
+  if(pts[pts.length - 1].distanceTo(p1) > .05) pts.push(p1.clone());
+  return pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5) : null; }
 const sph = new THREE.Spherical();
 function setFly(f, pos, tg){ f.t0.copy(tg); f.t1.copy(tg); sph.setFromVector3(tmpF.copy(pos).sub(tg)); f.s0.copy(sph); f.s1.copy(sph); f.r0 = f.r1 = Math.log(sph.radius); f.bump = 0; f.dTheta = 0; }
-const tmpF = new THREE.Vector3();
+const tmpF = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpL = new THREE.Vector3();
 function fly(pose, dur){ return new Promise(res => {
   if(SKIP.on){ pipLand(); res(); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone(), dist = p0.distanceTo(p1);
-  if(dur == null) dur = THREE.MathUtils.clamp(1.15 + dist*.075, 1.3, 2.5);
-  const i0 = inside(p0), i1 = inside(p1); let W;
-  if(dist < 1.2) W = p0.clone().lerp(p1, .5);
-  else if(i0 && i1) W = V((p0.x + p1.x)/2, Math.max(p0.y, p1.y) + .6 + dist*.05, 6.2 + dist*.12);
-  else if(i0) W = V(p0.x, p0.y + .5 + dist*.04, 7.2);
-  else if(i1) W = V(p1.x, p1.y + .5 + dist*.04, 7.2);
-  else { W = p0.clone().lerp(p1, .5); W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); }
+  const i0 = inside(p0), i1 = inside(p1), walkC = (i0 || i1) && dist > 1.2 && HOUSE.route ? navPath(p0, p1) : null;
+  if(dur == null) dur = walkC ? THREE.MathUtils.clamp(walkC.getLength()/2.6, 1.4, 6) : THREE.MathUtils.clamp(1.15 + dist*.075, 1.3, 2.5);
+  let W = null;
+  if(!walkC){ W = p0.clone().lerp(p1, .5); if(dist >= 1.2){ W.y += dist*.12; W.z = Math.max(W.z, Math.max(p0.z, p1.z) + dist*.08); } }
   const bz = e => { const u = 1 - e; return V(0,0,0).addScaledVector(p0, u*u*u).addScaledVector(W, 3*u*e).addScaledVector(p1, e*e*e); };   // C1 = C2 = W
   flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(); } });
-  const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0);
+  const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(); return; }
+  const FD = HOUSE.frontDoor, RJ = HOUSE.RJ, thru = walkC && i0 !== i1 && FD && RJ && Math.abs(FD.rotation.y) < .01;   // passing through the front door: swing it open, then shut
+  const DC = thru ? V((RJ.front.x[0] + RJ.front.x[1])/2, 0, RJ.front.z) : null;
   setFly(f, p0, t0);
   const step = now => { if(state.fly !== f){ perFrame.delete(step); return; }
     const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
-    tg.copy(t0).lerp(t1, easeIO(Math.min(1, k*1.06))); setFly(f, bz(e), tg);
-    if(k >= 1){ setFly(f, p1, t1); f.dur = 1; f.start = -1e9; perFrame.delete(step); } };
+    if(walkC){ const pos = walkC.getPointAt(e); walkC.getPointAt(Math.min(1, e + 1.2/L), tmpA); tmpL.subVectors(tmpA, pos); tmpL.y = 0;
+      if(tmpL.lengthSq() < 1e-5) tmpL.subVectors(t1, pos).setY(0); tmpL.normalize();
+      tg.copy(pos).addScaledVector(tmpL, 2.2); tg.y = pos.y - .18;
+      tg.lerp(t1, THREE.MathUtils.smoothstep(e, .6, 1)); tg.lerp(t0, 1 - THREE.MathUtils.smoothstep(e, 0, .15)); setFly(f, pos, tg);
+      if(thru){ const near = Math.hypot(pos.x - DC.x, pos.z - DC.z) < 2.6 && k < .97; FD.rotation.y += ((near ? 1.45 : 0) - FD.rotation.y)*.12; } }
+    else { tg.copy(t0).lerp(t1, easeIO(Math.min(1, k*1.06))); setFly(f, bz(e), tg); }
+    if(k >= 1){ setFly(f, p1, t1); f.dur = 1; f.start = -1e9; perFrame.delete(step);
+      if(thru && Math.abs(FD.rotation.y) > .001){ const r0 = FD.rotation.y; tween(.7, q => { FD.rotation.y = r0*(1 - q); }); } } };
   perFrame.add(step); kick(); }); }
 
 /* ------------------------------------------------------------------ styles + HUD */
@@ -276,19 +290,19 @@ const fitDist = (w, h, fw = .8, fh = .7) => Math.max(w/2/Math.tan(hfov()/2)/fw, 
 const spread = () => aspect() < .6 ? 1.75 : aspect() < 1 ? 1.35 : 1;   // portrait screens need more distance for the same width
 function shot(target, from, dist){ const d = from.clone().normalize().multiplyScalar(dist*spread()); return { pos:target.clone().add(d), target:target.clone() }; }
 const SH = {
-  door:    () => shot(V(-3.95, 1.25, 3.7), V(.55, .28, 1), 3.6),
-  doorIn:  () => shot(V(-3.75, 1.2, 3.86), V(.45, .15, -1), 1.25),
-  lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(3.84).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
+  door:    () => shot(V(-.9, 1.3, 5.0), V(.45, .26, 1), 4.2),
+  doorIn:  () => shot(V(-.75, 1.3, 4.9), V(.45, .15, -1), 1.8),
+  lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(4.76).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
   lockOut: () => { const p = P('lock'); return shot(p.center.clone(), V(.35, .12, 1), .62); },
-  garage:  () => shot(V(-8.4, 1.55, 3.6), V(.42, .26, 1), 7.2),
-  therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(.28, .05, 1), .85); },
+  garage:  () => shot(V(-10.3, 1.3, 5.6), V(.8, .42, 1), 7.6),
+  therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(-1, .05, .25), .85); },
   hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(1, .08, .3), 1.05); },
-  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(-.28, 0, 0)), V(.35, .08, -1), 1.35); },   // from inside the entry hall, the front door beside it
-  smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.9, 0)), V(.2, -.25, 1), 3.1); },
-  great:   () => shot(V(1.2, 1.6, -1.5), V(.15, .35, 1), 8.5),
+  keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(-.35, 0, 0)), V(.25, .08, -1), 1.35); },   // from inside the entry hall, the front door beside it
+  smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.35, 0)), V(-1, -.18, .05), 2.4); },
+  great:   () => ({ pos:V(4.9, 1.95, 4.3), target:V(.6, .9, -1.8) }),
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
-  plug:    () => { const c = P('plug').center; return shot(V(c.x + .3, c.y + .78, c.z + .3), V(-.45, .1, 1), 3.7); },   // the Smart Plug and the floor lamp it powers
-  front:   () => { const port = aspect() < 1, tg = port ? V(-3.4, 2.2, 5.6) : V(-1.6, 1.7, 5.4), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
+  plug:    () => { const c = P('plug').center; return shot(V(c.x - .3, c.y + .42, c.z + .2), V(-1, .12, -.35), 3.2); },   // the Smart Plug and the floor lamp it powers
+  front:   () => { const port = aspect() < 1, tg = port ? V(-1.2, 2.2, 6.6) : V(-1.6, 1.9, 6.6), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
     return { pos:tg.clone().addScaledVector(V(0, .44, 1).normalize(), d), target:tg }; },
 };
 
@@ -883,7 +897,7 @@ function wave(k, delay = 0){ const p = P(k); if(!p) return;
 function detect(keys, msg){ const now = performance.now(); keys.forEach(k => { DT.alert[k] = now + 2800; wave(k); }); WH.play();
   if(msg && APP.api) try { APP.api.apply({ toast:msg }); } catch(e){} }
 /* a simple low-poly visitor (capsules, a hood, a walk cycle) on a path from the street to the front door */
-const VPATH = [V(2.9, 0, 7.25), V(.7, 0, 6.15), V(-1.8, 0, 5.35), V(-3.3, 0, 4.95), V(-3.88, 0, 4.8)];
+const VPATH = [V(4.6, 0, 12.6), V(1.8, 0, 10.6), V(-.9, 0, 9.0), V(-.9, 0, 7.4), V(-.9, 0, 5.75)];
 function mkPerson(){ const mk = (c, e) => new THREE.MeshStandardMaterial({ color:c, roughness:.85, emissive:e, transparent:true, opacity:0 });
   const top = mk(0x4b5563, 0x161a20), bot = mk(0x262b33, 0x0d0f13), skin = mk(0xc69c7e, 0x22170f), mats = [top, bot, skin], e0 = mats.map(m => m.emissive.clone()), geos = [];
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);

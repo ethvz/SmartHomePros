@@ -17,7 +17,8 @@ if SIG > 0:   # light denoise: blur inside covered texels only (normalised), so 
     m = cov.astype(np.float32); den = gblur(m, SIG) + 1e-6
     b = np.stack([gblur(a[:,:,c]*m, SIG)/den for c in range(3)], 2)
     a = np.where(cov[:,:,None], b, a)
-k = float(np.percentile(a.max(axis=2)[cov], 99.7)) if cov.any() else 1
+PCT = float(sys.argv[sys.argv.index('--pct')+1]) if '--pct' in sys.argv else 99.7   # lower = brighter (the brightest texels clip)
+k = float(np.percentile(a.max(axis=2)[cov], PCT)) if cov.any() else 1
 print('coverage', cov.mean(), 'k', k, 'median', float(np.median(a[cov])))
 v = np.clip(a/k, 0, 1)
 srgb = np.where(v <= .0031308, v*12.92, 1.055*np.power(v, 1/2.4) - .055)

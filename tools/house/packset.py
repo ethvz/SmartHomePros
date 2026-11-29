@@ -6,7 +6,7 @@ b=open(P,'rb').read(); n=struct.unpack('<I',b[:4])[0]; idx=json.loads(b[4:4+n]);
 blobs={k:data[o:o+l] for k,(o,l,t) in idx.items()}; types={k:t for k,(o,l,t) in idx.items()}
 for k,f in items.items():
     if f=='-': blobs.pop(k,None); continue
-    blobs[k]=open(f,'rb').read(); types.setdefault(k, 'model/gltf-binary' if k.endswith('.glb') else 'image/webp' if k.endswith('.webp') else 'application/json')
+    blobs[k]=open(f,'rb').read(); types.setdefault(k, 'model/gltf-binary' if k.endswith('.glb') else 'image/webp' if k.endswith('.webp') else 'image/jpeg' if k.endswith('.jpg') else 'image/png' if k.endswith('.png') else 'application/json')
 out=bytearray(); new={}
 for k,v in blobs.items():
     while len(out)%4: out.append(0)
