@@ -57,9 +57,9 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #spots{position:fixed;inset:0;pointer-events:none;z-index:3}
 /* depth of field on a product close-up: the frame's edges go soft once the camera lands, the product stays sharp (its centre and
    on-screen size are fed in as --px/--py/--rx/--ry every frame) */
-#dof{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .9s ease;-webkit-backdrop-filter:blur(9px) saturate(1.05);backdrop-filter:blur(9px) saturate(1.05);
-  -webkit-mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 52%,rgba(0,0,0,.6) 78%,#000 100%);
-  mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 52%,rgba(0,0,0,.6) 78%,#000 100%)}
+#dof{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .9s ease;-webkit-backdrop-filter:blur(16px) saturate(.9) brightness(.62);backdrop-filter:blur(16px) saturate(.9) brightness(.62);
+  -webkit-mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 48%,rgba(0,0,0,.7) 74%,#000 100%);
+  mask-image:radial-gradient(ellipse var(--rx,36vmin) var(--ry,32vmin) at var(--px,50%) var(--py,50%),transparent 48%,rgba(0,0,0,.7) 74%,#000 100%)}
 body.focus.dofon #dof{opacity:1}
 @media (prefers-reduced-motion:reduce){ #dof{transition:none} }
 .hs{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;will-change:transform}
@@ -316,6 +316,40 @@ html.fl #cFeats{bottom:var(--featB)!important}
 #cFeats.orb .feat{width:min(280px,25vw)}
 @media (max-width:760px), (max-aspect-ratio:1/1){ #cFeats.orb .feat{width:min(250px,34vw)} }
 @media (max-width:520px){ #cFeats.orb .feat{width:38vw} }
+/* ---- liquid glass (iOS style) on every tile, button and toggle: nearly clear, a light frost, bright specular edges where light
+   catches the rim, a soft inner glow for thickness. Chromium also bends the scene at the edges (html.lgr: an SVG lens map in
+   backdrop-filter); Safari has no SVG backdrop filters, so on iPad the rim highlights carry the lens look. Moving glass (rail tiles,
+   orbiting benefit boxes, hotspot dots) stays without backdrop blur on iPad (Safari re-blurs every layer every frame). */
+:root{--lgTint:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.1));
+  --lgEdge:inset 0 0 0 .5px rgba(255,255,255,.42),inset 1.5px 2px 1px -1px rgba(255,255,255,.85),inset -1.5px -2px 1.5px -1px rgba(255,255,255,.42),inset 0 0 22px -6px rgba(255,255,255,.4),inset 0 -10px 18px -14px rgba(255,255,255,.35);
+  --lgDrop:0 10px 30px -6px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.12);
+  --lgBlur:blur(5px) saturate(1.9) brightness(1.1) contrast(1.05)}
+html.lgr{--lgBlur:url(#lgLens) blur(2.5px) saturate(1.9) brightness(1.1) contrast(1.05)}
+.glass,.dmPill,#card,#cFeats .feat,#cFeats.orb .feat,#railIn .pi,#dmScenes,#dmAct,#hint,#back,#seg{
+  background:var(--lgTint)!important;border:0!important;box-shadow:var(--lgEdge),var(--lgDrop)!important;
+  -webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#cFeats .feat,#cFeats.orb .feat{background:var(--lgTint),rgba(12,14,17,.3)!important}
+#cFeats .feat b,#cFeats .feat p{text-shadow:0 1px 4px rgba(0,0,0,.65)}
+#cFeats .feat::before{background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%)!important}
+/* buttons inside glass: a drop of glass in the glass */
+#card #prev,#card #next,#card #cX,#card #dmAct button:not(.pri),#seg button,#dmPad .ks button,#dmScenes button{
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04))!important;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),inset 1px 1.5px 1px -1px rgba(255,255,255,.8),inset -1px -1.5px 1px -1px rgba(255,255,255,.3)!important;border:0!important}
+#card #cX{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.14))!important}
+/* tinted glass for what is on */
+#railIn .pi[aria-current="true"],#seg button[aria-pressed="true"]{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 50%,rgba(255,255,255,.18))!important;color:#fff!important}
+.dmPill.on,#card #dmAct button.tog.on{background:linear-gradient(160deg,rgba(5,229,175,.42),rgba(5,229,175,.14))!important;box-shadow:inset 0 0 0 .5px rgba(120,255,220,.7),inset 1.5px 2px 1px -1px rgba(210,255,240,.9),inset 0 0 18px -6px rgba(5,229,175,.7),var(--lgDrop)!important}
+#card #dmAct button.dtr.on{background:linear-gradient(160deg,rgba(255,69,58,.45),rgba(255,59,48,.16))!important;box-shadow:inset 0 0 0 .5px rgba(255,150,140,.7),inset 1.5px 2px 1px -1px rgba(255,220,215,.85),var(--lgDrop)!important}
+#card #dmAct button.pri,.emb #card #cOpen,#cOpen{background:linear-gradient(180deg,rgba(80,255,205,.95),rgba(5,229,175,.92))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,90,65,.3),0 6px 18px -4px rgba(5,229,175,.55)!important;text-shadow:none;color:#04110d!important}
+/* hotspot rings: clear glass beads */
+.hs .dot{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,rgba(255,255,255,.02) 70%)!important;border:0!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset -1px -2px 3px rgba(255,255,255,.35),0 0 14px rgba(140,200,255,.25),0 2px 6px rgba(0,0,0,.3)!important}
+.hs .lbl{background:var(--lgTint),rgba(14,16,18,.38)!important;box-shadow:var(--lgEdge),0 4px 12px rgba(0,0,0,.3)!important;border-radius:8px!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* iPad / iPhone (WebKit): moving glass keeps no backdrop blur, so it gets a touch more body to stay readable */
+html.wk #railIn .pi,html.wk #cFeats.orb .feat,html.wk .hs .lbl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.wk #railIn .pi,html.wk #cFeats.orb .feat{background:var(--lgTint),rgba(22,24,28,.4)!important}
+html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important}
+#railIn .pi span,#railIn .pi b{text-shadow:0 1px 3px rgba(0,0,0,.55)}
 </style>
 <script>
 (()=>{ if(window.parent===window) return; document.documentElement.classList.add('emb');
@@ -325,6 +359,16 @@ html.fl #cFeats{bottom:var(--featB)!important}
     b.addEventListener('click',()=>{ const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); });
 })();
 </script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+  <feImage id="lgMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".06" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>/* liquid-glass lens map (Chromium only): a rounded-rect edge band that pushes the backdrop inward, like thick glass at its rim */
+(function(){ var H=document.documentElement, ua=navigator.userAgent, wk=/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua) || /iP(ad|hone)/.test(ua) || (navigator.maxTouchPoints>1 && /Macintosh/.test(ua));
+  if(wk){ H.classList.add('wk'); return; }
+  if(!(window.CSS && CSS.supports('backdrop-filter','url(#lgLens)'))) return;
+  var N=128, c=document.createElement('canvas'); c.width=c.height=N; var x=c.getContext('2d'), d=x.createImageData(N,N);
+  for(var j=0;j<N;j++) for(var i=0;i<N;i++){ var u=(i+.5)/N*2-1, v=(j+.5)/N*2-1, ax=Math.abs(u), ay=Math.abs(v), e=1-Math.max(ax,ay), b=.22, k=e<b?Math.pow(1-e/b,2):0, l=Math.hypot(u,v)||1, o=(j*N+i)*4;
+    d.data[o]=128-127*k*u/l*.9; d.data[o+1]=128-127*k*v/l*.9; d.data[o+2]=128; d.data[o+3]=255; }
+  x.putImageData(d,0,0); document.addEventListener('DOMContentLoaded',function(){ var m=document.getElementById('lgMap'); m.setAttribute('href',c.toDataURL()); H.classList.add('lgr'); }); })();</script>
 <canvas id="scene" aria-label="3D model of a home with Vivint products"></canvas>
 <div id="dof" aria-hidden="true"></div>
 <div id="spots"></div>
@@ -794,11 +838,29 @@ const TREE = new THREE.Group(); TREE.position.set(8.3,.03,-2.9); scene.add(TREE)
 // kitchen (spec-home L): base run on the back wall (z -6.8) with the sink under the window and the cooktop + hood; the oven
 // stack and fridge stand on the left wall, so the back slider (x .95..2.75) and the walk to it stay clear
 const KZ = GR.z0, SLD = {x0:.95, x1:2.75, y1:FL+2.4};
-slab(-2.1,.6,FL,FL+.86,KZ,KZ+.6,M.cab);
+slab(-2.1,-1.02,FL,FL+.86,KZ,KZ+.6,M.cab); slab(.06,.6,FL,FL+.86,KZ,KZ+.6,M.cab);
+/* sink base (x -1.02..0.06): doors swung open so the Water Sensor shows on the cabinet floor beside the shut-off valves */
+{ const SX0 = -1.02, SX1 = .06, inner = mat(0xe9e4da,{r:.8});
+  slab(SX0,SX1,FL,FL+.1,KZ,KZ+.6,M.cab);                         // toe kick + cabinet floor
+  slab(SX0,SX1,FL+.78,FL+.86,KZ+.56,KZ+.6,M.cab);                // face-frame top rail
+  slab(SX0,SX1,FL+.1,FL+.78,KZ,KZ+.02,inner);                    // back panel
+  slab(SX0-.02,SX0,FL+.08,FL+.8,KZ+.6,KZ+1.14,M.cab);            // left door, open 90 deg
+  slab(SX1,SX1+.02,FL+.08,FL+.8,KZ+.6,KZ+1.14,M.cab);            // right door
+  slab(-.72,.12,FL+.66,FL+.86,KZ+.12,KZ+.5,M.steel);             // sink bowl under the counter
+  const pvc = mat(0xf2f2ef,{r:.45}), chrome = mat(0xd8dadc,{r:.18,m:1});
+  const tp = cyl(.019,.2,pvc,24); tp.position.set(-.3,FL+.56,KZ+.31); scene.add(tp);                  // tailpiece
+  const nut = cyl(.026,.03,pvc,24); nut.position.set(-.3,FL+.47,KZ+.31); scene.add(nut);
+  const trap = new THREE.Mesh(new THREE.TorusGeometry(.055,.019,16,40,Math.PI), pvc); trap.rotation.set(0,Math.PI/2,Math.PI); trap.position.set(-.3,FL+.46,KZ+.255); scene.add(trap);   // P-trap bend
+  const up = cyl(.019,.06,pvc,24); up.position.set(-.3,FL+.46,KZ+.2); scene.add(up);
+  const arm = cyl(.019,.2,pvc,24); arm.rotation.x = Math.PI/2; arm.position.set(-.3,FL+.49,KZ+.1); scene.add(arm);   // trap arm into the wall
+  for(const x of [-.62,.02-.02]){ const v = cyl(.014,.05,chrome,20); v.rotation.x = Math.PI/2; v.position.set(x,FL+.34,KZ+.045); scene.add(v);   // angle stops
+    const h = new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012), chrome); h.position.set(x,FL+.34,KZ+.08); scene.add(h);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x,FL+.34,KZ+.07),V(x,FL+.38,KZ+.12),V(x*.7-.09,FL+.6,KZ+.2),V(x*.5-.15,FL+.66,KZ+.25)]),24,.006,8), chrome); scene.add(line); }   // braided supply lines
+  const pl = new THREE.PointLight(0xfff0dc, .5, 1.1, 2); pl.position.set(-.48,FL+.74,KZ+.36); scene.add(pl); }   // a puck light lights the cabinet
 slab(-2.12,.62,FL+.86,FL+.92,KZ,KZ+.64,M.quartz);
 slab(-2.1,.6,FL+.92,FL+1.1,KZ,KZ+.02,M.quartz);                 // backsplash
 const seamM = mat(0xa9a59d,{r:.7});             // door reveals read as soft shadow lines, not black bars
-for(let x=-2.1;x<.6;x+=.54){ slab(x+.005,x+.01,FL+.05,FL+.82,KZ+.6,KZ+.61,seamM,null,false); }
+for(let x=-2.1;x<.6;x+=.54){ if(x > -1.1 && x < 0) continue; slab(x+.005,x+.01,FL+.05,FL+.82,KZ+.6,KZ+.61,seamM,null,false); }
 slab(-.75,.15,FL+.9,FL+.93,KZ+.15,KZ+.5,M.steel);                // sink
 { const f = cyl(.018,.32,M.steel,16); f.position.set(-.3,FL+1.08,KZ+.1); scene.add(f); const s = cyl(.016,.2,M.steel,16); s.rotation.x = Math.PI/2; s.position.set(-.3,FL+1.23,KZ+.2); scene.add(s); }
 slab(-1.85,-1.15,FL+.92,FL+.94,KZ+.1,KZ+.55,M.blackM);           // cooktop
@@ -1666,8 +1728,11 @@ H.models = MODELS;                                     // so a product can build
   const load = (k, n = 0) => import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : '')).catch(e => n < 4 ? new Promise(r => setTimeout(r, 300 * (n + 1))).then(() => load(k, n + 1)) : Promise.reject(e));
   await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ console.warn('prod/'+k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { console.warn('prod/'+k, e); if(k === studioK) throw e; }))); }   // studio never shows a stale model
 /* soft fill light that follows the camera to the focused product, like a photographer's key light */
-const prodLight = new THREE.SpotLight(0xffffff, 0, 3.2, .42, .85, 1.2);
-scene.add(prodLight, prodLight.target);
+/* studio rig for close-ups: a soft key (upper left of the camera), a fill (right), and a rim from behind and above that traces
+   the product's edge. The house is baked (unlit materials), so these light only the products. */
+const RIG = [[0xfff6ec, 3.0, -.75, .8, .55], [0xeef3ff, .9, .9, -.1, .75], [0xffffff, 2.6, .25, 1.1, -.9]].map(([c, I, x, y, z]) => {
+  const l = new THREE.SpotLight(c, 0, 0, .3, .6, 0); l.userData = {rig:true, I, x, y, z}; scene.add(l, l.target); return l; });
+const prodLight = RIG[0];
 
 /* where each product lives: position, the direction the camera views it from, and how it mounts */
 
@@ -1687,7 +1752,7 @@ const PLACE = {
   chime: {pos:V(GR.x1-.02,FL+.32,.2),    view:V(-1,0,0),       d:.7},
   motion:{pos:V(.05,FL+2.72,GR.z0+.01), view:V(0,-.3,1),       d:.72},
   smokeco:{pos:V(-1.05,4.5,GR.z0+.01),  view:V(0,0,1),          d:.9},
-  water: {pos:V(.0,FL+.012,GR.z0+.62), view:V(.3,.55,.78), flat:true, d:.62},   // 3/4 view, nothing overhead
+  water: {pos:V(-.66,FL+.1,GR.z0+.34), view:V(.22,.42,.88), flat:true, d:.62},   // on the floor of the open sink cabinet, by the shut-off valve
   app:   {pos:V(.55,FL+.94,-4.22),    view:V(.12,.85,.5),  flat:true, s:1.25, d:.55, ay:.7},   // lying on the island, top end away from the stools; ring lifted clear of the Key Fob's
   fob:   {pos:V(-.3,FL+.945,-4.05),  view:V(.15,.8,.6),  flat:true, s:1.2, d:.5},
   pendant:{pos:V(GR.x1-.035,FL+1.62,-.45), view:V(-1,0,0), s:1.25, d:.82},
@@ -1845,12 +1910,12 @@ function fitDist(p){
     if(b.isEmpty()){ p.R = p.d*.25; p.bc = p.center.clone(); } else { const sp = b.getBoundingSphere(new THREE.Sphere()); p.R = sp.radius; p.bc = sp.center; } }
   const W = innerWidth, H = innerHeight, phone = W <= 520, sheet = sheetMQ.matches;
   const cf = document.getElementById('cFeats').getBoundingClientRect(), freeH = cf.height || H*.55;
-  const fv = sheet ? (phone ? .58 : .62) : .58, fw = sheet ? (phone ? .7 : .52) : .42;   // portrait: narrow enough that the orbiting boxes pass beside it   // the bounding sphere runs past the visible face, so these exceed the look   // share of free height / of screen width
+  const fv = sheet ? (phone ? .7 : .74) : .8, fw = sheet ? (phone ? .82 : .62) : .56;   // portrait: narrow enough that the orbiting boxes pass beside it   // the bounding sphere runs past the visible face, so these exceed the look   // share of free height / of screen width
   const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
   const av = Math.atan(tv * freeH*fv / H), ah = Math.atan(tv * W/H * fw);
   return THREE.MathUtils.clamp(p.R / Math.sin(Math.min(av, ah)), p.d*.2, p.d*1.8);
 }
-const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:-.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}};
+const HERO = {chime:{yaw:-.45}, pendant:{yaw:-.5}, glass:{yaw:-.5}, hub:{yaw:.5}, keypad:{yaw:-.5}, window:{yaw:-.45}, ocspot:{yaw:.55, dp:-.12}, ocp:{yaw:.55}, plug:{yaw:.12, dp:-.02}, water:{yaw:-.2}};
 function focusPose(p){
   const s = new THREE.Spherical().setFromVector3(p.view);
   const base = {phi:s.phi, theta:s.theta};
@@ -2137,9 +2202,12 @@ function frame(now){
   { const want = state.focus && state.focus.k==='garage' ? .1 : 1; const m = GDM.door;
     if(Math.abs(m.opacity-want) > .004){ const o = m.opacity + (want-m.opacity)*Math.min(1,dt*5);
       for(const q of [GDM.door, GDM.groove]){ q.opacity = o; const tr = o < .995; if(q.transparent!==tr){ q.transparent = tr; q.depthWrite = !tr; q.needsUpdate = true; } } } }
-  { const fp = state.focus, want = fp ? 2.2 : 0;
-    prodLight.intensity += (want - prodLight.intensity) * Math.min(1, dt*3);
-    if(fp){ prodLight.position.copy(camera.position).add(new THREE.Vector3(0,.3,0)); prodLight.target.position.copy(fp.center); prodLight.target.updateMatrixWorld(); } }
+  { const fp = state.focus;
+    if(fp){ const c = fp.bc || fp.center, f = camera.position.clone().sub(c), d = f.length(); f.normalize();
+      const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      for(const l of RIG){ const q = l.userData; l.position.copy(c).addScaledVector(r, q.x*d).addScaledVector(u, q.y*d).addScaledVector(f, q.z*d);
+        l.angle = Math.min(.9, Math.atan((fp.R || fp.d*.25)*2.4 / l.position.distanceTo(c))); l.target.position.copy(c); l.target.updateMatrixWorld(); } }
+    for(const l of RIG){ const want = fp ? l.userData.I : 0; l.intensity += (want - l.intensity) * Math.min(1, dt*2.5); } }
   if(!STUDIO){ const c = camera.position, near = Math.hypot(c.x-TREE.position.x, c.z-TREE.position.z) < 2.8 && c.y < 8.5; if(TREE.visible === near) TREE.visible = !near; }   // never fly into the tree
   const nn = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)*.015, .02, .45);
   if(Math.abs(nn-camera.near) > .002){ camera.near = nn; camera.updateProjectionMatrix(); }
@@ -2183,7 +2251,7 @@ if(/bakeexport/.test(location.search)) Promise.all([assetsReady, ...MODEL_P]).th
   BAKE.meshes.forEach((o,i) => { o.name = 'bk_'+i; });   // the Blender side bakes only these (cars etc. also carry a 2nd UV set)   // the house model is baked from its Blender file
   hide.forEach(o => { o.userData._v = o.visible; o.visible = false; });
   const lights = []; scene.updateMatrixWorld(true);
-  scene.traverse(o => { if(!o.isLight || !o.visible || o===prodLight) return; const L = {type:o.type, color:o.color.toArray(), intensity:o.intensity, pos:o.getWorldPosition(new THREE.Vector3()).toArray()};
+  scene.traverse(o => { if(!o.isLight || !o.visible || o.userData.rig) return; const L = {type:o.type, color:o.color.toArray(), intensity:o.intensity, pos:o.getWorldPosition(new THREE.Vector3()).toArray()};
     if(o.isHemisphereLight) L.ground = o.groundColor.toArray(); if(o.distance!==undefined) L.distance = o.distance; if(o.isSpotLight){ L.angle = o.angle; L.penumbra = o.penumbra; }
     if(o.target){ o.target.updateMatrixWorld(); L.target = o.target.getWorldPosition(new THREE.Vector3()).toArray(); } lights.push(L); });
   new GLTFExporter().parse(scene, glb => { const u = new Uint8Array(glb); let s = ''; for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000));
