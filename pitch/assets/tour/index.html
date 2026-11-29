@@ -127,11 +127,17 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .ld-p{opacity:0;transform:translateY(-34px);transition:opacity .3s ease,transform .62s cubic-bezier(.3,1.45,.5,1)}
 .ld-p.on{opacity:1;transform:none}
 .ld-slab{transform:translateY(12px)}
+.ld-blk{transform:translateY(-58px);transition:opacity .16s ease,transform .5s cubic-bezier(.34,1.5,.5,1)}   /* a block drops in and settles */
+.ld-plan{transform:none}
+#ldHouse .ld-blk polygon{stroke:rgba(18,30,28,.3);stroke-width:.7}
+.fin #ldHouse .ld-blk polygon{stroke:rgba(18,30,28,.12);transition:stroke .5s}
+.ld-pl{fill:none;stroke:var(--vg);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .75s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 2px rgba(5,229,175,.55))}
+.ld-plan.on .ld-pl{stroke-dashoffset:0}
 .ld-win,.ld-door,.ld-prod{transform-box:fill-box;transform-origin:50% 50%;transform:scale(.3)}
 .ld-roof{transform:translateY(-46px)}
 .ld-t{fill:#eef2f3}.ld-f{fill:#d3d9dc}.ld-s{fill:#a7b1b5}
 #ldHouse .ld-t,#ldHouse .ld-f,#ldHouse .ld-s{stroke:rgba(255,255,255,.7);stroke-width:.6}
-.ld-slab .ld-t{fill:#88928f}.ld-slab .ld-f{fill:#5e6765}.ld-slab .ld-s{fill:#4a5250}
+.ld-slab .ld-t{fill:#182623}.ld-slab .ld-f{fill:#5e6765}.ld-slab .ld-s{fill:#4a5250}
 #ldHouse .ld-slab polygon{stroke:rgba(255,255,255,.18)}
 #ldHouse .ld-rf{fill:#3d474a;stroke:rgba(255,255,255,.35);stroke-width:.6}
 #ldHouse .ld-rb{fill:#2c3437;stroke:rgba(255,255,255,.3);stroke-width:.6}
@@ -160,7 +166,7 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #ldRetry[aria-busy="true"]{cursor:progress}
 #loadBar{display:block;width:120px;height:2px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.1);transition:opacity .4s}
 #loadBar b{display:block;height:100%;background:var(--vg);transform-origin:0 50%;transform:scaleX(0);transition:transform .12s linear}
-@media (prefers-reduced-motion:reduce){ #ldHouse{animation:none} #loading.done .ld-wrap{transform:none}.ld-p,.ld-slab,.ld-roof,.ld-win,.ld-door,.ld-prod{transform:none;transition:opacity .4s} .ld-ring,.ld-glint{animation:none!important} }
+@media (prefers-reduced-motion:reduce){ #ldHouse{animation:none} #loading.done .ld-wrap{transform:none}.ld-p,.ld-slab,.ld-blk,.ld-roof,.ld-win,.ld-door,.ld-prod{transform:none;transition:opacity .4s} .ld-pl{transition:none} .ld-ring,.ld-glint{animation:none!important} }
 
 /* narrow / portrait phone: card becomes a bottom sheet */
 /* soft shade behind the title so it stays readable over a bright sky */
@@ -408,26 +414,46 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
     ['s', [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]] ]; }
   function fy(y,x0,x1,z0,z1){ return [[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]; }
   function fx(x,y0,y1,z0,z1){ return [[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]]; }
-  /* [threshold, kind, faces]; drawn in this order (back to front) */
+  /* [threshold, kind, faces]; drawn in this order (back to front).
+     The story: the slab is poured, the FLOOR PLAN is drawn on it room by room (the real plan: kitchen, laundry and dining on the
+     left behind the garage, entry and great room in the middle, bedroom wing on the right), then the walls go up as building
+     blocks, course by course, each block dropping into place; then doors and windows, the roof, and the Vivint products. */
   var R = [   /* the plan scaled to 9 m wide: house 9 x 4.5, two-car garage in front on the left */
     [.02,'slab', box(0,9,0,4.5,-.35,0)],
-    [.07,'slab', box(0,3.1,4.5,7.6,-.35,0)],
-    [.17,'wall', box(0,9,0,4.5,0,2.6)],          /* one-storey ranch, like the real house */
-    [.30,'door', [['d', fy(4.5,3.45,3.93,0,2.1)]]],
-    [.35,'win',  [['g', fy(4.5,4.45,5.03,1.0,2.0)]]],
-    [.39,'win',  [['g', fy(4.5,6.08,6.8,1.0,2.0)]]],
-    [.43,'win',  [['g', fy(4.5,7.71,8.48,1.0,2.0)]]],
-    [.47,'win',  [['g', fx(9,1.2,2.2,1.0,1.9)], ['g', fx(9,2.9,3.9,1.0,1.9)]]],
-    [.53,'wall', box(0,3.1,4.5,7.6,0,2.3)],      /* garage */
-    [.60,'door', [['gd', fy(7.6,.38,2.73,0,1.9)], ['ln', fy(7.6,.38,2.73,.63,.64)], ['ln', fy(7.6,.38,2.73,1.26,1.27)]]],
-    [.72,'roof', [['rb', [[-.25,-.25,2.6],[9.25,-.25,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]], ['rb', [[-.25,-.25,2.6],[-.25,4.75,2.6],[2.25,2.25,4.0]]], ['rb', [[9.25,-.25,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0]]]]],
-    [.77,'roof', [['rf', [[-.25,4.75,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]]]],
-    [.81,'roof', [['rb', [[-.25,4.5,2.3],[-.25,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]], ['rb', [[3.35,4.5,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]]]],
-    [.85,'roof', [['rf', [[-.25,7.85,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2]]]]],
-    [.89,'prod', [3.7,4.5,1.15]],    /* doorbell camera */
-    [.93,'prod', [0,7.6,2.05]],      /* outdoor camera on the garage corner */
-    [.965,'prod',[1.55,7.6,2.15]]    /* spotlight camera over the garage door */
+    [.04,'slab', box(0,3.1,4.5,7.6,-.35,0)]
   ];
+  function ln(x0,y0,x1,y1){ return [[x0,y0,.01],[x1,y1,.01]]; }
+  [ [.06, [[[0,0,.01],[9,0,.01],[9,4.5,.01],[0,4.5,.01],[0,0,.01]]]],                              /* the house outline */
+    [.085,[[[0,4.5,.01],[0,7.6,.01],[3.1,7.6,.01],[3.1,4.5,.01]]]],                                /* the garage */
+    [.11, [ln(3.11,0,3.11,4.5), ln(5.7,0,5.7,4.5)]],                                               /* great room in the middle */
+    [.135,[ln(0,2.07,3.11,2.07), ln(1.34,2.07,1.34,4.5)]],                                         /* kitchen | laundry + dining */
+    [.16, [ln(3.11,3.44,4.21,3.44), ln(4.21,3.44,4.21,4.5)]],                                      /* entry */
+    [.18, [ln(5.7,2.03,9,2.03), ln(5.7,2.51,9,2.51)]],                                             /* hall */
+    [.2,  [ln(7.56,0,7.56,2.03), ln(7.56,1.23,9,1.23), ln(7.18,2.51,7.18,4.5), ln(7.18,3.35,9,3.35)]]   /* bedrooms, baths, closet */
+  ].forEach(function(q){ R.push([q[0],'plan',q[1]]); });
+  /* building blocks: 3 courses; the house is 6 x 2 blocks, the garage 2 x 2. Painted back to front (house first, then the garage
+     in front of it), but they APPEAR course by course across both, so the whole home rises together. */
+  (function(){ var T0 = .23, T1 = .63, n = 0, N = 48, i, j, c, order = {};
+    for(c = 0; c < 3; c++){ for(j = 0; j < 2; j++){ for(i = 0; i < 6; i++) order['h'+c+j+i] = n++; } for(j = 0; j < 2; j++){ for(i = 0; i < 2; i++) order['g'+c+j+i] = n++; } }
+    var th = function(k){ return +(T0 + (T1 - T0)*order[k]/(N - 1)).toFixed(4); };
+    for(c = 0; c < 3; c++) for(j = 0; j < 2; j++) for(i = 0; i < 6; i++) R.push([th('h'+c+j+i),'blk', box(i*1.5,(i+1)*1.5,j*2.25,(j+1)*2.25,c*2.6/3,(c+1)*2.6/3)]);
+    for(c = 0; c < 3; c++) for(j = 0; j < 2; j++) for(i = 0; i < 2; i++) R.push([th('g'+c+j+i),'blk', box(i*1.55,(i+1)*1.55,4.5+j*1.55,4.5+(j+1)*1.55,c*2.3/3,(c+1)*2.3/3)]);
+  })();
+  R.push(
+    [.65,'door', [['d', fy(4.5,3.45,3.93,0,2.1)]]],
+    [.67,'win',  [['g', fy(4.5,4.45,5.03,1.0,2.0)]]],
+    [.69,'win',  [['g', fy(4.5,6.08,6.8,1.0,2.0)]]],
+    [.71,'win',  [['g', fy(4.5,7.71,8.48,1.0,2.0)]]],
+    [.73,'win',  [['g', fx(9,1.2,2.2,1.0,1.9)], ['g', fx(9,2.9,3.9,1.0,1.9)]]],
+    [.75,'door', [['gd', fy(7.6,.38,2.73,0,1.9)], ['ln', fy(7.6,.38,2.73,.63,.64)], ['ln', fy(7.6,.38,2.73,1.26,1.27)]]],
+    [.79,'roof', [['rb', [[-.25,-.25,2.6],[9.25,-.25,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]], ['rb', [[-.25,-.25,2.6],[-.25,4.75,2.6],[2.25,2.25,4.0]]], ['rb', [[9.25,-.25,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0]]]]],
+    [.82,'roof', [['rf', [[-.25,4.75,2.6],[9.25,4.75,2.6],[6.75,2.25,4.0],[2.25,2.25,4.0]]]]],
+    [.85,'roof', [['rb', [[-.25,4.5,2.3],[-.25,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]], ['rb', [[3.35,4.5,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2],[1.55,4.5,3.2]]]]],
+    [.875,'roof', [['rf', [[-.25,7.85,2.3],[3.35,7.85,2.3],[1.55,6.05,3.2]]]]],
+    [.9,'prod', [3.7,4.5,1.15]],     /* doorbell camera */
+    [.93,'prod', [1.55,7.6,2.15]],   /* spotlight camera over the garage door */
+    [.965,'prod',[5.2,4.5,1.5]]      /* smart lock / hub side of the entry */
+  );
   function el(n,a,p){ var e = document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
   var ghost = el('g',{'class':'ld-ghost'},svg), build = el('g',{},svg), parts = [];
   el('polygon',{points:poly([[-1,-1,-.36],[10.4,-1,-.36],[10.4,9,-.36],[-1,9,-.36]]),'class':'ld-lot'},ghost);
@@ -436,7 +462,8 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
     if(r[1]==='prod'){ var q = P(r[2][0],r[2][1],r[2][2]);
       el('circle',{cx:q[0],cy:q[1],r:14,'class':'ld-ring'},g); el('rect',{x:q[0]-5,y:q[1]-7,width:10,height:14,rx:4.5,'class':'ld-dev'},g);
       el('circle',{cx:q[0],cy:+q[1]-1.6,r:2.3,'class':'ld-led'},g);
-    } else r[2].forEach(function(f){ var pts = poly(f[1]); el('polygon',{points:pts,'class':'ld-'+f[0]},g); if(f[0]!=='ln') el('polygon',{points:pts},ghost); });
+    } else if(r[1]==='plan') r[2].forEach(function(pl){ el('polyline',{points:poly(pl),'class':'ld-pl',pathLength:100},g); });
+    else r[2].forEach(function(f){ el('polygon',{points:poly(f[1]),'class':'ld-'+f[0]},g); });
     parts.push([r[0],g]);
   });
   /* the green glint that runs along the rooflines when everything is in */
@@ -446,14 +473,14 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
   var a = P(-1,9,-.36), b = P(10.4,-1,-.36), top = P(2.25,2.25,4.0), bot = P(10.4,9,-.36);
   svg.setAttribute('viewBox', (+a[0]-6)+' '+(+top[1]-14)+' '+(b[0]-a[0]+12)+' '+(bot[1]-top[1]+22));
   var msg = document.getElementById('loadMsg'), bar = document.getElementById('loadBar'), barI = bar && bar.firstElementChild;
-  var WORDS = ['Building the house…','Pouring the foundation','Raising the walls','Setting the roof','Installing Vivint'], said = WORDS[0];
+  var WORDS = ['Building the house…','Pouring the foundation','Drawing the floor plan','Stacking the walls','Setting the roof','Installing Vivint'], said = WORDS[0];
   var BASE = [.03,.55,.82], CAP = [.55,.82,.975], TAU = [14,10,2.6];
   var FAIL = 'The 3D home could not load. Connect to the internet once, then tap Download for Offline in the menu.';
   /* failed: 0 ok, 1 stalled (15 s with no progress; undone if progress resumes), 2 hard (pack.jpg missing: stays) */
   var stage = 0, real = 0, creep = 0, shown = 0, fin = null, finT = 0, timer = 0, gone = false, failed = 0, paused = false, retry = null;
   var lastAdv = Date.now(), lastTick = lastAdv;
   function word(w){ if(!msg || w===said || WORDS.indexOf(msg.textContent)<0) return; msg.textContent = said = w; }
-  function cur(){ return shown < .17 ? WORDS[1] : shown < .72 ? WORDS[2] : shown < .89 ? WORDS[3] : WORDS[4]; }
+  function cur(){ return shown < .06 ? WORDS[1] : shown < .23 ? WORDS[2] : shown < .79 ? WORDS[3] : shown < .9 ? WORDS[4] : WORDS[5]; }
   function run(){ if(!timer && !gone && !paused && !failed){ lastTick = Date.now(); timer = setInterval(tick, 50); } }
   function halt(){ clearInterval(timer); timer = 0; }
   function fail(hard){
@@ -1449,7 +1476,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 54;
+const TOURV = 55;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
