@@ -966,13 +966,16 @@ const FRONT_DOOR = new THREE.Group(); FRONT_DOOR.position.set(DOOR[0], 0, DZ); s
 
 /* sectional garage door: 5 hinged panels (each a group at its centre, local x across, y up, z out) riding a vertical track
    in the opening that bends into a horizontal track under the garage ceiling; exposed as __tour.house.garagePanels */
-const GDM = {door:phys(0xe9e8e4,{r:.5,m:.05}), groove:phys(0xcfceca,{r:.5,m:.05})};
+const GDM = {door:phys(0x131415,{r:.42,m:.35}), groove:new THREE.MeshPhysicalMaterial({color:0xaebcc2, roughness:.32, metalness:0, transparent:true, opacity:.5, emissive:0xffd9a8, emissiveIntensity:.1, depthWrite:false})};   // black aluminium frame, frosted glass lites (the garage light glows through)
+GDM.door.userData.o0 = 1; GDM.groove.userData.o0 = .5;
 const GD = RJ.garageDoor, GARAGE = {panels:[], track:{x0:GD.x[0]+.02, x1:GD.x[1]-.02, z:GD.z-.12, yBottom:.06, yTop:FL+GD.h, radius:.4, yCeil:EAVE-.12, zBack:-.9, panelH:(FL+GD.h-.06)/5, panelT:.05}};
 { const gd = new THREE.Group(); scene.add(gd); const T = GARAGE.track, w2 = (T.x1-T.x0)/2;
   for(let i=0;i<5;i++){ const h = T.panelH, yc = T.yBottom + h*(i+.5), pg = new THREE.Group();
     pg.position.set((T.x0+T.x1)/2, yc, T.z); gd.add(pg); GARAGE.panels.push(pg);
-    slab(-w2,w2,-h/2+.004,h/2-.004,-.025,.025,GDM.door,pg);
-    for(let j=0;j<8;j++){ const x0 = -w2 + .08 + j*(2*w2-.16)/8, x1 = x0 + (2*w2-.16)/8 - .06; slab(x0,x1,-h/2+.08,h/2-.08,.025,.035,GDM.groove,pg); } } }
+    const rail = .045, N = 4, st = .05;
+    slab(-w2,w2,h/2-.004-rail,h/2-.004,-.025,.025,GDM.door,pg); slab(-w2,w2,-h/2+.004,-h/2+.004+rail,-.025,.025,GDM.door,pg);          // rails
+    for(let j=0;j<=N;j++){ const x = -w2 + j*(2*w2)/N, a = j === 0 ? x : j === N ? x - st : x - st/2; slab(a,a+st,-h/2+.004+rail,h/2-.004-rail,-.025,.025,GDM.door,pg); }   // stiles
+    slab(-w2+st,w2-st,-h/2+.004+rail,h/2-.004-rail,-.004,.004,GDM.groove,pg).renderOrder = 2; } }                                       // one sheet of glass behind the frame
 
 /* ------------------------------------------------------------------ stock models (glTF, CC0 / CC-BY) */
 const gltf = new GLTFLoader(loadMgr); gltf.setMeshoptDecoder(MeshoptDecoder);
@@ -1016,52 +1019,83 @@ model('car4', {pos:V(-4.45, .05, 8.55), rotY:0, tweak:o => { CAR_TWEAK(o); o.tra
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5.3), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})); m.rotation.x = -Math.PI/2; m.position.set(-4.45, .058, 8.55); m.renderOrder = 1; scene.add(m); }
 
 /* ------------------------------------------------------------------ the neighbourhood
-   The home sits on a cul-de-sac in a new suburb. The street arrives from the left and ends in a turning circle in front of the
-   house; spec homes from the same builder (same ranch, small variations: mirrored, wider or narrower, different siding and roof
-   tones, different windows lit) stand round the circle, beside the house and behind the back fence line. They are drawn SOFT on
-   purpose: every wall and roof is a panel whose edges feather out, the windows are blurred glows, and nothing has a hard line,
-   so they read as an out-of-focus background and the eye stays on our home. */
+   The home sits at the head of a cul-de-sac in a new suburb. The baked yard has a straight street and sidewalk in front; here
+   that strip is laid over with lawn and the real layout is drawn on top: a turning circle in front of the house, a sidewalk
+   that follows its curve, our driveway widened into an apron that meets the circle, the front walk carried out to the
+   sidewalk, and the street leaving straight ahead. Spec homes from the same builder stand on wedge lots round the circle, each
+   turned to face it with its own driveway, plus two down the street and three over the back fence. They are real little houses
+   (hip roofs, garage wings, lit windows, porch lights) in the same style as ours with small variations; soft textures and the
+   night haze keep them quiet so the eye stays on our home. */
 { const NB = new THREE.Group(); NB.name = 'neighbourhood'; scene.add(NB);
-  const feather = (w, h, f, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
-    g.globalCompositeOperation = 'destination-in'; const fx = w*f, fy = h*f;
-    let gr = g.createLinearGradient(0,0,w,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(fx/w,'#000'); gr.addColorStop(1-fx/w,'#000'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,w,h);
-    gr = g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(fy/h,'#000'); gr.addColorStop(1-fy/h,'#000'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,w,h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const softMat = (t, o = {}) => new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, side:THREE.DoubleSide, fog:true, ...o});
-  const glow = (g, x, y, rw, rh, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(rw, rh)); gr.addColorStop(0,`rgba(255,214,150,${a})`); gr.addColorStop(.45,`rgba(255,196,120,${a*.55})`); gr.addColorStop(1,'rgba(255,190,110,0)');
-    g.save(); g.translate(x, y); g.scale(rw/Math.max(rw,rh), rh/Math.max(rw,rh)); g.translate(-x, -y); g.fillStyle = gr; g.fillRect(x-200, y-200, 400, 400); g.restore(); };
+  const CX = -2, CZ = 31, CR = 12.5, SW = 1.5, LOT = 32.5;
+  const flat = (geo, col, y, x = 0, z = 0) => { geo.rotateX(-Math.PI/2); const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:col})); o.position.set(x, y, z); NB.add(o); return o; };
+  const LAWN = 0x0c120b, CONC = 0x3b3c3b, ROAD = 0x16181b;
+  flat(new THREE.PlaneGeometry(46, 9.2), LAWN, .024, .5, 22.0);                                  // lawn over the old straight sidewalk + street
+  flat(new THREE.RingGeometry(CR, CR + SW, 96), CONC, .027, CX, CZ);                              // the sidewalk follows the circle
+  flat(new THREE.PlaneGeometry(6.5, 4.2), CONC, .046, -5.75, 19.5);                              // our driveway carried out to the kerb
+  flat(new THREE.PlaneGeometry(1, 2.2), CONC, .031, -1.3, 18.2);                                 // the front walk reaches the new sidewalk
+  flat(new THREE.CircleGeometry(CR, 96), ROAD, .05, CX, CZ);                                      // the turning circle
+  flat(new THREE.PlaneGeometry(8, 120), ROAD, .05, CX, CZ + 60);                                  // the street leaves straight ahead
+  for(const sx of [-1, 1]) flat(new THREE.PlaneGeometry(SW, 108), CONC, .027, CX + sx*(4 + SW/2), CZ + CR + 54);
+  /* a low kerb line round the circle reads as an edge at night */
+  flat(new THREE.RingGeometry(CR - .12, CR + .06, 96), 0x55585a, .054, CX, CZ);
+
   let ns = 7; const nr = () => (ns = (ns*16807) % 2147483647) / 2147483647;
-  const WALLS = ['#23262a','#2c2a27','#1f2428','#2a2d2b','#302b29'], ROOFS = ['#121416','#16181a','#191614'];
-  function specHome(x, z, ry, v){ const H = new THREE.Group(); H.position.set(x, 0, z); H.rotation.y = ry; H.scale.x = v.mirror ? -1 : 1; NB.add(H);
-    const W = 18.8*v.w, D = 10.2, hw = 3.1, wall = WALLS[v.c % WALLS.length], roof = ROOFS[v.c % ROOFS.length];
-    const face = (w, h, lit, stone) => softMat(feather(256, 96, .07, (g, cw, ch) => { g.fillStyle = wall; g.fillRect(0,0,cw,ch); if(stone){ g.fillStyle = 'rgba(120,112,100,.5)'; g.fillRect(0, ch*.72, cw, ch*.28); }
-      (lit || []).forEach(([u, on]) => { if(on) glow(g, cw*u, ch*.45, cw*.06, ch*.26, .95); else { g.fillStyle = 'rgba(8,10,14,.8)'; g.fillRect(cw*u - cw*.035, ch*.28, cw*.07, ch*.36); } }); }));
-    const pl = (w, h, m, px, py, pz, rx = 0, ryy = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(px, py, pz); o.rotation.set(rx, ryy, 0, 'YXZ'); o.renderOrder = -1; H.add(o); return o; };
-    const lit = n => Array.from({length:n}, (_, i) => [(i + 1)/(n + 1), nr() < v.lit]);
-    pl(W, hw, face(W, hw, lit(4), true), 0, hw/2, D/2);                                   // front
-    pl(W, hw, face(W, hw, lit(4)), 0, hw/2, -D/2, 0, Math.PI);                              // back
-    pl(D, hw, face(D, hw, lit(2)), W/2, hw/2, 0, 0, Math.PI/2); pl(D, hw, face(D, hw, lit(2)), -W/2, hw/2, 0, 0, -Math.PI/2);
-    const gw = 6.5, gd = 6.5, gx = -W/2 + gw/2;                                              // the garage wing in front
-    pl(gw, hw, softMat(feather(128, 96, .08, (g, cw, ch) => { g.fillStyle = wall; g.fillRect(0,0,cw,ch); g.fillStyle = 'rgba(190,192,194,.55)'; g.fillRect(cw*.14, ch*.3, cw*.72, ch*.7); glow(g, cw*.06, ch*.38, cw*.05, ch*.12, .9); glow(g, cw*.94, ch*.38, cw*.05, ch*.12, .9); })), gx, hw/2, D/2 + gd);
-    pl(gd, hw, face(gd, hw, []), gx + gw/2, hw/2, D/2 + gd/2, 0, Math.PI/2); pl(gd, hw, face(gd, hw, []), gx - gw/2, hw/2, D/2 + gd/2, 0, -Math.PI/2);
-    const rm = softMat(feather(64, 64, .1, (g, cw, ch) => { const gr = g.createLinearGradient(0,0,0,ch); gr.addColorStop(0, roof); gr.addColorStop(1,'#1e2124'); g.fillStyle = gr; g.fillRect(0,0,cw,ch); }));
-    const rs = Math.atan2(2.3, D/2 + .4), rl = Math.hypot(2.3, D/2 + .4);                    // two roof slopes + the garage's
-    pl(W + .8, rl, rm, 0, hw + 1.15, (D/2 + .4)/2, -(Math.PI/2 - rs)); pl(W + .8, rl, rm, 0, hw + 1.15, -(D/2 + .4)/2, Math.PI/2 - rs);
-    const gs = Math.atan2(1.6, gw/2 + .3), gl = Math.hypot(1.6, gw/2 + .3);
-    pl(gl, gd + .6, rm, gx + (gw/2 + .3)/2, hw + .8, D/2 + gd/2, -Math.PI/2, 0).rotation.z = -gs; pl(gl, gd + .6, rm, gx - (gw/2 + .3)/2, hw + .8, D/2 + gd/2, -Math.PI/2, 0).rotation.z = gs;
-    pl(gw - .6, 9, softMat(feather(32, 64, .12, (g, cw, ch) => { g.fillStyle = '#2b2c2d'; g.fillRect(0,0,cw,ch); })), gx, .03, D/2 + gd + 4.5, -Math.PI/2);                  // driveway
-    const pg = pl(5, 5, softMat(feather(64, 64, .02, (g, cw, ch) => glow(g, cw/2, ch/2, cw*.5, ch*.5, .5)), {blending:THREE.AdditiveBlending, fog:false}), gx + gw/2 + 2.4, .05, D/2 + 1.6, -Math.PI/2); pg.renderOrder = 0;   // porch light pool
+  const SIDING = ['#3a3f45','#45423d','#33393f','#3f4441','#4a4440','#2f3438'], ROOFC = [0x17191b, 0x1c1a18, 0x15181b], TRIM = '#8c8f90';
+  const wallTex = (wm, hm, col, o = {}) => { const W = Math.max(64, Math.round(wm*26)), H = 96, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = col; g.fillRect(0,0,W,H); for(let y = 0; y < H; y += 6){ g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, y, W, 1); }          // lap siding
+    const sh = g.createLinearGradient(0,0,0,H); sh.addColorStop(0,'rgba(0,0,0,.35)'); sh.addColorStop(.18,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.12)'); g.fillStyle = sh; g.fillRect(0,0,W,H);   // eave shadow
+    if(o.stone){ g.fillStyle = '#5b564e'; g.fillRect(0, H*.74, W, H*.26); for(let i = 0; i < W/5; i++){ g.fillStyle = `rgba(${nr()<.5?'0,0,0':'255,245,225'},${.08+nr()*.12})`; g.fillRect(nr()*W, H*.74 + nr()*H*.26, 5+nr()*9, 3); } }
+    const px = m => m/wm*W, py = m => H - m/hm*H;
+    for(const w of (o.win || [])){ const x0 = px(w.x - w.w/2), x1 = px(w.x + w.w/2), y0 = py(w.y1), y1 = py(w.y0);
+      if(w.lit){ const gl = g.createRadialGradient((x0+x1)/2, (y0+y1)/2, 0, (x0+x1)/2, (y0+y1)/2, (x1-x0)*1.5); gl.addColorStop(0,'rgba(255,205,140,.34)'); gl.addColorStop(1,'rgba(255,205,140,0)'); g.fillStyle = gl; g.fillRect(x0-(x1-x0)*1.5, y0-(y1-y0), (x1-x0)*4, (y1-y0)*3); }
+      g.fillStyle = TRIM; g.fillRect(x0-1.5, y0-1.5, x1-x0+3, y1-y0+3);
+      if(w.lit){ const gr = g.createLinearGradient(0,y0,0,y1); gr.addColorStop(0,'#ffe2b0'); gr.addColorStop(1,'#f3b86a'); g.fillStyle = gr; } else g.fillStyle = '#10151b';
+      g.fillRect(x0, y0, x1-x0, y1-y0); g.fillStyle = w.lit ? 'rgba(90,60,30,.55)' : 'rgba(140,150,160,.3)'; g.fillRect((x0+x1)/2 - .6, y0, 1.2, y1-y0); g.fillRect(x0, (y0+y1)/2 - .6, x1-x0, 1.2); }
+    if(o.door){ const x0 = px(o.door - .5), x1 = px(o.door + .5); g.fillStyle = TRIM; g.fillRect(x0-1.5, py(2.2)-1.5, x1-x0+3, H); g.fillStyle = o.doorC || '#151617'; g.fillRect(x0, py(2.15), x1-x0, H); }
+    if(o.gdoor){ const x0 = px(wm/2 - 2.45), x1 = px(wm/2 + 2.45), y0 = py(2.2); g.fillStyle = TRIM; g.fillRect(x0-1.5, y0-1.5, x1-x0+3, H); g.fillStyle = o.gdoor; g.fillRect(x0, y0, x1-x0, H);
+      for(let i = 1; i < 5; i++){ g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x0, y0 + (H-y0)*i/5, x1-x0, 1); }
+      for(const lx of [px(.42), px(wm - .42)]){ const gl = g.createRadialGradient(lx, py(2.05), 0, lx, py(2.05), 16); gl.addColorStop(0,'rgba(255,225,170,1)'); gl.addColorStop(.25,'rgba(255,205,140,.5)'); gl.addColorStop(1,'rgba(255,205,140,0)'); g.fillStyle = gl; g.fillRect(lx-16, py(2.05)-16, 32, 40); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const wallM = (wm, hm, col, o, k = 1) => new THREE.MeshBasicMaterial({map:wallTex(wm, hm, col, o), color:new THREE.Color(k, k, k)});
+  /* a hip roof: ridge along x; eaves overhang .35 */
+  const hipGeo = (w, d, h) => { const a = w/2 + .35, b = d/2 + .35, r = Math.max(.4, a - b), P = [[-a,0,b],[a,0,b],[a,0,-b],[-a,0,-b],[-r,h,0],[r,h,0]], F = [[0,1,5],[0,5,4],[2,3,4],[2,4,5],[1,2,5],[3,0,4]], pos = [], col = [], K = [1,1,.62,.62,.8,.8];
+    F.forEach((f, i) => f.forEach(v => { pos.push(...P[v]); col.push(K[i], K[i], K[i]); }));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; };
+  function specHome(x, z, ry, v){ const H = new THREE.Group(); H.position.set(x, 0, z); H.rotation.y = ry; NB.add(H); const G = new THREE.Group(); G.scale.x = v.mirror ? -1 : 1; H.add(G);
+    const W = 18.8*v.w, D = 10.2, hw = 3.25, gw = 6.5, gd = 6.5, gx = -W/2 + gw/2, col = SIDING[v.c % SIDING.length], roofM = new THREE.MeshBasicMaterial({color:ROOFC[v.c % ROOFC.length], vertexColors:true, side:THREE.DoubleSide});
+    const lit = () => nr() < v.lit, win = (x, w = 1.3, y0 = 1.0, y1 = 2.3) => ({x, w, y0, y1, lit:lit()});
+    const pl = (w, h, m, px, py, pz, ryy = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(px, py, pz); o.rotation.y = ryy; G.add(o); return o; };
+    const fx0 = gw;                                                                                 // the front wall right of the garage wing
+    pl(W - gw, hw, wallM(W - gw, hw, col, {stone:true, door:1.2, doorC:v.door, win:[win(3.6, 1.5, .7, 2.3), win((W-gw)*.62), win((W-gw)*.86)]}), -W/2 + gw + (W-gw)/2, hw/2, D/2);
+    pl(W, hw, wallM(W, hw, col, {win:[win(W*.12), win(W*.38, 2.2, .1, 2.2), win(W*.66), win(W*.88, .8, 1.4, 2.2)]}, .7), 0, hw/2, -D/2, Math.PI);
+    pl(D, hw, wallM(D, hw, col, {stone:true, win:[win(D*.3, .9, 1.4, 2.2), win(D*.72)]}, .82), W/2, hw/2, 0, Math.PI/2);
+    pl(D, hw, wallM(D, hw, col, {stone:true, win:[win(D*.5, 1.1, 1.1, 2.2)]}, .82), -W/2, hw/2, 0, -Math.PI/2);
+    pl(gw, hw, wallM(gw, hw, col, {stone:true, gdoor:v.gdoor}), gx, hw/2, D/2 + gd);                 // garage front with its door and lanterns
+    pl(gd, hw, wallM(gd, hw, col, {stone:true}, .82), gx + gw/2, hw/2, D/2 + gd/2, Math.PI/2); pl(gd, hw, wallM(gd, hw, col, {stone:true, win:[win(gd*.55, 1.1, 1.2, 2.0)]}, .82), gx - gw/2, hw/2, D/2 + gd/2, -Math.PI/2);
+    const r1 = new THREE.Mesh(hipGeo(W, D, 2.4), roofM); r1.position.y = hw; G.add(r1);
+    const r2 = new THREE.Mesh(hipGeo(gd + D*.5, gw, 1.7), roofM); r2.rotation.y = Math.PI/2; r2.position.set(gx, hw, D/2 + gd/2 - D*.25 + .0); G.add(r2);
+    /* porch: slab, two posts, a small roof, and a pool of light */
+    const pc = new THREE.MeshBasicMaterial({color:0x4a4b4a}), pw = 4.1, px = -W/2 + gw + pw/2;
+    const slabM = new THREE.Mesh(new THREE.BoxGeometry(pw, .15, 1.9), pc); slabM.position.set(px, .075, D/2 + .95); G.add(slabM);
+    for(const dx of [-pw/2 + .2, pw/2 - .2]){ const o = new THREE.Mesh(new THREE.BoxGeometry(.22, hw - .15, .22), new THREE.MeshBasicMaterial({color:0x9a9c9c})); o.position.set(px + dx, hw/2 + .08, D/2 + 1.75); G.add(o); }
+    const pr = new THREE.Mesh(hipGeo(pw, 2.3, .9), roofM); pr.position.set(px, hw - .05, D/2 + 1.0); G.add(pr);
+    const gt = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,214,150,.55)'); gr.addColorStop(.5,'rgba(255,200,130,.2)'); gr.addColorStop(1,'rgba(255,200,130,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+    const pool = (w, d, px_, pz_) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({map:gt, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); o.rotation.x = -Math.PI/2; o.position.set(px_, .16, pz_); o.renderOrder = 1; G.add(o); };
+    pool(5, 4.5, px, D/2 + 1.6); pool(9, 6, gx, D/2 + gd + 2.4);
+    /* driveway out to the circle (or the street), a walk from the porch to it, and foundation shrubs */
+    const dl = v.drive; { const o = new THREE.Mesh(new THREE.PlaneGeometry(gw - .7, dl), new THREE.MeshBasicMaterial({color:0x3b3c3b})); o.rotation.x = -Math.PI/2; o.position.set(gx, .03, D/2 + gd + dl/2); G.add(o); }
+    { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, gd - 1.9), new THREE.MeshBasicMaterial({color:0x3b3c3b})); o.rotation.x = -Math.PI/2; o.position.set(gx + gw/2 + 1.1, .03, D/2 + 1.9 + (gd - 1.9)/2); G.add(o); }
+    { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1), new THREE.MeshBasicMaterial({color:0x3b3c3b})); o.rotation.x = -Math.PI/2; o.position.set(gx + gw/2 + .5, .03, D/2 + gd - .5); G.add(o); }
+    const bush = new THREE.MeshBasicMaterial({color:0x131c12}); for(let i = 0; i < 6; i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(.45 + nr()*.2, 8, 6), bush); o.scale.y = .7; o.position.set(-W/2 + gw + pw + 1 + i*((W - gw - pw - 1.5)/5), .3, D/2 + .6); G.add(o); }
     return H; }
-  /* the turning circle, its ring of sidewalk, and lawn over the stretch of street that used to run on to the right */
-  const CX = .5, CZ = 31.5, CR = 12;
-  const disc = (r, col, y) => { const g = new THREE.CircleGeometry(r, 72); g.rotateX(-Math.PI/2); const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col})); o.position.set(CX, y, CZ); NB.add(o); return o; };
-  disc(CR + 1.6, 0x4a4b4a, -.058); disc(CR, 0x15171a, -.052);
-  { const g = new THREE.PlaneGeometry(40, 7.2); g.rotateX(-Math.PI/2); const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x0c120b})); o.position.set(CX + CR*.62 + 20, -.056, 22.75); NB.add(o); }
-  const V_ = (w, c, mirror, lit) => ({w, c, mirror, lit});
-  for(const [ang, w, c, m, l] of [[18, 1, 1, false, .5], [62, .92, 2, true, .35], [108, 1.06, 3, false, .55], [152, .95, 4, true, .4]]){   // round the circle, facing its centre
-    const a = ang*Math.PI/180, R = CR + 17; specHome(CX + Math.cos(a)*R, CZ + Math.sin(a)*R, Math.atan2(-Math.cos(a), -Math.sin(a)), V_(w, c, m, l)); }
-  specHome(33, 2.2, 0, V_(.94, 2, true, .45)); specHome(-33, 1.4, 0, V_(1, 0, false, .5));                                  // next door, both sides
-  for(const [x, w, c, m] of [[-27, 1, 3, false], [1, .95, 1, true], [29, 1.04, 4, false]]) specHome(x, -41, Math.PI, V_(w, c, m, .45));   // over the back fence line (we see their backs)
+  const GD_ = ['#6d6c68','#17181a','#3f352c','#666766'], DR = ['#151617','#7a3b22','#1f4a4f','#c08a2c'];
+  const V_ = (i, w, mirror, lit, drive) => ({w, c:i, mirror, lit, drive, gdoor:GD_[i % GD_.length], door:DR[i % DR.length]});
+  /* round the circle: each home faces the centre from its wedge lot (ours is the one at the head, at -90 deg) */
+  [[-32, 1, false, .5], [14, .94, true, .4], [56, 1.05, false, .55], [124, .96, true, .45], [166, 1.04, false, .5], [212, .97, true, .4]].forEach(([ang, w, m, l], i) => {
+    const a = ang*Math.PI/180, hx = CX + Math.cos(a)*LOT, hz = CZ + Math.sin(a)*LOT; specHome(hx, hz, Math.atan2(CX - hx, CZ - hz), V_(i, w, m, l, LOT - 5.1 - 6.5 - CR + 1.4)); });
+  specHome(CX + 25.6, CZ + 58, -Math.PI/2, V_(2, 1, false, .45, 9.2)); specHome(CX - 25.6, CZ + 58, Math.PI/2, V_(5, .96, true, .5, 9.2));        // down the street
+  [[-27, 1, false], [1, .95, true], [29, 1.04, false]].forEach(([x, w, m], i) => specHome(x, -41, Math.PI, V_(i + 3, w, m, .45, 8)));                 // over the back fence (we see their backs)
 }
 
 /* the house model itself */
@@ -1665,7 +1699,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 56;
+const TOURV = 57;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2291,7 +2325,7 @@ function frame0(now){
   autoDH(); updateViewOffset(dt); updateSpots(); orbitFeats(now, dt); dofTrack();
   { const want = state.focus && state.focus.k==='garage' ? .1 : 1; const m = GDM.door;
     if(Math.abs(m.opacity-want) > .004){ const o = m.opacity + (want-m.opacity)*Math.min(1,dt*5);
-      for(const q of [GDM.door, GDM.groove]){ q.opacity = o; const tr = o < .995; if(q.transparent!==tr){ q.transparent = tr; q.depthWrite = !tr; q.needsUpdate = true; } } } }
+      for(const q of [GDM.door, GDM.groove]){ const o0 = q.userData.o0 ?? 1; q.opacity = o*o0; const tr = o*o0 < .995; if(q.transparent!==tr){ q.transparent = tr; q.depthWrite = !tr; q.needsUpdate = true; } } } }
   { const fp = state.focus;
     if(fp){ const c = fp.bc || fp.center, f = camera.position.clone().sub(c), d = f.length(); f.normalize();
       const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
@@ -2395,5 +2429,5 @@ if(/[?&]studio=/.test(location.search)) Promise.all([assetsReady, ...MODEL_P]).t
   window.__studioReady = true; document.title = 'STUDIO_READY ' + sz.toArray().map(v => (v*1000).toFixed(1)).join('x');
 });
 </script>
-<p id="credits" style="position:fixed;left:12px;bottom:4px;margin:0;font-size:9px;color:rgba(255,255,255,.28);z-index:1;pointer-events:none">Sofa: Wayfair (CC BY 4.0) · Car: “Tesla 2018 Model 3” by Ameer Studio (CC BY 4.0, modified) · Furniture &amp; textures: Poly Haven (CC0)</p>
+<!-- model credits: see CREDITS.txt beside this page (CC BY attribution) -->
 </body></html>
