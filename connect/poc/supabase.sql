@@ -118,3 +118,10 @@ create or replace function public.usage_summary() returns jsonb language sql sta
     group by 1, 2, 3) x $$;
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
+
+-- ---------- table access ----------
+-- newer Supabase projects no longer open new tables to the app on their own; the rules above still decide which rows
+revoke all on public.profiles, public.announcements, public.usage from anon;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.announcements to authenticated;
+grant insert on public.usage to authenticated;
