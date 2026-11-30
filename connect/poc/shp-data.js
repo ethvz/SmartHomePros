@@ -4,7 +4,9 @@
    - SERVER (Supabase): set config.supabase.url and .key (the project's URL and its public "anon" key) and run
      connect/poc/supabase.sql once in that project. Then accounts work on every device, and the admin page sees everyone.
    - THIS DEVICE (until the server is set): the same screens, with accounts saved in this browser only (passwords hashed).
-   The first account ever created is the owner: the only person who sees the Admin page.
+   Roles, lowest first: Standard (every new account), Rep, Manager, Admin, Owner. The owner's account is recognised by its
+   email (kept here only as a SHA-256 fingerprint, the repo is public); owners control everyone's access and can make
+   other owners. Standard users get the apps only: no widgets, no list of other people.
    FP+ numbers are still SAMPLE numbers (made up per person per day) until Pulse / Snowflake is connected.
    All calls return Promises. */
 (function () {
@@ -15,13 +17,17 @@
   var SERVER = function () { return !!(config.supabase.url && config.supabase.key); };
 
   /* ---------- roles, divisions, apps ---------- */
-  var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
+  var ROLES = { standard: { n: 'Standard', lv: -1 }, rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph' };
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };
   var ALL_APPS = { pitch: true, recruit: true, pulse: true, book: true };
   /* what a role can do (apps are set per person by the owner) */
-  function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
+  function caps(role) { var lv = (ROLES[role] || ROLES.standard).lv; return { widgets: lv >= 0, people: lv >= 0, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
+  /* the owner's email, as its SHA-256 fingerprint */
+  var OWNER = ['09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388'];
+  function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(hex); }
+  function ownerEmail(email) { return sha(cleanEmail(email)).then(function (h) { return OWNER.indexOf(h) >= 0; }); }
 
   /* ---------- storage on this device ---------- */
   var NS = 'shpd_';
@@ -57,9 +63,9 @@
   /* ---------- a stored profile row -> the person the screens use ---------- */
   function norm(r) {
     if (!r) return null;
-    var role = ROLES[r.role] ? r.role : 'rep', apps = Object.assign({}, ALL_APPS, r.apps || {});
+    var role = ROLES[r.role] ? r.role : 'standard', apps = Object.assign({}, ALL_APPS, r.apps || {});
     return { id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
-      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, disabled: !!r.disabled,
+      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, disabled: !!r.disabled, founder: role === 'owner' && !r.promoted,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
@@ -90,9 +96,9 @@
       var u = LOCAL.users(), email = cleanEmail(f.email);
       if (Object.keys(u).some(function (k) { return u[k].email === email; })) return Promise.reject(err('That email already has an account. Sign in instead.'));
       var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      return pbkdf2(f.password, salt).then(function (h) {
-        u = LOCAL.users();
-        u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), division: f.division, role: Object.keys(u).length ? 'rep' : 'owner',
+      return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
+        var h = x[0]; u = LOCAL.users();
+        u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), division: f.division, role: x[1] ? 'owner' : 'standard',
           apps: Object.assign({}, ALL_APPS), disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
@@ -100,14 +106,23 @@
     signIn: function (email, pw) {
       var u = LOCAL.users(), e = cleanEmail(email), id = Object.keys(u).filter(function (k) { return u[k].email === e; })[0];
       if (!id) return Promise.reject(err('Wrong email or password'));
-      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong email or password'); put('sess', id); return LOCAL.row(id); });
+      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong email or password'); put('sess', id); return LOCAL.fix(id); });
     },
-    restore: function () { var id = get('sess', null); return Promise.resolve(id ? LOCAL.row(id) : null); },
+    restore: function () { var id = get('sess', null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
+    /* the owner's email is always an owner; an owner nobody promoted (the old first-account rule) becomes Standard */
+    fix: function (id) {
+      var u = LOCAL.users(); if (!u[id]) return Promise.resolve(null);
+      return ownerEmail(u[id].email).then(function (own) {
+        var role = own ? 'owner' : (u[id].role === 'owner' && !u[id].promoted ? 'standard' : u[id].role);
+        if (role !== u[id].role || (own && u[id].disabled)) { u[id].role = role; if (own) { u[id].disabled = false; u[id].promoted = false; } LOCAL.save(u); }
+        return LOCAL.row(id);
+      });
+    },
     signOut: function () { put('sess', null); return Promise.resolve(); },
     reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
     newPassword: function () { return Promise.reject(err('Not available yet')); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
-    update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
+    update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
     events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
     usageRows: function () { return Promise.resolve(get('use', []).filter(function (e) { return e.t > Date.now() - 31 * 864e5; }).map(function (e) { return { u: e.u, d: dayNum(new Date(e.t)), a: e.a, n: 1 }; })); },
     anns: function () { return Promise.resolve(get('ann2', [])); },
@@ -186,7 +201,7 @@
   var me = null, ROWS = null;
   function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = norm(r); gate(); return me; }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps } : { u: null })); } catch (e) {} }
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role } : { u: null })); } catch (e) {} }
   function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* who someone looks after: a manager their division's reps, admins and the owner everyone */
@@ -248,13 +263,14 @@
     updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },
     /* numbers (samples until Pulse is connected) */
     stats: function (uid) { return Promise.resolve(statsFor(uid || me.id)); },
-    people: function () { return rows().then(scope); },
-    person: function (uid) { return rows().then(function (l) { return uid === me.id ? me : byId(l, uid); }); },
-    allPeople: function () { return rows(); },
+    /* Standard users see nobody else */
+    people: function () { return me.access.caps.people ? rows().then(scope) : Promise.resolve([]); },
+    person: function (uid) { if (uid === me.id) return Promise.resolve(me); return me.access.caps.people ? rows().then(function (l) { return byId(l, uid); }) : Promise.resolve(null); },
+    allPeople: function () { return me.access.caps.people ? rows() : Promise.resolve([me]); },
     /* watch list: the people someone follows (kept on their profile) */
-    watchlist: function () { return rows().then(function (l) { return (me.watch || []).filter(function (id) { return byId(l, id); }); }); },
+    watchlist: function () { if (!me.access.caps.people) return Promise.resolve([]); return rows().then(function (l) { return (me.watch || []).filter(function (id) { return byId(l, id); }); }); },
     setWatchlist: function (ids) { me.watch = ids; return B().update(me.id, { watch: ids }).then(function (r) { setMe(r); return ids; }); },
-    candidates: function () { return rows().then(function (l) { return l.filter(function (p) { return p.id !== me.id && !p.disabled; }); }); },
+    candidates: function () { if (!me.access.caps.people) return Promise.resolve([]); return rows().then(function (l) { return l.filter(function (p) { return p.id !== me.id && !p.disabled; }); }); },
     /* announcements: managers post to their division, admins and the owner to any division or everyone */
     audiences: function () {
       if (!me || !me.access.caps.post) return [];
@@ -276,11 +292,13 @@
       return B().post(row).then(function (r) { D.track('post'); return r; });
     },
     markRead: function (id) { var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
-    /* the owner's controls: role, apps, access */
+    /* owners' controls: role (owners can make owners), apps, access. Nobody changes their own; the founding owner stays */
     setAccess: function (uid, o) {
-      if (!D.isOwner()) return Promise.reject(err('Only the owner can change access'));
-      var patch = {}; if (o.role && ROLES[o.role] && o.role !== 'owner') patch.role = o.role; if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
-      return B().update(uid, patch).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
+      if (!D.isOwner()) return Promise.reject(err('Only an owner can change access'));
+      if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
+      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
+      return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder) throw err('The founding owner can’t be changed');
+        return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
     /* usage */
     track: function (a) { if (!me) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); },

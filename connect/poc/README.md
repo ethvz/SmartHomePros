@@ -6,9 +6,13 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
 
 - Everyone signs in with email and password. **Create an account** asks for full name, email, phone, sales division
   (Evolution, Puma, Coalition, Triumph) and a password (8+ characters). Forgot password sends a reset link (server only).
-- The **first account ever created is the owner**. Only the owner sees **Admin** in the gear menu.
-- Fast Pitch and Fast Recruit send signed-out people, removed people and people whose app is turned off back to the SHP
-  page (`nav/shpnav.js` reads `shp_gate`, which `shp-data.js` keeps current).
+- Ethan's email is the **founding owner** (recognised by a SHA-256 fingerprint of the email in `shp-data.js` and
+  `supabase.sql`; the repo is public, so the email itself is not in the code). Every other new account is **Standard**.
+- Owners see **Admin** in the gear menu and control everyone's role, apps and access, including making other owners.
+  Nobody changes their own access, and the founding owner can't be demoted or removed.
+- Signed out, only the public smarthomepros.com page (`connect/site/`) shows. Fast Pitch, Fast Recruit and the 3D Home
+  send signed-out and removed people back to it before anything shows (an inline `shpgate` script in each page's head),
+  and `nav/shpnav.js` also sends people whose app is turned off. `shp-data.js` keeps `shp_gate` current.
 
 ## Where accounts live
 
@@ -29,7 +33,7 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
    address later), and add the same under Redirect URLs.
 5. **Project Settings > API**: copy the **Project URL** and the **anon / publishable** key into `config.supabase` at
    the top of `shp-data.js`. (Never put the `service_role` / secret key in the page.)
-6. Sign up first yourself: the first account becomes the owner.
+6. Sign up with the owner email: that account becomes the founding owner.
 
 Accounts made in preview mode stay on the device that made them; they do not move to the server.
 
@@ -37,10 +41,11 @@ Accounts made in preview mode stay on the device that made them; they do not mov
 
 | Role | Sees | Can |
 |---|---|---|
+| Standard | The apps they're given. No widgets, no one else's name or activity, no "coming soon" sections in Fast Recruit | |
 | Rep | Own FP+, watch list, announcements for their division and everyone | |
 | Manager | + their division's team board and usage | Post to their division |
 | Admin | + everyone's team board and usage | Post to any division or everyone |
-| Owner | + Admin page | Promote to manager or admin, turn apps on or off per person, remove or give back access |
+| Owner | + Admin page | Set anyone's role (Standard to Owner), turn apps on or off per person, remove or give back access |
 
 The database enforces these rules too (row level security in `supabase.sql`), not just the screens.
 

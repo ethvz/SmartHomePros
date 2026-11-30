@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fast Recruit</title>
@@ -102,6 +102,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -1px; background: #000; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #16191a !important; }
   /* the down arrow at the right end of Custom Flow (Home's pill, each page's link): a small menu to switch Custom flow / All sections */
+  html.std .dw-row:has(> .dw-s.soon), html.std .pmenu button.soon { display: none !important; }
   .board .cfdd { position: absolute; right: 0; top: 0; bottom: 0; width: 52px; display: grid; place-items: center; cursor: pointer; pointer-events: auto !important; border-radius: 0 25px 25px 0; }
   .board .cfdd::before { content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1.5px; background: rgba(0,0,0,.28); }
   .board .cfdd svg { width: 16px; height: 10px; fill: none; stroke: #000; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
@@ -1380,8 +1381,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=61ad0b2f">
-<script src="../nav/shpnav.js?v=61ad0b2f" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=fa42a713">
+<script src="../nav/shpnav.js?v=fa42a713" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1712,11 +1713,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // proto.json in step (src/sync_sections.py); this repeats it whenever a page loads, in case an older proto.json was served.
   // sections that still show only a "coming soon" placeholder: faded in every menu, and skipped by scroll snapping and the
   // next-section arrow (tapping them in a menu still goes there). proto.json flags them (ph); pages built here add any it missed.
+  const STD = (() => { try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.role === 'standard'); } catch (e) { return false; } })();
+  if (STD) document.documentElement.classList.add('std');
   const PHS = new Set(); let phSt = null;
   function phAdd(sid) { if (!sid || PHS.has(sid)) return; PHS.add(sid);
     if (!phSt) { phSt = document.createElement('style'); phSt.id = 'phSecs'; document.head.appendChild(phSt); }
     const nv = [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child').join(', '), nm = [...PHS].map(x => '.nm-sec[data-sid="' + x + '"]').join(', ');
     // faded, with a small green "Coming soon" eyebrow over the name
+    if (STD) { phSt.textContent = nv.replace(/ > span:last-child/g, '') + ', ' + nm + ' { display: none !important; }'; return; }
     phSt.textContent = nv + ', ' + nm + ' { opacity: .45 !important; }\n'
       + [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + " { content: 'Coming soon'; display: block; font-size: 9px; line-height: 11px; font-weight: 600; letter-spacing: .2em; color: #05E5AF; }\n"
       + [...PHS].map(x => '.nm-sec[data-sid="' + x + '"]::after').join(', ') + " { content: 'Soon'; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #05E5AF; border: 1px solid rgba(5,229,175,.5); }"; }
@@ -2514,11 +2518,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     });
     if (done) layer.__eh = true;
   }
-  function sectionTop(fn, i) { if (FLOW && flowTops[fn]) return flowTops[fn][i] || 0; const s = P.boards[fn].sections[i]; return s ? s.top : 0; }
+  function sectionTop(fn, i) { if (FLOW && flowTops[fn]) return flowTops[fn][i] || 0; if (!FLOW && phTops[fn]) return phTops[fn][i] || 0; const s = P.boards[fn].sections[i]; return s ? s.top : 0; }
   function currentAid() {
     if (!current) return null;
     const secs = P.boards[current.board].sections, sc = scrollerOf(current.layer);
-    const keep = FLOW && current.layer && current.layer._keep, ft = keep && flowTops[current.board];
+    const keep = (FLOW || STD) && current.layer && current.layer._keep, ft = keep && (FLOW ? flowTops : phTops)[current.board];
     const y = sc ? vScroll(sc) + 1 : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
     secs.forEach((s, k) => { if (ft ? (keep.has(s.sid) && y >= ft[k] && ft[k] >= (ft[secs.indexOf(a)] || 0)) : y >= s.top) a = s; });
     return a.aid;
@@ -2710,7 +2714,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
   FR.set('flow', FLOW ? 'on' : 'off', FLOW ? 'restored' : '');
   if (FLOW) document.documentElement.classList.add('flow');
-  const flowTops = {};
+  const flowTops = {}, phTops = {};   // (phTops: Standard accounts' pages without the coming-soon sections)
   const STARP = 'M12 3.3l2.65 5.45 6 .85-4.35 4.2 1.05 5.95L12 16.9l-5.35 2.85 1.05-5.95-4.35-4.2 6-.85z';
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" stroke-linecap="round" d="' + STARP + '"/></svg>';
   const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h10M4 12h7M4 17h5M15.5 18.5l5-5-2-2-5 5-.6 2.6z"/></svg>';
@@ -2727,7 +2731,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a page's opening title screen (its first section, on pages that have more than one) isn't starred or added:
   // it joins the flow on its own, at the start of every page that has sections in the flow
   const isTitle = (fn, i) => i === 0 && secList(fn).length > 1;
-  const validFavs = () => FAVS.filter(k => { const o = secOf(k); return o && o.fn !== 'Main.dc.html' && !isTitle(o.fn, o.i); });
+  const validFavs = () => FAVS.filter(k => { const o = secOf(k); return o && o.fn !== 'Main.dc.html' && !isTitle(o.fn, o.i) && !(STD && o.x && o.x.ph); });
   // the flow as runs of same-page sections (a run continues while sections keep going down the page)
   function segs() {
     groupFavs();
@@ -3014,15 +3018,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // backgrounds and animations line up (a dropped section becomes zero-height where the next kept one starts)
   function flowCompact(layer) {
     const fn = layer._fn, inst = layer._inst, sc = inst && inst.scroller;
-    if (!FLOW || !inst) return;
-    const g = segs()[SEG]; if (!g || g.fn !== fn) return;
-    const keep = new Set(g.ids);
-    layer.dataset.flow = '1'; layer.dataset.seg = SEG; layer._keep = keep;
+    if (!inst) return;
+    let g = null; const std = !FLOW && STD;
+    if (FLOW) { g = segs()[SEG]; if (!g || g.fn !== fn) return; }
+    else if (std) { const all = secList(fn); if (!all.some(x => x.ph)) return; g = { fn, ids: all.filter(x => !x.ph).map(x => x.sid) }; }
+    else return;
+    const keep = new Set(g.ids), TAG = std ? 'std' : SEG;
+    if (!std) layer.dataset.flow = '1'; layer.dataset.seg = TAG; layer._keep = keep;
     if (sc && inst.sections) {   // (single-screen pages like FAQs have nothing to trim)
       const els = [...(sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]')];
       els.forEach(el => { if (!keep.has(el.id.slice(4))) el.remove(); });
       let t = 0; inst.sections.forEach(x => { x.top = t; if (keep.has(x.id)) t += x.h; else x.h = 0; });
-      flowTops[fn] = inst.sections.map(x => x.top); sc.__fpermV = (sc.__fpermV || 0) + 1; if (layer._vupdate) setTimeout(() => layer._vupdate(true), 0);
+      flowTops[fn] = inst.sections.map(x => x.top); if (std) { phTops[fn] = flowTops[fn]; delete flowTops[fn]; } sc.__fpermV = (sc.__fpermV || 0) + 1; if (layer._vupdate) setTimeout(() => layer._vupdate(true), 0);
       // your order on screen (the page's code keeps the original order; vScroll/rScroll translate)
       const byId = {}; inst.sections.forEach(x => { byId[x.id] = x; });
       const kept = els.filter(el => keep.has(el.id.slice(4))), natural = kept.map(el => el.id.slice(4));
@@ -3054,10 +3061,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (layer._fperm) css += '.layer[data-fxn="' + layer.dataset.fxn + '"] nav > div:nth-of-type(2){display:block!important;height:var(--fxfill,0px)!important;transition:none!important}';
       for (let q = ny.length - 1, nextY = ny.filter(v => v != null).pop() || sy[0]; q >= 0; q--) { if (ny[q] == null) ny[q] = nextY; else nextY = ny[q]; }
       inst.starY = ny;
-      nav.forEach(x => { if (!keep.has(x.id)) css += '.layer[data-seg="' + SEG + '"] nav a[href="#sec-' + x.id + '"]{display:none!important}'; });
+      nav.forEach(x => { if (!keep.has(x.id)) css += '.layer[data-seg="' + TAG + '"] nav a[href="#sec-' + x.id + '"]{display:none!important}'; });
       const last = Math.max(...nav.map((x, q) => keep.has(x.id) ? ny[q] : -1));
-      if (inst.lineTop != null && last > 0) css += '.layer[data-seg="' + SEG + '"] nav > div:first-of-type{height:' + Math.max(0, last - inst.lineTop) + 'px!important}';
+      if (inst.lineTop != null && last > 0) css += '.layer[data-seg="' + TAG + '"] nav > div:first-of-type{height:' + Math.max(0, last - inst.lineTop) + 'px!important}';
     }
+    if (std) { if (css) { const st = document.createElement('style'); st.textContent = css; layer.appendChild(st); } return; }
     // page arrows: previous / next page in the flow (hidden at the ends)
     const S = segs(), nb = { 'push-right': S[SEG - 1], 'push-left': S[SEG + 1] };
     (P.boards[fn].ia || []).filter(x => x.tr === 'push-left' || x.tr === 'push-right').forEach(x => {

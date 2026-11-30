@@ -31,11 +31,13 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
-  Puma / Coalition / Triumph), roles rep / manager / admin / owner (first account = owner, the only one with the gear menu's
-  Admin page: users, who is active, roles, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  Puma / Coalition / Triumph), roles standard (every new account: apps only, no widgets, no other people, no Fast Recruit
+  "coming soon" sections) / rep / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
+  owners get the gear menu's Admin page: users, who is active, roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
   on the device until `config.supabase` is set (then Supabase, schema + security in `supabase.sql`); see its README.
-  `nav/shpnav.js` sends signed-out / removed people and turned-off apps from Fast Pitch / Fast Recruit back to the SHP page.
+  Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
+  (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Rep sign in button posts `{shp:'signin'}` to lift it off the sign-in form.

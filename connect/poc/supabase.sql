@@ -1,6 +1,6 @@
 -- Smart Home Pros accounts: run this ONCE in your Supabase project (SQL Editor > New query > paste all > Run).
--- It is safe to run again. The FIRST account created after this becomes the owner (the only person with the Admin page),
--- so sign up yourself right after running it.
+-- It is safe to run again. The owner's account is recognised by its email (stored below only as a SHA-256 fingerprint);
+-- everyone else signs up as a Standard user, the base role, until an owner raises them.
 
 -- ---------- people ----------
 create table if not exists public.profiles (
@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   name text not null default '',
   phone text not null default '',
   division text not null default 'evolution' check (division in ('evolution','puma','coalition','triumph')),
-  role text not null default 'rep' check (role in ('rep','manager','admin','owner')),
+  role text not null default 'standard' check (role in ('standard','rep','manager','admin','owner')),
   apps jsonb not null default '{"pitch":true,"recruit":true,"pulse":true,"book":true}',
   disabled boolean not null default false,
   watch jsonb not null default '[]',
@@ -17,6 +17,11 @@ create table if not exists public.profiles (
   last_seen timestamptz
 );
 alter table public.profiles enable row level security;
+-- (projects set up before the Standard role)
+alter table public.profiles add column if not exists promoted boolean not null default false;   -- an owner made by another owner
+alter table public.profiles alter column role set default 'standard';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('standard','rep','manager','admin','owner'));
 
 -- the signed-in person's role and division (null when removed)
 create or replace function public.my_role() returns text language sql stable security definer set search_path = public as
@@ -24,7 +29,7 @@ $$ select role from public.profiles where id = auth.uid() and not disabled $$;
 create or replace function public.my_division() returns text language sql stable security definer set search_path = public as
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
--- a new account gets its profile from the sign-up form; the very first account is the owner
+-- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else Standard
 create or replace function public.shp_on_signup() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, email, name, phone, division, role)
@@ -32,23 +37,23 @@ begin
     left(coalesce(new.raw_user_meta_data->>'name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'phone', ''), 30),
     case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph') then new.raw_user_meta_data->>'division' else 'evolution' end,
-    case when exists (select 1 from public.profiles) then 'rep' else 'owner' end)
+    case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'standard' end)
   on conflict (id) do nothing;
   return new;
 end $$;
 drop trigger if exists shp_on_signup on auth.users;
 create trigger shp_on_signup after insert on auth.users for each row execute function public.shp_on_signup();
 
--- people edit their own name, phone, division, watch list and last-seen time; only the owner changes role, apps and access;
--- nobody can make a second owner, and the owner cannot be demoted or removed
+-- people edit their own name, phone, division, watch list and last-seen time; only owners change roles, apps and access
+-- (including making other owners); nobody changes their own role or access, and the founding owner can't be demoted or removed
 create or replace function public.shp_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if coalesce(public.my_role(), '') <> 'owner' then
+  if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
     new.role := old.role; new.apps := old.apps; new.disabled := old.disabled;
   end if;
   new.email := old.email; new.created_at := old.created_at;
-  if new.role = 'owner' and old.role <> 'owner' then new.role := old.role; end if;
-  if old.role = 'owner' then new.role := 'owner'; new.disabled := false; end if;
+  if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
+  new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
   return new;
 end $$;
 drop trigger if exists shp_guard on public.profiles;
@@ -61,9 +66,10 @@ drop policy if exists "update profiles" on public.profiles;
 create policy "update profiles" on public.profiles for update to authenticated
   using ((id = auth.uid() and public.my_role() is not null) or public.my_role() = 'owner');
 
--- what everyone signed in may see about everyone else (no email or phone)
+-- what signed-in people may see about everyone else (no email or phone); Standard users see only themselves
 create or replace view public.people as
-  select id, name, division, role, disabled, last_seen from public.profiles where public.my_role() is not null;
+  select id, name, division, role, disabled, last_seen from public.profiles
+  where public.my_role() is not null and (public.my_role() <> 'standard' or id = auth.uid());
 revoke all on public.people from anon;
 grant select on public.people to authenticated;
 

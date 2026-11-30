@@ -22,6 +22,14 @@ def tracked(repo):
     return subprocess.run(['git', '-C', repo, 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n')
 
 
+# sign-in gate, first thing in <head>: signed out or removed people go back to the SHP page before anything shows
+def gate(s, root='../'):
+    s = re.sub(r'<script id="shpgate">.*?</script>', '', s, flags=re.S)
+    m = re.search(r'<head>(<meta charset=[^>]*>)?', s); assert m, 'patch target missing: gate'
+    g = ('<script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */'
+         "try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('" + root + "index.html?pick')}}catch(e){}</script>")
+    return s[:m.end()] + g + s[m.end():]
+
 def copy_tree(src_repo, dst, skip):
     if os.path.isdir(dst):
         shutil.rmtree(dst)
@@ -94,7 +102,8 @@ def patch_recruit():
     s = re.sub(NAV_RE, '', s)
     assert '</head>' in s, 'patch target missing: fr nav include'
     s = s.replace('</head>', '<link rel="stylesheet" href="../nav/shpnav.css?v=%s">\n<script src="../nav/shpnav.js?v=%s" defer></script>\n</head>' % (nv, nv), 1)
-    open(p, 'w', encoding='utf-8').write(s)
+    open(p, 'w', encoding='utf-8').write(gate(s))
+    p = os.path.join(ROOT, 'recruit/social.html'); t = gate(open(p, encoding='utf-8').read()); open(p, 'w', encoding='utf-8').write(t)
     p = os.path.join(ROOT, 'recruit/sw.js'); s = open(p).read()
     s = sub(s, 'ks.filter(k => k !== V && k !== MC && k !== META)', "ks.filter(k => k.startsWith('fast-recruit-') && k !== V)", 'fr sw caches')
     # the offline helper also keeps the shared navigation; its cache name follows the nav version so a nav change refreshes it

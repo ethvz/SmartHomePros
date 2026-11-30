@@ -391,13 +391,13 @@
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span><span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
-      var p = r.p, a = p.access, own = p.role === 'owner';
+      var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         '<span>Joined ' + (p.created ? new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
-        (own ? '<p class="pz-note">This is the owner account. It always has every app and the Admin page.</p>' :
-        '<div class="pz-lb">Role</div><div class="pz-seg" role="radiogroup">' + ['rep', 'manager', 'admin'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
-        '<p class="pz-note pz-rn">' + { rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division’s team board and usage, and post announcements to their division.', admin: 'Admins also see everyone’s team board and usage, and post announcements to any division or everyone.' }[a.role] + '</p>' +
+        (own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
+        '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['standard', 'rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
+        '<p class="pz-note pz-rn">' + { standard: 'Standard users get the apps they’re given. No widgets, and they can’t see anyone else.', owner: 'Owners control access for everyone and see the Admin page.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division’s team board and usage, and post announcements to their division.', admin: 'Admins also see everyone’s team board and usage, and post announcements to any division or everyone.' }[a.role] + '</p>' +
         '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
         '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
     }
@@ -416,7 +416,7 @@
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
-      var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (rl.dataset.role === 'admin' ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
+      var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (/^(admin|owner)$/.test(rl.dataset.role) ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = !apps[ap.dataset.app]; change(uid, { apps: apps }); return; }
       if (e.target.closest('[data-kill]')) {
         if (p.disabled) { change(uid, { disabled: false }, first(p.n) + ' has access again'); return; }
@@ -461,6 +461,8 @@
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
     locks(); menu(); D.track('home');
+    /* Standard users: the apps only, no widgets yet */
+    body.classList.toggle('pz-std', !ME.access.caps.widgets); if (!ME.access.caps.widgets) return;
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
