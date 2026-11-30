@@ -1849,7 +1849,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 68;
+const TOURV = 69;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1894,6 +1894,7 @@ for(const p of PRODUCTS){
   const g = MODELS[p.k](); g.scale.setScalar(p.s ?? S);
   g.position.copy(p.pos);
   if(p.flat || p.stand) g.rotation.y = Math.atan2(p.view.x, p.view.z);
+  else if(OUTLETS[p.k]) g.rotation.y = wallRY([p.view.x, 0, p.view.z]);   // plugged into an outlet: square to the wall (the view may come in at an angle)
   else g.lookAt(p.pos.clone().add(p.view));
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=!o.userData.noRS; } });
   scene.add(g); g.updateMatrixWorld(true);
