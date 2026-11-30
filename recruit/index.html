@@ -843,7 +843,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board .pgflow .pgf-c { width: 11px; height: 18px; margin-left: 6px; } .board .pgflow .pgf-p { width: 14px; height: 14px; display: none; margin-left: 4px; stroke-width: 2.2; }
   .board .pgflow[data-m="create"] .pgf-c { display: none; } .board .pgflow[data-m="create"] .pgf-p { display: block; }
   .board .pgflow:active { opacity: .7; }
-  html.pph .board .pgflow { display: none !important; }   /* (upright iPhones have no next button: the menu has this) */
+  html.pph .board .pgflow { display: none !important; }
+  /* Create Custom Flow on the footer line, level with the corner logo (alignFlowRow sets --cfy); Home's All Sections link rides down with it */
+  .board .pgflow, .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { margin-top: var(--cfy, 0px) !important; }   /* (upright iPhones have no next button: the menu has this) */
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph { left: 0 !important; top: 0 !important; right: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -3789,6 +3791,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     im.style.visibility = 'hidden';
   }
   setInterval(() => { try { homeLogo(); } catch (e) {} }, 500); addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });
+  // Create Custom Flow (Home's pill and each page's link) sits on the footer line: its centre level with the corner Vivint logo
+  // (iPads, phones held sideways; upright phones have neither). --cfy is the drop in design pixels, measured, so it holds at any size.
+  function alignFlowRow() {
+    const R = document.documentElement, lg = document.querySelector('.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');
+    const lr = !off && lg.getBoundingClientRect(), cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
+    document.querySelectorAll('.layer').forEach(L => {
+      if (!cy) { L.style.removeProperty('--cfy'); return; }
+      const ref = L.querySelector('.board .pgflow, .board [data-name="Group 6504 hotspot"]'); if (!ref) return;
+      const r = ref.getBoundingClientRect(); if (r.height < 2 || !ref.offsetHeight) return; const k = r.height / ref.offsetHeight;
+      const cur = parseFloat(L.style.getPropertyValue('--cfy')) || 0, d = Math.round((cy - (r.top + r.height / 2)) / k + cur);
+      if (Math.abs(d) > 160) return; if (d !== cur) L.style.setProperty('--cfy', d + 'px'); });
+  }
+  setInterval(() => { try { alignFlowRow(); } catch (e) {} }, 500); addEventListener('resize', () => setTimeout(() => { try { alignFlowRow(); } catch (e) {} }, 120));
   function phHome() {
     { const L0 = frame.querySelector('.layer[data-fn="Main.dc.html"]'); if (L0 && !L0.__cf) { L0.__cf = 1; fitCF(L0); return; } }   // (size the Custom Flow button first)
     if (!phHomeSt) { phHomeSt = document.createElement('style'); phHomeSt.id = 'phHome'; document.head.appendChild(phHomeSt); }
