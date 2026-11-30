@@ -65,7 +65,7 @@
     if (!r) return null;
     var role = ROLES[r.role] ? r.role : 'standard', apps = Object.assign({}, ALL_APPS, r.apps || {});
     return { id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
-      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, disabled: !!r.disabled, founder: role === 'owner' && !r.promoted,
+      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: role === 'owner' && !r.promoted,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
@@ -121,6 +121,9 @@
     signOut: function () { put('sess', null); return Promise.resolve(); },
     reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
     newPassword: function () { return Promise.reject(err('Not available yet')); },
+    checkPw: function (id, pw) { var u = LOCAL.users()[id]; if (!u) return Promise.reject(err('Signed out')); return pbkdf2(pw, u.salt).then(function (h) { if (h !== u.pw) throw err('Your current password is wrong'); }); },
+    setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
+    setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
     update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
     events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
@@ -136,11 +139,17 @@
     h: function (tok, extra) { var h = { apikey: config.supabase.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok; return Object.assign(h, extra || {}); },
     msg: function (j, status) {
       var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status);
+      var wk = j && j.weak_password && j.weak_password.reasons || [];
+      if (wk.indexOf('pwned') >= 0) return 'That password has shown up in a data leak. Pick a different one.';
+      if (wk.indexOf('characters') >= 0) return 'Use a capital letter, a small letter, a number and a symbol (like ! or #).';
       if (/invalid login/i.test(m)) return 'Wrong email or password';
+      if (/error sending|email address .* is invalid/i.test(m)) return 'Couldn’t send the confirmation email. Try again later, or ask the owner.';
       if (/already registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
       if (/not confirmed/i.test(m)) return 'Confirm your email first: tap the link we sent you.';
       if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
-      if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Pick a stronger password (at least 8 characters).';
+      if (/same.*password|password.*different/i.test(m)) return 'Pick a password you haven’t used here before.';
+    if (/email.*(exists|registered)|already.*email/i.test(m)) return 'That email already has an account';
+    if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Pick a stronger password (at least 8 characters).';
       return m;
     },
     auth: function (path, body, method, tok) {
@@ -186,6 +195,10 @@
     },
     signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
+    checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
+    setEmail: function (id, email) { return SB.tok().then(function (t) { return SB.auth('user', { email: email }, 'PUT', t); }).then(function (u) {
+      if (u && u.new_email) return { confirm: true }; return SB.me(); }); },
+    setPassword: function (id, pw, old) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw, current_password: old }, 'PUT', t); }); },
     newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
     rows: function () { return me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.rest('profiles?select=*&order=name') : SB.rest('people?select=*&order=name'); },
@@ -260,6 +273,20 @@
     },
     signOut: function () { flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
+    /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
+    setPhoto: function (dataUrl) { if (dataUrl && dataUrl.length >= 150000) return Promise.reject(err('That photo is too big')); return D.updateMe({ avatar: dataUrl || '' }); },
+    changeEmail: function (email, pw) {
+      var e = cleanEmail(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(err('Enter a valid email'));
+      if (e === me.email) return Promise.reject(err('That’s already your email'));
+      if (!pw) return Promise.reject(err('Enter your current password'));
+      return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });
+    },
+    changePassword: function (oldPw, pw) {
+      if (!oldPw) return Promise.reject(err('Enter your current password'));
+      if (String(pw || '').length < 8) return Promise.reject(err('New password needs at least 8 characters'));
+      if (pw === oldPw) return Promise.reject(err('Pick a new password, not the same one'));
+      return B().checkPw(me.id, oldPw).then(function () { return B().setPassword(me.id, pw, oldPw); }).then(function () { D.track('password'); });
+    },
     updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },
     /* numbers (samples until Pulse is connected) */
     stats: function (uid) { return Promise.resolve(statsFor(uid || me.id)); },

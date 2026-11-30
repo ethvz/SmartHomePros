@@ -33,7 +33,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
   Puma / Coalition / Triumph), roles standard (every new account: apps only, no widgets, no other people, no Fast Recruit
   "coming soon" sections) / rep / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
-  owners get the gear menu's Admin page: users, who is active, roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  your name in the gear menu opens Account settings: photo, email, password; owners get the gear menu's Admin page: users, who is active, roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page

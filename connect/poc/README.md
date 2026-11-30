@@ -8,6 +8,8 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
   (Evolution, Puma, Coalition, Triumph) and a password (8+ characters). Forgot password sends a reset link (server only).
 - Ethan's email is the **founding owner** (recognised by a SHA-256 fingerprint of the email in `shp-data.js` and
   `supabase.sql`; the repo is public, so the email itself is not in the code). Every other new account is **Standard**.
+- Tap your name at the top of the gear menu for **Account settings**: profile photo (cropped square, about 30 KB, saved on
+  the profile), email and password (both ask for the current password).
 - Owners see **Admin** in the gear menu and control everyone's role, apps and access, including making other owners.
   Nobody changes their own access, and the founding owner can't be demoted or removed.
 - Signed out, only the public smarthomepros.com page (`connect/site/`) shows. Fast Pitch, Fast Recruit and the 3D Home

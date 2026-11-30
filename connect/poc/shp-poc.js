@@ -24,12 +24,14 @@
     swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function initials(n) { return String(n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''); }
   function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
-  function av(p, cls) { return '<span class="pz-av' + (cls ? ' ' + cls : '') + '" style="--h:' + hue(p.id) + '">' + esc(initials(p.n)) + '</span>'; }
+  function av(p, cls) { var ph = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.av || '');
+    return '<span class="pz-av' + (cls ? ' ' + cls : '') + (ph ? ' ph' : '') + '" style="--h:' + hue(p.id) + '">' + (ph ? '<img src="' + p.av + '" alt="" draggable="false">' : esc(initials(p.n))) + '</span>'; }
   function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
   function dayAgo(d) { var n = D.TODAY - d; return d < 0 ? 'Never' : n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; }
   function first(n) { return String(n).split(' ')[0]; }
@@ -143,12 +145,12 @@
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
       up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
-        field('password', 'Create a password', 'password', 'new-password', ' placeholder="At least 8 characters"') +
+        field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
       forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
-      newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="At least 8 characters"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
+      newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
     };
     function show(v, note) {
       mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
@@ -428,10 +430,69 @@
     load();
   }
 
+  /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */
+  function paintWho(w) { w = w || $('.gmenu .pz-who'); if (w) w.innerHTML = av(ME) + '<span class="pz-wn"><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span><span class="cv">' + ic('chev') + '</span>'; }
+  /* a square, small JPEG of the middle of the photo (about 30 KB) */
+  function squarePhoto(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, n = Math.min(w, h), S = 320, c = document.createElement('canvas'); c.width = c.height = S;
+        var x = c.getContext('2d'); x.fillStyle = '#222'; x.fillRect(0, 0, S, S); x.drawImage(im, (w - n) / 2, (h - n) / 2, n, n, 0, 0, S, S); URL.revokeObjectURL(url);
+        var q = .86, d = c.toDataURL('image/jpeg', q); while (d.length > 140000 && q > .4) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file isn’t a photo we can open. Try another one.')); };
+      im.src = url;
+    });
+  }
+  function accountPage() {
+    var row = function (k, i, t, v, form) { return '<div class="pz-arow" data-r="' + k + '"><button type="button" class="pz-arh" aria-expanded="false"><span class="gi">' + ic(i) + '</span><span class="gt"><small>' + t + '</small><b>' + v + '</b></span><span class="cv">' + ic('chev') + '</span></button>' +
+      '<form class="pz-arf" novalidate>' + form + '<p class="pz-err" role="alert"></p></form></div>'; };
+    var s = sheet('Account settings', '<div class="pz-acct"><div class="pz-ap"><button type="button" class="pz-aph" aria-label="Change profile photo"></button><b class="nm"></b><small></small><div class="pz-apb"></div>' +
+      '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
+      row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
+      row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
+      '</div></div>', 'sm acct');
+    var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
+    function paint() {
+      ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
+      $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
+      $('[data-r="email"] .gt b', s).textContent = ME.email; paintWho();
+    }
+    paint();
+    function photo(d, msg, undo) {
+      ap.classList.add('busy'); ap.setAttribute('aria-busy', 'true');
+      return D.setPhoto(d).then(function (m) { ME = m; paint(); toast(msg, undo ? 'Undo' : null, undo ? function () { photo(undo, 'Photo put back'); } : null); },
+        function (e) { toast(e.message || 'Couldn’t save your photo. Try again.'); }).then(function () { ap.classList.remove('busy'); ap.removeAttribute('aria-busy'); });
+    }
+    function toggle(r, on) {
+      $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
+        var f = $('.pz-arf', x); if (o) { f.reset(); $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
+    }
+    s.addEventListener('click', function (e) {
+      if (e.target.closest('.pz-aph, [data-ph="pick"]')) { fi.value = ''; fi.click(); return; }
+      if (e.target.closest('[data-ph="rm"]')) { var old = ME.av; photo('', 'Photo removed', old); return; }
+      var h = e.target.closest('.pz-arh'); if (h) { var r = h.parentNode; toggle(r, !r.classList.contains('open')); return; }
+      var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
+    });
+    fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; if (!f) return; ap.classList.add('busy'); squarePhoto(f).then(function (d) { return photo(d, 'Photo saved'); }, function (e) { ap.classList.remove('busy'); toast(e.message); }); });
+    s.addEventListener('input', function (e) { var f = e.target.form, er = f && $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+    s.addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, r = f.parentNode.dataset.r, b = $('.pz-go2', f); if (b.getAttribute('aria-busy')) return;
+      var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
+      var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = x.message; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
+      b._t = b.textContent; b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
+      if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
+        if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
+        ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
+    });
+  }
+
   /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
   function menu() {
     var gm = $('.gmenu'); if (!gm || $('.pz-who', gm)) return;
-    var who = document.createElement('div'); who.className = 'pz-who'; who.innerHTML = av(ME) + '<span><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span>';
+    var who = document.createElement('button'); who.type = 'button'; who.className = 'pz-who'; who.setAttribute('role', 'menuitem'); who.dataset.pm = 'acct'; who.setAttribute('aria-label', 'Account settings'); paintWho(who);
     gm.insertBefore(who, gm.firstChild);
     var items = [];
     if (D.isOwner()) items.push(['admin', 'users', 'Admin']);
@@ -440,7 +501,8 @@
     items.forEach(function (it) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.dataset.pm = it[0]; b.innerHTML = '<span class="mi">' + ic(it[1]) + '</span>' + it[2]; gm.appendChild(b); });
     gm.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pm]'); if (!b) return; var g = $('.gear'); if (g) g.click();
-      if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
+      if (b.dataset.pm === 'acct') setTimeout(accountPage, 120);
+      else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
       else if (b.dataset.pm === 'usage') setTimeout(usageSheet, 120);
       else D.signOut().then(function () { location.reload(); });
     });

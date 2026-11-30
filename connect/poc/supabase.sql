@@ -51,7 +51,8 @@ begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
     new.role := old.role; new.apps := old.apps; new.disabled := old.disabled;
   end if;
-  new.email := old.email; new.created_at := old.created_at;
+  if auth.uid() is not null then new.email := old.email; end if;   -- the email follows the sign-in email (shp_on_email)
+  new.created_at := old.created_at;
   if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
   new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
   return new;
@@ -118,6 +119,24 @@ create or replace function public.usage_summary() returns jsonb language sql sta
     group by 1, 2, 3) x $$;
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
+
+-- ---------- account settings: profile photo, email changes ----------
+alter table public.profiles add column if not exists avatar text not null default '';
+alter table public.profiles drop constraint if exists profiles_avatar_len;
+alter table public.profiles add constraint profiles_avatar_len check (length(avatar) < 150000);   -- a small square JPEG (data URL)
+create or replace view public.people as
+  select id, name, division, role, disabled, last_seen, avatar from public.profiles
+  where public.my_role() is not null and (public.my_role() <> 'standard' or id = auth.uid());
+revoke all on public.people from anon;
+grant select on public.people to authenticated;
+-- the profile email follows the sign-in email when someone changes it
+create or replace function public.shp_on_email() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.email is distinct from old.email then update public.profiles set email = lower(new.email) where id = new.id; end if;
+  return new;
+end $$;
+drop trigger if exists shp_on_email on auth.users;
+create trigger shp_on_email after update of email on auth.users for each row execute function public.shp_on_email();
 
 -- ---------- table access ----------
 -- newer Supabase projects no longer open new tables to the app on their own; the rules above still decide which rows
