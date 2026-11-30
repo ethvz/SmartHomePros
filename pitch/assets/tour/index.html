@@ -457,7 +457,7 @@ html.rl body.focus #hint{display:none}
 #cFeatsL .feat b{grid-column:1;grid-row:1;font-size:16px;font-weight:700;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #cFeatsL .feat p{display:block;grid-column:1;grid-row:2;margin:0;font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(0,0,0,.8)}
 body.focus #cFeatsL.on .feat{opacity:1;transform:none}
-body.focus #cFeatsL.on .feat:nth-child(1){transition-delay:.36s} body.focus #cFeatsL.on .feat:nth-child(2){transition-delay:.48s} body.focus #cFeatsL.on .feat:nth-child(3){transition-delay:.6s}
+body.focus #cFeatsL.on .feat:nth-child(1){transition-delay:.3s} body.focus #cFeatsL.on .feat:nth-child(2){transition-delay:.42s} body.focus #cFeatsL.on .feat:nth-child(3){transition-delay:.54s}   /* (the same beats as the right list, so the two sides come in as a pair) */
 body.dmMode #cFeatsL{opacity:0!important}
 body.f6 #fScrim{background:linear-gradient(270deg,rgba(6,9,11,.62),rgba(6,9,11,.34) 20%,rgba(6,9,11,0) 40%),linear-gradient(90deg,rgba(6,9,11,.58),rgba(6,9,11,.3) 24%,rgba(6,9,11,0) 44%),linear-gradient(0deg,rgba(6,9,11,.55),rgba(6,9,11,0) 24%)}
 html.rl body.f6 #cFeats{width:min(260px,23vw)}
@@ -1849,7 +1849,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 69;
+const TOURV = 70;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2229,7 +2229,7 @@ function ficon(t){ t=t.toLowerCase();
 function fillCard(p){ document.body.dataset.fk=p.k;
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
-  const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); void cf.offsetWidth; if(state.focus) cf.classList.add('on');
+  const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); void cf.offsetWidth;   /* (both lists come in together once the camera lands: titleTrack) */
   { const cl = $('#cFeatsL'); cl.classList.remove('on'); cl.innerHTML = p.feats.slice(3,6).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); document.body.classList.toggle('f6', p.feats.length > 3); }
   const L = vis(), i = L.indexOf(p); $('#cCount').textContent = `${i+1} of ${L.length}`;
   $('#nextName').textContent = L[(i+1)%L.length].name;
@@ -2378,13 +2378,15 @@ function titleTrack(){ const el = document.getElementById('cTitle'), p = state.f
   const landed = !state.fly && !state.walk, w = el.offsetWidth, h = el.offsetHeight || 30;
   const x = THREE.MathUtils.clamp((_tv.x + 1)/2*W - w/2, 8, W - w - 8), y = Math.max(70, (1 - _tv.y)/2*H - Math.min(rpx*1.12, H*.34) - h - 14);
   el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; if(landed !== el.classList.contains('on')) el.classList.toggle('on', landed);
+  /* both benefit lists (right and left) appear together, once the camera has landed on the product */
+  { const cf = document.getElementById('cFeats'), cl = document.getElementById('cFeatsL'); if(cf && cf.classList.contains('on') !== landed){ cf.classList.toggle('on', landed); if(cl) cl.classList.toggle('on', landed); } }
   /* the benefit list sits right beside the product, not out at the screen edge */
   if(landed){ const cf = document.getElementById('cFeats'), cw = cf.offsetWidth, cur = parseFloat(cf.style.getPropertyValue('--fx')) || 0, nat = W - (parseFloat(getComputedStyle(cf).right) || 0) - cw;   // where it sits with no shift (not read mid-slide)
     if(cw && nat > W*.45){ const want = (_tv.x + 1)/2*W + Math.min(rpx*1.08, W*.3) + 30, fx = Math.round(Math.min(0, want - nat));
       if(Math.abs(fx - cur) > 1.5) cf.style.setProperty('--fx', fx + 'px'); }
     else if(cur) cf.style.setProperty('--fx', '0px');
     /* the left list mirrors it: its right edge the same distance from the product, never under the carousel */
-    const cl = document.getElementById('cFeatsL'), on = cf.classList.contains('on'); if(cl.classList.contains('on') !== on) cl.classList.toggle('on', on);
+    const cl = document.getElementById('cFeatsL'); if(cl.classList.contains('on') !== cf.classList.contains('on')) cl.classList.toggle('on', cf.classList.contains('on'));
     const lw = cl.offsetWidth; if(lw && W > 520 && !(W < H && W <= 520)){ const rail = isRL() ? document.getElementById('rail').getBoundingClientRect().right + 14 : 16;
       const fxL = Math.round(Math.max(rail, (_tv.x + 1)/2*W - Math.min(rpx*1.08, W*.3) - 30 - lw)), curL = parseFloat(cl.style.getPropertyValue('--fxL'));
       if(!(Math.abs(fxL - curL) <= 1.5)) cl.style.setProperty('--fxL', fxL + 'px'); } } }
