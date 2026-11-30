@@ -196,8 +196,7 @@
     signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
     checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
-    setEmail: function (id, email) { return SB.tok().then(function (t) { return SB.auth('user', { email: email }, 'PUT', t); }).then(function (u) {
-      if (u && u.new_email) return { confirm: true }; return SB.me(); }); },
+    setEmail: function (id, email, pw) { return SB.rest('rpc/shp_change_email', { method: 'POST', body: { new_email: email, current_password: pw } }).then(function () { return SB.me(); }); },
     setPassword: function (id, pw, old) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw, current_password: old }, 'PUT', t); }); },
     newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
@@ -279,7 +278,7 @@
       var e = cleanEmail(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(err('Enter a valid email'));
       if (e === me.email) return Promise.reject(err('That’s already your email'));
       if (!pw) return Promise.reject(err('Enter your current password'));
-      return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });
+      return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e, pw); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });
     },
     changePassword: function (oldPw, pw) {
       if (!oldPw) return Promise.reject(err('Enter your current password'));

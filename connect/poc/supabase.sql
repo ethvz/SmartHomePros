@@ -51,7 +51,8 @@ begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
     new.role := old.role; new.apps := old.apps; new.disabled := old.disabled;
   end if;
-  if auth.uid() is not null then new.email := old.email; end if;   -- the email follows the sign-in email (shp_on_email)
+  -- the profile email only ever follows the sign-in email (shp_on_email)
+  if new.email is distinct from old.email and new.email is distinct from (select lower(u.email) from auth.users u where u.id = new.id) then new.email := old.email; end if;
   new.created_at := old.created_at;
   if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
   new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
@@ -137,6 +138,22 @@ begin
 end $$;
 drop trigger if exists shp_on_email on auth.users;
 create trigger shp_on_email after update of email on auth.users for each row execute function public.shp_on_email();
+-- change your own sign-in email (checked against your current password) with no confirmation email, which the
+-- built-in mailer can't send to most addresses
+create or replace function public.shp_change_email(new_email text, current_password text) returns text language plpgsql security definer set search_path = public, extensions, auth as $$
+declare e text := lower(trim(new_email)); u auth.users%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Signed out'; end if;
+  select * into u from auth.users where id = auth.uid();
+  if u.encrypted_password is null or extensions.crypt(current_password, u.encrypted_password) <> u.encrypted_password then raise exception 'Your current password is wrong'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Enter a valid email'; end if;
+  if exists (select 1 from auth.users where lower(email) = e and id <> u.id) then raise exception 'That email already has an account'; end if;
+  update auth.users set email = e, email_change = '', email_change_token_new = '', email_change_token_current = '', email_change_confirm_status = 0, updated_at = now() where id = u.id;
+  update auth.identities set identity_data = identity_data || jsonb_build_object('email', e), updated_at = now() where user_id = u.id and provider = 'email';
+  return e;
+end $$;
+revoke all on function public.shp_change_email(text, text) from public, anon;
+grant execute on function public.shp_change_email(text, text) to authenticated;
 
 -- ---------- table access ----------
 -- newer Supabase projects no longer open new tables to the app on their own; the rules above still decide which rows
