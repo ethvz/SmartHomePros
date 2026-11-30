@@ -171,7 +171,7 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(finish, function (x) { busy(false); fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(finish, function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
           var form = { name: val('name'), email: val('email'), phone: val('phone'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }

@@ -105,8 +105,8 @@
     },
     signIn: function (email, pw) {
       var u = LOCAL.users(), e = cleanEmail(email), id = Object.keys(u).filter(function (k) { return u[k].email === e; })[0];
-      if (!id) return Promise.reject(err('Wrong email or password'));
-      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong email or password'); put('sess', id); return LOCAL.fix(id); });
+      if (!id) { var x = err('No account with this email on this device yet. Create one below.'); x.noacct = 1; return Promise.reject(x); }
+      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong password for this account'); put('sess', id); return LOCAL.fix(id); });
     },
     restore: function () { var id = get('sess', null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
     /* the owner's email is always an owner; an owner nobody promoted (the old first-account rule) becomes Standard */
