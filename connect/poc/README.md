@@ -1,52 +1,54 @@
-# Smart Home Pros: sign-in, roles and live data (proof of concept)
+# Smart Home Pros: accounts, admin and live widgets
 
-The SHP page already does everything below on **demo data**. Connecting the real services changes one setting in
-`shp-data.js` (`config.source = 'live'` plus the Okta and API values). The screens never change, because they only
-talk to `window.SHPData`.
+Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The screens are in `shp-poc.js` / `shp-poc.css`.
 
-## What is built
+## Accounts
 
-| Feature | Where | Demo today | Live later |
-|---|---|---|---|
-| Sign-in | Full-screen sign-in, gear menu (who, switch, sign out) | Pick a demo person | Okta (OIDC, Authorization Code + PKCE, already written in `shp-data.js`) |
-| Roles | Rep, Manager, Regional, Admin | Built-in demo org | Okta groups or the HR table in Snowflake |
-| Per-person access | Gear > Org & access > Access | Saved on this device | `PUT /people/:id/access` |
-| Locked apps | App tiles turn grey with a lock | From access | Same |
-| My FP+ widget | Today, WTD, MTD, YTD, last 14/30 days | Generated per rep per day | `GET /stats/:id` (Pulse / Snowflake) |
-| Watch list widget | Reps you follow, with Today/WTD/MTD/YTD | Saved on this device | `GET/PUT /watchlist` |
-| Team board widget | Managers and up: their org ranked | Generated | `GET /people` + stats |
-| Announcements | Widget + feed; managers and up post to their team, regional to their region, admin to anyone | Saved on this device | `GET/POST /announcements` (+ push later) |
-| Usage tracking | Gear > Org & access > Usage | Your own taps are real, everyone else is made up | `POST /usage`, `GET /usage` |
-| Add / remove widgets | Edit home screen: − on each widget, + Add | Per person, this device | Same (could sync later) |
-| Calendar subscription | Calendar > Add to my calendar | **Real now**: `connect/shp.ics` | Same feed |
+- Everyone signs in with email and password. **Create an account** asks for full name, email, phone, sales division
+  (Evolution, Puma, Coalition, Triumph) and a password (8+ characters). Forgot password sends a reset link (server only).
+- The **first account ever created is the owner**. Only the owner sees **Admin** in the gear menu.
+- Fast Pitch and Fast Recruit send signed-out people, removed people and people whose app is turned off back to the SHP
+  page (`nav/shpnav.js` reads `shp_gate`, which `shp-data.js` keeps current).
 
-## API the live mode expects
+## Where accounts live
 
-All requests carry `Authorization: Bearer <Okta access token>`. The API checks the token, works out who the person
-is and what they may see, and reads Snowflake. JSON in and out.
+| | Until the server is set | With the server (Supabase) |
+|---|---|---|
+| Accounts | Saved in this browser only (passwords hashed with PBKDF2) | Real accounts, any device |
+| Admin page | Accounts made on this device | Everyone |
+| Announcements, usage | This device | Everyone, by division |
 
-- `GET /me` → `{ id, n, role, roleName, team, teamName, region, access: { role, apps: {pitch,recruit,pulse,book}, caps: {post,usage,perms} } }`
-- `GET /stats/:id` → `{ today, wtd, mtd, ytd, lastWtd, days: [{ d: <days since 1970-01-01>, v }] (last 30) }`
-- `GET /people` → people the caller can see (same shape as `/me`); `GET /people?all=1` for admins; `GET /people/:id`
-- `GET /people/:id/access`, `PUT /people/:id/access` with `{ role?, apps?, caps? }` (or `null` to reset to role defaults)
-- `GET /watchlist` → `[ids]`, `PUT /watchlist` with `[ids]`
-- `GET /announcements` → `[{ id, from, fromName, fromRole, aud: team|region|all, audName, t (ms), urgent, title, body, read }]`
-- `POST /announcements` with `{ title, body, aud, urgent }`; `POST /announcements/:id/read`
-- `POST /usage` with `[{ t (ms), a }]` (a = pitch, recruit, pulse, book, home, w:<widget>, cal:<app>, …)
-- `GET /usage` → `[{ p: person, week, last, top, spark: [14 numbers], activeDays }]`
+### Connect the server (one time, about 10 minutes, free)
 
-Rules the API enforces (the page only hides what a person cannot use):
-managers see their team, regional their region, admin everyone; only `caps.post` may post, and only to the
-audiences of their level; only `caps.perms` may change access.
+1. Create a free project at supabase.com (pick a strong database password; you will not need it here).
+2. In the project: **SQL Editor > New query**, paste all of `connect/poc/supabase.sql`, press **Run**.
+3. **Authentication > Sign In / Providers > Email**: keep Email on. For a sales team, turning **Confirm email** off
+   lets people in right away (with it on, they must tap a link first; Supabase's built-in mailer only sends a few
+   emails an hour, so add your own SMTP under Authentication > Emails if you keep it on).
+4. **Authentication > URL Configuration**: Site URL `https://ethvz.github.io/SmartHomePros/` (or the smarthomepros.com
+   address later), and add the same under Redirect URLs.
+5. **Project Settings > API**: copy the **Project URL** and the **anon / publishable** key into `config.supabase` at
+   the top of `shp-data.js`. (Never put the `service_role` / secret key in the page.)
+6. Sign up first yourself: the first account becomes the owner.
 
-## Okta
+Accounts made in preview mode stay on the device that made them; they do not move to the server.
 
-Create an OIDC **Single-Page App** in Okta with the redirect URI of the site (e.g. `https://smarthomepros.com/`),
-grant type Authorization Code with PKCE, and add a `groups` claim. Put the issuer and client id in
-`shp-data.js` (`config.okta`). For the native iOS app later the same Okta app works with a native redirect.
+## Roles
+
+| Role | Sees | Can |
+|---|---|---|
+| Rep | Own FP+, watch list, announcements for their division and everyone | |
+| Manager | + their division's team board and usage | Post to their division |
+| Admin | + everyone's team board and usage | Post to any division or everyone |
+| Owner | + Admin page | Promote to manager or admin, turn apps on or off per person, remove or give back access |
+
+The database enforces these rules too (row level security in `supabase.sql`), not just the screens.
+
+## Sample numbers
+
+FP+ (My FP+, watch list, team board) are sample numbers made up per person per day until Pulse / Snowflake is
+connected. Swap `stats()` in `shp-data.js` for the real source then.
 
 ## Calendar
 
-`connect/shp.ics` is built from the SHP page's events by `python3 tools/ics.py`. Outlook, Apple and Google
-re-check it every few hours. To make an Outlook calendar the source instead (leadership edits events in Outlook),
-publish that calendar's ICS link and have the API (or a small sync job) copy it into the page's events.
+`connect/shp.ics` is built from the SHP page's events by `python3 tools/ics.py`. Calendar > Add to my calendar.

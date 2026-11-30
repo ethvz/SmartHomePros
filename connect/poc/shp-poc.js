@@ -13,17 +13,7 @@
 
   /* ---------- on / off ---------- */
   var live = /(^|\.)github\.io$|smarthomepros\.com$/.test(location.hostname);
-  if (/[?&]poc\b/.test(location.search)) ls('shp_poc', '1');
-  var ON = ls('shp_poc') === '1' || (ls('shp_poc') !== '0' && !live);
-
-  /* Settings > Preview: one switch, always there */
-  (function () {
-    var bdy = $('.sheet .bdy'); if (!bdy) return;
-    var g = document.createElement('div');
-    g.innerHTML = '<div class="lb">Preview</div><div class="grp"><button class="pz-tg" role="switch" aria-checked="' + ON + '"><span class="ot"><b>Sign-in, stats &amp; messages</b><small>Demo data until Vivint data is connected</small></span><i></i></button></div>';
-    bdy.appendChild(g);
-    $('.pz-tg', g).addEventListener('click', function () { ls('shp_poc', ON ? '0' : '1'); location.reload(); });
-  })();
+  var ON = true;   /* sign-in is on for everyone (was an opt-in preview) */
   /* ---------- little pieces ---------- */
   var IC = {
     bolt: '<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -32,7 +22,9 @@
     plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
     swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function initials(n) { return String(n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''); }
@@ -41,7 +33,7 @@
   function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
   function dayAgo(d) { var n = D.TODAY - d; return d < 0 ? 'Never' : n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; }
   function first(n) { return String(n).split(' ')[0]; }
-  var demoTag = function () { return D.isDemo() ? '<em class="pz-dm">Demo</em>' : ''; };
+  var demoTag = function () { return D.isDemo() ? '<em class="pz-dm">Sample</em>' : ''; };
   function wt(i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span>' + demoTag() + '</div>'; }
   var APPN = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour', home: 'SHP page', signin: 'Sign-in', post: 'Announcement' };
 
@@ -133,23 +125,60 @@
   if (!ON) return;
   body.classList.add('pz');
 
-  /* ---------- sign-in ---------- */
-  function signInScreen() {
-    return D.personas().then(function (ps) {
-      var el = document.createElement('div'); el.className = 'pz-in'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Sign in');
-      var groups = {}; ps.forEach(function (p) { (groups[p.roleName] = groups[p.roleName] || []).push(p); });
-      el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p>Your numbers, your team, your messages.</p>' +
-        '<button class="pz-okta" type="button"><span class="ok"></span>Sign in with Okta</button>' +
-        (D.isDemo() ? '<div class="pz-pk"><div class="pz-pkh">Demo · sign in as</div>' + ['Admin', 'Regional', 'Manager', 'Rep'].filter(function (r) { return groups[r]; }).map(function (r) {
-          return '<div class="pz-pkg">' + groups[r].map(function (p) { return '<button type="button" data-u="' + p.id + '">' + av(p) + '<span><b>' + esc(p.n) + '</b><small>' + esc(p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small></span></button>'; }).join('') + '</div>';
-        }).join('') + '</div>' : '') + '</div>';
-      body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
-      return new Promise(function (done) {
-        el.addEventListener('click', function (e) {
-          if (e.target.closest('.pz-okta')) { if (!D.isDemo()) { D.signIn(); return; } el.classList.add('pick'); return; }
-          var b = e.target.closest('[data-u]'); if (!b) return;
-          D.signIn(b.dataset.u).then(function (me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); });
-        });
+  /* ---------- sign in / create account ---------- */
+  function fmtPhone(v) { var d = String(v).replace(/\D/g, '').replace(/^1(?=\d{10})/, '').slice(0, 10); return d.length < 4 ? d : d.length < 7 ? '(' + d.slice(0, 3) + ') ' + d.slice(3) : '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); }
+  function field(name, label, type, ac, extra) {
+    return '<label class="pz-fl"><span>' + label + '</span><input name="' + name + '" type="' + type + '" autocomplete="' + ac + '" autocapitalize="' + (type === 'text' && name === 'name' ? 'words' : 'off') + '" autocorrect="off" spellcheck="false"' + (extra || '') + '>' +
+      (type === 'password' ? '<button type="button" class="pz-eye" aria-label="Show password">' + ic('eye') + '</button>' : '') + '</label>';
+  }
+  function signInScreen(mode) {
+    var el = document.createElement('div'); el.className = 'pz-in'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Sign in');
+    el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p class="pz-tag"></p><form class="pz-f" novalidate></form>' +
+      (D.server() ? '' : '<p class="pz-loc">' + ic('lock') + '<span>Preview: accounts are saved on this device until the team server is connected.</span></p>') + '</div>';
+    body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
+    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '';
+    var V = {
+      in: ['Sign in to your tools, numbers and messages.', field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
+        '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>'],
+      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') +
+        '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
+        field('password', 'Create a password', 'password', 'new-password', ' placeholder="At least 8 characters"') +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
+      forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
+      newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="At least 8 characters"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
+    };
+    function show(v, note) {
+      mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
+      if (note) { var e = $('.pz-err', f); if (e) { e.textContent = note; e.classList.add('on'); } var s = $('.pz-msg2 span', f); if (s) s.textContent = note; }
+      var em = $('[name=email]', f); if (em && email) em.value = email;
+      f.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    function fail(m) { var e = $('.pz-err', f); if (e) { e.textContent = m; e.classList.add('on'); e.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); } }
+    function busy(on, label) { var b = $('.pz-go2', f); if (!b) return; if (on) { b._t = b.textContent; b.textContent = label; b.setAttribute('aria-busy', 'true'); } else { b.textContent = b._t || b.textContent; b.removeAttribute('aria-busy'); } }
+    show(mode || (D.recovering ? 'newpw' : 'in'), D.removed ? 'Your access has been removed. Talk to your manager.' : '');
+    return new Promise(function (done) {
+      function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
+      el.addEventListener('click', function (e) {
+        var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
+        var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
+        var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
+      });
+      f.addEventListener('input', function (e) { if (e.target.name === 'phone') e.target.value = fmtPhone(e.target.value); var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
+        var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
+        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(finish, function (x) { busy(false); fail(x.message); }); }
+        else if (mode === 'up') {
+          var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
+          var form = { name: val('name'), email: val('email'), phone: val('phone'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
+          busy(true, 'Creating account…');
+          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else show('sent', 'We sent a link to ' + form.email.trim() + '. Tap it to finish, then sign in.'); }, function (x) { busy(false); fail(x.message); });
+        }
+        else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
+        else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }
       });
     });
   }
@@ -216,7 +245,7 @@
   var FULL = {
     me: function () {
       var s = S.stats; return '<h2>My FP+ ' + demoTag() + '</h2><div class="pz-sts big">' + num(s.today, 'Today') + num(s.wtd, 'Week to date', delta(s.wtd, s.lastWtd)) + num(s.mtd, 'Month to date') + num(s.ytd, 'Year to date') + '</div>' +
-        '<div class="pz-chl">Last 30 days</div>' + bars(s.days, 30) + '<p class="pz-note">' + (D.isDemo() ? 'Demo numbers. These become your real FP+ from Pulse once it is connected.' : 'Live from Pulse.') + '</p>';
+        '<div class="pz-chl">Last 30 days</div>' + bars(s.days, 30) + '<p class="pz-note">' + (D.isDemo() ? 'Sample numbers. These become your real FP+ from Pulse once it is connected.' : 'Live from Pulse.') + '</p>';
     },
     watch: function () {
       var h = '<h2>Watch list ' + demoTag() + '<button type="button" class="pz-hb" data-pz="wedit">' + (watchEdit ? ic('check') + 'Done' : ic('plus') + 'Edit') + '</button></h2>';
@@ -226,7 +255,7 @@
     ann: function () {
       var aud = D.audiences(), h = '<h2>Announcements' + (aud.length ? '<button type="button" class="pz-hb" data-pz="compose">' + (compose ? ic('x') + 'Cancel' : ic('plus') + 'New') + '</button>' : '') + '</h2>';
       if (compose) h += '<form class="pz-cmp" data-pz-form><input name="title" maxlength="80" placeholder="Title" required autocomplete="off"><textarea name="body" rows="4" maxlength="1000" placeholder="Message" required></textarea>' +
-        '<div class="pz-cr"><div class="pz-seg" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a + '">' + (a === 'team' ? (ME.teamName ? ME.teamName + ' team' : 'A team') : D.AUD[a]) + '</button>'; }).join('') + '</div>' +
+        '<div class="pz-cr"><div class="pz-seg" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button><button type="submit" class="pz-go">' + ic('send') + 'Send</button></div></form>';
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
         return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></article>';
@@ -296,76 +325,122 @@
   document.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-pz-form]'); if (!f) return; e.preventDefault();
     var t = f.title.value.trim(), m = f.body.value.trim(); if (!t || !m) return;
-    var aud = ($('[data-aud][aria-checked="true"]', f) || {}).dataset; aud = aud ? aud.aud : 'team';
+    var ab = $('[data-aud][aria-checked="true"]', f) || $('[data-aud]', f); if (!ab) return; var aud = ab.dataset.aud, audN = ab.textContent;
     var go = $('.pz-go', f); go.disabled = true; go.classList.add('busy');
     D.post({ title: t, body: m, aud: aud, urgent: $('.pz-urg', f).getAttribute('aria-checked') === 'true' }).then(function () {
-      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'team' ? ME.teamName + ' team' : D.AUD[aud].toLowerCase())); });
+      compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'all' ? 'everyone' : audN)); }, function (x) { go.disabled = false; go.classList.remove('busy'); toast('Could not send: ' + x.message); });
   });
 
 
-  function consoleSheet(tab) {
-    var tabs = []; if (ME.access.caps.usage) tabs.push(['usage', 'Usage']); if (ME.access.caps.perms) tabs.push(['access', 'Access']);
-    if (!tabs.length) return; tab = tab || tabs[0][0];
-    var s = sheet(lv() >= 2 ? 'Org & access' : 'My team', (tabs.length > 1 ? '<div class="pz-seg pz-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-checked="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="pz-tab"></div>', 'wide');
-    var box = $('.pz-tab', s);
-    function go(t) { $$('[data-tab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.tab === t)); }); box.innerHTML = '<div class="pz-load"></div>'; (t === 'usage' ? usageView : accessView)(box); }
-    s.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
-    go(tab);
+  /* ---------- usage (managers: their division; admins: everyone) ---------- */
+  function usageSheet() {
+    var s = sheet(lv() >= 2 ? 'Usage' : D.DIVS[ME.team] + ' usage', '<div class="pz-tab"><div class="pz-load"></div></div>', 'wide');
+    usageView($('.pz-tab', s));
   }
   function usageView(box) {
     D.usage().then(function (rows) {
       rows = rows.filter(function (r) { return r.p.id !== ME.id; }).sort(function (a, b) { return b.week - a.week; });
       var actT = rows.filter(function (r) { return r.last === D.TODAY; }).length, actW = rows.filter(function (r) { return r.last > D.TODAY - 7; }).length, opens = rows.reduce(function (a, r) { return a + r.week; }, 0);
       var quiet = rows.filter(function (r) { return r.last <= D.TODAY - 7; });
-      box.innerHTML = (D.isDemo() ? '<p class="pz-note">Demo history for everyone else. Your own taps on this device are real.</p>' : '') +
-        '<div class="pz-kp"><div><b>' + actT + '</b><small>Active today</small></div><div><b>' + actW + '<i>/' + rows.length + '</i></b><small>Active this week</small></div><div><b>' + opens + '</b><small>Opens this week</small></div><div class="' + (quiet.length ? 'warn' : '') + '"><b>' + quiet.length + '</b><small>Quiet 7+ days</small></div></div>' +
-        '<div class="pz-ul"><div class="pz-uh"><span>Person</span><span>Last 14 days</span><span>Most used</span><span>Last active</span></div>' + rows.map(function (r) {
+      box.innerHTML = '<div class="pz-kp"><div><b>' + actT + '</b><small>Active today</small></div><div><b>' + actW + '<i>/' + rows.length + '</i></b><small>Active this week</small></div><div><b>' + opens + '</b><small>Opens this week</small></div><div class="' + (quiet.length ? 'warn' : '') + '"><b>' + quiet.length + '</b><small>Quiet 7+ days</small></div></div>' +
+        (rows.length ? '<div class="pz-ul"><div class="pz-uh"><span>Person</span><span>Last 14 days</span><span>Most used</span><span>Last active</span></div>' + rows.map(function (r) {
           return '<div class="pz-ur' + (r.last <= D.TODAY - 7 ? ' quiet' : '') + '">' + av(r.p) + '<span class="nm"><b>' + esc(r.p.n) + '</b><small>' + esc(r.p.roleName + (r.p.teamName ? ' · ' + r.p.teamName : '')) + '</small></span>' + spark(r.spark) + '<span class="tp">' + esc(APPN[r.top] || '–') + '</span><span class="la">' + dayAgo(r.last) + '</span></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' : '<div class="pz-empty big">' + ic('users') + '<span>No one here yet</span></div>');
     });
-  }
-  function accessView(box) {
-    D.allPeople().then(function (ps) {
-      ps = ps.filter(function (p) { return p.id !== ME.id; });
-      var order = ['admin', 'regional', 'manager', 'rep'];
-      ps.sort(function (a, b) { return order.indexOf(a.role) - order.indexOf(b.role) || String(a.teamName).localeCompare(b.teamName) || a.n.localeCompare(b.n); });
-      box.innerHTML = '<p class="pz-note">Tap a person to change their role, apps and permissions.</p><div class="pz-acl">' + ps.map(row).join('') + '</div>';
-    });
-    function row(p) {
-      var a = p.access, apps = Object.keys(D.APPS).filter(function (k) { return a.apps[k]; }).length;
-      return '<div class="pz-ac" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + '</b><small>' + esc(p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + (a.custom ? ' · Custom' : '') + '</small></span><span class="pz-apn">' + apps + '/4 apps</span>' + ic('down') + '</button><div class="pz-ab"></div></div>';
-    }
-    function accBody(p) {
-      var a = p.access, t = function (grp, k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-g="' + grp + '" data-k="' + k + '"><span>' + esc(n) + '</span><i></i></button>'; };
-      return '<div class="pz-al2"><div class="pz-lb">Role</div><div class="pz-seg" role="radiogroup">' + Object.keys(D.ROLES).map(function (r) { return '<button type="button" role="radio" data-role="' + r + '" aria-checked="' + (r === a.role) + '">' + D.ROLES[r].n + '</button>'; }).join('') + '</div>' +
-        '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return t('apps', k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
-        '<div class="pz-lb">Can</div><div class="pz-sws">' + Object.keys(D.CAPS).map(function (k) { return t('caps', k, D.CAPS[k], a.caps[k]); }).join('') + '</div>' +
-        (a.custom ? '<button type="button" class="pz-rst">Reset to ' + esc(D.ROLES[a.role].n) + ' defaults</button>' : '') + '</div>';
-    }
-    box.onclick = function (e) {
-      var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, ab = $('.pz-ab', c);
-      if (e.target.closest('.pz-ah')) { var open = !c.classList.contains('on'); $$('.pz-ac.on', box).forEach(function (x) { x.classList.remove('on'); }); if (open) { D.person(uid).then(function (p) { ab.innerHTML = accBody(p); c.classList.add('on'); }); } return; }
-      var ch = null, sw = e.target.closest('.pz-sw'), rl = e.target.closest('[data-role]');
-      if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); ch = D.access(uid).then(function (a) { var o = {}; o[sw.dataset.g] = Object.assign({}, a[sw.dataset.g]); o[sw.dataset.g][sw.dataset.k] = on; return D.setAccess(uid, o); }); }
-      else if (rl) ch = D.setAccess(uid, { role: rl.dataset.role, apps: undefined, caps: undefined });
-      else if (e.target.closest('.pz-rst')) ch = D.setAccess(uid, null);
-      if (ch) ch.then(function () { return D.person(uid); }).then(function (p) { var n = document.createElement('div'); n.innerHTML = row(p); var nr = n.firstChild; $('.pz-ab', nr).innerHTML = accBody(p); nr.classList.add('on'); c.replaceWith(nr); D.track('perm'); });
-    };
   }
 
-  /* ---------- gear menu: who is signed in, the console, switch and sign out ---------- */
+  /* ---------- Admin (the owner only): everyone who has an account, who is active, roles, apps, access ---------- */
+  function status(r) {
+    var p = r.p, m = p.lastSeen ? (Date.now() - p.lastSeen) / 6e4 : Infinity;
+    if (p.disabled) return ['off', 'Removed'];
+    if (m < 10) return ['now', 'Active now'];
+    if (r.last === D.TODAY) return ['day', 'Today'];
+    if (r.last > D.TODAY - 7) return ['wk', dayAgo(r.last)];
+    return ['old', r.last < 0 ? 'Never' : dayAgo(r.last)];
+  }
+  function adminPage() {
+    var st = { q: '', div: '', f: 'all', open: null, rows: [] };
+    var s = sheet('Admin', '<div class="pz-adm"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="Search name, email or phone" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+      '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div>', 'wide adm');
+    var kp = $('.pz-akp', s), list = $('.pz-alist', s);
+    function load() { return D.usage(true).then(function (rows) { st.rows = rows; draw(); }); }
+    function shown() {
+      var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
+      return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
+        if (st.div && p.team !== st.div) return false;
+        if (st.f === 'act' && !(k === 'now' || k === 'day' || k === 'wk')) return false;
+        if (st.f === 'idle' && !(k === 'old')) return false;
+        if (st.f === 'off' && !p.disabled) return false;
+        return !q || (p.n + p.email + p.phone).toLowerCase().replace(/[()\-\s]/g, '').indexOf(q) >= 0; })
+        .sort(function (a, b) { return (a.p.role === 'owner' ? -1 : 0) - (b.p.role === 'owner' ? -1 : 0) || (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || a.p.n.localeCompare(b.p.n); });
+    }
+    function draw() {
+      var R = st.rows, act = R.filter(function (r) { return !r.p.disabled && r.last > D.TODAY - 7; }).length, now = R.filter(function (r) { return status(r)[0] === 'now'; }).length;
+      var off = R.filter(function (r) { return r.p.disabled; }).length, idle = R.filter(function (r) { return status(r)[0] === 'old'; }).length;
+      kp.innerHTML = [['all', R.length, 'People'], ['act', act, 'Active this week' + (now ? ' · ' + now + ' now' : '')], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
+        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
+      var l = shown();
+      list.innerHTML = l.length ? l.map(row).join('') : '<div class="pz-empty big">' + ic('users') + '<span>' + (R.length ? 'No one matches' : 'No accounts yet') + '</span></div>';
+      if (st.open) { var c = $('.pz-ac[data-u="' + st.open + '"]', list); if (c) { $('.pz-ab', c).innerHTML = detail(st.rows.filter(function (r) { return r.p.id === st.open; })[0]); c.classList.add('on'); } }
+    }
+    function row(r) {
+      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
+      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone) + '</small></span>' +
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span><span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+    }
+    function detail(r) {
+      var p = r.p, a = p.access, own = p.role === 'owner';
+      var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
+      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+        '<span>Joined ' + (p.created ? new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
+        (own ? '<p class="pz-note">This is the owner account. It always has every app and the Admin page.</p>' :
+        '<div class="pz-lb">Role</div><div class="pz-seg" role="radiogroup">' + ['rep', 'manager', 'admin'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
+        '<p class="pz-note pz-rn">' + { rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division’s team board and usage, and post announcements to their division.', admin: 'Admins also see everyone’s team board and usage, and post announcements to any division or everyone.' }[a.role] + '</p>' +
+        '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
+        '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
+    }
+    function change(uid, o, msg) {
+      var r = st.rows.filter(function (x) { return x.p.id === uid; })[0]; if (!r) return;
+      var before = JSON.parse(JSON.stringify(r.p));
+      /* show it right away; put it back if the save fails */
+      if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; }
+      if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; draw();
+      D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
+        function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
+    }
+    s.addEventListener('input', function (e) { if (e.target.type === 'search') { st.q = e.target.value; draw(); } });
+    s.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-f]'); if (f) { st.f = st.f === f.dataset.f ? 'all' : f.dataset.f; draw(); return; }
+      var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
+      var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
+      if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
+      var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (rl.dataset.role === 'admin' ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
+      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = !apps[ap.dataset.app]; change(uid, { apps: apps }); return; }
+      if (e.target.closest('[data-kill]')) {
+        if (p.disabled) { change(uid, { disabled: false }, first(p.n) + ' has access again'); return; }
+        var b = e.target.closest('[data-kill]');
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.innerHTML = ic('lock') + 'Tap again to remove ' + esc(first(p.n)); setTimeout(function () { if (b.isConnected && b.classList.contains('sure')) { b.classList.remove('sure'); b.innerHTML = ic('lock') + 'Remove access'; } }, 3500); return; }
+        change(uid, { disabled: true }, first(p.n) + ' can no longer sign in');
+      }
+    });
+    load();
+  }
+
+  /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
   function menu() {
     var gm = $('.gmenu'); if (!gm || $('.pz-who', gm)) return;
-    var who = document.createElement('div'); who.className = 'pz-who'; who.innerHTML = av(ME) + '<span><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + (D.isDemo() ? ' · Demo' : '') + '</small></span>';
+    var who = document.createElement('div'); who.className = 'pz-who'; who.innerHTML = av(ME) + '<span><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span>';
     gm.insertBefore(who, gm.firstChild);
     var items = [];
-    if (ME.access.caps.usage || ME.access.caps.perms) items.push(['console', 'chart', lv() >= 2 ? 'Org & access' : 'My team']);
-    if (D.isDemo()) items.push(['switch', 'swap', 'Switch person']);
+    if (D.isOwner()) items.push(['admin', 'users', 'Admin']);
+    if (ME.access.caps.usage) items.push(['usage', 'chart', lv() >= 2 ? 'Usage' : 'My division']);
     items.push(['out', 'out', 'Sign out']);
     items.forEach(function (it) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.dataset.pm = it[0]; b.innerHTML = '<span class="mi">' + ic(it[1]) + '</span>' + it[2]; gm.appendChild(b); });
     gm.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pm]'); if (!b) return; var g = $('.gear'); if (g) g.click();
-      if (b.dataset.pm === 'console') setTimeout(consoleSheet, 120);
+      if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
+      else if (b.dataset.pm === 'usage') setTimeout(usageSheet, 120);
       else D.signOut().then(function () { location.reload(); });
     });
   }
@@ -393,5 +468,5 @@
     /* new day, new numbers; the app may sit open for hours */
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);
   }
-  D.session().then(function (me) { if (me) boot(me); else signInScreen().then(boot); });
+  D.session().then(function (me) { if (me && !D.recovering) boot(me); else signInScreen(me ? 'newpw' : null).then(boot); });
 })();

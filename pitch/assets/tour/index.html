@@ -462,12 +462,13 @@ body.dmMode #cFeatsL{opacity:0!important}
 body.f6 #fScrim{background:linear-gradient(270deg,rgba(6,9,11,.62),rgba(6,9,11,.34) 20%,rgba(6,9,11,0) 40%),linear-gradient(90deg,rgba(6,9,11,.58),rgba(6,9,11,.3) 24%,rgba(6,9,11,0) 44%),linear-gradient(0deg,rgba(6,9,11,.55),rgba(6,9,11,0) 24%)}
 html.rl body.f6 #cFeats{width:min(260px,23vw)}
 @media (max-aspect-ratio:1/1) and (max-width:900px){ #cFeatsL{width:min(230px,29vw);gap:22px} html body.f6 #cFeats{width:min(230px,29vw)} }
+@media (max-aspect-ratio:1/1) and (min-width:521px) and (max-width:900px){ html body.f6 #cFeats .feat p{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important} }   /* a long right list would climb into the title */
 @media (max-aspect-ratio:1/1) and (max-width:520px){   /* phone upright: two columns of titles under the product */
   #cFeatsL{left:18px;right:calc(50% + 5px);top:auto;bottom:calc(var(--featB, 300px) + 6px);width:auto;gap:11px;transform:none}
   #cFeatsL .feat{grid-template-columns:28px 1fr;column-gap:9px;text-align:left;align-items:center;transform:translateY(10px)}
   #cFeatsL .feat i{grid-column:1;grid-row:1;width:28px;height:28px} #cFeatsL .feat i svg{width:15px;height:15px}
   #cFeatsL .feat b{grid-column:2;font-size:13px} #cFeatsL .feat p{display:none}
-  html body.f6 #cFeats,html.fl body.f6 #cFeats{left:calc(50% + 5px)!important;right:14px!important} html body.f6 #cFeats .feat b{font-size:13px} html body.f6 #cFeats .feat{column-gap:9px}
+  html body.f6 #cFeats,html.fl body.f6 #cFeats{left:calc(50% + 5px)!important;right:14px!important;width:auto} html body.f6 #cFeats .feat b{font-size:13px} html body.f6 #cFeats .feat{column-gap:9px}
   body.f6 #fScrim{background:linear-gradient(0deg,rgba(6,9,11,.74),rgba(6,9,11,.5) 34%,rgba(6,9,11,0) 56%)}
 }
 @media (max-height:520px){   /* a phone on its side */
@@ -477,6 +478,20 @@ html.rl body.f6 #cFeats{width:min(260px,23vw)}
   html.rl body.f6 #cFeats{width:min(210px,25vw)}
 }
 @media (prefers-reduced-motion:reduce){ #cFeatsL .feat{transform:none!important;transition:opacity .3s} }
+/* a benefit with a demo is a button: a small green play mark on its icon; pressed = the icon dips; running = the icon fills green */
+html body.focus #cFeats.on .feat.fx,body.focus #cFeatsL.on .feat.fx{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none}
+html body #cFeats .feat.fx i,#cFeatsL .feat.fx i{position:relative;transition:transform 140ms var(--ease),background-color .25s,color .25s}
+html body #cFeats .feat.fx i::after,#cFeatsL .feat.fx i::after{content:"";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;
+  background:rgb(5,229,175) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4.6v6.8l5.4-3.4z' fill='%2304110d'/%3E%3C/svg%3E") center/100% no-repeat;
+  box-shadow:0 0 0 2px rgba(6,14,12,.9);transition:opacity .2s,transform .2s}
+html body #cFeats .feat.fx:active i,#cFeatsL .feat.fx:active i{transform:scale(.86)}
+html body #cFeats .feat.fx:active b,#cFeatsL .feat.fx:active b{opacity:.75}
+html body #cFeats .feat.run i,#cFeatsL .feat.run i{background:rgb(5,229,175)!important;color:#04110d!important;box-shadow:0 0 0 0 rgba(5,229,175,.55)!important;animation:fxPulse 1.1s ease-out infinite}
+html body #cFeats .feat.run i::after,#cFeatsL .feat.run i::after{opacity:0;transform:scale(.4)}
+body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!important}   /* a hub benefit demo shows on the 3D glass */
+@keyframes fxPulse{ 0%{box-shadow:0 0 0 0 rgba(5,229,175,.55)} 100%{box-shadow:0 0 0 12px rgba(5,229,175,0)} }
+@media (max-aspect-ratio:1/1) and (max-width:520px), (max-height:520px){ html body #cFeats .feat.fx i::after,#cFeatsL .feat.fx i::after{width:13px;height:13px;right:-4px;bottom:-4px} }
+@media (prefers-reduced-motion:reduce){ html body #cFeats .feat.run i,#cFeatsL .feat.run i{animation:none} }
 </style>
 <div id="fScrim"></div>
 <h2 id="cTitle" aria-hidden="true"></h2>
@@ -717,6 +732,22 @@ FEATS.keypad = [["Control Where You Need It","Arm and disarm from any room with 
 FEATS.plug = [["Power When You Need It","And not when you don’t."],["Lamps on a Schedule","If the alarm trips, lights turn on. It looks like someone’s home."],["One-Tap Routines","Arriving turns the lamp on; bedtime turns everything off."]];
 FEATS.garage = [["Never Forget to Close the Garage","Check it, close it and get alerts from anywhere."],["Auto-Close Every Night","Bedtime locks the doors and closes the garage."],["Open or Closed at a Glance","Right in the Vivint app."]];
 FEATS.ysign = [["Deter Before They Try","A Vivint sign tells would-be intruders the home is protected."],["Professionally Monitored","24/7 monitoring backs every sensor and camera."],["Matching Window Decals","Cover every side of the home."]];
+/* the LEFT list for every product that only had the right one (facts from the Fast Pitch spec copy) */
+{ const left = {
+  ysign: [["First Line of Defense","Many intruders skip a home that shows a security system."],["Easy to Spot","Bold Vivint branding, readable from the curb."],["Pairs With Cameras","A sign and visible cameras deter together."]],
+  chime: [["Never Miss a Visitor","The doorbell chime rings where you are."],["Holiday Chimes","Seasonal tunes ring through the whole home."],["Blends Into Any Room","A small, clean speaker in any outlet."]],
+  motion: [["Audible Panel Alerts","Hear the moment motion is detected."],["Corner Coverage","Mounts in a corner to watch the whole room."],["345MHz Radio","A reliable signal through walls and floors."]],
+  smokeco: [["Loud 85 dB Siren","Wakes the whole house, day or night."],["345MHz Radio","Every alarm gets through, room to room."],["Alerts on Your Phone","Know right away, even when you’re away."]],
+  water: [["Catch Leaks Early","Under sinks, by the water heater or washer."],["Long Battery Life","2+ years on a single battery."],["345MHz Radio","Alerts get through from tight spots."]],
+  fob: [["Smart Actions","One press can set the home just how you like it."],["Instant Response","Every press registers right away."],["Long Battery Life","2+ years on a coin battery."]],
+  pendant: [["Silent Alarm","Hold the button to alert monitoring quietly."],["Wear It All Day","Light and comfortable on the included lanyard."],["24/7 Monitoring","A real person responds, day or night."]],
+  fire: [["HVAC Shuts Off","Slows the spread of smoke through the house."],["Simple Install","Mounts beside your alarm on a bracket."],["Long Battery Life","2+ years on a single battery."]],
+  keypad: [["Backlit Buttons","Easy to read in any light."],["Emergency Buttons","Police, fire and medical, one press away."],["Downcast Status Light","Wakes as you walk up and shows the system state."]],
+  window: [["Discreet Design","Small and clean on any door or window."],["Long Battery Life","2+ years on a coin battery."],["345MHz Radio","A reliable signal through walls and floors."]],
+  glass: [["Three Sensitivity Settings","Tuned to the room, without false alarms."],["Long Battery Life","2+ years on its batteries."],["345MHz Radio","The alert gets through the moment glass shatters."]],
+  plug: [["Extends Your Network","Repeats the Z-Wave signal to your other devices."],["On or Off at a Glance","See its status right in the Vivint app."],["Left-On Alerts","A nudge if something stays on too long."]],
+  garage: [["Let Deliveries In","Open it for a package, then close it behind them."],["Activity Feed","See every open and close, and when."],["Works With Your Opener","Adds to the garage door opener you already have."]] };
+  for(const k in left) FEATS[k] = (FEATS[k] || []).slice(0, 3).concat(left[k]); }
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2229,8 +2260,9 @@ function ficon(t){ t=t.toLowerCase();
 function fillCard(p){ document.body.dataset.fk=p.k;
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
-  const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); void cf.offsetWidth;   /* (both lists come in together once the camera lands: titleTrack) */
-  { const cl = $('#cFeatsL'); cl.classList.remove('on'); cl.innerHTML = p.feats.slice(3,6).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); document.body.classList.toggle('f6', p.feats.length > 3); }
+  fxStop(); const featH = ([t,b]) => { const fx = FXD[p.k] && FXD[p.k][t]; return `<div class="feat${fx ? ' fx' : ''}"${fx ? ` data-fx="${t}" role="button" aria-label="Show ${t}"` : ''}><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`; };   /* a benefit with a demo is a button (play mark) */
+  const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(featH).join(''); void cf.offsetWidth;   /* (both lists come in together once the camera lands: titleTrack) */
+  { const cl = $('#cFeatsL'); cl.classList.remove('on'); cl.innerHTML = p.feats.slice(3,6).map(featH).join(''); document.body.classList.toggle('f6', p.feats.length > 3); }
   const L = vis(), i = L.indexOf(p); $('#cCount').textContent = `${i+1} of ${L.length}`;
   $('#nextName').textContent = L[(i+1)%L.length].name;
   card.querySelector('.c-body').scrollTop = 0;
@@ -2248,6 +2280,7 @@ function focus(p){
   setHint('Drag to look around · Pinch to zoom');
 }
 function overview(fresh){
+  fxStop();
   const from = state.focus; state.focus = null; document.body.classList.remove('focus', 'dofon');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current','false'));
   card.classList.add('away'); $('#cFeats').classList.remove('on'); $('#cFeatsL').classList.remove('on'); $('#back').hidden = true;
@@ -2478,6 +2511,170 @@ const POST = (() => {
   };
 })();
 
+/* ------------------------------------------------------------------ benefit demos
+   Tapping a benefit (one with a play mark) shows it on the 3D product: only where the model in the scene can show it
+   convincingly. One runs at a time for 1.5-3 s, then everything is put back exactly as it was. Leaving the product
+   (‹ › ×, the carousel, Whole home) or starting a live-demo action cancels it at once. FXD[product][benefit title](p, R)
+   builds a run: R.on(t => ...) per frame (t in seconds), R.undo(fn) to put a change back, R.add(obj) for a temporary object
+   (product-local, removed and freed at the end). Positions are in the product's own units (metres, before its display scale). */
+const FX = { run:null, tex:{} };
+function fxTex(kind){ if(FX.tex[kind]) return FX.tex[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = kind === 'beam' ? x.createLinearGradient(0, 0, 0, 128) : x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  const st = { glow:[[0,1],[.3,.45],[1,0]], fan:[[0,.55],[.7,.22],[1,0]], beam:[[0,.9],[.5,.3],[1,0]], pool:[[0,.75],[.6,.5],[.85,.25],[1,0]] }[kind];
+  st.forEach(([o, a]) => g.addColorStop(o, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  if(kind === 'fan'){ x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.6; for(const r of [21, 40, 58]){ x.globalAlpha = 1 - r/80; x.beginPath(); x.arc(64, 64, r, 0, 7); x.stroke(); } x.globalAlpha = 1; }   // range arcs, so it reads as coverage
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (FX.tex[kind] = t); }
+const fxMat = (color, tex, add = true) => new THREE.MeshBasicMaterial({ color, map:tex ? fxTex(tex) : null, transparent:true, opacity:0, depthWrite:false,
+  blending:add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped:false, side:THREE.DoubleSide });
+const fxEase = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+const fxEnv = (t, a, b, fi = .25, fo = .35) => t <= a || t >= b ? 0 : Math.min(1, (t - a)/fi, (b - t)/fo);   // fade in at a, out by b
+/* a soft additive glow (sprite) */
+function fxGlow(R, pos, size, color, normal){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:fxTex('glow'), color, transparent:true, opacity:0, depthWrite:false, blending:normal ? THREE.NormalBlending : THREE.AdditiveBlending, toneMapped:false }));   // normal: reads on a light wall
+  s.position.copy(pos); s.scale.setScalar(size); s.renderOrder = 6; return R.add(s); }
+/* rings that open out (or close in) from a point: sound, alerts, a 360 sweep. o: n, r0, r1, life, gap, at, op, flat (lies level), inward */
+function fxRings(R, pos, color, o = {}){ const n = o.n ?? 3, r0 = o.r0 ?? .02, r1 = o.r1 ?? .12, life = o.life ?? 1.1, gap = o.gap ?? .32, at = o.at ?? 0, op = o.op ?? .75;
+  const geo = new THREE.RingGeometry(.84, 1, 64), ms = [];
+  for(let i = 0; i < n; i++){ const m = new THREE.Mesh(geo, fxMat(color)); m.position.copy(pos); if(o.flat) m.rotation.x = -Math.PI/2; m.renderOrder = 6; m.visible = false; R.add(m, i > 0); ms.push(m); }
+  R.on(t => ms.forEach((m, i) => { const f = (t - at - i*gap)/life; m.visible = f > 0 && f < 1; if(!m.visible) return; const e = o.inward ? 1 - f : f;
+    m.scale.setScalar(r0 + (r1 - r0)*(1 - (1 - e)*(1 - e))); m.material.opacity = op*Math.sin(Math.PI*Math.min(1, f*1.15)); })); }
+/* a flat fan (field of view / coverage), level in the product's xz plane and centred on +z; it sweeps open, holds, fades */
+function fxFan(R, pos, deg, rad, color, o = {}){ const segs = 64, a = deg*Math.PI/180, wall = o.wall, g = new THREE.CircleGeometry(rad, segs, (wall ? -Math.PI/2 : Math.PI/2) - a/2, a); if(!wall) g.rotateX(Math.PI/2);   // wall: on the wall plane, opening downward
+  const m = R.add(new THREE.Mesh(g, fxMat(color, 'fan'))); m.position.copy(pos); m.rotation.x = o.tilt || 0; m.renderOrder = 5;
+  const at = o.at ?? 0, sw = o.sweep ?? .8, end = o.end ?? 2.4;
+  R.on(t => { const f = Math.min(1, Math.max(0, (t - at)/sw)); g.setDrawRange(0, 3*Math.max(1, Math.ceil(segs*fxEase(f)))); m.material.opacity = (o.op ?? .5)*fxEnv(t, at, end, .15, .5); }); return m; }
+/* an emissive glow on meshes (own values saved and put back): returns k => set (0 = as it was) */
+function fxEmit(R, meshes, hex, tint = 0){ const mats = []; meshes.filter(Boolean).forEach(o => o.traverse(m => { if(m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { if(x.emissive && !mats.includes(x)) mats.push(x); }); }));
+  const s = mats.map(m => [m, m.emissive.getHex(), m.emissiveIntensity, m.color ? m.color.getHex() : null]), C = new THREE.Color(hex);
+  R.undo(() => s.forEach(([m, e, i, c]) => { m.emissive.setHex(e); m.emissiveIntensity = i; if(c != null) m.color.setHex(c); }));
+  return k => s.forEach(([m, e, i, c]) => { if(k <= .001){ m.emissive.setHex(e); m.emissiveIntensity = i; if(c != null) m.color.setHex(c); return; }
+    m.emissive.copy(C); m.emissiveIntensity = k; if(tint && c != null) m.color.setHex(c).lerp(C, Math.min(1, tint*k)); }); }
+/* the camera's own view at night: the picture turns night-vision green for a moment */
+function fxNight(R, at = .5, end = 2.6){ const cv = renderer.domElement; R.undo(() => { cv.style.filter = ''; });
+  R.on(t => { const k = fxEnv(t, at, end, .3, .4); cv.style.filter = k > .01 ? `grayscale(${k}) sepia(${k}) hue-rotate(${(68*k).toFixed(1)}deg) saturate(${(1 + 1.8*k).toFixed(2)}) brightness(${(1 + .45*k).toFixed(2)}) contrast(${(1 + .12*k).toFixed(2)})` : ''; }); }
+const hubScreen = () => { let s = null; byKey.hub && byKey.hub.model.traverse(o => { if(!s && o.isMesh && o.geometry.type === 'PlaneGeometry' && Math.abs((o.geometry.parameters || {}).width - .1513) < 1e-4) s = o; }); return s; };
+/* the hub's glass for a moment: armed (orange shield) or a sensor alert (door opened) */
+function fxHubScreen(R, kind, end){ const s = hubScreen(); if(!s) return; const m = s.material, map0 = m.map, em0 = m.emissiveMap;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 620; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif', col = kind === 'armed' ? '#ff8a1f' : '#05E5AF';
+  const draw = k => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 900); g.addColorStop(0, kind === 'armed' ? '#3a1c08' : '#0b2a20'); g.addColorStop(.6, '#050807'); g.addColorStop(1, '#000');
+    x.fillStyle = g; x.fillRect(0, 0, 1024, 620); x.textBaseline = 'alphabetic';
+    if(kind === 'armed'){ const sx = 512, sy = 250, r = 120*(.9 + .1*k); x.beginPath(); x.moveTo(sx, sy - r); x.lineTo(sx + r*.86, sy - r*.62); x.lineTo(sx + r*.86, sy + r*.05); x.quadraticCurveTo(sx + r*.78, sy + r*.75, sx, sy + r*1.05);
+      x.quadraticCurveTo(sx - r*.78, sy + r*.75, sx - r*.86, sy + r*.05); x.lineTo(sx - r*.86, sy - r*.62); x.closePath(); x.fillStyle = col; x.fill();
+      x.strokeStyle = '#2a1405'; x.lineWidth = 22; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(sx - 46, sy + 6); x.lineTo(sx - 10, sy + 42); x.lineTo(sx + 52, sy - 26); x.stroke();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '500 72px ' + F; x.fillText('Armed Stay', 512, 500); x.font = '400 36px ' + F; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('Doors locked · Sensors on', 512, 560); }
+    else { x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.roundRect(90, 150, 844, 320, 40); x.fill(); x.strokeStyle = col; x.lineWidth = 4; x.stroke();
+      x.fillStyle = col; x.beginPath(); x.roundRect(140, 220, 150, 180, 16); x.fill(); x.fillStyle = '#04110d'; x.beginPath(); x.arc(258, 318, 10, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = '600 70px ' + F; x.fillText('Front Door', 340, 290); x.font = '400 50px ' + F; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('Opened · just now', 340, 370); }
+    t.needsUpdate = true; };
+  draw(1); m.map = m.emissiveMap = t; m.needsUpdate = true; document.body.classList.add('fxHub');   // the live hub docked on the glass steps aside meanwhile
+  R.undo(() => { m.map = map0; m.emissiveMap = em0; m.needsUpdate = true; t.dispose(); document.body.classList.remove('fxHub'); }); R.on(tt => { if(kind === 'armed' && tt < .6) draw(tt/.6); if(tt > end){ m.map = map0; m.emissiveMap = em0; document.body.classList.remove('fxHub'); } }); }
+const FXP = {   // where things are on each model (product-local metres)
+  dbcp:{ lens:V(0, .0451, .037), ring:V(0, -.045, .037), face:V(0, 0, .037) }, smokeco:{ face:V(0, 0, .072) }, fire:{ mic:V(0, .008, .026) },
+  motion:{ lens:V(0, .012, .051) }, glass:{ face:V(0, -.006, .024) }, water:{ top:V(0, .026, 0) }, chime:{ face:V(0, 0, .032), led:V(0, .0357, .031) },
+  window:{ sensor:V(0, 0, .014) }, icp:{ lens:V(0, .074, .026), led:V(0, .0979, .025) }, pendant:{ btn:V(0, -.163, .022) }, fob:{ top:V(0, .014, .01) },
+  therm:{ face:V(0, 0, .024), btn:V(.058, .006, .012) }, hub:{ face:V(-.003, .015, .024) }, keypad:{ em:[-.0211, 0, .0211].map(x => V(x, -.0524, .021)), slot:V(0, -.082, .012) },
+  plug:{ led:V(0, .015, .039) }, garage:{ face:V(0, -.003, .04) } };
+const fxParts = p => (p.model && p.model.userData.parts) || {};
+const fxAt = (p, o, dz = 0) => { const c = new THREE.Box3().setFromObject(o).getCenter(V(0, 0, 0)); p.model.updateMatrixWorld(true); const l = p.model.worldToLocal(c); l.z += dz; return l; };   // a part's centre, product-local
+const headGlass = p => (p.model.userData.headPose && p.model.userData.headPose.glass.clone()) || V(0, .06, .13);
+const ringMeshes = p => { const a = []; p.model.traverse(o => { if(o.isMesh && o.userData.ring) a.push(o); }); return a; };
+/* a camera's red light ring: each ring mesh gets its own copy of its material for the run (the cameras share one otherwise) */
+function fxRing(R, p, red = 0xff2a1f){ const ms = ringMeshes(p); ms.forEach(o => { const m0 = o.material; o.material = m0.clone(); o.material.emissiveMap = null; R.undo(() => { o.material.dispose(); o.material = m0; }); });
+  return k => ms.forEach(o => { o.material.emissive.setHex(red); o.material.emissiveIntensity = 1.6*k; }); }
+const fx_deter = (pos, sz) => (p, R) => { R.dur = 2.6; const ring = fxRing(R, p), g = fxGlow(R, pos(p), sz, 0xff2a1f);
+  fxRings(R, pos(p), 0xff3b30, { n:4, r0:sz*.15, r1:sz*.9, life:1, gap:.28, at:.2 });
+  R.on(t => { const b = t < 2.2 ? (Math.sin(t*Math.PI*6) > 0 ? 1 : .08) : 0; ring(b); g.material.opacity = .55*b*fxEnv(t, 0, 2.3, .05, .1); }); };
+const fx_talk = (pos, sz) => (p, R) => { R.dur = 2.4; fxRings(R, pos(p), 0xbff8e8, { n:5, r0:sz*.12, r1:sz, life:1.1, gap:.26, op:.42 }); };
+const fx_night = (pos) => (p, R) => { R.dur = 3; const g = fxGlow(R, pos(p), .05, 0xff3020); fxNight(R, .45, 2.7); R.on(t => { g.material.opacity = .5*fxEnv(t, 0, 2.8, .3, .3); }); };
+const fx_siren = (pos, col, sz, n = 4) => (p, R) => { R.dur = 2.5; fxRings(R, pos(p), col, { n, r0:sz*.2, r1:sz, life:1.1, gap:.3 }); };
+/* the thermostat's set point counting to `to`, then back */
+function thermTo(R, p, to, o = {}){ const P = fxParts(p); if(!P.setState) return; const s0 = P.getState(); R.undo(() => P.setState(s0)); const from = s0.setpoint ?? 75; to = to(from);
+  R.on(t => { const up = Math.min(1, Math.max(0, (t - (o.at ?? .25))/(o.go ?? .9))), dn = Math.min(1, Math.max(0, (t - (o.back ?? 2.3))/.5)), sp = Math.round(from + (to - from)*(up - dn*up));
+    if(sp !== P.getState().setpoint){ P.setState({ setpoint:sp, mode:sp < (s0.current ?? 73) ? 'cool' : sp > (s0.current ?? 73) ? 'heat' : s0.mode }); } }); }
+const FXD = {
+  dbcp:{ 'Smart Deter™':fx_deter(p => FXP.dbcp.ring, .09), '180° Field of View':(p, R) => { R.dur = 2.6; fxFan(R, V(0, .0451, .004), 180, .3, 0x7ff3d6, { wall:true, end:2.5, op:.5 }); },
+    'Two-Way Talk':fx_talk(p => FXP.dbcp.face, .11), 'Sees After Dark':fx_night(p => FXP.dbcp.lens) },
+  ocp:{ 'Smart Deter™':fx_deter(headGlass, .14), 'Two-Way Talk':fx_talk(headGlass, .15), 'Sees After Dark':fx_night(headGlass) },
+  icp:{ '150° HD Field of View':(p, R) => { R.dur = 2.6; fxFan(R, FXP.icp.lens, 150, .34, 0x7ff3d6, { tilt:.08, end:2.5, op:.7 }); }, 'Two-Way Talk':fx_talk(p => FXP.icp.lens, .13), 'Sees After Dark':fx_night(p => FXP.icp.lens) },
+  ocspot:{
+    'Up to 1800-lumens':(p, R) => spotRun(p, R, (z, i, t) => fxEnv(t, .1, 2.6, .3, .4)),
+    'Controllable Lighting Zones':(p, R) => spotRun(p, R, (z, i, t, n) => { const a = .15 + i*.42; return fxEnv(t, a, a + .55, .12, .15) + fxEnv(t, .15 + n*.42 + .1, 3, .2, .35); }, 3.2),
+    'Intelligent Person Tracking':(p, R) => spotRun(p, R, (z, i, t, n) => { const u = (1 - Math.cos(Math.min(1, t/2.6)*Math.PI*2))/2*(n - 1); return Math.max(0, 1 - Math.abs(u - i)*1.4)*fxEnv(t, 0, 2.9, .2, .3); }, 3),
+    'Smart Deter™ Built In':(p, R) => spotRun(p, R, (z, i, t) => t < 2.2 ? (Math.floor(t*12) % 2 ? 1 : .05) : 0, 2.4, true) },
+  lock:{ 'Up to 50 Unique Codes':(p, R) => { R.dur = 2.7; const P = fxParts(p), code = [1, 2, 3, 4].map(d => (P.keys || []).find(k => k.name === 'key' + d)).filter(Boolean);
+      const ks = code.map(k => fxGlow(R, fxAt(p, k, .003), .022, 0x05e5af)), leds = (P.led || []).map(m => fxGlow(R, fxAt(p, m, .002), .02, 0x05e5af));
+      R.on(t => { ks.forEach((g, i) => { const a = .2 + i*.38; g.material.opacity = fxEnv(t, a, a + .55, .05, .3); }); leds.forEach(g => { g.material.opacity = fxEnv(t, 1.85, 2.65, .08, .3); }); }); },
+    'Locks Itself':(p, R) => { R.dur = 2.2; const P = fxParts(p), gs = [...(P.keys || []), ...(P.led || [])].map(k => fxGlow(R, fxAt(p, k, .003), .02, 0xff7a1a));
+      R.on(t => { const b = Math.sin(Math.min(1, t/1.8)*Math.PI*3) ** 2*fxEnv(t, 0, 2, .05, .2); gs.forEach(g => { g.material.opacity = .9*b; }); }); } },
+  therm:{ 'Dynamic Temperature Control':(p, R) => { R.dur = 3; thermTo(R, p, f => f - 3, { go:1, back:2.3 }); },
+    'Side Button Control':(p, R) => { R.dur = 2.8; const P = fxParts(p), g = fxGlow(R, FXP.therm.btn, .03, 0x05e5af); thermTo(R, p, f => f + 2, { at:.35, go:.7, back:2.2 });
+      R.on(t => { g.material.opacity = .8*(fxEnv(t, .1, .5, .05, .2) + fxEnv(t, .55, .95, .05, .2)); }); },
+    'Saves While You’re Away':(p, R) => { R.dur = 3; thermTo(R, p, f => f === 78 ? 80 : 78, { go:.9, back:2.3 }); } },
+  hub:{ 'Always-Ready Command Center':(p, R) => { R.dur = 2.8; fxHubScreen(R, 'armed', 2.75); },
+    'Security Sensor Alerts':(p, R) => { R.dur = 2.8; fxHubScreen(R, 'alert', 2.75); fxRings(R, FXP.hub.face, 0x9ff6dd, { n:3, r0:.085, r1:.14, life:1.1, gap:.35, at:.2, op:.35 }); } },
+  garage:{ 'Auto-Close Every Night':(p, R) => { R.dur = 2.8; const P = fxParts(p), leds = fxEmit(R, P.leds || [], 0xdfff1a, .6); fxRings(R, FXP.garage.face, 0xf3ffb0, { n:4, r0:.03, r1:.15, life:.9, gap:.55, at:.1, op:.5 });
+      R.on(t => leds(t < 2.5 ? (Math.floor(t*4) % 2 ? .3 : 2.2) : 0)); } },
+  plug:{ 'Power When You Need It':(p, R) => { R.dur = 2.8; if(!PLUG_LAMP) return; const k0 = (window.__demo && window.__demo.LAMP) ? window.__demo.LAMP.k : 0, k1 = k0 > .5 ? 0 : 1;
+      const g = fxGlow(R, FXP.plug.led, .035, 0x05e5af, true); R.undo(() => PLUG_LAMP.set(k0));   // the plug's LED, and the real floor lamp on it switches (it stands beside the camera)
+      R.on(t => { const a = Math.min(1, Math.max(0, (t - .35)/.45)), b = Math.min(1, Math.max(0, (t - 2.15)/.45)), k = k0 + (k1 - k0)*a*(1 - b); PLUG_LAMP.set(k); g.material.opacity = .9*fxEnv(t, .1, 2.7, .08, .3); }); } },
+  keypad:{ 'Backlit Buttons':(p, R) => { R.dur = 2.6; const P = fxParts(p), all = [P.stay, P.away, ...(P.keys || []).slice(0, 9), P.clear, (P.keys || [])[9]].filter(Boolean), f = all.map(k => fxEmit(R, [k], 0x9ff6dd, .35));
+      R.on(t => f.forEach((s, i) => s(.7*fxEnv(t, .1 + i*.05, 2.4, .2, .4)))); },
+    'Emergency Buttons':(p, R) => { R.dur = 2.4; const gs = FXP.keypad.em.map(q => fxGlow(R, q, .03, 0xff2a1f)); R.on(t => gs.forEach((g, i) => { g.material.opacity = .95*(Math.sin((t - i*.12)*Math.PI*3) > 0 ? 1 : .15)*fxEnv(t, i*.12, 2.2, .05, .2); })); },
+    'Downcast Status Light':(p, R) => { R.dur = 2.6; const P = fxParts(p), s = fxEmit(R, [P.slot], 0x05e5af), g = fxGlow(R, FXP.keypad.slot, .09, 0x05e5af); g.scale.set(.12, .07, 1);
+      R.on(t => { const k = fxEnv(t, .1, 2.5, .4, .5); s(1.6*k); g.material.opacity = .7*k; }); } },
+  smokeco:{ 'Smoke & CO Detection':(p, R) => { R.dur = 2.6; const g = fxGlow(R, FXP.smokeco.face, .2, 0xff2a1f, true); R.on(t => { g.material.opacity = .75*(.35 + .55*Math.abs(Math.sin(t*Math.PI*1.6)))*fxEnv(t, 0, 2.5, .2, .3); }); },
+    'Loud 85 dB Siren':fx_siren(() => FXP.smokeco.face, 0xff3b30, .3, 5) },
+  fire:{ 'Monitors Your Existing Alarms':(p, R) => { R.dur = 2.6; fxRings(R, FXP.fire.mic, 0xffd0c8, { n:4, r0:.008, r1:.085, life:.9, gap:.25, inward:true, op:.6 }); const g = fxGlow(R, FXP.fire.mic, .06, 0x05e5af, true);
+      R.on(t => { g.material.opacity = .8*fxEnv(t, 1.6, 2.5, .1, .4); }); } },
+  water:{ 'Instant Alerts':(p, R) => { R.dur = 3; const pd = R.add(new THREE.Mesh(new THREE.CircleGeometry(1, 48), fxMat(0x4aa8ff, 'pool', false))); pd.rotation.x = -Math.PI/2; pd.position.set(.01, .0015, .006); pd.renderOrder = 4;
+      fxRings(R, FXP.water.top, 0x6fd6ff, { n:3, r0:.04, r1:.13, life:1, gap:.35, at:.9, flat:true, op:.6 });
+      R.on(t => { const k = Math.min(1, t/1.1); pd.scale.setScalar(.03 + .07*fxEase(k)); pd.material.opacity = .55*fxEnv(t, 0, 2.9, .2, .5); }); },
+    'Freeze Detection':(p, R) => { R.dur = 2.6; const f = fxEmit(R, [p.model], 0x7fd4ff, .25), g = fxGlow(R, FXP.water.top, .14, 0x7fd0ff, true);
+      R.on(t => { const k = fxEnv(t, .1, 2.5, .5, .5); f(.55*k); g.material.opacity = .45*k; }); } },
+  chime:{ 'Hub Alerts in Every Room':fx_siren(() => FXP.chime.face, 0xbff8e8, .13),
+    'Holiday Chimes':(p, R) => { R.dur = 2.6; fxRings(R, FXP.chime.face, 0xff3b30, { n:3, r0:.03, r1:.13, life:1.1, gap:.6 }); fxRings(R, FXP.chime.face, 0x2bd96b, { n:3, r0:.03, r1:.13, life:1.1, gap:.6, at:.3 }); } },
+  motion:{ 'Corner Coverage':(p, R) => { R.dur = 2.6; fxFan(R, FXP.motion.lens, 90, .5, 0x7ff3d6, { tilt:.42, end:2.5, op:.45 }); },
+    'Audible Panel Alerts':(p, R) => { R.dur = 2.4; const g = fxGlow(R, FXP.motion.lens, .06, 0xff3b30, true); fxRings(R, FXP.motion.lens, 0xbff8e8, { n:3, r0:.04, r1:.12, life:1, gap:.35, at:.35, op:.55 });
+      R.on(t => { g.material.opacity = .7*fxEnv(t, 0, .7, .05, .3); }); } },
+  window:{ 'Audible Panel Alerts':(p, R) => { R.dur = 2.4; fxRings(R, FXP.window.sensor, 0xbff8e8, { n:3, r0:.03, r1:.075, life:1, gap:.35, at:.1, op:.5 }); } },
+  glass:{ 'Whole-Room Protection':(p, R) => { R.dur = 2.8; fxRings(R, FXP.glass.face, 0x7ff3d6, { n:4, r0:.05, r1:.26, life:1.4, gap:.35, op:.6 }); },
+    'Alarm the Moment Glass Breaks':(p, R) => { R.dur = 2.6; fxRings(R, FXP.glass.face, 0xe8fbff, { n:3, r0:.01, r1:.13, life:.7, gap:.18, inward:true, op:.7 }); const g = fxGlow(R, FXP.glass.face, .12, 0xff2a1f, true);
+      R.on(t => { g.material.opacity = .7*(Math.sin(t*Math.PI*5) > 0 ? 1 : .25)*fxEnv(t, 1.1, 2.5, .05, .3); }); } },
+  pendant:{ 'Help Is One Press Away':(p, R) => { R.dur = 2.6; const g = fxGlow(R, FXP.pendant.btn, .045, 0xff2a1f, true); fxRings(R, FXP.pendant.btn, 0xff3b30, { n:3, r0:.015, r1:.11, life:1, gap:.35, at:.45 });
+      R.on(t => { g.material.opacity = .9*fxEnv(t, .1, 2.4, .1, .4); }); } },
+  fob:{ 'Panic Button':(p, R) => { R.dur = 2.4; const g = fxGlow(R, FXP.fob.top, .08, 0xff2a1f); fxRings(R, FXP.fob.top, 0xff3b30, { n:3, r0:.02, r1:.1, life:.9, gap:.3, at:.3, flat:true });
+      R.on(t => { g.material.opacity = .85*(Math.sin(t*Math.PI*5) > 0 ? 1 : .2)*fxEnv(t, 0, 2.2, .05, .2); }); },
+    'Arm or Disarm Without the Panel':(p, R) => { R.dur = 2.2; const g = fxGlow(R, FXP.fob.top, .07, 0x05e5af); fxRings(R, FXP.fob.top, 0x05e5af, { n:2, r0:.02, r1:.1, life:1, gap:.35, at:.25, flat:true });
+      R.on(t => { g.material.opacity = .8*fxEnv(t, .05, 1.2, .08, .5); }); } },
+};
+/* Spotlight Pro: its own LED zones light (and a soft beam leaves each); lvl(zone, i, t, n) = 0..1 */
+function spotRun(p, R, lvl, dur = 2.9, red = false){ R.dur = dur; const Z = (p.model.userData.spotZones || []), n = Z.length;
+  const geo = new THREE.ConeGeometry(1, 1, 28, 1, true); geo.translate(0, -.5, 0);
+  const zs = Z.map(z => { const d = z.die, s = [d.emissive.getHex(), d.emissiveIntensity]; R.undo(() => { d.emissive.setHex(s[0]); d.emissiveIntensity = s[1]; });
+    const m = R.add(new THREE.Mesh(geo, fxMat(0xfff0d2, 'beam')), true); const dir = z.dir.clone().setY(z.dir.y - .55).normalize(); m.position.copy(z.pos); m.quaternion.setFromUnitVectors(V(0, -1, 0), dir); m.scale.set(.32, .9, .32); m.renderOrder = 5; return { z, d, m }; });
+  if(n) R.undo(() => geo.dispose());
+  const ring = red ? fxRing(R, p) : null;
+  R.on(t => { zs.forEach(({ z, d, m }, i) => { const k = Math.max(0, Math.min(1, lvl(z, i, t, n))); d.emissive.setHex(0xfff2dc); d.emissiveIntensity = .2 + 3.2*k; m.material.opacity = .3*k; m.visible = k > .01; });
+    if(ring) ring(t < dur - .2 ? (Math.floor(t*12) % 2 ? 1 : .05) : 0); }); }
+function fxStop(){ const R = FX.run; if(!R) return; FX.run = null;
+  for(const f of R.undos.reverse()) try { f(); } catch(e){}
+  for(const o of R.objs){ o.removeFromParent(); if(o.material) o.material.dispose(); if(o.geometry && !o.userData.fxShared) o.geometry.dispose(); }
+  document.querySelectorAll('#cFeats .feat.run,#cFeatsL .feat.run').forEach(e => e.classList.remove('run')); }
+function fxPlay(p, title, el){
+  const make = FXD[p.k] && FXD[p.k][title]; if(!make || state.focus !== p) return;
+  if(FX.run && FX.run.title === title && FX.run.p === p) return;   // tapped again while it runs: let it finish
+  fxStop(); const R = FX.run = { p, title, el, t0:performance.now(), dur:2.5, steps:[], undos:[], objs:[],
+    on(f){ this.steps.push(f); }, undo(f){ this.undos.push(f); }, add(o, shared){ if(shared) o.userData.fxShared = true; this.objs.push(o); p.model.add(o); return o; } };
+  try { make(p, R); } catch(e){ console.warn('demo', p.k, title, e); fxStop(); return; }
+  el.classList.add('run'); }
+function fxStep(now){ const R = FX.run; if(!R) return;
+  if(state.focus !== R.p || document.body.classList.contains('dmMode') || (window.__demo && window.__demo.MODE && (window.__demo.MODE.run || window.__demo.MODE.kind))){ fxStop(); return; }
+  const t = (now - R.t0)/1000; if(t >= R.dur){ fxStop(); return; }
+  for(const f of R.steps) f(t); }
+/* the benefit lists: a benefit with a demo is a button */
+for(const id of ['#cFeats', '#cFeatsL']) $(id).addEventListener('click', e => { const el = e.target.closest('.feat.fx'); if(!el || !state.focus) return; e.stopPropagation(); fxPlay(state.focus, el.dataset.fx, el); });
+$('#card').addEventListener('click', () => fxStop(), true);   // the product bar (‹ › ×, the device's own controls) always wins
+
 /* ------------------------------------------------------------------ loop */
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = state.walk ? walkFov() : baseFov(); camera.updateProjectionMatrix(); }
 let refitT = 0;
@@ -2496,7 +2693,7 @@ function frame(now){   /* nothing that goes wrong inside one frame may stop the 
 }
 function frame0(now){
   const dt = Math.min(.05,(now-last)/1000); last = now;
-  stepFly(now); stepWalk(now);
+  stepFly(now); stepWalk(now); fxStep(now);
   if(!state.fly && !state.walk){
     if(!state.focus && !reduceMotion && now - state.idleAt > 8000){ controls.autoRotate = true; controls.autoRotateSpeed = .35; }
     controls.update();

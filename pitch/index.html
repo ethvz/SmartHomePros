@@ -2653,9 +2653,14 @@ if(window.visualViewport) visualViewport.addEventListener('resize',fit);
   const save=ok=>{ try{ localStorage.setItem(K,JSON.stringify({t:Date.now(),w:where(),ok})); }catch(e){} };
   setInterval(()=>{ if(!document.hidden) save(false); },1000);
   addEventListener('pagehide',()=>save(true)); document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(true); }); }
-{ let n=0,tm,el=null; document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#barlogo')) return; n++; clearTimeout(tm); tm=setTimeout(()=>n=0,900); if(n<5) return; n=0;
-  if(el){ el.remove(); el=null; return; } el=document.createElement('div'); el.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.85);color:#05E5AF;font:12px/1.4 "Vivint Sans",Helvetica,Arial,sans-serif;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre';
-  document.documentElement.appendChild(el); const up=()=>{ if(!el) return; const d=window.__diag||{}, st=document.querySelector('#stage'); el.textContent='build '+(window.FPV||'')+'\n'+Object.entries(d).map(([k,v])=>k+': '+v).join('\n')+'\nscale: '+((st.style.transform.match(/scale\(([\d.]+)/)||[])[1]||'')+'\nW: '+st.style.width; setTimeout(up,500); }; up(); },true); }
+/* screen readout (build, sizes, safe areas): hold the Vivint logo for a second (a tap goes home), or open Fast Pitch with ?diag */
+{ let el=null,hold=0,eat=0; const tog=()=>{ if(el){ el.remove(); el=null; return; } el=document.createElement('div'); el.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.85);color:#05E5AF;font:12px/1.4 "Vivint Sans",Helvetica,Arial,sans-serif;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre';
+  document.documentElement.appendChild(el); const up=()=>{ if(!el) return; const d=window.__diag||{}, st=document.querySelector('#stage'); el.textContent='build '+(window.FPV||'')+'\n'+Object.entries(d).map(([k,v])=>k+': '+v).join('\n')+'\nscale: '+((st.style.transform.match(/scale\(([\d.]+)/)||[])[1]||'')+'\nW: '+st.style.width; setTimeout(up,500); }; up(); };
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#barlogo')) return; clearTimeout(hold); hold=setTimeout(()=>{ eat=Date.now()+1500; try{navigator.vibrate&&navigator.vibrate(10);}catch(_){} tog(); },900); },true);
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(hold),true));
+  ['click','pointerup'].forEach(t=>document.addEventListener(t,e=>{ if(Date.now()<eat&&e.target.closest&&e.target.closest('#barlogo')){ e.preventDefault(); e.stopImmediatePropagation(); } },true));
+  document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#barlogo')) e.preventDefault(); },true);
+  if(/[?&#]diag\b/.test(location.search+location.hash)) setTimeout(tog,600); }
 /* iOS home-screen app: after the app switcher (or the home-indicator bar popping up) Safari can report a smaller screen for a moment
    and never sends a resize back. Re-measure from scratch when the app comes back, and keep a cheap watch on the real size. */
 { const meas=()=>{ const pr=document.getElementById('safeProbe'); if(pr) pr.remove(); const b=safeBox(); return [innerWidth,innerHeight,screen.width,screen.height,Math.round(b.w),Math.round(b.h),Math.round(b.y)].join(','); };
@@ -5964,4 +5969,4 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=9c79131d"><script src="../nav/shpnav.js?v=9c79131d" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=61ad0b2f"><script src="../nav/shpnav.js?v=61ad0b2f" defer></script>

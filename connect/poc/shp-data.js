@@ -1,56 +1,39 @@
-/* Smart Home Pros data layer (proof of concept).
-   Every screen reads and writes through window.SHPData, never straight from storage or an API. Today it runs on DEMO data
-   (a made-up org, numbers generated per rep per day, everything else kept on this device). When the real services are ready,
-   set SHPData.config.source = 'live' (plus the Okta and API settings below): the same calls then go to the API, which reads
-   Snowflake, and nothing in the screens changes. The API contract is in connect/poc/README.md.
-   All calls return Promises so demo and live behave the same. */
+/* Smart Home Pros accounts and data (window.SHPData).
+   Every screen reads and writes through here, never straight from storage or a server.
+   Accounts: email + password, with name, phone and sales division. Two places they can live:
+   - SERVER (Supabase): set config.supabase.url and .key (the project's URL and its public "anon" key) and run
+     connect/poc/supabase.sql once in that project. Then accounts work on every device, and the admin page sees everyone.
+   - THIS DEVICE (until the server is set): the same screens, with accounts saved in this browser only (passwords hashed).
+   The first account ever created is the owner: the only person who sees the Admin page.
+   FP+ numbers are still SAMPLE numbers (made up per person per day) until Pulse / Snowflake is connected.
+   All calls return Promises. */
 (function () {
   'use strict';
   var config = {
-    source: 'demo',                       /* 'demo' | 'live' */
-    api: '',                              /* live: base URL of the SHP API, e.g. https://api.smarthomepros.com */
-    okta: { issuer: '', clientId: '', redirectUri: location.origin + location.pathname, scopes: 'openid profile email groups' }
+    supabase: { url: '', key: '' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
   };
+  var SERVER = function () { return !!(config.supabase.url && config.supabase.key); };
 
-  /* ---------- roles: each level sees its own people and everyone under them ---------- */
-  var ROLES = {
-    rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, regional: { n: 'Regional', lv: 2 }, admin: { n: 'Admin', lv: 3 }
-  };
+  /* ---------- roles, divisions, apps ---------- */
+  var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
+  var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph' };
+  var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };
-  var CAPS = { post: 'Send announcements', usage: 'See app usage', perms: 'Change access' };
-  /* what each role gets by default; an admin can change any single person (their overrides are kept per person) */
-  function roleDefaults(role) {
-    var lv = ROLES[role].lv;
-    return { apps: { pitch: true, recruit: lv >= 1, pulse: true, book: true }, caps: { post: lv >= 1, usage: lv >= 1, perms: lv >= 3 } };
-  }
+  var ALL_APPS = { pitch: true, recruit: true, pulse: true, book: true };
+  /* what a role can do (apps are set per person by the owner) */
+  function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
 
-  /* ---------- demo org (made-up people) ---------- */
-  var TEAMS = [{ id: 'summit', n: 'Summit' }, { id: 'ridge', n: 'Ridge' }, { id: 'canyon', n: 'Canyon' }];
-  var REPS = {
-    summit: ['Kai Morgan', 'Lena Ortiz', 'Owen Pratt', 'Maya Chen', 'Eli Brooks', 'Nora Vance', 'Cole Dunn'],
-    ridge: ['Ivy Larsen', 'Jace Holt', 'Ruby Kemp', 'Theo Marsh', 'Ada Price', 'Finn Walsh', 'Zoe Hart'],
-    canyon: ['Liam Cross', 'Ava Stone', 'Miles Ford', 'Sage Rivers', 'Luca Bell', 'Ella Shaw', 'Remy Cole']
-  };
-  var PEOPLE = [{ id: 'u-admin', n: 'Casey Admin', role: 'admin', team: null, region: 'provo' },
-    { id: 'u-reg', n: 'Jordan Hale', role: 'regional', team: null, region: 'provo' },
-    { id: 'u-m-summit', n: 'Avery Brooks', role: 'manager', team: 'summit', region: 'provo' },
-    { id: 'u-m-ridge', n: 'Marcus Reed', role: 'manager', team: 'ridge', region: 'provo' },
-    { id: 'u-m-canyon', n: 'Taylor Quinn', role: 'manager', team: 'canyon', region: 'provo' }];
-  TEAMS.forEach(function (t) { REPS[t.id].forEach(function (n, i) { PEOPLE.push({ id: 'u-' + t.id + '-' + i, n: n, role: 'rep', team: t.id, region: 'provo' }); }); });
-  var BY = {}; PEOPLE.forEach(function (p) { BY[p.id] = p; });
-  function teamName(id) { var t = TEAMS.filter(function (x) { return x.id === id; })[0]; return t ? t.n : ''; }
-
-  /* ---------- device storage (demo only) ---------- */
+  /* ---------- storage on this device ---------- */
   var NS = 'shpd_';
   function get(k, d) { try { var v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function put(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
+  function put(k, v) { try { if (v == null) localStorage.removeItem(NS + k); else localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
 
   /* ---------- dates (local, weeks start Monday) ---------- */
   function dayNum(d) { d = d || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function fromDay(n) { var u = new Date(n * 864e5); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
   var TODAY = dayNum();
 
-  /* ---------- demo numbers: the same rep on the same day always gets the same FP+ ---------- */
+  /* ---------- sample FP+ numbers: the same person on the same day always gets the same number ---------- */
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rnd(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function skill(uid) { return .55 + rnd(hash(uid + 'skill'))() * 1.1; }
@@ -62,146 +45,248 @@
     return v;
   }
   function sum(uid, a, b) { var s = 0; for (var n = a; n <= b; n++) s += fpDay(uid, n); return s; }
-  function periodStarts() {
-    var t = fromDay(TODAY), dow = (t.getDay() + 6) % 7;
-    return { wtd: TODAY - dow, mtd: dayNum(new Date(t.getFullYear(), t.getMonth(), 1)), ytd: dayNum(new Date(t.getFullYear(), 0, 1)) };
-  }
+  function periodStarts() { var t = fromDay(TODAY), dow = (t.getDay() + 6) % 7; return { wtd: TODAY - dow, mtd: dayNum(new Date(t.getFullYear(), t.getMonth(), 1)), ytd: dayNum(new Date(t.getFullYear(), 0, 1)) }; }
   var CACHE = {};
   function statsFor(uid) {
     var c = CACHE[uid]; if (c && c.day === TODAY) return c;
     var p = periodStarts(), days = [];
     for (var n = TODAY - 29; n <= TODAY; n++) days.push({ d: n, v: fpDay(uid, n) });
-    var lw = sum(uid, p.wtd - 7, TODAY - 7);
-    c = CACHE[uid] = { day: TODAY, uid: uid, today: fpDay(uid, TODAY), wtd: sum(uid, p.wtd, TODAY), mtd: sum(uid, p.mtd, TODAY), ytd: sum(uid, p.ytd, TODAY), lastWtd: lw, days: days, demo: true };
-    return c;
+    return (CACHE[uid] = { day: TODAY, uid: uid, today: fpDay(uid, TODAY), wtd: sum(uid, p.wtd, TODAY), mtd: sum(uid, p.mtd, TODAY), ytd: sum(uid, p.ytd, TODAY), lastWtd: sum(uid, p.wtd - 7, TODAY - 7), days: days, demo: true });
   }
+
+  /* ---------- a stored profile row -> the person the screens use ---------- */
+  function norm(r) {
+    if (!r) return null;
+    var role = ROLES[r.role] ? r.role : 'rep', apps = Object.assign({}, ALL_APPS, r.apps || {});
+    return { id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
+      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, disabled: !!r.disabled,
+      created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
+  }
+  function err(m) { var e = new Error(m); e.shp = 1; return e; }
+  function cleanEmail(e) { return String(e || '').trim().toLowerCase(); }
+  function checkUp(f) {
+    if (!String(f.name || '').trim()) return 'Enter your full name';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(f.email))) return 'Enter a valid email';
+    if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
+    if (!DIVS[f.division]) return 'Pick your sales division';
+    if (String(f.password || '').length < 8) return 'Password needs at least 8 characters';
+    return '';
+  }
+
+  /* =====================================================================================================================
+     BACKEND 1: this device (until the server is set)
+     ===================================================================================================================== */
+  function hex(buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function pbkdf2(pw, salt) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 120000, hash: 'SHA-256' }, k, 256);
+    }).then(hex);
+  }
+  var LOCAL = {
+    users: function () { return get('users', {}); },
+    save: function (u) { put('users', u); },
+    row: function (id) { var u = LOCAL.users()[id]; if (!u) return null; var r = Object.assign({}, u); delete r.pw; delete r.salt; return r; },
+    signUp: function (f) {
+      var u = LOCAL.users(), email = cleanEmail(f.email);
+      if (Object.keys(u).some(function (k) { return u[k].email === email; })) return Promise.reject(err('That email already has an account. Sign in instead.'));
+      var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      return pbkdf2(f.password, salt).then(function (h) {
+        u = LOCAL.users();
+        u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), division: f.division, role: Object.keys(u).length ? 'rep' : 'owner',
+          apps: Object.assign({}, ALL_APPS), disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
+        LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
+      });
+    },
+    signIn: function (email, pw) {
+      var u = LOCAL.users(), e = cleanEmail(email), id = Object.keys(u).filter(function (k) { return u[k].email === e; })[0];
+      if (!id) return Promise.reject(err('Wrong email or password'));
+      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong email or password'); put('sess', id); return LOCAL.row(id); });
+    },
+    restore: function () { var id = get('sess', null); return Promise.resolve(id ? LOCAL.row(id) : null); },
+    signOut: function () { put('sess', null); return Promise.resolve(); },
+    reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
+    newPassword: function () { return Promise.reject(err('Not available yet')); },
+    rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
+    update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
+    events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
+    usageRows: function () { return Promise.resolve(get('use', []).filter(function (e) { return e.t > Date.now() - 31 * 864e5; }).map(function (e) { return { u: e.u, d: dayNum(new Date(e.t)), a: e.a, n: 1 }; })); },
+    anns: function () { return Promise.resolve(get('ann2', [])); },
+    post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); }
+  };
+
+  /* =====================================================================================================================
+     BACKEND 2: the server (Supabase: its sign-in service and its database, called straight over HTTPS, no library)
+     ===================================================================================================================== */
+  var SB = {
+    h: function (tok, extra) { var h = { apikey: config.supabase.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok; return Object.assign(h, extra || {}); },
+    msg: function (j, status) {
+      var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status);
+      if (/invalid login/i.test(m)) return 'Wrong email or password';
+      if (/already registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
+      if (/not confirmed/i.test(m)) return 'Confirm your email first: tap the link we sent you.';
+      if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
+      if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Pick a stronger password (at least 8 characters).';
+      return m;
+    },
+    auth: function (path, body, method, tok) {
+      return fetch(config.supabase.url + '/auth/v1/' + path, { method: method || 'POST', headers: SB.h(tok), body: body ? JSON.stringify(body) : undefined })
+        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); },
+          function () { throw err('No connection. Check your signal and try again.'); });
+    },
+    keep: function (j) { if (!j || !j.access_token) return null; var s = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id }; put('sb', s); return s; },
+    tok: function () {
+      var s = get('sb', null); if (!s) return Promise.resolve(null);
+      if (s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
+      return SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
+        function (e) { if (/connection/i.test(e.message)) return s.at; put('sb', null); return null; });
+    },
+    rest: function (path, opt) {
+      opt = opt || {};
+      return SB.tok().then(function (t) {
+        if (!t) throw err('Signed out');
+        return fetch(config.supabase.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: SB.h(t, opt.prefer ? { Prefer: opt.prefer } : null), body: opt.body ? JSON.stringify(opt.body) : undefined });
+      }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); });
+    },
+    me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
+      return SB.rest('profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0]; if (r) put('mecache', r); return r || null; },
+        function (e) { if (/Signed out/.test(e.message)) return null; return get('mecache', null); }); },
+    signUp: function (f) {
+      return SB.auth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(f.email), password: f.password,
+        data: { name: f.name.trim(), phone: f.phone.trim(), division: f.division } }).then(function (j) {
+        if (j && j.access_token) { SB.keep(j); return SB.me().then(function (r) { return { me: r }; }); }
+        if (j && j.user && j.user.identities && !j.user.identities.length) throw err('That email already has an account. Sign in instead.');
+        return { confirm: true };
+      });
+    },
+    signIn: function (email, pw) { return SB.auth('token?grant_type=password', { email: cleanEmail(email), password: pw }).then(function (j) { SB.keep(j); return SB.me(); }); },
+    restore: function () {
+      /* coming back from an email link: confirm sign-up, or set a new password */
+      var h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('access_token')) {
+        SB.keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600, user: { id: JSON.parse(atob(h.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub } });
+        if (h.get('type') === 'recovery') D.recovering = true;
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      return SB.me();
+    },
+    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
+    newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
+    /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
+    rows: function () { return me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.rest('profiles?select=*&order=name') : SB.rest('people?select=*&order=name'); },
+    update: function (id, patch) { return SB.rest('profiles?id=eq.' + id, { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (a) { if (!a || !a[0]) throw err('Not allowed'); return a[0]; }); },
+    events: function (list) { return SB.rest('usage', { method: 'POST', body: list.map(function (e) { return { a: e.a, t: new Date(e.t).toISOString() }; }) }); },
+    usageRows: function () { return SB.rest('rpc/usage_summary', { method: 'POST', body: {} }).then(function (a) { return (a || []).map(function (x) { return { u: x.u, d: dayNum(new Date(x.d + 'T12:00:00')), a: x.a, n: x.n }; }); }); },
+    anns: function () { return SB.rest('announcements?select=*&order=created_at.desc&limit=100'); },
+    post: function (a) { delete a.author; return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }); }
+  };
+  function B() { return SERVER() ? SB : LOCAL; }
 
   /* ---------- session ---------- */
-  var me = null;
-  function access(uid) {
-    var p = BY[uid], d = roleDefaults(p.role), o = get('acc_' + uid, null) || {};
-    var role = o.role && ROLES[o.role] ? o.role : p.role; if (o.role) d = roleDefaults(role);
-    var apps = {}, caps = {}; Object.keys(APPS).forEach(function (k) { apps[k] = o.apps && k in o.apps ? !!o.apps[k] : d.apps[k]; });
-    Object.keys(CAPS).forEach(function (k) { caps[k] = o.caps && k in o.caps ? !!o.caps[k] : d.caps[k]; });
-    return { role: role, apps: apps, caps: caps, custom: !!(o.apps || o.caps || o.role) };
-  }
-  function person(uid) { var p = BY[uid]; if (!p) return null; var a = access(uid); return { id: p.id, n: p.n, role: a.role, roleName: ROLES[a.role].n, team: p.team, teamName: teamName(p.team), region: p.region, access: a }; }
-  /* who a person can see: managers their team, regional and admin everyone (one region in the demo) */
-  function scope(uid) {
-    var a = person(uid); if (!a) return [];
-    var lv = ROLES[a.role].lv;
-    return PEOPLE.filter(function (p) { return p.id !== uid && (lv >= 2 || (lv === 1 && p.team === a.team && p.role === 'rep')); }).map(function (p) { return person(p.id); });
+  var me = null, ROWS = null;
+  function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = norm(r); gate(); return me; }
+  /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps } : { u: null })); } catch (e) {} }
+  function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
+  function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
+  /* who someone looks after: a manager their division's reps, admins and the owner everyone */
+  function scope(list) {
+    var lv = ROLES[me.role].lv;
+    return list.filter(function (p) { return p.id !== me.id && !p.disabled && (lv >= 2 || (lv === 1 && p.team === me.team && p.role === 'rep')); });
   }
 
-  /* ---------- Okta (live): Authorization Code + PKCE, run from the page ---------- */
-  function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-  function oktaStart() {
-    var o = config.okta, v = new Uint8Array(32); crypto.getRandomValues(v); var verifier = b64u(v), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
-    sessionStorage.setItem('shp_pkce', JSON.stringify({ v: verifier, s: state }));
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (h) {
-      location.assign(o.issuer + '/v1/authorize?' + new URLSearchParams({ client_id: o.clientId, response_type: 'code', scope: o.scopes, redirect_uri: o.redirectUri, state: state, code_challenge: b64u(h), code_challenge_method: 'S256' }));
+  /* ---------- usage ---------- */
+  var Q = [];
+  function flush() { if (!me || !Q.length) return; var q = Q; Q = []; B().events(q.map(function (e) { return { u: me.id, a: e.a, t: e.t }; })).catch(function () { Q = q.concat(Q); }); }
+  setInterval(flush, 20000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  var lastSeen = 0;
+  function seen() { if (!me || Date.now() - lastSeen < 4 * 60e3) return; lastSeen = Date.now(); B().update(me.id, { last_seen: new Date().toISOString() }).catch(function () {}); }
+  setInterval(function () { if (!document.hidden) seen(); }, 60e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) seen(); });
+  function summarize(people, ev) {
+    var by = {}; ev.forEach(function (e) { (by[e.u] = by[e.u] || []).push(e); });
+    return people.map(function (p) {
+      var days = {}, apps = {}, wk = 0, last = -1;
+      (by[p.id] || []).forEach(function (e) { days[e.d] = (days[e.d] || 0) + e.n; if (e.d > TODAY - 7) { wk += e.n; if (/^(pitch|recruit|pulse|book|home)$/.test(e.a)) apps[e.a] = (apps[e.a] || 0) + e.n; } if (e.d > last) last = e.d; });
+      if (p.lastSeen) last = Math.max(last, dayNum(new Date(p.lastSeen)));
+      var top = Object.keys(apps).sort(function (a, b) { return apps[b] - apps[a]; })[0], spark = [];
+      for (var n = TODAY - 13; n <= TODAY; n++) spark.push(days[n] || 0);
+      return { p: p, week: wk, last: last, top: top, spark: spark, activeDays: Object.keys(days).filter(function (d) { return d > TODAY - 7; }).length };
     });
   }
-  function oktaFinish() {
-    var q = new URLSearchParams(location.search), code = q.get('code'), pk = JSON.parse(sessionStorage.getItem('shp_pkce') || 'null');
-    if (!code || !pk || q.get('state') !== pk.s) return Promise.resolve(null);
-    var o = config.okta;
-    return fetch(o.issuer + '/v1/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: o.clientId, redirect_uri: o.redirectUri, code: code, code_verifier: pk.v }) })
-      .then(function (r) { return r.json(); }).then(function (t) { sessionStorage.removeItem('shp_pkce'); history.replaceState(null, '', location.pathname); if (t.access_token) put('tok', t.access_token); return t; });
-  }
-  function api(path, opt) {
-    opt = opt || {}; var h = { 'Authorization': 'Bearer ' + get('tok', '') }; if (opt.body) h['Content-Type'] = 'application/json';
-    return fetch(config.api + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); });
-  }
 
-  /* ---------- announcements (demo: kept on this device, seeded with a few) ---------- */
-  var AUD = { team: 'My team', region: 'My region', all: 'Everyone' };
-  function seedAnn() {
-    var h = 36e5, now = Date.now();
-    return [
-      { id: 'a1', from: 'u-reg', aud: 'region', t: now - 2 * h, urgent: true, title: 'Blitz housing locked in', body: 'Evo Provo Blitz housing is confirmed. Check-in Sunday 4pm. Bring your tablet charged and a photo ID.' },
-      { id: 'a2', from: 'u-m-summit', aud: 'team', team: 'summit', t: now - 20 * h, title: 'Team meeting moved', body: 'Tomorrow’s team meeting starts at 9:30 instead of 9. Same room.' },
-      { id: 'a3', from: 'u-admin', aud: 'all', t: now - 3 * 24 * h, title: 'New: Smart Home Pros app', body: 'Fast Pitch, Fast Recruit, Pulse and training are all in one app now. Add it to your Home Screen.' },
-      { id: 'a4', from: 'u-m-ridge', aud: 'team', team: 'ridge', t: now - 5 * h, title: 'Ridge: doors at 1', body: 'We roll out at 1 sharp. Area map is in the group text.' }
-    ];
-  }
-  function annAll() { var a = get('ann', null); if (!a) { a = seedAnn(); put('ann', a); } return a; }
-  function canSee(a, uid) { var p = BY[uid], acc = access(uid); if (!p) return false; if (a.from === uid || acc.role === 'admin') return true;
-    if (a.aud === 'all') return true; if (a.aud === 'region') return p.region === (BY[a.from] || {}).region; if (a.aud === 'team') return p.team === a.team || (acc.role === 'regional'); return false; }
-
-  /* ---------- usage (demo: this device's real taps plus made-up history for everyone else) ---------- */
-  function usageSeed(uid) {
-    var r = rnd(hash(uid + 'use')), quiet = r() < .2, act = quiet ? .06 : .3 + r() * .7, out = [], keys = ['pitch', 'recruit', 'pulse', 'book', 'home'], o = hash(uid) % 3;
-    keys = keys.slice(o, 4).concat(keys.slice(0, o), ['home']);   /* each person leans on a different app */
-    for (var n = TODAY - 29; n <= TODAY; n++) { if (r() > act || (quiet && n > TODAY - 9)) continue; var k = 1 + Math.floor(r() * 6); for (var i = 0; i < k; i++) out.push({ d: n, a: keys[Math.floor(r() * r() * keys.length)] }); }
-    return out;
-  }
-  function usageOf(uid) { var own = get('use_' + uid, []); return usageSeed(uid).concat(own.map(function (e) { return { d: dayNum(new Date(e.t)), a: e.a }; })); }
+  /* ---------- announcements ---------- */
+  var AUD = { all: 'Everyone' };
+  function audName(a) { return a.aud === 'all' ? 'Everyone' : (DIVS[a.division] || 'Division'); }
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
-    config: config, ROLES: ROLES, APPS: APPS, CAPS: CAPS, AUD: AUD, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
-    isDemo: function () { return config.source !== 'live'; },
-    /* sign-in */
-    personas: function () { return Promise.resolve(PEOPLE.filter(function (p, i) { return p.role !== 'rep' || /-0$|-1$/.test(p.id) && p.team === 'summit'; }).map(function (p) { return person(p.id); })); },
-    session: function () {
-      if (!D.isDemo()) return (location.search.indexOf('code=') >= 0 ? oktaFinish() : Promise.resolve()).then(function () { return get('tok', '') ? api('/me').then(function (u) { me = u; return u; }) : null; });
-      var id = get('me', null); me = id && BY[id] ? person(id) : null; return Promise.resolve(me);
-    },
-    signIn: function (uid) { if (!D.isDemo()) return oktaStart(); put('me', uid); me = person(uid); D.track('signin'); return Promise.resolve(me); },
-    signOut: function () { put('me', null); put('tok', ''); me = null; return Promise.resolve(); },
-    me: function () { return me; },
-    /* numbers */
-    stats: function (uid) { return D.isDemo() ? Promise.resolve(statsFor(uid || me.id)) : api('/stats/' + encodeURIComponent(uid || me.id)); },
-    people: function () { return D.isDemo() ? Promise.resolve(scope(me.id)) : api('/people'); },
-    person: function (uid) { return D.isDemo() ? Promise.resolve(person(uid)) : api('/people/' + encodeURIComponent(uid)); },
-    allPeople: function () { return D.isDemo() ? Promise.resolve(PEOPLE.map(function (p) { return person(p.id); })) : api('/people?all=1'); },
-    /* watch list: the reps someone follows */
-    watchlist: function () {
-      if (!D.isDemo()) return api('/watchlist');
-      var w = get('watch_' + me.id, null);
-      if (!w) { var mine = PEOPLE.filter(function (p) { return p.role === 'rep' && p.id !== me.id && (!me.team || p.team === me.team); }); w = mine.slice(0, 5).map(function (p) { return p.id; }); }
-      return Promise.resolve(w.filter(function (id) { return BY[id]; }));
-    },
-    setWatchlist: function (ids) { if (!D.isDemo()) return api('/watchlist', { method: 'PUT', body: ids }); put('watch_' + me.id, ids); return Promise.resolve(ids); },
-    candidates: function () { return Promise.resolve(PEOPLE.filter(function (p) { return p.role === 'rep' && p.id !== me.id; }).map(function (p) { return person(p.id); })); },
-    /* announcements */
-    announcements: function () {
-      if (!D.isDemo()) return api('/announcements');
-      var read = get('read_' + me.id, {});
-      return Promise.resolve(annAll().filter(function (a) { return canSee(a, me.id); }).sort(function (a, b) { return b.t - a.t; })
-        .map(function (a) { var f = BY[a.from]; return Object.assign({}, a, { fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? ROLES[access(f.id).role].n : '', read: !!read[a.id] || a.from === me.id, audName: a.aud === 'team' ? teamName(a.team) + ' team' : AUD[a.aud] }); }));
-    },
-    audiences: function () { if (!me || !access(me.id).caps.post) return []; var r = access(me.id).role; return r === 'admin' ? ['team', 'region', 'all'] : r === 'regional' ? ['region'] : ['team']; },
-    post: function (a) {
-      if (!D.isDemo()) return api('/announcements', { method: 'POST', body: a });
-      var all = annAll(), n = { id: 'a' + Date.now(), from: me.id, aud: a.aud, team: a.aud === 'team' ? (a.team || me.team) : undefined, t: Date.now(), urgent: !!a.urgent, title: a.title, body: a.body };
-      all.push(n); put('ann', all); D.track('post'); return Promise.resolve(n);
-    },
-    markRead: function (id) { if (!D.isDemo()) return api('/announcements/' + id + '/read', { method: 'POST' }); var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
-    /* access */
-    access: function (uid) { return D.isDemo() ? Promise.resolve(access(uid || me.id)) : api('/people/' + encodeURIComponent(uid || me.id) + '/access'); },
-    setAccess: function (uid, o) { if (!D.isDemo()) return api('/people/' + encodeURIComponent(uid) + '/access', { method: 'PUT', body: o }); if (o === null) put('acc_' + uid, null); else put('acc_' + uid, Object.assign(get('acc_' + uid, {}) || {}, o)); return Promise.resolve(access(uid)); },
-    /* usage */
-    track: function (a) {
-      if (!me) return; var e = { t: Date.now(), a: a };
-      if (!D.isDemo()) { var q = get('useq', []); q.push(e); put('useq', q); return; }
-      var l = get('use_' + me.id, []); l.push(e); if (l.length > 500) l = l.slice(-500); put('use_' + me.id, l);
-    },
-    usage: function () {
-      if (!D.isDemo()) return api('/usage');
-      return D.people().then(function (ps) {
-        return ps.concat([me]).map(function (p) {
-          var ev = usageOf(p.id), days = {}, apps = {}, wk = 0, last = -1;
-          ev.forEach(function (e) { days[e.d] = (days[e.d] || 0) + 1; if (e.d > TODAY - 7) { wk++; if (/^(pitch|recruit|pulse|book|home)$/.test(e.a)) apps[e.a] = (apps[e.a] || 0) + 1; } if (e.d > last) last = e.d; });
-          var top = Object.keys(apps).sort(function (a, b) { return apps[b] - apps[a]; })[0];
-          var spark = []; for (var n = TODAY - 13; n <= TODAY; n++) spark.push(days[n] || 0);
-          return { p: p, week: wk, last: last, top: top, spark: spark, activeDays: Object.keys(days).filter(function (d) { return d > TODAY - 7; }).length };
-        });
+    config: config, ROLES: ROLES, APPS: APPS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    server: SERVER, recovering: false,
+    isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
+    isOwner: function () { return !!me && me.role === 'owner'; },
+    /* accounts */
+    check: checkUp,
+    signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
+    signIn: function (email, pw) {
+      if (!cleanEmail(email) || !pw) return Promise.reject(err('Enter your email and password'));
+      return B().signIn(email, pw).then(function (r) {
+        if (!r) throw err('Your account is not set up yet. Try again in a minute.');
+        if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
+        setMe(r); D.track('signin'); return me;
       });
+    },
+    resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
+    newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
+    session: function () {
+      return B().restore().then(function (r) {
+        if (r && r.disabled) { B().signOut(); D.removed = true; r = null; }
+        me = null; if (r) setMe(r); else gate(); if (me) seen(); return me;
+      });
+    },
+    signOut: function () { flush(); me = null; gate(); return B().signOut(); },
+    me: function () { return me; },
+    updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },
+    /* numbers (samples until Pulse is connected) */
+    stats: function (uid) { return Promise.resolve(statsFor(uid || me.id)); },
+    people: function () { return rows().then(scope); },
+    person: function (uid) { return rows().then(function (l) { return uid === me.id ? me : byId(l, uid); }); },
+    allPeople: function () { return rows(); },
+    /* watch list: the people someone follows (kept on their profile) */
+    watchlist: function () { return rows().then(function (l) { return (me.watch || []).filter(function (id) { return byId(l, id); }); }); },
+    setWatchlist: function (ids) { me.watch = ids; return B().update(me.id, { watch: ids }).then(function (r) { setMe(r); return ids; }); },
+    candidates: function () { return rows().then(function (l) { return l.filter(function (p) { return p.id !== me.id && !p.disabled; }); }); },
+    /* announcements: managers post to their division, admins and the owner to any division or everyone */
+    audiences: function () {
+      if (!me || !me.access.caps.post) return [];
+      if (ROLES[me.role].lv >= 2) return [{ k: 'all', n: 'Everyone' }].concat(TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
+      return me.team ? [{ k: 'div:' + me.team, n: DIVS[me.team] }] : [];
+    },
+    announcements: function () {
+      return Promise.all([B().anns(), rows()]).then(function (r) {
+        var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
+        return (r[0] || []).filter(function (a) { return SERVER() || lv >= 2 || a.author === me.id || a.aud === 'all' || a.division === me.team; })
+          .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author);
+            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, read: !!read[a.id] || a.author === me.id }; })
+          .sort(function (a, b) { return b.t - a.t; });
+      });
+    },
+    post: function (a) {
+      var div = /^div:/.test(a.aud) ? a.aud.slice(4) : null;
+      var row = { author: me.id, aud: div ? 'division' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
+      return B().post(row).then(function (r) { D.track('post'); return r; });
+    },
+    markRead: function (id) { var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
+    /* the owner's controls: role, apps, access */
+    setAccess: function (uid, o) {
+      if (!D.isOwner()) return Promise.reject(err('Only the owner can change access'));
+      var patch = {}; if (o.role && ROLES[o.role] && o.role !== 'owner') patch.role = o.role; if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
+      return B().update(uid, patch).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
+    },
+    /* usage */
+    track: function (a) { if (!me) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); },
+    usage: function (everyone) {
+      flush();
+      return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
     }
   };
-  /* live: send queued usage now and then */
-  setInterval(function () { if (D.isDemo() || !get('tok', '')) return; var q = get('useq', []); if (!q.length) return; put('useq', []); api('/usage', { method: 'POST', body: q }).catch(function () { put('useq', q.concat(get('useq', []))); }); }, 30000);
 })();

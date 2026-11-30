@@ -206,16 +206,78 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-ic img { width: 76px; height: 76px; border-radius: 20px; }
 .pz-ic h1 { margin: 18px 0 6px; font-size: clamp(30px, 5vmin, 40px); font-weight: 700; letter-spacing: -.03em; }
 .pz-ic p { margin: 0 0 28px; font-size: 16px; color: rgba(255,255,255,.6); }
-.pz-okta { width: 100%; height: 58px; border: 0; border-radius: 29px; display: flex; align-items: center; justify-content: center; gap: 12px; font: inherit; font-size: 18px; font-weight: 700; color: #000; background: #fff; cursor: pointer; transition: transform .2s var(--ease); }
-.pz-okta:active { transform: scale(.97); }
-.pz-okta .ok { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 5px #1a1a1a; }
-.pz-pk { width: 100%; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .6s var(--ease), opacity .4s, margin .4s; }
-.pz-in.pick .pz-pk { max-height: 900px; opacity: 1; margin-top: 22px; }
-.pz-pkh { margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(var(--y), .85); }
-.pz-pkg { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-.pz-pkg button { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border: 0; border-radius: 18px; font: inherit; color: #fff; background: rgba(255,255,255,.07); text-align: left; cursor: pointer; transition: background .2s, transform .2s var(--ease); }
-.pz-pkg button:active { transform: scale(.98); background: rgba(var(--g), .18); }
-.pz-pkg b { display: block; font-size: 16px; } .pz-pkg small { display: block; font-size: 13px; color: rgba(255,255,255,.5); }
+.pz-in { align-items: flex-start; background: radial-gradient(120% 80% at 50% 0%, rgba(var(--g), .16), transparent 60%), rgb(6,8,9); }   /* solid: nothing behind it shows before sign-in */
+.pz-ic p.pz-tag { margin: 0 0 22px; min-height: 1.3em; }
+.pz-f { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.pz-fl { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.pz-fl > span { padding-left: 4px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
+.pz-fl input { width: 100%; height: 54px; padding: 0 16px; border: 0; border-radius: 16px; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); outline: none; transition: box-shadow .2s, background .2s; -webkit-appearance: none; appearance: none; }
+.pz-fl input::placeholder { color: rgba(255,255,255,.3); }
+.pz-fl input:focus { background: rgba(255,255,255,.11); box-shadow: inset 0 0 0 2px rgb(var(--g)); }
+.pz-fl input[type="password"], .pz-fl input[name="password"] { padding-right: 56px; }
+.pz-eye { position: absolute; right: 5px; bottom: 5px; width: 44px; height: 44px; border: 0; border-radius: 12px; display: grid; place-items: center; background: none; cursor: pointer; }
+.pz-eye svg { width: 20px; height: 20px; fill: none; stroke: rgba(255,255,255,.45); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-eye.on svg { stroke: rgb(var(--g)); }
+.pz-div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pz-div button { height: 48px; padding: 0 4px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+.pz-div button:active { transform: scale(.96); }
+.pz-div button[aria-checked="true"] { color: #000; background: rgb(var(--g)); box-shadow: none; }
+@media (max-width: 420px) { .pz-div { grid-template-columns: 1fr 1fr; } }
+.pz-err { display: none; margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: rgb(255, 190, 180); background: rgba(255, 80, 60, .14); }
+.pz-err.on { display: block; }
+.pz-go2, .pz-alt { width: 100%; height: 56px; margin-top: 4px; border: 0; border-radius: 28px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; transition: transform .15s var(--ease), filter .2s; }
+.pz-go2 { color: #000; background: rgb(var(--g)); }
+.pz-go2[aria-busy="true"] { cursor: progress; }
+.pz-go2[aria-busy="true"]::before { content: ''; display: inline-block; vertical-align: -3px; width: 16px; height: 16px; margin-right: 10px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; animation: pzSpin .8s linear infinite; }
+.pz-alt { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.pz-go2:active, .pz-alt:active { transform: scale(.97); }
+.pz-lnk { align-self: center; height: 44px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgb(var(--g)); cursor: pointer; }
+.pz-or { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.4); } .pz-or::before, .pz-or::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+.pz-msg2 { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 10px 8px; text-align: center; }
+.pz-msg2 svg { width: 40px; height: 40px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pz-msg2 b { font-size: 20px; } .pz-msg2 span { font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.65); }
+.pz-loc { display: flex; align-items: center; gap: 8px; margin: 22px 0 0 !important; font-size: 13px !important; line-height: 1.35; color: rgba(255,255,255,.4) !important; text-align: left; }
+.pz-loc svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+/* ---- Admin (owner) ---- */
+.pz-akp button { padding: 14px 14px 12px; border: 0; border-radius: 20px; font: inherit; color: #fff; text-align: left; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); line-height: 1; cursor: pointer; transition: background .2s, box-shadow .2s, transform .15s; }
+.pz-akp button:active { transform: scale(.97); }
+.pz-akp button.on { background: rgba(var(--g), .12); box-shadow: inset 0 0 0 2px rgb(var(--g)); }
+.pz-akp button:first-child b { color: rgb(var(--g)); } .pz-akp button.warn b { color: rgb(255, 160, 90); }
+.pz-atb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pz-srch { flex: 1 1 240px; position: relative; display: flex; align-items: center; }
+.pz-srch svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2; pointer-events: none; }
+.pz-srch input { width: 100%; height: 44px; padding: 0 14px 0 42px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; color: #fff; background: rgba(255,255,255,.08); outline: none; -webkit-appearance: none; appearance: none; }
+.pz-srch input:focus { box-shadow: inset 0 0 0 2px rgb(var(--g)); }
+.pz-adiv { flex: none; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .pz-adiv::-webkit-scrollbar { display: none; }
+.pz-adiv button { padding: 0 12px; white-space: nowrap; }
+.pz-alist .pz-ah { gap: 10px; }
+.pz-alist .pz-ah .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-you { font-style: normal; margin-left: 6px; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #000; background: rgb(var(--y)); }
+.pz-adv { width: 84px; flex: none; font-size: 13px; color: rgba(255,255,255,.6); }
+.pz-arl { width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
+.pz-arl.r-manager { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
+.pz-ast { width: 112px; flex: none; display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,.6); white-space: nowrap; }
+.pz-ast i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: rgba(255,255,255,.25); }
+.pz-ast.s-now { color: rgb(var(--g)); } .pz-ast.s-now i { background: rgb(var(--g)); box-shadow: 0 0 0 4px rgba(var(--g), .2); animation: pzPulse 1.6s ease-in-out infinite; }
+.pz-ast.s-day i, .pz-ast.s-wk i { background: rgb(var(--g)); opacity: .55; }
+.pz-ast.s-old { color: rgb(255, 170, 110); } .pz-ast.s-old i { background: rgb(255, 160, 90); }
+.pz-ast.s-off { color: rgb(255, 120, 110); } .pz-ast.s-off i { background: rgb(255, 90, 80); }
+@keyframes pzPulse { 50% { box-shadow: 0 0 0 7px rgba(var(--g), 0); } }
+.pz-alist .pz-apn { width: 58px; flex: none; text-align: right; }
+.pz-ac.off .pz-ah .nm, .pz-ac.off .pz-av { opacity: .45; }
+.pz-ainfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 2px 0 6px; font-size: 14px; color: rgba(255,255,255,.6); }
+.pz-ainfo a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: #fff; text-decoration: none; }
+.pz-ainfo a svg { width: 16px; height: 16px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-rn { margin-top: 8px; }
+.pz-sw:disabled, .pz-seg button:disabled { opacity: .4; cursor: default; }
+.pz-kill { margin-top: 16px; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; display: inline-flex; align-items: center; gap: 9px; font: inherit; font-size: 15px; font-weight: 700; color: rgb(255, 130, 120); background: rgba(255, 80, 60, .13); cursor: pointer; transition: background .2s, transform .15s; }
+.pz-kill svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-kill:active { transform: scale(.97); }
+.pz-kill.sure { color: #fff; background: rgb(225, 60, 50); }
+.pz-kill.undo { color: #000; background: rgb(var(--g)); }
+@media (max-width: 760px) { .pz-adv, .pz-alist .pz-apn { display: none; } }
+@media (max-width: 600px) { .pz-ast { width: auto; } .pz-ast { font-size: 0; gap: 0; } .pz-arl { width: 66px; } }
+@media (prefers-reduced-motion: reduce) { .pz-ast.s-now i { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) { .pz-bars i, .pz-tr .br i, .pz-cmp, .pz-ab { animation: none !important; } }
 

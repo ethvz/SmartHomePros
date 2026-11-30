@@ -28,6 +28,12 @@
     x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>'
   };
   var PICK = (window.SHPC && window.SHPC.picker) || (ROOT + 'index.html?pick');
+  /* sign-in gate: the SHP page (connect/poc/shp-data.js) keeps shp_gate up to date. Signed out, access removed, or this app
+     turned off for the person: back to the SHP page, which shows sign-in or says the app is off. */
+  if (APP === 'pitch' || APP === 'recruit') {
+    try { var G = JSON.parse(localStorage.getItem('shp_gate') || 'null');
+      if (G && (!G.u || G.off || (G.apps && G.apps[APP] === false))) { location.replace(PICK); return; } } catch (e) {}
+  }
   var APPS = [
     { k: 'home', n: 'Home', url: APP === 'home' ? null : PICK },
     { k: 'pitch', n: 'Fast Pitch', url: ROOT + 'pitch/index.html' },

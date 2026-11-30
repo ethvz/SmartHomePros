@@ -30,10 +30,13 @@ Vivint no longer sells solar: never show solar panels or solar products.
   404s on GitHub Pages - un-ignore it if wanted there).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
-- `connect/poc/` - proof of concept on the SHP page: sign-in (Okta later), roles and per-person access, My FP+ / Watch list /
-  Team board / Announcements widgets, add/remove widgets, usage tracking. Everything goes through `SHPData` (`shp-data.js`),
-  demo data until `config.source = 'live'`; API contract in `connect/poc/README.md`. On by default off the live site; on the
-  live site it is opt-in (Settings > Preview, or `?poc`).
+- `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
+  Puma / Coalition / Triumph), roles rep / manager / admin / owner (first account = owner, the only one with the gear menu's
+  Admin page: users, who is active, roles, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
+  on the device until `config.supabase` is set (then Supabase, schema + security in `supabase.sql`); see its README.
+  `nav/shpnav.js` sends signed-out / removed people and turned-off apps from Fast Pitch / Fast Recruit back to the SHP page.
+  Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after
   editing EVENTS in `index.html`.
 - `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
