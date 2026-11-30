@@ -140,7 +140,7 @@
     var V = {
       in: ['Sign in to your tools, numbers and messages.', field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
-        '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>'],
+        '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
       up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
         field('password', 'Create a password', 'password', 'new-password', ' placeholder="At least 8 characters"') +
@@ -162,6 +162,7 @@
     return new Promise(function (done) {
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-pub]')) { publicSite(); return; }
         var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
         var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
@@ -469,7 +470,7 @@
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);
   }
   /* signed out: the public smarthomepros.com site covers everything; its Rep sign in button lifts it off the sign-in form below */
-  var PUBLIC_SITE = false;   /* on once connect/site/ is in */
+  var PUBLIC_SITE = true;
   function publicSite() {
     var w = document.createElement('div'); w.className = 'pz-site'; w.innerHTML = '<iframe src="connect/site/index.html?v=1" title="Smart Home Pros"></iframe>';
     body.appendChild(w); body.classList.add('pz-pub');

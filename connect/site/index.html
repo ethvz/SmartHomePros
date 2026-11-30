@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Vivint Smart Home Pros">
+<meta name="theme-color" content="#000000">
+<title>Smart Home Pros</title>
+<link rel="icon" href="media/favicon.png">
+<style>
+*,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} img,video{-webkit-user-drag:none}
+
+@font-face{font-family:"Vivint Sans";src:url("../../pitch/assets/fonts/VivintSans-Light.woff") format("woff");font-weight:300;font-display:swap}
+@font-face{font-family:"Vivint Sans";src:url("../../pitch/assets/fonts/VivintSans-Regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Vivint Sans";src:url("../../pitch/assets/fonts/VivintSans-Medium.woff") format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Vivint Sans";src:url("../../pitch/assets/fonts/VivintSans-Bold.woff") format("woff");font-weight:700;font-display:swap}
+
+:root{
+  --green:#05e5af;      /* nav / hero / CTA pills */
+  --mint:#a8fabf;       /* Vivint earnings + feature pills */
+  --ink:#222;
+  --grey:#848484;
+  --light:#f2f2f2;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --sat:env(safe-area-inset-top,0px);
+  --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;scroll-behavior:auto}
+body{background:#000;color:#fff;font-family:"Vivint Sans",system-ui,-apple-system,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;height:54px;padding:16px 24px;border-radius:1000px;
+  font:400 14px/20px "Vivint Sans",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#000;background:var(--green);
+  border:1px solid rgba(255,255,255,.2);transition:transform .35s var(--spring),background-color .3s,color .3s,border-color .3s}
+.pill.mint{background:var(--mint)}
+.pill:active{transform:scale(.95)}
+@media (hover:hover){.pill:hover{transform:scale(1.04)}}
+.pill.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+
+/* ---------- top bar ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(15px + var(--sat)) calc(20px + var(--sar)) 15px calc(20px + var(--sal));color:#fff;
+  transition:background-color .35s var(--ease),color .35s var(--ease)}
+.nav::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .35s var(--ease);z-index:-1}
+.nav.solid{color:#000}
+.nav.solid::before{opacity:1}
+.nav.solid .pill.ghost{background:rgba(0,0,0,.04);color:#000;border-color:rgba(0,0,0,.22)}
+.logo{display:block;width:100px;height:24px;flex:none}
+.logo svg{width:100%;height:100%;display:block}
+.nav-r{display:flex;align-items:center;gap:10px;min-width:0}
+
+/* ---------- layout ---------- */
+.flow{display:flex;flex-direction:column;position:relative;z-index:1;background:#000}
+.sec{position:relative}
+.h2{font-weight:500;font-size:56px;line-height:70px;letter-spacing:-2.24px;text-align:center;margin:0 auto;padding:0 24px}
+.note{font:400 14px/21px "Vivint Sans",sans-serif;color:var(--grey);text-align:center;padding:0 24px}
+
+/* ---------- hero ---------- */
+.hero{height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#000}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
+.hero-c{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:0 calc(20px + var(--sar)) calc(48px + var(--sab)) calc(20px + var(--sal))}
+.hero h1{font-weight:700;font-size:110px;line-height:110px;letter-spacing:-4.4px;text-align:center;text-transform:uppercase}
+.hero h1 .ln{display:block;overflow:hidden;padding:0 .04em;white-space:nowrap}
+.ch{display:inline-block;will-change:transform}
+
+/* ---------- earnings ---------- */
+.summer{padding:96px 0}
+.summer .h2{max-width:748px}
+.sell{padding:0 0 96px}
+.sell .h2{max-width:1098px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1232px;margin:96px auto 0;padding:0 24px}
+.col{background:#000;padding:40px;display:flex;flex-direction:column;gap:40px}
+.st{display:flex;flex-direction:column;gap:12px}
+.st b{font-weight:500;font-size:24px;line-height:29px;letter-spacing:1.2px;text-transform:uppercase}
+.st i{font-style:normal;font-weight:500;font-size:24px;line-height:29px;letter-spacing:-.24px}
+.bar{height:16px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px;background:#fff;transform-origin:0 50%;transition:transform 1.4s var(--ease)}
+.js .bar span{transform:scaleX(0)}
+.js .in .bar span,.js .bar.in span{transform:none}
+.vv .st b,.vv .st i{color:var(--mint)}
+.vv .st i{font-weight:700;font-size:48px;line-height:58px;letter-spacing:-.48px}
+.vv .bar span{background:var(--mint)}
+.summer .note{margin-top:40px}
+.sell .cta-row{display:flex;justify-content:center;margin-top:40px}
+.sell .note{margin-top:40px}
+
+/* ---------- timeline ---------- */
+.years{padding:96px 0;background:#000;overflow:hidden}
+.years .h2{max-width:1128px}
+.wheel-wrap{position:relative;height:500px;margin-top:40px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.wheel-wrap:active{cursor:grabbing}
+.wheel{position:absolute;top:0;left:50%;width:3500px;height:3500px;border-radius:50%;transform-origin:50% 50%;
+  transition:transform .6s var(--spring);will-change:transform}
+.tk,.ms{position:absolute;top:0;left:50%;transform-origin:50% 1750px}
+.tk{width:1px;height:34px;margin-left:-.5px}
+.tk i,.ms-in{display:block;width:100%;height:100%;transform-origin:50% 0;transition:transform .6s var(--spring)}
+.tk i{background:#a1a1a1}
+.ms{width:1.5px;height:64px;margin-left:-.75px;cursor:pointer;transition:height .4s var(--spring),width .4s var(--spring),margin .4s var(--spring)}
+.ms-in{background:#b1b1b1;position:relative;transition:transform .6s var(--spring),background-color .4s var(--spring)}
+.ms .yr{position:absolute;top:0;left:50%;transform:translate(-50%,calc(-100% - 24px));white-space:nowrap;color:var(--grey);
+  font-size:20px;line-height:26px;letter-spacing:-.2px;transition:color .4s}
+.ms .lg{position:absolute;bottom:0;left:50%;width:112px;height:112px;display:flex;align-items:center;justify-content:center;
+  transform:translate(-50%,calc(100% + 4px)) scale(1);opacity:.5;transition:opacity .4s var(--spring),transform .4s var(--spring)}
+.ms .lg img{width:112px;height:112px;object-fit:contain}
+.ms p{position:absolute;bottom:0;left:50%;width:240px;transform:translate(-50%,calc(100% + 140px));text-align:center;opacity:0;
+  font-size:26px;line-height:33.8px;letter-spacing:-.78px;transition:opacity .5s var(--spring);pointer-events:none}
+.ms.on{width:2px;height:120px;margin-left:-1px}
+.ms.on .ms-in{background:#fff}
+.ms.on .yr{color:#fff}
+.ms.on .lg{opacity:1;transform:translate(-50%,calc(100% + 20px)) scale(1.5)}
+.ms.on p{opacity:1}
+.arw{position:absolute;top:50%;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);
+  display:none;align-items:center;justify-content:center;transform:translateY(-50%);transition:transform .3s var(--spring)}
+.arw:active{transform:translateY(-50%) scale(.9)}
+.arw.prev{left:16px}.arw.next{right:16px}
+
+/* ---------- winning methods ---------- */
+.methods{padding:96px 0;background:#000}
+.feat{padding:48px 0 72px}
+.feat-in{display:grid;grid-template-columns:456px 1fr;align-items:center;gap:24px;padding:0 24px}
+.feat-in>img{justify-self:end;width:100%;max-width:687px;aspect-ratio:1/1;object-fit:cover}
+.feat h3{font-weight:500;font-size:48px;line-height:60px;letter-spacing:-1.92px}
+.feat .lead{font-weight:500;font-size:24px;line-height:30px;letter-spacing:-.48px;margin-top:24px}
+.feat .pill{margin-top:24px}
+.f1{background:#000}.f2{background:#e9410e}.f3{background:#1e90ff}.f4{background:#d8d8d8;color:#000}
+.f4 .lead{color:#10201f}
+
+/* ---------- we sell it better + leaders ---------- */
+.better{background:var(--light);color:var(--ink);padding:64px 0 20px}
+.better .h2{max-width:1098px}
+.vid{margin:40px 20px 0;height:720px;border-radius:24px;overflow:hidden;background:#000;transform:translateZ(0)}
+.vid video{width:100%;height:100%;object-fit:cover}
+.leaders{background:var(--light);padding:0 20px 48px}
+.gal{position:relative;height:810px;border-radius:24px;overflow:hidden;background:#000;transform:translateZ(0)}
+.gal .sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);
+  transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
+.gal .sl.on{opacity:1;transform:none}
+.gal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 70%,rgba(0,0,0,.35) 100%);pointer-events:none}
+.gal-t{position:absolute;top:40px;left:40px;right:40px;z-index:2;font-size:48px;line-height:56.16px;letter-spacing:-1.44px;color:#fff}
+.gal-t span{display:block}
+.gal-t .w{color:var(--mint);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.gal-t .w.swap{opacity:0;transform:translateY(12px)}
+.thumbs{position:absolute;left:40px;bottom:40px;z-index:2;display:flex;gap:10px}
+.thumbs button{width:134px;height:90px;border-radius:12px;overflow:hidden;opacity:.55;outline:2px solid transparent;outline-offset:-2px;
+  transition:opacity .3s,outline-color .3s,transform .3s var(--spring)}
+.thumbs button img{width:100%;height:100%;object-fit:cover}
+.thumbs button.on{opacity:1;outline-color:#fff}
+.thumbs button:active{transform:scale(.95)}
+.gal-nav{display:none;justify-content:flex-end;gap:8px;margin-top:16px}
+.gal-nav button{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;transition:transform .3s var(--spring)}
+.gal-nav button:active{transform:scale(.9)}
+
+/* ---------- offer ---------- */
+.offer{background:#000;padding:48px 0 72px}
+.offer .h2{max-width:1092px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 24px;margin-top:64px}
+.card{background:#101010;padding:24px;min-height:466px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
+.ic{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.ic img{width:48px;height:48px}
+.card h3{font-weight:500;font-size:29px;line-height:37.7px;letter-spacing:-.29px;max-width:261px;margin-top:24px}
+.card p{font-weight:500;font-size:16px;line-height:22.4px;max-width:412px}
+
+/* ---------- CTA + footer ---------- */
+.cta{position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#000;z-index:0}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cta::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--ov,.45)}
+.cta-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 20px}
+.cta h2{font-weight:500;font-size:72px;line-height:88px;letter-spacing:-2.88px;text-align:center;max-width:720px}
+.foot{position:relative;z-index:2;background:#fff;color:#000;padding:48px calc(48px + var(--sar)) calc(48px + var(--sab)) calc(48px + var(--sal))}
+.foot h2{font-weight:500;font-size:56px;line-height:70px;letter-spacing:-2.24px}
+.foot a{display:inline-block;margin-top:16px;padding:5px 0;font-size:16px;line-height:24px;transition:opacity .2s}
+.foot a:active{opacity:.5}
+
+/* ---------- reveal ---------- */
+.js .rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.js .hero .ch{transform:translateY(105%);transition:transform 1s var(--ease)}
+.js .hero.in .ch{transform:none}
+.js .hero .hero-c .pill{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease) .7s,transform .8s var(--ease) .7s}
+.js .hero.in .hero-c .pill{opacity:1;transform:none}
+.js .hero>img{transform:scale(1.08);transition:transform 2.2s var(--ease)}
+.js .hero.in>img{transform:none}
+
+/* ---------- tablet 810-1199 ---------- */
+@media (max-width:1199px){
+  .summer .h2{max-width:618px}
+  .sell .h2,.years .h2,.better .h2,.offer .h2{max-width:897px}
+  .methods .h2{max-width:633px}
+  .stats.ee{grid-template-columns:1fr}
+  .feat-in{grid-template-columns:1fr;gap:72px;align-items:start}
+  .feat-in>.tx{max-width:456px}
+  .feat-in>img{justify-self:stretch;max-width:none}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .vid{height:410px}
+  .gal{height:656px;margin:0 4px}
+}
+@media (max-width:1199px) and (orientation:portrait){
+  .vid{height:590px}
+  .gal{height:944px}
+}
+
+/* ---------- phone <810 ---------- */
+@media (max-width:809px){
+  .flow>.hero{order:1}.flow>.methods{order:2}.flow>.f1{order:3}.flow>.f2{order:4}.flow>.f3{order:5}.flow>.f4{order:6}
+  .flow>.summer{order:7}.flow>.sell{order:8}.flow>.years{order:9}.flow>.better{order:10}.flow>.leaders{order:11}.flow>.offer{order:12}
+  .nav{padding-left:calc(16px + var(--sal));padding-right:calc(16px + var(--sar))}
+  .logo{width:84px;height:20px}
+  .nav-r{gap:6px}
+  .nav .pill{height:44px;padding:12px 14px;font-size:12px;line-height:18px;letter-spacing:.4px}
+  .hero h1{font-size:min(56px,calc((100vw - 48px) / 6.3));line-height:1;letter-spacing:-.04em}
+  .h2{font-size:48px;line-height:60px;letter-spacing:-1.92px;padding:0 20px}
+  .methods{padding:48px 0 0}
+  .methods .h2{max-width:none}
+  .feat{padding:36px 0 60px}
+  .feat-in{gap:48px}
+  .feat-in>img{order:-1}
+  .feat h3{font-size:40px;line-height:50px;letter-spacing:-1.6px}
+  .summer{padding:96px 0}
+  .summer .h2,.sell .h2{max-width:390px}
+  .stats,.stats.vv{grid-template-columns:1fr;padding:0 20px;margin-top:64px}
+  .col{padding:40px 20px}
+  .vv .st i{font-size:44px;line-height:54px}
+  .years .h2{max-width:340px}
+  .arw{display:flex}
+  .ms.on .ms-in{background:var(--mint)}
+  .better{padding-top:48px}
+  .better .h2{max-width:360px}
+  .vid{height:400px;margin-top:32px}
+  .leaders{padding-top:20px}
+  .gal{height:615px;margin:0}
+  .gal-t{top:auto;bottom:32px;left:20px;right:20px;font-size:30px;line-height:36px;letter-spacing:-.9px}
+  .gal::after{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%)}
+  .thumbs{display:none}
+  .gal-nav{display:flex}
+  .offer{padding:48px 0 72px}
+  .offer .h2{max-width:360px}
+  .cards{padding:0 24px;margin-top:48px}
+  .card p{max-width:none}
+  .cta h2{font-size:64px;line-height:80px;letter-spacing:-2.56px;max-width:360px}
+  .foot{padding:40px calc(20px + var(--sar)) calc(40px + var(--sab)) calc(20px + var(--sal))}
+}
+@media (max-width:359px){
+  .logo{width:70px;height:17px}
+  .nav .pill{padding:10px 10px;font-size:11px;letter-spacing:.2px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .js .rv,.js .hero .ch,.js .hero .hero-c .pill,.js .hero>img{opacity:1!important;transform:none!important;transition:none!important}
+  .js .bar span{transform:none!important;transition:none!important}
+  .wheel,.tk i,.ms,.ms-in,.ms .lg,.ms p,.gal .sl,.gal-t .w{transition-duration:.01s!important}
+  .gal .sl{transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Vivint">
+    <svg viewBox="0 0 100.057 23.814" aria-hidden="true"><path fill="currentColor" d="M 12.79 7.071 L 17.314 7.071 L 11.881 21.574 C 11.373 22.923 10.082 23.814 8.641 23.813 C 7.2 23.812 5.911 22.918 5.405 21.568 L 0 7.071 L 4.426 7.071 L 8.494 18.996 L 8.756 18.996 L 12.792 7.071 Z M 33.06 18.996 L 32.8 18.996 L 28.731 7.072 L 24.305 7.072 L 29.711 21.571 C 30.217 22.919 31.506 23.813 32.946 23.814 C 34.386 23.815 35.677 22.924 36.186 21.577 L 41.621 7.072 L 37.098 7.072 L 33.062 18.997 L 33.06 18.997 Z M 58.839 6.824 C 56.417 6.824 54.833 8.122 54.155 9.36 L 53.729 9.36 L 53.729 8.872 C 53.702 7.752 52.786 6.857 51.665 6.857 C 50.544 6.857 49.628 7.752 49.601 8.872 L 49.601 23.574 L 53.833 23.574 L 53.833 14.308 C 53.833 12.211 55.481 10.623 57.515 10.623 C 59.551 10.623 60.849 11.989 60.849 14.021 L 60.849 23.574 L 64.979 23.574 L 64.979 13.108 C 64.979 9.551 62.651 6.824 58.84 6.824 Z M 71.286 4.27 C 71.259 3.149 70.343 2.255 69.222 2.255 C 68.101 2.255 67.185 3.149 67.158 4.27 L 67.158 18.016 C 67.158 21.604 69.255 23.574 72.717 23.574 L 75.892 23.574 L 75.892 19.967 L 73.574 19.967 C 71.986 19.967 71.288 19.077 71.288 17.682 L 71.288 10.677 L 75.892 10.677 L 75.892 7.07 L 71.286 7.07 Z M 45.137 6.808 C 43.998 6.808 43.074 7.732 43.074 8.871 L 43.074 23.573 L 47.202 23.573 L 47.202 8.872 C 47.202 7.733 46.279 6.809 45.138 6.809 Z M 45.137 0.001 C 44.238 -0.019 43.398 0.449 42.943 1.225 C 42.488 2 42.488 2.962 42.943 3.737 C 43.398 4.513 44.238 4.981 45.137 4.961 C 46.486 4.932 47.564 3.83 47.564 2.481 C 47.564 1.132 46.486 0.03 45.137 0.001 Z M 20.833 6.808 C 19.694 6.808 18.77 7.732 18.77 8.871 L 18.77 23.573 L 22.898 23.573 L 22.898 8.872 C 22.898 7.733 21.974 6.809 20.835 6.809 L 20.833 6.809 Z M 20.833 0.001 C 19.934 -0.019 19.095 0.449 18.64 1.225 C 18.184 2 18.184 2.962 18.64 3.737 C 19.095 4.513 19.934 4.981 20.833 4.961 C 22.182 4.932 23.26 3.83 23.26 2.481 C 23.26 1.132 22.182 0.03 20.833 0.001 Z M 90.295 2.482 L 80.533 11.428 L 80.533 14.777 C 83.053 13.892 85.856 14.531 87.744 16.419 C 89.632 18.307 90.27 21.11 89.386 23.629 L 97.786 23.629 C 99.04 23.629 100.056 22.613 100.057 21.359 L 100.057 11.428 Z M 82.833 18.849 C 81.934 18.83 81.095 19.298 80.64 20.074 C 80.184 20.849 80.184 21.81 80.64 22.586 C 81.095 23.361 81.934 23.83 82.833 23.81 C 84.182 23.781 85.26 22.679 85.26 21.33 C 85.26 19.981 84.182 18.879 82.833 18.849 Z"/></svg>
+  </a>
+  <div class="nav-r">
+    <button class="pill ghost" id="signin" type="button">Rep sign in</button>
+    <a class="pill" href="https://onboardingtool.vivint.com/apply-now" target="_blank" rel="noopener">Apply Now</a>
+  </div>
+</header>
+
+<main class="flow" id="top">
+
+  <!-- Hero -->
+  <section class="sec hero" id="hero">
+    <img src="media/hero.jpg" alt="" fetchpriority="high">
+    <div class="hero-c">
+      <h1><span class="ln" data-split>Greatness</span><span class="ln" data-split>Guaranteed</span></h1>
+      <a class="pill" href="https://onboardingtool.vivint.com/apply-now" target="_blank" rel="noopener">Apply Now</a>
+    </div>
+  </section>
+
+  <!-- This summer -->
+  <section class="sec summer">
+    <h2 class="h2 rv">This summer, you could do what everyone else is doing…</h2>
+    <div class="stats ee">
+      <div class="col">
+        <div class="st rv"><b>Bartender</b><div class="bar"><span style="width:6.13%"></span></div><i>$15,336</i></div>
+        <div class="st rv"><b>Construction</b><div class="bar"><span style="width:7.88%"></span></div><i>$19,712</i></div>
+        <div class="st rv"><b>Customer Service</b><div class="bar"><span style="width:6.98%"></span></div><i>$17,456</i></div>
+        <div class="st rv"><b>Dental Assistant</b><div class="bar"><span style="width:7.52%"></span></div><i>$18,792</i></div>
+      </div>
+      <div class="col">
+        <div class="st rv"><b>Landscaper</b><div class="bar"><span style="width:6.29%"></span></div><i>$15,728</i></div>
+        <div class="st rv"><b>Painter</b><div class="bar"><span style="width:8.26%"></span></div><i>$20,656</i></div>
+        <div class="st rv"><b>Retail</b><div class="bar"><span style="width:5.46%"></span></div><i>$13,640</i></div>
+        <div class="st rv"><b>Server</b><div class="bar"><span style="width:5.9%"></span></div><i>$14,752</i></div>
+      </div>
+    </div>
+    <p class="note rv">Earning figures based on data from data.bls. gov last updated May 2025*</p>
+  </section>
+
+  <!-- Or sell with Vivint -->
+  <section class="sec sell">
+    <h2 class="h2 rv">Or you could choose to<br>sell with Vivint</h2>
+    <div class="stats vv">
+      <div class="col">
+        <div class="st rv"><b>Rookie</b><div class="bar"><span style="width:15.2%"></span></div><i>$38,000</i></div>
+        <div class="st rv"><b>Vet</b><div class="bar"><span style="width:68%"></span></div><i>$170,000</i></div>
+      </div>
+      <div class="col">
+        <div class="st rv"><b>Sophomore</b><div class="bar"><span style="width:29.6%"></span></div><i>$74,000</i></div>
+        <div class="st rv"><b>Manager</b><div class="bar"><span style="width:100%"></span></div><i>$250,000</i></div>
+      </div>
+    </div>
+    <div class="cta-row rv"><a class="pill mint" href="https://onboardingtool.vivint.com/apply-now" target="_blank" rel="noopener">Apply Now</a></div>
+    <p class="note rv">Earnings figures based on data from Vivint's direct to home internal commissions team*</p>
+  </section>
+
+  <!-- Timeline -->
+  <section class="sec years">
+    <h2 class="h2 rv">There's no shortcut to<br>25 years of success</h2>
+    <div class="wheel-wrap rv" id="wheelWrap">
+      <div class="wheel" id="wheel"></div>
+      <button class="arw prev" type="button" aria-label="Previous milestone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="arw next" type="button" aria-label="Next milestone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- Our winning methods -->
+  <section class="sec methods">
+    <h2 class="h2 rv">Our winning methods</h2>
+  </section>
+
+  <section class="sec feat f1">
+    <div class="feat-in">
+      <div class="tx rv">
+        <h3>Substantial earning potential</h3>
+        <p class="lead">As a Smart Home Pro, your hustle shapes your success. With big rewards for hard work and limitless potential, selling smart home tech with Vivint is as fulfilling as it is motivating.</p>
+        <a class="pill mint" href="https://onboardingtool.vivint.com/apply-now" target="_blank" rel="noopener">Apply Now</a>
+      </div>
+      <img class="rv" src="media/feat-earning.jpg" alt="" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <section class="sec feat f2">
+    <div class="feat-in">
+      <div class="tx rv">
+        <h3>Best Company<br>Work-Life Balance</h3>
+        <p class="lead">Vivint gives reps the freedom to earn big and live well—with flexible schedules, great benefits, and epic incentive trips that reward hard work and fuel a balanced, rewarding lifestyle.</p>
+      </div>
+      <img class="rv" src="media/feat-balance.jpg" alt="" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <section class="sec feat f3">
+    <div class="feat-in">
+      <div class="tx rv">
+        <h3>Work with world class leaders and teams</h3>
+        <p class="lead">When you sell with Vivint, you join world-class leaders and teams that push you to grow, perform, and reach your full potential—personally and professionally.</p>
+      </div>
+      <img class="rv" src="media/feat-leaders.jpg" alt="" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <section class="sec feat f4">
+    <div class="feat-in">
+      <div class="tx rv">
+        <h3>The best company<br>swag for employees</h3>
+        <p class="lead">Every piece of swag is dreamed up and made in-house by the same minds shaping our brand—crafted with care from concept to stitch. It’s more than merch—it’s pride you can wear.</p>
+      </div>
+      <img class="rv" src="media/feat-swag.jpg" alt="" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <!-- We sell it better -->
+  <section class="sec better">
+    <h2 class="h2 rv">We sell it better,<br>because we make it better.</h2>
+    <div class="vid rv">
+      <video id="prodVid" autoplay muted loop playsinline preload="metadata" poster="media/product-poster.jpg" disablepictureinpicture>
+        <source src="media/product.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
+  <!-- Leaders gallery -->
+  <section class="sec leaders">
+    <div class="gal rv" id="gal">
+      <img class="sl on" src="media/stage-1.jpg" alt="" decoding="async" loading="lazy">
+      <img class="sl" src="media/stage-2.jpg" alt="" decoding="async" loading="lazy">
+      <img class="sl" src="media/stage-3.jpg" alt="" decoding="async" loading="lazy">
+      <img class="sl" src="media/stage-4.jpg" alt="" decoding="async" loading="lazy">
+      <p class="gal-t"><span>We bring in</span><span>the best</span><span class="w" id="galWord">Leaders</span><span>to teach you how</span><span>to be the best.</span></p>
+      <div class="thumbs" id="thumbs">
+        <button type="button" class="on" aria-label="Leaders"><img src="media/stage-1-sm.jpg" alt="" loading="lazy"></button>
+        <button type="button" aria-label="Entrepreneurs"><img src="media/stage-2-sm.jpg" alt="" loading="lazy"></button>
+        <button type="button" aria-label="Disruptors"><img src="media/stage-3-sm.jpg" alt="" loading="lazy"></button>
+        <button type="button" aria-label="CEOs"><img src="media/stage-4-sm.jpg" alt="" loading="lazy"></button>
+      </div>
+    </div>
+    <div class="gal-nav">
+      <button type="button" id="galPrev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button type="button" id="galNext" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- We offer -->
+  <section class="sec offer">
+    <h2 class="h2 rv">We offer what<br>no one else can.</h2>
+    <div class="cards">
+      <article class="card rv"><div><div class="ic"><img src="media/icon-1.svg" alt=""></div><h3>Exceptional training that sets the standard</h3></div><p>Get hands-on, industry-leading training that sets you up for success. Vivint’s proven programs give you the tools, confidence, and real-world experience to become one of the best in the business.</p></article>
+      <article class="card rv" style="--d:.08s"><div><div class="ic"><img src="media/icon-2.svg" alt=""></div><h3>Opportunities to serve and make a difference</h3></div><p>Vivint empowers you to make a real impact—helping families, neighborhoods, and communities thrive through service, outreach, and volunteer opportunities that truly make a difference.</p></article>
+      <article class="card rv" style="--d:.16s"><div><div class="ic"><img src="media/icon-3.svg" alt=""></div><h3>Career-building experience that sets you apart</h3></div><p>More than just a job, it’s a foundation for your future. Vivint equips you with the skills, confidence, and experience to build a career that opens doors and sets you apart for life.</p></article>
+      <article class="card rv"><div><div class="ic"><img src="media/icon-4.svg" alt=""></div><h3>A collaborative team culture that fosters growth</h3></div><p>At Vivint, teamwork drives success. Our strong, supportive culture helps every rep grow, thrive, and perform at their best.</p></article>
+      <article class="card rv" style="--d:.08s"><div><div class="ic"><img src="media/icon-5.svg" alt=""></div><h3>Top-tier pay paired with incentives</h3></div><p>Vivint offers competitive pay designed to reward your hard work and results. Our top performers earn industry-leading incentives, bonuses, and recognition—making Vivint one of the best places in the business to grow your income and career.</p></article>
+      <article class="card rv" style="--d:.16s"><div><div class="ic"><img src="media/icon-6.svg" alt=""></div><h3>Opportunities for growth and leadership</h3></div><p>At Vivint, every sale is a step toward growth. You’ll gain real leadership experience, mentorship, and the chance to move up fast—whether that’s leading a team, managing a region, or developing new skills that set you apart in your career.</p></article>
+    </div>
+  </section>
+</main>
+
+<section class="cta" id="cta">
+  <img src="media/cta.jpg" alt="" loading="lazy" decoding="async">
+  <div class="cta-c">
+    <h2 class="rv">It all starts here.</h2>
+    <a class="pill rv" style="--d:.1s" href="https://onboardingtool.vivint.com/apply-now" target="_blank" rel="noopener">Apply Now</a>
+  </div>
+</section>
+
+<footer class="foot">
+  <h2>Social Media</h2>
+  <a href="https://www.instagram.com/thesmarthomepros/?hl=en" target="_blank" rel="noopener">Instagram</a>
+</footer>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
+  if (hasIO) doc.classList.add('js');
+
+  // Block pinch / double-tap zoom (app feel)
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener('dragstart', function(e){ if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') e.preventDefault(); });
+
+  // Rep sign in
+  document.getElementById('signin').addEventListener('click', function(){
+    try { parent.postMessage({ shp: 'signin' }, '*'); } catch (e) {}
+    if (window.parent === window) location.href = '../../index.html?pick&signin';
+  });
+
+  // Top bar: transparent over the hero, white once scrolled
+  var nav = document.getElementById('nav');
+  var cta = document.getElementById('cta');
+  var ticking = false;
+  function onScroll(){
+    ticking = false;
+    nav.classList.toggle('solid', window.scrollY > 40);
+    // CTA overlay lightens as it settles into view
+    var r = cta.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.min(1, Math.max(0, 1 - r.top / vh));
+    cta.style.setProperty('--ov', (0.7 - 0.35 * p).toFixed(3));
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  onScroll();
+
+  // Hero letters
+  document.querySelectorAll('[data-split]').forEach(function(el, li){
+    var t = el.textContent; el.textContent = '';
+    for (var i = 0; i < t.length; i++) {
+      var s = document.createElement('span'); s.className = 'ch'; s.textContent = t[i];
+      s.style.transitionDelay = (li * 0.12 + i * 0.035).toFixed(3) + 's';
+      el.appendChild(s);
+    }
+    el.setAttribute('aria-label', t);
+  });
+  var hero = document.getElementById('hero');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ hero.classList.add('in'); }); });
+
+  // Scroll reveals (transform/opacity only)
+  var rvs = document.querySelectorAll('.rv');
+  if (hasIO && !reduce) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+    rvs.forEach(function(el){ io.observe(el); });
+  } else rvs.forEach(function(el){ el.classList.add('in'); });
+
+  // Video plays only while on screen
+  var vid = document.getElementById('prodVid');
+  if (hasIO && vid) {
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) { var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
+        else vid.pause();
+      });
+    }).observe(vid);
+  }
+
+  // Timeline wheel (radius 1750px, milestones 9deg apart)
+  var MS = [
+    ['1999','media/tl-1.svg','Todd Pedersen starts APX Alarm'],
+    ['2009','media/tl-2.svg','Vivint signs $800M agreement with Goldman Sachs'],
+    ['2012','media/tl-3.svg','The Blackstone Group acquires Vivint for $2B'],
+    ['2015','media/tl-4.svg','Vivint signs 10 year naming rights with the Utah Jazz'],
+    ['2015','media/tl-5.svg','Vivint reaches<br>1 million customers'],
+    ['2020','media/tl-6.svg','Vivint IPO’s on the NYSE'],
+    ['2023','media/tl-7.svg','NRG aquires Vivint']
+  ];
+  var BASE = 42, STEP = 9, TSTEP = 0.6;
+  var END = BASE * 2 + STEP * (MS.length - 1);
+  var wheel = document.getElementById('wheel'), wrap = document.getElementById('wheelWrap');
+  var tickIn = [], msEls = [], msIn = [], cur = 0;
+  var frag = document.createDocumentFragment();
+  for (var a = 0; a <= END + 0.001; a += TSTEP) {
+    var t = document.createElement('div'); t.className = 'tk'; t.style.transform = 'rotate(' + a.toFixed(1) + 'deg)';
+    var ti = document.createElement('i'); t.appendChild(ti); tickIn.push([ti, a]); frag.appendChild(t);
+  }
+  MS.forEach(function(m, k){
+    var ang = BASE + STEP * k;
+    var d = document.createElement('div'); d.className = 'ms'; d.style.transform = 'rotate(' + ang + 'deg)';
+    d.innerHTML = '<div class="ms-in"><span class="yr">' + m[0] + '</span><span class="lg"><img src="' + m[1] + '" alt="" draggable="false"></span><p>' + m[2] + '</p></div>';
+    d.addEventListener('click', function(){ if (!dragged) go(k); });
+    msEls.push(d); msIn.push([d.firstChild, ang]); frag.appendChild(d);
+  });
+  wheel.appendChild(frag);
+  function go(k){
+    cur = Math.max(0, Math.min(MS.length - 1, k));
+    var rot = BASE + STEP * cur;
+    wheel.style.transform = 'translate(-50%, 2.5%) rotate(' + (-rot) + 'deg)';
+    tickIn.forEach(function(p){ p[0].style.transform = 'rotate(' + (rot - p[1]).toFixed(2) + 'deg)'; });
+    msIn.forEach(function(p){ p[0].style.transform = 'rotate(' + (rot - p[1]) + 'deg)'; });
+    msEls.forEach(function(el, i){ el.classList.toggle('on', i === cur); });
+  }
+  go(0);
+  wrap.querySelector('.prev').addEventListener('click', function(){ go(cur - 1); });
+  wrap.querySelector('.next').addEventListener('click', function(){ go(cur + 1); });
+  var sx = null, sy = 0, dragged = false;
+  wrap.addEventListener('pointerdown', function(e){ if (e.target.closest('.arw')) return; sx = e.clientX; sy = e.clientY; dragged = false; });
+  wrap.addEventListener('pointermove', function(e){ if (sx !== null && Math.abs(e.clientX - sx) > 8 && Math.abs(e.clientX - sx) > Math.abs(e.clientY - sy)) dragged = true; });
+  function endDrag(e){
+    if (sx === null) return;
+    var dx = e.clientX - sx; sx = null;
+    if (dragged) { var n = Math.round(-dx / 110) || (dx < 0 ? 1 : -1); go(cur + n); setTimeout(function(){ dragged = false; }, 0); }
+  }
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', function(){ sx = null; dragged = false; });
+
+  // Leaders gallery
+  var WORDS = ['Leaders','Entrepreneurs','Disruptors','CEOs'];
+  var slides = document.querySelectorAll('#gal .sl'), thumbs = document.querySelectorAll('#thumbs button');
+  var word = document.getElementById('galWord'), gi = 0, wt;
+  function show(i){
+    i = (i + slides.length) % slides.length; if (i === gi) return; gi = i;
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    thumbs.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    word.classList.add('swap'); clearTimeout(wt);
+    wt = setTimeout(function(){ word.textContent = WORDS[i]; word.classList.remove('swap'); }, 220);
+  }
+  thumbs.forEach(function(b, k){ b.addEventListener('click', function(){ show(k); }); });
+  document.getElementById('galPrev').addEventListener('click', function(){ show(gi - 1); });
+  document.getElementById('galNext').addEventListener('click', function(){ show(gi + 1); });
+  var gal = document.getElementById('gal'), gx = null;
+  gal.addEventListener('pointerdown', function(e){ gx = e.clientX; });
+  gal.addEventListener('pointerup', function(e){ if (gx === null) return; var dx = e.clientX - gx; gx = null; if (Math.abs(dx) > 40) show(gi + (dx < 0 ? 1 : -1)); });
+  gal.style.touchAction = 'pan-y';
+})();
+</script>
+</body>
+</html>

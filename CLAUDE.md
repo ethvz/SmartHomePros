@@ -37,6 +37,8 @@ Vivint no longer sells solar: never show solar panels or solar products.
   on the device until `config.supabase` is set (then Supabase, schema + security in `supabase.sql`); see its README.
   `nav/shpnav.js` sends signed-out / removed people and turned-off apps from Fast Pitch / Fast Recruit back to the SHP page.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
+- `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
+  over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Rep sign in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after
   editing EVENTS in `index.html`.
 - `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
