@@ -97,10 +97,26 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.still .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { animation: none; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] { visibility: hidden; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { display: none; }
-  html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { content: ''; position: absolute; right: 17px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { content: ''; position: absolute; right: 69px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
     background: linear-gradient(#000, #000) center / 16px 2.6px no-repeat, linear-gradient(#000, #000) center / 2.6px 16px no-repeat; border-radius: 2px; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -1px; background: #000; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #16191a !important; }
+  /* the down arrow at the right end of Custom Flow (Home's pill, each page's link): a small menu to switch Custom flow / All sections */
+  .board .cfdd { position: absolute; right: 0; top: 0; bottom: 0; width: 52px; display: grid; place-items: center; cursor: pointer; pointer-events: auto !important; border-radius: 0 25px 25px 0; }
+  .board .cfdd::before { content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1.5px; background: rgba(0,0,0,.28); }
+  .board .cfdd svg { width: 16px; height: 10px; fill: none; stroke: #000; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .board .cfdd:active { background: rgba(0,0,0,.1); } html.cfm-on .board .cfdd svg { transform: rotate(180deg); }
+  .board .pgflow .pgf-dd { flex: none; width: 34px; height: 34px; margin-left: 4px; margin-right: -8px; border-radius: 17px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+  .board .pgflow .pgf-dd svg { width: 13px; height: 8px; stroke-width: 2.4; transition: transform .25s cubic-bezier(.2,.8,.2,1); } html.cfm-on .board .pgflow .pgf-dd svg { transform: rotate(180deg); }
+  .cfm { position: fixed; z-index: 9000; min-width: 230px; padding: 6px; border-radius: 20px; background: rgba(28,30,32,.94); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 50px rgba(0,0,0,.55); transform-origin: 100% 100%; animation: cfmIn .22s cubic-bezier(.2,.8,.2,1); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
+  .cfm.out { animation: cfmOut .16s ease-in forwards; } @keyframes cfmIn { from { opacity: 0; transform: scale(.9) translateY(6px); } } @keyframes cfmOut { to { opacity: 0; transform: scale(.94) translateY(4px); } }
+  .cfm button { width: 100%; height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; border-radius: 14px; background: none; color: #fff; font: 600 16px/1 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; }
+  .cfm button:active { background: rgba(255,255,255,.1); } .cfm button + button { margin-top: 2px; } .cfm button:focus { outline: none; } .cfm button:focus-visible { box-shadow: inset 0 0 0 2px rgba(223,255,26,.6); }
+  .cfm .ci { width: 20px; height: 20px; flex: none; display: grid; place-items: center; } .cfm .ci i { width: 17px; height: 17px; background: #DFFF1A; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
+  .cfm .ci svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cfm .ct { flex: 1; } .cfm small { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.5); }
+  .cfm .ck { width: 18px; height: 18px; flex: none; fill: none; stroke: #DFFF1A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } .cfm button[aria-checked="true"] .ck { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .cfm, .cfm.out { animation: none; } }
   .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] path { fill: #16191a !important; }
   .layer[data-fn="Main.dc.html"] .board svg[data-name="Ellipse 749"] { display: none !important; }
   /* "next section" button: a pulsing down arrow centred between the page arrows, on every section that has one below it.
@@ -1669,7 +1685,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     mk = mk.replace(/(<p id="\w+" class="hot" data-name="\((?!FAQs\))[^)"]+\)"[^>]*>)([^<]+)<\/p>/g, (m, open, t) => open + t + '<span class="hchev" role="button" aria-label="' + t + ' sections"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>');
     // pages: the Custom flow / All Sections link in the bottom row, in the (hidden) next-page button's place, right edges lined up; syncPgFlow sets its words
     mk = mk.replace(/<div data-name="Glass arrow pill" aria-hidden="true" style="position: absolute; left: (1[2-4]\d\d)px; top: (\d+)px;([^"]*)">/, (m, l, t, rest) =>
-      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></div>' + m);
+      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg><span class="pgf-dd" role="button" aria-label="Switch between Custom flow and All sections"><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></span></div>' + m);
     // (FAQs is a page again, linked in the header: no separate FAQs pill)
     if (isLite()) mk = flat3d(mk);
     const pr = prep(mk), loops = pr.loops;
@@ -2900,6 +2916,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.setAttribute('aria-label', mode === 'all' ? 'Leave the Custom flow and see all sections' : mode === 'flow' ? 'Start your Custom flow' : 'Create your Custom flow'); });
   }
   addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pgflow'); if (!b) return; e.preventDefault(); e.stopPropagation(); haptic('select');
+    if (e.target.closest('.pgf-dd')) { flowMenu(b.querySelector('.pgf-dd') || b); return; }
     const m = b.dataset.m; if (m === 'all') exitFlowHere(); else startFlow(); }, true);
   addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.pgflow'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } }, true);
   function updateFlowCount(root) {
@@ -2918,10 +2935,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // (measured from the words themselves: some layouts pin this label's width)
     const r = p.getBoundingClientRect(), k = r.width / (p.offsetWidth || 1); if (!(k > 0)) return;
     const g = document.createRange(); g.selectNodeContents(p); const tw = g.getBoundingClientRect().width / k;
-    const w = Math.ceil(tw + (empty ? 0 : 30)) + 2, R = 1372, PR = 1435; if (w < 20) return;
+    const DD = 52, w = Math.ceil(tw + (empty ? 0 : 30)) + 2, R = 1372 - DD, PR = 1435; if (w < 20) return;
+    const ar = B.querySelector('svg[data-name="Group 6502"]'); if (ar) { if (ar.dataset.l0 == null) ar.dataset.l0 = parseFloat(ar.style.left) || 0; ar.style.left = (+ar.dataset.l0 - DD) + 'px'; }
+    if (!pill.querySelector('.cfdd')) { const d = document.createElement('div'); d.className = 'cfdd'; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Switch between Custom flow and All sections');
+      d.innerHTML = '<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg>'; pill.appendChild(d); pill.removeAttribute('aria-hidden');
+      d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); try { haptic('select'); } catch (x) {} flowMenu(d); }); }
     p.style.left = (R - w) + 'px'; p.style.width = w + 'px';
     const left = R - w - 26; pill.style.left = left + 'px'; pill.style.width = (PR - left) + 'px';
-    if (hot) { hot.style.left = (left - 2) + 'px'; hot.style.width = (PR - left + 4) + 'px'; }
+    if (hot) { hot.style.left = (left - 2) + 'px'; hot.style.width = (PR - DD - left + 2) + 'px'; }
     if (L.isConnected && pphOn()) setTimeout(phHome, 0);
   }
   function setupFlowBtn(layer) {
@@ -2936,6 +2957,26 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     });
     updateFlowCount(layer);
   }
+  // the small menu from the Custom Flow down arrow: Custom flow (only your starred sections) or All sections (every page)
+  function flowMenu(anchor) {
+    const old = document.querySelector('.cfm'); if (old) { closeFlowMenu(); return; }
+    const n = validFavs().length, m = document.createElement('div'); m.className = 'cfm'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Show');
+    const ck = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+    m.innerHTML = '<button type="button" role="menuitemradio" data-cfm="flow" aria-checked="' + FLOW + '"><span class="ci"><i></i></span><span class="ct">Custom flow<small>' + (n ? n + ' starred section' + (n === 1 ? '' : 's') : 'Pick the sections you want') + '</small></span>' + ck + '</button>'
+      + '<button type="button" role="menuitemradio" data-cfm="all" aria-checked="' + !FLOW + '"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span class="ct">All sections<small>Every page, start to finish</small></span>' + ck + '</button>';
+    document.body.appendChild(m); document.documentElement.classList.add('cfm-on');
+    const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.right - mw)) + 'px';
+    const up = r.top - mh - 10 > 8; m.style.top = (up ? r.top - mh - 10 : Math.min(innerHeight - mh - 8, r.bottom + 10)) + 'px'; if (!up) m.style.transformOrigin = '100% 0';
+    m.addEventListener('click', e => { const b = e.target.closest('[data-cfm]'); if (!b) return; e.stopPropagation(); closeFlowMenu(); try { haptic('select'); } catch (x) {}
+      if (b.dataset.cfm === 'flow') { if (!FLOW) startFlow(); return; }
+      if (FLOW) exitFlowHere(); else if (current && current.layer && current.layer._fn === 'Main.dc.html') { const a = firstAid('Why-Vivint.dc.html'); if (a) go(a, 'slide-left', 0.3, 'ease-out'); } });
+    setTimeout(() => { const f = m.querySelector('[aria-checked="true"]'); if (f) f.focus({ preventScroll: true }); }, 30);
+  }
+  function closeFlowMenu() { const m = document.querySelector('.cfm'); document.documentElement.classList.remove('cfm-on'); if (!m) return; m.classList.add('out'); setTimeout(() => m.remove(), 170); }
+  addEventListener('pointerdown', e => { if (document.querySelector('.cfm') && !(e.target.closest && e.target.closest('.cfm, .cfdd, .pgf-dd'))) closeFlowMenu(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cfm')) closeFlowMenu(); }, true);
+  addEventListener('hashchange', () => closeFlowMenu());
   function startFlow() {
     const S = segs();
     if (!S.length) { openAdd(true); return; }
