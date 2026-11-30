@@ -887,7 +887,13 @@ const RING = { m:{}, g:{},
   mats(k){ const a = [], g = P(k) && P(k).model; if(!g) return a; if(this.m[k] && this.g[k] === g) return this.m[k]; this.g[k] = g;
     if(g) g.traverse(o => { if(o.isMesh && o.userData.ring && !Array.isArray(o.material)){ const e0 = o.material.userData.ei0 ?? o.material.emissiveIntensity; o.material = o.material.clone(); o.material.userData.ei0 = e0; a.push(o.material); } });
     return (this.m[k] = a); },
-  set(k, f){ for(const x of this.mats(k)){ const v = x.userData.ei0*f; if(x.emissiveIntensity !== v) x.emissiveIntensity = v; } } };
+  /* f = how lit the red ring is (0 dark .. 1 full). The doorbell's ring is a white light when Deter is off (f = 0): its red-orange map
+     comes off and it glows soft white; it goes back to red the moment Deter is on or it blinks on a detection. */
+  set(k, f){ for(const x of this.mats(k)){ const u = x.userData;
+      if(k === 'dbcp'){ if(u.em0 === undefined){ u.em0 = x.emissive.getHex(); u.map0 = x.emissiveMap || null; }
+        const white = f <= 0; if(u.white !== white){ u.white = white; x.emissive.setHex(white ? 0xffffff : u.em0); x.emissiveMap = white ? null : u.map0; x.needsUpdate = true; }
+        const v = white ? .9 : u.ei0*f; if(x.emissiveIntensity !== v) x.emissiveIntensity = v; continue; }
+      const v = u.ei0*f; if(x.emissiveIntensity !== v) x.emissiveIntensity = v; } } };
 /* at rest every ring is dark: set once the models are in (and again if one is rebuilt) */
 { let n = 0; const iv = setInterval(() => { let ok = true; for(const k of DCAM){ if(P(k) && P(k).model){ if(!perFrame.has(dtStep)) RING.set(k, M.deter[k] ? 1 : 0); } else ok = false; } kick(); if(ok && ++n > 6) clearInterval(iv); else if(++n > 120) clearInterval(iv); }, 500); }
 const GY = .055;                                                         // the yard's surface
@@ -985,7 +991,7 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
       placeCone(c, sees ? c.A.distanceTo(DT.track) + .45 : k === 'dbcp' ? 6 : 9);   // locked on: the cone ends on the person
       if(c.vis > 0 || want) busy = true; else if(!M.deter[k]){ dropCone(c); delete DT.cones[k]; } }
     const al = DT.alert[k] > now; if(al) busy = true;
-    RING.set(k, al ? blink : M.deter[k] ? 1 : 0); }   // the red ring is dark unless Deter is on (it blinks on a detection)
+    RING.set(k, al ? Math.max(.02, blink) : M.deter[k] ? 1 : 0); }   // the red ring is dark unless Deter is on (it blinks on a detection)
   if(DT.spotOn && !DT.beam) ensureBeam();
   const b = DT.beam; if(b){
     const strobe = DT.strobe > now, sf = strobe ? (Math.floor(now/(reduce ? 250 : 83)) % 2 ? 1 : .04) : 1;   // 6 flashes a second (2 with reduced motion)

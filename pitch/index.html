@@ -5131,7 +5131,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=66&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=67&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in the bottom-right corner; the category pill stays centred unless that would touch it,
@@ -5924,6 +5924,28 @@ html.ipp :is(.pk-tog button,.vl2-chips b):active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){
   html:not(.pp) #burger:active>*,html:not(.pp) #bar #barRight .bbtn:active,#psheet .x:active,#vlp .x:active,html:not(.pp):not(.ipp) #psaKey>div:active{transform:none;opacity:.7}
 }
+</style>
+<style id="fpHead">
+/* Landscape page headlines: one size and one left edge on every page. 72px / 500 / -2.2px, and the text starts on the same line as the
+   small page label above it (stage x 115). The PSA title keeps its smaller size: it sits in a narrow side column. */
+html:not(.pp):not(.ipp) #p-awards .aw-h h1,
+html:not(.pp):not(.ipp) #p-patents>h2,
+html:not(.pp):not(.ipp) #p-videos .vl2-h h2,
+html:not(.pp):not(.ipp) #p-whatsnew>h2,
+html:not(.pp):not(.ipp) #p-playback .pbx>h2,
+html:not(.pp):not(.ipp) #p-buyouts>h2,
+html:not(.pp):not(.ipp) #p-moves>h2,
+html:not(.pp):not(.ipp) #p-comparisons>h2,
+html:not(.pp):not(.ipp) #p-reviews .tx h2,
+html:not(.pp):not(.ipp) #p-history .hy2-h h1,
+html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
+html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
+html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
+html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+html:not(.pp):not(.ipp) #p-whatsnew>h2{margin-top:8px!important}   /* a little air under the page label */
+html:not(.pp):not(.ipp) #p-videos .vl2-h h2,html:not(.pp):not(.ipp) #p-playback .pbx>h2,html:not(.pp):not(.ipp) #p-psa .psa-side>h2.t2{margin-left:4px!important}
+html:not(.pp):not(.ipp) #p-reviews .tx h2{margin-left:-9px!important}
+html:not(.pp):not(.ipp) #p-history .hy2-h h1,html:not(.pp):not(.ipp) #p-nrg .ng-h h1{margin-left:-37px!important}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
 <link rel="stylesheet" href="../nav/shpnav.css?v=9c79131d"><script src="../nav/shpnav.js?v=9c79131d" defer></script>
