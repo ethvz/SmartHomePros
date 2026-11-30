@@ -41,8 +41,12 @@ kitchen, laundry and dining on the left behind the garage, entry and great room 
 4. `cd $HOUSE_WORK/bake; $B -b -P post.py -- --in int.exr --out int.webp --sigma 1 --pct 96` (and `ext`, `gnd` with the
    default `--pct`), which also writes the .json. It runs Blender's OIDN denoiser on the bake first (`--nodn` skips it),
    which keeps the walls clean instead of blotchy.
-5. `TOUR_PACK=../../pitch/assets/tour/house.jpg python3 packset.py mdl/ranch.glb $HOUSE_WORK/ranch.glb mdl/ranch.json $HOUSE_WORK/ranch.json bake/int.webp $HOUSE_WORK/bake/int.webp bake/int.json $HOUSE_WORK/bake/int.json ...`
-6. Bump the versions (above), then sync the artifact.
+5. `$B -b -P coplanar.py -- $HOUSE_WORK/ranch.glb $HOUSE_WORK/ranch_fix.glb $HOUSE_WORK/bake` - always run this before
+   packing. Wherever two faces share a plane (wall ends reaching the outside face, trim flush with siding, ceiling edges)
+   the page cannot tell which is in front and they flicker black and white as the camera moves. This sets the hidden one
+   back 2 mm (geometry only, lightmap UVs untouched) and must end on `0 pairs`.
+6. `TOUR_PACK=../../pitch/assets/tour/house.jpg python3 packset.py mdl/ranch.glb $HOUSE_WORK/ranch_fix.glb mdl/ranch.json $HOUSE_WORK/ranch.json bake/int.webp $HOUSE_WORK/bake/int.webp bake/int.json $HOUSE_WORK/bake/int.json ...`
+7. Bump the versions (above), then sync the artifact.
 
 The older two-storey house scripts (`shell.py`, `lmuv.py`, `bexp.py`, `bake_all.py`, `view.py`) are retired.
 
