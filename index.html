@@ -777,7 +777,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=fa42a713">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=7">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=8">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -1066,7 +1066,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
       setTimeout(function () {
         try { localStorage.setItem('shpc_dlsig', sig); } catch (e) {}
         var ks = ['pitch', 'recruit'].filter(function (k) { return D[k].st !== 'ready' && D[k].st !== 'busy'; });
-        if (ks.length) updShow(ks, had !== null);
+        /* wait while sign-in, the public site or another sheet (like Add to Home Screen) is up */
+        (function show() { if (!ks.length) return; if (document.querySelector('.pz-in, .pz-site, .pz-sh.on')) { setTimeout(show, 1500); return; } updShow(ks, had !== null); })();
       }, 1800);
     });
   })();
@@ -1829,7 +1830,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/poc/shp-data.js?v=9" defer></script>
-<script src="connect/poc/shp-poc.js?v=8" defer></script>
+<script src="connect/poc/shp-poc.js?v=9" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=fa42a713" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people

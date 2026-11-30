@@ -32,11 +32,12 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
-  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people, who is active, app usage (managers their division); only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
+  First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Rep sign in button posts `{shp:'signin'}` to lift it off the sign-in form.

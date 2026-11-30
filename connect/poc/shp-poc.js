@@ -24,7 +24,7 @@
     swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', sort: '<path d="M4 7h11M4 12h7M4 17h4M17 9v9M14 15l3 3 3-3"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -337,17 +337,38 @@
 
   /* ---------- Admin: people and how they use the apps. Managers see their division, admins and owners everyone;
      only owners change roles, apps and access ---------- */
+  /* when someone was last on: "Today 3:42 PM", "Yesterday 9:10 AM", "Mon 8:05 PM", "Nov 2, 9:10 AM" */
+  function when(t, long) {
+    if (!t) return 'Never';
+    var d = new Date(t), n = new Date(), day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var dd = Math.round((day(n) - day(d)) / 864e5), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (dd === 0) return 'Today ' + tm; if (dd === 1) return 'Yesterday ' + tm;
+    if (dd < 7 && dd > 0) return d.toLocaleDateString([], { weekday: long ? 'long' : 'short' }) + ' ' + tm;
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
+  }
+  function dayNumOf(t) { return D.TODAY - Math.round((new Date(new Date().toDateString()) - new Date(new Date(t).toDateString())) / 864e5); }
   function status(r) {
-    var p = r.p, m = p.lastSeen ? (Date.now() - p.lastSeen) / 6e4 : Infinity;
+    var p = r.p, m = p.lastSeen ? (Date.now() - p.lastSeen) / 6e4 : Infinity, last = Math.max(r.last, p.lastSeen ? dayNumOf(p.lastSeen) : -1);
     if (p.disabled) return ['off', 'Removed'];
     if (m < 10) return ['now', 'Active now'];
-    if (r.last === D.TODAY) return ['day', 'Today'];
-    if (r.last > D.TODAY - 7) return ['wk', dayAgo(r.last)];
-    return ['old', r.last < 0 ? 'Never' : dayAgo(r.last)];
+    var k = last === D.TODAY ? 'day' : last > D.TODAY - 7 ? 'wk' : 'old';
+    return [k, p.lastSeen ? when(p.lastSeen) : last < 0 ? 'Never' : dayAgo(last)];
   }
+  var SORTS = [['active', 'Last active'], ['used', 'Most used'], ['new', 'Newest accounts'], ['old', 'Oldest accounts'], ['az', 'Name A–Z'], ['role', 'Role']];
+  function byName(a, b) { return a.p.n.localeCompare(b.p.n); }
+  var CMP = {
+    active: function (a, b) { return (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || b.last - a.last || byName(a, b); },
+    used: function (a, b) { return b.week - a.week || (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || byName(a, b); },
+    'new': function (a, b) { return (b.p.created || 0) - (a.p.created || 0) || byName(a, b); },
+    old: function (a, b) { return (a.p.created || Infinity) - (b.p.created || Infinity) || byName(a, b); },
+    az: byName,
+    role: function (a, b) { return D.ROLES[b.p.role].lv - D.ROLES[a.p.role].lv || byName(a, b); }
+  };
   function adminPage() {
-    var st = { q: '', div: '', f: 'all', open: null, rows: [] }, OWN = D.isOwner(), ALL = lv() >= 2;
+    var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
     var s = sheet(ALL ? 'Admin' : 'Admin · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+      '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
+      SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div>', 'wide adm');
     var kp = $('.pz-akp', s), list = $('.pz-alist', s);
@@ -360,28 +381,30 @@
         if (st.f === 'idle' && !(k === 'old')) return false;
         if (st.f === 'off' && !p.disabled) return false;
         return !q || (p.n + p.email + p.phone).toLowerCase().replace(/[()\-\s]/g, '').indexOf(q) >= 0; })
-        .sort(function (a, b) { if (st.sort === 'opens') return b.week - a.week || a.p.n.localeCompare(b.p.n); return (a.p.role === 'owner' ? -1 : 0) - (b.p.role === 'owner' ? -1 : 0) || (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || a.p.n.localeCompare(b.p.n); });
+        .sort(CMP[st.sort]);
     }
     function draw() {
       var R = st.rows, act = R.filter(function (r) { return !r.p.disabled && r.last > D.TODAY - 7; }).length, now = R.filter(function (r) { return status(r)[0] === 'now'; }).length;
       var off = R.filter(function (r) { return r.p.disabled; }).length, idle = R.filter(function (r) { return status(r)[0] === 'old'; }).length;
       var opens = R.reduce(function (a, r) { return a + r.week; }, 0);
       kp.innerHTML = [['all', R.length, 'People'], ['act', act, 'Active this week' + (now ? ' · ' + now + ' now' : '')], ['open', opens, 'App opens this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
-        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === 'opens') ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
+        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === 'used') ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
+      $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
+      $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
       var l = shown();
       list.innerHTML = l.length ? l.map(row).join('') : '<div class="pz-empty big">' + ic('users') + '<span>' + (R.length ? 'No one matches' : 'No accounts yet') + '</span></div>';
       if (st.open) { var c = $('.pz-ac[data-u="' + st.open + '"]', list); if (c) { $('.pz-ab', c).innerHTML = detail(st.rows.filter(function (r) { return r.p.id === st.open; })[0]); c.classList.add('on'); } }
     }
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
-      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small></span>' +
+      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
-        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
+        (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
         '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
         '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division on the Admin page and team board, and post announcements to their division.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' +
@@ -398,8 +421,14 @@
         function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
     }
     s.addEventListener('input', function (e) { if (e.target.type === 'search') { st.q = e.target.value; draw(); } });
+    var sw = $('.pz-sortw', s);
+    function sortMenu(on) { sw.classList.toggle('on', on); $('.pz-sortb', s).setAttribute('aria-expanded', String(on)); }
+    function setSort(k) { st.sort = k; ls('shpc_asort', k); draw(); }
+    s.addEventListener('pointerdown', function (e) { if (sw.classList.contains('on') && !e.target.closest('.pz-sortw')) sortMenu(false); });
     s.addEventListener('click', function (e) {
-      var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { st.f = 'all'; st.sort = st.sort === 'opens' ? '' : 'opens'; draw(); return; }
+      if (e.target.closest('.pz-sortb')) { sortMenu(!sw.classList.contains('on')); return; }
+      var so = e.target.closest('[data-sort]'); if (so) { sortMenu(false); setSort(so.dataset.sort); return; }
+      var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { st.f = 'all'; setSort(st.sort === 'used' ? 'active' : 'used'); return; }
       if (f) { st.f = st.f === f.dataset.f ? 'all' : f.dataset.f; draw(); return; }
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
@@ -476,6 +505,49 @@
     });
   }
 
+  /* ---------- Add to Home Screen: offered once per device after someone signs in, unless this already is the Home Screen app.
+     Also in the gear menu while it isn't. ---------- */
+  var INSTALLED = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  var BIP = null;   /* Chrome / Edge / Android: their own install prompt, kept for our Install button */
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
+  addEventListener('appinstalled', function () { BIP = null; ls('shpc_a2hs', 'installed'); });
+  function platform() {
+    var ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return /iPad/.test(ua) || (/Macintosh/.test(ua)) ? 'ipad' : 'iphone';
+    if (/Android/.test(ua)) return 'android';
+    if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) return 'mac';
+    return 'desktop';
+  }
+  var HI = {
+    share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/>', add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    dots: '<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>', inst: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 20.5h8"/>',
+    full: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9V8h1M16 9V8h-1M8 15v1h1M16 15v1h-1"/>', off: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/>',
+    tap: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/><path d="M9.5 9.5l2 2 3.5-4"/>'
+  };
+  function hi(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + HI[k] + '</svg>'; }
+  function homeScreen() {
+    var pf = platform(), chip = function (k, t) { return '<span class="pz-a2k">' + hi(k) + t + '</span>'; }, steps;
+    if (pf === 'iphone' || pf === 'ipad') steps = ['Tap ' + chip('share', 'Share') + (pf === 'ipad' ? ' at the top right' : ' at the bottom of the screen') + ' (in Chrome it’s in the address bar)', 'Scroll down and tap ' + chip('add', 'Add to Home Screen'), 'Tap <b>Add</b>, then open Smart Home Pros from your Home Screen'];
+    else if (pf === 'android') steps = ['Tap ' + chip('dots', 'Menu') + ' at the top right', 'Tap <b>Add to Home screen</b> or <b>Install app</b>', 'Tap <b>Install</b>, then open it from your Home screen'];
+    else if (pf === 'mac') steps = ['In the menu bar, click <b>File</b>', 'Click <b>Add to Dock</b>', 'Click <b>Add</b>, then open it from your Dock'];
+    else steps = ['Click ' + chip('inst', 'Install') + ' at the right end of the address bar', 'Or open the browser menu and choose <b>Install Smart Home Pros</b>', 'Open it from your desktop or taskbar'];
+    var ben = [['full', 'Full screen', 'No address bar or tabs. It looks and feels like a real app.'], ['off', 'Works with no signal', 'Download Fast Pitch and Fast Recruit once, then present anywhere.'], ['tap', 'One tap away', 'Opens right from its icon, ready to go.']];
+    var s = sheet('Add to your Home Screen', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
+      '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
+      (BIP ? '' : '<div class="pz-lb">How</div><ol class="pz-a2s">' + steps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>') +
+      (pf === 'iphone' || pf === 'ipad' ? '<p class="pz-note">The Home Screen app keeps its own sign-in, so sign in once more there.</p>' : '') +
+      '<button type="button" class="pz-go2" data-a2="go">' + (BIP ? 'Install' : 'Got it') + '</button><button type="button" class="pz-lnk" data-a2="later">Not now</button></div>', 'sm a2hs');
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a2]'); if (!b) return;
+      if (b.dataset.a2 === 'go' && BIP) { var p = BIP; BIP = null; p.prompt(); p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') toast('Installing Smart Home Pros'); }, function () {}); }
+      D.track('a2hs:' + b.dataset.a2); closeSheet(s);
+    });
+  }
+  function maybeHomeScreen() {
+    if (INSTALLED || ls('shpc_a2hs')) return;
+    ls('shpc_a2hs', 'shown'); setTimeout(function () { if (!$('.pz-sh.on')) homeScreen(); }, 900);
+  }
+
   /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
   function menu() {
     var gm = $('.gmenu'); if (!gm || $('.pz-who', gm)) return;
@@ -483,11 +555,13 @@
     gm.insertBefore(who, gm.firstChild);
     var items = [];
     if (ME.access.caps.usage) items.push(['admin', 'users', 'Admin']);
+    if (!INSTALLED) items.push(['a2hs', 'plus', 'Add to Home Screen']);
     items.push(['out', 'out', 'Sign out']);
     items.forEach(function (it) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.dataset.pm = it[0]; b.innerHTML = '<span class="mi">' + ic(it[1]) + '</span>' + it[2]; gm.appendChild(b); });
     gm.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pm]'); if (!b) return; var g = $('.gear'); if (g) g.click();
       if (b.dataset.pm === 'acct') setTimeout(accountPage, 120);
+      else if (b.dataset.pm === 'a2hs') setTimeout(homeScreen, 120);
       else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
       else D.signOut().then(function () { location.reload(); });
     });
@@ -507,7 +581,7 @@
   /* ---------- start ---------- */
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
-    locks(); menu(); D.track('home');
+    locks(); menu(); D.track('home'); maybeHomeScreen();
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];

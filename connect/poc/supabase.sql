@@ -129,7 +129,7 @@ alter table public.profiles add column if not exists avatar text not null defaul
 alter table public.profiles drop constraint if exists profiles_avatar_len;
 alter table public.profiles add constraint profiles_avatar_len check (length(avatar) < 150000);   -- a small square JPEG (data URL)
 create or replace view public.people as
-  select id, name, division, role, disabled, last_seen, avatar from public.profiles
+  select id, name, division, role, disabled, last_seen, avatar, created_at from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;

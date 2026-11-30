@@ -13,6 +13,11 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
 - Managers, admins and owners see **Admin** in the gear menu: everyone (managers: their division), who is active and how
   they use the apps. Only owners change roles, apps and access, including making other owners.
   Nobody changes their own access, and the founding owner can't be demoted or removed.
+  Each person shows their photo and when they were last on ("Today 3:42 PM"); sort by last active, most used, newest or
+  oldest account, name or role (remembered in `shpc_asort`).
+- After someone signs in for the first time on a device (and it isn't already the Home Screen app) a sheet explains
+  how to add it to the Home Screen and why (full screen, works offline, one tap). Once per device (`shpc_a2hs`);
+  the gear menu keeps an Add to Home Screen item until it's installed. On Chrome/Android it uses the browser's Install prompt.
 - Signed out, only the public smarthomepros.com page (`connect/site/`) shows. Fast Pitch, Fast Recruit and the 3D Home
   send signed-out and removed people back to it before anything shows (an inline `shpgate` script in each page's head),
   and `nav/shpnav.js` also sends people whose app is turned off. `shp-data.js` keeps `shp_gate` current.
