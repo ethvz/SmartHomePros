@@ -783,6 +783,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=9c79131d">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=1">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -1571,6 +1572,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     }
   };
   var SHPW = window.SHPW = {
+    faces: FACE,   /* other scripts add widgets by adding a face here (connect/poc/shp-poc.js) */
     render: function (el) {
       var f = el.querySelector(':scope > .wf'), k = el.dataset.k, sz = el.dataset.sz || 's'; if (!f || !FACE[k]) return;
       if (sz === 'xl') { f.dataset.sz = sz; f.innerHTML = ''; if (k === 'cal') calRender(0); if (window.shpcFit) shpcFit(); return; }
@@ -1831,6 +1833,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 </script>
 <script src="connect/hero/hero.js?v=10" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
+<!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
+<script src="connect/poc/shp-data.js?v=1" defer></script>
+<script src="connect/poc/shp-poc.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=9c79131d" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people

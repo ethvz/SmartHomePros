@@ -30,6 +30,12 @@ Vivint no longer sells solar: never show solar panels or solar products.
   404s on GitHub Pages - un-ignore it if wanted there).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
+- `connect/poc/` - proof of concept on the SHP page: sign-in (Okta later), roles and per-person access, My FP+ / Watch list /
+  Team board / Announcements widgets, add/remove widgets, usage tracking. Everything goes through `SHPData` (`shp-data.js`),
+  demo data until `config.source = 'live'`; API contract in `connect/poc/README.md`. On by default off the live site; on the
+  live site it is opt-in (Settings > Preview, or `?poc`).
+- `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after
+  editing EVENTS in `index.html`.
 - `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
   (https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63; images are bundled into packs/*.json). The owner wants every change
   mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while the
