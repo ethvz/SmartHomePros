@@ -66,6 +66,70 @@
       });
     });
   })();
+  /* ---------- widgets everyone has (Calendar, Quick links, Who to call) and the ones signed-in people add ---------- */
+  var ME = null;
+  var WDEF = [
+    { k: 'me', n: 'My FP+', sz: 'm', i: 'bolt', d: 'Today, week, month and year' },
+    { k: 'watch', n: 'Watch list', sz: 'm', i: 'eye', d: 'Reps you follow' },
+    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
+    { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 }
+  ];
+  var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'] };
+  var HIDE_K = function () { return 'shpc_whide' + (ME ? '_' + ME.id : ''); };
+  function hidden() { try { return JSON.parse(ls(HIDE_K()) || '[]'); } catch (e) { return []; } }
+  function setHidden(a) { ls(HIDE_K(), JSON.stringify(a)); }
+  /* ---------- edit home screen: remove (−) and add (+) widgets ---------- */
+  function addRm() { $$(':scope > .wg', grid).forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
+  function remove(el) {
+    var k = el.dataset.k, h = hidden(); if (h.indexOf(k) < 0) h.push(k); setHidden(h);
+    el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { el.hidden = true; if (window.shpcFit) window.shpcFit(); };
+    toast((el.dataset.n || 'Widget') + ' removed', 'Undo', function () { show(k); });
+  }
+  function show(k) {
+    var el = $(':scope > [data-k="' + k + '"]', grid); if (!el) return; setHidden(hidden().filter(function (x) { return x !== k; }));
+    el.hidden = false; grid.insertBefore(el, grid.firstElementChild); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
+    el.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    try { var o = JSON.parse(ls('shpc_order') || '{}'); o.secs = $$(':scope > [data-k]', grid).map(function (x) { return x.dataset.k; }); if (!o.apps) o.apps = $$('.cards > [data-k]').map(function (x) { return x.dataset.k; }); ls('shpc_order', JSON.stringify(o)); } catch (e) {}
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /* window capture runs before the home screen's own hold-and-drag handlers, so the − button is never a drag */
+  addEventListener('pointerdown', function (e) { if (body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm')) e.stopPropagation(); }, true);
+  addEventListener('click', function (e) { var b = body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm'); if (!b) return; e.preventDefault(); e.stopPropagation(); remove(b.parentNode); }, true);
+  (function () {
+    var rs = $('.rbar .rreset'); if (!rs) return;
+    rs.addEventListener('click', function () { var h = hidden(); if (!h.length) return; setHidden([]); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = false; }); if (window.shpcFit) window.shpcFit(); });
+  })();
+  /* the + tile: always the last tile on the grid, only in edit mode; opens the list of widgets that are not on the screen */
+  var plus = document.createElement('button'); plus.type = 'button'; plus.className = 'pz-plus'; plus.setAttribute('aria-label', 'Add widget');
+  plus.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Add widget</span>';
+  function plusLast() { if (grid.lastElementChild !== plus) grid.appendChild(plus); }
+  plusLast(); new MutationObserver(plusLast).observe(grid, { childList: true });
+  addEventListener('pointerdown', function (e) { if (body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-plus')) e.stopPropagation(); }, true);
+  addEventListener('click', function (e) { if (!(body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-plus'))) return; e.preventDefault(); e.stopPropagation(); gallery(); }, true);
+  /* widgets taken off the screen stay off, and every tile gets its − (signed-in people get their own list once they sign in) */
+  (function () { var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); addRm(); })();
+  function gallery() {
+    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0; });
+    var info = function (k) { var w = WDEF.filter(function (x) { return x.k === k; })[0]; return w ? [w.i, w.d] : OLD[k] || ['plus', '']; };
+    var s = sheet('Add widget', list.length ? '<div class="pz-gal">' + list.map(function (el) { var i = info(el.dataset.k);
+      return '<button type="button" data-k="' + el.dataset.k + '"><span class="gi">' + ic(i[0]) + '</span><span class="gt"><b>' + esc(el.dataset.n) + '</b><small>' + esc(i[1]) + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; }).join('') + '</div>'
+      : '<div class="pz-empty big">' + ic('check') + '<span>Every widget is already on your home screen</span></div>', 'sm');
+    s.addEventListener('click', function (e) { var b = e.target.closest('.pz-gal [data-k]'); if (!b) return; closeSheet(s); setTimeout(function () { show(b.dataset.k); }, 250); });
+  }
+
+  /* ---------- sheets (Add widget, Team & access) ---------- */
+  function sheet(title, html, cls) {
+    var s = document.createElement('div'); s.className = 'pz-sh' + (cls ? ' ' + cls : ''); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title);
+    s.innerHTML = '<div class="scrim"></div><div class="pn"><div class="hd"><h2>' + esc(title) + '</h2><button type="button" class="x" aria-label="Close">' + ic('x') + '</button></div><div class="bd">' + html + '</div></div>';
+    var t = $('.toast.on'); if (t) t.classList.remove('on');   /* a sheet replaces whatever the toast was saying */
+    body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); });
+    try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(true); } catch (e) {}
+    s.addEventListener('click', function (e) { if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
+    return s;
+  }
+  function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s) closeSheet(s); } });
+
   if (!ON) return;
   body.classList.add('pz');
 
@@ -91,14 +155,7 @@
   }
 
   /* ---------- state ---------- */
-  var ME = null, S = { stats: null, watch: [], ann: [], team: [] };
-  var WDEF = [
-    { k: 'me', n: 'My FP+', sz: 'm', i: 'bolt', d: 'Today, week, month and year' },
-    { k: 'watch', n: 'Watch list', sz: 'm', i: 'eye', d: 'Reps you follow' },
-    { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
-    { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 }
-  ];
-  var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'], fb: ['send', 'Tell us what to fix'] };
+  var S = { stats: null, watch: [], ann: [], team: [] };
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
     return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([])]).then(function (r) {
@@ -189,9 +246,6 @@
 
   /* ---------- widgets on the home grid ---------- */
   var tmpl = $('#secLinks');
-  var HIDE_K = function () { return 'shpc_whide_' + ME.id; };
-  function hidden() { try { return JSON.parse(ls(HIDE_K()) || '[]'); } catch (e) { return []; } }
-  function setHidden(a) { ls(HIDE_K(), JSON.stringify(a)); }
   function allowed(w) { return !w.min || lv() >= w.min; }
   function mk(w) {
     var el = document.createElement('div'); el.className = 'wg sec pzw'; el.dataset.k = w.k; el.dataset.n = w.n; el.dataset.d = w.sz;
@@ -248,49 +302,6 @@
       compose = false; return reload(); }).then(function () { toast('Sent to ' + (aud === 'team' ? ME.teamName + ' team' : D.AUD[aud].toLowerCase())); });
   });
 
-  /* ---------- edit home screen: remove (−) and add (+) widgets ---------- */
-  function addRm() { $$(':scope > .wg', grid).forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
-  function remove(el) {
-    var k = el.dataset.k, h = hidden(); if (h.indexOf(k) < 0) h.push(k); setHidden(h);
-    el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { el.hidden = true; if (window.shpcFit) window.shpcFit(); };
-    toast((el.dataset.n || 'Widget') + ' removed', 'Undo', function () { show(k); });
-  }
-  function show(k) {
-    var el = $(':scope > [data-k="' + k + '"]', grid); if (!el) return; setHidden(hidden().filter(function (x) { return x !== k; }));
-    el.hidden = false; grid.insertBefore(el, grid.firstElementChild); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
-    el.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    try { var o = JSON.parse(ls('shpc_order') || '{}'); o.secs = $$(':scope > [data-k]', grid).map(function (x) { return x.dataset.k; }); if (!o.apps) o.apps = $$('.cards > [data-k]').map(function (x) { return x.dataset.k; }); ls('shpc_order', JSON.stringify(o)); } catch (e) {}
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  /* window capture runs before the home screen's own hold-and-drag handlers, so the − button is never a drag */
-  addEventListener('pointerdown', function (e) { if (body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm')) e.stopPropagation(); }, true);
-  addEventListener('click', function (e) { var b = body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm'); if (!b) return; e.preventDefault(); e.stopPropagation(); remove(b.parentNode); }, true);
-  (function () {
-    var rbar = $('.rbar'), rs = rbar && $('.rreset', rbar); if (!rs) return;
-    var add = document.createElement('button'); add.className = 'radd'; add.type = 'button'; add.innerHTML = ic('plus') + '<span>Add</span>'; add.setAttribute('aria-label', 'Add widget'); rbar.insertBefore(add, rs);
-    add.addEventListener('click', gallery);
-    rs.addEventListener('click', function () { var h = hidden(); if (!h.length) return; setHidden([]); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = false; }); if (window.shpcFit) window.shpcFit(); });
-  })();
-  function gallery() {
-    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0; });
-    var info = function (k) { var w = WDEF.filter(function (x) { return x.k === k; })[0]; return w ? [w.i, w.d] : OLD[k] || ['plus', '']; };
-    var s = sheet('Add widget', list.length ? '<div class="pz-gal">' + list.map(function (el) { var i = info(el.dataset.k);
-      return '<button type="button" data-k="' + el.dataset.k + '"><span class="gi">' + ic(i[0]) + '</span><span class="gt"><b>' + esc(el.dataset.n) + '</b><small>' + esc(i[1]) + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; }).join('') + '</div>'
-      : '<div class="pz-empty big">' + ic('check') + '<span>Every widget is on your home screen</span></div>', 'sm');
-    s.addEventListener('click', function (e) { var b = e.target.closest('.pz-gal [data-k]'); if (!b) return; closeSheet(s); setTimeout(function () { show(b.dataset.k); }, 250); });
-  }
-
-  /* ---------- sheets (Add widget, Team & access) ---------- */
-  function sheet(title, html, cls) {
-    var s = document.createElement('div'); s.className = 'pz-sh' + (cls ? ' ' + cls : ''); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title);
-    s.innerHTML = '<div class="scrim"></div><div class="pn"><div class="hd"><h2>' + esc(title) + '</h2><button type="button" class="x" aria-label="Close">' + ic('x') + '</button></div><div class="bd">' + html + '</div></div>';
-    body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); });
-    try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(true); } catch (e) {}
-    s.addEventListener('click', function (e) { if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
-    return s;
-  }
-  function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s) closeSheet(s); } });
 
   function consoleSheet(tab) {
     var tabs = []; if (ME.access.caps.usage) tabs.push(['usage', 'Usage']); if (ME.access.caps.perms) tabs.push(['access', 'Access']);

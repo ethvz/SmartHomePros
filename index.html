@@ -671,19 +671,14 @@ body.wedit .wg > .wx { pointer-events: none; }
 .wsm button i { display: grid; place-items: end start; height: 30px; }
 .wsm button i b { display: block; width: calc(var(--w) * 7.5px); height: calc(var(--h) * 7.5px); border-radius: 5px; box-shadow: inset 0 0 0 2px currentColor; background: rgba(255,255,255,.06); }
 .wsm button.on { color: rgb(var(--g)); background: rgba(var(--g), .14); } .wsm button.on i b { background: rgba(var(--g), .25); }
-/* faces: feedback */
-.wg[data-k="fb"] { background: linear-gradient(140deg, rgba(var(--g), .2), rgba(var(--y), .06) 70%), rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px rgba(var(--g), .26), 0 14px 34px -16px rgba(0,0,0,.7); }
-.wg[data-k="fb"] .wf { padding: 0; }
-.wfb { flex: 1; min-height: 0; padding: clamp(12px, 7cqmin, 20px); border: 0; background: none; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: left; cursor: pointer; transition: transform .25s var(--ease); }
-.wfb:active { transform: scale(.97); }
-.wfb svg { width: clamp(30px, 18cqmin, 54px); height: clamp(30px, 18cqmin, 54px); flex: none; margin-bottom: auto; fill: none; stroke: rgb(var(--g)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.wfb span { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-.wfb b { font-size: clamp(15px, 8cqmin, 26px); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; }
-.wfb small { font-size: clamp(11.5px, 4.8cqmin, 15px); line-height: 1.3; color: rgba(255,255,255,.62); }
-.wfb em { margin-top: 12px; height: 46px; padding: 0 22px; border-radius: 23px; display: inline-flex; align-items: center; font-style: normal; font-size: 16px; font-weight: 600; color: #000; background: rgb(var(--g)); }
-.wg[data-sz="m"] .wfb { flex-direction: row; align-items: center; gap: clamp(12px, 7cqmin, 22px); padding-right: 52px; }
-.wg[data-sz="m"] .wfb svg { margin: 0; width: clamp(36px, 24cqmin, 64px); height: clamp(36px, 24cqmin, 64px); }
-.wg[data-sz="l"] .wfb { justify-content: center; align-items: center; text-align: center; gap: 18px; } .wg[data-sz="l"] .wfb svg { margin: 0; width: 28cqmin; height: 28cqmin; } .wg[data-sz="l"] .wfb span { align-items: center; }
+/* feedback: a thin full-width bar at the very bottom of the page (not a widget) */
+.fbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 1240px; height: 44px; margin: 22px auto 0; padding: 0 14px 0 16px; border: 0; border-radius: 14px; background: linear-gradient(100deg, rgba(var(--g), .14), rgba(var(--y), .06)); box-shadow: inset 0 0 0 1px rgba(var(--g), .22); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .2s var(--ease), filter .2s; }
+.fbar:active { transform: scale(.985); filter: brightness(1.2); }
+.fbar svg { width: 20px; height: 20px; flex: none; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fbar b { font-size: 15px; font-weight: 600; }
+.fbar span { flex: 1; min-width: 0; font-size: 14px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbar i svg { width: 16px; height: 16px; stroke: rgba(255,255,255,.4); stroke-width: 2.2; }
+body.wedit .fbar { opacity: .35; pointer-events: none; margin-bottom: 84px; }   /* clear of the edit bar */
 
 /* ---- edit mode (hold the home screen): tiles wiggle; drag to move, pull a widget's corner to resize ---- */
 body.wedit .wbig { opacity: 0; pointer-events: none; transform: scale(.6); }
@@ -692,7 +687,6 @@ body.wedit .wf, body.wedit .card > * { pointer-events: none; }
 body.wedit .wg, body.wedit .card { animation: jig .26s ease-in-out infinite alternate; animation-delay: var(--jd, 0s); }
 body.wedit .card { opacity: 1; transform: none; }
 body.wedit .brand { pointer-events: none; opacity: .45; transition: opacity .3s; }
-body.wedit .more .in { padding-bottom: 96px; }
 @keyframes jig { from { rotate: calc(-1 * var(--ja, 1deg)); } to { rotate: var(--ja, 1deg); } }
 .wg[data-sz="m"] { --ja: .55deg; } .wg[data-sz="l"] { --ja: .38deg; } .wg[data-sz="xl"] { --ja: .16deg; }
 .card:nth-child(2n), .wg:nth-child(2n) { --jd: -.13s; } .card:nth-child(3n), .wg:nth-child(3n) { --jd: -.07s; } .card:nth-child(4n), .wg:nth-child(4n) { --jd: -.19s; }
@@ -783,7 +777,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=9c79131d">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=1">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=2">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -842,8 +836,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
         <div class="lg" aria-label="Show or hide"></div></div></div>
       <div class="wg sec" data-k="links" data-n="Quick links" id="secLinks" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Quick links"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Quick links</h2><div class="links"></div></div></div>
       <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
-      <div class="wg sec" data-k="fb" data-n="Feedback" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Feedback"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><button class="fb" data-soon-link="Feedback form"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span><b>Tell us what to fix in the app</b><small>Your feedback goes straight to the team</small></span></button></div></div>
     </div>
+    <button class="fbar" type="button" data-soon-link="Feedback form"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
   </section>
   <script>
   /* home page order (hold the home screen, or Settings > Edit home screen), applied before the first paint. Saved per device in shpc_order:
@@ -1835,7 +1829,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/poc/shp-data.js?v=1" defer></script>
-<script src="connect/poc/shp-poc.js?v=1" defer></script>
+<script src="connect/poc/shp-poc.js?v=2" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=9c79131d" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
