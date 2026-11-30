@@ -429,23 +429,24 @@ html.pp :is(#ocScroll,#dbScroll)>[data-t=act] .ppBleed{opacity:1;translate:none;
 html.pp #ocScroll .ppBleed.oc{left:376px;top:34px;height:232px}
 html.pp #dbScroll .ppBleed.db{left:464px;top:26px;height:276px}
 
-/* ---------- section headlines: never under the top corner band, and all on one left edge, the Vivint logo's (stage x 94) ----------
+/* ---------- section headlines: never under the top corner band, and all on one left edge, the hamburger menu's (stage x 36) ----------
    The top band (burger + logo, and its shade) is --ppNavT tall; headlines used to flow into it beside the logo, where the shade
-   covered them. They now start just below it, left-aligned with the logo, like the Overview headline already was. */
+   covered them. They now start just below it, left-aligned with the hamburger menu. */
 html.pp :is(#ocScroll,#dbScroll)>.dbm .dbm-h::before{content:none!important;float:none!important;width:0!important;height:0!important}
-html.pp :is(#ocScroll,#dbScroll)>.dbm .dbm-h{padding:calc(var(--ppNavT) + 22px) 12px 0 74px!important}
-html.pp #stage #ocScroll .ocpk h2,html.pp #stage #dbScroll .dbc-h{left:94px!important;top:calc(var(--ppNavT) + 20px)!important;white-space:normal!important;right:24px!important}
-html.pp #stage #ocArlo h2,html.pp #stage #dbVs .dbvs-h{left:94px!important;top:calc(var(--ppNavT) + 20px)!important;width:482px!important}
-html.pp :is(#ocScroll,#dbScroll)>.xs .xeb{left:94px!important}
-html.pp :is(#ocScroll,#dbScroll)>.xs .xh{left:94px!important}
+html.pp :is(#ocScroll,#dbScroll)>.dbm .dbm-h{padding:calc(var(--ppNavT) + 22px) 12px 0 16px!important}
+html.pp #stage #ocScroll .ocpk h2,html.pp #stage #dbScroll .dbc-h{left:36px!important;top:calc(var(--ppNavT) + 20px)!important;white-space:normal!important;right:24px!important}
+html.pp #stage #ocArlo h2,html.pp #stage #dbVs .dbvs-h{left:36px!important;top:calc(var(--ppNavT) + 20px)!important;width:536px!important}
+html.pp :is(#ocScroll,#dbScroll)>.xs .xeb{left:36px!important}
+html.pp :is(#ocScroll,#dbScroll)>.xs .xh{left:36px!important}
 html.pp #stage #ocScroll .ocpk .me{top:162px!important}                                   /* Compare: our camera's card moves down to make room for the headline above it */
-html.pp #stage :is(#ocHist,#dbHist) .hh h2{margin-left:60px!important;margin-top:20px!important}   /* History: headline on the logo's edge, clear of the band */
+html.pp #stage :is(#ocHist,#dbHist) .hh h2{margin-left:0!important;margin-top:20px!important}   /* History: headline on the hamburger's edge, clear of the band */
 html.pp #stage #dbScroll .dbc-me{top:162px!important}                                    /* Compare (doorbell): the same room for the headline */
 /* the same left edge on the other product pages (Hub, Thermostat, Indoor Camera and the sensor pages) */
-html.pp #stage :is(#hbScroll,#thScroll,#prScroll) .xs :is(.xeb,.xh){left:94px!important}
-html.pp #stage #hbScroll .hbh-top{left:159px!important;text-align:left!important}   /* this hero sits in its own scaled box: 143 there = the logo's edge */
+html.pp #stage :is(#hbScroll,#thScroll,#prScroll) .xs :is(.xeb,.xh){left:36px!important}
+html.pp #stage #hbScroll .hbh-top{left:43px!important;text-align:left!important}   /* this hero sits in its own scaled box: 143 there = the logo's edge */
 html.pp #stage #hbScroll .hbh-top *{text-align:left!important}
-html.pp #stage #p-hub #hbScroll :is(#hbX,#hbCmp) .hbH{left:94px!important;top:calc(var(--ppNavT) + 20px)!important;width:auto!important;right:24px!important}
-html.pp #stage #prScroll .ich-txt{left:94px!important;width:482px!important}
+html.pp #stage #p-hub #hbScroll :is(#hbX,#hbCmp) .hbH{left:36px!important;top:calc(var(--ppNavT) + 20px)!important;width:auto!important;right:24px!important}
+html.pp #stage #prScroll .ich-txt{left:36px!important;width:528px!important}
 html.pp #stage #prScroll .icm .ocm-col{top:calc(var(--ppNavT) + 20px)!important}
-html.pp #stage #prScroll .icm .dbm-h{left:74px!important}
+html.pp #stage #prScroll .icm .dbm-h{left:16px!important}
+html.pp #stage #ocScroll .och-txt{left:36px!important;width:536px!important}   /* Overview: the same edge (it used to follow the logo) */
