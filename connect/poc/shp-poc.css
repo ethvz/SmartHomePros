@@ -300,10 +300,6 @@ body.wedit .toast { bottom: calc(var(--sab) + 92px); }
 body.pz-pub { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pz-site { transition: opacity .2s; } .pz-site.out { transform: none; } }
 
-/* Standard users: no widgets yet (the grid and its + tile); the feedback bar stays */
-body.pz-std .more .in { display: none; }
-body.pz-std .fbar { margin-top: 0; }
-.pz-arl.r-standard { color: rgba(255,255,255,.6); background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
 
 /* ---------- profile photos ---------- */
@@ -335,3 +331,8 @@ body.pz-std .fbar { margin-top: 0; }
 .pz-arf { display: none; flex-direction: column; gap: 12px; padding: 4px 14px 16px; }
 .pz-arow.open .pz-arf { display: flex; }
 .pz-arf .pz-go2 { height: 52px; font-size: 17px; }
+/* Admin: usage lives here now (the 14-day activity beside each person, app opens in the numbers row) */
+.pz-akp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 600px) { .pz-akp { grid-template-columns: 1fr 1fr; } .pz-akp button:first-child { grid-column: span 2; } }
+.pz-alist .pz-asp { width: 84px; flex: none; }
+@media (max-width: 900px) { .pz-alist .pz-asp { display: none; } }

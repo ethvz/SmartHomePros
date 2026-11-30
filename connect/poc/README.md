@@ -7,10 +7,11 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
 - Everyone signs in with email and password. **Create an account** asks for full name, email, phone, sales division
   (Evolution, Puma, Coalition, Triumph) and a password (8+ characters). Forgot password sends a reset link (server only).
 - Ethan's email is the **founding owner** (recognised by a SHA-256 fingerprint of the email in `shp-data.js` and
-  `supabase.sql`; the repo is public, so the email itself is not in the code). Every other new account is **Standard**.
+  `supabase.sql`; the repo is public, so the email itself is not in the code). Every other new account is a **Rep**.
 - Tap your name at the top of the gear menu for **Account settings**: profile photo (cropped square, about 30 KB, saved on
   the profile), email and password (both ask for the current password).
-- Owners see **Admin** in the gear menu and control everyone's role, apps and access, including making other owners.
+- Managers, admins and owners see **Admin** in the gear menu: everyone (managers: their division), who is active and how
+  they use the apps. Only owners change roles, apps and access, including making other owners.
   Nobody changes their own access, and the founding owner can't be demoted or removed.
 - Signed out, only the public smarthomepros.com page (`connect/site/`) shows. Fast Pitch, Fast Recruit and the 3D Home
   send signed-out and removed people back to it before anything shows (an inline `shpgate` script in each page's head),
@@ -45,11 +46,10 @@ Accounts made in preview mode stay on the device that made them; they do not mov
 
 | Role | Sees | Can |
 |---|---|---|
-| Standard | The apps they're given. No widgets, no one else's name or activity, no "coming soon" sections in Fast Recruit | |
 | Rep | Own FP+, watch list, announcements for their division and everyone | |
-| Manager | + their division's team board and usage | Post to their division |
-| Admin | + everyone's team board and usage | Post to any division or everyone |
-| Owner | + Admin page | Set anyone's role (Standard to Owner), turn apps on or off per person, remove or give back access |
+| Manager | + their division's team board, Admin page for their division | Post to their division |
+| Admin | + everyone's team board, Admin page for everyone | Post to any division or everyone |
+| Owner | + Admin page for everyone | Set anyone's role (Rep to Owner), turn apps on or off per person, remove or give back access |
 
 The database enforces these rules too (row level security in `supabase.sql`), not just the screens.
 
