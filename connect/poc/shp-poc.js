@@ -469,6 +469,7 @@
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);
   }
   /* signed out: the public smarthomepros.com site covers everything; its Rep sign in button lifts it off the sign-in form below */
+  var PUBLIC_SITE = false;   /* on once connect/site/ is in */
   function publicSite() {
     var w = document.createElement('div'); w.className = 'pz-site'; w.innerHTML = '<iframe src="connect/site/index.html?v=1" title="Smart Home Pros"></iframe>';
     body.appendChild(w); body.classList.add('pz-pub');
@@ -481,7 +482,7 @@
   }
   D.session().then(function (me) {
     if (me && !D.recovering) { boot(me); return; }
-    if (!me && !D.removed && !/[?&]signin\b/.test(location.search)) publicSite();
+    if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=1', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
     signInScreen(me ? 'newpw' : null).then(boot);
   });
 })();
