@@ -16,6 +16,8 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
 
 ## Where accounts live
 
+The server is connected (Supabase project `clnfoxrdymusstlmiepi`), so accounts work on every device.
+
 | | Until the server is set | With the server (Supabase) |
 |---|---|---|
 | Accounts | Saved in this browser only (passwords hashed with PBKDF2) | Real accounts, any device |

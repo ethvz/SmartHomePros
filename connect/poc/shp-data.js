@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var config = {
-    supabase: { url: '', key: '' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
+    supabase: { url: 'https://clnfoxrdymusstlmiepi.supabase.co', key: 'sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
   };
   var SERVER = function () { return !!(config.supabase.url && config.supabase.key); };
 

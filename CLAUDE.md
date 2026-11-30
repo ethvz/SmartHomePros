@@ -35,7 +35,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
   "coming soon" sections) / rep / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
   owners get the gear menu's Admin page: users, who is active, roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
-  on the device until `config.supabase` is set (then Supabase, schema + security in `supabase.sql`); see its README.
+  in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
