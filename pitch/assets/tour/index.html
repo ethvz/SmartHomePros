@@ -617,7 +617,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=8', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=9', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -990,7 +990,7 @@ const RM = {
   grass:{c:0x8fa06a, map:TX.grass}, mulch:{c:0x4a3427, map:TXC.concD}, roof:{c:0x8c9299, map:TX.roof},
   cab:{c:0x6c7540, g:[.4,.015,.16]}, cab2:{c:0x9a6b45, map:TXC.oak, g:[.35,.03,.35]}, quartz:{c:0xffffff, map:TXC.viola, g:[.08,.06,.7]}, checker:{c:0xffffff, map:TXC.checker, g:[.14,.05,.6]},
   steel:{c:0xc4c7c9, g:[.16,.3,.85]}, copper:{c:0xb87a4a, g:[.3,.2,.6]}, pvc:{c:0xeeeeea}, porcelain:{c:0xf8f8f6, g:[.06,.06,.7]},
-  linen:{c:0xf4f2ed}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
+  linen:{c:0xf4f2ed}, drape:{c:0xdcd2c2}, fabric:{c:0x96918a}, rug:{c:0xd4cbbb, map:TXC.concD}, tv:{c:0x0b0b0c, g:[.04,.1,.85]}, garage:{c:0x9a9c9e},
   shade:{c:0xfff3df, emit:1.25}, emit:{c:0xfffaf0, emit:1.6}, glass:{glass:true}, mirror:{c:0x6d7478, g:[.02,.75,1]},
 };
 ART_T.forEach((t, i) => { RM['art' + i] = {c:0xffffff, map:t}; });
@@ -1798,7 +1798,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 62;
+const TOURV = 63;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

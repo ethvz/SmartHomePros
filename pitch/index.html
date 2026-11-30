@@ -5126,7 +5126,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=62&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=63&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in the bottom-right corner; the category pill stays centred unless that would touch it,
@@ -5830,7 +5830,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
      logo, right edge on the 28px content margin (x 572). Page headlines start below the bar, left edge on the logo wordmark (x 94).
      Stage px: the logo image (#barlogo content box) spans x 94-, y 29-60 (middle 44.5). -->
 <style id="ppTop">
-html.pp{--ppLx:94px;--ppRx:572px}
+html.pp{--ppLx:36px;--ppRx:572px}
 /* eyebrow: right-aligned box from just right of the logo (x 240) to the content margin; wraps to two lines rather than colliding */
 html.pp #screen{--ebR:572px}
 html.pp #screen:has(#p-about.on,#p-awards.on,#p-videos.on){--ebR:576px}   /* these pages' cards run to x 576 */
@@ -5844,7 +5844,7 @@ html.pp #bkPill{top:18.5px!important}   /* on the same middle line as the logo a
 /* Home's pinned eyebrow (#lpT): same corner, same middle line */
 html.pp #lpT{transform:translateY(17px)!important;left:0!important;width:var(--ppRx)!important}
 html.pp #lpT .lpl{left:auto!important;right:0;text-align:right}
-/* headlines: left edge on the logo wordmark */
+/* headlines: left edge on the hamburger menu (stage x 36) */
 html.pp #p-history .hy2-h{left:var(--ppLx)!important;max-width:calc(var(--ppRx) - var(--ppLx))}
 html.pp #p-history .hy2-h h1{font-size:60px}
 html.pp #p-awards .aw-h h1{margin-left:calc(var(--ppLx) - 24px)}
@@ -5852,9 +5852,10 @@ html.pp #p-videos .vl2-h h2{margin-left:calc(var(--ppLx) - 24px)}
 html.pp #p-comparisons>h2,html.pp #p-buyouts>h2,html.pp #p-patents>h2,html.pp #p-moves>h2,html.pp #p-social>h2,html.pp #p-protection>h2{left:var(--ppLx)!important}
 html.pp #p-whatsnew>h2{left:calc(var(--ppLx) - var(--gx,0px))!important}
 html.pp #p-military .ppmil{left:var(--ppLx);right:28px}
+html.pp #p-about .ab.pv .bx{left:calc(var(--ppLx) - 24px)!important}
 html.pp #p-psa .psa-side>h2.t2,html.pp #p-playback .pbx>h2,html.pp #p-nrg .ng-h>h1{margin-left:calc(var(--ppLx) - 28px)}
-html.pp #hbScroll .hbh-top{left:28px!important;right:28px!important;text-align:center!important}
-html.pp #hbScroll .hbh-top>*{text-align:center!important}
+html.pp #hbScroll .hbh-top{left:36px!important;right:28px!important;text-align:left!important}
+html.pp #hbScroll .hbh-top>*{text-align:left!important}
 html.pp #ocScroll .och-txt{left:var(--ppLx)!important;width:calc(var(--ppRx) - var(--ppLx))!important}
 html.pp #ocScroll .och-txt h1{font-size:47px}   /* first line stops short of the AI orb (x 512-576) */
 /* NRG: the second line must stop short of the nrg logo (x 468-572) */

@@ -12,13 +12,14 @@ Vivint no longer sells solar: never show solar panels or solar products.
 
 - `index.html` - SHP page: rep background photo, stories row (incentives / announcements), 4 app tiles
   (Fast Pitch, Fast Recruit, Pulse -> https://pulse.vivint.com, The Playbook = coming soon), then quick links,
-  who-to-call contacts, season calendar, feedback. Settings (gear): Open on launch (last used / SHP page / an app,
+  who-to-call contacts, season calendar, feedback. After an update (or on first open) a pop-up offers the offline downloads once per
+  version (`shpc_dlsig`; `?dltest` shows it locally). Settings (gear): Open on launch (last used / SHP page / an app,
   localStorage `shpc_launch`, last app in `shpc_last`) and Offline downloads (drives each app's own service worker).
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
   `house.jpg`) the camera walks through room to room (night lighting). It shows the outside at eye level and switches to the dollhouse
   on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
-  room, oak planks, wall art, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. In a product
+  room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. In a product
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
 - `recruit/` - Fast Recruit (recruiting presentation). GENERATED: do not hand-edit. Its source is the
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with

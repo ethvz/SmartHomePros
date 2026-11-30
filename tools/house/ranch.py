@@ -731,6 +731,124 @@ for xx in (bx0 + .04, bx0 + .38):
   for zz in (-3.64, -2.46): box('house', xx - .015, xx + .015, FL, FL + .36, zz - .015, zz + .015, 'walnut')
 box('house', X(12.3), X(18.3), FL, FL + .01, -.18, .48, 'rug')
 
+# ---------------------------------------------------------------- window treatments, styled shelves, finishing touches
+# Living and bed rooms: open floor-length drapes on a black rod hung high and wide (it makes the windows read taller).
+# Work and wet rooms (kitchen, laundry, baths, hall end): a linen roman shade folded up at the head. Floating oak shelves are
+# styled in odd groups: a plant, a stack or row of books, one ceramic, with some air left between them.
+COL.update(drape=(.82, .78, .7))
+def wpt(pc, s, t):          # world (x, z) of a point s along a wall piece and t out from its face
+  return (X(s), pc['face'] + pc['d'] * t) if pc['axis'] == 'x' else (X(pc['face']) + pc['d'] * t, s)
+def wins(rk, side):
+  return [(pc, o) for pc in side_walls(rk, side) for o in pc['ops'] if o['kind'] == 'window' and o['a'] >= pc['a'] - .01 and o['b'] <= pc['b'] + .01]
+def drapes(rk, side, pw=.27, m='drape'):
+  for pc, o in wins(rk, side):
+    yr = min(FL + o['hi'] + .2, FL + CH - .12); a, b = o['a'] - pw - .05, o['b'] + pw + .05
+    a = max(a, pc['a'] + .03); b = min(b, pc['b'] - .03)
+    p0, p1 = wpt(pc, a - .0, .085), wpt(pc, b + .0, .085)
+    tube('house', (p0[0], yr, p0[1]), (p1[0], yr, p1[1]), .011, 'black', seg=10)
+    for s in (a, b):
+      q = wpt(pc, s, .085); cyl('house', q[0], yr - .022, yr + .022, q[1], .022, 'black', seg=12)            # finials
+    for s in (a + .06, b - .06):
+      wbx(pc, s - .012, s + .012, yr - .012, yr + .012, 0, .085, 'black')                                     # brackets
+    n = max(3, round(pw / .05))
+    for s0, sg in ((a + .035, 1), (b - .035, -1)):
+      for i in range(n):
+        q = wpt(pc, s0 + sg * i * (pw - .03) / (n - 1), .085 + (.014 if i % 2 else -.012))
+        cyl('house', q[0], FL + .015, yr - .012, q[1], .034, m, seg=10, r2=.03)
+def roman(rk, side, m='linen'):
+  for pc, o in wins(rk, side):
+    a, b, top = o['a'] - .05, o['b'] + .05, FL + o['hi'] + .07
+    wbx(pc, a, b, top - .05, top, .0, .05, m)                                                                 # head rail
+    for i in range(4): wbx(pc, a + .004, b - .004, top - .1 - i * .055, top - .04 - i * .055, .016, .034 + i * .007, m, bevel=.012, seg=2, smooth=True)
+import random
+def potted(x, y, z, kind, R, s=1.0, pot='pot', out=(0, 0)):
+  """a small plant standing at (x, y, z): 'snake' upright blades, 'bush' a rounded clump, 'trail' vines falling toward out=(dx, dz)"""
+  r = .05 * s; h = .09 * s
+  cyl('house', x, y, y + h, z, r * .8, pot, r2=r, seg=16); cyl('house', x, y + h - .006, y + h - .002, z, r * .92, 'mulch', seg=12)
+  ty = y + h - .004
+  if kind == 'snake':
+    for i in range(7):
+      a = i * 2.4 + R.uniform(-.3, .3); d = R.uniform(.0, .6) * r; L = R.uniform(.16, .3) * s; lean = R.uniform(.02, .07) * s
+      bx, bz = x + math.cos(a) * d, z + math.sin(a) * d; tx, tz = bx + math.cos(a) * lean, bz + math.sin(a) * lean
+      side = (-math.sin(a) * .016 * s, math.cos(a) * .016 * s)
+      for k in (1, -1):
+        quad('house', [(bx - side[0], ty, bz - side[1]), (bx + side[0], ty, bz + side[1]), (tx + side[0] * .7, ty + L * .7, tz + side[1] * .7), (tx, ty + L, tz)][::k] if k == 1 else
+                      [(tx, ty + L, tz), (tx + side[0] * .7, ty + L * .7, tz + side[1] * .7), (bx + side[0], ty, bz + side[1]), (bx - side[0], ty, bz - side[1])], 'leaf')
+        quad('house', [(bx - side[0], ty, bz - side[1]), (tx, ty + L, tz), (tx - side[0] * .7, ty + L * .7, tz - side[1] * .7)][::k], 'leaf')
+  elif kind == 'bush':
+    for i in range(16):
+      a = R.uniform(0, math.tau); el = R.uniform(.25, 1.35); L = R.uniform(.07, .13) * s
+      d = (math.cos(a) * math.cos(el), math.sin(el), math.sin(a) * math.cos(el)); e = (x + d[0] * L, ty + d[1] * L, z + d[2] * L)
+      tube('house', (x, ty, z), e, .0025, 'leaf', seg=4)
+      w = .028 * s; box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.012, seg=1)
+  else:
+    for i in range(6):
+      a = math.atan2(out[1], out[0]) + R.uniform(-1.1, 1.1); L = R.uniform(.2, .48) * s; rr = r + R.uniform(.02, .06)
+      p = (x + math.cos(a) * rr, ty + .02, z + math.sin(a) * rr); tube('house', (x, ty, z), p, .003, 'leaf', seg=4)
+      n = max(3, int(L / .06)); prev = p
+      for j in range(1, n + 1):
+        q = (p[0] + math.cos(a) * .012 * j, p[1] - L * j / n, p[2] + math.sin(a) * .012 * j); tube('house', prev, q, .0025, 'leaf', seg=4); prev = q
+        w = .02 * s; ox = R.uniform(-.02, .02); oz = R.uniform(-.02, .02)
+        box('house', q[0] + ox - w, q[0] + ox + w, q[1] - w, q[1] + w, q[2] + oz - .004, q[2] + oz + .004, 'leaf', bevel=.008, seg=1)
+    for i in range(8):
+      a = R.uniform(0, math.tau); e = (x + math.cos(a) * r * .9, ty + R.uniform(.02, .06), z + math.sin(a) * r * .9); w = .022 * s
+      box('house', e[0] - w, e[0] + w, e[1] - .004, e[1] + .004, e[2] - w, e[2] + w, 'leaf', bevel=.01, seg=1)
+BOOKS = ('felt', 'copper', 'linen', 'p_olive', 'p_plum', 'p_clay', 'walnut', 'p_sage')
+def shelf(rk, side, a, b, y, items, seed=1, m='oak', dep=.2):
+  """a floating shelf on the wall of a room from a to b (plan coordinate along the wall) at height y above the floor, dressed
+  with items: (position 0..1 along it, kind) with kind in snake / bush / trail / books / stack / vase / bowl / frame"""
+  R = random.Random(seed); y += FL
+  pc = next(p for p in side_walls(rk, side) if p['a'] - .01 <= a and b <= p['b'] + .01)
+  wbx(pc, a, b, y, y + .036, 0, dep, m, bevel=.004, seg=1); top = y + .036
+  along = (1, 0) if pc['axis'] == 'x' else (0, 1); outv = (0, pc['d']) if pc['axis'] == 'x' else (pc['d'], 0)
+  for u, kind in items:
+    s = a + (b - a) * u; cx, cz = wpt(pc, s, dep * .52)
+    if kind in ('snake', 'bush', 'trail'):
+      if kind == 'trail': cx, cz = wpt(pc, s, dep * .68)
+      potted(cx, top, cz, kind, R, s=R.uniform(.95, 1.2), pot=R.choice(('pot', 'pot', 'copper', 'felt')), out=outv)
+    elif kind == 'books':
+      w0 = s - .09
+      for i in range(R.randint(4, 6)):
+        t = R.uniform(.022, .036); hh = R.uniform(.17, .23); dd = R.uniform(.12, .15)
+        wbx(pc, w0, w0 + t, top, top + hh, .02, .02 + dd, R.choice(BOOKS)); w0 += t + .002
+    elif kind == 'stack':
+      for i in range(3):
+        hh = R.uniform(.024, .036); L = R.uniform(.17, .22) - i * .012
+        wbx(pc, s - L / 2 + R.uniform(-.01, .01), s + L / 2, top + i * .034, top + i * .034 + hh, .025 + i * .004, .165 - i * .004, R.choice(BOOKS))
+      q = wpt(pc, s, dep * .5); cyl('house', q[0], top + .102, top + .13, q[1], .035, 'copper', r2=.045, seg=14)
+    elif kind == 'vase':
+      hh = R.uniform(.16, .24); cyl('house', cx, top, top + hh * .6, cz, .035, 'pot', r2=.058, seg=18); cyl('house', cx, top + hh * .6, top + hh, cz, .058, 'pot', r2=.024, seg=18)
+    elif kind == 'bowl':
+      cyl('house', cx, top, top + .05, cz, .045, 'walnut', r2=.085, seg=20)
+    elif kind == 'frame':
+      wbx(pc, s - .09, s + .09, top, top + .25, .012, .026, 'black'); wbx(pc, s - .075, s + .075, top + .015, top + .235, .026, .028, 'linen')
+# drapes: great room, primary bedroom, bedroom 2, bedroom 3 (both windows)
+drapes('great2', 'S', pw=.25); drapes('primary', 'N'); drapes('bed2', 'S', pw=.23); drapes('bed3', 'S', pw=.22); drapes('bed3', 'E', pw=.22)
+# roman shades: kitchen (sink + side), laundry, hall end, both baths (the primary bath's shower window stays bare tile)
+roman('kitchen', 'N'); roman('kitchen', 'W'); roman('laundry', 'W'); roman('hall', 'E'); roman('hbath', 'E'); roman('pbath', 'N')
+# floating shelves
+shelf('kitchen', 'W', -1.0, -.42, 1.42, [(.25, 'trail'), (.72, 'stack')], 1); shelf('kitchen', 'W', -1.0, -.42, 1.84, [(.3, 'vase'), (.72, 'bush')], 2)
+shelf('laundry', 'W', .2, 1.4, 1.5, [(.14, 'bush'), (.5, 'books'), (.85, 'trail')], 3); shelf('laundry', 'W', .2, 1.4, 1.92, [(.2, 'bowl'), (.62, 'snake')], 4)
+shelf('dining', 'E', 2.75, 4.35, 1.5, [(.12, 'snake'), (.45, 'stack'), (.82, 'trail')], 5, m='walnut'); shelf('dining', 'E', 2.75, 4.35, 1.95, [(.22, 'frame'), (.55, 'vase'), (.85, 'bush')], 6, m='walnut')
+shelf('primary', 'S', 14.25, 15.5, 1.45, [(.15, 'trail'), (.52, 'books'), (.88, 'vase')], 7, m='walnut'); shelf('primary', 'S', 14.25, 15.5, 1.87, [(.25, 'frame'), (.7, 'bush')], 8, m='walnut')
+shelf('bed2', 'E', 1.5, 2.9, 1.82, [(.12, 'bush'), (.45, 'books'), (.85, 'snake')], 9)
+shelf('hbath', 'N', 17.45, 18.35, 1.5, [(.25, 'trail'), (.72, 'vase')], 10); shelf('hbath', 'N', 17.45, 18.35, 1.9, [(.35, 'snake'), (.75, 'bowl')], 11)
+shelf('pbath', 'S', 16.05, 16.75, 1.5, [(.3, 'bush'), (.72, 'vase')], 12); shelf('pbath', 'S', 16.05, 16.75, 1.9, [(.5, 'trail')], 13)
+# finishing touches: a rug under bedroom 2's bed, towels on bars in both baths, a board and a crock on the kitchen counter
+box('house', WX + 1.2, WX + 2.9, FL, FL + .012, 1.75, 4.2, 'rug')
+def towels(rk, side, a, b, y=1.15):
+  pc = next(p for p in side_walls(rk, side) if p['a'] - .01 <= a and b <= p['b'] + .01); y += FL
+  p0, p1 = wpt(pc, a, .06), wpt(pc, b, .06); tube('house', (p0[0], y, p0[1]), (p1[0], y, p1[1]), .009, 'black', seg=8)
+  for s in (a + .02, b - .02): wbx(pc, s - .01, s + .01, y - .01, y + .01, 0, .06, 'black')
+  n = 2 if b - a > .55 else 1; w = (b - a - .1) / n
+  for i in range(n):
+    s0 = a + .05 + i * w + .02; wbx(pc, s0, s0 + w - .04, y - .52, y + .014, .038, .084, ('linen', 'p_sage')[i % 2], bevel=.012, seg=2, smooth=True)
+towels('pbath', 'S', 17.8, 18.5); towels('hbath', 'S', 15.95, 16.35, 1.2)
+kx = KL + .3
+box('house', kx - .12, kx + .12, CT, CT + .02, -1.75, -1.4, 'walnut', bevel=.005, seg=1)
+cyl('house', kx + .02, CT, CT + .15, -1.98, .055, 'pot', seg=18)
+for dx, dz, hh in ((0, 0, .15), (.02, .02, .12), (-.02, .01, .17), (.01, -.02, .1)): tube('house', (kx + .02, CT + .13, -1.98), (kx + .02 + dx * 2, CT + .16 + hh, -1.98 + dz * 2), .006, 'oak', seg=6)
+
 # ---------------------------------------------------------------- the garage: black walls, flake epoxy floor, steel cabinets, a slat wall of tools, bikes
 COL.update(gpaint=(.045, .047, .05), gceil=(.78, .78, .76), epoxy=(.42, .43, .45), gcab=(.1, .105, .11), gslat=(.5, .51, .52), toolred=(.55, .07, .05), rubber=(.025, .025, .028), bikeA=(.75, .32, .08), bikeB=(.12, .35, .42))
 GI = ZF + .001                                               # the garage's back wall (the house), inner face
