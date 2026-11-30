@@ -51,6 +51,9 @@ html.pp .ppx>.ppg.in{animation:ppFade .35s ease}
 @keyframes ppFade{from{opacity:0}to{opacity:1}}
 html.pp .ppc{position:absolute;overflow:hidden}
 html.pp .ppc>img{position:absolute;max-width:none;pointer-events:none}
+/* a text crop (pp/protect.js 'tx'): live headline, sized by --k so it shrinks with the rows on short phones */
+html.pp .ppc.tx{overflow:visible;display:flex;align-items:center}
+html.pp .ppc.tx h2{margin:0;max-width:calc(536px*var(--k,1));font-size:calc(53px*var(--k,1));line-height:1.12;font-weight:600;letter-spacing:-.022em;color:#fff}
 html.pp .ppx .hot{pointer-events:auto;transition:transform .12s cubic-bezier(.2,.8,.2,1),background .2s}
 html.pp .ppx .hot:active{transform:scale(.95);background:rgba(255,255,255,.08)}
 

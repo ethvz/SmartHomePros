@@ -738,10 +738,10 @@ box('house', X(12.3), X(18.3), FL, FL + .01, -.18, .48, 'rug')
 COL.update(drape=(.82, .78, .7))
 def wpt(pc, s, t):          # world (x, z) of a point s along a wall piece and t out from its face
   return (X(s), pc['face'] + pc['d'] * t) if pc['axis'] == 'x' else (X(pc['face']) + pc['d'] * t, s)
-def wins(rk, side):
-  return [(pc, o) for pc in side_walls(rk, side) for o in pc['ops'] if o['kind'] == 'window' and o['a'] >= pc['a'] - .01 and o['b'] <= pc['b'] + .01]
-def drapes(rk, side, pw=.27, m='drape'):
-  for pc, o in wins(rk, side):
+def wins(rk, side, kind='window'):
+  return [(pc, o) for pc in side_walls(rk, side) for o in pc['ops'] if o['kind'] == kind and o['a'] >= pc['a'] - .01 and o['b'] <= pc['b'] + .01]
+def drapes(rk, side, pw=.27, m='drape', kind='window'):
+  for pc, o in wins(rk, side, kind):
     yr = min(FL + o['hi'] + .2, FL + CH - .12); a, b = o['a'] - pw - .05, o['b'] + pw + .05
     a = max(a, pc['a'] + .03); b = min(b, pc['b'] - .03)
     p0, p1 = wpt(pc, a - .0, .085), wpt(pc, b + .0, .085)
@@ -822,8 +822,8 @@ def shelf(rk, side, a, b, y, items, seed=1, m='oak', dep=.2):
       cyl('house', cx, top, top + .05, cz, .045, 'walnut', r2=.085, seg=20)
     elif kind == 'frame':
       wbx(pc, s - .09, s + .09, top, top + .25, .012, .026, 'black'); wbx(pc, s - .075, s + .075, top + .015, top + .235, .026, .028, 'linen')
-# drapes: great room, primary bedroom, bedroom 2, bedroom 3 (both windows)
-drapes('great2', 'S', pw=.25); drapes('primary', 'N'); drapes('bed2', 'S', pw=.23); drapes('bed3', 'S', pw=.22); drapes('bed3', 'E', pw=.22)
+# drapes: great room (front window and the patio slider), primary bedroom, bedroom 2, bedroom 3 (both windows)
+drapes('great', 'N', pw=.3, kind='slider'); drapes('great2', 'S', pw=.25); drapes('primary', 'N'); drapes('bed2', 'S', pw=.23); drapes('bed3', 'S', pw=.22); drapes('bed3', 'E', pw=.22)
 # roman shades: kitchen (sink + side), laundry, hall end, both baths (the primary bath's shower window stays bare tile)
 roman('kitchen', 'N'); roman('kitchen', 'W'); roman('laundry', 'W'); roman('hall', 'E'); roman('hbath', 'E'); roman('pbath', 'N')
 # floating shelves

@@ -28,9 +28,11 @@
 #shpcDock .grip{width:30px;height:40px;display:grid;place-items:center;cursor:grab;touch-action:none;border-radius:20px;color:rgba(255,255,255,.62)}
 #shpcDock.drag .grip{cursor:grabbing;color:#fff}
 #shpcDock .grip svg{width:12px;height:20px;fill:currentColor}
-#shpcDock button{height:40px;padding:0 14px 0 11px;border:0;border-radius:20px;background:none;color:#fff;font:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s}
+#shpcDock button{position:relative;height:40px;padding:0 14px 0 11px;border:0;border-radius:20px;background:none;color:#fff;font:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s}
 #shpcDock button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#shpcDock button::after{content:"";position:absolute;inset:-4px 0}
 #shpcDock button:active{transform:scale(.95);background:rgba(255,255,255,.16)}
+#shpcDock button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 @media (hover:hover){#shpcDock button:hover{background:rgba(255,255,255,.12)}#shpcDock .grip:hover{color:#fff}}
 #shpcDock i.sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 2px}
 body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:none}
@@ -46,6 +48,9 @@ body.ly-on #shpcDock,body.shpc-scr #shpcDock{opacity:0!important;pointer-events:
 #shpcTab.l{left:env(safe-area-inset-left,0px);border-radius:0 16px 16px 0;transform:translate3d(-30px,var(--ty,0px),0)}
 #shpcTab.r{right:env(safe-area-inset-right,0px);border-radius:16px 0 0 16px;transform:translate3d(30px,var(--ty,0px),0)}
 #shpcTab.l::after{left:8px} #shpcTab.r::after{right:8px}
+#shpcTab:active::after,#shpcTab.drag::after{background:#fff}
+#shpcTab::before{content:"";position:absolute;top:0;bottom:0;width:36px}#shpcTab.l::before{left:0}#shpcTab.r::before{right:0}
+@media (prefers-reduced-motion:reduce){#shpcDock,#shpcTab{transition-duration:.01s}}
 #shpcTab.on{display:block}
 @media (max-height:500px){#shpcTab{height:44px}#shpcTab::after{top:12px;bottom:12px}}
 #shpcTab.in{opacity:1;transform:translate3d(0,var(--ty,0px),0)}

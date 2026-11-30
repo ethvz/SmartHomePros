@@ -735,7 +735,7 @@ function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.foc
   showTry(want === 'hub'); showTryApp(want === 'app'); }
 /* a camera's bar: Deter on/off; with deter on, "Visitor" plays the demo (and the Spotlight Pro sets its linger time) */
 function deterBar(k){ const on = M.deter[k];
-  return `<button class="dtr${on ? ' on' : ''}" data-a="deter" aria-pressed="${on}" aria-label="Deter ${on ? 'on' : 'off'}">${IC.deter}${T_(on ? 'Deter on' : 'Deter off')}</button>`
+  return (k === 'ocspot' ? `<button class="tog${SPOT.on ? ' on' : ''}" data-a="spot" aria-pressed="${SPOT.on}" aria-label="Spotlight ${SPOT.on ? 'on' : 'off'}">${IC.bulb}${T_(SPOT.on ? 'Light on' : 'Light')}</button>` : '') + `<button class="dtr${on ? ' on' : ''}" data-a="deter" aria-pressed="${on}" aria-label="Deter ${on ? 'on' : 'off'}">${IC.deter}${T_(on ? 'Deter on' : 'Deter off')}</button>`
     + (on ? `<button class="pri" data-a="visit" aria-label="Simulate a visitor">${IC.person}${T_('Visitor')}</button>` : '')
     + (on && k === 'ocspot' ? `<button class="lg" data-a="linger" aria-label="Strobe after lingering ${LINGER.get()} seconds">${IC.clock}<span>${LINGER.get()}s</span></button>` : ''); }
 { const p = parts('therm'); if(p.setState){ const set0 = p.setState; p.setState = o => { const r = set0(o); if(actK === 'therm') queueMicrotask(syncAct); return r; }; } }
@@ -749,6 +749,7 @@ actEl.addEventListener('click', e => { const b = e.target.closest('button'); if(
   if(a === 'tup') device('therm', Math.min(90, M.th.sp + 1)); if(a === 'tdn') device('therm', Math.max(50, M.th.sp - 1));
   if(a === 'away' || a === 'stay') automation(a, { from:'keypad' });
   if(a === 'deter' && actK && !MODE.run){ WH.prime(); setDeter([actK], !M.deter[actK]); syncApp(); }
+  if(a === 'spot') spotShow();
   if(a === 'visit') visitor(); if(a === 'linger'){ LINGER.next(); syncAct(); } });
 /* watch the tour's focus changes cheaply (it has no events): body class + data attribute */
 new MutationObserver(() => syncAct()).observe(document.body, { attributes:true, attributeFilter:['class', 'data-fk'] });
@@ -882,11 +883,13 @@ const WH = { a:null, ok:false,
   prime(){ const a = this.el(); if(!a || this.ok) return; try { a.muted = true; const p = a.play(); if(p) p.then(() => { if(!this.live){ a.pause(); a.currentTime = 0; } a.muted = false; this.ok = true; }).catch(() => { a.muted = false; }); } catch(e){} },
   play(){ if(SKIP.on) return; const a = this.el(); if(!a) return; try { this.live = true; a.muted = false; a.currentTime = 0; const p = a.play(); if(p) p.catch(() => {}); } catch(e){} } };
 /* the light rings: each camera's own copy of its ring material (the Outdoor Camera Pro and Spotlight Pro share one otherwise) */
-const RING = { m:{},
-  mats(k){ if(this.m[k]) return this.m[k]; const a = [], g = P(k) && P(k).model;
-    if(g) g.traverse(o => { if(o.isMesh && o.userData.ring && !Array.isArray(o.material)){ o.material = o.material.clone(); o.material.userData.ei0 = o.material.emissiveIntensity; a.push(o.material); } });
+const RING = { m:{}, g:{},
+  mats(k){ const a = [], g = P(k) && P(k).model; if(!g) return a; if(this.m[k] && this.g[k] === g) return this.m[k]; this.g[k] = g;
+    if(g) g.traverse(o => { if(o.isMesh && o.userData.ring && !Array.isArray(o.material)){ const e0 = o.material.userData.ei0 ?? o.material.emissiveIntensity; o.material = o.material.clone(); o.material.userData.ei0 = e0; a.push(o.material); } });
     return (this.m[k] = a); },
   set(k, f){ for(const x of this.mats(k)){ const v = x.userData.ei0*f; if(x.emissiveIntensity !== v) x.emissiveIntensity = v; } } };
+/* at rest every ring is dark: set once the models are in (and again if one is rebuilt) */
+{ let n = 0; const iv = setInterval(() => { let ok = true; for(const k of DCAM){ if(P(k) && P(k).model){ if(!perFrame.has(dtStep)) RING.set(k, M.deter[k] ? 1 : 0); } else ok = false; } kick(); if(ok && ++n > 6) clearInterval(iv); else if(++n > 120) clearInterval(iv); }, 500); }
 const GY = .055;                                                         // the yard's surface
 const DCFG = { dbcp:{ reach:2.3, amp:.6, per:7.2, ph:0, yaw:.05 }, ocp:{ reach:4.4, amp:.5, per:8.6, ph:2.1, yaw:-.35 }, ocspot:{ reach:4.1, amp:.5, per:6.4, ph:4.2, yaw:.3 } };
 const CONE_VS = `varying float vT; varying float vF; varying float vD;
@@ -982,15 +985,16 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
       placeCone(c, sees ? c.A.distanceTo(DT.track) + .45 : k === 'dbcp' ? 6 : 9);   // locked on: the cone ends on the person
       if(c.vis > 0 || want) busy = true; else if(!M.deter[k]){ dropCone(c); delete DT.cones[k]; } }
     const al = DT.alert[k] > now; if(al) busy = true;
-    RING.set(k, al ? blink : M.deter[k] ? 0 : 1); }
+    RING.set(k, al ? blink : M.deter[k] ? 1 : 0); }   // the red ring is dark unless Deter is on (it blinks on a detection)
   if(DT.spotOn && !DT.beam) ensureBeam();
   const b = DT.beam; if(b){
     const strobe = DT.strobe > now, sf = strobe ? (Math.floor(now/(reduce ? 250 : 83)) % 2 ? 1 : .04) : 1;   // 6 flashes a second (2 with reduced motion)
-    if(DT.spotOn && DT.aim){ tmpD.copy(DT.aim).sub(b.C); const ya = Math.atan2(tmpD.x, tmpD.z); let best = -1, bd = 9;
+    if(DT.spotOn && DT.man > 0) b.act = -1;
+    else if(DT.spotOn && DT.aim){ tmpD.copy(DT.aim).sub(b.C); const ya = Math.atan2(tmpD.x, tmpD.z); let best = -1, bd = 9;
       b.zones.forEach((c, i) => { let d = ya - c.yaw; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) - (i === b.act ? .12 : 0); if(d < bd){ bd = d; best = i; } });   // a little hysteresis
       b.act = best; } else b.act = -1;
     let any = false, lit = 0; const rk = 1 - Math.exp(-dt*(SKIP.on ? 60 : 9));
-    b.zones.forEach((c, i) => { const want = DT.spotOn ? (strobe ? 1 : i === b.act ? 1 : 0) : 0; c.vis += (want - c.vis)*rk; if(Math.abs(want - c.vis) < .004) c.vis = want;
+    b.zones.forEach((c, i) => { const want = DT.spotOn ? (strobe || DT.all ? 1 : DT.man > 0 ? (i < DT.man ? 1 : 0) : i === b.act ? 1 : 0) : 0; c.vis += (want - c.vis)*rk; if(Math.abs(want - c.vis) < .004) c.vis = want;
       placeCone(c, 7); const v = c.vis*sf; c.mat.uniforms.uO.value = c.op*v; c.sm.opacity *= sf;
       if(i === b.act && DT.aim && !strobe && c.vis > .001){ c.spot.position.set(DT.aim.x, GY + .02, DT.aim.z); c.spot.scale.set(1.9, 1, 1.9); c.sm.opacity = c.gop*c.vis; }   // pool at the visitor's feet
       const m = c.z.die; if(v > .002){ m.emissive.copy(WARM); m.emissiveIntensity = 1 + 5*v; } else { m.emissive.setHex(c.e0); m.emissiveIntensity = c.i0; }
@@ -1006,12 +1010,24 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
 /* does this camera's sweep cover a point? (the backyard camera never reports someone at the front door) */
 function seesPt(k, pt){ const c = DT.cones[k]; if(!c || !pt) return false; const dx = pt.x - c.A.x, dz = pt.z - c.A.z; let d = Math.atan2(dx, dz) - c.base; d = Math.atan2(Math.sin(d), Math.cos(d));
   return Math.abs(d) <= Math.max(DCFG[k].amp*1.35, .45) && Math.hypot(dx, dz) < 14; }
+/* the Spotlight Pro's own button: its light zones come on one at a time, left to right, then all strobe as in Deter (ring blinking
+   red, the whistle), then they stay on until the button is tapped again or the product is left */
+const SPOT = { on:false, run:0 };
+function spotOff(){ SPOT.run++; if(!SPOT.on) return; SPOT.on = false; DT.spotOn = false; DT.all = false; DT.man = 0; DT.strobe = 0; runDeter(); syncAct(); }
+async function spotShow(){ if(MODE.run) return; if(SPOT.on) return spotOff();
+  const id = ++SPOT.run, live = () => SPOT.run === id && SPOT.on; SPOT.on = true; WH.prime(); syncAct();
+  DT.all = false; DT.man = 1; DT.spotOn = true; runDeter();
+  const n = ((P('ocspot') && P('ocspot').model.userData.spotZones) || []).length || 5;
+  for(let i = 1; i <= n && live(); i++){ DT.man = i; runDeter(); await wait(reduce ? .25 : .5); }
+  if(!live()) return; DT.all = true; DT.man = 0; await wait(.6); if(!live()) return;
+  DT.strobe = performance.now() + 2600; detect(['ocspot']); await wait(2.6); if(live()) DT.strobe = 0; }
+new MutationObserver(() => { if(SPOT.on && !(document.body.classList.contains('focus') && document.body.dataset.fk === 'ocspot')) spotOff(); }).observe(document.body, { attributes:true, attributeFilter:['class', 'data-fk'] });
 function runDeter(){ if(!perFrame.has(dtStep)){ DT.last = 0; perFrame.add(dtStep); } kick(); }
-function stopDeter(){ perFrame.delete(dtStep); DCAM.forEach(k => RING.set(k, M.deter[k] ? 0 : 1));
+function stopDeter(){ perFrame.delete(dtStep); DCAM.forEach(k => RING.set(k, M.deter[k] ? 1 : 0));
   if(!Object.keys(DT.cones).length && !DT.beam && !DT.waves.length){ [DT.geo, DT.pgeo, DT.wgeo, DT.tex].forEach(x => x && x.dispose()); DT.geo = DT.pgeo = DT.wgeo = DT.tex = null; } }
 function setDeter(keys, on){ keys.forEach(k => { if(!(k in M.deter)) return; M.deter[k] = !!on; if(on) ensureCone(k); }); runDeter(); syncAct(); }
 /* "Simulate visitor": someone walks up to the door at night, gets seen, lit and whistled at, lingers, gets whistled at again, leaves */
-function visitor(){ if(MODE.run) return; WH.prime();
+function visitor(){ if(MODE.run) return; spotOff(); WH.prime();
   return sequence('deter', async () => {
     const auto = DT.auto = !DCAM.some(k => M.deter[k]), cams = () => DCAM.filter(k => M.deter[k]);
     const lamp = M.lampAuto;

@@ -351,13 +351,20 @@ html.wk #railIn .pi,html.wk #cFeats.orb .feat,html.wk .hs .lbl{-webkit-backdrop-
 html.wk #railIn .pi,html.wk #cFeats.orb .feat{background:var(--lgTint),rgba(22,24,28,.22)!important}
 html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important}
 #railIn .pi span,#railIn .pi b{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+/* "Full product": from a product in the house straight to its Fast Pitch page (which has a "3D Home" button back) */
+#card #cFull{display:none;flex:none;align-items:center;gap:7px;height:40px;padding:0 15px 0 12px;border:0;border-radius:20px;background:rgba(5,229,175,.16);box-shadow:inset 0 0 0 1px rgba(5,229,175,.5);color:#fff;font:700 13.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:transform 120ms var(--ease),background 150ms}
+#card #cFull svg{width:18px;height:18px;color:rgb(5,229,175);flex:none}
+#card #cFull:active{transform:scale(.95);background:rgba(5,229,175,.28)}
+html.emb body:not([data-fk=app]):not([data-fk=ysign]) #card #cFull{display:inline-flex}
+@media (max-width:520px){ #card #cFull{width:40px;padding:0;justify-content:center} #card #cFull span{display:none} }
 </style>
 <script>
 (()=>{ if(window.parent===window) return; document.documentElement.classList.add('emb');
   const st=document.createElement('style'); st.textContent='.emb #brand{display:none}.emb #top{padding-top:max(22px,var(--ft,0px))}#cOpen{margin:14px 0 6px;height:44px;padding:0 18px;border-radius:22px;background:var(--mint);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px}';
   document.head.appendChild(st);
   addEventListener('DOMContentLoaded',()=>{ const b=document.createElement('button'); b.id='cOpen'; b.textContent='See full product'; const body=document.querySelector('#card .c-body'); body&&body.appendChild(b);
-    b.addEventListener('click',()=>{ const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); });
+    b.addEventListener('click',()=>{ const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); });
+    const fb=document.getElementById('cFull'), nx=document.getElementById('next'); if(fb&&nx){ nx.parentNode.insertBefore(fb,nx); fb.addEventListener('click',e=>{ e.stopPropagation(); const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); } });
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
@@ -440,6 +447,36 @@ html.rl body.focus #hint{display:none}
   html.rl body #card{bottom:calc(env(safe-area-inset-bottom,0px) + var(--fb, 0px) + 6px)!important}
 }
 @media (prefers-reduced-motion:reduce){ html body #cFeats .feat{transform:none!important;transition:opacity .3s} }
+/* the second list, down the LEFT of the product: a mirror of #cFeats (text set right, icons toward the product) */
+#cFeatsL{position:fixed;left:0;top:50%;z-index:5;pointer-events:none;width:min(260px,23vw);display:flex;flex-direction:column;gap:26px;transform:translate(var(--fxL, -400px), -54%);transition:transform .55s var(--ease)}
+#cFeatsL:empty{display:none}
+#cFeatsL .feat{border:0!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;width:auto!important;position:static!important;animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important} #cFeatsL .feat::before{display:none!important}
+#cFeatsL .feat{display:grid;grid-template-columns:1fr 36px;column-gap:14px;row-gap:3px;text-align:right;opacity:0;transform:translateX(-16px);transition:opacity .5s ease,transform .7s var(--ease)}
+#cFeatsL .feat i{grid-column:2;grid-row:1 / span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(6,14,12,.62);box-shadow:inset 0 0 0 1px rgba(5,229,175,.6);color:rgb(5,229,175)}
+#cFeatsL .feat i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cFeatsL .feat b{grid-column:1;grid-row:1;font-size:16px;font-weight:700;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#cFeatsL .feat p{display:block;grid-column:1;grid-row:2;margin:0;font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body.focus #cFeatsL.on .feat{opacity:1;transform:none}
+body.focus #cFeatsL.on .feat:nth-child(1){transition-delay:.36s} body.focus #cFeatsL.on .feat:nth-child(2){transition-delay:.48s} body.focus #cFeatsL.on .feat:nth-child(3){transition-delay:.6s}
+body.dmMode #cFeatsL{opacity:0!important}
+body.f6 #fScrim{background:linear-gradient(270deg,rgba(6,9,11,.62),rgba(6,9,11,.34) 20%,rgba(6,9,11,0) 40%),linear-gradient(90deg,rgba(6,9,11,.58),rgba(6,9,11,.3) 24%,rgba(6,9,11,0) 44%),linear-gradient(0deg,rgba(6,9,11,.55),rgba(6,9,11,0) 24%)}
+html.rl body.f6 #cFeats{width:min(260px,23vw)}
+@media (max-aspect-ratio:1/1) and (max-width:900px){ #cFeatsL{width:min(230px,29vw);gap:22px} html body.f6 #cFeats{width:min(230px,29vw)} }
+@media (max-aspect-ratio:1/1) and (max-width:520px){   /* phone upright: two columns of titles under the product */
+  #cFeatsL{left:18px;right:calc(50% + 5px);top:auto;bottom:calc(var(--featB, 300px) + 6px);width:auto;gap:11px;transform:none}
+  #cFeatsL .feat{grid-template-columns:28px 1fr;column-gap:9px;text-align:left;align-items:center;transform:translateY(10px)}
+  #cFeatsL .feat i{grid-column:1;grid-row:1;width:28px;height:28px} #cFeatsL .feat i svg{width:15px;height:15px}
+  #cFeatsL .feat b{grid-column:2;font-size:13px} #cFeatsL .feat p{display:none}
+  html body.f6 #cFeats,html.fl body.f6 #cFeats{left:calc(50% + 5px)!important;right:14px!important} html body.f6 #cFeats .feat b{font-size:13px} html body.f6 #cFeats .feat{column-gap:9px}
+  body.f6 #fScrim{background:linear-gradient(0deg,rgba(6,9,11,.74),rgba(6,9,11,.5) 34%,rgba(6,9,11,0) 56%)}
+}
+@media (max-height:520px){   /* a phone on its side */
+  #cFeatsL{width:min(210px,25vw);gap:14px;transform:translate(var(--fxL, -400px), -50%)}
+  #cFeatsL .feat{grid-template-columns:1fr 28px;column-gap:10px} #cFeatsL .feat i{width:28px;height:28px} #cFeatsL .feat i svg{width:15px;height:15px}
+  #cFeatsL .feat b{font-size:13.5px} #cFeatsL .feat p{font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html.rl body.f6 #cFeats{width:min(210px,25vw)}
+}
+@media (prefers-reduced-motion:reduce){ #cFeatsL .feat{transform:none!important;transition:opacity .3s} }
 </style>
 <div id="fScrim"></div>
 <h2 id="cTitle" aria-hidden="true"></h2>
@@ -459,11 +496,12 @@ html.rl body.focus #hint{display:none}
   </div>
 </header>
 
-<div id="cFeats" aria-live="polite"></div>   <!-- key benefits float around the focused product in liquid-glass boxes -->
+<div id="cFeatsL"></div><div id="cFeats" aria-live="polite"></div>   <!-- key benefits float around the focused product in liquid-glass boxes -->
 <aside id="card" class="away">
   <button id="prev" aria-label="Previous product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="c-body"><div class="c-where" id="cWhere"></div><h2 class="c-name" id="cName"></h2></div>
   <button id="next" aria-label="Next product"><small>Next</small><b><span id="nextName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></b></button>
+  <button id="cFull" aria-label="Open the full product page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M10 14l5-5M11 9h4v4"/></svg><span>Full product</span></button>
   <button id="cX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div hidden><div id="cHead"></div><img id="cImg" alt=""><span class="c-count" id="cCount"></span></div>
 </aside>
@@ -617,7 +655,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=9', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=10', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -631,6 +669,19 @@ const OCPM = await (async()=>{ try{ if(!__PK['mdl/ocp.bin']) return null; const 
 const FEATS = {"dbcp": [["Smart Deter™", "AI quickly identifies any packages delivered to your doorstep and can automatically toggle on Smart Deter to proactively protect your packages."], ["180° Field of View", "See your full porch with the widest field of view so you can clearly see your deliveries on your doorstep."], ["Pre-Roll Recording", "Captures the 8–10 seconds leading up to the event, giving full context of what happened before, not just during."]], "lock": [["Up to 50 Unique Codes", "Grant access and always know who is coming and going with up to 50 unique access codes that could be shared with friends, family, and others."], ["Control from Anywhere", "Control your lock remotely with the Vivint app, no matter where you are."], ["Battery Powered", "Even during a power outage, the lock stays online, powered by four AA batteries with quick, easy access for hassle-free replacement."]], "ocp": [["Smart Deter™", "AI filters out false alerts, detects real threats, then proactively deters them with lights and sounds to stop crimes before they happen."], ["Improved 4K Sensor", "A 4K image sensor with 5.3x HD zoom and proprietary picture tuning optimizes for clarity in all light conditions, especially at night."], ["Weather Anything", "IP65 weather-resistant and built to last for years of reliable performance with an automotive grade camera housing."]], "ocspot": [["Intelligent Person Tracking", "The industry’s only spotlight that tracks lurkers as they move."], ["Up to 1800-lumens", "A powerful spotlight floods the area with bright light so you can see clearly and deter unwanted visitors."], ["Controllable Lighting Zones", "Customize your coverage by toggling lighting zones on or off, so light hits the areas that matter."]], "therm": [["Dynamic Temperature Control", "Smart temperature control automatically adjusts to your preferred settings."], ["Easy-to-Use Display", "Touch-display illuminates on approach to show target and current temperatures (requires C-wire)."], ["Side Button Control", "A simple, single button control to change thermostat settings."]], "icp": [["150° HD Field of View", "A 150 degree field of view with an HD lens means your indoor camera captures a wide, crystal clear picture of any room."], ["Privacy Mode", "Privacy mode disables all video and audio recording so you stay in control of your privacy, while keeping your camera ready to switch back on the moment you need it."], ["Full Motion Hinge Base", "A full motion hinge and base system gives you the flexibility to mount and angle your indoor camera exactly where you need it, so you always get the perfect view of any room."]], "window": [["Versatile Installation", "Vivint Door and Window Sensors can also be used on cabinets and safes, so you can minimize the risk of children accessing harmful substances, and maximize the protection of valuables in your home."], ["24/7 monitoring", "Whether you’re at home or away, if a door sensor is tripped or window alarm sounds, you will be connected to a smart home security specialist who can help."], ["Audible Panel Alerts", "Customizable audible alerts let you know the moment a door or window opens, giving you real-time awareness of activity throughout your home without ever having to check a screen."]], "motion": [["Pet Sensitivity", "The built-in pet sensitivity toggle can help lead to fewer false alerts in pet-friendly homes."], ["Long Battery Life", "Long battery life means your motion sensors keep watching over your home without interruption, so a dead battery never leaves a room unprotected."], ["24/7 monitoring", "24/7 professional monitoring means someone is always ready to respond the moment your motion sensor triggers while your system is armed, giving you peace of mind around the clock."]], "smokeco": [["Smoke & CO Detection", "Get peace of mind and double the safety with a smoke and CO detector that protects against both fire and carbon monoxide."], ["System Integration", "When your Smoke & CO Combo Detector triggers, your system responds automatically by shutting off the HVAC to slow the spread of flames and unlocking doors so your family can get out fast and first responders can get in."], ["24/7 monitoring", "24/7 professional monitoring means the moment your smoke or CO detector triggers, a response is already in motion so your family and home are never left to face an emergency alone."]], "water": [["Freeze Detection", "The built-in low temperature sensor detects freezing conditions before they become a problem, giving you a heads up in time to prevent frozen pipes and the damage they can cause."], ["Instant Alerts", "Instant alerts through the Smart Hub Pro 2, a direct phone call, and the Vivint app mean you are notified the moment water is detected, so you can act fast before a small leak turns into a costly problem."], ["Small Design", "Designed to fit in tight places and to go unnoticed to help protect your home from leaks."]]};
 FEATS.app = [["Your Whole Home in Your Pocket","Arm, lock, close the garage and set the temperature from anywhere."],["Live Video, Two-Way Talk","See every camera live and talk to whoever is at the door."],["One-Tap Shortcuts","Arriving, Bedtime and Leaving run the whole house at once."]];
 FEATS.hub = [["Always-Ready Command Center","Control, monitor, and get help from one place."],["Security Sensor Alerts","Audible notifications for opened doors and windows."],["Always Connected","Cellular and battery backup."]];
+/* a second set for the cameras, smart home devices, the hub and the app: shown down the LEFT of the product (the first three stay on the right) */
+{ const more = {
+  ocp: [["Two-Way Talk","Speak to anyone on your property, right from the app."],["Sees After Dark","Night vision keeps watch when the lights go out."],["Lurker Alerts","Know when someone lingers, not every time a car passes."]],
+  ocspot: [["Smart Deter™ Built In","Lights flash and a warning sounds when someone lingers."],["Welcome Home Lighting","Lights the way for family and guests on their way in."],["Adds to Your Camera","Mounts under the Outdoor Camera Pro: no extra wiring."]],
+  dbcp: [["Two-Way Talk","Answer the door from anywhere, even when you’re not home."],["Sees After Dark","Night vision shows who’s there at any hour."],["Unlock From the Live View","Let a guest in without leaving the video."]],
+  icp: [["Two-Way Talk","Check in and talk with family or pets from the app."],["One-Touch Callout","Kids press the button to call your phone."],["Sees After Dark","Clear video, even in a dark room."]],
+  lock: [["Know Who’s Home","Get an alert when each person’s code is used."],["Locks Itself","Arm the system and every door locks with it."],["No Keys to Lose","Nothing to hide under the mat, copy or forget."]],
+  garage: [["Let Deliveries In","Open it for a package, then close it behind them."],["Left-Open Alerts","A nudge on your phone if it’s been open too long."],["Works With Your Opener","Adds to the garage door opener you already have."]],
+  therm: [["Saves While You’re Away","Sets back when you arm away, comfortable when you return."],["Control From Anywhere","Change the temperature from the app or the hub."],["Smoke Safety Shutoff","The fan stops if smoke is detected, slowing its spread."]],
+  plug: [["No Rewiring","Plugs into any standard outlet in seconds."],["Control From Anywhere","Turn lamps and small appliances on or off from the app."],["Extends Your Network","Strengthens the signal between your smart devices."]],
+  hub: [["Talk to Monitoring","Speak with a live agent through the panel in an emergency."],["One-Touch Emergency","Police, fire and medical buttons right on screen."],["Live Camera View","See every camera and answer the door from the hub."]],
+  app: [["Instant Alerts","Know the moment a door opens or a camera spots someone."],["Access for Everyone","Give family and guests their own codes and permissions."],["Smart Clips","Jump straight to the moments that matter."]] };
+  for(const k in more) FEATS[k] = (FEATS[k] || []).slice(0, 3).concat(more[k]); }
 const PRODUCTS = [
   {k:'ysign',  name:'Yard Sign',             where:'Front lawn',            img:'ysign',     side:'r'},
   {k:'ocspot', name:'Spotlight Pro',         where:'Garage',                img:'ocspot',    side:'r'},
@@ -1798,7 +1849,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 63;
+const TOURV = 66;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2176,6 +2227,7 @@ function fillCard(p){ document.body.dataset.fk=p.k;
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
   const cf=$('#cFeats'); cf.classList.remove('on'); cf.innerHTML = p.feats.slice(0,3).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); void cf.offsetWidth; if(state.focus) cf.classList.add('on');
+  { const cl = $('#cFeatsL'); cl.classList.remove('on'); cl.innerHTML = p.feats.slice(3,6).map(([t,b])=>`<div class="feat"><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`).join(''); document.body.classList.toggle('f6', p.feats.length > 3); }
   const L = vis(), i = L.indexOf(p); $('#cCount').textContent = `${i+1} of ${L.length}`;
   $('#nextName').textContent = L[(i+1)%L.length].name;
   card.querySelector('.c-body').scrollTop = 0;
@@ -2195,7 +2247,7 @@ function focus(p){
 function overview(fresh){
   const from = state.focus; state.focus = null; document.body.classList.remove('focus', 'dofon');
   PRODUCTS.forEach(q => q.chip.setAttribute('aria-current','false'));
-  card.classList.add('away'); $('#cFeats').classList.remove('on'); $('#back').hidden = true;
+  card.classList.add('away'); $('#cFeats').classList.remove('on'); $('#cFeatsL').classList.remove('on'); $('#back').hidden = true;
   /* back from a product inside: the dollhouse; from one outside (or at the start): the street view */
   setView(fresh ? 'ext' : (DH.on || (from && from.indoor) ? 'dh' : 'ext'));
 }
@@ -2212,6 +2264,11 @@ function setCat(c){
   railIn.scrollTo({left:0, top:0, behavior: reduceMotion?'auto':'smooth'});
 }
 addEventListener('message', e => { const d = e.data; if(d && d.fpTourCtl==='cat') setCat(d.cat); });
+/* Fast Pitch's "3D Home" button on a product page: open the house on that product (once the house is up) */
+addEventListener('message', e => { const d = e.data; if(!d || d.fpTourCtl !== 'focus') return; const p = byKey[d.k]; if(!p) return; let n = 0;
+  const go = () => { if(!window.__warm || !p.model){ if(++n < 80) setTimeout(go, 250); return; } if(!shown(p)) setCat('all'); if(state.focus !== p) focus(p); };
+  let touched = false; addEventListener('pointerdown', () => { touched = true; }, {once:true, capture:true});
+  go(); [1400, 2800, 4200].forEach(t => setTimeout(() => { if(!touched && window.__warm && state.focus !== p) go(); }, t)); });   // the opening fly-in can reset the view: ask again until it sticks
 $('#next').addEventListener('click', () => step(1));
 $('#prev').addEventListener('click', () => step(-1));
 addEventListener('keydown', e => {
@@ -2322,7 +2379,12 @@ function titleTrack(){ const el = document.getElementById('cTitle'), p = state.f
   if(landed){ const cf = document.getElementById('cFeats'), cw = cf.offsetWidth, cur = parseFloat(cf.style.getPropertyValue('--fx')) || 0, nat = W - (parseFloat(getComputedStyle(cf).right) || 0) - cw;   // where it sits with no shift (not read mid-slide)
     if(cw && nat > W*.45){ const want = (_tv.x + 1)/2*W + Math.min(rpx*1.08, W*.3) + 30, fx = Math.round(Math.min(0, want - nat));
       if(Math.abs(fx - cur) > 1.5) cf.style.setProperty('--fx', fx + 'px'); }
-    else if(cur) cf.style.setProperty('--fx', '0px'); } }
+    else if(cur) cf.style.setProperty('--fx', '0px');
+    /* the left list mirrors it: its right edge the same distance from the product, never under the carousel */
+    const cl = document.getElementById('cFeatsL'), on = cf.classList.contains('on'); if(cl.classList.contains('on') !== on) cl.classList.toggle('on', on);
+    const lw = cl.offsetWidth; if(lw && W > 520 && !(W < H && W <= 520)){ const rail = isRL() ? document.getElementById('rail').getBoundingClientRect().right + 14 : 16;
+      const fxL = Math.round(Math.max(rail, (_tv.x + 1)/2*W - Math.min(rpx*1.08, W*.3) - 30 - lw)), curL = parseFloat(cl.style.getPropertyValue('--fxL'));
+      if(!(Math.abs(fxL - curL) <= 1.5)) cl.style.setProperty('--fxL', fxL + 'px'); } } }
 
 /* the close-up's focus: the lens focuses at the product's distance; everything within its own depth stays sharp */
 const dofV = new THREE.Vector3(), dofF = new THREE.Vector3();

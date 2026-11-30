@@ -32,7 +32,8 @@
      The sub-tab row (S1/S3) is pinned just above the footer so the buttons never move between sub-slides. */
   const S1 = [[340, 774, 660, 160, 600, , , 'ft']], S3 = [[256, 774, 832, 160, 600, , , 'ft']];
   const SPEC = {
-    mon_hero: [[[70, 215, 585, 215, 560]], [[660, 60, 716, 904, 600, 0, 964]]],
+    /* tx: the headline is real text in the box the baked one used to fill (its crop carried a slice of the photo) */
+    mon_hero: { tx: 'The industry’s most trusted emergency support.', rows: [[[70, 215, 585, 215, 560, , , 'tx']], [[660, 60, 716, 904, 600, 0, 964]]] },
     mon_home: [[[180, 130, 640, 510, 600, 122, 762, , { g: 1.7, f: .47 }]], [[806, 214, 394, 466, 424, , , 'fe fw']], S1],
     mon_trained: [[[0, 128, 700, 512, 600, 128, 762, , { g: 1.7, f: .74 }]], [[730, 290, 580, 370, 560, , , 'fe']], S1],
     mon_911: [[[460, 0, 916, 500, 600, 0, 498, , { g: 1.9, f: .74 }]], [[700, 500, 560, 160, 560, , , 'fe']], S1],
@@ -87,6 +88,7 @@
           if (o && o.x != null) x = o.x; else if (o && o.r != null) x = 600 - tw * kk * (1 - o.r); /* r: share of it past the right edge */
           const s = tw * kk / cw, d = document.createElement('div'); d.className = 'ppc' + (sp.fade ? ' fade' : '') + (fx ? ' ' + fx : '');
           Object.assign(d.style, { left: x + 'px', top: y0 + (r.h * kk - ch * s) / 2 + 'px', width: cw * s + 'px', height: ch * s + 'px' });
+          if (fx === 'tx') { d.style.setProperty('--k', kk); const h = document.createElement('h2'); h.textContent = sp.tx; d.appendChild(h); g.appendChild(d); x += tw * kk + GAP; return; }
           const im = document.createElement('img'); im.src = g.dataset.src; im.alt = ''; im.decoding = 'async'; im.draggable = false;
           Object.assign(im.style, { left: -cx * s + 'px', top: -cy * s + 'px', width: 1376 * s + 'px', height: 964 * s + 'px' });
           d.appendChild(im); g.appendChild(d);
