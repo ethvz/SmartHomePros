@@ -31,7 +31,7 @@ export default H => {
   const conform = (pl, zfn, seg = 32) => { const p = pl.geometry.parameters, geo = new THREE.PlaneGeometry(p.width, p.height, seg, seg), a = geo.attributes.position;
     for (let i = 0; i < a.count; i++) a.setZ(i, zfn(a.getX(i), a.getY(i)) + mm(.03)); geo.computeVertexNormals(); pl.geometry.dispose(); pl.geometry = geo; return pl; };
   const sq = (a, t) => { const c = Math.cos(t), s = Math.sin(t); return [a * Math.sign(c) * Math.abs(c) ** (2 / 3), a * Math.sign(s) * Math.abs(s) ** (2 / 3)]; };   // superellipse n = 3
-  const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  const FONT = '"Vivint Sans", Helvetica, Arial, sans-serif';
 
   /* ---------- materials ---------- */
   const grey = new THREE.MeshPhysicalMaterial({ color: 0xb9b9b7, roughness: .58, clearcoat: .05 });

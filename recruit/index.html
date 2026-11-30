@@ -224,6 +224,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .stk-in > section[id^="sec-"] { content-visibility: visible; }   /* (inside the scaled holder browsers misjudge which sections are on screen) */
   .layer { touch-action: pan-y; }
   /* nothing on the site can be highlighted or copied (typing in boxes still works) */
+  /* Vivint fonts only: form controls don't inherit the page font on their own (they'd show the system font) */
+  body, button, input, select, textarea { font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
   html, body, body *, body *::before, body *::after { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
   img, svg, a, video { -webkit-user-drag: none; user-drag: none; }
   input, textarea, [contenteditable="true"], [contenteditable="true"] * { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important; }
@@ -5261,7 +5263,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if(n('fdl')) g.push(`linear-gradient(to right,transparent ${n('ml')}%,#000 ${n('ml')+n('fdl')}%)`); if(n('fdr')) g.push(`linear-gradient(to left,transparent ${n('mr')}%,#000 ${n('mr')+n('fdr')}%)`);
       if(g.length){ const gi=g.join(','); o+=`-webkit-mask-image:${gi}!important;mask-image:${gi}!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;`+(g.length>1?'-webkit-mask-composite:source-in!important;mask-composite:intersect!important;':''); } }
     if(n('mt')||n('mr')||n('mb')||n('ml')||n('mrad')) o+=`clip-path:inset(${n('mt')}% ${n('mr')}% ${n('mb')}% ${n('ml')}% round ${n('mrad')}px)!important;`;
-    if(v.ff) o+=`font-family:${v.ff}!important;`; if(v.fz) o+=`font-size:${n('fz')}px!important;`;
+    if(v.ff&&/Vivint/.test(v.ff)) o+=`font-family:${v.ff}!important;`;   /* (Vivint fonts only: an older saved pick of another font is ignored) */ if(v.fz) o+=`font-size:${n('fz')}px!important;`;
     if(v.fw) o+=`font-weight:${v.fw==='b'?700:400}!important;`; if(v.fi) o+=`font-style:${v.fi==='i'?'italic':'normal'}!important;`;
     if(v.fu) o+=`text-decoration:${v.fu==='u'?'underline':v.fu==='s'?'line-through':'none'}!important;`;
     if(v.ta) o+=`text-align:${v.ta}!important;`; if(has('ls')) o+=`letter-spacing:${n('ls')}px!important;`; if(has('lh')) o+=`line-height:${n('lh')}!important;`; if(v.tt) o+=`text-transform:${v.tt}!important;`;
@@ -5321,13 +5323,13 @@ body.ly-has #lyBox{display:block}
 #lyModal button{height:44px;padding:0 20px;border-radius:22px;border:0;font:500 15px 'Vivint Sans',system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
 #lyModal button.go{background:#05E5AF;color:#000}
 #lyModal button.go.warn{background:#ff453a;color:#fff}
-#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 -apple-system,'SF Pro Text',system-ui,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),left .35s,right .35s}
+#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),left .35s,right .35s}
 #lyInsp.left{right:auto;left:12px;transform:translateX(-20px)}
 body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transform:none}
 #lyInsp *{box-sizing:border-box}
 #lyInsp .ktop{padding:10px 10px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
 #lyInsp .ktabs{display:flex;background:rgba(118,118,128,.24);border-radius:9px;padding:2px;gap:2px}
-#lyInsp .ktabs button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:#e8e8ed;font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer}
+#lyInsp .ktabs button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:#e8e8ed;font:600 13px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer}
 #lyInsp .ktabs button.on{background:#636366;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 #lyInsp .kall{display:flex;align-items:center;justify-content:space-between;margin-top:9px;color:rgba(235,235,245,.6);font-size:12px;cursor:pointer}
 #lyInsp .kpane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
@@ -5337,7 +5339,7 @@ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transfor
 #lyInsp .kpre:active{transform:scale(.95)}
 #lyInsp .ks{border-bottom:1px solid rgba(255,255,255,.08);padding:2px 14px}
 #lyInsp .kh{display:flex;align-items:center;justify-content:space-between;min-height:38px;gap:8px}
-#lyInsp .kt{display:flex;align-items:center;gap:6px;border:0;background:none;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:0;cursor:pointer}
+#lyInsp .kt{display:flex;align-items:center;gap:6px;border:0;background:none;color:#fff;font:600 13px 'Vivint Sans',Helvetica,Arial,sans-serif;padding:0;cursor:pointer}
 #lyInsp .kt svg{width:10px;height:10px;transition:transform .2s;color:rgba(235,235,245,.6)}
 #lyInsp .ks.open .kt svg{transform:rotate(90deg)}
 #lyInsp .kb{display:none;padding:0 0 10px}
@@ -5347,21 +5349,21 @@ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transfor
 #lyInsp input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(118,118,128,.45);outline:none}
 #lyInsp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
 #lyInsp .kn{display:flex;align-items:center;width:62px;flex:none;height:26px;border-radius:6px;background:rgba(118,118,128,.24);padding:0 6px}
-#lyInsp .kn input,#lyInsp .kf input{width:100%;min-width:0;border:0;background:none;color:#fff;font:13px -apple-system,system-ui,sans-serif;text-align:right;outline:none;-moz-appearance:textfield}
+#lyInsp .kn input,#lyInsp .kf input{width:100%;min-width:0;border:0;background:none;color:#fff;font:13px 'Vivint Sans',Helvetica,Arial,sans-serif;text-align:right;outline:none;-moz-appearance:textfield}
 #lyInsp input[type=number]::-webkit-inner-spin-button{opacity:.5}
 #lyInsp .kn em{font-style:normal;color:rgba(235,235,245,.5);font-size:11px;margin-left:2px}
 #lyInsp .kw{position:relative;margin-left:auto;width:58px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:var(--c,#000);cursor:pointer;overflow:hidden}
 #lyInsp .kw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #lyInsp .kp{position:relative;margin-left:auto}
-#lyInsp .kp select{-webkit-appearance:none;appearance:none;height:26px;min-width:126px;border:0;border-radius:6px;background:rgba(118,118,128,.3);color:#fff;font:13px -apple-system,system-ui,sans-serif;padding:0 26px 0 10px;cursor:pointer;outline:none}
+#lyInsp .kp select{-webkit-appearance:none;appearance:none;height:26px;min-width:126px;border:0;border-radius:6px;background:rgba(118,118,128,.3);color:#fff;font:13px 'Vivint Sans',Helvetica,Arial,sans-serif;padding:0 26px 0 10px;cursor:pointer;outline:none}
 #lyInsp .kp:after{content:'';position:absolute;right:9px;top:8px;width:6px;height:6px;border-right:1.6px solid rgba(255,255,255,.75);border-bottom:1.6px solid rgba(255,255,255,.75);transform:rotate(45deg);pointer-events:none}
 #lyInsp .kr .kp select{min-width:150px}
 #lyInsp .kseg{display:flex;flex:1;background:rgba(118,118,128,.24);border-radius:7px;padding:2px;gap:2px}
-#lyInsp .kseg button{flex:1;height:28px;border:0;border-radius:5px;background:none;color:#e8e8ed;font:15px Georgia,serif;cursor:pointer;display:grid;place-items:center}
+#lyInsp .kseg button{flex:1;height:28px;border:0;border-radius:5px;background:none;color:#e8e8ed;font:15px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
 #lyInsp .kseg button svg{width:16px;height:12px}
 #lyInsp .kseg button.on{background:#636366;color:#fff}
 #lyInsp .kbtns{display:flex;gap:6px;margin-top:8px}
-#lyInsp .kbtn{flex:1;min-height:30px;border:0;border-radius:7px;background:rgba(118,118,128,.3);color:#fff;font:500 12.5px -apple-system,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px}
+#lyInsp .kbtn{flex:1;min-height:30px;border:0;border-radius:7px;background:rgba(118,118,128,.3);color:#fff;font:500 12.5px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px}
 #lyInsp .kbtn:active{background:rgba(118,118,128,.55)}
 #lyInsp .k4 .kbtn{font-size:11px;min-height:56px}
 #lyInsp .k4 .kbtn svg{width:20px;height:20px}
@@ -5408,7 +5410,7 @@ body.ly-crop #lyBox{display:none!important}
 #lyCrop i[data-h=tr]{right:-4px;top:-4px;border-width:5px 5px 0 0;cursor:nesw-resize}
 #lyCrop i[data-h=bl]{left:-4px;bottom:-4px;border-width:0 0 5px 5px;cursor:nesw-resize}
 #lyCrop i[data-h=br]{right:-4px;bottom:-4px;border-width:0 5px 5px 0;cursor:nwse-resize}
-#lyCrop button{position:fixed;top:72px;pointer-events:auto;height:40px;padding:0 20px;border-radius:20px;border:0;font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
+#lyCrop button{position:fixed;top:72px;pointer-events:auto;height:40px;padding:0 20px;border-radius:20px;border:0;font:600 14px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
 #lyCrop .cdone{left:50%;margin-left:6px;background:#ffd60a;color:#000}
 #lyCrop .creset{right:50%;margin-right:6px;background:rgba(44,44,46,.95);color:#fff}
 body.ly-crop #lyInsp{opacity:.98}
@@ -5529,7 +5531,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     const image=!img?'':SEC('mask','Mask & Crop','',`<div class="kbtns">${B('crop','<svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 1v14h14M1 5h14v14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Crop Photo')}</div>${S('mt','Top',0,95,1,'%')}${S('mb','Bottom',0,95,1,'%')}${S('ml','Left',0,95,1,'%')}${S('mr','Right',0,95,1,'%')}${S('mrad','Corner',0,400,1,'px')}<div class="kbtns">${B('maskReset','Reset Mask')}</div>`)
       +SEC('fade','Gradient Fade','',`<div class="kfh">Fade each edge to transparent</div>${S('fdt','Top',0,100,1,'%')}${S('fdb','Bottom',0,100,1,'%')}${S('fdl','Left',0,100,1,'%')}${S('fdr','Right',0,100,1,'%')}<div class="kbtns">${B('fadeAll','Soft Edges')}${B('fadeReset','No Fade')}</div>`)
       +SEC('adj','Adjust Image','',`${S('ex','Exposure',-100,100,1,'')}${S('co','Contrast',-100,100,1,'')}${S('sa','Saturation',-100,100,1,'')}${S('wa','Warmth',-100,100,1,'')}${S('bl','Blur',0,20,.5,'px')}<div class="kbtns">${B('enhance','✦ Enhance')}${B('adjReset','Reset')}</div>`);
-    const text=!txt?'':SEC('font','Font','',`<div class="kr"><span class="kl">Font</span>${P('ff',[['','Default'],["'Vivint Sans',Helvetica,Arial,sans-serif",'Vivint Sans'],["Figtree,system-ui,sans-serif",'Figtree'],["-apple-system,'SF Pro Display',system-ui,sans-serif",'SF Pro'],["'Helvetica Neue',Helvetica,Arial,sans-serif",'Helvetica Neue'],["Georgia,serif",'Georgia'],["'Snell Roundhand','Brush Script MT',cursive",'Snell Roundhand']])}</div>`
+    const text=!txt?'':SEC('font','Font','',`<div class="kr"><span class="kl">Font</span>${P('ff',[['','Default'],["'Vivint Sans',Helvetica,Arial,sans-serif",'Vivint Sans']])}</div>`
         +`<div class="kr"><span class="kl">Style</span><div class="kseg">${[['fw','b','<b>B</b>'],['fi','i','<i>I</i>'],['fu','u','<u>U</u>'],['fu','s','<s>S</s>']].map(([k,val,l])=>`<button data-tgl="${k}:${val}">${l}</button>`).join('')}</div></div>`
         +S('fz','Size',6,240,1,'pt')+C('fg','Color'))
       +SEC('align','Alignment','',SEG('ta',[['left',AL('M1 2h14M1 6h9M1 10h12'),'Left'],['center',AL('M1 2h14M4 6h8M2 10h12'),'Center'],['right',AL('M1 2h14M6 6h9M3 10h12'),'Right'],['justify',AL('M1 2h14M1 6h14M1 10h14'),'Justify']]))

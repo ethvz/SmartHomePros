@@ -18,15 +18,15 @@ body:not(.modes) #mode{opacity:0!important;pointer-events:none!important}
 #mode{transition:opacity .4s;position:fixed;left:50%;top:196px;transform:translate(-50%,0);display:flex;padding:4px;border-radius:22px;background:rgba(20,20,22,.5);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);z-index:5}
 #mode .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:18px;background:rgba(5,229,175,.16);transition:transform .45s cubic-bezier(.22,.8,.24,1)}
 #mode[data-m=table] .ind{transform:translateX(100%)}
-#mode button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;min-width:146px;border:0;background:none;color:rgba(255,255,255,.72);font:500 14px -apple-system,system-ui,sans-serif;cursor:pointer;transition:color .3s;white-space:nowrap}
+#mode button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;min-width:146px;border:0;background:none;color:rgba(255,255,255,.72);font:500 14px VS,Helvetica,Arial,sans-serif;cursor:pointer;transition:color .3s;white-space:nowrap}
 #mode button.on{color:#05E5AF}
-#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:26px;align-items:center;font:500 15px/1 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.62);letter-spacing:.01em;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:26px;align-items:center;font:500 15px/1 VS,Helvetica,Arial,sans-serif;color:rgba(255,255,255,.62);letter-spacing:.01em;transition:opacity .6s;pointer-events:none;white-space:nowrap}
 #hint span{display:flex;align-items:center;gap:9px}
 #hint i{width:7px;height:7px;border-radius:50%;background:#05E5AF;box-shadow:0 0 10px #05E5AF}
-#front{position:fixed;left:50%;bottom:58px;transform:translate(-50%,16px);opacity:0;pointer-events:none;height:40px;padding:0 20px;border-radius:20px;border:0;background:rgba(40,40,42,.9);color:#fff;font:500 15px -apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:9px;transition:opacity .35s,transform .45s cubic-bezier(.22,.8,.24,1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer}
+#front{position:fixed;left:50%;bottom:58px;transform:translate(-50%,16px);opacity:0;pointer-events:none;height:40px;padding:0 20px;border-radius:20px;border:0;background:rgba(40,40,42,.9);color:#fff;font:500 15px VS,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:9px;transition:opacity .35s,transform .45s cubic-bezier(.22,.8,.24,1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer}
 #front.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #front svg{flex:none}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font:14px -apple-system,system-ui,sans-serif;transition:opacity .6s;pointer-events:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font:14px VS,Helvetica,Arial,sans-serif;transition:opacity .6s;pointer-events:none}
 #load i{width:28px;height:28px;border-radius:50%;border:2.5px solid #333;border-top-color:#05E5AF;animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 body.flat #gl{display:none}
@@ -37,7 +37,7 @@ body.one #scr{box-shadow:none;border-radius:0}body.one #hint{display:none}
 @font-face{font-family:VS;src:url(../fonts/VivintSans-Medium.woff) format('woff');font-weight:500}
 @font-face{font-family:VS;src:url(../fonts/VivintSans-Bold.woff) format('woff');font-weight:700}
 @font-face{font-family:VS;src:url(../fonts/VivintSans-Light.woff) format('woff');font-weight:300}
-#scr{--mint:#3fe0b4;--or:#ff7a1a;--ease:cubic-bezier(.22,.8,.24,1);position:absolute;left:0;top:0;width:1280px;height:750px;overflow:hidden;background:#000;color:#fff;font-family:VS,-apple-system,system-ui,sans-serif;font-weight:400;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:default;letter-spacing:-.005em}
+#scr{--mint:#3fe0b4;--or:#ff7a1a;--ease:cubic-bezier(.22,.8,.24,1);position:absolute;left:0;top:0;width:1280px;height:750px;overflow:hidden;background:#000;color:#fff;font-family:VS,VS,Helvetica,Arial,sans-serif;font-weight:400;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:default;letter-spacing:-.005em}
 #scr *{box-sizing:border-box}
 :where(#scr button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :where(#scr svg){display:block;flex:none}

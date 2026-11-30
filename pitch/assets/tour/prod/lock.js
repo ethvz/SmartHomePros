@@ -76,7 +76,7 @@ export default H => {
   // lathe from [r,z] (mm) facing +z; phi measured from +y going toward -x? (three: angle 0 points -y after the turn)
   const lathe = (pts, m, seg = 128, phiStart = 0, phiLen = Math.PI * 2) => { const geo = new THREE.LatheGeometry(pts.map(([r, z]) => new THREE.Vector2(mm(r), mm(z))), seg, phiStart, phiLen);
     const me = new THREE.Mesh(geo, m); me.rotation.x = Math.PI / 2; me.castShadow = me.receiveShadow = true; return me; };
-  const FONT = '"Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const FONT = '"Vivint Sans", "Vivint Sans", Helvetica, Arial, sans-serif';
 
   /* ================= EXTERIOR ================= */
   const PART = new URLSearchParams(location.search).get('part');   // DEBUG
@@ -91,7 +91,7 @@ export default H => {
   const kb = add(ex, chamKey(mm(18.3), mm(9.5), mm(2.2), mm(.45), mm(1.0), mm(.45), mm(.1), splitMat(rimM, keyM, 'z', mm(.88), 1e-6, 0x707272)), 0, mm(41.8), PF);
   parts.button = kb;
   add(ex, conform(printPlane(mm(16), mm(7), (x, P) => { x.fillStyle = '#121212'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = 'italic 900 35px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, mm(.1))); x.scale(1.0, 1); x.fillText('Kwikset', 0, 0);
+    x.font = 'italic 900 35px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, mm(.1))); x.scale(1.0, 1); x.fillText('Kwikset', 0, 0);
     x.strokeStyle = '#121212'; x.lineWidth = 1.6; x.lineJoin = 'round'; x.strokeText('Kwikset', 0, 0); x.restore(); }),
     (px, py) => kb.userData.zf(inset(px, py, mm(18.3), mm(9.5), mm(2.2)))), 0, mm(41.8), PF);
 
@@ -161,7 +161,7 @@ export default H => {
     geo.rotateX(Math.PI / 2); geo.translate(0, CH / 2 - b, 0); geo.computeVertexNormals();
     const cov = new THREE.Mesh(geo, glossM); cov.castShadow = cov.receiveShadow = true; add(inn, cov, 0, (covTop + covBot) / 2, CZ); }
   { const logo = printPlane(mm(30), mm(7), (x, P) => { x.fillStyle = '#f4f4f4'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = 'italic 800 64px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
+      x.font = 'italic 800 64px "Vivint Sans", Helvetica, Arial, sans-serif'; x.save(); x.translate(...P(0, 0)); x.scale(1.05, 1); x.fillText('Kwikset', 0, 0); x.restore(); });
     logo.material.emissive = new THREE.Color(0xffffff); logo.material.emissiveIntensity = .35;   // printed white reads even on the dark door at night
     add(inn, conform(logo, px => crownX(px)), 0, mm(46.0), CZ + HZ); }
   for (const sx of [-1, 1]) add(inn, rslab(mm(5.0), mm(145.5), mm(.9), mm(.6), mm(.44), glossM), sx * mm(31.6), CY, mm(21.6));   // side rails with bright eased edges

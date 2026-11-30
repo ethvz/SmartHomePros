@@ -6,7 +6,7 @@
 .ae-app .tap{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
 .ae-app .tap:active{transform:scale(.95)}
 /* status bar */
-.ae-stat{position:absolute;left:0;right:0;top:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 17px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#000;pointer-events:none;transition:color .3s}
+.ae-stat{position:absolute;left:0;right:0;top:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 17px 'Vivint Sans',Helvetica,Arial,sans-serif;color:#000;pointer-events:none;transition:color .3s}
 .ae-app.dark-stat .ae-stat{color:#fff}
 .ae-stat span{display:flex;gap:6px;align-items:center}
 .ae-isl{position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000;z-index:61}

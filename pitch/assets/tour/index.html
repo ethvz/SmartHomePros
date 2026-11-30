@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px 'Vivint Sans',Helvetica,Arial,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fast Pitch Home Tour</title>
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -1447,9 +1447,9 @@ function thermDisplay(){
   x.lineWidth = 5; for(let i=0;i<6;i++){ const a = i*Math.PI/3; x.beginPath(); x.moveTo(512, 345); x.lineTo(512+Math.cos(a)*36, 345+Math.sin(a)*36); x.stroke();
     for(const sgn of [-1,1]){ const bx = 512+Math.cos(a)*22, by = 345+Math.sin(a)*22, b = a + sgn*.9; x.beginPath(); x.moveTo(bx,by); x.lineTo(bx+Math.cos(b)*12, by+Math.sin(b)*12); x.stroke(); } }
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = '200 230px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('73', 512, 480);
-  x.font = '300 74px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('75', 512, 632);
-  x.shadowBlur = 0; x.fillStyle = 'rgba(255,255,255,.35)'; x.font = '500 34px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('vivint', 512, 842);
+  x.font = '200 230px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('73', 512, 480);
+  x.font = '300 74px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('75', 512, 632);
+  x.shadowBlur = 0; x.fillStyle = 'rgba(255,255,255,.35)'; x.font = '500 34px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('vivint', 512, 842);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); return t;
 }
 /* printed key labels for the keypad, laid out on the same grid as its keys (10 px per mm) */
@@ -1457,7 +1457,7 @@ function keypadLabels(){
   const W = 772, H = 1472, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const P = (mx, my) => [W/2 + mx*10000, H/2 - my*10000];
   x.fillStyle = x.strokeStyle = '#4a4d50'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
-  const F = (px, w=400) => x.font = w + ' ' + px + 'px "Vivint Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const F = (px, w=400) => x.font = w + ' ' + px + 'px "Vivint Sans", Helvetica, Arial, sans-serif';
   F(46); x.fillText('Stay', ...P(-.0155, .056)); x.fillText('Away', ...P(.0155, .056));
   F(60, 300); for(let r=0;r<3;r++) for(let c2=0;c2<3;c2++) x.fillText(String(r*3+c2+1), ...P((c2-1)*.0225, .032-r*.022));
   x.fillText('0', ...P(0, -.034)); F(36); x.fillText('Clear', ...P(-.0225, -.034));
@@ -1475,10 +1475,10 @@ function garageMarks(){
   const N = 1000, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
   const P = (mx, my) => [N/2 + mx*10000, N/2 - my*10000];
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = '#8e9396'; x.font = '600 44px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.letterSpacing = '6px'; x.fillText('CHAMBERLAIN', ...P(0, .036));
+  x.fillStyle = '#8e9396'; x.font = '600 44px "Vivint Sans", Helvetica, Arial, sans-serif'; x.letterSpacing = '6px'; x.fillText('CHAMBERLAIN', ...P(0, .036));
   x.fillStyle = '#3b3e41'; for(let i=0;i<9;i++){ const [vx, vy] = P(-.0256+i*.0064, .022 + (i%2 ? .0016 : -.0016)); x.beginPath(); x.roundRect(vx-4, vy-16, 8, 32, 4); x.fill(); }
-  x.fillStyle = '#6d7276'; x.letterSpacing = '0px'; x.font = '400 50px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('my', ...P(.027, .0005)); x.font = '700 56px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('Q', ...P(.0352, .0005));
-  x.font = '400 22px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('connected', ...P(.031, -.0072));
+  x.fillStyle = '#6d7276'; x.letterSpacing = '0px'; x.font = '400 50px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('my', ...P(.027, .0005)); x.font = '700 56px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('Q', ...P(.0352, .0005));
+  x.font = '400 22px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('connected', ...P(.031, -.0072));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); return t;
 }
 /* a fine grey speaker-fabric weave (tiles; one tile ~2 mm) */
@@ -1509,10 +1509,10 @@ function fobBody(){
   const lo = rr4(w, .022, [0,0,.011,.011], 0, -.022), slot = new THREE.Path(); slot.absarc(-.005, -.0245, .003, Math.PI/2, 1.5*Math.PI); slot.absarc(.005, -.0245, .003, -Math.PI/2, Math.PI/2); lo.holes.push(slot);
   add(g, ext(lo, d, .0028, light));
   for(const y of [.024, .0125, .001]){ add(g, rslab(.0245, .0088, .0022, .0044, .0009, mat(0x2c2e30,{r:.5})), 0, y, d-.0003); add(g, rslab(.0225, .0072, .0024, .0036, .0011, key), 0, y, d+.0004); }
-  add(g, printPlane(.03, .04, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c9cccf'; x.font = '400 46px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  add(g, printPlane(.03, .04, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c9cccf'; x.font = '400 46px "Vivint Sans", Helvetica, Arial, sans-serif';
     x.fillText('DISARM', ...P(.0015, .0115)); x.fillText('STAY', ...P(0, 0)); x.fillText('AWAY', ...P(.0012, -.0115));
     x.fillStyle = '#d0262b'; for(const [mx,my] of [[-.0085,.0115],[-.0072,-.0115]]){ const [px,py] = P(mx,my); x.beginPath(); x.arc(px, py, 8, 0, Math.PI*2); x.fill(); } }), 0, .0125, d+.00165);
-  add(g, printPlane(.02, .006, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#9fa3a6'; x.font = '600 44px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('vivint', ...P(0,0)); }), 0, -.0145, d+.0001);
+  add(g, printPlane(.02, .006, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#9fa3a6'; x.font = '600 44px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('vivint', ...P(0,0)); }), 0, -.0145, d+.0001);
   return g;
 }
 /* Emergency Pendant face-on (back at z=0): white body with a dished button, grey top cap with the lanyard hole at y = .024 */
@@ -1525,7 +1525,7 @@ function pendantBody(){
   const dish = new THREE.LatheGeometry([[.0135,0],[.012,-.0012],[.0095,-.0026],[.0082,-.003]].map(([r,z])=>new THREE.Vector2(r,z)), 64);
   const dm = new THREE.Mesh(dish, mat(0xe1e2e1,{r:.5,x:{side:THREE.DoubleSide}})); dm.rotation.x = Math.PI/2; dm.scale.set(.86,1,1); add(g, dm, 0, -.012, d);
   add(g, faceZ(cyl(.0082, .001, grey, 48)), 0, -.012, d-.0026).scale.set(.86,1,1);
-  add(g, printPlane(.02, .006, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#7d8184'; x.font = '600 44px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('vivint', ...P(0,0)); }), 0, .0155, d+.0001);
+  add(g, printPlane(.02, .006, (x, P) => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#7d8184'; x.font = '600 44px "Vivint Sans", Helvetica, Arial, sans-serif'; x.fillText('vivint', ...P(0,0)); }), 0, .0155, d+.0001);
   return g;
 }
 const MODELS = {
@@ -1550,7 +1550,7 @@ const MODELS = {
     const keyM = new THREE.MeshPhysicalMaterial({color:0xf2f2ee, roughness:.3, clearcoat:.5, emissive:0xfff6e6, emissiveIntensity:.18});
     for(let r=0;r<2;r++) for(let c=0;c<5;c++) add(g, rslab(.0095, .0118, .002, .0026, .0008, keyM), (c-2)*.01065, .0276-r*.0153, .0128);
     add(g, printPlane(.06, .03, (x, P) => { x.fillStyle = '#222'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = '500 72px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      x.font = '500 72px "Vivint Sans", Helvetica, Arial, sans-serif';
       for(let r=0;r<2;r++) for(let c=0;c<5;c++) x.fillText(String((r*5+c+1)%10), ...P((c-2)*.01065, .0075-r*.0153)); }), 0, .0201, .01382);
     add(g, faceZ(cyl(.025, .004, blk, 72)), 0, -.022, .014);
     add(g, torus(.025, .0016, blk), 0, -.022, .016);
@@ -1849,7 +1849,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 67;
+const TOURV = 68;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -1859,6 +1859,8 @@ H.models = MODELS;                                     // so a product can build
   const studioK = new URLSearchParams(location.search).get('studio');
   /* a dropped connection would leave a product on its old model: retry a failed file (a new URL each time, since a failed import is cached) */
   const load = (k, n = 0) => import('./prod/' + k + '.js?v=' + bust + (n ? '&r=' + n : '')).catch(e => n < 4 ? new Promise(r => setTimeout(r, 300 * (n + 1))).then(() => load(k, n + 1)) : Promise.reject(e));
+  /* product labels are drawn in Vivint Sans on canvases: have every weight ready first (at most 2.5s, then draw anyway) */
+  if(document.fonts) await Promise.race([Promise.all(['300','400','500','700'].map(w => document.fonts.load(w + ' 40px "Vivint Sans"'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   await Promise.all(keys.map(k => load(k).then(m => { const old = MODELS[k]; MODELS[k] = () => { try { return m.default(H); } catch(e){ console.warn('prod/'+k, e); if(/[?&]studio=/.test(location.search)) throw e; return old(); } }; }).catch(e => { console.warn('prod/'+k, e); if(k === studioK) throw e; }))); }   // studio never shows a stale model
 /* soft fill light that follows the camera to the focused product, like a photographer's key light */
 /* studio rig for close-ups: a soft key (upper left of the camera), a fill (right), and a rim from behind and above that traces

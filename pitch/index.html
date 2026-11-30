@@ -54,7 +54,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;background:#000;overflow:hidden;touch-action:manipulation}
 body{position:fixed;inset:0}
-body{font-family:Figtree,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+body{font-family:'Vivint Sans',Helvetica,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;user-select:none;-webkit-user-drag:none}
 [hidden]{display:none!important}
@@ -899,7 +899,7 @@ html.phm{--shpn-l:calc(var(--phm) + 4px)} html.phm #vlp .x{right:calc(var(--phm)
 @font-face{font-family:"Vivint Sans";src:url(assets/fonts/VivintSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Vivint Sans";src:url(assets/fonts/VivintSans-Medium.woff) format("woff");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Vivint Sans";src:url(assets/fonts/VivintSans-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
-body,button,input{font-family:"Vivint Sans",Figtree,system-ui,sans-serif}
+body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-serif}
 :root{--S:.925;--ease:cubic-bezier(.2,.75,.2,1)}
 
 /* ---- right rail ---- */
@@ -1488,7 +1488,7 @@ body.menu #drawer>.m2-g{transition-delay:.16s}body.menu #drawer>.m2-sg,body.menu
 .psa-pg .eq div span{color:#8e8e93;font-size:11px}
 .psa-pg .sig{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px;margin-top:10px}
 .psa-pg .sig div{border-bottom:1px solid #1d1d1f;padding-top:30px;font-size:11px;color:#6e6e73}
-.psa-pg .sig div b{display:block;font-family:'Snell Roundhand','Brush Script MT',cursive;font-size:22px;color:#1d1d1f;font-weight:400;margin-bottom:-4px}
+.psa-pg .sig div b{display:block;font-family:'Vivint Sans',Helvetica,Arial,sans-serif;font-style:italic;font-size:22px;color:#1d1d1f;font-weight:400;margin-bottom:-4px}
 .psa-pg .psa-note{background:#f0f0ee;border-radius:12px;padding:14px 16px;margin:10px 0 14px}
 .psa-pg .small{font-size:11.5px;color:#48484a;line-height:1.55}
 .psa-pg .ft{display:flex;justify-content:space-between;margin-top:26px;font-size:10.5px;color:#8e8e93}
@@ -1719,7 +1719,7 @@ body.pcoll #gTitle{opacity:0!important;transition:opacity .2s}
 .appemu .ae-phone{position:absolute;left:calc(var(--gx,0px) + 760px);top:50%;width:420px;height:884px;margin-top:-442px;border-radius:68px;background:linear-gradient(145deg,#3a3a3c,#1c1c1e 40%,#2c2c2e);padding:12px;box-shadow:0 0 0 1.5px #48484a,0 40px 100px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08)}
 .appemu .ae-btn{position:absolute;width:4px;border-radius:2px;background:#2c2c2e}
 .appemu .ae-b1{left:-4px;top:170px;height:34px}.appemu .ae-b2{left:-4px;top:230px;height:64px}.appemu .ae-b3{right:-4px;top:250px;height:100px}
-.appemu .ae-screen{overscroll-behavior:contain;position:relative;width:100%;height:100%;border-radius:57px;background:#f3f3f3;overflow:hidden;color:#fff;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif}
+.appemu .ae-screen{overscroll-behavior:contain;position:relative;width:100%;height:100%;border-radius:57px;background:#f3f3f3;overflow:hidden;color:#fff;font-family:'Vivint Sans',Helvetica,Arial,sans-serif}
 .appemu .ae-island{position:absolute;left:50%;top:12px;width:122px;height:36px;margin-left:-61px;border-radius:18px;background:#000;z-index:5;box-shadow:0 0 0 1px #111}
 .appemu .ae-sb{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 46px;z-index:4;font-size:16px}
 .appemu .ae-sb span{display:flex;gap:6px;align-items:center}
@@ -2649,7 +2649,7 @@ if(window.visualViewport) visualViewport.addEventListener('resize',fit);
   setInterval(()=>{ if(!document.hidden) save(false); },1000);
   addEventListener('pagehide',()=>save(true)); document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(true); }); }
 { let n=0,tm,el=null; document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#barlogo')) return; n++; clearTimeout(tm); tm=setTimeout(()=>n=0,900); if(n<5) return; n=0;
-  if(el){ el.remove(); el=null; return; } el=document.createElement('div'); el.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.85);color:#05E5AF;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre';
+  if(el){ el.remove(); el=null; return; } el=document.createElement('div'); el.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.85);color:#05E5AF;font:12px/1.4 "Vivint Sans",Helvetica,Arial,sans-serif;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre';
   document.documentElement.appendChild(el); const up=()=>{ if(!el) return; const d=window.__diag||{}, st=document.querySelector('#stage'); el.textContent='build '+(window.FPV||'')+'\n'+Object.entries(d).map(([k,v])=>k+': '+v).join('\n')+'\nscale: '+((st.style.transform.match(/scale\(([\d.]+)/)||[])[1]||'')+'\nW: '+st.style.width; setTimeout(up,500); }; up(); },true); }
 /* iOS home-screen app: after the app switcher (or the home-indicator bar popping up) Safari can report a smaller screen for a moment
    and never sends a resize back. Re-measure from scratch when the app comes back, and keep a cheap watch on the real size. */
@@ -4549,7 +4549,7 @@ $$('.lpage').forEach(box=>{ let t=0, touching=false, lastY=box.scrollTop, dir=1,
 
 /* ===== Live feature icons + labels on product pages (replaces icons and text that were baked into screenshots / PNGs) ===== */
 const LI={
- hd:'<rect x="2" y="6" width="14" height="12" rx="2.2"/><path d="M16 10.4l5.5-3.2v9.6L16 13.6"/><text x="9" y="14.4" font-size="6.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial,Helvetica,sans-serif">HD</text>',
+ hd:'<rect x="2" y="6" width="14" height="12" rx="2.2"/><path d="M16 10.4l5.5-3.2v9.6L16 13.6"/><text x="9" y="14.4" font-size="6.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Vivint Sans,Helvetica,Arial,sans-serif">HD</text>',
  loop:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',
  mic:'<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
  sliders:'<path d="M4 6h3M11 6h9M4 12h9M17 12h3M4 18h5M13 18h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>',
@@ -5131,7 +5131,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=67&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=68&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in the bottom-right corner; the category pill stays centred unless that would touch it,
@@ -5330,7 +5330,7 @@ barFor(cur);
       if(n('fdl')) g.push(`linear-gradient(to right,transparent ${n('ml')}%,#000 ${n('ml')+n('fdl')}%)`); if(n('fdr')) g.push(`linear-gradient(to left,transparent ${n('mr')}%,#000 ${n('mr')+n('fdr')}%)`);
       if(g.length){ const gi=g.join(','); o+=`-webkit-mask-image:${gi}!important;mask-image:${gi}!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;`+(g.length>1?'-webkit-mask-composite:source-in!important;mask-composite:intersect!important;':''); } }
     if(n('mt')||n('mr')||n('mb')||n('ml')||n('mrad')) o+=`clip-path:inset(${n('mt')}% ${n('mr')}% ${n('mb')}% ${n('ml')}% round ${n('mrad')}px)!important;`;
-    if(v.ff) o+=`font-family:${v.ff}!important;`; if(v.fz) o+=`font-size:${n('fz')}px!important;`;
+    if(v.ff&&/Vivint/.test(v.ff)) o+=`font-family:${v.ff}!important;`;   /* (Vivint fonts only: an older saved pick of another font is ignored) */ if(v.fz) o+=`font-size:${n('fz')}px!important;`;
     if(v.fw) o+=`font-weight:${v.fw==='b'?700:400}!important;`; if(v.fi) o+=`font-style:${v.fi==='i'?'italic':'normal'}!important;`;
     if(v.fu) o+=`text-decoration:${v.fu==='u'?'underline':v.fu==='s'?'line-through':'none'}!important;`;
     if(v.ta) o+=`text-align:${v.ta}!important;`; if(has('ls')) o+=`letter-spacing:${n('ls')}px!important;`; if(has('lh')) o+=`line-height:${n('lh')}!important;`; if(v.tt) o+=`text-transform:${v.tt}!important;`;
@@ -5382,13 +5382,13 @@ body.ly-has #lyBox{display:block}
 #lyModal button{height:44px;padding:0 20px;border-radius:22px;border:0;font:500 15px VivintSans,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
 #lyModal button.go{background:#05E5AF;color:#000}
 #lyModal button.go.warn{background:#ff453a;color:#fff}
-#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 -apple-system,'SF Pro Text',system-ui,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),left .35s,right .35s}
+#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),left .35s,right .35s}
 #lyInsp.left{right:auto;left:12px;transform:translateX(-20px)}
 body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transform:none}
 #lyInsp *{box-sizing:border-box}
 #lyInsp .ktop{padding:10px 10px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
 #lyInsp .ktabs{display:flex;background:rgba(118,118,128,.24);border-radius:9px;padding:2px;gap:2px}
-#lyInsp .ktabs button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:#e8e8ed;font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer}
+#lyInsp .ktabs button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:#e8e8ed;font:600 13px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer}
 #lyInsp .ktabs button.on{background:#636366;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 #lyInsp .kall{display:flex;align-items:center;justify-content:space-between;margin-top:9px;color:rgba(235,235,245,.6);font-size:12px;cursor:pointer}
 #lyInsp .kpane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
@@ -5398,7 +5398,7 @@ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transfor
 #lyInsp .kpre:active{transform:scale(.95)}
 #lyInsp .ks{border-bottom:1px solid rgba(255,255,255,.08);padding:2px 14px}
 #lyInsp .kh{display:flex;align-items:center;justify-content:space-between;min-height:38px;gap:8px}
-#lyInsp .kt{display:flex;align-items:center;gap:6px;border:0;background:none;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:0;cursor:pointer}
+#lyInsp .kt{display:flex;align-items:center;gap:6px;border:0;background:none;color:#fff;font:600 13px 'Vivint Sans',Helvetica,Arial,sans-serif;padding:0;cursor:pointer}
 #lyInsp .kt svg{width:10px;height:10px;transition:transform .2s;color:rgba(235,235,245,.6)}
 #lyInsp .ks.open .kt svg{transform:rotate(90deg)}
 #lyInsp .kb{display:none;padding:0 0 10px}
@@ -5408,21 +5408,21 @@ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transfor
 #lyInsp input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(118,118,128,.45);outline:none}
 #lyInsp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
 #lyInsp .kn{display:flex;align-items:center;width:62px;flex:none;height:26px;border-radius:6px;background:rgba(118,118,128,.24);padding:0 6px}
-#lyInsp .kn input,#lyInsp .kf input{width:100%;min-width:0;border:0;background:none;color:#fff;font:13px -apple-system,system-ui,sans-serif;text-align:right;outline:none;-moz-appearance:textfield}
+#lyInsp .kn input,#lyInsp .kf input{width:100%;min-width:0;border:0;background:none;color:#fff;font:13px 'Vivint Sans',Helvetica,Arial,sans-serif;text-align:right;outline:none;-moz-appearance:textfield}
 #lyInsp input[type=number]::-webkit-inner-spin-button{opacity:.5}
 #lyInsp .kn em{font-style:normal;color:rgba(235,235,245,.5);font-size:11px;margin-left:2px}
 #lyInsp .kw{position:relative;margin-left:auto;width:58px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:var(--c,#000);cursor:pointer;overflow:hidden}
 #lyInsp .kw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #lyInsp .kp{position:relative;margin-left:auto}
-#lyInsp .kp select{-webkit-appearance:none;appearance:none;height:26px;min-width:126px;border:0;border-radius:6px;background:rgba(118,118,128,.3);color:#fff;font:13px -apple-system,system-ui,sans-serif;padding:0 26px 0 10px;cursor:pointer;outline:none}
+#lyInsp .kp select{-webkit-appearance:none;appearance:none;height:26px;min-width:126px;border:0;border-radius:6px;background:rgba(118,118,128,.3);color:#fff;font:13px 'Vivint Sans',Helvetica,Arial,sans-serif;padding:0 26px 0 10px;cursor:pointer;outline:none}
 #lyInsp .kp:after{content:'';position:absolute;right:9px;top:8px;width:6px;height:6px;border-right:1.6px solid rgba(255,255,255,.75);border-bottom:1.6px solid rgba(255,255,255,.75);transform:rotate(45deg);pointer-events:none}
 #lyInsp .kr .kp select{min-width:150px}
 #lyInsp .kseg{display:flex;flex:1;background:rgba(118,118,128,.24);border-radius:7px;padding:2px;gap:2px}
-#lyInsp .kseg button{flex:1;height:28px;border:0;border-radius:5px;background:none;color:#e8e8ed;font:15px Georgia,serif;cursor:pointer;display:grid;place-items:center}
+#lyInsp .kseg button{flex:1;height:28px;border:0;border-radius:5px;background:none;color:#e8e8ed;font:15px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
 #lyInsp .kseg button svg{width:16px;height:12px}
 #lyInsp .kseg button.on{background:#636366;color:#fff}
 #lyInsp .kbtns{display:flex;gap:6px;margin-top:8px}
-#lyInsp .kbtn{flex:1;min-height:30px;border:0;border-radius:7px;background:rgba(118,118,128,.3);color:#fff;font:500 12.5px -apple-system,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px}
+#lyInsp .kbtn{flex:1;min-height:30px;border:0;border-radius:7px;background:rgba(118,118,128,.3);color:#fff;font:500 12.5px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px}
 #lyInsp .kbtn:active{background:rgba(118,118,128,.55)}
 #lyInsp .k4 .kbtn{font-size:11px;min-height:56px}
 #lyInsp .k4 .kbtn svg{width:20px;height:20px}
@@ -5469,7 +5469,7 @@ body.ly-crop #lyBox{display:none!important}
 #lyCrop i[data-h=tr]{right:-4px;top:-4px;border-width:5px 5px 0 0;cursor:nesw-resize}
 #lyCrop i[data-h=bl]{left:-4px;bottom:-4px;border-width:0 0 5px 5px;cursor:nesw-resize}
 #lyCrop i[data-h=br]{right:-4px;bottom:-4px;border-width:0 5px 5px 0;cursor:nwse-resize}
-#lyCrop button{position:fixed;top:72px;pointer-events:auto;height:40px;padding:0 20px;border-radius:20px;border:0;font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
+#lyCrop button{position:fixed;top:72px;pointer-events:auto;height:40px;padding:0 20px;border-radius:20px;border:0;font:600 14px 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
 #lyCrop .cdone{left:50%;margin-left:6px;background:#ffd60a;color:#000}
 #lyCrop .creset{right:50%;margin-right:6px;background:rgba(44,44,46,.95);color:#fff}
 body.ly-crop #lyInsp{opacity:.98}
@@ -5583,7 +5583,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     const image=!img?'':SEC('mask','Mask & Crop','',`<div class="kbtns">${B('crop','<svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 1v14h14M1 5h14v14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Crop Photo')}</div>${S('mt','Top',0,95,1,'%')}${S('mb','Bottom',0,95,1,'%')}${S('ml','Left',0,95,1,'%')}${S('mr','Right',0,95,1,'%')}${S('mrad','Corner',0,400,1,'px')}<div class="kbtns">${B('maskReset','Reset Mask')}</div>`)
       +SEC('fade','Gradient Fade','',`<div class="kfh">Fade each edge to transparent</div>${S('fdt','Top',0,100,1,'%')}${S('fdb','Bottom',0,100,1,'%')}${S('fdl','Left',0,100,1,'%')}${S('fdr','Right',0,100,1,'%')}<div class="kbtns">${B('fadeAll','Soft Edges')}${B('fadeReset','No Fade')}</div>`)
       +SEC('adj','Adjust Image','',`${S('ex','Exposure',-100,100,1,'')}${S('co','Contrast',-100,100,1,'')}${S('sa','Saturation',-100,100,1,'')}${S('wa','Warmth',-100,100,1,'')}${S('bl','Blur',0,20,.5,'px')}<div class="kbtns">${B('enhance','✦ Enhance')}${B('adjReset','Reset')}</div>`);
-    const text=!txt?'':SEC('font','Font','',`<div class="kr"><span class="kl">Font</span>${P('ff',[['','Default'],["'Vivint Sans',Helvetica,Arial,sans-serif",'Vivint Sans'],["Figtree,system-ui,sans-serif",'Figtree'],["-apple-system,'SF Pro Display',system-ui,sans-serif",'SF Pro'],["'Helvetica Neue',Helvetica,Arial,sans-serif",'Helvetica Neue'],["Georgia,serif",'Georgia'],["'Snell Roundhand','Brush Script MT',cursive",'Snell Roundhand']])}</div>`
+    const text=!txt?'':SEC('font','Font','',`<div class="kr"><span class="kl">Font</span>${P('ff',[['','Default'],["'Vivint Sans',Helvetica,Arial,sans-serif",'Vivint Sans']])}</div>`
         +`<div class="kr"><span class="kl">Style</span><div class="kseg">${[['fw','b','<b>B</b>'],['fi','i','<i>I</i>'],['fu','u','<u>U</u>'],['fu','s','<s>S</s>']].map(([k,val,l])=>`<button data-tgl="${k}:${val}">${l}</button>`).join('')}</div></div>`
         +S('fz','Size',6,240,1,'pt')+C('fg','Color'))
       +SEC('align','Alignment','',SEG('ta',[['left',AL('M1 2h14M1 6h9M1 10h12'),'Left'],['center',AL('M1 2h14M4 6h8M2 10h12'),'Center'],['right',AL('M1 2h14M6 6h9M3 10h12'),'Right'],['justify',AL('M1 2h14M1 6h14M1 10h14'),'Justify']]))

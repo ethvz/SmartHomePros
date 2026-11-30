@@ -140,7 +140,7 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
 
   /* printed warning on the top wall, in front of the vents (reads from behind) */
   { const wt = plane(80, 4, 40, (x, Pp) => { x.save(); x.translate(...Pp(0, 0)); x.rotate(Math.PI); x.fillStyle = 'rgba(70,70,70,.6)'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = '500 80px "Helvetica Neue", Helvetica, Arial, sans-serif'; const t = 'WARNING: DO NOT EXCEED ELECTRICAL RATINGS'; x.scale(72 * 40 / x.measureText(t).width, 1); x.fillText(t, 0, 0); x.restore(); }, { r: .5 });
+      x.font = '500 80px "Vivint Sans", Helvetica, Arial, sans-serif'; const t = 'WARNING: DO NOT EXCEED ELECTRICAL RATINGS'; x.scale(72 * 40 / x.measureText(t).width, 1); x.fillText(t, 0, 0); x.restore(); }, { r: .5 });
     wt.rotation.x = -Math.PI / 2 - Math.atan(1.6 / 24); add(P, wt, -1, HH / 2 - 1.28, 22); }
   /* 6. vent grooves on the top wall (back half) */
   const vent = plane(72, 17, 20, (x, Pp) => { for (let i = 0; i < 15; i++) { const vx = -36 + i * 66 / 14 + 3;
@@ -167,10 +167,10 @@ export default H => { const { THREE, G, add, rslab, rrShape, rr4 } = H;
 
   /* 7. printed text: "Max. 330W / Incandescent" upside down under the faceplate; FCC block on the far end */
   const txt = plane(20, 7, 40, (x, Pp) => { x.save(); x.translate(...Pp(0, 0)); x.rotate(Math.PI); x.fillStyle = '#3a3a3a'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 120px "Helvetica Neue Condensed", "HelveticaNeue-CondensedBold", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
+    x.font = '700 120px "Vivint Sans", Helvetica, Arial, sans-serif';
     x.fillText('Max. 330W', 0, -62); x.fillText('Incandescent', 0, 62); x.restore(); }, { r: .5 });
   txt.rotation.y = Math.PI / 2; txt.scale.x = .92; add(P, txt, W / 2 + .03, -17.6, 14.7);
-  const fcc = plane(40, 26, 20, (x) => { x.save(); x.translate(400, 260); x.rotate(-Math.PI / 2); x.fillStyle = 'rgba(30,30,30,.85)'; x.font = '500 25px "Helvetica Neue", Arial, sans-serif';
+  const fcc = plane(40, 26, 20, (x) => { x.save(); x.translate(400, 260); x.rotate(-Math.PI / 2); x.fillStyle = 'rgba(30,30,30,.85)'; x.font = '500 25px "Vivint Sans", Helvetica, Arial, sans-serif';
     const L = ['This device complies with Part 15 of the FCC Rules.', 'Operation is subject to the following two', 'conditions: (1) this device may not cause',
       'harmful interference, and (2) this device must', 'accept any interference received, including', 'interference that may cause undesired', 'operation.', 'FCC ID: XQH-LPM1   IC: 9863B-LPM1', 'Made in China'];
     L.forEach((s, i) => x.fillText(s, -235, -215 + i * 52)); x.restore(); }, { r: .5 });
