@@ -1277,12 +1277,40 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.stack .board section[id^="sec-"] > div[data-name^="Background"]::after { background: linear-gradient(180deg, #000 0px, rgba(0,0,0,.65) 120px, rgba(0,0,0,0) 340px, rgba(0,0,0,0) calc(100% - 340px), rgba(0,0,0,.65) calc(100% - 120px), #000 100%); }
   html.stack .favw, html.phone:not(.pland) .favw { top: calc(96px + var(--dyh, 0px)); right: 26px; }
   html.pland .favw { scale: var(--CS, 1); top: 140px; right: calc(26px + var(--MXR, 0px)); }
-  html.pland .board section.fx-full > .favpin > .favw { top: var(--fvt, 140px); right: var(--fvr, calc(26px + var(--MXR, 0px))); }   /* (sideways phone: in the bottom row, just left of Create Custom Flow; alignFlowRow. FAQs' long list keeps it top right) */
+  html.pland .board section[id^="sec-"] > .favpin > .favw { top: var(--fvt, 140px); right: var(--fvr, calc(26px + var(--MXR, 0px))); }   /* (sideways phone: in the bottom row, just left of Create Custom Flow; alignFlowRow) */
   /* ---- phone sideways: the section menu is its dots; opened, its names float over the page, which dims behind them ---- */
   html.pland:not(.lite) .board section[id^="sec-"] > .pcont { transition: translate .55s cubic-bezier(.2,.8,.2,1), scale .55s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
   html.pland.lite .board section[id^="sec-"] > .pcont { transition: opacity .3s ease; }
   html.pland .layer.pnav-open .board section[id^="sec-"] > .pcont { opacity: .12; }
   html.pland .board nav[aria-label$=" sections"] > a { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  /* (the page's photo dims with it; "Coming soon" is a small pill after the name on the same line, not a label over it) */
+  html.pland .layer .pinbg > *, html.pland .board section[id^="sec-"] > [data-name^="Background"] { transition: opacity .3s ease; }
+  html.pland .layer.pnav-open .pinbg > *, html.pland .layer.pnav-open .board section[id^="sec-"] > [data-name^="Background"] { opacity: .3; }
+  html.pland .board nav[aria-label$=" sections"] a > span:last-child { flex-direction: row-reverse !important; align-items: center; justify-content: flex-end; gap: 8px; }
+  html.pland .board nav[aria-label$=" sections"] a > span:last-child::before { padding: 0 7px; border-radius: 7px; border: 1px solid rgba(5,229,175,.55); font-size: 10px !important; line-height: 15px !important; letter-spacing: .14em !important; }
+  /* (a header page menu: no preview screen, kept above the bottom row, which steps aside while it's open; the page dims) */
+  html.pland .pmenu .pm-pv { display: none; }
+  html.pland.pm-on .shpn-corner, html.pland.pm-on .board .pgflow, html.pland.pm-on .secdn, html.pland.pm-on .favw { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s ease; }
+  html.pland.pm-on .layer .board section[id^="sec-"] > .pcont, html.pland.pm-on .board #sec-faqs > div { opacity: .12; }
+  /* ---- phone sideways: readable copy ---- */
+  html.pland .board #sec-guests [data-name="Name marquee"] { visibility: hidden; }   /* (the ghost names behind the cards) */
+  html.pland .board #sec-guests div:has(> a[aria-label="Watch the guest highlight video"]) { left: 1194px !important; top: 266px !important; }   /* (the reel pill off the speaker's hand: beside the headline's second line) */
+  html.pland .board .pgflow, html.pland .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { scale: 1.3; transform-origin: 100% 50%; }
+  html.pland .board section[id^="sec-"] [data-name="Section eyebrow"] { font-size: 22px !important; line-height: 26px !important; }
+  /* the welcome / Game of the Game / Snoop Dogg videos fill the screen (no bars) */
+  html.pland .board .pmid > .fx-full:has(> video) { top: 0 !important; height: var(--H, 1024px) !important; }
+  /* Environment: the headline fits the black half */
+  html.pland .board #sec-environment [data-name="Headline"] { scale: .8; transform-origin: 0 100%; }
+  /* coming-soon sections: one centred card on dark glass */
+  html.pland .board section[id^="sec-"] [data-name="Placeholder"] { left: 433px !important; top: 330px !important; width: 600px !important; height: 300px !important; border: 1px solid rgba(255,255,255,.16) !important; background: rgba(8,12,11,.84) !important; }
+  html.pland .board [data-name="Placeholder"] > div:nth-child(2) { font-size: 24px !important; line-height: 28px !important; }
+  html.pland .board [data-name="Placeholder"] > div:nth-child(3) { font-size: 40px !important; line-height: 46px !important; color: rgba(255,255,255,.86) !important; }
+  /* FAQs: the list on 80% of the screen, its intro bigger */
+  html.pland .board #sec-faqs > div { width: 1720px !important; margin-left: -127px !important; }
+  html.pland .board #sec-faqs div[style*="width: 330px"][style*="font-size: 19px"] { width: 560px !important; font-size: 30px !important; line-height: 40px !important; }
+  /* headings over photos (every size): a soft shadow keeps them readable with the lighter fades; grey second lines a little lighter */
+  .board section[id^="sec-"] :is([data-name="Section eyebrow"], [data-name="Headline line"] > div, [data-name="Section heading"] > div, [data-name="Headline"] > div) { text-shadow: 0 1px 14px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4) !important; }
+  .board section[id^="sec-"] :is([data-name="Headline line"] > div, [data-name="Section heading"] span, [data-name="Headline"] span)[style*="color: rgba(255,255,255,0.62)"] { color: rgba(255,255,255,.8) !important; }
   /* header links, Create Custom Flow and the section names float on the photos: a soft shadow keeps them readable (no band) */
   .board [data-name="Header bar"] { background: none !important; }
   .board p.hot[data-name^="("], .board .pgflow { text-shadow: 0 1px 8px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.45); }
@@ -1429,8 +1457,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=be6ed67e">
-<script src="../nav/shpnav.js?v=be6ed67e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=32c9b613">
+<script src="../nav/shpnav.js?v=32c9b613" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -2029,9 +2057,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const r0 = wrap.getBoundingClientRect(), k0 = r0.width / 1466 || 1, h = parseFloat(wrap.style.height) || 1024;
     let L = 1e9, R = -1e9, T = 1e9, B = -1e9;
     const add = b => { if (b.width < 2 || b.height < 2) return; const w = b.width / k0; if (w >= 1300 || (noFull && b.height / k0 >= h * 0.9)) return;   // (noFull: a full-height backdrop panel isn't content)
-      const x0 = (b.left - r0.left) / k0, y0 = (b.top - r0.top) / k0, x1 = x0 + w, y1 = y0 + b.height / k0;
-      if (x1 < 0 || x0 > 1466 || y1 < 0 || y0 > h) return;
-      L = Math.min(L, Math.max(0, x0)); R = Math.max(R, Math.min(1466, x1)); T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h, y1)); };
+      const x0 = (b.left - r0.left) / k0, y0 = (b.top - r0.top) / k0, x1 = x0 + w, y1 = y0 + b.height / k0, ex = noFull ? 700 : 0;   // (sideways phones: content laid out again may reach past the design's edges)
+      if (x1 < -ex || x0 > 1466 + ex || y1 < 0 || y0 > h + ex) return;
+      L = Math.min(L, Math.max(-ex, x0)); R = Math.max(R, Math.min(1466 + ex, x1)); T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h + ex, y1)); };
     const walk = n => {
       const tag = n.tagName.toLowerCase();
       if (n.matches('[data-name$="carousel"] button, [data-name="History wheel"] *')) { if (noFull && n.matches('[data-name$="carousel"] button')) { const b = n.getBoundingClientRect(), y0 = (b.top - r0.top) / k0, y1 = y0 + b.height / k0; if (b.height > 2 && y1 > 0 && y0 < h) { T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h, y1)); } } return; }   // (parked carousel cards: their height counts, not their reach to the sides)
@@ -2068,6 +2096,74 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     box.key = [box.L, box.R, box.T, box.B].map(Math.round).join(','); box.t = performance.now(); return (layer.__plb = box);
   }
   addEventListener('resize', () => setTimeout(() => { const L = current && current.layer; if (!L || !plandOn()) return; L._navc = null; try { navShift(L); } catch (e) {} }, 350));
+  // phone sideways: dense sections laid out again across the free width, their copy about twice as big (11px+ on screen).
+  // grid: tiles spread over the width (as designed rows, or cols to a row), each as tall as its copy needs; an opened detail
+  // panel (ov) takes the grid's place. fill: one panel stretched to the free room. font: copy bigger where it stands.
+  // Rules are html.pland only, so iPads and upright phones never see them.
+  const PRL = {
+    'sec-growth': [{ op: 'grid', t: '[data-name="Skill tile"]', ov: '[data-name="Skill detail"]', f: 1.8 }],
+    'sec-awards': [{ op: 'grid', t: '[data-name="Awards grid"] > a', f: 1.7 }],
+    'sec-matts-big-3': [{ op: 'grid', t: '[data-name="Rule card"]', f: 1.8 }],
+    'sec-housing': [{ op: 'grid', t: '[data-name="Housing card"]', f: 1.6 }],
+    'sec-products': [{ op: 'grid', t: '.pdtile', f: 1.75, keepH: 1 }],
+    'sec-positions': [{ op: 'fill', t: '[data-name="Position detail"]', f: 1.9 }],
+    'sec-freedom': [{ op: 'fill', t: '[data-name="Freedom panel"]', f: 1.6, inner: 1 }, { op: 'font', t: '[data-name="Three rules"]', f: 1.3, bg: 1 }, { op: 'font', t: '[data-name="Freedom intro"]', f: 1.4 }],
+  };
+  let prlSeq = 0; const prlId = e => e.dataset.prl || (e.dataset.prl = 'r' + (++prlSeq));
+  // phone sideways, a long section: its first screen ends above the bottom row. What would sit under the row (or between it
+  // and the screen's bottom edge) moves down to start on the next screen, as far as the section's spare room at its end allows
+  function plandBreak(sec, w, pk, k, T) {
+    let st = sec.__prb; if (!st) { st = sec.__prb = document.createElement('style'); document.head.appendChild(st); }
+    const key = pk.key + ':' + k.toFixed(3); if (st.dataset.k === key) return; st.dataset.k = key; st.textContent = '';
+    const h = +sec.dataset.h || w.offsetHeight, yb = T + (pk.B - T) / k, ye = T + (1024 - T) / k;   // (the row's top and the screen's bottom, in the content's own px)
+    const tiles = PRL[sec.id] ? [...w.querySelectorAll(PRL[sec.id].map(o => o.t).join(', '))] : [], bl = [];
+    [...w.children].forEach(c => { if (!c.offsetHeight || c.offsetWidth >= 1300) return; const ins = tiles.filter(t => c.contains(t)); if (ins.length && !ins.includes(c)) bl.push(...ins); else bl.push(c); });
+    const top = e => { let y = 0, n = e; while (n && n !== w) { y += n.offsetTop; n = n.offsetParent; } return y; };
+    const B = bl.map(e => { const t = top(e); return { e, t, b: t + e.offsetHeight }; }), hit = B.filter(x => x.b > yb && x.t < ye && x.t > T + 60 && x.b - x.t < yb - T); if (!hit.length) return;   // (only rows that fit a screen of their own)
+    const cut = Math.min(...hit.map(x => x.t)), mv = B.filter(x => x.t >= cut), end = Math.max(...mv.map(x => x.b)), d = Math.min(ye + 24 - cut, h - 16 - end); if (d < 8) return;
+    st.textContent = mv.map(x => 'html.pland #' + sec.id + ' [data-prl="' + prlId(x.e) + '"]{translate:0 ' + d.toFixed(1) + 'px !important;}').join('\n');
+  }
+  function plandRelay(sec, w, pk) {
+    const C = PRL[sec.id]; if (!C) return;
+    let st = sec.__prl; if (!st) { st = sec.__prl = document.createElement('style'); document.head.appendChild(st); }
+    if (st.dataset.k === pk.key) return; st.textContent = ''; st.dataset.k = pk.key;
+    const S = 'html.pland #' + sec.id + ' ', sel = e => S + '[data-prl="' + prlId(e) + '"]';
+    const pos = e => { let x = 0, y = 0, n = e; while (n && n !== w) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y }; };   // (design px inside the content)
+    const px = v => /px$/.test(v || '') ? parseFloat(v) : null;
+    // copy: every set size under 34px (with its line height, tracking and the space above it) up to f times; set widths of copy let go
+    const big = (root, f) => { let r = ''; [root, ...root.querySelectorAll('*')].forEach(e => { const s = e.style; if (!s) return; let d = '';
+      const fs = px(s.fontSize), g = fs ? Math.max(1, Math.min(f, 34 / fs)) : 1; if (fs) { d += 'font-size:' + (fs * g).toFixed(1) + 'px !important;'; const lh = px(s.lineHeight); if (lh) d += 'line-height:' + (lh * g).toFixed(1) + 'px !important;'; const ls = px(s.letterSpacing); if (ls) d += 'letter-spacing:' + (ls * g).toFixed(2) + 'px !important;'; }
+      const mt = px(s.marginTop); if (mt && e !== root) d += 'margin-top:' + (mt * Math.sqrt(f)).toFixed(1) + 'px !important;';
+      if (e !== root && px(s.width) && e.textContent.trim() && !e.querySelector('img, svg')) d += s.position !== 'absolute' ? 'width:auto !important;' : px(s.left) != null ? 'width:auto !important;right:' + s.left + ' !important;' : '';
+      if (d) r += sel(e) + '{' + d + '}\n'; }); return r; };
+    let rules = '';
+    C.forEach(o => {
+      const ts = [...w.querySelectorAll(o.t)].filter(e => e.offsetWidth); if (!ts.length) return;
+      // fill: the panel reaches the free room's right and bottom edges, more opaque; each of its pages scrolls inside if long
+      if (o.op === 'fill') { const e = ts[0], q = pos(e);
+        rules += sel(e) + '{width:' + (pk.R - 8 - q.x).toFixed(1) + 'px !important;height:' + (pk.B - 4 - q.y).toFixed(1) + 'px !important;background:rgba(10,14,13,.86) !important;}\n'
+          + sel(e) + ' > div{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}\n' + (o.inner ? sel(e) + ' > div > div{height:auto !important;min-height:100%;width:auto !important;padding-right:30px !important;}\n' : '') + big(e, o.f); return; }
+      if (o.op === 'font') { ts.forEach(e => { rules += big(e, o.f) + (o.bg ? sel(e) + '{height:auto !important;background:rgba(10,14,13,.8);border-style:solid !important;}\n' : ''); }); return; }
+      const par = ts[0].offsetParent, pp = par === w ? { x: 0, y: 0 } : pos(par), P = ts.map(e => ({ e, x: e.offsetLeft, y: e.offsetTop, h: e.offsetHeight }));
+      // (the grid takes the whole free width; what stands above it — the heading — moves along to keep its left edge)
+      const ox = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), gx = 22, gy = 22, x0 = pk.L + 8 - pp.x, TW = pk.R - pk.L - 16, dx = x0 - ox;
+      [...w.children].forEach(c => { if (c.contains(ts[0]) || (o.ov && c.matches(o.ov)) || !c.offsetHeight || c.offsetTop + c.offsetHeight > pp.y + y0 + 4) return; rules += sel(c) + '{translate:' + dx.toFixed(1) + 'px 0 !important;}\n'; });
+      const rows = []; [...P].sort((a, b) => a.y - b.y || a.x - b.x).forEach(p => { const r = rows[rows.length - 1]; if (o.cols ? r && r.length < o.cols : r && Math.abs(r[0].y - p.y) < 60) r.push(p); else rows.push([p]); });
+      // pass 1: the new widths and bigger copy (heights free), measured; pass 2: rows stacked at those heights
+      rows.forEach(r => { r.sort((a, b) => a.x - b.x); const tw = (TW - gx * (r.length - 1)) / r.length;
+        r.forEach((p, i) => { rules += sel(p.e) + '{left:' + (x0 + i * (tw + gx)).toFixed(1) + 'px !important;width:' + tw.toFixed(1) + 'px !important;' + (o.keepH ? '' : 'height:auto !important;') + '}\n' + big(p.e, o.f); }); });
+      st.textContent = rules;
+      const k0 = w.getBoundingClientRect().height / (w.offsetHeight || 1) || 1;
+      const need = e => { const t = e.getBoundingClientRect().top; let b = 0; e.querySelectorAll('*').forEach(c => { const r = c.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom - t); }); return Math.max(e.offsetHeight, b / k0 + 24); };   // (copy set absolute inside the tile counts too)
+      let y = y0; const nr = rows.map(r => { const h = Math.max(...r.map(p => o.keepH ? p.h : Math.max(p.h * 0.6, need(p.e)))); const t = y; y += h + gy; return { r, t, h }; });
+      const GH = y - gy - y0;
+      nr.forEach(({ r, t, h }) => r.forEach(p => { rules += sel(p.e) + '{top:' + t.toFixed(1) + 'px !important;height:' + h.toFixed(1) + 'px !important;}\n'; }));
+      if (par !== w && px(par.style && par.style.width)) rules += sel(par) + '{width:' + (x0 + TW).toFixed(1) + 'px !important;height:' + (y0 + GH).toFixed(1) + 'px !important;}\n';
+      if (o.ov) w.querySelectorAll(o.ov).forEach(ov => { const q = ov.offsetParent === w ? { x: 0, y: 0 } : pos(ov.offsetParent);
+        rules += sel(ov) + '{left:' + (pp.x + x0 - q.x).toFixed(1) + 'px !important;top:' + (pp.y + y0 - q.y).toFixed(1) + 'px !important;width:' + TW.toFixed(1) + 'px !important;height:' + GH.toFixed(1) + 'px !important;overflow-y:auto;overscroll-behavior:contain;}\n' + big(ov, o.f); });
+    });
+    st.textContent = rules;
+  }
   function navShift(layer) {
     const inst = layer._inst, sc = inst && inst.scroller; if (!sc || !inst.sections) return;
     const on = (inst.state.navOpen === false || plandOn()) && !(upright && H !== 1024);   // (phone upright: content stays put — no re-measuring while scrolling; sideways: always fitted, the open menu just dims it)
@@ -2081,17 +2177,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       let pk = plandOn() ? plandBox(layer) : null; const key = pk ? pk.key : 'l';
       if (on && (w.dataset.nx == null || w.dataset.nkk !== key)) {
         const pt = w.style.translate, ps = w.style.scale; w.style.translate = ''; w.style.scale = '';
-        const ck = (layer._fn || '') + '#' + sec.id + (pk ? ':p' : ''); if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w, !!pk));
+        if (pk) plandRelay(sec, w, pk);
+        const ck = (layer._fn || '') + '#' + sec.id + (pk ? ':p' + (PRL[sec.id] ? pk.key : '') : ''); if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w, !!pk));
         const sp = spanCache.get(ck); let nx = 0, ny = 0, k = 1, ox = 733, oy = 512;
         // phone sideways: the content is drawn as big as the room between the header row, the bottom row and the section dots
         // allows (smaller if it would reach them), centred in that room; long sections keep their size and are only centred
         if (sp && pk) {
           const [L, R, T, B] = sp, mx = (L + R) / 2, my = (T + B) / 2, cy = (pk.T + pk.B) / 2;
-          if (LBG_HALF.has(sec.id.slice(4))) { pk = Object.assign({}, pk, { R: Math.min(pk.R, R > 1100 ? R + 24 : 757) }); }   // (photo on the right half: copy stays on the black left half; cards that cross it keep their reach)
+          // (photo on the right half: copy stays on the black left half; cards that cross it keep their reach; the page's
+          // title screen is centred on the whole screen like Why Vivint's and Experience's)
+          if (LBG_HALF.has(sec.id.slice(4)) && sec.id !== 'sec-opportunity') { pk = Object.assign({}, pk, { R: Math.min(pk.R, R > 1100 && sec.id !== 'sec-environment' ? R + 24 : 757) }); }
           const cx = (pk.L + pk.R) / 2;
           ox = mx; oy = my; nx = cx - mx;
           if (!w.classList.contains('ptall')) { k = Math.max(0.72, Math.min(1.6, (pk.R - pk.L) / (R - L), (pk.B - pk.T) / (B - T))); ny = cy - my; }
-          else { k = Math.min(1, (pk.R - pk.L) / (R - L)); oy = T; }
+          else { k = Math.min(1, (pk.R - pk.L) / (R - L)); oy = T; plandBreak(sec, w, pk, k, T); }
         } else if (sp) {
           const [L, R, T, B] = sp, cx = (L + R) / 2; ox = cx;
           nx = Math.max(110 - L, 733 - cx); nx = Math.min(0, nx); if (nx > -30) nx = 0;   // already about centred: leave it where it is
@@ -3999,7 +4098,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const ob = L.querySelector('.board [data-x="Onboard button"]'), pf = ref.classList.contains('pgflow') ? ref : null;
       if (pf && ob && ob.offsetWidth) nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right);
       // phone sideways: the section's star (and Sales rules) sit in the same row, just left of it
-      if (pf && R.classList.contains('pland')) { const r = pf.getBoundingClientRect(), lr = L.getBoundingClientRect(), k = lr.height / H, fw = L.querySelector('section.fx-full.frcur > .favpin > .favw') || L.querySelector('section.fx-full > .favpin > .favw'), fh = fw ? fw.offsetHeight : 36;
+      if (pf && R.classList.contains('pland')) { const r = pf.getBoundingClientRect(), lr = L.getBoundingClientRect(), k = lr.height / H, fw = L.querySelector('section.frcur > .favpin > .favw') || L.querySelector('section > .favpin > .favw'), fh = fw ? fw.offsetHeight : 36;
         const sr = fw && fw.parentElement ? fw.parentElement.getBoundingClientRect().right : lr.right;   // (from the section's own right edge: FAQs is narrower than the screen)
         if (r.width && k) { const t = Math.round((r.top + r.height / 2 - lr.top) / k - fh * CS / 2) + 'px', rr = Math.round((sr - r.left) / k + 10) + 'px';
           if (L.style.getPropertyValue('--fvt') !== t) L.style.setProperty('--fvt', t); if (L.style.getPropertyValue('--fvr') !== rr) L.style.setProperty('--fvr', rr); } }
@@ -4233,7 +4332,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // The arrow beside a header page title (or hovering the title with a mouse) opens that page's sections, growing down out
   // of the title. A preview screen on the right plays through the page's sections; pointing at a section shows that one.
   let pmenu = null, pmT = 0, pmFor = null;
-  function closePmenu(instant) { clearTimeout(pmT); const m = pmenu; if (!m) return; pmenu = null; if (pmFor) pmFor.classList.remove('pm-open'); pmFor = null; clearInterval(m.__iv);
+  function closePmenu(instant) { clearTimeout(pmT); const m = pmenu; if (!m) return; pmenu = null; document.documentElement.classList.remove('pm-on'); if (pmFor) pmFor.classList.remove('pm-open'); pmFor = null; clearInterval(m.__iv);
     if (instant) m.remove(); else { m.classList.remove('on'); setTimeout(() => m.remove(), 300); } uiSync(); }
   function pageOfTitle(layer, el) { const list = (layer._ia[el.id] || []).filter(x => x.t === 'tap'), dest = list[0] && list[0].dest, ab = dest && P.artboards[dest]; return ab && P.boards[ab.board] ? ab.board : null; }
   function openPmenu(layer, el, hover) {
@@ -4277,8 +4376,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const r = el.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(el); const tr = g.getBoundingClientRect();
     const cx = tr.left + tr.width / 2, w = m.offsetWidth, vw = innerWidth, vh = innerHeight, top = Math.min(r.bottom, tr.bottom + 16) + 4;
     const left = Math.max(10, Math.min(vw - w - 10, cx - w / 2));
-    m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.maxHeight = Math.max(180, vh - top - 12) + 'px';
-    m.querySelector('.pm-list').style.maxHeight = (Math.max(180, vh - top - 12) - 28) + 'px';
+    const mb = plandOn() ? 58 : 12;   // (phone sideways: ends above the bottom row's line)
+    m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.maxHeight = Math.max(180, vh - top - mb) + 'px';
+    m.querySelector('.pm-list').style.maxHeight = (Math.max(180, vh - top - mb) - 28) + 'px';
     m.style.setProperty('--ax', (cx - left) + 'px');
     // the progress line, like the page's own section menu: dots filled up to the section you're on (on this page)
     const ci0 = items.findIndex(x => x.aid === cur);
@@ -4292,7 +4392,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const v = visI(); m.classList.toggle('pm-none', !v.length); rail(); if (v.length && v.indexOf(k) < 0) show(v[0]); };
     m.querySelectorAll('.pm-seg button').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); if (x.dataset.f !== PMF) { haptic('select'); filt(x.dataset.f); } }));
     filt(PMF);
-    pmenu = m; pmFor = el; el.classList.add('pm-open'); uiSync();
+    pmenu = m; pmFor = el; el.classList.add('pm-open'); document.documentElement.classList.add('pm-on'); uiSync();
     const ci = items.findIndex(x => x.aid === cur), v0 = visI();
     requestAnimationFrame(() => { m.classList.add('on'); if (v0.length) show(v0.indexOf(ci) >= 0 ? ci : v0[0]); play(); });
     if (hover) { const lv = () => { clearTimeout(pmT); pmT = setTimeout(() => { if (pmenu === m && !m.matches(':hover') && !el.matches(':hover')) closePmenu(); }, 260); };
@@ -5255,6 +5355,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!P) return;
     const h = decodeURIComponent(location.hash.slice(1));
     const aid = Object.keys(P.artboards).find(k => slug(P.artboards[k].name) === h);
+    if (aid === GUIDE_AID) { if (!overlay) openOverlay(aid, 'dissolve', 0.3, 'ease-out'); return; }   // (the recruiting guide: its pop-over, as from the Guide button)
+    if (aid && overlay) closeOverlay(true);
     if (aid && aid !== currentAid()) go(aid, 'dissolve', 0.3, 'ease-out');
   });
 
