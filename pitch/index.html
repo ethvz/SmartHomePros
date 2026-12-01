@@ -3172,6 +3172,7 @@ const HHEAD={cams:['Cameras','See it all. <span>Stop it before it starts.</span>
 const TIMG={sensors:{shp2:'shp2_sscr.webp?v=176#'},cams:{shp2:'shp2_cam'},smart:{shp2:'shp2_scr.webp?v=176#'}};
 const CNAME={ocp:'Outdoor Camera Pro III',ocspot:'Outdoor Camera Pro III with Spotlight',dbcp:'Doorbell Camera Pro II',icp:'Indoor Camera Pro',shp2:'Smart Hub Pro II',motion:'Motion Sensor',glass:'Glass Break Sensor',window:'Door/Window Sensor',water:'Water Sensor',smokeco:'Smoke/CO Detector',fire:'Smoke/CO Monitor',pendant:'Panic Pendant',fob:'Key Fob',chime:'Chime Extender',keypad:'Keypad',app:'Vivint App',lock:'Smart Lock',garage:'MyQ Garage',therm:'Smart Thermostat',plug:'Smart Plug'};
 const CROPK=['ocp','ocspot','keypad','app','shp2'];
+const HUBC={sensors:'shp2_sens',smart:'shp2_home',cams:'shp2_cam'};   /* category tiles: every product is its whole cut-out (assets/cat), the hub with that category's screen */
 const ALLEQ=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','lock','garage','therm','plug'];
 const timg=(c,k)=>(TIMG[c]&&TIMG[c][k])||(k==='ocp'?'ocp_c':k);   /* ocp_c: the camera centred in its tile, name as live text */
 const HCAT={cams:[['shp2','ocp'],['ocspot','dbcp','icp']],smart:[['shp2','lock'],['garage','therm','plug']],
@@ -3180,7 +3181,7 @@ let hcat='all';
 const HORD=['all','sensors','smart','cams'];
 const paneOf=c=>c==='all'?$('#homeAll'):$(`.hpane[data-c="${c}"]`);
 $$('.hpane.hcat').forEach(box=>{ const c=box.dataset.c, rows=HCAT[c], w=HROW[c];
-  box.innerHTML=`<div class="hhead"><div class="eb">${HHEAD[c][0]}</div><h2>${HHEAD[c][1]}</h2></div>`+rows.map((r,ri)=>`<div class="hrow" style="flex:${w[ri]} 1 0">`+r.map(k=>`<div class="ht" data-k="${k}" ${TACT[k]} style="flex-grow:${TILE[k][0]}"><div class="lg"></div>${CROPK.includes(k)?`<img src="assets/tiles/${timg(c,k)}.webp?v=176" alt="">${k==='ocp'?`<div class="cl">${CNAME[k]}</div>`:''}`:`<img class="cp" src="assets/cat/${timg(c,k)}.webp?v=176" alt=""><div class="cl">${CNAME[k]}</div>`}</div>`).join('')+'</div>').join(''); });
+  box.innerHTML=`<div class="hhead"><div class="eb">${HHEAD[c][0]}</div><h2>${HHEAD[c][1]}</h2></div>`+rows.map((r,ri)=>`<div class="hrow" style="flex:${w[ri]} 1 0">`+r.map(k=>`<div class="ht" data-k="${k}" ${TACT[k]} style="flex-grow:${TILE[k][0]}"><div class="lg"></div><img class="cp hcp" src="assets/cat/${k==='shp2'?HUBC[c]:k}.webp?v=176" alt=""><div class="cl hcl">${CNAME[k]}</div></div>`).join('')+'</div>').join(''); });
 const TEASE='cubic-bezier(.22,.9,.2,1)';
 /* p = fractional pane index (0..3); moves track + pill indicator together */
 function trackSet(p,anim){ const tr=$('#homeTrack'), ind=$('#homeSeg .sind'), bs=$$('#homeSeg button');
@@ -5297,7 +5298,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); if(typeof uline==='function') uline();
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=75&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=76&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in a bottom corner; the category pill stays centred unless that would touch it,
@@ -6023,7 +6024,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 </script>
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
-<link rel="stylesheet" href="pp/shell.css?v=16"><script src="pp/shell.js?v=7" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=16"><script src="pp/shell.js?v=8" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=4"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=20"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=1"><script src="pp/sales.js?v=1" defer></script>
@@ -6279,4 +6280,28 @@ html.pp #bar #hmode button svg{width:18px!important;height:18px!important}
 html.pp #bar #hmode button span{font-size:13px!important}
 html.pp #bar.home #barRight.pnav{left:auto!important;right:16px!important;width:calc(100% - 32px - 10px - var(--hmw,214px))!important}
 html.pp #bar.home #barRight.pnav .bbtn span{font-size:13px!important}
+/* Category pages: every tile is the whole product, as big as the tile allows (same margin on every side), with its name
+   centred on one line along the bottom, clear of the product. .hcp / .hcl are only on category tiles (and their copies in the
+   tile morph, #flipLayer). */
+html body .hcat .ht[data-k]>img.cp.hcp,html body #flipLayer .ht img.cp.hcp{position:absolute!important;left:20px!important;top:20px!important;right:auto!important;bottom:auto!important;
+  width:calc(100% - 40px)!important;height:calc(100% - 70px)!important;max-width:none!important;max-height:none!important;margin:0!important;
+  transform:none!important;translate:none!important;scale:none!important;clip-path:none!important;object-fit:contain!important;object-position:50% 50%!important;
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.5))!important;display:block!important}
+html body .hcat .ht[data-k]>.cl.hcl,html body #flipLayer .ht .cl.hcl{position:absolute!important;left:12px!important;right:12px!important;top:auto!important;bottom:16px!important;width:auto!important;
+  margin:0!important;padding:0!important;transform:none!important;translate:none!important;text-align:center!important;font-size:15px!important;line-height:20px!important;
+  color:rgba(255,255,255,.72)!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;z-index:2;display:block!important}
+html.ipp body .hcat .ht[data-k]>.cl.hcl{font-size:16px!important}
+html.pp body .hcat .ht[data-k]>img.cp.hcp{left:12px!important;top:12px!important;width:calc(100% - 24px)!important;height:calc(100% - 54px)!important}
+html.pp body .hcat .ht[data-k]>.cl.hcl{left:6px!important;right:6px!important;bottom:12px!important;font-size:14px!important}
+.hcat .ht[data-k]:has(>.hcp)>:is(.hubt,.tl-lb,.ppcl){display:none!important}
+.hcat .ht[data-k]:has(>.hcp)::after{content:none!important}
+/* landing page: the Spotlight artwork stays inside its tile */
+#allTiles .ht[data-k=ocspot],#flipLayer .ht[data-f=ocspot]{overflow:hidden}
+/* landing page: the Outdoor Camera artwork sits 1.4% left of its picture's centre (its mount): centred on the tile like the rest */
+#allTiles .ht[data-k=ocp]>img:not(.ppalt){translate:1.4% 0}
+/* 3D Home: the format menu is plain text over the house (no glass pill), like the house's own top buttons */
+#p-home.d3 #lpT{opacity:0!important;transition:opacity .3s}   /* the category eyebrow belongs to the tiles: it would sit on the house's top buttons */
+body.hd3 #bar #hmode{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.hd3 #bar #hmode button{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)}
+body.hd3 #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 </style>

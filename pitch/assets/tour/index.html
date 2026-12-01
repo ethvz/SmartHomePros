@@ -1881,7 +1881,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 75;
+const TOURV = 76;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2813,4 +2813,12 @@ if(/[?&]studio=/.test(location.search)) Promise.all([assetsReady, ...MODEL_P]).t
 });
 </script>
 <!-- model credits: see CREDITS.txt beside this page (CC BY attribution) -->
+<style id="hudText">
+/* 3D Home top buttons (arm state, Smart Hub, App, Scenes): plain text buttons, no pill; what is on turns green */
+html body #dmHud :is(.dmPill,#dmArm){background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0 10px!important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)!important}
+html body #dmHud{gap:4px}
+html body #dmHud .dmPill svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+html body #dmHud .dmPill.on{color:#05E5AF!important;background:none!important;box-shadow:none!important}
+</style>
 </body></html>

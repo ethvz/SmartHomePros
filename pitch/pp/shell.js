@@ -166,7 +166,7 @@
   function wholeTiles() {
     $$('#allTiles .ht[data-k], .hcat .ht[data-k]').forEach(t => {
       const k = t.dataset.k;
-      if (!WHOLE[k] || t.querySelector(':scope>.ppalt')) return;
+      if (!WHOLE[k] || t.querySelector(':scope>.ppalt, :scope>.hcp')) return;   /* category tiles already show the whole product (.hcp) */
       t.insertAdjacentHTML('beforeend', '<img class="cp ppalt pp-' + k + '" src="assets/cat/' + k + '.webp?v=176" alt="" draggable="false"><div class="cl ppalt">' + BIGN[k] + '</div>');
     });
     /* short names on the small All-grid tiles (pp only, via CSS attr()) */
