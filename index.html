@@ -8,6 +8,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}</style>
+<style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
+html.shp-embed,html.shp-embed body{background:transparent!important}
+html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,.annx,.story,.evp,.wov,#lyBtn,.mc,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
+html.shp-embed .gmenu [data-m="rearrange"]{display:none!important}</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
@@ -41,6 +45,8 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
+  /* inside an app (?embed, nav/shpnav.js): only Account settings / the gear menu show, over the app */
+  if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('shp-embed');
   /* launch setting (Settings → Open on launch): 'home' (default: the SHP page), 'last', or an app */
   var last = null, mode = 'home'; try { last = localStorage.getItem('shpc_last'); mode = localStorage.getItem('shpc_launch') || 'home'; } catch (e) {}
   var to = mode === 'last' ? last : mode;
@@ -568,6 +574,13 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) { .gmenu button:hover { background: rgba(255,255,255,.07); } } .gmenu button:active { background: rgba(255,255,255,.13); }
 .gmenu .mi { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(var(--g), .15); }
 .gmenu .mi svg { width: 19px; height: 19px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* header: menu at the far left, then the title; settings, then your photo (Account settings) at the far right */
+.hbm, .meb { flex: none; width: clamp(44px, 5.6vmin, 50px); height: clamp(44px, 5.6vmin, 50px); border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; transition: transform .12s ease-out, background-color .2s; }
+.hbm svg { width: 46%; height: 46%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.hbm:active, .meb:active { transform: scale(.92); background-color: rgba(255,255,255,.2); }
+.meb { overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
+.meb .pz-av { width: 100% !important; height: 100% !important; font-size: clamp(14px, 1.9vmin, 17px) !important; border-radius: 50%; }
+body:not(.pz-in-ok) .brand .meb { display: none; }
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
@@ -776,7 +789,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=c06438ab">
+<link rel="stylesheet" href="nav/shpnav.css?v=f1a827fb">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=8">
 </head>
 <body>
@@ -784,9 +797,11 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <main class="app">
   <div class="hero">
   <header class="brand">
+    <button class="hbm" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b></div>
     <nav class="news" aria-label="New announcements"></nav>
     <button class="gear" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg></button>
+    <button class="meb" aria-label="Account settings"></button>
   </header>
   <div class="spacer"></div>
   <section class="cards" aria-label="Apps">
@@ -1042,7 +1057,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     if (UPD._run && !busy && !left && want) { clearTimeout(UPD._t); UPD._t = setTimeout(updClose, 1400); }
   }
   function updShow(keys, isUpdate) {
-    if (UPD || document.querySelector('.sheet.on')) return;
+    if (UPD || document.querySelector('.sheet.on') || document.documentElement.classList.contains('shp-embed')) return;
     var u = UPD = document.createElement('div'); u.className = 'upd'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Download for offline');
     u.innerHTML = '<div class="scrim"></div><div class="ucard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div><h3>' + (isUpdate ? 'New update' : 'Use it with no signal') + '</h3><p>' + (isUpdate ? 'Download the latest so it works offline.' : 'Download the apps so they work offline.') + '</p><div class="grp">' +
       keys.map(function (k) { return '<button class="opt" role="checkbox" aria-checked="true" data-k="' + k + '"><span class="oi"><img src="' + UP[k][1] + '" alt=""></span><span class="ot"><b>' + UP[k][0] + '</b><small></small></span><span class="ck">' + CK + '</span><span class="bar"><i></i></span></button>'; }).join('') +
@@ -1203,6 +1218,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   unread(); window.__annUnread = unread;
   allBtn.addEventListener('click', function () { openGrid(allBtn); });
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
+  $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
+  $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (window.shpcAccount) shpcAccount(); });
 
   /* ---------- every announcement: grid ---------- */
   var ax = $('.annx'), axGr = $('.gr', ax), axOpener = null;
@@ -1603,7 +1620,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   var GRIP = '<svg viewBox="0 0 12 20"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="9" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="9" cy="17" r="1.8"/></svg>';
 
   /* menu */
-  function place() { var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rgear');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
+  function place() { if (document.documentElement.classList.contains('shp-embed')) { var gy = window.shpcEmbGy || innerHeight - 20; menu.style.right = 'auto'; menu.style.left = '10px'; menu.style.top = Math.max(10, gy - menu.offsetHeight) + 'px'; return; }   /* over an app: beside the bar's gear */
+    var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rgear');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
     if (rg) { var a = rg.getBoundingClientRect(); menu.style.right = 'auto'; menu.style.left = (a.right + 10) + 'px'; menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
     menu.style.left = ''; var r = gear.getBoundingClientRect(); menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
   function openMenu() { place(); menu.classList.add('on'); gear.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('button', menu).focus({ preventScroll: true }); }, 40); }
@@ -1832,9 +1850,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/poc/shp-data.js?v=10" defer></script>
-<script src="connect/poc/shp-poc.js?v=11" defer></script>
+<script src="connect/poc/shp-poc.js?v=12" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=c06438ab" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=f1a827fb" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

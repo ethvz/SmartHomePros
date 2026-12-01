@@ -14,6 +14,7 @@
   var H = document.documentElement;
   var APP = (window.SHPC && window.SHPC.app) || (S && S.getAttribute('data-app')) || 'home';
   H.classList.add('shpn-' + APP);
+  var EMBED = /[?&]embed=/.test(location.search);   /* the SHP page inside an app, only to show Account / Settings (see embOpen) */
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
   var SHPW = '<span class="shpn-word"><svg viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>SHP</span>';
@@ -57,14 +58,14 @@
   }
   var leaving = false;
   function leave(url, el) {
-    if (leaving) return; leaving = true;
+    if (leaving) return; leaving = true; H.classList.add('shpn-going');
     if (el) el.classList.add('busy');
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
   }
   addEventListener('pageshow', function (e) {   /* back from another app (back-forward cache): undo the fade */
-    if (!e.persisted) return; leaving = false;
+    if (!e.persisted) return; leaving = false; H.classList.remove('shpn-going');
     [].forEach.call(document.querySelectorAll('.shpn-leave'), function (f) { f.remove(); });
     [].forEach.call(document.querySelectorAll('.shpn-app.busy'), function (b) { b.classList.remove('busy'); });
   });
@@ -122,7 +123,7 @@
   }
   /* clip-path start: the card opens out of the hamburger */
   function fromBurger(card) {
-    var bb = H.classList.contains('shpn-railon') && rail ? rail.querySelector('.shpn-rmenu') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
+    var bb = APP === 'home' ? document.querySelector('.brand .hbm') : H.classList.contains('shpn-railon') && rail ? rail.querySelector('.shpn-rmenu') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
     var b = bb.getBoundingClientRect(), r = card.getBoundingClientRect();
     if (!r.width) return;
     card.style.setProperty('--ct', Math.max(0, b.top - r.top) + 'px'); card.style.setProperty('--cl', Math.max(0, b.left - r.left) + 'px');
@@ -322,7 +323,7 @@
     { k: 'pulse', n: 'Pulse', full: 'Pulse', ic: IC.pulse, url: 'https://pulse.vivint.com', ext: 1 },
     { k: 'book', n: 'Conveyour', full: 'Conveyour', ic: IC.book, url: 'https://dthvivinttraining.conveyour.com/ui/portal/', ext: 1 }
   ];
-  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && (APP !== 'home' || document.body.classList.contains('pz-in-ok')); }
+  function railWanted() { return APP !== 'home' && Math.min(innerWidth, innerHeight) >= 600; }   /* (the SHP page has its own header: menu, settings, photo) */
   function railOpen() { try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
@@ -336,11 +337,46 @@
   function railSync() {
     var want = railWanted(), on = want && railOpen();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
-    var rx = on ? RW + 'px' : (want && APP === 'pitch' ? '68px' : '0px');   /* hidden in Fast Pitch: a strip for the show button, clear of its titles */
+    var rx = on ? RW + 'px' : '0px';
     if (H.style.getPropertyValue('--shpn-rx') !== rx) { H.style.setProperty('--shpn-rx', rx); return true; }
     return false;
   }
+  /* Account settings and the gear menu open right over the app: the SHP page in a see-through frame (index.html?embed),
+     kept loaded after the first use so it opens at once. The frame says when it's done (embed-close). */
+  var emb = null, embReady = false, embQ = null;
+  function embOn() { return !!(emb && emb.classList.contains('on')); }
+  function embGy() { var g = rail && rail.querySelector('.shpn-rgear'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
+  function embMake(k, gy) {
+    emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
+  }
+  function embOpen(k) {
+    if (embOn()) { embClose(); return; }
+    var msg = { shp: 'embed-open', k: k, gy: embGy() };
+    if (!emb) { embMake(k, msg.gy); embQ = null; }
+    else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
+    emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); backSync();
+  }
+  function embClose(quiet) {
+    if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
+    if (!quiet && embReady) emb.contentWindow.postMessage({ shp: 'embed-hide' }, location.origin);
+    backSync();
+  }
+  addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
+    if (e.data.shp === 'embed-ready') { embReady = true; if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
+    else if (e.data.shp === 'embed-close') embClose(true);
+  });
+  /* back shows only when there is somewhere to go back to */
+  function canBack() {
+    if (embOn()) return true;
+    if (APP === 'pitch') { var b = document.body.classList; return b.contains('menu') || !b.contains('ishome') || !!document.querySelector('.modal.on'); }
+    if (APP === 'recruit') { if (document.querySelector('.dw')) return true; var h = location.hash.replace('#', ''); return !!h && h !== 'recruiting-home'; }
+    return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on'));
+  }
+  function backSync() { if (rail) H.classList.toggle('shpn-noback', !canBack()); }
   function railBack() {
+    if (embOn()) { embClose(); return; }
     if (APP === 'pitch') {
       if (document.body.classList.contains('menu')) { close(); return; }
       if (!document.body.classList.contains('ishome') || document.querySelector('.modal.on')) { if (typeof window.back === 'function') window.back(); return; }
@@ -362,11 +398,11 @@
   }
   function railGear() {
     if (APP === 'home') { shpClose(); if (window.shpcGear) window.shpcGear(); else { var g = document.querySelector('.gear'); if (g) g.click(); } return; }
-    leave(PICK + '#settings');
+    close(); embOpen('settings');
   }
   function railAcct() {
     if (APP === 'home') { shpClose(); if (window.shpcAccount) window.shpcAccount(); return; }
-    leave(PICK + '#account');
+    close(); embOpen('account');
   }
   function railMenu() {
     if (APP === 'home') { shpOpen(); return; }
@@ -404,6 +440,7 @@
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
+      if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rgear') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railAcct();
       if (t.classList.contains('shpn-rback')) return railBack();
       if (t.classList.contains('shpn-rhome')) return railHome();
@@ -424,7 +461,11 @@
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); });
   }
   function railInit() {
-    makeRail(); railSync();
+    makeRail(); railSync(); H.classList.add('shpn-rbuilt'); backSync();
+    setInterval(function () { if (!document.hidden) backSync(); }, 250);   /* (cheap class checks; apps change pages many ways) */
+    addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
+    /* get Account / Settings ready in the background once the app has settled, so they open at once */
+    if (APP !== 'home') setTimeout(function () { if (!emb && railWanted()) { embMake('idle', embGy()); } }, 5000);
     var re = function () { if (railSync()) try { dispatchEvent(new Event('resize')); } catch (e) {} };
     addEventListener('resize', re); addEventListener('orientationchange', function () { setTimeout(re, 250); });
     if (APP === 'home') new MutationObserver(re).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -454,7 +495,7 @@
       var brand = document.querySelector('.hero .brand');
       if (brand) {
         var sp = document.createElement('div'); sp.className = 'shpn-hdrsp'; sp.setAttribute('aria-hidden', 'true'); brand.parentNode.insertBefore(sp, brand);
-        var fitH = function () { var h = brand.offsetHeight + 'px'; if (sp.style.height !== h) sp.style.height = h; };
+        var fitH = function () { var h = brand.offsetHeight + 'px'; if (sp.style.height !== h) { sp.style.height = h; H.style.setProperty('--shpn-hh', h); } };
         H.classList.add('shpn-float'); fitH(); if (window.ResizeObserver) new ResizeObserver(fitH).observe(brand); addEventListener('resize', fitH);
         /* the hero scene (connect/hero/hero.js) measures the header to place its coin counter, and re-measures when the hero resizes:
            nudge the hero by half a pixel for one frame (twice: now and after the header's entrance animation) so it re-measures */
@@ -474,6 +515,7 @@
     }
   }
   function start() {   /* the side bar never depends on the app's own hookup working */
+    if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
   }
@@ -484,14 +526,14 @@
      The SHP page leaves a timestamp in sessionStorage (shp_asm) when a card is tapped. */
   (function assemble() {
     var t = 0; try { t = +sessionStorage.getItem('shp_asm') || 0; sessionStorage.removeItem('shp_asm'); } catch (e) {}
-    if (APP === 'home' || !t || Date.now() - t > 6000 || !Element.prototype.animate) return;
+    if (APP === 'home' || EMBED || !t || Date.now() - t > 6000 || !Element.prototype.animate) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    H.style.opacity = '0';
+    var cov = document.createElement('div'); cov.className = 'shpn-asmc'; (document.body || H).appendChild(cov);
     var go = function () { if (go.done) return; go.done = 1;
       var W = innerWidth, VH = innerHeight, VA = W * VH, picked = [];
       var walk = function (el, depth) {
         for (var c = el.firstElementChild; c && picked.length < 40; c = c.nextElementSibling) {
-          if (/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT|BR)$/.test(c.tagName)) continue;
+          if (/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT|BR|IFRAME)$/.test(c.tagName) || /\bshpn-(rail|rtg|asmc)\b/.test(typeof c.className === 'string' ? c.className : '')) continue;
           var cs = getComputedStyle(c); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
           var r = c.getBoundingClientRect();
           if (r.width < 2 || r.height < 2) { if (depth < 14) walk(c, depth + 1); continue; }   // empty wrappers around fixed pieces
@@ -503,8 +545,7 @@
         }
       };
       walk(document.body, 0);
-      H.style.transition = 'opacity .16s ease-out'; H.style.opacity = '1';
-      setTimeout(function () { H.style.transition = ''; H.style.opacity = ''; }, 220);
+      cov.classList.add('out'); setTimeout(function () { cov.remove(); }, 220);
       var cx = W / 2, cy = VH / 2;
       picked.sort(function (a, b) { return (a.r.top + a.r.left * .6) - (b.r.top + b.r.left * .6); });
       picked.forEach(function (p, i) {

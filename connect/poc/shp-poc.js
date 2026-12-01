@@ -448,7 +448,7 @@
 
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */
   /* the iPad side bar (nav/shpnav.js) shows your photo in every app: a small copy of who you are */
-  function cacheMe() { if (!ME) return; ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
+  function cacheMe() { if (!ME) return; var mb = $('.brand .meb'); if (mb) mb.innerHTML = av(ME); ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
   function paintWho(w) { w = w || $('.gmenu .pz-who'); if (w) w.innerHTML = av(ME) + '<span class="pz-wn"><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span><span class="cv">' + ic('chev') + '</span>'; }
   /* a square, small JPEG of the middle of the photo (about 30 KB) */
   function squarePhoto(file) {
@@ -565,7 +565,7 @@
       if (b.dataset.pm === 'acct') setTimeout(accountPage, 120);
       else if (b.dataset.pm === 'a2hs') setTimeout(homeScreen, 120);
       else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
-      else { ls('shpc_me', null); D.signOut().then(function () { location.reload(); }); }
+      else { ls('shpc_me', null); D.signOut().then(function () { (EMB ? top : window).location.reload(); }); }
     });
   }
 
@@ -584,9 +584,38 @@
   }, true);
 
   /* ---------- start ---------- */
+  /* inside an app (?embed, nav/shpnav.js embOpen): open what the app asks for, say when it's all closed */
+  var EMB = /[?&]embed=/.test(location.search);
+  function embed() {
+    var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on'); };
+    function open(k, gy) {
+      if (gy) window.shpcEmbGy = gy;
+      if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
+      else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
+      seen = false; idle = 0;
+    }
+    function hideAll() {
+      if ($('.gmenu.on')) window.shpcGear();
+      [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x'), function (x) { x.click(); });
+    }
+    setInterval(function () {
+      if (anyOn()) { seen = true; idle = 0; return; }
+      if (seen && ++idle >= 2) { seen = false; post({ shp: 'embed-close' }); }
+    }, 150);
+    addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.shp === 'embed-open') open(e.data.k, e.data.gy); else if (e.data.shp === 'embed-hide') { hideAll(); seen = false; }
+    });
+    var q = /[?&]embed=(\w+)/.exec(location.search), g = /[?&]gy=(\d+)/.exec(location.search);
+    post({ shp: 'embed-ready' });
+    if (q && q[1] !== 'idle') setTimeout(function () { open(q[1], g && +g[1]); }, 60);
+  }
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
-    locks(); menu(); D.track('home'); cacheMe();
+    locks(); menu(); cacheMe();
+    if (EMB) { embed(); return; }
+    D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
     var hs = location.hash; if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();

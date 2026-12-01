@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script>
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar's space from the first frame (nav/shpnav.js builds the bar) */try{if(Math.min(innerWidth,innerHeight)>=600&&localStorage.getItem('shpc_rail')!=='off'){var h=document.documentElement;h.classList.add('shpn-hasrail','shpn-railon');h.style.setProperty('--shpn-rx','76px')}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fast Recruit</title>
@@ -97,7 +97,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.still .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { animation: none; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] { visibility: hidden; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { display: none; }
-  html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { content: ''; position: absolute; right: 69px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { content: ''; position: absolute; right: 17px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
     background: linear-gradient(#000, #000) center / 16px 2.6px no-repeat, linear-gradient(#000, #000) center / 2.6px 16px no-repeat; border-radius: 2px; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -1px; background: #000; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #16191a !important; }
@@ -869,6 +869,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board .pgflow { display: flex; align-items: center; justify-content: flex-end; gap: 10px; box-sizing: border-box; cursor: pointer; pointer-events: auto !important; font: 600 14px/17px 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
   .board .pgflow::before { content: ''; width: 14px; height: 14px; flex: none; background: rgb(var(--acr)); -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; display: none; }
   .board .pgflow[data-m="flow"]::before { display: block; }
+  /* in the flow the switch leads back to every section: a list mark in place of the star */
+  .board .pgflow[data-m="all"]::before { display: block; background: #fff; -webkit-mask: var(--navlist) center/contain no-repeat; mask: var(--navlist) center/contain no-repeat; }
+  :root { --navlist: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
   .board .pgflow svg { flex: none; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
   .board .pgflow .pgf-c { width: 11px; height: 18px; margin-left: 6px; } .board .pgflow .pgf-p { width: 14px; height: 14px; display: none; margin-left: 4px; stroke-width: 2.2; }
   .board .pgflow[data-m="create"] .pgf-c { display: none; } .board .pgflow[data-m="create"] .pgf-p { display: block; }
@@ -1392,8 +1395,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=c06438ab">
-<script src="../nav/shpnav.js?v=c06438ab" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=f39ebea7">
+<script src="../nav/shpnav.js?v=f39ebea7" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1697,7 +1700,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     mk = mk.replace(/(<p id="\w+" class="hot" data-name="\((?!FAQs\))[^)"]+\)"[^>]*>)([^<]+)<\/p>/g, (m, open, t) => open + t + '<span class="hchev" role="button" aria-label="' + t + ' sections"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>');
     // pages: the Custom flow / All Sections link in the bottom row, in the (hidden) next-page button's place, right edges lined up; syncPgFlow sets its words
     mk = mk.replace(/<div data-name="Glass arrow pill" aria-hidden="true" style="position: absolute; left: (1[2-4]\d\d)px; top: (\d+)px;([^"]*)">/, (m, l, t, rest) =>
-      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg><span class="pgf-dd" role="button" aria-label="Switch between Custom flow and All sections"><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></span></div>' + m);
+      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></div>' + m);
     // (FAQs is a page again, linked in the header: no separate FAQs pill)
     if (isLite()) mk = flat3d(mk);
     const pr = prep(mk), loops = pr.loops;
@@ -2927,8 +2930,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function syncPgFlow() {
     const n = validFavs().length, mode = FLOW ? 'all' : n ? 'flow' : 'create';
     document.querySelectorAll('.pgflow').forEach(b => { if (b.dataset.m === mode) return; b.dataset.m = mode;
-      b.querySelector('.pgf-t').textContent = mode === 'all' ? 'All Sections' : mode === 'flow' ? 'Custom flow' : 'Create Custom Flow';
-      b.setAttribute('aria-label', mode === 'all' ? 'Leave the Custom flow and see all sections' : mode === 'flow' ? 'Start your Custom flow' : 'Create your Custom flow'); });
+      b.querySelector('.pgf-t').textContent = mode === 'all' ? 'Switch to All Sections' : mode === 'flow' ? 'Switch to Custom Flow' : 'Create Custom Flow';
+      b.setAttribute('aria-label', mode === 'all' ? 'Switch to all sections' : mode === 'flow' ? 'Switch to your Custom flow' : 'Create your Custom flow'); });
   }
   addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pgflow'); if (!b) return; e.preventDefault(); e.stopPropagation(); haptic('select');
     if (e.target.closest('.pgf-dd')) { flowMenu(b.querySelector('.pgf-dd') || b); return; }
@@ -2946,13 +2949,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const B = L && L.querySelector('.board'), p = B && B.querySelector('p[data-name="Begin"]'), pill = B && B.querySelector('[data-name="Glass arrow pill"]'), hot = B && B.querySelector('[data-name="Group 6504 hotspot"]');
     if (!p || !pill || !L.isConnected) return;
     const empty = !validFavs().length, tn = [...p.childNodes].find(x => x.nodeType === 3);
-    if (tn) tn.textContent = empty ? 'Create Custom Flow' : 'Custom Flow';
+    if (tn) tn.textContent = empty ? 'Create Custom Flow' : 'Switch to Custom Flow';
     // (measured from the words themselves: some layouts pin this label's width)
     const r = p.getBoundingClientRect(), k = r.width / (p.offsetWidth || 1); if (!(k > 0)) return;
     const g = document.createRange(); g.selectNodeContents(p); const tw = g.getBoundingClientRect().width / k;
-    const DD = 52, w = Math.ceil(tw + (empty ? 0 : 30)) + 2, R = 1372 - DD, PR = 1435; if (w < 20) return;
+    const DD = 0, w = Math.ceil(tw + (empty ? 0 : 30)) + 2, R = 1372 - DD, PR = 1435; if (w < 20) return;
     const ar = B.querySelector('svg[data-name="Group 6502"]'); if (ar) { if (ar.dataset.l0 == null) ar.dataset.l0 = parseFloat(ar.style.left) || 0; ar.style.left = (+ar.dataset.l0 - DD) + 'px'; }
-    if (!pill.querySelector('.cfdd')) { const d = document.createElement('div'); d.className = 'cfdd'; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Switch between Custom flow and All sections');
+    if (false) { const d = document.createElement('div'); d.className = 'cfdd'; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Switch between Custom flow and All sections');
       d.innerHTML = '<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg>'; pill.appendChild(d); pill.removeAttribute('aria-hidden');
       d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); try { haptic('select'); } catch (x) {} flowMenu(d); }); }
     p.style.left = (R - w) + 'px'; p.style.width = w + 'px';
@@ -2960,7 +2963,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (hot) { hot.style.left = (left - 2) + 'px'; hot.style.width = (PR - DD - left + 2) + 'px'; }
     if (L.isConnected && pphOn()) setTimeout(phHome, 0);
   }
+  function fitNavTrack(layer) {
+    layer.querySelectorAll('.board nav').forEach(n => {
+      const tr = n.firstElementChild, as = [...n.querySelectorAll(':scope > a')].filter(a => a.offsetParent);
+      if (!tr || tr.tagName !== 'DIV' || !as.length || !/2px/.test(tr.style.width)) return;
+      const last = as[as.length - 1], end = last.offsetTop + last.offsetHeight / 2, top = parseFloat(tr.style.top) || 0;
+      if (end > top) tr.style.height = Math.round(end - top) + 'px';
+    });
+  }
   function setupFlowBtn(layer) {
+    try { fitNavTrack(layer); setTimeout(() => fitNavTrack(layer), 500); } catch (e) {}
     // Home: the big button is Custom Flow (hold it to edit the flow); "All sections" walks every page from the start
     if (layer._fn === 'Main.dc.html') layer.querySelectorAll('.board [data-name="Group 6504 hotspot"]').forEach(b => {
       noDrag(b); longPress(b, openEdit); b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Start your Custom flow');

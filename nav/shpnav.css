@@ -342,3 +342,21 @@ html.shpn-home.shpn-float.shpn-hasrail:not(.shpn-railon) .hero .brand { padding-
 html.shpn-hasrail .shpn-rbk { top: calc(var(--shpn-rt) + 54px); }
 html.shpn-railon .shpn-rbk { opacity: 0; pointer-events: none; transform: translateX(-8px); }
 html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s; }
+/* back only when there is somewhere to go back to (nav/shpnav.js canBack): it fades, the bar keeps its spacing */
+.shpn-rback { transition: opacity .2s ease, transform .25s var(--shpn-e); }
+html.shpn-noback .shpn-rback, html.shpn-noback .shpn-rbk { opacity: 0 !important; pointer-events: none !important; transform: scale(.8); }
+/* from the first frame on an iPad (the inline shprail script in each app page): the bar's space and a black strip until it is built */
+html.shpn-railon:not(.shpn-rbuilt)::after { content: ''; position: fixed; top: 0; left: 0; bottom: 0; z-index: 99990; width: calc(76px + env(safe-area-inset-left, 0px)); background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
+/* switching apps: the page fades, the bar stays */
+html.shpn-railon .shpn-leave { left: var(--shpn-rx); }
+html.shpn-going .shpn-rtg { z-index: 2147483001; }
+.shpn-asmc { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx); z-index: 99989; background: #000; pointer-events: none; transition: opacity .16s ease-out; }
+.shpn-asmc.out { opacity: 0; }
+/* Account settings and the gear menu over an app: the SHP page in a see-through frame beside the bar */
+.shpn-emb { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx); width: calc(100% - var(--shpn-rx)); height: 100%; border: 0; margin: 0; padding: 0; z-index: 99989;
+  background: transparent; color-scheme: normal; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s .18s; }
+.shpn-emb.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+/* SHP page: the menu drops from the header's menu button (top left) */
+html.shpn-home .shpn-card { left: max(12px, calc(env(safe-area-inset-left, 0px) + 12px)); top: calc(var(--shpn-hh, 76px) + 6px); bottom: auto; max-height: calc(100% - var(--shpn-hh, 76px) - 18px); }
+/* bar hidden: the app is full width again; Fast Pitch's home title steps right of the floating show button */
+html.shpn-pitch.shpn-hasrail:not(.shpn-railon) .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }

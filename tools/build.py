@@ -25,9 +25,12 @@ def tracked(repo):
 # sign-in gate, first thing in <head>: signed out or removed people go back to the SHP page before anything shows
 def gate(s, root='../'):
     s = re.sub(r'<script id="shpgate">.*?</script>', '', s, flags=re.S)
+    s = re.sub(r'<script id="shprail">.*?</script>', '', s, flags=re.S)
     m = re.search(r'<head>(<meta charset=[^>]*>)?', s); assert m, 'patch target missing: gate'
     g = ('<script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */'
          "try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('" + root + "index.html?pick')}}catch(e){}</script>")
+    g += ('<script id="shprail">/* iPad: the side bar\'s space from the first frame (nav/shpnav.js builds the bar) */'
+          "try{if(Math.min(innerWidth,innerHeight)>=600&&localStorage.getItem('shpc_rail')!=='off'){var h=document.documentElement;h.classList.add('shpn-hasrail','shpn-railon');h.style.setProperty('--shpn-rx','76px')}}catch(e){}</script>")
     return s[:m.end()] + g + s[m.end():]
 
 def copy_tree(src_repo, dst, skip):
