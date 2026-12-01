@@ -473,7 +473,10 @@
         new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ['class'] }); sync(); });
     }
   }
-  function start() { init(); railInit(); }
+  function start() {   /* the side bar never depends on the app's own hookup working */
+    try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
+    railInit();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   /* Opened from an app card on the SHP page: the app's first screen assembles itself. Each visible piece (tile, heading,

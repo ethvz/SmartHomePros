@@ -110,6 +110,10 @@ def patch_recruit():
     m = re.search(r"const V = '(fast-recruit-[0-9a-f]+)(?:-n[0-9a-f]+)?', PRE = \[(?:\"\.\./nav/shpnav\.css\", \"\.\./nav/shpnav\.js\", )?", s)
     assert m, 'patch target missing: fr sw nav'
     s = s[:m.start()] + "const V = '%s-n%s', PRE = [\"../nav/shpnav.css\", \"../nav/shpnav.js\", " % (m.group(1), nv) + s[m.end():]
+    # the shared navigation is fetched fresh when online (it was served from the saved copy first, so a nav update could stay hidden)
+    if "u.pathname.includes('/nav/')" not in s:
+        s = sub(s, "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname)) {",
+                "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')) {", 'fr sw nav fresh')
     open(p, 'w').write(s)
 
 
