@@ -1,0 +1,19 @@
+/* What's New (Settings > What's new on the SHP page, and in each app's settings).
+   Only new features and bigger changes, newest first; small fixes and polish stay out.
+   Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
+     'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
+     'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
+     'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
+   lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
+window.SHP_WN = [
+  { d: '2026-11-30', t: 'Doorbell comparison videos', s: 'Real side-by-side footage against Ring, Nest, Arlo, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:dbcp/cmp' },
+  { d: '2026-11-30', t: 'Social media library', s: 'Ready-to-post photos for recruiting and for selling, in every menu. Share, save or copy the caption.', go: 'shp:social' },
+  { d: '2026-11-30', t: 'Post announcements', s: 'Admins can post with photos and files from the + beside All announcements.', go: 'shp:newann', lv: 2 },
+  { d: '2026-11-30', t: 'Fast Recruit Custom Flow', s: 'Star the sections you want and present only those, in your order. Switch with the arrows button.', go: 'recruit:recruiting-home' },
+  { d: '2026-11-30', t: 'Side bar on iPad', s: 'Switch apps, go back, open settings and the menu from the bar on the left. Hide it for full screen.', go: 'pitch:home' },
+  { d: '2026-11-30', t: 'Account settings', s: 'Add your photo, change your email or password.', go: 'shp:account' },
+  { d: '2026-11-30', t: 'Admin page', s: 'Everyone on the team with photos, last sign-on and app usage.', go: 'shp:admin', lv: 1 },
+  { d: '2026-11-26', t: '3D Home live demo', s: 'Walk the house room to room and run the whole system: alarm, cameras, locks and lights together.', go: 'pitch:3d' },
+  { d: '2026-11-25', t: 'Season calendar', s: 'Every event of the season. Add it to your own calendar in one tap.', go: 'shp:cal' },
+  { d: '2026-11-25', t: 'Imagine commercial', s: 'The new Vivint commercial, full screen with sound, in the video library.', go: 'pitch:videos' }
+];

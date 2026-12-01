@@ -16,6 +16,8 @@ Vivint no longer sells solar: never show solar panels or solar products.
   version (`shpc_dlsig`; `?dltest` shows it locally). Settings (gear): Open on launch (last used / SHP page / an app,
   localStorage `shpc_launch`, last app in `shpc_last`) and Offline downloads (drives each app's own service worker).
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
+  Doorbell Camera Pro > Compare: one synced side-by-side clip per competitor (`assets/db/cmp_<k>.mp4`, Vivint | competitor, cut
+  from the old Fast Pitch recordings) and Why We Win pills that open white proof cards (DBK/DBW, `assets/db/cw_<k>_<i>.webp`).
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
   `house.jpg`) the camera walks through room to room (night lighting). It shows the outside at eye level and switches to the dollhouse
   on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
@@ -46,6 +48,15 @@ Vivint no longer sells solar: never show solar panels or solar products.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
+  Admins and up post announcements (title, description, photos/files) from the + beside All announcements. Ethan's account
+  (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`).
+  Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
+  embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
+  `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
+  What's New lives in Settings (index.html `#stWn`, data in `connect/whatsnew.js`): **every new feature or bigger change gets an
+  entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
+  `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. A dot on the gear
+  shows unseen entries (`shpc_wnseen`, `shpc_wnnew`).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.

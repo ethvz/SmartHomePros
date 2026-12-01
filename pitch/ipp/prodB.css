@@ -236,3 +236,9 @@ html.ipp #p-whatsnew .wnm .mo{width:130px}
 
 /* ===================== PreView / BirdsEye placeholders: centred above the footer ===================== */
 html.ipp #p-preview .ph,html.ipp #p-birdseye .ph{left:0;right:0;width:1032px;bottom:var(--bF);padding:0 80px;box-sizing:border-box}
+
+/* DBCP head-to-head video: one clip, both cameras side by side across the same width the stills used */
+html.ipp #dbVs{--ih:calc((2 * var(--iw) + 20px) * .4774)}
+html.ipp #dbVs .dbvs-v{left:calc(var(--gx) + 30px)!important;top:var(--it)!important;width:calc(2 * var(--iw) + 20px)!important;height:var(--ih)!important}
+html.ipp #dbVs .dbwc-c{width:calc(100% - 64px)!important}
+html.ipp #dbVs .dbwc-im img{max-height:520px}

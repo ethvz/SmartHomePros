@@ -521,6 +521,30 @@ body:not(.ishome) #screen::after{display:none;content:"";position:absolute;left:
 .dbvs-im{position:absolute;top:166px;width:592px;height:592px;border-radius:26px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5)}
 .dbvs-lbl{position:absolute;top:772px;font-size:15px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .dbwin{position:absolute;left:68px;top:812px;right:44px}
+/* the two cameras side by side, playing the same moment (one video: Vivint | competitor, the gap masked out) */
+.dbvs-v{position:absolute;left:68px;top:166px;width:1240px;height:592px;background:#111;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1240 592'%3E%3Crect width='592' height='592' rx='26'/%3E%3Crect x='648' width='592' height='592' rx='26'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1240 592'%3E%3Crect width='592' height='592' rx='26'/%3E%3Crect x='648' width='592' height='592' rx='26'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.dbvs-v video{display:block;width:100%;height:100%;opacity:0;transition:opacity .4s}.dbvs-v video.rdy{opacity:1}
+button.dbchip{border:0;font:inherit;font-size:14px;font-weight:600;letter-spacing:.4px;cursor:pointer;transition:transform .15s}
+button.dbchip:active{transform:scale(.95)}
+.dbchip .dbci{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);margin-right:-6px;margin-left:2px}
+.dbchip .dbci svg{width:10px;height:10px;stroke:#0a3a2c;stroke-width:2.4;stroke-linecap:round}
+/* Why We Win detail card (as in the old Fast Pitch: a white card, bold-lead bullets, the two cameras' frames) */
+.dbwc{position:absolute;inset:0;z-index:30;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.dbwc.on{opacity:1;pointer-events:auto}
+.dbwc-s{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.dbwc-c{position:relative;width:1180px;max-height:900px;box-sizing:border-box;padding:40px 46px 34px;border-radius:32px;background:#fff;color:#111;box-shadow:0 30px 90px rgba(0,0,0,.6);display:flex;flex-direction:column;transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.dbwc.on .dbwc-c{transform:none}
+.dbwc-c h3{margin:0 80px 18px 0;font-size:38px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
+.dbwc-c ul{margin:0 0 22px;padding:0 0 0 24px;font-size:19px;line-height:1.4;color:#333}
+.dbwc-c li{margin:0 0 6px}.dbwc-c li b{color:#000;font-weight:700}
+.dbwc-im{flex:1;min-height:0;display:flex;align-items:flex-start;gap:28px}
+.dbwc-im img{display:block;max-width:100%;max-height:560px;object-fit:contain;border-radius:10px}
+.dbwc-im.nar img{max-width:62%}
+.dbwc-n{margin:14px 0 0;font-size:13px;font-style:italic;color:#777}
+.dbwc-im.nar .dbwc-n{margin:0;align-self:flex-end;max-width:240px}
+.dbwc-x{position:absolute;right:26px;top:26px;width:52px;height:52px;border-radius:50%;border:0;background:#111;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.dbwc-x:active{transform:scale(.9)}
+.dbwc-x svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
 .dbwin h4{margin:0 0 14px;font-size:24px;font-weight:600}
 .dbchips{display:flex;flex-wrap:wrap;gap:10px}
 .dbchip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#eafff6;background:linear-gradient(160deg,rgba(27,251,165,.32),rgba(27,251,165,.12));border:1px solid rgba(27,251,165,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
@@ -2709,7 +2733,7 @@ function barFor(p){
   if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','act','with','faq'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
-function show(p){ document.body.classList.toggle('ishome',p==='home');
+function show(p){ document.body.classList.toggle('ishome',p==='home'); if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   el.classList.add('on'); cur=p; barFor(p);
@@ -2724,6 +2748,12 @@ function show(p){ document.body.classList.toggle('ishome',p==='home');
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
 }
 function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:0,tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false}); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
+/* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
+function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  closeMenu(); closeModals();
+  if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
+  go(m[1]); if(m[2]) setTimeout(()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===m[2])); if(b) b.click(); },650); }
+addEventListener('hashchange',deepGo); addEventListener('load',()=>setTimeout(deepGo,350));
 function back(){ if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
   if(stack.length>1){stack.pop(); show(stack[stack.length-1]);} }
 function openMenu(){document.body.classList.add('menu')} function closeMenu(){document.body.classList.remove('menu')}
@@ -3210,7 +3240,30 @@ const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['
  ['simpli','SimpliSafe','SimpliSafe Video Doorbell Pro','wired',['Wider field of view (FOV)','More detail at night','Softer contrast & accurate color representation','Earlier recording']],
  ['wyze','Wyze','Wyze Wired Video Doorbell V2','wired',['Wider field of view (FOV)','Sharper image','Softer contrast & accurate color representation','Balanced IR night vision']],
  ['nest','Nest','Nest Doorbell (wired, 3rd Gen)','wired',['Wider field of view (FOV)','Fewer dark blind spots and bright image','Color accuracy']]];
-const DBV='?v=55';
+const DBV='?v=56';
+/* Why We Win cards per competitor, pill by pill (title, bold-lead bullets, footnote); the frames are assets/db/cw_<k>_<i>.webp */
+const DBF1='Images are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.', DBF2='These images have been cropped to emphasize a specific area.';
+const DBK={
+ fov:['Wider Field of View (FOV)',[['Widest view in the game.','Widest field of view (vertical and horizontal) of any top doorbell brand, with no artificial cropping'],['No blind spots.','See more of your porch in every direction — door, patio furniture, and off to the sides'],['Better detection.','More context means better package detection and protection']]],
+ early:['Earlier recording during an event',[['Earlier on the scene.','Wider FOV, advanced computer vision, and pre-roll let the Doorbell Camera Pro start recording earlier than competitors'],['The full story.','8–10 seconds of pre-roll captures what happened before the event, not just during it']],DBF1],
+ earlyq:['Earlier recording, and consistent high quality image',[['Earlier on the scene.','Wider FOV, advanced computer vision, and 8–10 seconds of pre-roll start recording full HD before competitors'],['The full story.','Extra seconds capture what happened before the event, giving critical context'],['Quality from frame one.','Events unfold in seconds — full HD pre-roll catches what low-res misses']],DBF1],
+ dark:['No dark blind spots, and a bright image',[['No blind spots in the shadows.','Dark areas in security footage hide details and create gaps in coverage'],['Security ≠ cinematography.','Beautiful photos need deep shadows, but security cameras need visibility everywhere'],['HDR tuned for security.','Our cameras flatten extreme brights and darks so nothing disappears into the shadows']],DBF2],
+ sharp:['Sharper detail',[['Detail over softness.','Beautiful photos are often soft — security footage needs sharpness everywhere'],['Identify what matters.','Crisp detail is critical for recognizing faces, logos, or other key features'],['Tuned for clarity, not aesthetics.','Vivint optimizes image quality to capture detail, not artistic look']],DBF2],
+ night:['More detail at night',[['Fast to adjust.','Quickly adapts to movement and scene changes in IR night vision'],['Balanced exposure.','Avoids the blown-out look that washes out detail'],['Detail you can use.','Keeps faces and features visible, even in the dark']]],
+ color:['Better color accuracy',[['True to life, not stylized.','Artistic photos play with contrast and color — security cameras need to show what’s actually there'],['Color accuracy matters.','Inaccurate colors can throw off identification of clothing, vehicles, or skin tone'],['HDR tuned for realism.','Balanced lighting and true-to-eye colors across the whole frame']]],
+ wsharp:['Sharper Image',[['Resolution isn’t everything.','Same resolution can look completely different — tuning sets them apart'],['Engineered for sharpness.','Extensive tuning maximizes image quality'],['Built to identify.','Enough detail to recognize who’s at your door']]],
+ wsoft:['Softer contrast for better detail in shadows',[['Accuracy over style.','High contrast looks artistic, but lower contrast captures more accurate detail'],['Tuned HDR, balanced image.','Less extreme whites and blacks than competitors means no detail gets lost'],['Consistent in sun or shade.','Color and detail hold up across every lighting condition']],DBF2],
+ wir:['More balanced IR night vision',[['Fast to adjust.','Quickly adapts to movement and scene changes in IR night vision'],['Balanced exposure.','Avoids the blown-out look that washes out detail'],['Detail you can use.','Keeps faces and features visible, even in the dark']]]};
+/* (as the old app had them: Eufy's and SimpliSafe's Softer contrast pill opened the dark blind spots card; Arlo's card said Fewer) */
+const DBW={arlo:['fov','early',['dark','Fewer dark blind spots, and a bright image'],'sharp'],eufy:['fov','dark','early'],ring:['fov','earlyq','dark','sharp'],
+ simpli:['fov','night',['dark',0,0],'early'],wyze:['fov','wsharp','wsoft','wir'],nest:['fov','dark','color']};
+/* the frames: narrow (portrait crops, the note beside them) or wide */
+const DBNAR={arlo:[2,3],eufy:[1],nest:[1],ring:[2,3],wyze:[2]};
+function dbCard(c,i){ const k=DBC[c][0], e=DBW[k][i], key=Array.isArray(e)?e[0]:e, d=DBK[key], t=Array.isArray(e)&&e[1]||d[0], n=Array.isArray(e)&&e[2]===0?null:d[2]||null;
+  const w=$('#dbVs .dbwc'); if(!w) return; const nar=(DBNAR[k]||[]).includes(i);
+  w.querySelector('.dbwc-c').innerHTML=`<h3>${t}</h3><ul>${d[1].map(b=>`<li><b>${b[0]}</b> ${b[1]}</li>`).join('')}</ul><div class="dbwc-im${nar?' nar':''}"><img src="assets/db/cw_${k}_${i}.webp${DBV}" alt="Vivint and ${DBC[c][1]} footage side by side">${nar&&n?`<p class="dbwc-n">${n}</p>`:''}</div>${!nar&&n?`<p class="dbwc-n">${n}</p>`:''}<button class="dbwc-x" data-dbwx="1" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>`;
+  w.classList.add('on'); const v=$('#dbVs video'); if(v){ v.__k=v.__u; v.__u=''; v.pause(); } }
+function dbCardX(){ const w=$('#dbVs .dbwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); const v=$('#dbVs video'); if(v&&v.__k){ v.__u=v.__k; } if(v&&v.closest('[data-vis="1"]')) v.play().catch(()=>{}); return true; }
 const CHK='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#1bfba5"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="#062a1d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dbBuild(){
   $('#dbfVis').innerHTML='';
@@ -3238,11 +3291,13 @@ function dbRender(){
   const live=v.closest('[data-vis="1"]');
   if(live){ if(hub){ v.pause(); hv.currentTime=0; hv.play().catch(()=>{}); } else { hv.pause(); v.play().catch(()=>{}); } }
   const vs=$('#dbVs'), g=$('#dbGrid');
-  if(DB.c===null){ vs.classList.remove('on'); g.classList.remove('off'); }
+  if(DB.c===null){ vs.classList.remove('on'); g.classList.remove('off'); const ov=vs.querySelector('video'); if(ov) ov.pause(); }
   else { const [k,s,,,w]=DBC[DB.c];
     vs.innerHTML=`<div class="dbvs-h">Vivint<i></i>${s}</div><button class="dbback" data-dbx="1"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button>
-      <img class="dbvs-im" style="left:68px" src="assets/db/vs_vivint.webp${DBV}" alt=""><img class="dbvs-im" style="left:716px" src="assets/db/vs_${k}.webp${DBV}" alt="">
-      <div class="dbwin"><h4>Why We Win:</h4><div class="dbchips">${w.map(x=>`<span class="dbchip">${CHK}${x}</span>`).join('')}</div></div>`;
+      <div class="dbvs-v"><video muted playsinline loop preload="auto" src="assets/db/cmp_${k}.mp4${DBV}" aria-label="Vivint and ${s} doorbell cameras recording the same delivery"></video></div>
+      <div class="dbwin"><h4>Why We Win:</h4><div class="dbchips">${w.map((x,i)=>`<button class="dbchip" data-dbw="${i}">${x}<span class="dbci"><svg viewBox="0 0 10 10"><path d="M5 1v8M1 5h8"/></svg></span></button>`).join('')}</div></div>
+      <div class="dbwc" role="dialog" aria-modal="true" aria-label="Why we win"><div class="dbwc-s" data-dbwx="1"></div><div class="dbwc-c"></div></div>`;
+    const cv=vs.querySelector('video'); cv.__u=k; cv.addEventListener('playing',()=>cv.classList.add('rdy'),{once:true}); if(vs.closest('[data-vis="1"]')) cv.play().catch(()=>{});
     vs.classList.add('on'); g.classList.add('off'); }
 }
 function dbTab(k){ if(k==='cube') return; if(k==='play') k='videos'; jump($('#dbScroll'),k); }
@@ -3251,11 +3306,13 @@ const dbSpy=spy($('#dbScroll'),t=>{ DB.tab=t; if(cur==='dbcp') $$('#barRight [da
   if(t==='cmp'&&!DB.noted&&cur==='dbcp'){ DB.noted=true;  }
   if(t==='phone') dbRender(); const hv=$('#dbHv'); if(hv){ if(t==='hero') hv.play().catch(()=>{}); else hv.pause(); } });
 $('#dbScroll').addEventListener('scroll',()=>titleLive($('#p-dbcp')),{passive:true});
-document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[data-dbp],[data-dbc],[data-dbx],[data-dbtab]'); if(!t) return; const d=t.dataset;
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[data-dbp],[data-dbc],[data-dbx],[data-dbtab],[data-dbw],[data-dbwx]'); if(!t) return; const d=t.dataset;
+  if(d.dbw!==undefined){ return dbCard(DB.c,+d.dbw); }
+  if(d.dbwx!==undefined){ return dbCardX(); }
   if(d.dbf!==undefined){ DB.f=+d.dbf; return dbRender(); }
   if(d.dbp!==undefined){ DB.p=+d.dbp; return dbRender(); }
   if(d.dbc!==undefined){ DB.c=+d.dbc; return dbRender(); }
-  if(d.dbx!==undefined){ DB.c=null; return dbRender(); }
+  if(d.dbx!==undefined){ dbCardX(); DB.c=null; return dbRender(); }
   if(d.dbtab!==undefined){ return dbTab(d.dbtab); } });
 
 /* ===== Smart Hub Pro 2 logic ===== */
@@ -4046,11 +4103,11 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   const S=[['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
   const ic=k=>SVGI(IP[k]?k:'about',24);
   const d=$('#drawer');
-  d.innerHTML=`<div class="m2-h"><img src="assets/logo.svg?v=95" alt="vivint"><span class="sub">Fast Pitch 2027</span><button class="m2-wn" data-go="whatsnew">What’s New</button><button class="m2-x" id="dclose" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  d.innerHTML=`<div class="m2-h"><img src="assets/logo.svg?v=95" alt="vivint"><span class="sub">Fast Pitch 2027</span><button class="m2-x" id="dclose" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
    <div class="m2-g">${P.map(([g,l,i])=>`<button class="m2-t" data-go="${g}">${ic(i)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-l">More</div>
    <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
-   <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-toast="Feedback">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>`;
+   <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><button class="m2-dl m2-soc" data-shp-social="sell"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg><span>Social media</span></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-toast="Feedback">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>`;
   /* close X must close even though it's a child: make the svg pass clicks to the button */
   d.querySelector('#dclose svg').style.pointerEvents='none';
   const fromBurger=()=>{ const st=$('#stage'), z=st.getBoundingClientRect().width/st.offsetWidth, b=$('#burger').getBoundingClientRect(), r=d.getBoundingClientRect();
@@ -5851,7 +5908,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 <style>html.pp #stage{height:var(--H)}</style>
 <link rel="stylesheet" href="pp/shell.css?v=15"><script src="pp/shell.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=3"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=16"><script src="pp/prodB.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=17"><script src="pp/prodB.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=1"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=2"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=2"><script src="pp/brand.js?v=1" defer></script>
@@ -5903,7 +5960,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=2"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=2"><script src="ipp/prodA.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=2"><script src="ipp/prodB.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=3"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=1"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=1"><script src="ipp/sales.js?v=1" defer></script>
 <style id="fpPress">
@@ -5969,4 +6026,4 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=c7a0cd29"><script src="../nav/shpnav.js?v=c7a0cd29" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=d674d707"><script src="../nav/shpnav.js?v=d674d707" defer></script>

@@ -25,6 +25,9 @@
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', sort: '<path d="M4 7h11M4 12h7M4 17h4M17 9v9M14 15l3 3 3-3"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+    clip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>', doc: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -261,12 +264,88 @@
         '<div class="pz-cr"><div class="pz-seg" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button><button type="submit" class="pz-go">' + ic('send') + 'Send</button></div></form>';
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
-        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></article>';
+        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
     },
     team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); }
   };
 
+  /* attachments on a post: photos as thumbnails, other files as chips; each opens in a new tab */
+  function safeUrl(u) { return /^(https:\/\/|data:(image|video|application|text)\/)/.test(u || '') ? u : ''; }
+  function files(l) {
+    l = (l || []).filter(function (f) { return f && safeUrl(f.u); }); if (!l.length) return '';
+    return '<div class="pz-att">' + l.map(function (f) { var u = esc(safeUrl(f.u));
+      return /^image\//.test(f.ty) ? '<a class="pz-ati" href="' + u + '" target="_blank" rel="noopener" aria-label="' + esc(f.n) + '"><img src="' + u + '" alt="" loading="lazy"></a>'
+        : '<a class="pz-chip pz-atf" href="' + u + '" target="_blank" rel="noopener" download="' + esc(f.n) + '">' + ic('doc') + '<span>' + esc(f.n) + '</span></a>'; }).join('') + '</div>';
+  }
+  /* ---------- New announcement (admins and up): the + beside All announcements ---------- */
+  function shrink(f) {   /* photos: at most 2000 px (1200 when kept on this device only), as JPEG; everything else as is */
+    var max = D.server() && !D.art ? 2000 : 1200;
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)) return Promise.resolve({ blob: f, name: f.name, type: f.type, size: f.size });
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () { var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res(b ? { blob: b, name: (f.name || 'photo').replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: b.size } : { blob: f, name: f.name, type: f.type, size: f.size }); }, 'image/jpeg', .85); };
+      im.onerror = function () { URL.revokeObjectURL(url); res({ blob: f, name: f.name, type: f.type, size: f.size }); };
+      im.src = url;
+    });
+  }
+  function newAnn() {
+    if (lv() < 2) return;
+    var aud = D.audiences(), picked = [];
+    var s = sheet('New announcement', '<form class="pz-nf" novalidate>' +
+      '<label class="pz-fl"><span>Title</span><input name="title" type="text" maxlength="120" autocomplete="off" placeholder="What’s it about?"></label>' +
+      '<label class="pz-fl"><span>Description</span><textarea name="body" rows="5" maxlength="2000" placeholder="Write the details"></textarea></label>' +
+      '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
+        '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
+        '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>' +
+      (aud.length > 1 ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="pz-nfr"><button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button></div>' +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Post announcement</button></form>', 'sm nann');
+    var f = $('form', s), fs = $('.pz-fs', s), er = $('.pz-err', s), go = $('.pz-go2', s);
+    function paintFiles() {
+      fs.innerHTML = picked.map(function (x, i) { return '<span class="pz-fi">' + (x.th ? '<img src="' + x.th + '" alt="">' : ic('doc')) + '<span>' + esc(x.f.name || 'File') + '</span><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(x.f.name || 'file') + '">' + ic('x') + '</button></span>'; }).join('');
+      fs.style.display = picked.length ? '' : 'none';
+    }
+    paintFiles();
+    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = 'Post announcement'; }
+    $$('input[type=file]', s).forEach(function (inp) { inp.addEventListener('change', function () {
+      [].forEach.call(inp.files || [], function (x) {
+        if (x.size > 25 * 1048576) { fail(x.name + ' is over 25 MB'); return; }
+        if (picked.length >= 10) { fail('Up to 10 attachments'); return; }
+        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' }); });
+      inp.value = ''; paintFiles(); }); });
+    s.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-add]'); if (a) { $('[data-in="' + a.dataset.add + '"]', s).click(); return; }
+      var r = e.target.closest('[data-rm]'); if (r) { var x = picked.splice(+r.dataset.rm, 1)[0]; if (x && x.th) URL.revokeObjectURL(x.th); paintFiles(); return; }
+      var d = e.target.closest('.pz-nfa [data-aud]'); if (d) { $$('.pz-nfa [data-aud]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === d)); }); return; }
+      var u = e.target.closest('.pz-urg'); if (u) u.setAttribute('aria-checked', String(u.getAttribute('aria-checked') !== 'true'));
+    });
+    s.addEventListener('input', function () { er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      var t = f.elements.title.value.trim(), m = f.elements.body.value.trim();
+      if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
+      if (!m) { fail('Write a description'); f.elements.body.focus(); return; }
+      var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone';
+      go.setAttribute('aria-busy', 'true'); go.textContent = picked.length ? 'Uploading…' : 'Posting…';
+      Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
+        if (!(D.server() && !D.art) && fl.reduce(function (n, x) { return n + x.size; }, 0) > 3 * 1048576) throw new Error('On this device, attachments can total 3 MB. Pick fewer or smaller files.');
+        return D.post({ title: t, body: m, aud: k, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: fl });
+      }).then(function () { picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s); return reload(); })
+        .then(function () { toast('Posted to ' + (k === 'all' ? 'everyone' : kn), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+    });
+    setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
+  }
+  function annPlus() {
+    var b = $('.brand .annp'), all = $('.brand .annb');
+    if (lv() < 2 || !all) { if (b) b.parentNode.removeChild(b); return; }
+    if (b) return;
+    b = document.createElement('button'); b.type = 'button'; b.className = 'annp'; b.setAttribute('aria-label', 'New announcement'); b.innerHTML = ic('plus');
+    b.addEventListener('click', function (e) { e.stopPropagation(); newAnn(); });
+    all.parentNode.insertBefore(b, all);
+  }
   function pickRender(box) {
     D.candidates().then(function (ps) {
       var on = {}, byT = {}; S.watch.forEach(function (x) { on[x.p.id] = 1; });
@@ -470,8 +549,13 @@
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
       row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
       row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
-      '</div></div>', 'sm acct');
+      '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
+        ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
+        '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
     var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
+    s.addEventListener('click', function (e) { var b = e.target.closest('[data-va]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
+      $$('[data-va]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); D.viewAs(b.dataset.va);
+      setTimeout(function () { try { (window.top || window).location.reload(); } catch (x) { location.reload(); } }, 250); });
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
@@ -583,16 +667,193 @@
     D.track(c.dataset.k);
   }, true);
 
+  /* ---------- Social media library (every menu: SHP page, Fast Pitch, Fast Recruit): Recruiting | Selling ----------
+     The starter content ships with the app (connect/social/); admins add more from the + tile (D.socialPost). */
+  var SOC = {
+    recruit: [
+      ['r_0001', 'Summer starts with the team. Who’s in? #SmartHomePros'],
+      ['r_0017', 'Built different. Ask me what a summer with Smart Home Pros looks like.'],
+      ['r_0027', 'This team shows up. Message me to hear how it works.'],
+      ['r_0083', 'Building something here. Looking for a few more people who want to grow.'],
+      ['r_0111', 'Confidence comes from reps. Want in on next summer?'],
+      ['r_0182', 'My summer job turned into a career. Ask me how.'],
+      ['r_0259', 'Sun’s out, doors open. Message me if you want to see a day in the life.'],
+      ['r_0298', 'Grow, travel and learn sales from the best. Spots open this season.'],
+      ['r_0371', 'Every street is a new opportunity. #SmartHomePros'],
+      ['r_0386', 'Golden hour, last door of the day.'],
+      ['r_0434', 'Show up every day and the results take care of themselves.'],
+      ['r_0489', 'Proud of this team. Want to join us? Message me.']
+    ],
+    sell: [
+      ['s_flyer', 'Your whole home in one app: cameras, locks, lights and the doorbell working together. Message me to see it.'],
+      ['s_refer', 'Love your Vivint? Refer 3 friends and get $500. Message me for details.'],
+      ['s_upgrade', 'Stuck in a security contract? Vivint can help pay it off when you switch. Ask me how.'],
+      ['s_adt', 'How to find your ADT contract in 3 steps.'],
+      ['s_buyout', 'Switched to Vivint? Here’s how to get your Buy Out gift card.']
+    ]
+  };
+  var LIBS = [['recruit', 'Recruiting'], ['sell', 'Selling']];
+  function socItems(lib, added) {
+    var a = added.filter(function (x) { return x.lib === lib && x.files.length; }).map(function (x) {
+      var f = x.files[0]; return { id: x.id, u: safeUrl(f.u), th: safeUrl(f.u), vid: /^video\//.test(f.ty), n: f.n || 'Post', cap: x.cap, mine: x.mine, more: x.files.length - 1 }; });
+    return a.concat(SOC[lib].map(function (s) { return { u: 'connect/social/' + s[0] + '.jpg', th: 'connect/social/' + s[0] + '_t.jpg', n: 'smart-home-pros-' + s[0].slice(2) + '.jpg', cap: s[1] }; }));
+  }
+  function socialLib(lib) {
+    lib = lib === 'sell' ? 'sell' : 'recruit';
+    var added = [], s = sheet('Social media', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
+      return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
+    var g = $('.soc-g', s);
+    function paint() {
+      var l = socItems(lib, added);
+      g.innerHTML = (lv() >= 2 ? '<button type="button" class="soc-add" data-sadd="1">' + ic('plus') + '<span>Add to ' + (lib === 'sell' ? 'Selling' : 'Recruiting') + '</span></button>' : '') +
+        l.map(function (x, i) { return '<button type="button" class="soc-i" role="listitem" data-si="' + i + '" aria-label="' + esc(x.cap || x.n) + '">' +
+          (x.vid ? '<video src="' + esc(x.u) + '#t=0.1" muted playsinline preload="metadata"></video><span class="soc-pl">' + ic('play') + '</span>' : '<img src="' + esc(x.th) + '" alt="" loading="lazy" draggable="false">') +
+          (x.more > 0 ? '<span class="soc-more">+' + x.more + '</span>' : '') + '</button>'; }).join('');
+      g._l = l;
+    }
+    paint();
+    D.social().then(function (l) { added = l; if (s.isConnected) paint(); }, function () {});
+    s.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-lib]'); if (t) { lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); g.scrollTop = 0; D.track('social:' + lib); return; }
+      if (e.target.closest('[data-sadd]')) { socAdd(lib, function () { D.social().then(function (l) { added = l; paint(); }); }); return; }
+      var i = e.target.closest('[data-si]'); if (i) socView(g._l[+i.dataset.si], function () { D.social().then(function (l) { added = l; paint(); }); });
+    });
+    D.track('social:' + lib);
+    return s;
+  }
+  window.shpcSocial = function (lib) { if (ME) socialLib(lib); };
+  function socView(x, changed) {
+    var blob = null, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
+    v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
+      '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '" controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
+      '<div class="soc-vb">' + (x.cap ? '<p class="soc-cap">' + esc(x.cap) + '</p>' : '') +
+      '<div class="soc-act"><button type="button" class="pz-go2" data-sa="share">' + ic('send') + '<span>Share</span></button>' +
+      '<a class="pz-chip" data-sa="save" href="' + esc(x.u) + '" download="' + esc(x.n) + '">' + ic('down') + '<span>Save</span></a>' +
+      (x.cap ? '<button type="button" class="pz-chip" data-sa="copy">' + ic('copy') + '<span>Copy caption</span></button>' : '') +
+      (x.id && (x.mine || D.isOwner()) ? '<button type="button" class="pz-chip soc-rm" data-sa="rm">' + ic('trash') + '<span>Remove</span></button>' : '') + '</div></div></div>';
+    body.appendChild(v); requestAnimationFrame(function () { v.classList.add('on'); });
+    /* the file is fetched now so Share opens straight from the tap (iOS only allows sharing right after a tap) */
+    fetch(x.u).then(function (r) { return r.blob(); }).then(function (b) { blob = b; }, function () {});
+    function close() { v.classList.remove('on'); setTimeout(function () { v.remove(); }, 350); }
+    function copy(quiet) { if (!x.cap) return; try { navigator.clipboard.writeText(x.cap).then(function () { if (!quiet) toast('Caption copied'); }, function () {}); } catch (e) {} }
+    v.addEventListener('click', function (e) {
+      if (e.target.closest('.x') || e.target.classList.contains('scrim')) return close();
+      var a = e.target.closest('[data-sa]'); if (!a) return;
+      var k = a.dataset.sa; D.track('social-' + k);
+      if (k === 'copy') return copy();
+      if (k === 'save') return;   /* the link downloads it */
+      if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(er.message || 'Couldn’t remove it. Try again.'); }); return; }
+      if (k === 'share') {
+        var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          copy(true);   /* most apps drop the text when a photo is shared: the caption is on the clipboard to paste */
+          navigator.share({ files: [file] }).then(function () { if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
+        } else if (navigator.share) navigator.share({ title: 'Smart Home Pros', text: x.cap || '', url: new URL(x.u, location.href).href }).catch(function () {});
+        else { copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
+      }
+    });
+  }
+  function socAdd(lib, done) {
+    if (lv() < 2) return;
+    var picked = [];
+    var s = sheet('Add to ' + (lib === 'sell' ? 'Selling' : 'Recruiting'), '<form class="pz-nf" novalidate>' +
+      '<div class="pz-fl"><span>Photo or video</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
+        '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Choose</span></button></div></div>' +
+        '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"></div>' +
+      '<label class="pz-fl"><span>Caption</span><textarea name="cap" rows="4" maxlength="2000" placeholder="What should reps post with it?"></textarea></label>' +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Add to library</button></form>', 'sm nann');
+    var f = $('form', s), fs = $('.pz-fs', s), er = $('.pz-err', s), go = $('.pz-go2', s);
+    function paintFiles() {
+      fs.innerHTML = picked.map(function (x, i) { return '<span class="pz-fi">' + (x.th ? '<img src="' + x.th + '" alt="">' : ic('play')) + '<span>' + esc(x.f.name || 'File') + '</span><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(x.f.name || 'file') + '">' + ic('x') + '</button></span>'; }).join('');
+      fs.style.display = picked.length ? '' : 'none';
+    }
+    paintFiles();
+    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = 'Add to library'; }
+    $('input[type=file]', s).addEventListener('change', function () {
+      var inp = this; [].forEach.call(inp.files || [], function (x) {
+        if (!/^(image|video)\//.test(x.type)) { fail(x.name + ' isn’t a photo or video'); return; }
+        if (x.size > 25 * 1048576) { fail(x.name + ' is over 25 MB'); return; }
+        if (picked.length >= 10) { fail('Up to 10 at a time'); return; }
+        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' }); });
+      inp.value = ''; paintFiles(); });
+    s.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-add]'); if (a) { $('[data-in="ph"]', s).click(); return; }
+      var r = e.target.closest('[data-rm]'); if (r) { var x = picked.splice(+r.dataset.rm, 1)[0]; if (x && x.th) URL.revokeObjectURL(x.th); paintFiles(); }
+    });
+    s.addEventListener('input', function () { er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      if (!picked.length) { fail('Choose a photo or video'); return; }
+      go.setAttribute('aria-busy', 'true'); go.textContent = 'Uploading…';
+      var cap = f.elements.cap.value.trim();
+      Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
+        if (!(D.server() && !D.art) && fl.reduce(function (n, x) { return n + x.size; }, 0) > 3 * 1048576) throw new Error('On this device, uploads can total 3 MB. Pick fewer or smaller files.');
+        /* each photo or video is its own post with the same caption */
+        return fl.reduce(function (p, x) { return p.then(function () { return D.socialPost({ lib: lib, cap: cap, files: [x] }); }); }, Promise.resolve());
+      }).then(function () { picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s); toast('Added to ' + (lib === 'sell' ? 'Selling' : 'Recruiting')); done(); },
+        function (x) { if (s.isConnected) fail(x.message || 'Couldn’t add it. Try again.'); });
+    });
+  }
+
+  /* ---------- What's New (in Settings): connect/whatsnew.js, newest first; a tap goes straight to the place ---------- */
+  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return !w.lv || lv() >= w.lv; }); }
+  function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
+  function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
+  function paintWn(all) {
+    var box = $('#stWn'); if (!box) return;
+    var l = wnList(), seen = ls('shpc_wnseen') || '', shown = all ? l : l.slice(0, 5), newer = true;
+    box.innerHTML = shown.map(function (w, i) { if (wnKey(w) === seen) newer = false;
+      return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (newer && seen ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') +
+      (!all && l.length > shown.length ? '<button type="button" class="wnr wnall" data-wnall="1"><span class="ot"><b>Show all ' + l.length + '</b></span>' + ic('down') + '</button>' : '');
+    box._l = shown;
+  }
+  function wnSeen() { var l = wnList(); if (l[0]) ls('shpc_wnseen', wnKey(l[0])); ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew'); }
+  /* first time on this device: nothing is "new" yet; after that, a dot on the gear (here and in the apps' side bar) until Settings is opened */
+  function wnFlag() { var l = wnList(), s = ls('shpc_wnseen'), on = !!(l[0] && s !== null && s !== wnKey(l[0]));
+    if (s === null && l[0]) ls('shpc_wnseen', wnKey(l[0])); ls('shpc_wnnew', on ? '1' : null); document.documentElement.classList.toggle('shp-wnnew', on); }
+  function wnSetup() {
+    var box = $('#stWn'); if (!box) return;
+    paintWn(false); wnFlag();
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('[data-wnall]')) { paintWn(true); return; }
+      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go);
+    });
+    /* opening Settings counts as having seen the list (the New tags stay until it closes) */
+    var sh = box.closest('.sheet'); if (sh) new MutationObserver(function () { if (!sh.classList.contains('on')) { if (document.documentElement.classList.contains('shp-wnnew') || $('.wnn', box)) { wnSeen(); paintWn(false); } } }).observe(sh, { attributes: true, attributeFilter: ['class'] });
+  }
+  function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
+  /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
+  function wnGo(g) {
+    var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
+    if (document.documentElement.classList.contains('shp-wnnew')) wnSeen();
+    var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
+    if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
+    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, newann: 1, settings: 1 };
+    if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
+    closeSettings(); setTimeout(function () { shpGo(p); }, 380);
+  }
+  function shpGo(p) {
+    if (p === 'social') return socialLib('recruit');
+    if (p === 'account') return accountPage();
+    if (p === 'admin') return lv() >= 1 && adminPage();
+    if (p === 'newann') return newAnn();
+    if (p === 'settings') return window.shpcSettings && window.shpcSettings();
+    if (p === 'ann') { var b = $('.brand .annb'); if (b) b.click(); return; }
+    var sec = $('.more .sec[data-k="' + p + '"]'); if (sec) { var mo = $('.more'); if (mo) mo.classList.add('open'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
   /* ---------- start ---------- */
   /* inside an app (?embed, nav/shpnav.js embOpen): open what the app asks for, say when it's all closed */
   var EMB = /[?&]embed=/.test(location.search);
   function embed() {
     var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
-    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on'); };
-    function open(k, gy) {
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v'); };
+    function open(k, gy, t) {
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
       else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
+      else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
       seen = false; idle = 0;
     }
     function hideAll() {
@@ -605,19 +866,24 @@
     }, 150);
     addEventListener('message', function (e) {
       if (e.origin !== location.origin || !e.data) return;
-      if (e.data.shp === 'embed-open') open(e.data.k, e.data.gy); else if (e.data.shp === 'embed-hide') { hideAll(); seen = false; }
+      if (e.data.shp === 'embed-open') open(e.data.k, e.data.gy, e.data.t); else if (e.data.shp === 'embed-hide') { hideAll(); seen = false; }
     });
-    var q = /[?&]embed=(\w+)/.exec(location.search), g = /[?&]gy=(\d+)/.exec(location.search);
+    var q = /[?&]embed=(\w+)/.exec(location.search), g = /[?&]gy=(\d+)/.exec(location.search), tq = /[?&]t=(\w+)/.exec(location.search);
     post({ shp: 'embed-ready' });
-    if (q && q[1] !== 'idle') setTimeout(function () { open(q[1], g && +g[1]); }, 60);
+    if (q && q[1] !== 'idle') setTimeout(function () { open(q[1], g && +g[1], tq && tq[1]); }, 60);
   }
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
     locks(); menu(); cacheMe();
+    wnSetup();
     if (EMB) { embed(); return; }
+    annPlus();
+    if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
-    var hs = location.hash; if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
+    if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
+    else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();
     load().then(function () {
       placeWidgets(); addRm();

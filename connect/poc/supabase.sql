@@ -97,9 +97,34 @@ drop policy if exists "post announcements" on public.announcements;
 create policy "post announcements" on public.announcements for insert to authenticated
   with check (author = auth.uid() and (public.my_role() in ('admin','owner')
     or (public.my_role() = 'manager' and aud = 'division' and division = public.my_division())));
+-- attachments (photos / files) on an announcement: [{ n: name, u: address, ty: type, sz: bytes }], files in the ann-files bucket
+alter table public.announcements add column if not exists files jsonb not null default '[]'::jsonb;
+insert into storage.buckets (id, name, public, file_size_limit) values ('ann-files', 'ann-files', true, 26214400)
+  on conflict (id) do update set public = true, file_size_limit = 26214400;
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and public.my_role() in ('manager','admin','owner'));
 drop policy if exists "delete announcements" on public.announcements;
 create policy "delete announcements" on public.announcements for delete to authenticated
   using (author = auth.uid() or public.my_role() = 'owner');
+
+-- ---------- social media library (menus > Social media): photos and videos reps can post ----------
+create table if not exists public.social_posts (
+  id bigint generated always as identity primary key,
+  author uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  lib text not null check (lib in ('recruit','sell')),
+  caption text not null default '' check (length(caption) <= 2000),
+  files jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.social_posts enable row level security;
+grant select, insert, delete on public.social_posts to authenticated;
+drop policy if exists "read social" on public.social_posts;
+create policy "read social" on public.social_posts for select to authenticated using (public.my_role() is not null);
+drop policy if exists "add social" on public.social_posts;
+create policy "add social" on public.social_posts for insert to authenticated with check (author = auth.uid() and public.my_role() in ('admin','owner'));
+drop policy if exists "remove social" on public.social_posts;
+create policy "remove social" on public.social_posts for delete to authenticated using (author = auth.uid() or public.my_role() = 'owner');
 
 -- ---------- app usage ----------
 create table if not exists public.usage (

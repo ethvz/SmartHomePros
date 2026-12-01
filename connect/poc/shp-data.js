@@ -67,8 +67,11 @@
   function norm(r) {
     if (!r) return null;
     var role = ROLES[r.role] ? r.role : 'rep', apps = Object.assign({}, ALL_APPS, r.apps || {});
-    return { id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
-      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: role === 'owner' && !r.promoted,
+    /* the founding owner can look at the app as a rep, manager or admin (this device only; the server still knows them as owner) */
+    var real = role, founder = real === 'owner' && !r.promoted, canView = founder || (ART && real === 'owner'), va = canView ? get('viewas', null) : null;   /* (the artifact's own owner is Ethan too) */
+    if (va && ROLES[va] && va !== real) role = va;
+    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
+      role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
@@ -138,7 +141,11 @@
     events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
     usageRows: function () { return Promise.resolve(get('use', []).filter(function (e) { return e.t > Date.now() - 31 * 864e5; }).map(function (e) { return { u: e.u, d: dayNum(new Date(e.t)), a: e.a, n: 1 }; })); },
     anns: function () { return Promise.resolve(get('ann2', [])); },
-    post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); }
+    upload: function (f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(err('Couldn’t read ' + (f.name || 'that file'))); }; r.readAsDataURL(f.blob || f); }); },
+    post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); },
+    socs: function () { return Promise.resolve(get('soc', [])); },
+    socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
+    socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); }
   };
 
   /* =====================================================================================================================
@@ -214,7 +221,25 @@
     events: function (list) { return SB.rest('usage', { method: 'POST', body: list.map(function (e) { return { a: e.a, t: new Date(e.t).toISOString() }; }) }); },
     usageRows: function () { return SB.rest('rpc/usage_summary', { method: 'POST', body: {} }).then(function (a) { return (a || []).map(function (x) { return { u: x.u, d: dayNum(new Date(x.d + 'T12:00:00')), a: x.a, n: x.n }; }); }); },
     anns: function () { return SB.rest('announcements?select=*&order=created_at.desc&limit=100'); },
-    post: function (a) { delete a.author; return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }); }
+    post: function (a) { delete a.author; if (!a.files || !a.files.length) delete a.files;
+      return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
+        function (e) { if (a.files && /files/i.test(e.message)) throw err('Attachments need the latest database update (supabase.sql). Post without files for now.'); throw e; }); },
+    /* social media library (social_posts): everyone reads, admins and the owner add, the author or an owner removes */
+    socs: function () { return SB.rest('social_posts?select=*&order=created_at.desc&limit=300').then(null, function () { return []; }); },
+    socPost: function (a) { delete a.author; return SB.rest('social_posts', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
+      function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
+    socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    /* an attachment: into the ann-files bucket under a random name; its public address comes back */
+    upload: function (f) {
+      var ext = (/\.([A-Za-z0-9]{1,6})$/.exec(f.name || '') || [, f.type === 'image/jpeg' ? 'jpg' : 'bin'])[1].toLowerCase();
+      var path = 'a/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '.' + ext;
+      return SB.tok().then(function (t) {
+        if (!t) throw err('Signed out');
+        return fetch(config.supabase.url + '/storage/v1/object/ann-files/' + path, { method: 'POST', headers: { apikey: config.supabase.key, Authorization: 'Bearer ' + t, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f.blob || f });
+      }).then(function (r) { if (!r.ok) throw err(r.status === 404 || r.status === 400 ? 'Attachments need the latest database update (supabase.sql).' : 'Couldn’t upload ' + (f.name || 'a file') + '. Try again.');
+        return config.supabase.url + '/storage/v1/object/public/ann-files/' + path; },
+        function (e) { if (e.shp) throw e; throw err('No connection. Check your signal and try again.'); });
+    }
   };
   function B() { return SERVER() && !ART ? SB : LOCAL; }
 
@@ -260,6 +285,8 @@
     server: SERVER, art: ART, recovering: false,
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
+    /* the founding owner's role preview: 'rep' | 'manager' | 'admin', or 'owner' for their own view again (the page reloads) */
+    viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */
     check: checkUp,
     signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
@@ -316,15 +343,30 @@
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
         return (r[0] || []).filter(function (a) { return SERVER() || lv >= 2 || a.author === me.id || a.aud === 'all' || a.division === me.team; })
           .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author);
-            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, read: !!read[a.id] || a.author === me.id }; })
+            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
           .sort(function (a, b) { return b.t - a.t; });
       });
     },
     post: function (a) {
       var div = /^div:/.test(a.aud) ? a.aud.slice(4) : null;
       var row = { author: me.id, aud: div ? 'division' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
-      return B().post(row).then(function (r) { D.track('post'); return r; });
+      /* attachments (photos come in already shrunk): uploaded first, then the post lists them { n: name, u: address, ty: type, sz: bytes } */
+      var fl = a.files || [];
+      return Promise.all(fl.map(function (f) { return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
+        .then(function (files) { if (files.length) row.files = files; return B().post(row); }).then(function (r) { D.track('post'); return r; });
     },
+    /* social media library: what admins added (the starter content is in shp-poc.js). lib: 'recruit' | 'sell' */
+    social: function () {
+      return B().socs().then(function (l) { return (l || []).map(function (a) { return { id: a.id, lib: a.lib, cap: a.caption || '', files: Array.isArray(a.files) ? a.files : [], t: Date.parse(a.created_at), mine: a.author === me.id }; })
+        .sort(function (a, b) { return b.t - a.t; }); });
+    },
+    socialPost: function (a) {
+      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can add to the library'));
+      var fl = a.files || [];
+      return Promise.all(fl.map(function (f) { return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
+        .then(function (files) { return B().socPost({ author: me.id, lib: a.lib === 'sell' ? 'sell' : 'recruit', caption: a.cap || '', files: files }); }).then(function (r) { D.track('social-add'); return r; });
+    },
+    socialDel: function (id) { return B().socDel(id); },
     markRead: function (id) { var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
     /* owners' controls: role (owners can make owners), apps, access. Nobody changes their own; the founding owner stays */
     setAccess: function (uid, o) {

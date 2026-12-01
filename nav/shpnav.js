@@ -89,7 +89,7 @@
         if (on) { close(); if (APP === 'home') toTop(); return; }
         if (a.soon) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); toast(a.soon + ' is coming soon'); return; }
         if (a.k === 'pitch' || a.k === 'recruit') try { localStorage.setItem('shpc_last', a.k); } catch (x) {}
-        leave(a.url, el);
+        leave(APP !== 'home' ? landing(a) : a.url, el);
       });
       w.appendChild(el);
     });
@@ -138,6 +138,7 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
     set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+    soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
   function shpBuild() {
@@ -152,6 +153,7 @@
     [].forEach.call(document.querySelectorAll('.more .sec[data-k][data-n]'), function (sec) {
       items.push({ k: sec.dataset.k, n: sec.dataset.n, go: function () { var m = document.querySelector('.more'); if (m && m.classList) m.classList.add('open'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     });
+    items.push({ k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } });
     items.push({ k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } });
     items.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
@@ -239,15 +241,28 @@
   }
   function frDecorate(m) {
     if (!m || !m.classList || !m.classList.contains('dw') || m.classList.contains('shpn')) return;
-    m.classList.add('shpn');
-    var inn = m.querySelector('.dw-in'); if (inn && !inn.querySelector('.shpn-apps')) inn.insertBefore(selector(), inn.firstChild);
-    var pn = m.querySelector('.dw-panel');
+    m.classList.add('shpn', 'shpn-dwc');
+    var inn = m.querySelector('.dw-in'), pn = m.querySelector('.dw-panel'), dock = H.classList.contains('shpn-hasrail');
+    /* iPads: the menu slides out of the side bar (its apps are on the bar); phones keep the app selector at the top */
+    if (dock) m.classList.add('shpn-dock');
+    else if (inn && !inn.querySelector('.shpn-apps')) inn.insertBefore(selector(), inn.firstChild);
+    /* the same layout as Fast Pitch's menu: logo + app name with What's new at the top, home / Custom flow as two tiles,
+       then the sections; Video Library, Social media, Feedback as quiet links along the bottom */
+    if (pn && inn && !pn.querySelector('.shpn-dwb')) {
+      var bh = document.createElement('div'); bh.className = 'shpn-dwb'; bh.innerHTML = LOGO + '<span>Fast Recruit</span>';
+      var wn = m.querySelector('.dw-wn'); if (wn) wn.parentNode.removeChild(wn);   /* What's new is in Settings now */
+      pn.insertBefore(bh, pn.firstChild);
+      var hd = m.querySelector('.dw-head'); if (hd) inn.insertBefore(hd, inn.querySelector('.shpn-apps') ? inn.querySelector('.shpn-apps').nextSibling : inn.firstChild);
+    }
     if (pn && corner) {   /* open out of the corner hamburger (it stays put; the menu card sits above it) */
       m.classList.add('shpn-rv');
       requestAnimationFrame(function () { fromBurger(pn); });
     }
     H.classList.add('shpn-open'); corner && corner.querySelector('.shpn-burger').setAttribute('aria-expanded', 'true');
   }
+  /* Recruit's Social media link: the shared library, Recruiting first */
+  document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.dw .dw-social, #drawer [data-shp-social]'); if (!t) return;
+    e.preventDefault(); e.stopPropagation(); social(t.getAttribute('data-shp-social') || (APP === 'pitch' ? 'sell' : 'recruit')); }, true);
   function frWatch() {
     /* the menu is added straight to <body> on open and removed on close: watch <body>'s children only (no subtree) */
     var mo = new MutationObserver(function (recs) {
@@ -353,14 +368,14 @@
   var emb = null, embReady = false, embQ = null;
   function embOn() { return !!(emb && emb.classList.contains('on')); }
   function embGy() { var g = rail && rail.querySelector('.shpn-rgear'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
-  function embMake(k, gy) {
+  function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
-    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
-  function embOpen(k) {
-    if (embOn()) { embClose(); return; }
-    var msg = { shp: 'embed-open', k: k, gy: embGy() };
-    if (!emb) { embMake(k, msg.gy); embQ = null; }
+  function embOpen(k, t) {
+    if (embOn()) { embClose(); if (k !== 'social') return; }
+    var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
+    if (!emb) { embMake(k, msg.gy, t); embQ = null; }
     else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
     emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); backSync();
   }
@@ -373,7 +388,25 @@
     if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
     if (e.data.shp === 'embed-ready') { embReady = true; if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
     else if (e.data.shp === 'embed-close') embClose(true);
+    else if (e.data.shp === 'embed-go' && typeof e.data.u === 'string' && /^(pitch|recruit)\/index\.html#[\w=\/-]*$|^index\.html\?pick#shp=\w+$/.test(e.data.u)) embGo(e.data.u, e.data.app);
   });
+  /* What's New (in Settings) took you somewhere: in this app, just go there; elsewhere, open that app */
+  function embGo(u, app) {
+    embClose(true); close();
+    var hash = u.slice(u.indexOf('#'));
+    if (app === APP) { if (location.hash === hash) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = hash; return; }
+    try { if (app === 'pitch' || app === 'recruit') { localStorage.setItem('shpc_last', app); sessionStorage.setItem('shp_asm', String(Date.now())); } } catch (x) {}
+    leave(ROOT + u);
+  }
+  /* Social media library (every menu): the SHP page's library, over the app; lib 'recruit' | 'sell' */
+  function social(lib) {
+    lib = lib || (APP === 'pitch' ? 'sell' : 'recruit');
+    if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcSocial) window.shpcSocial(lib); }, 200); return; }
+    close(); setTimeout(function () { embOpen('social', lib); }, 120);
+  }
+  /* a dot on the gear while there's something new in What's New (the SHP page keeps shpc_wnnew) */
+  function wnDot() { var on = false; try { on = localStorage.getItem('shpc_wnnew') === '1'; } catch (e) {} H.classList.toggle('shp-wnnew', on); }
+  if (APP !== 'home') { wnDot(); addEventListener('storage', function (e) { if (e.key === 'shpc_wnnew') wnDot(); }); }
   /* back shows only when there is somewhere to go back to */
   function canBack() {
     if (embOn()) return true;
@@ -399,8 +432,12 @@
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
     toTop();
   }
+  function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
+  /* another app always opens on its landing page (Fast Recruit would otherwise pick up where you left it) */
+  function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
   function railHome() {
-    if (APP !== 'home') { leave(PICK); return; }   /* the house always means the SHP page; back covers the app's own pages */
+    /* in an app: first that app's own landing page, then (already there) the SHP page */
+    if (APP !== 'home') { if (canBack()) { embClose(true); appHome(); } else leave(PICK); return; }
     shpClose(); toTop();
   }
   function railGear() {
@@ -447,6 +484,7 @@
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
+      if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rgear') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railAcct();
       if (t.classList.contains('shpn-rback')) return railBack();
@@ -457,14 +495,12 @@
       var a = RAPPS.filter(function (x) { return x.k === k; })[0];
       if (a.ext) { close(); return; }   /* the link opens it outside the app */
       e.preventDefault();
-      if (k === APP) {   /* the app you are in: back to its own home */
-        if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome();
-        return; }
+      if (k === APP) { appHome(); return; }   /* the app you are in: back to its own home */
       if (t.classList.contains('shpn-roff')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
       try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
       /* the bar already looks like the next app's (its icon lit, no back), so nothing changes when it opens */
       [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
-      leave(a.url, t);
+      leave(landing(a), t);
     });
     railMe();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); });
@@ -575,7 +611,7 @@
     if (document.readyState === 'complete') ready(); else { addEventListener('load', ready); setTimeout(ready, 1400); }
   })();
 
-  window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe,
+  window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social,
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();

@@ -450,3 +450,14 @@ html.pp #stage #prScroll .ich-txt{left:36px!important;width:528px!important}
 html.pp #stage #prScroll .icm .ocm-col{top:calc(var(--ppNavT) + 20px)!important}
 html.pp #stage #prScroll .icm .dbm-h{left:16px!important}
 html.pp #stage #ocScroll .och-txt{left:36px!important;width:536px!important}   /* Overview: the same edge (it used to follow the logo) */
+
+/* DBCP head-to-head video (both cameras in one clip): full width, reasons below; the Why We Win card fits the phone */
+html.pp #dbVs .dbvs-v{left:16px!important;top:222px!important;width:568px!important;height:271px!important}
+html.pp #dbVs .dbvs-v~.dbwin{top:529px!important}
+html.pp #dbVs .dbwc-c{width:calc(100% - 24px)!important;max-height:calc(100% - 160px);padding:28px 22px 22px!important;border-radius:26px!important;overflow:auto}
+html.pp #dbVs .dbwc-c h3{font-size:30px!important;margin-right:56px!important}
+html.pp #dbVs .dbwc-c ul{font-size:18px!important}
+html.pp #dbVs .dbwc-im,html.pp #dbVs .dbwc-im.nar{flex-direction:column;gap:12px}
+html.pp #dbVs .dbwc-im img,html.pp #dbVs .dbwc-im.nar img{max-width:100%!important;max-height:none!important}
+html.pp #dbVs .dbwc-im.nar .dbwc-n{align-self:flex-start;max-width:none}
+html.pp #dbVs .dbwc-x{right:16px!important;top:16px!important;width:46px;height:46px}
