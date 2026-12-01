@@ -713,12 +713,13 @@
     if (document.readyState === 'complete') ready(); else { addEventListener('load', ready); setTimeout(ready, 1400); }
   })();
 
-  /* Pinch in on Fast Pitch's or Fast Recruit's home screen: the app shrinks under your fingers, the Dashboard sign shows behind it,
-     and letting go once it is small enough (or after a quick pinch) opens the Dashboard; otherwise it springs back. The app's own
-     outer box (#stage / #frame) moves with `scale` + `translate`, so its own fit (`transform`) is untouched. */
+  /* Pinch in on Fast Pitch's or Fast Recruit's home screen: the app shrinks into a card under your fingers with the real Dashboard
+     behind it (index.html?peek, loaded quietly while you're on the home screen); letting go once it is small enough (or after a quick
+     pinch) opens the Dashboard, otherwise it springs back. The app's own outer box (#stage) moves with `scale` + `translate`,
+     so its own fit (`transform`) is untouched. */
   (function pinchHome() {
     if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || !window.TouchEvent) return;
-    var box = function () { return document.getElementById(APP === 'pitch' ? 'stage' : 'frame'); };
+    var box = function () { return document.getElementById('stage'); };   /* both apps: the whole screen box (Recruit's #viewport inside it paints its black) */
     var atHome = function () {
       if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;
       if (APP === 'pitch') { var h = document.getElementById('p-home'), b = document.body;
@@ -726,39 +727,56 @@
       var F = window.FR, st = F && F.snapshot ? F.snapshot() : null;
       return !!(st && st.boot === 'ready' && st.nav === 'idle' && st.ui === 'none' && st.page === 'Home' && !(st.zoom > 1.001));
     };
-    var g = null, ptr = {}, sign = null;
+    var g = null, ptr = {}, dim = null, pf = null, since = 0, away = 0;
+    /* the Dashboard behind: made after a moment on the home screen, dropped after 20 s away (it costs memory) */
+    var peekMake = function () {
+      pf = document.createElement('iframe'); pf.className = 'shpn-peek'; pf.setAttribute('aria-hidden', 'true'); pf.setAttribute('tabindex', '-1'); pf.setAttribute('title', 'Dashboard');
+      pf.addEventListener('load', function () { if (pf) pf.classList.add('ok'); });
+      pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
+    };
+    setInterval(function () {
+      if (g || document.hidden) return; var now = Date.now();
+      if (atHome()) { away = 0; since = since || now; if (!pf && now - since > 1200) peekMake(); }
+      else { since = 0; away = away || now; if (pf && now - away > 20000) { pf.remove(); pf = null; } }
+    }, 600);
     addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
     ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
-    var put = function (c, anim) {
-      var el = g.el, ms = anim ? 240 : 0, k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1);
-      el.style.transition = anim ? 'scale ' + ms + 'ms cubic-bezier(.2,.8,.2,1), translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
+    var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
+    var put = function (c, anim, v) {
+      var el = g.el, ms = anim ? 240 : 0, k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1), ez = ms + 'ms cubic-bezier(.2,.8,.2,1)';
+      el.style.transition = anim ? 'scale ' + ez + ', translate ' + ez + ', opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
       el.style.scale = c === 1 ? '' : String(c);
       el.style.translate = c === 1 ? '' : ((g.P[0] - g.O[0]) * (1 - c)).toFixed(1) + 'px ' + ((g.P[1] - g.O[1]) * (1 - c)).toFixed(1) + 'px';
       var r = Math.min(1, (1 - c) * 5) * 34 / (k * Math.max(c, .2));
       el.style.clipPath = el.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + r.toFixed(1) + 'px)';
-      el.style.opacity = c >= 1 ? '' : String(Math.min(1, .25 + c));
-      var v = Math.max(0, Math.min(1, (1 - c) * 3.2));
-      sign.style.transition = anim ? 'opacity ' + ms + 'ms ease, scale ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none';
-      sign.style.opacity = String(v); sign.style.scale = String(.86 + .14 * v);
+      el.style.opacity = c >= 1 ? '' : String(Math.min(1, .3 + c));
+      if (v == null) v = Math.max(0, Math.min(1, (1 - c) / .42));   /* how far along: the Dashboard comes forward, the side bar goes */
+      var tr = anim ? 'opacity ' + ms + 'ms ease, scale ' + ez : 'none';
+      if (pf) { pf.style.transition = tr; pf.style.scale = String(.94 + .06 * v); }
+      if (dim) { dim.style.transition = tr; dim.style.opacity = String(g.live ? .62 * (1 - v) : Math.min(1, v * 1.6)); if (!g.live) dim.style.scale = String(.86 + .14 * v); }
+      chrome().forEach(function (x) { x.style.transition = tr; x.style.opacity = v ? String(1 - v) : ''; });
       g.c = c;
     };
     var clear = function () { var el = box(); if (el) { el.style.transition = el.style.scale = el.style.translate = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.zIndex = ''; }
-      if (sign) { sign.remove(); sign = null; } H.classList.remove('shpn-pinch'); };
+      if (dim) { dim.remove(); dim = null; } if (pf) { pf.style.transition = pf.style.scale = ''; }
+      chrome().forEach(function (x) { x.style.transition = x.style.opacity = ''; }); H.classList.remove('shpn-pinch'); };
     addEventListener('touchstart', function (e) {
       if (g || e.touches.length !== 2 || !atHome()) return;
       var el = box(); if (!el) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect();
-      var m0 = mid(e.touches);   /* shrinks toward the fingers, from low on the screen, so the Dashboard sign shows above it */
-      g = { el: el, d0: gap(e.touches), t0: Date.now(), c: 1, P: [m0[0], Math.max(m0[1], innerHeight * .74)], O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
+      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect(), m0 = mid(e.touches), live = !!(pf && pf.classList.contains('ok'));
+      /* shrinks toward the fingers, from low on the screen, so more of the Dashboard shows above it */
+      g = { el: el, d0: gap(e.touches), t0: Date.now(), c: 1, P: [m0[0], Math.max(m0[1], innerHeight * .74)], live: live,
+        O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
       /* the first finger may have started a swipe: the app lets it go */
       Object.keys(ptr).forEach(function (id) { var t = ptr[id]; g.ids.push(+id);
         try { (t && t.isConnected ? t : document.body).dispatchEvent(new PointerEvent('pointercancel', { pointerId: +id, pointerType: 'touch', bubbles: true })); } catch (x) {} });
-      if (!sign) { sign = document.createElement('div'); sign.className = 'shpn-pdash'; sign.setAttribute('aria-hidden', 'true');
-        sign.innerHTML = RI.house + '<span>Dashboard</span>'; el.parentElement.insertBefore(sign, el); }
+      if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
+        if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }   /* not loaded yet: the Dashboard sign */
+        if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
       el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
     }, { capture: true, passive: false });
     addEventListener('touchmove', function (e) {
@@ -770,14 +788,14 @@
     var end = function (e) {
       if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
       var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
-      if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away, the sign comes forward */
-        put(Math.min(gg.c, .5), true); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
-        setTimeout(function () { location.href = PICK; }, 230);
+      if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
+        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
-      put(1, true); setTimeout(function () { if (!g) clear(); }, 260); g = null;
+      put(1, true, 0); setTimeout(function () { if (!g) clear(); }, 260); g = null;
     };
     addEventListener('touchend', end, true); addEventListener('touchcancel', end, true);
-    addEventListener('pageshow', function (e) { if (e.persisted) { g = null; clear(); } });
+    addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social,

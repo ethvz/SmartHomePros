@@ -42,7 +42,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
   Apps fit right of the bar: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`). Phones keep the corner.
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
-  #stage / #frame shrinks with `scale` + `translate`, a Dashboard sign shows behind; Pitch's 3D Home and other pages keep their own pinch).
+  #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   The SHP page has no side bar: its header is menu (hamburger), title, stories, All announcements, settings, your photo.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens

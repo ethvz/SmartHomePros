@@ -11,7 +11,8 @@ img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}</style>
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,.annx,.story,.evp,.wov,#lyBtn,.mc,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
-html.shp-embed .gmenu [data-m="rearrange"]{display:none!important}</style>
+html.shp-embed .gmenu [data-m="rearrange"]{display:none!important}
+html.shp-peek,html.shp-peek *{pointer-events:none!important}html.shp-peek :is(.upd,.toast,.pz-sh){display:none!important}</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
@@ -48,6 +49,8 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 (function () {
   /* inside an app (?embed, nav/shpnav.js): only Account settings / the gear menu show, over the app */
   if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('shp-embed');
+  /* inside an app, behind its home screen while you pinch back to the Dashboard (nav/shpnav.js pinchHome): a look only, no taps, no pop-ups */
+  if (/[?&]peek\b/.test(location.search)) document.documentElement.classList.add('shp-peek');
   /* launch setting (Settings → Open on launch): 'home' (default: the SHP page), 'last', or an app */
   var last = null, mode = 'home'; try { last = localStorage.getItem('shpc_last'); mode = localStorage.getItem('shpc_launch') || 'home'; } catch (e) {}
   var to = mode === 'last' ? last : mode;
@@ -829,7 +832,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=b2a2a94c">
+<link rel="stylesheet" href="nav/shpnav.css?v=c37d308d">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=16">
 </head>
 <body>
@@ -1121,7 +1124,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   var paintDl0 = paintDl; paintDl = function () { paintDl0(); updPaint(); };
   (function () {
     var force = /[?&]dltest\b/.test(location.search);
-    if ((!OK && !force) || !navigator.onLine) return;
+    if ((!OK && !force) || !navigator.onLine || document.documentElement.classList.contains('shp-peek')) return;
     var txt = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); };
     Promise.all([txt('pitch/offline.json'), txt('recruit/sw.js')]).then(function (a) {
       var v = ''; try { v = String(JSON.parse(a[0]).v); } catch (e) {}
@@ -1961,9 +1964,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=5" defer></script>
 <script src="connect/poc/shp-data.js?v=15" defer></script>
-<script src="connect/poc/shp-poc.js?v=20" defer></script>
+<script src="connect/poc/shp-poc.js?v=21" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=b2a2a94c" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=c37d308d" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

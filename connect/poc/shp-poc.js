@@ -1025,6 +1025,7 @@
     wnSetup();
     if (EMB) { embed(); return; }
     annPlus(); calSetup();
+    if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
