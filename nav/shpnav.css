@@ -384,6 +384,8 @@ html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top:
 html.shpn-pitch.shpn-hasrail .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }
 /* the early copy of the bar never animates in */
 html.shpn-rpre .shpn-pre, html.shpn-rpre .shpn-pre * { transition: none !important; animation: none !important; }
+/* the live bar waits, hidden under the early copy, until it can swap in without a flicker (nav/shpnav.js railInit) */
+html.shpn-rpre body > :is(.shpn-rail, .shpn-rtg) { visibility: hidden; }
 /* Fast Recruit, side bar hidden: its section menu lines up under the floating show + back buttons (same centre line), and its
    own collapse button sits one section-gap above the first section, one button-gap below back */
 html.shpn-recruit { --shpn-rcy: 130px; }

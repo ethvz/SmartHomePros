@@ -614,6 +614,11 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .meb { overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
 .meb .pz-av { width: 100% !important; height: 100% !important; font-size: clamp(14px, 1.9vmin, 17px) !important; border-radius: 50%; }
 body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the bell and gear never shift when it appears */
+/* phones: the gear folds into your photo (one button opens Settings; your name at its top opens Account settings); a new What's New entry rings the photo */
+@media (max-width: 599px), (max-height: 599px) {
+  body.pz-in-ok .brand .gear { display: none; }
+  html.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 0 2px rgb(5,229,175), 0 2px 10px rgba(0,0,0,.3); }
+}
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
@@ -960,7 +965,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 .mm .mw { font-size: 12px; }
 @media (max-width: 600px) { .bar { top: calc(34px + var(--l) * 18px); height: 16px; line-height: 16px; font-size: 11px; } .dc { padding-top: calc(34px + var(--ln) * 18px); } }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=32c9b613">
+<link rel="stylesheet" href="nav/shpnav.css?v=5132a189">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=18">
 </head>
 <body>
@@ -1410,7 +1415,11 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
   allBtn.addEventListener('click', function () { openGrid(allBtn); });
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
-  $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (window.shpcAccount) shpcAccount(); });
+  /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
+  var mebOne = function () { return Math.min(innerWidth, innerHeight) < 600 && document.body.classList.contains('pz-in-ok'); };
+  var mebLabel = function () { $('.brand .meb').setAttribute('aria-label', mebOne() ? 'Settings' : 'Account settings'); };
+  mebLabel(); addEventListener('resize', mebLabel); new MutationObserver(mebLabel).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (mebOne()) { $('.gear').click(); return; } if (window.shpcAccount) shpcAccount(); });
 
   /* ---------- every announcement: grid ---------- */
   var ax = $('.annx'), axGr = $('.gr', ax), axOpener = null;
@@ -1864,7 +1873,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
   function place() { if (document.documentElement.classList.contains('shp-embed')) { var gy = window.shpcEmbGy || innerHeight - 20; menu.style.right = 'auto'; menu.style.left = '10px'; menu.style.top = Math.max(10, gy - menu.offsetHeight) + 'px'; return; }   /* over an app: beside the bar's gear */
     var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rme');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
     if (rg) { var a = rg.getBoundingClientRect(); menu.style.right = 'auto'; menu.style.left = (a.right + 10) + 'px'; menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
-    menu.style.left = ''; var r = gear.getBoundingClientRect(); menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
+    menu.style.left = ''; var r = (gear.offsetParent ? gear : ($('.brand .meb') || gear)).getBoundingClientRect();   /* phones: under your photo (the gear is folded into it) */ menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
   function openMenu() { place(); menu.classList.add('on'); gear.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('button', menu).focus({ preventScroll: true }); }, 40); }
   function closeMenu(back) { if (!menu.classList.contains('on')) return; menu.classList.remove('on'); gear.setAttribute('aria-expanded', 'false'); if (back) gear.focus({ preventScroll: true }); }
   gear.addEventListener('click', function (e) { e.stopPropagation(); if (menu.classList.contains('on')) closeMenu(); else openMenu(); });
@@ -2090,11 +2099,11 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 <script src="connect/hero/hero.js?v=11" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=6" defer></script>
+<script src="connect/whatsnew.js?v=7" defer></script>
 <script src="connect/poc/shp-data.js?v=15" defer></script>
 <script src="connect/poc/shp-poc.js?v=21" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=32c9b613" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=5132a189" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

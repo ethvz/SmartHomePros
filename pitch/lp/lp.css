@@ -213,3 +213,47 @@
 #stage.phl .ocm-cap b{font-size:34px}
 #stage.phl .ocm-cap span{font-size:19px;line-height:1.3;color:rgba(255,255,255,.8)}
 #stage.phl .ocm-cap em,#stage.phl .ocm-cap small{font-size:17px;line-height:1.3}
+
+/* ================= sales pages (#stage.lps) ================= */
+/* the iPad layout at full canvas size (about 1.6x the fitted size) instead of squeezed into one screen: the page keeps its 1032-tall
+   layout and #screen scrolls it; a spacer keeps the last content above the bar */
+#stage.lps #screen{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+#stage.lps #screen::-webkit-scrollbar{display:none}
+#stage.lps .page.on{--H:1032px;bottom:auto!important;height:1032px!important}
+#stage.lps #screen::after{content:'';display:block!important;position:absolute;left:0;right:auto;bottom:auto;top:var(--lpH,1032px);width:1px;height:var(--lpS,84px);background:none;pointer-events:none}
+#stage.lps .page.on{height:var(--lpH,1032px)!important}
+/* photo heroes, placeholders and pages that scroll inside themselves (Military, Awards, Yard sign, Videos): one screen, laid out at the
+   screen's own height, so there is only one scroll; Verify a Rep a little taller */
+#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on)){--lpH:var(--H)}
+#stage.lps :is(#p-install,#p-map,#p-monitoring,#p-birdseye,#p-preview,#p-military,#p-awards,#p-sign,#p-videos).on{--H:unset}
+#stage.lps:is(:has(#p-install.on),:has(#p-map.on),:has(#p-monitoring.on),:has(#p-birdseye.on),:has(#p-preview.on),:has(#p-military.on),:has(#p-awards.on),:has(#p-sign.on),:has(#p-videos.on)) #screen::after{display:none!important}
+#stage.lps:has(#p-verify.on){--lpV:max(820px,var(--H));--lpH:var(--lpV)}
+#stage.lps #p-verify.on{--H:var(--lpV)}
+
+/* Pricing: taller kit cards with the price columns closer to a smaller kit picture, a wider "Best option if" panel */
+#stage.lps:has(#p-pricing.on){--lpH:1520px}
+#stage.lps #p-pricing .kit{height:460px!important}
+#stage.lps #p-pricing .kit:nth-child(1),#stage.lps #p-pricing.no4 .kit:nth-child(1){top:96px!important}
+#stage.lps #p-pricing .kit:nth-child(2),#stage.lps #p-pricing.no4 .kit:nth-child(2){top:576px!important}
+#stage.lps #p-pricing .kit:nth-child(3){top:1056px!important}
+#stage.lps #p-pricing .kit .kv{transform:scale(.62);top:96px}
+#stage.lps #p-pricing .kit h4{left:290px!important;top:28px!important}
+#stage.lps #p-pricing .kit .ln{left:290px!important;right:370px!important;top:84px!important}
+#stage.lps #p-pricing .kc{top:100px!important}
+#stage.lps #p-pricing .kc[style*="left:380px"]{left:290px!important;width:190px}
+#stage.lps #p-pricing .kc[style*="left:600px"]{left:494px!important;width:180px}
+#stage.lps #p-pricing .kc[style*="left:800px"]{left:686px!important;width:186px}
+#stage.lps #p-pricing .kbf{width:342px;gap:12px}
+#stage.lps #p-pricing .kc .v{white-space:nowrap;font-size:34px}
+/* Reviews: taller cards for the bigger review text */
+#stage.lps #p-reviews .rv2-sc{height:372px!important}
+#stage.lps #p-reviews .rv2-sc .rc{height:auto!important}
+/* Patents: two lines of title above a slimmer seal and abstract */
+#stage.lps #p-patents .pc h4{max-height:2.5em}
+#stage.lps #p-patents .pc .seal{width:34px;height:34px}
+#stage.lps #p-patents .pc .ab{height:34px;left:66px}
+/* Videos and Packages: tighter tracking / one line so the labels keep clear of the play buttons and the next row */
+#stage.lps #p-videos .mt em{letter-spacing:.4px}
+#stage.lps #p-videos .vl2-c:not(.big) .pl{top:34%}
+#stage.lps #p-videos .vl2-c:not(.big) .mt{left:18px;right:18px;bottom:14px}
+#stage.lps #p-packages .pk-fine{white-space:nowrap}

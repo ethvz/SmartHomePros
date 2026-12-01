@@ -382,7 +382,7 @@
     var m = null; try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
     var b = rail.querySelector('.shpn-rme'), ph = m && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av || '');
     var ini = m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '';
-    b.innerHTML = ph ? '<img src="' + m.av + '" alt="" draggable="false">' : ini ? '<span>' + ini.replace(/[<>&"]/g, '') + '</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>';
+    b.innerHTML = ph ? '<img src="' + m.av + '" alt="" draggable="false" decoding="sync">' : ini ? '<span>' + ini.replace(/[<>&"]/g, '') + '</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>';
     b.classList.toggle('shpn-rph', !!ph);
     b.setAttribute('aria-label', 'Settings' + (m && m.n ? ' for ' + m.n : ''));
     railCache();
@@ -580,7 +580,13 @@
   }
   function railInit() {
     makeRail(); railSync(); backSync();
-    [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre');
+    /* swap the early copy for the live bar only once the live one's photo has decoded, so the bar never flickers (nav/shpnav.css
+       keeps the live bar hidden under the copy until then) */
+    var swapped = false, swap = function () { if (swapped) return; swapped = true;
+      [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre'); };
+    var im = rail.querySelector('.shpn-rme img');
+    if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
+    else swap();
     railCache();
     setInterval(function () { if (!document.hidden) backSync(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);

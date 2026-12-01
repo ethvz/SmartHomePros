@@ -30,12 +30,19 @@ html.pp #bar #hmode button:active,html.pp #bar #homeX .bbtn:active,html.pp #barR
 
 /* Home: one row = the four categories on the left (12-412), Tiles | 3D Home in the bottom-right corner (422-588). Burger + logo are at the top;
    About / Videos / Yard Sign live in the menu only (the old #homeX pill is gone, nav/shpnav.css) */
-html.pp #bar #hmode{left:auto!important;right:16px!important;transform:none!important;bottom:var(--ppB)!important}
-html.pp #bar #hmode button{width:78px!important}
-html.pp #bar #hmode i{top:5px!important;left:5px!important;width:78px!important;height:58px!important;border-radius:29px!important}
-html.pp #bar #hmode.d3 i{transform:translateX(80px)!important}
-html.pp #bar.home #barRight.pnav{left:16px!important;right:auto!important;transform:none!important;bottom:var(--ppB)!important;width:calc(100% - 16px - 16px - 166px - 10px)!important;box-sizing:border-box;justify-content:space-between}
-html.pp #bar.home #barRight.pnav .bbtn{flex:1 1 0!important;width:auto!important;min-width:0}
+/* Tiles | 3D Home: top right, level with the burger, plain icons + labels (no pill); the one you're on is green (owner 2026-12-01) */
+html.pp body #bar #hmode{left:auto!important;right:10px!important;transform:none!important;bottom:auto!important;top:calc(11px + var(--ppB) + 68px - var(--H))!important;
+  background:none!important;box-shadow:none!important;padding:0!important;gap:0!important}
+html.pp body #bar #hmode button{width:78px!important;height:68px!important;color:rgba(255,255,255,.62)!important;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html.pp body #bar #hmode button.on{color:#05e5af!important}
+html.pp body #bar #hmode button{flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:0!important}
+html.pp body #bar #hmode button svg{width:24px!important;height:24px!important}
+html.pp body #bar #hmode button span{font-size:14px!important;white-space:nowrap}
+html.pp body #bar #hmode i{display:none!important}
+/* the four categories: the whole footer width, taller, bigger labels */
+html.pp body #bar.home #barRight.pnav{left:16px!important;right:16px!important;transform:none!important;bottom:var(--ppB)!important;width:auto!important;box-sizing:border-box;justify-content:space-between;border-radius:37px!important}
+html.pp body #bar.home #barRight.pnav .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:64px!important;border-radius:32px!important}
+html.pp body #bar.home #barRight.pnav .bbtn span{font-size:16px!important}
 html.pp #bar #homeX{left:auto!important;right:16px!important;transform:none!important}
 html.pp #bar #homeX .bbtn{width:84px!important}
 html.pp #homeX .hxi{width:84px!important;height:58px!important;border-radius:29px!important;transform:translateX(calc(var(--hxi)*86px))!important}
@@ -129,7 +136,8 @@ html.pp #vlp video{width:100%;height:auto;max-height:100%}
 /* ---------- Home ---------- */
 html.pp #homeTrack{height:calc(var(--H) - var(--ppHomeFoot))!important}
 html.pp #p-home .hpane{height:calc(var(--H) - var(--ppHomeFoot))!important}
-html.pp #homeAll .hall-h{left:244px!important;right:20px!important;top:33px!important;height:auto!important;text-align:left}   /* the eyebrow, right of the top corner */
+html.pp #homeAll .hall-h{left:244px!important;right:186px!important;top:22px!important;height:auto!important;text-align:left}   /* the eyebrow, between the top corner and Tiles | 3D Home (two lines) */
+html.pp #homeAll .hall-h .eb{white-space:normal!important;line-height:1.45!important}
 html.pp #homeAll .hall-h h1{display:none}
 html.pp #allTiles .ht .cl{font-size:16px!important;line-height:1.12;bottom:6%!important;padding:0 4px}
 html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
@@ -204,7 +212,9 @@ html.pp #ppTopShade::after{content:"";position:absolute;left:0;right:0;top:0;hei
   -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
 html.pp #ppTopShade.up::after{opacity:1}
 /* the Home page's pinned title overlay (#lpT, its eyebrow): right of the top corner */
-html.pp #lpT{transform:translate(220px,7px)}
+html.pp body #lpT{left:236px!important;width:190px!important;transform:none!important;top:11px!important;height:68px!important}
+html.pp body #lpT .lpl{left:0!important;right:0!important;top:0!important;bottom:0!important;display:flex;align-items:center;justify-content:center;text-align:center}
+html.pp body #lpT .lpl .eb{white-space:normal!important;line-height:1.45!important;font-size:12px!important;letter-spacing:2px!important}
 /* (History / Videos / About / Awards headings: below the corner band via --bt, pp/brand.css) */
 /* camera pages (OCP / DBCP tabs): headings that start in the corner band flow around it (a float the height of the band),
    or start below it */

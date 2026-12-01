@@ -25,7 +25,7 @@ def stamp():
     for rel in PAGES:
         p = os.path.join(ROOT, rel); s = open(p, encoding='utf-8').read()
         n = len(PAT.findall(s))
-        assert n == 2, 'navstamp: expected the css + js include in %s, found %d' % (rel, n)
+        assert n in (2, 3), 'navstamp: expected the css + js include (+ an early css) in %s, found %d' % (rel, n)   # Fast Pitch also loads the css in its head (shpnavc)
         t = PAT.sub(lambda m: m.group(1) + '?v=' + v, s)
         if t != s:
             open(p, 'w', encoding='utf-8').write(t)
