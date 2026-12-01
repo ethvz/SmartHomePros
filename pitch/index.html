@@ -2707,10 +2707,13 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   const ipp=!pp && IPPON && vh>vw*1.05 && Math.min(vw,vh)>=500; document.documentElement.classList.toggle('ipp',ipp);
   /* iPhone landscape: the same widening, uncapped, so the stage fills the much wider screen (no side bars) and keeps the iPad layout */
   const phl=!pp&&!ipp&&vw>vh&&!tablet;
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?Math.round(Math.max(1376,1032*vw/vh)):1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):1032;
+  /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
+     canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
+  let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
+  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:1032;
   st.classList.toggle('phl',phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
-  const sc=Math.min(vw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; window.LYB={sc,cx:sb.x+vw/2,cy:sb.y+vh/2};
-  st.style.left=(sb.x+vw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`; }
+  const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px');
+  st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`; }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit);setTimeout(fit,300);fit();
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);
 /* crash breadcrumbs: remember where the app was every second; if the last session ended without a clean exit, show where in the logo-tap readout */
@@ -6305,3 +6308,5 @@ body.hd3 #bar #hmode{background:none!important;box-shadow:none!important;-webkit
 body.hd3 #bar #hmode button{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)}
 body.hd3 #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 </style>
+<!-- iPhone landscape layout (#stage.phl), last so it wins -->
+<link rel="stylesheet" href="lp/lp.css?v=1">

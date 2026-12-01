@@ -489,3 +489,18 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 .pz-okta p { margin: 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.78); }
 .pz-okta b { color: #fff; font-weight: 600; }
 .pz-okta button { all: unset; color: rgb(5,229,175); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- iPhone landscape (≈330-430 px tall): thinner frame round the sheets; Account settings side by side ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pz-sh { padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px); }
+  .pz-sh .hd { padding: 14px 16px 8px 22px; }
+  .pz-sh .bd { padding: 0 18px 16px; }
+  .pz-sh.acct .pn { width: min(760px, 100%); }
+  .pz-acct { display: grid; grid-template-columns: minmax(200px, 34%) minmax(0, 1fr); align-items: start; gap: 12px 18px; }
+  .pz-acct > .pz-ap { grid-row: span 3; position: sticky; top: 0; }
+  .pz-acct > :not(.pz-ap) { grid-column: 2; }
+  .pz-aph, .pz-aph .pz-av.xl { width: 88px; height: 88px; }
+  .pz-ap .nm { margin-top: 10px; }
+  .pz-srch { flex-basis: 320px; }
+  .soc-g { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }   /* Social media: a fourth (fifth) column of posts */   /* Admin: the search keeps its whole placeholder; the division filter wraps under it */
+}

@@ -835,9 +835,66 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .wf.nw, .wsm, .card.book.nope { animation-duration: .01s; }
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
+
+/* ---- light edges (owner 2026-12-01): only a little edge fade; menus and the header float on the content, shadowed text instead of boxes ---- */
+.bg::before { background: linear-gradient(180deg, rgba(var(--dusk), .42) 0%, rgba(var(--dusk), .12) 16%, rgba(var(--dusk), .08) 60%, rgba(var(--dusk), .5) 88%, rgba(var(--dusk), .82) 100%); }
+.hscene::before { height: calc(var(--sat) + 76px); background: linear-gradient(180deg, rgba(0,0,0,.26), rgba(0,0,0,0)); }
+.hscene::after { background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.5) 18%, rgba(0,0,0,.86) 40%, #000 62%); }
+html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.brand .t b { text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 2px 14px rgba(0,0,0,.5); }
+.brand .t .mk.shpm { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)) drop-shadow(0 2px 10px rgba(0,0,0,.4)); }
+.hbm, .gear, .annb, .brand .annp { background-color: rgba(14,18,21,.56); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.3); }   /* darker glass: the buttons read on the bright street without a fade */
+.meb { box-shadow: 0 0 0 1.5px rgba(255,255,255,.28), 0 2px 10px rgba(0,0,0,.3); }
+.card .sh { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 58%, rgba(0,0,0,.8) 100%); }
+.card .bd .tx { text-shadow: 0 1px 2px rgba(0,0,0,.5), 0 2px 12px rgba(0,0,0,.35); }
+.story .stage::after { background: linear-gradient(180deg, rgba(0,0,0,.34), transparent 15%, transparent 85%, rgba(0,0,0,.28)); }
+
+/* ---- iPhone landscape (≈330-430 px tall): small header, the four apps fill the screen, nothing under 11 px ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero { --peek: 0px; padding-top: calc(var(--sat) + 8px); padding-bottom: max(10px, var(--sab)); }
+  html.shpn-home.shpn-float body .hero .brand { padding-top: calc(var(--sat, 0px) + 8px); padding-bottom: 6px; }
+  html.shpn-home.shpn-float body .hero .shpn-hdrsp { margin-bottom: -6px; }
+  .brand { gap: 10px; }
+  .brand .t b { font-size: clamp(22px, 2.9vw, 26px); } .brand .t .mk.shpm { height: 30px !important; }
+  /* stories: bigger circles, and they show on the smallest phones too (the bell drops its label, as on narrow iPads) */
+  .brand .news { display: flex; }
+  .brand .sc { width: 52px; } .brand .sc .ring { padding: 2.5px; } .brand .sc .ring b { inset: 2.5px; }
+  .brand .sc.bye { margin-left: -10px; }
+  .annb { width: 44px; padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
+  .hbm, .gear, .meb, .annb { width: 44px; height: 44px; }
+  .spacer { flex: none; min-height: 0; height: 8px; }
+  .cards { flex: 1 1 auto; height: auto; min-height: 220px; }
+  .card { border-radius: 22px; }
+  .card .bd { padding: 14px; }
+  .card .ey { font-size: 14px; }
+  .card .nm { font-size: clamp(22px, 2.9vw, 27px); }
+  .card .ln { font-size: 14px; line-height: 1.3; height: 2.6em; }
+  .card .go { display: none; }   /* as on upright phones: the name and line get the tile's full width (the whole tile is the button) */
+  .card .last, .card .tag { top: 12px; right: 12px; font-size: 12px; }
+  .more { padding-top: 6px; padding-bottom: calc(var(--sab) + 24px); }
+  .more .in { --wgap: 12px; }
+  /* nothing important under 11 px */
+  .wq b { font-size: clamp(11.5px, 5.4cqmin, 14px); } .cc span, .ne small { font-size: clamp(11.5px, 4.4cqmin, 13px); }
+  .c1 small, .cc small, .ct small, .c1 span { font-size: clamp(11.5px, 4.6cqmin, 13px); } .ct span { font-size: clamp(11.5px, 3cqmin, 13.5px); }
+  .wt { font-size: 13px; }
+  .bar { font-size: 12px; } .dc .mo { font-size: 12px; } .mh { font-size: 12px; } .pl { font-size: 12.5px; }
+  /* menus and panels: less frame, more content */
+  .gmenu button { min-height: 46px; }
+  .sheet { padding: calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 10px) calc(var(--sal) + 14px); }
+  .sheet .hd { padding: 14px 18px 2px 22px; } .sheet h2 { font-size: 24px; } .sheet .lb { margin-top: 14px; }
+  .sheet .bdy { padding: 0 18px 16px; }
+  .wov { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px); }
+  .annx .hd { padding-top: calc(var(--sat) + 10px); padding-bottom: 10px; } .annx h2 { font-size: 26px; }
+  /* story viewer: the picture gets the height the header and buttons used to take */
+  .story .top { padding-top: calc(var(--sat) + 8px); }
+  .story .who { margin-top: 8px; }
+  .story .view { top: calc(var(--sat) + 70px); bottom: calc(var(--sab) + 62px); }
+  .story .foot { bottom: calc(var(--sab) + 10px); }
+  .story .foot button { height: 44px; } .story .foot .zb { width: 44px; }
+}
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=739df800">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=16">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=17">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>

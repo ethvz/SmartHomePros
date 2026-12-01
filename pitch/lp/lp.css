@@ -1,0 +1,4 @@
+/* iPhone landscape (#stage.phl) layout. Every rule is scoped to #stage.phl.
+   The stage runs edge to edge, 660 tall x ~1430 wide (fit() in index.html), so the iPad layouts show ~1.6x larger than before.
+   #screen stays 1376 wide at left:var(--gx); --lpx is the side margin (Dynamic Island) in canvas px: keep taps and text inside it.
+   Sections are as tall as the screen (var(--H)); text that matters is at least 19px here (11pt on the phone). */
