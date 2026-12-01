@@ -1419,8 +1419,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=0504b7d3">
-<script src="../nav/shpnav.js?v=0504b7d3" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=0f34cabd">
+<script src="../nav/shpnav.js?v=0f34cabd" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -3804,6 +3804,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   { let es = null;
     addEventListener('pointerdown', e => {
       if (menuEl || !e.isPrimary || e.pointerType === 'mouse' || !P || !current || (typeof overlay !== 'undefined' && overlay) || uiTop() !== 'none') return;
+      if (e.target.closest && e.target.closest('.shpn-rail, .shpn-rtg')) return;   // the Smart Home Pros side bar (its apps can be dragged) is not the page edge
       const sl = Math.max(0, current.layer.getBoundingClientRect().left);
       if (e.clientX > sl + 22 || e.clientX < 0) return;
       es = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, on: null }; e.stopPropagation();

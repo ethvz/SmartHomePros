@@ -829,7 +829,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=0504b7d3">
+<link rel="stylesheet" href="nav/shpnav.css?v=0f34cabd">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=16">
 </head>
 <body>
@@ -909,6 +909,10 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
       });
     };
     try { var o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); if (o) shpcOrder(o); } catch (e) {}
+    /* the side bar in the apps reorders the same apps: follow it when coming back (or from another tab) */
+    var re = function () { try { var o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); if (o) shpcOrder(o); } catch (e) {} };
+    addEventListener('storage', function (e) { if (e.key === 'shpc_order') re(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) re(); });
     setTimeout(function () { document.documentElement.classList.add('pz-wset'); }, 1500);   /* never keep the widgets hidden for long */
     /* widget sizes (s / m / l), shpc_wsz { data-k: size } */
     try { var z = JSON.parse(localStorage.getItem('shpc_wsz') || 'null'); if (z) [].forEach.call(I.children, function (w) { if (/^(s|m|l|xl)$/.test(z[w.dataset.k])) w.dataset.sz = z[w.dataset.k]; }); } catch (e) {}
@@ -1727,7 +1731,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 
   /* menu */
   function place() { if (document.documentElement.classList.contains('shp-embed')) { var gy = window.shpcEmbGy || innerHeight - 20; menu.style.right = 'auto'; menu.style.left = '10px'; menu.style.top = Math.max(10, gy - menu.offsetHeight) + 'px'; return; }   /* over an app: beside the bar's gear */
-    var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rgear');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
+    var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rme');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
     if (rg) { var a = rg.getBoundingClientRect(); menu.style.right = 'auto'; menu.style.left = (a.right + 10) + 'px'; menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
     menu.style.left = ''; var r = gear.getBoundingClientRect(); menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
   function openMenu() { place(); menu.classList.add('on'); gear.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('button', menu).focus({ preventScroll: true }); }, 40); }
@@ -1955,11 +1959,11 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/hero/hero.js?v=11" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=3" defer></script>
+<script src="connect/whatsnew.js?v=4" defer></script>
 <script src="connect/poc/shp-data.js?v=15" defer></script>
 <script src="connect/poc/shp-poc.js?v=20" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=0504b7d3" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=0f34cabd" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

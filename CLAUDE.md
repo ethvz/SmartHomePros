@@ -33,8 +33,10 @@ Vivint no longer sells solar: never show solar panels or solar products.
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
   It expects the Fast-Recruit checkout next to this repo (`../Fast-Recruit`) or set `FR_REPO`.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
-  the left edge (hide/show at the top, Vivint house = the Dashboard, back (only when there is somewhere to go back to); Fast Pitch /
-  Fast Recruit / Pulse / Conveyour; your photo = Account settings, gear = settings, hamburger = this page's menu). Hidden, the app is
+  the left edge. Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back (only when there is somewhere to go
+  back to); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
+  = Settings (one button: the account row at the top of Settings opens Account settings). Hide/show is a glass bubble just outside the
+  bar's top right. Hidden, the app is
   full width again with show + back floating top left. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
