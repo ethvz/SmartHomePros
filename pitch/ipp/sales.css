@@ -78,7 +78,7 @@ html.ipp .cmp td.c{border-width:0 5px 5px!important}
 html.ipp #p-reviews{--rcH:440px;--hH:calc(var(--H) - 40px - 18px - var(--rcH) - var(--isB) - 20px)}
 html.ipp #p-reviews .rv2-hero{left:24px;top:40px;width:984px;height:var(--hH)}
 html.ipp #p-reviews .rv2-hero img{object-position:50% 40%}
-html.ipp #p-reviews .rv2-hero i{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0) 32%),linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%)}
+html.ipp #p-reviews .rv2-hero i{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 24%),linear-gradient(0deg,rgba(0,0,0,.22),rgba(0,0,0,0) 22%)}
 html.ipp #p-reviews .rv2-sc{top:calc(40px + var(--hH) + 18px)!important;height:var(--rcH)}
 html.ipp #p-reviews .rv2-sc .rc{width:440px!important;height:var(--rcH)!important;padding:34px 34px!important;display:flex;flex-direction:column;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 html.ipp #p-reviews .rv2-sc .rc:active{transform:scale(.985)}

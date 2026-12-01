@@ -227,10 +227,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* (its own layer under the tab bar: drawn inside the bar it covered the bar's white glass and made the labels unreadable) */
   #pband { display: none; }
   html.pph #pband.on { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--sab, 0px) + 92px); z-index: 69; pointer-events: none;
-    background: linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,0) 100%); }
+    background: linear-gradient(0deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.18) 45%, rgba(0,0,0,0) 100%); }
   html.frplay #pband { opacity: 0; }
   .frband { display: none; }
-  html:not(.pph) .layer.pinon .board .frband { display: block; position: absolute; left: 0; width: var(--FW, 1466px); pointer-events: none; }
+  html:not(.pph) .layer.pinon .board .frband { display: none; position: absolute; left: 0; width: var(--FW, 1466px); pointer-events: none; }   /* (off: the header and bottom row float on the page) */
   html:not(.pph) .layer.pinon .board .frband-t { top: 0; height: 150px; background: linear-gradient(180deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.82) 45%, rgba(0,0,0,.35) 78%, rgba(0,0,0,0) 100%); }
   html:not(.pph) .layer.pinon .board .frband-b { top: calc(var(--H, 1024px) - 190px - var(--sabd, 0px)); height: calc(190px + var(--sabd, 0px)); background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.9) 62%, rgba(0,0,0,.96) 100%); }
   /* only the section on screen shows its star / Sales rules (a neighbour's pinned buttons never stack under them) */
@@ -286,8 +286,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.port:not(.pland) .board .pbx-side { left: 0 !important; width: 100% !important; }
   html.port:not(.pland) .board .pbx img { object-fit: cover; }
   .board .pfade { display: none; }
-  html.port:not(.pland) .board .pfade { display: block; position: absolute; left: 0; width: 100%; top: calc(var(--ph, 1024px) * 0.42); height: calc(var(--ph, 1024px) * 0.58 + 2px);
-    pointer-events: none; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.85) 78%, #000 100%); }
+  html.port:not(.pland) .board .pfade { display: block; position: absolute; left: 0; width: 100%; top: calc(var(--ph, 1024px) * 0.66); height: calc(var(--ph, 1024px) * 0.34 + 2px);
+    pointer-events: none; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.4) 50%, rgba(0,0,0,.85) 82%, #000 100%); }
   html.port:not(.pland) .board .pfade + * { }
   /* phone held sideways: each section's photo fills the right three quarters of the screen and fades in from black on the left */
   html.pland .board .pbx { left: 25% !important; width: 75% !important; top: 0 !important; height: 100% !important; margin: 0 !important; transform: none !important;
@@ -313,7 +313,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pland .board :is(.pmid, .ptop) > [aria-label="Open the onboarding tool"] { scale: var(--CS); transform-origin: 188px 0; translate: calc(-1 * var(--MXR, 0px)) var(--MY, 0px); }
   html.pland .board :is(.pmid, .ptop) > [aria-label="Open FAQs"] { scale: var(--CS); transform-origin: 412px 0; translate: calc(-1 * var(--MXR, 0px)) var(--MY, 0px); }
   html.pland .board .pbx-side::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.4) 55%, rgba(0,0,0,.12) 80%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 65%, rgba(0,0,0,.85) 100%); }
+    background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.4) 55%, rgba(0,0,0,.12) 80%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,.5) 100%); }
   .pcont { position: absolute; left: var(--X, 0px); top: calc(var(--E, 0px) / 2); width: 1466px; transition: translate .55s cubic-bezier(.2,.8,.2,1), scale .55s cubic-bezier(.2,.8,.2,1); }
   html.lite .pcont { transition: none; }
   html.safe .board [style*="box-shadow"] { box-shadow: none !important; }
@@ -364,7 +364,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* ---- portrait v2 header: logo + menu stay put, the page links scroll sideways ---- */
   html.pph .layer:not([data-fn="Main.dc.html"]) .board :is([data-name="Header"], [data-name="Header bar"], [data-x="Menu button"], img[data-name^="Vivint Logo"], img[data-name^="Logo (header"], button[aria-label$="section menu"], [aria-label="Open the recruiting guide"], [aria-label="Open FAQs"], [aria-label="Open the onboarding tool"]) { display: none !important; }
   #phdr { position: fixed; left: 0; right: 0; top: 0; z-index: 70; display: none; box-sizing: border-box; align-items: center; height: calc(var(--sat, 0px) + 58px); padding: var(--sat, 0px) 0 0;
-    background: linear-gradient(180deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.75) 60%, rgba(0,0,0,0) 100%);
+    background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.28) 60%, rgba(0,0,0,0) 100%);
     transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
   html.pph #phdr.on { display: flex; }
   #phdr.idle { opacity: 0; transform: translateY(-14px); filter: blur(10px); }
@@ -375,7 +375,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-scroll { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     padding: 0 14px 0 6px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); touch-action: pan-x; }
   #phdr .ph-scroll::-webkit-scrollbar { display: none; }
-  #phdr .ph-l { flex: none; height: 36px; padding: 0 11px; border: 0; background: none; color: rgba(255,255,255,.86); font: 600 12.5px/36px 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; cursor: pointer; border-radius: 18px; }
+  #phdr .ph-l { flex: none; height: 36px; padding: 0 11px; border: 0; background: none; color: rgba(255,255,255,.86); font: 600 12.5px/36px 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; cursor: pointer; border-radius: 18px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
   #phdr .ph-l.cur { color: #05E5AF; }
   #phdr .ph-p { flex: none; height: 30px; padding: 0 14px; margin-left: 4px; border-radius: 15px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; font: 700 11px/28px 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
   @media (max-width: 389px) { #phdr .ph-p { padding: 0 10px; letter-spacing: .1em; } #phdr .ph-fix { padding: 0 4px 0 2px; } }
@@ -409,10 +409,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pb] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html.pland .board section[id^="sec-"] [data-pb] > img { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 50% !important; }
   html.pland .board section[id^="sec-"] [data-pb]::after { display: none !important; }
-  html.pland .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 68%, rgba(0,0,0,.7) 88%, #000 100%); }
-  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.35) 66%, rgba(0,0,0,.75) 88%, #000 100%) !important; }
+  html.pland .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 76%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.55) 100%); }
+  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.3) 74%, rgba(0,0,0,.55) 100%) !important; }
   html.pland .board section[id^="sec-"] [data-name^="Background"] [data-pf="g"]:not([data-name^="Background"] > *) { background: none !important; }
-  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] ~ [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 80%, rgba(0,0,0,.5) 100%) !important; }   /* (a second shade adds no extra dim) */
+  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] ~ [data-pf="g"] { background: none !important; }   /* (a second shade adds no extra dim) */
   html.pland .board section[id^="sec-"] [data-pf="m"] { -webkit-mask-image: none !important; mask-image: none !important; }   /* (no masks sideways: they cost a second full-size copy of the photo) */
   html.pstack .board [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 74%, rgba(0,0,0,.7) 90%, #000 100%) !important; }
   /* upright: each page's title screen keeps its photo the full height of the screen, fading to black only at the very bottom */
@@ -603,7 +603,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 14px"] { flex-wrap: wrap; row-gap: 12px; }
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] > div > button { padding: 8px 0 !important; }
   html.pph #sec-faqs > .favpin { flex: none; }
-  html:not(.pph) .board #sec-faqs > .favpin { margin-top: -150px; }   /* (FAQs has 150px of padding on top: its star sits where every other section's does) */
+  html:not(.pph) .board #sec-faqs > .favpin { margin-top: -150px; margin-bottom: 150px; }   /* (FAQs has 150px of padding on top: its star sits where every other section's does; the questions keep their place below the header) */
   /* iPhone upright, Hourly comparison: the rate rows share out the tile's height */
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] { flex: 1; display: flex; flex-direction: column; }
@@ -899,7 +899,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .board .pgflow { display: none !important; }
   /* Create Custom Flow on the footer line, level with the corner logo (alignFlowRow sets --cfy); Home's All Sections link rides down with it */
   .board .pgflow, .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { margin-top: var(--cfy, 0px) !important; }   /* (upright iPhones have no next button: the menu has this) */
-  .board .pgflow { margin-left: var(--cfx, 0px) !important; }   /* (right edge on ONBOARD NOW's: alignFlowRow) */
+  .board .pgflow { margin-left: calc(var(--X2, 0px) + var(--cfx, 0px)) !important; }   /* (right edge on ONBOARD NOW's: alignFlowRow; X2 keeps it on the right of a wide screen) */
   html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
@@ -909,7 +909,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph::after { content: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-half { left: 50% !important; right: auto !important; top: 0 !important; width: 50% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-half::after { content: '' !important; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #000 0%, rgba(0,0,0,.82) 10%, rgba(0,0,0,.4) 26%, rgba(0,0,0,0) 46%) !important; }
-  html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-fade { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 56%, rgba(0,0,0,.5) 78%, rgba(0,0,0,.9) 93%, #000 100%); }
+  html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-fade { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 72%, rgba(0,0,0,.32) 88%, rgba(0,0,0,.6) 100%); }
   html.port .board .lbg-fade { display: none; }
   /* hold-and-drag rearranging (Custom flow): the item lifts, a ghost follows, a line shows where it lands */
   .board nav a.arr-src { opacity: .35; transition: opacity .2s ease; }
@@ -1272,11 +1272,20 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* upright phone: same spot as on iPad, just under the header of the section on screen */
   /* soft edges: section photos melt into black instead of ending on a hard line as you scroll. Drawn as a black gradient
      on top (not a mask): masks make iPhones keep an extra full-size copy of every photo layer in memory */
-  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after, .board section[id^="sec-"] > div[data-name^="Background"]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(180deg, #000 0px, rgba(0,0,0,.65) 90px, rgba(0,0,0,0) 240px, rgba(0,0,0,0) calc(100% - 240px), rgba(0,0,0,.65) calc(100% - 90px), #000 100%); }
-  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after { background: linear-gradient(180deg, #000 0px, rgba(0,0,0,.65) 90px, rgba(0,0,0,0) 280px, rgba(0,0,0,0) calc(100% - 280px), rgba(0,0,0,.65) calc(100% - 90px), #000 100%); }
+  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after, .board section[id^="sec-"] > div[data-name^="Background"]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.5) 0px, rgba(0,0,0,0) 110px, rgba(0,0,0,0) calc(100% - 130px), rgba(0,0,0,.6) 100%); }
+  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after { background: linear-gradient(180deg, rgba(0,0,0,.55) 0px, rgba(0,0,0,0) 130px, rgba(0,0,0,0) calc(100% - 150px), rgba(0,0,0,.65) 100%); }
   html.stack .board section[id^="sec-"] > div[data-name^="Background"]::after { background: linear-gradient(180deg, #000 0px, rgba(0,0,0,.65) 120px, rgba(0,0,0,0) 340px, rgba(0,0,0,0) calc(100% - 340px), rgba(0,0,0,.65) calc(100% - 120px), #000 100%); }
   html.stack .favw, html.phone:not(.pland) .favw { top: calc(96px + var(--dyh, 0px)); right: 26px; }
   html.pland .favw { scale: var(--CS, 1); top: 140px; right: calc(26px + var(--MXR, 0px)); }
+  html.pland .board section.fx-full > .favpin > .favw { top: var(--fvt, 140px); right: var(--fvr, calc(26px + var(--MXR, 0px))); }   /* (sideways phone: in the bottom row, just left of Create Custom Flow; alignFlowRow. FAQs' long list keeps it top right) */
+  /* ---- phone sideways: the section menu is its dots; opened, its names float over the page, which dims behind them ---- */
+  html.pland:not(.lite) .board section[id^="sec-"] > .pcont { transition: translate .55s cubic-bezier(.2,.8,.2,1), scale .55s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  html.pland.lite .board section[id^="sec-"] > .pcont { transition: opacity .3s ease; }
+  html.pland .layer.pnav-open .board section[id^="sec-"] > .pcont { opacity: .12; }
+  html.pland .board nav[aria-label$=" sections"] > a { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  /* header links, Create Custom Flow and the section names float on the photos: a soft shadow keeps them readable (no band) */
+  .board [data-name="Header bar"] { background: none !important; }
+  .board p.hot[data-name^="("], .board .pgflow { text-shadow: 0 1px 8px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.45); }
   .fav svg { width: 16px; height: 16px; display: block; overflow: visible; }
   /* fine print: small pill beside the star, opens the rules behind the section */
   .fav.ffp { width: auto; padding: 0 12px 0 10px; border-radius: 18px; display: flex; align-items: center; gap: 6px; color: #fff; font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
@@ -1420,8 +1429,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=739df800">
-<script src="../nav/shpnav.js?v=739df800" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=be6ed67e">
+<script src="../nav/shpnav.js?v=be6ed67e" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1543,6 +1552,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const PSTACK = (() => { try { const q = new URLSearchParams(location.search).get('portrait'); if (q === '0') lsSet('fr_pstack', '0'); if (q === '1') lsSet('fr_pstack', null); } catch (e) {}
     return !!SIM || lsGet('fr_pstack') !== '0'; })();
   const pstackOn = () => PSTACK && upright && H !== 1024 && !stk;
+  const plandOn = () => document.documentElement.classList.contains('pland');   // phone held sideways
   const pphOn = () => pstackOn() && PHONE;   // phones also get the compact header and the tucked-away section menu
   const PM = new Set(/*PM*/["1b48837719f96a87e2b2cfe5e00346dc", "1d17da7e3562b1a110b7b09ae99010f6", "1f3d709c32dbf093df6058f97a065641", "242f58b1436638aa5d29b0be31eca403", "27974bda65412130fb0b1a0180854d97", "2eab26d6191eb75606adaa42923a536a", "3796b33cd0cc8a96d19cb4a99123b36c", "38162b275fae6a8eafdb61fc5e384668", "39fe3c98e1c5bcea7ff0bf6de0a49b7a", "3b0d5c51a89c14bea925cd241350a524", "42cae177dbf79313c5934dab3c3a7f2d", "47c0c6cf3618c5c0122410c6f6a37e38", "47c14db229ad23d71d8a7cad89c4e43c", "4c54ea5a368d41c1370d8f42bd358f40", "52eac5d62e395739f7b8e3b9c2b70515", "53a4e94a2219624d3d93646b7280df96", "559acad5ae1afbaa1a07ab562568c842", "603bb16680e43b65aa02dbc28e2c013f", "6136d8598de34dfb02d8d5ecb97d510c", "61e371568ed904f426b41958220c1603", "623129128d2c0c71a36aa8cc1e636f1d", "6721230c3ebd9ae91f943e5d829309b0", "6bd23956d9f566bc19a788f4c7ee7b41", "6c29f25842e1f7717406736e1e091fda", "6c69e336cca8c7a1880b2d8afd97465c", "703e423ff80101dab818d16f2eff4e12", "7981db00c6b51e1aeb0905e3190b3782", "7bb8c1b0aea1d21a786469b94284e33a", "82b676794961c05b65aeca2bbded97e3", "8b858fe21afb6c3c63a26a44ddddf5a0", "8c8b7db52ce1c0a7ed3b1cb2a4d6c799", "92713904c7fb1bf9225b19e0f3c9e748", "971f9d9f94efd2f4bd9a233f51926f6d", "9f3bf660b6eb1ce16cd77e37f8bc7707", "a661bcc467d3c851dbcb1983a26ff820", "b0145f4c014443135ff90c7fec0d2a12", "bdd6b4fe4a2b52d907d354736c5dcdff", "be3a7b2cc5c42f12e6fb1b4ab62727dd", "c4514d8bae30da00c9166cc05f0ff764", "d58b5be8e666f1e54d679244df1a046e", "dcb95084f01d957fcc91fe21982a44f4", "de9eed867877409028061b22235fb468", "e34b82d397ba79fb1ddf5160c815287c", "ec32d7235fa090a892ecaf4849a5ff2e", "f9d6d41fd957efa1b2bebdc58f7d670f", "fb737a5fe9ec3193ba239f5a589dcb66", "fb9b1a4fed5c17172ce9dba78f99c32f", "ff412b1956c7660da83a2975c3e29a8e", "05907ad564dbbee1b725e11dfe61c164", "0ae914cc303f1b14d10398f409e89f2d", "12c880a04bc45bd5295bba6da7c4c811", "1670aaaa901b257243c17e74d5e70c2f", "19a9f30b96da1c37c75b45712cce806f", "1b9d736047fcdf3e5414c04bfa499fc5", "1c98b66b51ca0675993321e95a01adc0", "2028ceacef7a3d9794d62b457e037e65", "355f9936f19ec153715b1946202beb5b", "453898bb40a590bec02c96072ecdfa06", "48ee496ca0b2ca47f73ee8922fa920f3", "5280c3f3d0f6da932ce1b43035e6b12a", "5d97f06d266185fa60dec1e5027d9243", "675c63b4e94b022eb2cc5010da119b80", "71657b01c835ce6e55e751af2ab0ef18", "7cebbf09967857148e7a37ea060aa39e", "7cf127109cf683ca2c040533c6c9aee8", "858f0c6afb1bddb0d50e7c5325d74dfc", "8599b9782d9049397002b3cac22994e3", "8ea796e98761b3176b69fa2b3666ce20", "91778effb50c25d8cc4c319beeed6287", "9607a9522dd50fe97b0bc18097c6e255", "9694a9e4fe16263a16d97581e3cd7edf", "9b0ad1860e2b6446d96c2ba73803707c", "a17b67c1050b5160ea9875fa56dfb3a7", "aa16ac714dff2392ae2418ca3bdcc754", "adabc795359a0b2ec2996347af1a22c0", "b0537f226465fdf740812e5983b9db0f", "b1737d73b2d22f159840f6378141adb0", "b9d785296cf8448714bbe53f09be1e4e", "bb84cb5b5d533d10ca8b3abae1e11e1c", "bba15889688ee105fc0410405a8166f8", "bdf2c0d7eaa637cd592f34050ac8d9ff", "c2e862b99c546805c64a9ff7a1f8c762", "c3fe7ad545a80070379bcb8cbbadab27", "c493941f8350fc9d6320e592f6cab613", "c941727c6d34a1cda7852cdf7ebbd68c", "cbeba98ecc3471538804c6d9df0c2f88", "db60120848e353dcda3101af17db5b8f", "de596b031edb77b80fbf49bdf8146683", "e1b2b76c7984dd11ef99c10cad36b44a", "f8319d6755d98fc68fdd7cf9ccf4353c"]/*PM*/);
   const SP = () => (stk ? (H - 1024) / 2 : 0);   // phone portrait: empty room above/below so a section can sit in the middle
@@ -1588,7 +1598,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     document.documentElement.classList.toggle('pstack', pstackOn()); document.documentElement.classList.toggle('pph', pphOn()); document.documentElement.classList.toggle('tport', pstackOn() && !PHONE); document.documentElement.classList.toggle('noreveal', portrait && H !== 1024 && !stk);   // upright: what's on screen is simply shown (no scroll-in animations) try { if (typeof phdrSync === 'function') phdrSync(); } catch (e) {}
     // phone held sideways: photos on the right three quarters; header, menu and arrows kept clear of the screen edges and notch
     const pland = PHONE && !portrait && FW > W; document.documentElement.classList.toggle('pland', pland);
-    { const k = 1 / scale, f = frame.style; f.setProperty('--MXL', pland ? Math.round((safeL + 16) * k) + 'px' : '0px'); f.setProperty('--MXR', pland ? Math.round((safeR + 16) * k) + 'px' : '0px'); f.setProperty('--MY', pland ? Math.round(12 * k) + 'px' : '0px'); }
+    { const k = 1 / scale, f = frame.style; f.setProperty('--MXL', pland ? Math.round((safeL + 16) * k) + 'px' : '0px'); f.setProperty('--MXR', pland ? Math.round((safeR + 16) * k) + 'px' : '0px'); f.setProperty('--MY', pland ? Math.round(3 * k) + 'px' : '0px'); fit.sal = safeL; fit.sar = safeR; }   // (sideways phone: the header hugs the top edge)
     const ncs = pphOn() ? Math.max(1, Math.min(2.2, 0.54 / scale)) : PHONE && (!portrait || stk) ? Math.max(1, Math.min(2.4, 0.6 / scale)) : 1;
     document.documentElement.style.setProperty('--sat', safeTop + 'px'); document.documentElement.style.setProperty('--sab', safeBot + 'px');
     if (ncs !== CS || (oldH !== H && !(stk && wasStk && Math.abs(oldH - H) < 400))) { CS = ncs; frame.querySelectorAll('.layer').forEach(phoneChrome); }
@@ -1826,7 +1836,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     });
     setupQnav(layer);
     // portrait v2: the section menu closes itself after you pick a section (or tap outside it)
-    layer.addEventListener('click', e => { if (!pstackOn()) return; const inst = layer._inst; if (!inst || !inst.state || inst.state.navOpen === false) return;
+    layer.addEventListener('click', e => { if (!pstackOn() && !plandOn()) return; const inst = layer._inst; if (!inst || !inst.state || inst.state.navOpen === false) return;
       const inNav = e.target.closest && e.target.closest('.board nav'), tog = e.target.closest && e.target.closest('.board button[aria-label$="section menu"]');
       if (tog) return; if (inNav && !(e.target.closest('a'))) return;
       setTimeout(() => withOwner(null, () => inst.setState({ navOpen: false })), inNav ? 220 : 0); }, true);
@@ -1840,7 +1850,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       inst.setState({ hdrHide: false }); if (typeof inst.hdrKick === 'function') inst.hdrKick();
     }, true);
     layer.addEventListener('click', e => { if (Date.now() - wokeAt < 700) { e.preventDefault(); e.stopPropagation(); wokeAt = 0; } }, true);
-    host.__onrender = () => { { const st0 = layer._inst && layer._inst.state, pl = !!(st0 && st0.mkVid != null) && (!current || current.layer === layer); if (document.documentElement.classList.contains('frplay') !== pl) document.documentElement.classList.toggle('frplay', pl); } navShift(layer); const st = layer._inst && layer._inst.state; layer.classList.toggle('fav-idle', !!(st && st.hdrHide)); layer.classList.toggle('pnav-open', !!(st && st.navOpen !== false)); try { navFitBox(layer); } catch (e) {} try { dnRefresh(); } catch (e) {} try { if (phdr && current && current.layer === layer) phdrSync(); } catch (e) {} };
+    host.__onrender = () => { { const st0 = layer._inst && layer._inst.state, pl = !!(st0 && st0.mkVid != null) && (!current || current.layer === layer); if (document.documentElement.classList.contains('frplay') !== pl) document.documentElement.classList.toggle('frplay', pl); } navShift(layer); const st = layer._inst && layer._inst.state; layer.classList.toggle('fav-idle', !!(st && st.hdrHide)); layer.classList.toggle('pnav-open', !!(st && st.navOpen !== false)); if (plandOn() && st && st.navOpen !== false) { if (!layer.__nfo) { layer.__nfo = 1; try { fitSideNav(layer); } catch (e) {} } } else layer.__nfo = 0; try { navFitBox(layer); } catch (e) {} try { dnRefresh(); } catch (e) {} try { if (phdr && current && current.layer === layer) phdrSync(); } catch (e) {} };
     flowCompact(layer);   // before the phone layout, so it lays out the trimmed header
     phoneChrome(layer); stackDim(layer);
     addStars(layer); setupFlowBtn(layer); buildFlowNav(layer);
@@ -1906,7 +1916,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   window.__vs = vScroll; window.__rs = rScroll;
   // portrait: the section menu starts collapsed to its dots so the bigger content has room (the + still opens it)
-  function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: !(upright && H !== 1024) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phone upright too: just the dots)
+  function navFor(l) { const i = l && l._inst; if (i && i.renderVals && i.sections && i.setState) withOwner(null, () => i.setState({ navOpen: (!(upright && H !== 1024) && !plandOn()) || (pstackOn() && !pphOn() && !!l._atTitle) })); }   // (phones, upright or sideways: just the dots)
   // section menu collapsed (landscape): slide each section's content over to the middle of the screen; back when it opens
   // ---- phone: bigger header / section menu / arrow buttons ----
   // Each piece grows from the screen edge or corner it is pinned to (left, right or centre; top or bottom), so nothing
@@ -1967,7 +1977,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const st = nav.getAttribute('style') || '', bot = (numIn(st, 'top') || 110) + (numIn(st, 'height') || 700) + 20;
       // upright the header is two rows tall, so the menu starts below it
       const hb = !PHONE ? 0 : stk ? 120 * CS * 1.45 : 80 * CS, sh = Math.max(0, hb + 6 - 86 * Math.min(CS, 1.2)), room = H - 80 * CS - 24 - sh;
-      const k = Math.max(1, Math.min(CS, room / bot)), dy = Math.max(0, hb + 6 - 86 * k); w.style.scale = k.toFixed(3);
+      // (sideways phone: labels drawn at 11px or more; the gaps between them close up to fit instead, see fitSideNav)
+      const k = plandOn() ? Math.max(1, 11.2 / (16 * scale)) : Math.max(1, Math.min(CS, room / bot)), dy = plandOn() ? -Math.round(14 / scale) : Math.max(0, hb + 6 - 86 * k); w.style.scale = k.toFixed(3);   // (sideways: tucked up under the header)
       w.style.translate = 'var(--MXL, 0px) calc(' + dy.toFixed(0) + 'px + var(--MY, 0px))';
     }
   }
@@ -2013,18 +2024,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer._sdim = () => { cur = -2; tops = null; upd(); };
     requestAnimationFrame(upd);
   }
-  function contentSpan(wrap) {
+  function contentSpan(wrap, noFull) {
     // what you actually see: text, pictures, icons, controls and solid/outlined boxes — not soft glows or parked carousel items
     const r0 = wrap.getBoundingClientRect(), k0 = r0.width / 1466 || 1, h = parseFloat(wrap.style.height) || 1024;
     let L = 1e9, R = -1e9, T = 1e9, B = -1e9;
-    const add = b => { if (b.width < 2 || b.height < 2) return; const w = b.width / k0; if (w >= 1300) return;
+    const add = b => { if (b.width < 2 || b.height < 2) return; const w = b.width / k0; if (w >= 1300 || (noFull && b.height / k0 >= h * 0.9)) return;   // (noFull: a full-height backdrop panel isn't content)
       const x0 = (b.left - r0.left) / k0, y0 = (b.top - r0.top) / k0, x1 = x0 + w, y1 = y0 + b.height / k0;
       if (x1 < 0 || x0 > 1466 || y1 < 0 || y0 > h) return;
       L = Math.min(L, Math.max(0, x0)); R = Math.max(R, Math.min(1466, x1)); T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h, y1)); };
     const walk = n => {
       const tag = n.tagName.toLowerCase();
-      if (n.matches('[data-name$="carousel"] button, [data-name="History wheel"] *')) return;
+      if (n.matches('[data-name$="carousel"] button, [data-name="History wheel"] *')) { if (noFull && n.matches('[data-name$="carousel"] button')) { const b = n.getBoundingClientRect(), y0 = (b.top - r0.top) / k0, y1 = y0 + b.height / k0; if (b.height > 2 && y1 > 0 && y0 < h) { T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h, y1)); } } return; }   // (parked carousel cards: their height counts, not their reach to the sides)
       const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      if (noFull && /hidden|auto|scroll|clip/.test(cs.overflowY)) { const b = n.getBoundingClientRect(); if (b.width / k0 < 1300 && b.height / k0 < h * 0.9) { add(b); return; } }   // (a scrolling list counts as its box, not its rows)
       if (tag === 'svg' || tag === 'img' || tag === 'video' || tag === 'input' || tag === 'button' || tag === 'select') { add(n.getBoundingClientRect()); return; }
       const bi = cs.backgroundImage, soft = /radial-gradient/.test(bi) || /blur/.test(cs.filter);
       const solid = !soft && (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0 || (bi && bi !== 'none') || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor));
@@ -2041,9 +2053,24 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   window.__cs = w => { const a = w.style.translate, b = w.style.scale; w.style.translate = ''; w.style.scale = ''; const r = contentSpan(w); w.style.translate = a; w.style.scale = b; return r && r.map(Math.round); };
   const spanCache = new Map();   // the layout of each section never changes, so measure it once per visit
+  // phone sideways: the free room for a section's content in its own design px (left of the screen = -X): under the header
+  // row, above the bottom row (level with the corner menu), right of the section dots, inside the screen edges and notch
+  function plandBox(layer) {
+    const c = layer.__plb; if (c && performance.now() - c.t < 400) return c;   // (measured once for a whole page's sections)
+    const lr = layer.getBoundingClientRect(), bd = layer.querySelector('.board'); if (!lr.width || !bd) return null;
+    const k = lr.height / H, X = (FW - W) / 2, sl = fit.sal || 0, sr = fit.sar || 0;
+    let top = lr.top + 40, bot = lr.bottom - 52;
+    bd.querySelectorAll('[data-x="Onboard button"], [data-x="Guide button"], p.hot[data-name^="("]').forEach(e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.top > lr.top + lr.height * 0.3) return;
+      let b = r.bottom; if (e.tagName === 'P') { const g = document.createRange(); g.selectNodeContents(e); b = g.getBoundingClientRect().bottom; } top = Math.max(top, b + 8); });
+    const lg = document.querySelector('.shpn-corner .shpn-logo'), gr = lg && lg.getBoundingClientRect(); if (gr && gr.height) bot = Math.min(bot, gr.top + gr.height / 2 - 22);
+    const L = lr.left + sl + 16 + 48, R = lr.right - sr - 16;
+    const d = v => v / k, box = { L: d(L - lr.left) - X, R: d(R - lr.left) - X, T: d(top - lr.top), B: d(bot - lr.top) };
+    box.key = [box.L, box.R, box.T, box.B].map(Math.round).join(','); box.t = performance.now(); return (layer.__plb = box);
+  }
+  addEventListener('resize', () => setTimeout(() => { const L = current && current.layer; if (!L || !plandOn()) return; L._navc = null; try { navShift(L); } catch (e) {} }, 350));
   function navShift(layer) {
     const inst = layer._inst, sc = inst && inst.scroller; if (!sc || !inst.sections) return;
-    const on = inst.state.navOpen === false && !(upright && H !== 1024);   // (phone upright: content stays put — no re-measuring while scrolling)
+    const on = (inst.state.navOpen === false || plandOn()) && !(upright && H !== 1024);   // (phone upright: content stays put — no re-measuring while scrolling; sideways: always fitted, the open menu just dims it)
     if (layer._navc === on) return; layer._navc = on;
     (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(sec => navSec(layer, sec));
   }
@@ -2051,11 +2078,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const w = sec.querySelector(':scope > .pcont'); if (!w) return;   // parked sections catch up when they load
     const on = !!layer._navc;
     {
-      if (on && w.dataset.nx == null) {
+      let pk = plandOn() ? plandBox(layer) : null; const key = pk ? pk.key : 'l';
+      if (on && (w.dataset.nx == null || w.dataset.nkk !== key)) {
         const pt = w.style.translate, ps = w.style.scale; w.style.translate = ''; w.style.scale = '';
-        const ck = (layer._fn || '') + '#' + sec.id; if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w));
-        const sp = spanCache.get(ck); let nx = 0, k = 1, ox = 733, oy = 512;
-        if (sp) {
+        const ck = (layer._fn || '') + '#' + sec.id + (pk ? ':p' : ''); if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w, !!pk));
+        const sp = spanCache.get(ck); let nx = 0, ny = 0, k = 1, ox = 733, oy = 512;
+        // phone sideways: the content is drawn as big as the room between the header row, the bottom row and the section dots
+        // allows (smaller if it would reach them), centred in that room; long sections keep their size and are only centred
+        if (sp && pk) {
+          const [L, R, T, B] = sp, mx = (L + R) / 2, my = (T + B) / 2, cy = (pk.T + pk.B) / 2;
+          if (LBG_HALF.has(sec.id.slice(4))) { pk = Object.assign({}, pk, { R: Math.min(pk.R, R > 1100 ? R + 24 : 757) }); }   // (photo on the right half: copy stays on the black left half; cards that cross it keep their reach)
+          const cx = (pk.L + pk.R) / 2;
+          ox = mx; oy = my; nx = cx - mx;
+          if (!w.classList.contains('ptall')) { k = Math.max(0.72, Math.min(1.6, (pk.R - pk.L) / (R - L), (pk.B - pk.T) / (B - T))); ny = cy - my; }
+          else { k = Math.min(1, (pk.R - pk.L) / (R - L)); oy = T; }
+        } else if (sp) {
           const [L, R, T, B] = sp, cx = (L + R) / 2; ox = cx;
           nx = Math.max(110 - L, 733 - cx); nx = Math.min(0, nx); if (nx > -30) nx = 0;   // already about centred: leave it where it is
           // a little bigger to use the room the menu gave up — kept below the header bar, above the arrow buttons, inside the edges
@@ -2066,12 +2103,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
             if (k > 1) { const t1 = Math.max(TM, Math.min(BM - k * hh, (T + B) / 2 - k * hh / 2)); oy = (t1 - k * T) / (1 - k); }
           }
         }
-        w.dataset.nx = Math.round(nx); w.dataset.k = k.toFixed(3); w.dataset.o = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+        w.dataset.nx = Math.round(nx); w.dataset.ny = Math.round(ny); w.dataset.nkk = key; w.dataset.k = k.toFixed(3); w.dataset.o = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
         w.style.translate = pt; w.style.scale = ps;
       }
       if (on && w.dataset.o && w.style.transformOrigin !== w.dataset.o) w.style.transformOrigin = w.dataset.o;   // (the row reserve below sets its own origin)
-      w.style.translate = on && +w.dataset.nx ? w.dataset.nx + 'px 0px' : '';
-      w.style.scale = on && +w.dataset.k > 1 ? w.dataset.k : '';
+      w.style.translate = on && (+w.dataset.nx || +w.dataset.ny) ? w.dataset.nx + 'px ' + (w.dataset.ny || 0) + 'px' : '';
+      w.style.scale = on && +w.dataset.k !== 1 && (pk || +w.dataset.k > 1) ? w.dataset.k : '';
     }
     // iPad sideways: nothing may sit under the bottom row (page pills, Create Custom Flow): a section whose cards reach it is
     // drawn a little smaller, from its top, so it ends just above the row
@@ -3961,6 +3998,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // its right edge on ONBOARD NOW's (already so sideways; upright iPads scale the header and the row differently)
       const ob = L.querySelector('.board [data-x="Onboard button"]'), pf = ref.classList.contains('pgflow') ? ref : null;
       if (pf && ob && ob.offsetWidth) nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right);
+      // phone sideways: the section's star (and Sales rules) sit in the same row, just left of it
+      if (pf && R.classList.contains('pland')) { const r = pf.getBoundingClientRect(), lr = L.getBoundingClientRect(), k = lr.height / H, fw = L.querySelector('section.fx-full.frcur > .favpin > .favw') || L.querySelector('section.fx-full > .favpin > .favw'), fh = fw ? fw.offsetHeight : 36;
+        const sr = fw && fw.parentElement ? fw.parentElement.getBoundingClientRect().right : lr.right;   // (from the section's own right edge: FAQs is narrower than the screen)
+        if (r.width && k) { const t = Math.round((r.top + r.height / 2 - lr.top) / k - fh * CS / 2) + 'px', rr = Math.round((sr - r.left) / k + 10) + 'px';
+          if (L.style.getPropertyValue('--fvt') !== t) L.style.setProperty('--fvt', t); if (L.style.getPropertyValue('--fvr') !== rr) L.style.setProperty('--fvr', rr); } }
+      else if (L.style.getPropertyValue('--fvt')) { L.style.removeProperty('--fvt'); L.style.removeProperty('--fvr'); }
       // Home: In loving memory on the same line
       const mem = L._fn === 'Main.dc.html' && L.querySelector('.board p[data-name="In memory"]');
       if (mem && mem.offsetHeight && pf) nudgeVar(L, '--cmy', mem, midY, midY(pf.getBoundingClientRect()));
@@ -4879,16 +4922,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const nav = layer && layer.querySelector('nav[aria-label$=" sections"]'); if (!nav) return;
     let st = layer.__navFit; if (!st) { st = layer.__navFit = document.createElement('style'); document.head.appendChild(st); }
     if (!document.documentElement.classList.contains('pland') || !layer.isConnected) { st.textContent = ''; return; }
-    if (!/scale\(1\)/.test(nav.style.transform || 'scale(1)')) return;   // collapsed menu: measure when it's open
     const as = [...nav.querySelectorAll(':scope > a')]; if (as.length < 2) { st.textContent = ''; return; }
     const pill = layer.querySelector('[data-name="Glass arrow pill"]'); if (!pill) return;
-    st.disabled = true;   // measure the natural layout
-    const tops = as.map(a => parseFloat(a.style.top) || 0), r0 = as[0].getBoundingClientRect(), rN = as[as.length - 1].getBoundingClientRect(), pr = pill.getBoundingClientRect();
-    st.disabled = false;
-    const span = tops[tops.length - 1] - tops[0]; if (!(span > 0) || !r0.height) return;
-    const k = (rN.top - r0.top) / span;                       // screen px per nav px
-    const room = pr.top - 14 - r0.top - rN.height;            // screen space for the gaps
-    const r = Math.max(0.4, Math.min(1, room / (rN.top - r0.top)));
+    // (worked out from the layout numbers, not measured on screen: the menu may be folded or mid-animation)
+    const wrap = nav.parentElement, s = (parseFloat(wrap && wrap.style.scale) || 1) * scale, wt = wrap ? wrap.getBoundingClientRect().top : 0, nt = parseFloat(nav.style.top) || 0;
+    const tops = as.map(a => parseFloat(a.style.top) || 0), y0 = wt + (nt + tops[0]) * s, ih = (as[0].offsetHeight || 44) * s, pr = pill.getBoundingClientRect();
+    const span = tops[tops.length - 1] - tops[0]; if (!(span > 0)) return;
+    const lg = document.querySelector('.shpn-corner .shpn-logo'), gr = lg && lg.getBoundingClientRect(), bot = gr && gr.height ? Math.min(pr.top, gr.top) : pr.top;
+    const room = bot - 10 - y0 - ih;            // screen space for the gaps (above the bottom row)
+    const r = Math.max(0.3, Math.min(1, room / (span * s)));
     if (r > 0.995) { st.textContent = ''; return; }
     const sel = '.layer[data-fn="' + layer.dataset.fn + '"] nav[aria-label$=" sections"]';
     st.textContent = tops.map((t, i) => sel + ' > a:nth-of-type(' + (i + 1) + ') { translate: 0 ' + ((t - tops[0]) * (r - 1)).toFixed(1) + 'px; }').join('\n')
@@ -5018,7 +5060,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         requestAnimationFrame(() => requestAnimationFrame(() => ws.forEach(w => { w.style.transition = ''; })));
       }
     }
-    if (!zoomed() && wasZoomed && !pstackOn()) setNav(true);   // (upright: the section menu stays closed)   // back out to normal size: the section menu opens again
+    if (!zoomed() && wasZoomed && !pstackOn() && !plandOn()) setNav(true);   // (upright: the section menu stays closed)   // back out to normal size: the section menu opens again
     wasZoomed = zoomed();
     if (zoomed()) { watchSec(el); if (zSec == null || pinch) zSec = secAt(el) || zSec; } else zSec = null;
     if (!zoomed()) { zoom = { z: 1, x: 0, y: 0 }; el.style.transition = anim ? 'transform .3s cubic-bezier(.2,.9,.1,1)' : ''; el.style.transform = ''; return; }

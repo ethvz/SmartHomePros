@@ -3,7 +3,7 @@
    - Pages: network first, cached copy when offline.
    - Assets: exact cached copy if present, otherwise network (and keep a copy); offline falls back to any cached version of the same file.
    - Video/audio: answers Range requests from the cache so iOS can play/scrub offline. */
-const CACHE = 'fp-offline-v1'; /* r2: pages always bypass the HTTP cache so updates show on next launch */
+const CACHE = 'fp-offline-v2'; /* r2: pages always bypass the HTTP cache so updates show on next launch */
 const SCOPE = self.registration.scope;
 
 self.addEventListener('install', () => self.skipWaiting());

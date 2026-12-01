@@ -82,7 +82,7 @@ html.ipp #p-sign.on .sgn-pp{animation:sgnUp .9s cubic-bezier(.22,1,.36,1) backwa
 @keyframes sgnUp{from{opacity:0;transform:translateY(60px)}}
 html.ipp #p-sign .sgn-s:nth-child(2) img{inset:auto!important;object-fit:fill!important;max-width:none!important;
   height:calc(var(--H,1485px)*1.15)!important;width:calc(var(--H,1485px)*1.6415)!important;top:calc(var(--H,1485px)*-.15)!important;left:calc(516px - var(--H,1485px)*.509)!important}
-html.ipp #p-sign .sgn-s:nth-child(2)::after{content:'';position:absolute;left:0;right:0;top:0;height:16%;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0));pointer-events:none}
+html.ipp #p-sign .sgn-s:nth-child(2)::after{content:'';position:absolute;left:0;right:0;top:0;height:12%;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,0));pointer-events:none}
 
 /* ================= VIDEOS: featured film across the top, then three across ================= */
 html.ipp #p-videos .vl2{padding:56px 40px 150px}

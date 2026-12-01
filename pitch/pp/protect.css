@@ -59,7 +59,7 @@ html.pp .ppx .hot:active{transform:scale(.95);background:rgba(255,255,255,.08)}
 
 /* ---------- Verify a rep: portrait crop of the photo, copy at the bottom over a scrim ---------- */
 html.pp #vrBg img{width:100vw;height:100vh;min-height:0;object-position:53% 30%;transform-origin:53% 30%}
-html.pp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.72) 32%,rgba(0,0,0,0) 60%),linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.3) 9%,rgba(0,0,0,0) 18%)}
+html.pp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.55) 30%,rgba(0,0,0,0) 55%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.15) 8%,rgba(0,0,0,0) 15%)}
 html.pp #p-verify .vr-txt{left:40px;right:40px;width:auto;bottom:112px}
 html.pp #p-verify h1{font-size:74px}
 html.pp #p-verify p{font-size:22px;max-width:none;margin:20px 0 30px}
@@ -85,7 +85,7 @@ html.pp #p-military p,html.pp #p-military li{font-size:19px;line-height:28px}
 html.pp #p-military ul{margin-left:24px}
 html.pp #p-military .gap{height:56px}
 /* fade the policy text out above the footer; the scroll cue rides with the hero instead of floating over the text */
-html.pp #p-military::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--prB) + 64px);background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.92) 62%);z-index:3;pointer-events:none}
+html.pp #p-military::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--prB) + 64px);background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 70%);z-index:3;pointer-events:none}
 html.pp #p-military::after{display:none}
 html.pp #p-military .scroll::before{content:"";position:absolute;left:50%;top:calc(var(--H) - var(--prB) - 52px);width:20px;height:20px;margin-left:-10px;border-right:2px solid #fff;border-bottom:2px solid #fff;border-radius:2px;transform:rotate(45deg);animation:cue 1.9s ease-in-out infinite;pointer-events:none;z-index:4}
 
@@ -148,7 +148,7 @@ html.pp #p-nrg .ng-bg{left:0;width:600px}
 html.pp #p-nrg .ng-p1{left:0;width:100%;height:52%;object-position:55% 40%}
 html.pp #p-nrg .ng-p2{left:0;right:auto;top:auto;bottom:0;width:100%;height:56%;object-position:62% 50%}
 html.pp #p-nrg .ng-seam{left:0;width:100%;top:36%;bottom:auto;height:24%;background:linear-gradient(180deg,transparent,#000 50%,transparent)}
-html.pp #p-nrg .ng-sc{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.35) 25%,rgba(0,0,0,.45) 70%,#000)}
+html.pp #p-nrg .ng-sc{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.2) 25%,rgba(0,0,0,.3) 70%,#000)}
 html.pp #p-nrg .ppw{display:flex;flex-direction:column;gap:12px;position:absolute;left:28px;right:28px;top:calc(var(--prT) + 4px);bottom:calc(var(--prB) + 8px)}
 html.pp #p-nrg .ppw>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;flex:none}
 html.pp #p-nrg .ppw>.ng-logo{position:absolute!important;right:0!important;left:auto!important;top:-8px!important;width:104px!important}

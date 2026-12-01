@@ -15,7 +15,7 @@ html.ipp :is(#prScroll,#hbScroll,#thScroll) :is(.lh-media,.lh-scrim,.ich-vid,.hb
 html.ipp :is(#prScroll,#thScroll) .lh-ph{width:100%!important;height:100%!important;object-fit:cover}
 html.ipp :is(#prScroll,#thScroll) .lh-media .smk-ghost{object-fit:cover}
 html.ipp :is(#prScroll,#thScroll) .lh-media{background:#000}
-html.ipp :is(#prScroll,#thScroll) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.12) 9%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 48%,rgba(0,0,0,.84) 100%)!important}
+html.ipp :is(#prScroll,#thScroll) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.06) 9%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 52%,rgba(0,0,0,.7) 100%)!important}
 html.ipp :is(#prScroll,#thScroll) .lhero .lh-txt{left:var(--ipL)!important;right:var(--ipR)!important;width:auto!important;top:auto!important;bottom:calc(var(--ipBot) + 150px)!important}
 html.ipp :is(#prScroll,#thScroll) .lhero .lh-txt p{max-width:700px}
 /* light lock / chime photos: the copy sits on the dark fade, so it is white like every other hero */
@@ -112,7 +112,7 @@ html.ipp #prScroll .lhero.smk .lh-txt{bottom:calc(var(--ipBot) + 236px)!importan
 html.ipp #prScroll .strip.wide>.dws{width:1032px!important;height:var(--H)!important;background:#000}
 html.ipp #prScroll .strip.wide{height:var(--H)!important}
 html.ipp #prScroll .strip.wide>.dws img{width:100%!important;height:100%!important;object-fit:cover}
-html.ipp #prScroll .strip.wide>.dws::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,.28) 55%,rgba(0,0,0,0) 100%);z-index:1;pointer-events:none}
+html.ipp #prScroll .strip.wide>.dws::before{content:"";position:absolute;left:0;right:0;top:0;height:36%;background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.16) 55%,rgba(0,0,0,0) 100%);z-index:1;pointer-events:none}
 html.ipp #prScroll .dws-t{left:var(--ipL)!important;right:var(--ipR);top:calc(var(--ipTop) + 60px)!important;bottom:auto!important;z-index:2}
 html.ipp #prScroll .dws-t h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 
@@ -221,7 +221,7 @@ html.ipp #thScroll .thc .thm[data-k=save] img.thm-estar{display:block!important;
 /* ---------- review round 1 ---------- */
 /* heroes whose product sits low in the photo: the copy moves to the top left on a soft top shade (as on Indoor Camera / Door & Window) */
 html.ipp #prScroll .lhero:has(img[src*="ph/lock3"],img[src*="ph/chime3"],img[src*="ph/fob."]) .lh-txt{top:calc(var(--ipTop) + 50px)!important;bottom:auto!important}
-html.ipp #prScroll .lhero:has(img[src*="ph/lock3"],img[src*="ph/chime3"],img[src*="ph/fob."]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.66) 0,rgba(0,0,0,.4) 22%,rgba(0,0,0,0) 44%,rgba(0,0,0,0) 80%,rgba(0,0,0,.4) 100%)!important}
+html.ipp #prScroll .lhero:has(img[src*="ph/lock3"],img[src*="ph/chime3"],img[src*="ph/fob."]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.46) 0,rgba(0,0,0,.22) 20%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)!important}
 /* Hub tables: larger, readable type */
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt{row-gap:8px!important}
 html.ipp #p-hub #hbScroll :is(#hbX,#hbCmp) .hbt .rl{font-size:17px!important}

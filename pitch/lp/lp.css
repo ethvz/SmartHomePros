@@ -2,3 +2,162 @@
    The stage runs edge to edge, 660 tall x ~1430 wide (fit() in index.html), so the iPad layouts show ~1.6x larger than before.
    #screen stays 1376 wide at left:var(--gx); --lpx is the side margin (Dynamic Island) in canvas px: keep taps and text inside it.
    Sections are as tall as the screen (var(--H)); text that matters is at least 19px here (11pt on the phone). */
+
+/* ================= shell ================= */
+/* bottom bar: clear of the rounded corners; finger-sized buttons with 11pt labels */
+#stage.phl{--lpb:calc(var(--lpx,95px)*.72)}
+#stage.phl #bar{padding-left:calc(var(--lpb) - 14px)}
+#stage.phl #burger{transform:scale(1.15)}
+#stage.phl #barlogo{height:36px!important;margin-left:18px!important}
+#stage.phl #prodBtn{right:var(--lpb);bottom:6px;height:62px;font-size:20px!important;padding:0 26px 0 22px;gap:10px}
+#stage.phl #bar #tourBack{right:calc(var(--lpb) + 214px);bottom:6px;height:62px;font-size:20px;padding:0 26px 0 22px;gap:10px}
+#stage.phl #prodBtn svg,#stage.phl #bar #tourBack svg{width:22px;height:22px}
+/* page label (eyebrow) top left, inside the side margin, 11pt */
+#stage.phl #gTitle{left:calc(var(--lpx) - var(--gx) - 22px)!important;top:8px!important}
+#stage.phl #gTitle span{font-size:19px!important;letter-spacing:2.4px!important}
+/* product section rail: a pill along the bottom bar between the logo and the 3D Home button (the screen is too short for a tall
+   rail with readable labels, and this frees the left edge for the sections) */
+#stage.phl #bar:not(.home) #barRight.pnav{top:auto!important;right:auto!important;bottom:6px!important;left:calc(50% - 96px)!important;transform:translateX(-50%)!important;
+  flex-direction:row!important;width:auto!important;padding:4px!important;gap:2px!important;animation:none!important;border-radius:36px!important}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn{width:auto!important;min-width:62px;padding:0 9px!important;height:58px!important;border-radius:29px!important;gap:3px}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn span{font-size:18px!important;letter-spacing:0!important}
+#stage.phl #bar:not(.home) #barRight.pnav .bbtn .ic{width:20px;height:20px}
+#stage.phl #bar:not(.home) #barRight.pnav .rdiv{width:1px;height:30px;margin:0 4px}
+
+/* ================= product pages: sections ================= */
+/* no left rail here (it is in the bar), so sections span the whole stage, unscaled, one screen tall, edge to edge */
+#stage.phl{--lns:0px!important;--gxl:var(--gx)!important}
+#stage.phl .lpage{--S2:1;--SX:calc(var(--W)/2 - 688px)}
+#stage.phl .lpage>.otab:not([data-t=hero]):not(.hum),#stage.phl .lpage>.psec:not([data-t=hero]){margin-top:0!important;scroll-margin-top:0!important;border-radius:0!important}
+#stage.phl .lpage .otab:not(.tall):not(.hum),#stage.phl .lpage .psec,#stage.phl .otab.db[data-t=hero],#stage.phl .otab.hb[data-t=hero],#stage.phl #p-hub .lpage>.otab.fb,#stage.phl .lpage>.gal{height:var(--H)!important}
+#stage.phl :is(.dbh-vid,.ich-vid,.hbh-vid,.lh-media,.lh-ph){height:var(--H)!important}
+#stage.phl #emuLayer .st{height:var(--H)}
+/* the next-section chevron sits just above the bar (the section pill holds the bottom centre); content ends above it */
+#stage.phl .nxa,#stage.phl .nxa.sm{top:auto!important;bottom:70px!important;height:56px;width:150px;margin-left:-75px}
+#stage.phl .nxa i,#stage.phl .nxa.sm i{top:12px}
+#stage.phl .lpage>[data-t=hero]::after{bottom:92px}
+/* hero gallery dots: above the chevron */
+#stage.phl .hg-dots{bottom:132px}
+/* overview heroes: the headline block ends above the dots */
+#stage.phl .dbh-txt{top:auto;bottom:180px;width:640px}
+#stage.phl .dbh-txt h1{margin:0 0 16px}
+#stage.phl .dbh-txt p{font-size:22px;max-width:520px}
+
+/* Smart Actions / Works With / FAQs: title in a left column, the list or cards on the right, all above the bar */
+#stage.phl .xs .xeb{top:76px;font-size:18px}
+#stage.phl .xs .xh{top:104px}
+/* actions */
+#stage.phl .xa-list{left:470px;right:72px;top:60px;padding:4px 0}
+#stage.phl .xa{height:116px;gap:20px;padding:0 24px}
+#stage.phl .xa+.xa:before{left:100px;right:24px}
+#stage.phl .xa-col{width:300px}
+#stage.phl .xa-k{font-size:18px;letter-spacing:1.4px;margin-bottom:6px}
+#stage.phl .xa-v{font-size:22px}
+#stage.phl .xa-foot{left:72px;right:auto;width:370px;top:300px;align-items:flex-start;font-size:19px;line-height:1.35}
+#stage.phl .xa-foot svg{flex:none;margin-top:3px}
+/* FAQs: the list scrolls in place */
+#stage.phl .xf-src{top:270px;font-size:19px}
+#stage.phl .xf-list{left:470px;top:60px;bottom:140px}
+#stage.phl .xf-q{min-height:76px;font-size:23px;padding:14px 24px}
+#stage.phl .xf-a p{font-size:21px;padding:0 70px 22px 24px}
+#stage.phl .xf.on .xf-a{max-height:320px}
+#stage.phl .xs .xh{font-size:54px;letter-spacing:-1.2px}
+/* works with: product chips wrap to two rows top right, the pair of cards under them, reasons stacked under the title */
+#stage.phl .xw-pick{left:470px;right:72px;top:56px;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#stage.phl .xw-pick button{height:56px;font-size:19px;padding:0 20px 0 8px;gap:10px}
+#stage.phl .xw-pick img{width:42px;height:42px}
+#stage.phl .xw-stage{left:470px;right:72px;top:196px;height:282px}
+#stage.phl .xw-p{width:350px;height:282px;border-radius:26px}
+#stage.phl .xw-p img{top:42%;height:62%;max-width:80%}
+#stage.phl .xw-p .nm{bottom:16px;font-size:22px}
+#stage.phl .xw-p .nm small{font-size:16px;margin-bottom:4px}
+#stage.phl .xw-link{left:350px;right:350px;top:141px}
+#stage.phl .xw-plus{top:141px;width:56px;height:56px;margin:-28px 0 0 -28px}
+@keyframes lpxwdot{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(124px);opacity:0}}
+#stage.phl .xs[data-vis="1"] .xw-link i{animation-name:lpxwdot}
+#stage.phl .xw-why{left:72px;right:auto;width:370px;top:258px;grid-template-columns:1fr;gap:8px}
+#stage.phl .xw-why div{height:66px;font-size:19px;padding:0 18px;gap:12px}
+#stage.phl .xw-foot{left:72px!important;width:370px;top:486px!important;height:auto!important;font-size:18px;line-height:1.3;align-items:flex-start}
+#stage.phl .xw-foot svg{flex:none;margin-top:2px}
+#stage.phl .xw-go{right:72px;top:494px!important;height:58px;font-size:20px}
+/* Hardware | Specs switch: top right, level with the page label (the bar and chevron hold the bottom); the body is fitted under it (JS) */
+#stage.phl .lpage .fsp.spill{left:1061px!important;top:12px!important;height:60px!important}
+/* Doorbell compare picker: title and Vs. on one line, the Vivint card down the left, competitor cards in three short rows */
+#stage.phl #dbGrid .dbc-h{left:62px;top:52px;font-size:46px}
+#stage.phl #dbGrid .dbc-vs{left:470px;top:66px;font-size:24px}
+#stage.phl #dbGrid .dbc-me{left:62px;top:136px!important;width:300px}
+#stage.phl #dbGrid .dbc-me h3{font-size:30px;margin-top:10px}
+#stage.phl #dbGrid .dbc-me img{top:120px;height:290px}
+#stage.phl #dbGrid .dbc-div{top:136px;height:400px}
+#stage.phl #dbGrid .dbcards{left:410px;top:136px;width:894px;gap:14px}
+#stage.phl #dbGrid .dbcard{height:126px;gap:18px}
+#stage.phl #dbGrid .dbwell{width:96px;height:110px}
+#stage.phl #dbGrid .dbcard .nm{font-size:24px}
+#stage.phl :is(#dbGrid,#ocPick) .dbbadge{height:28px;font-size:16px;padding:0 10px;border-radius:14px}
+#stage.phl #dbGrid .dbcard .nm .dbbadge{margin-bottom:6px}
+#stage.phl #dbGrid .dbc-vs{left:560px}
+/* compare views: heading row tighter, clips side by side (cmxFit), readable list and labels */
+#stage.phl .cmx{top:40px!important;bottom:84px}
+#stage.phl .cmx-h{font-size:52px}
+#stage.phl .cmx-hd .dbback{height:56px;font-size:19px}
+#stage.phl button.cmx-li{font-size:20px;min-height:60px}
+#stage.phl .cmx-win>b{font-size:28px;margin-bottom:12px}
+#stage.phl .cmx-l{font-size:16px;height:36px}
+/* Outdoor compare picker: same frame as the Doorbell one, eight cards in four short rows */
+#stage.phl .ocpk h2{left:62px;top:40px;font-size:46px}
+#stage.phl .ocpk .vs{left:560px;top:58px;font-size:24px}
+#stage.phl .ocpk .me{left:62px;top:136px!important;width:300px}
+#stage.phl .ocpk .me b{font-size:30px;margin-top:10px}
+#stage.phl .ocpk .me img{width:250px;margin-top:16px}
+#stage.phl #ocPick .dbcards{left:410px;top:126px;width:894px;gap:10px 14px}
+#stage.phl #ocPick .dbcard{height:96px;gap:16px;padding:0 16px 0 10px}
+#stage.phl #ocPick .dbwell{width:84px;height:84px}
+#stage.phl #ocPick .dbcard .nm{font-size:22px;line-height:1.15}
+#stage.phl #ocPick .dbcard .nm .dbbadge{margin-bottom:4px}
+#stage.phl #ocPick .dbplus{width:44px;height:44px}
+/* Highlights (Doorbell / Outdoor / Indoor): heading on top, the feature list in two columns under it, the visual on the right */
+#stage.phl .dbm-col{width:640px;padding-top:62px!important;gap:12px;bottom:auto}
+#stage.phl .dbm .dbm-h{width:620px!important;font-size:40px}
+#stage.phl .dbm .dbm-h small{font-size:20px;margin-top:8px}
+#stage.phl .dbm-list{display:grid!important;grid-template-columns:1fr 1fr;width:640px!important;gap:2px 8px}
+#stage.phl .dbm-list button{height:48px;font-size:20px;padding:0 12px;gap:12px}
+#stage.phl .dbm-list button .lvi{width:24px;height:24px}
+#stage.phl .dbm-phone{top:34px!important;scale:.66;transform-origin:0 0;translate:220px 0}   /* JS centres it (inline !important); shift it clear of the list */
+#stage.phl .dbm-hub{left:720px;top:60px;scale:.7;transform-origin:0 0}
+#stage.phl .dbm-card{height:var(--H)}
+#stage.phl .dbm-cap:not(.ocm-cap){top:auto;bottom:100px;left:auto;right:40px;width:380px}
+#stage.phl .ocm-phone{width:570px;height:281px}
+#stage.phl .ocm-phone.port{width:334px;height:439px}
+#stage.phl .ocm-fade{width:calc(var(--gx,0px) + 720px)}
+/* Hardware callouts: around the product they would be too small to read here (the pane is fitted to the short screen), so the
+   same callouts show as a two-column list beside the product (.fsp-lst, built by fsFeat); the pane is fitted as a whole (JS) */
+.fsp-lst{display:none}
+#stage.phl .fsp-pane .fsp-co,#stage.phl .fsp-pane .fsp-ln{display:none}
+#stage.phl .fsp-lst{display:grid;position:absolute;width:1120px;grid-template-columns:1fr 1fr;gap:34px 50px;align-content:start;z-index:2}
+#stage.phl .fsp-lst b{display:block;color:var(--vg,#05E5AF);font-size:38px;line-height:44px;font-weight:600;letter-spacing:-.3px;margin-bottom:8px}
+#stage.phl .fsp-lst p{margin:0;font-size:31px;line-height:40px;color:rgba(255,255,255,.84)}
+#stage.phl .lpage .fsp-pane{overflow:visible!important}
+/* Specs table: larger type in pane units (the pane is fitted down to the short screen) */
+#stage.phl .fsp-pane .fst{width:780px}
+#stage.phl .fsp-pane .fst-h{font-size:22px;margin:-52px 0 16px}
+#stage.phl .fsp-pane .fst .r{min-height:0;padding:7px 0}
+#stage.phl .fsp-pane .fst .r b{font-size:25px;line-height:30px;width:auto!important;flex:0 0 290px;padding-right:22px}
+#stage.phl .fsp-pane .fst .r span{font-size:25px;line-height:31px}
+#stage.phl .fsp-pane .fst .r span i{font-size:20px;line-height:25px}
+/* Smart Hub Hardware / Specs: the live Hub on the left (layout() in index.html), callouts and specs as a list beside it */
+#stage.phl #p-hub #hbCall{display:grid!important;grid-template-columns:1fr 1fr;align-content:center;gap:22px 40px;padding:56px 60px 120px var(--hbx);height:var(--H);width:var(--W)!important;box-sizing:border-box}
+#stage.phl #p-hub #hbCall>.hbln,#stage.phl #p-hub #hbCall>.hbdot,#stage.phl #p-hub #hbCall>img{display:none!important}
+#stage.phl #p-hub #hbCall>.hbco{position:relative!important;left:auto!important;top:auto!important;width:auto!important;text-align:left!important;font-size:19px;line-height:1.3}
+#stage.phl #p-hub #hbCall>.hbco b{font-size:23px;margin-bottom:4px}
+#stage.phl #p-hub #hbSpec{width:var(--W)!important;height:var(--H)}
+#stage.phl #p-hub #hbSpec .hbspec{left:var(--hbx)!important;right:60px;width:auto!important;top:76px!important;padding:8px 26px!important}
+#stage.phl #p-hub #hbSpec .hbspec div{padding:8px 0;font-size:20px;line-height:1.3}
+#stage.phl #p-hub #hbSpec .hbspec div b{width:230px;font-size:21px;padding-right:16px;box-sizing:border-box}
+/* Home tiles: names readable on the phone (product a touch smaller so the name never meets it) */
+#stage.phl #p-home .ht .cl{font-size:19px!important;line-height:1.15}
+#stage.phl #allTiles .ht .cl,#stage.phl #allTiles .ht .tl-lb,#stage.phl #p-home .sm .cl{font-size:16px!important;letter-spacing:-.2px;white-space:nowrap;bottom:6%!important}
+#stage.phl #allTiles .ht.abs img.cp,#stage.phl #p-home .sm img.cp{height:50%;top:40%}
+#stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:14.5px!important;letter-spacing:-.3px}
+#stage.phl #allTiles .ht[data-k=shp2]::after{font-size:16px}
+#stage.phl #allTiles .ht img.cp.big{height:64%!important;top:41%!important}
+#stage.phl #allTiles .ht[data-k=ocp]>img:not(.cp){height:84%!important;object-fit:contain!important}

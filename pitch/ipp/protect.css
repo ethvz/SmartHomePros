@@ -35,7 +35,7 @@ html.ipp .cv2 .cvx{width:64px;height:64px;border-radius:32px}
 
 /* ---------- Verify a rep: the photo covers the upright screen with the rep centred; copy at the bottom over a scrim ---------- */
 html.ipp #vrBg img{width:100vw;height:100vh;min-height:0;object-position:31% 20%;transform-origin:40% 25%}
-html.ipp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.72) 26%,rgba(0,0,0,0) 52%),linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 14%)}
+html.ipp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.55) 24%,rgba(0,0,0,0) 48%),linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,0) 12%)}
 html.ipp #p-verify .vr-txt{left:72px;right:72px;width:auto;bottom:calc(var(--ipB) + 64px)}
 html.ipp #p-verify p{max-width:620px}
 
@@ -128,7 +128,7 @@ html.ipp #p-nrg .ng-bg{left:0;width:1032px}
 html.ipp #p-nrg .ng-p1{left:0;width:100%;height:56%;object-position:55% 40%}
 html.ipp #p-nrg .ng-p2{left:0;right:auto;top:auto;bottom:0;width:100%;height:54%;object-position:60% 50%}
 html.ipp #p-nrg .ng-seam{left:0;width:100%;top:38%;bottom:auto;height:24%;background:linear-gradient(180deg,transparent,#000 50%,transparent)}
-html.ipp #p-nrg .ng-sc{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.3) 24%,rgba(0,0,0,.42) 70%,#000)}
+html.ipp #p-nrg .ng-sc{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.18) 24%,rgba(0,0,0,.28) 70%,#000)}
 html.ipp #p-nrg{--nT:calc(var(--ipT) + 200px);--nF:150px;--nS:calc(var(--H) - var(--ipB) - 66px)}
 html.ipp #p-nrg .ng-h{left:72px;top:calc(var(--ipT) + 20px)}
 html.ipp #p-nrg .ng-logo{right:72px;left:auto;top:calc(var(--ipT) + 14px);width:176px}
@@ -150,7 +150,7 @@ html.ipp #p-nrg .ng-src{left:72px;width:888px;top:calc(var(--nS) + 14px)}
 html.ipp .ipc.fb{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
 html.ipp .ipx{z-index:0}
 html.ipp .ipmil,html.ipp .ipmon{z-index:auto}
-html.ipp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.72) 26%,rgba(0,0,0,0) 52%),linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 8%,rgba(0,0,0,0) 22%)}
+html.ipp #vrBg .sc{background:linear-gradient(0deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.55) 24%,rgba(0,0,0,0) 48%),linear-gradient(180deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.45) 8%,rgba(0,0,0,0) 18%)}
 html.ipp .psa-doc{position:relative}
 /* soft dark vignette over the photo crops: tones down the source slides' leftover matte blotches at the edges */
 html.ipp .ipc.fb::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 70% at 50% 42%,rgba(0,0,0,0) 50%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.85) 100%)}

@@ -64,7 +64,7 @@ html.pp #p-buyouts .fine{left:30px;right:30px;width:auto;top:auto;bottom:var(--s
 html.pp #p-reviews{--hT:max(20px,calc(var(--brsat,0px) + 8px));--hH:min(600px,calc(var(--H) * .5 - var(--hT) + 20px))}
 html.pp #p-reviews .rv2-hero{left:16px;top:var(--hT);width:568px;height:var(--hH);border-radius:28px}
 html.pp #p-reviews .rv2-hero img{object-position:53% 22%}
-html.pp #p-reviews .rv2-hero i{background:linear-gradient(0deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.6) 24%,rgba(0,0,0,0) 50%)}
+html.pp #p-reviews .rv2-hero i{background:linear-gradient(0deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 24%,rgba(0,0,0,0) 46%)}
 html.pp #p-reviews .rv2-hero .tx{left:30px;right:30px;top:auto;bottom:28px}
 html.pp #p-reviews .rv2-hero h2{font-size:70px}
 html.pp #p-reviews .rv2-hero p{font-size:20px}

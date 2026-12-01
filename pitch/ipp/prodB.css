@@ -33,7 +33,7 @@ html.ipp #ocHeroHot .ocb[data-whistle]{left:auto!important;right:124px;top:calc(
 
 /* ---------- DBCP hero: the season video fills the screen (cropped round the doorbell), words low on the left ---------- */
 html.ipp #dbScroll .dbh-vid{left:0!important;width:1032px!important;height:calc(var(--H) - var(--bF) - 330px)!important}
-html.ipp #dbScroll .dbh-scrim{left:0!important;width:1032px!important;height:calc(var(--H) - var(--bF) - 330px);background:linear-gradient(180deg,rgba(0,0,0,.78) 0,rgba(0,0,0,.5) 9%,transparent 20%,transparent 70%,#000 100%)!important}
+html.ipp #dbScroll .dbh-scrim{left:0!important;width:1032px!important;height:calc(var(--H) - var(--bF) - 330px);background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.28) 9%,transparent 18%,transparent 72%,#000 100%)!important}
 html.ipp #dbScroll .dbh-txt{left:calc(var(--gx) + 48px)!important;width:720px!important;top:auto!important;bottom:calc(var(--bF) + 120px);margin:0!important}
 html.ipp #dbScroll .dbh-txt p{max-width:560px}
 html.ipp #dbScroll .dbai{top:calc(var(--bT) - 24px)!important;right:40px!important}
