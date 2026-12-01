@@ -727,18 +727,19 @@
       var F = window.FR, st = F && F.snapshot ? F.snapshot() : null;
       return !!(st && st.boot === 'ready' && st.nav === 'idle' && st.ui === 'none' && st.page === 'Home' && !(st.zoom > 1.001));
     };
-    var g = null, ptr = {}, dim = null, pf = null, since = 0, away = 0;
-    /* the Dashboard behind: made after a moment on the home screen, dropped after 20 s away (it costs memory) */
+    var g = null, ptr = {}, dim = null, pf = null, since = 0;
+    /* the Dashboard behind: made after a moment on the home screen, dropped as soon as you leave it (it costs memory) */
     var peekMake = function () {
       pf = document.createElement('iframe'); pf.className = 'shpn-peek'; pf.setAttribute('aria-hidden', 'true'); pf.setAttribute('tabindex', '-1'); pf.setAttribute('title', 'Dashboard');
       pf.addEventListener('load', function () { if (pf) pf.classList.add('ok'); });
       pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
     };
+    var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
     setInterval(function () {
-      if (g || document.hidden) return; var now = Date.now();
-      if (atHome()) { away = 0; since = since || now; if (!pf && now - since > 1200) peekMake(); }
-      else { since = 0; away = away || now; if (pf && now - away > 20000) { pf.remove(); pf = null; } }
-    }, 600);
+      if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
+      if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 1500) peekMake(); }
+      else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
+    }, 800);
     addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
     ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
