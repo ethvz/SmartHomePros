@@ -18,6 +18,8 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   Doorbell Camera Pro > Compare: one synced side-by-side clip per competitor (`assets/db/cmp_<k>.mp4`, Vivint | competitor, cut
   from the old Fast Pitch recordings) and Why We Win pills that open white proof cards (DBK/DBW, `assets/db/cw_<k>_<i>.webp`).
+  Both brand views share one `.cmx` layout (Why We Win list left, Vivint clip above the competitor's right; `CMXC` crops one
+  side-by-side clip twice, `cmxFit` lays it out).
   Outdoor Camera Pro > Compare works the same for 8 brands, all data in `assets/oc/oc.json` (made from the iCloud folder
   "Outdoor Camera Comparison"): main clip `cmp_<k>.mp4`, pills -> cards with pages (`oc_<k>_<pill>_<page>`), the i note, a ref still.
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
@@ -50,8 +52,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
+  Every sign-in asks for the Vivint badge ID (`profiles.badge`; the first saves it, then it must match); the sign-in form says
+  these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
-  Admins and up post announcements (title, description, photos/files) from the + beside All announcements. Ethan's account
+  Admins and up post announcements (title, description, photos/files) from the + beside All announcements. Posted ones join the
+  header circles (`window.__annDb`) and open as a card in the story viewer, where admins and up edit or remove them. Ethan's account
   (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`).
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase

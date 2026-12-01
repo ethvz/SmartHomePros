@@ -4,7 +4,7 @@
 .pz-dm { margin-left: auto; flex: none; padding: 2px 7px; border-radius: 8px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(var(--y), .9); background: rgba(var(--y), .12); }
 .wt .pz-dm { margin-right: 2px; }
 h2 .pz-dm { margin-left: 0; align-self: center; }
-.pz-note { margin: 14px 2px 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.45); }
+.pz-note { margin: 14px 4px 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.45); }
 .pz-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,.5); font-size: clamp(12px, 5cqmin, 15px); text-align: center; }
 .pz-empty svg { width: 26px; height: 26px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-empty.big { padding: 40px 0; font-size: 15px; }
@@ -125,7 +125,7 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 
 /* ---- gear menu: who is signed in ---- */
 .pz-who { display: flex; align-items: center; gap: 12px; padding: 10px 14px 12px 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.1); }
-.gmenu button.pz-who { position: relative; min-height: 60px; padding: 8px 10px 8px 8px; margin-bottom: 9px; border-bottom: 0; }
+.gmenu button.pz-who { position: relative; min-height: 60px; padding: 8px 10px 8px 8px; margin-bottom: 9px; border-bottom: 0; gap: 6px; }   /* 40px photo + 6 = 34px icon + 12: the name starts with the item labels */
 .gmenu button.pz-who::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -6px; height: 1px; background: rgba(255,255,255,.1); }
 .pz-who .pz-wn { flex: 1; min-width: 0; } .pz-who .pz-wn b, .pz-who .pz-wn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pz-who .cv svg, .pz-arh .cv svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
@@ -156,7 +156,7 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-sh .bd { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 22px 24px; scrollbar-width: none; }
 .pz-sh .bd::-webkit-scrollbar { display: none; }
 .pz-tabs { margin: 0 0 10px 4px; }
-@media (max-width: 600px) { .pz-sh { padding: calc(env(safe-area-inset-top) + 10px) 0 0; align-items: flex-end; } .pz-sh .pn { border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); } .pz-sh.wide .pn { height: 100%; } .pz-sh .hd { padding: 18px 16px 10px 20px; } .pz-sh .bd { padding: 0 14px 20px; } }
+@media (max-width: 600px) { .pz-sh { padding: calc(env(safe-area-inset-top) + 10px) 0 0; align-items: flex-end; } .pz-sh .pn { border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); } .pz-sh.wide .pn { height: 100%; } .pz-sh .hd { padding: 18px 14px 10px 18px; } .pz-sh .bd { padding: 0 14px 20px; } }
 .pz-gal { display: flex; flex-direction: column; gap: 8px; }
 .pz-gal button { display: flex; align-items: center; gap: 14px; padding: 12px; border: 0; border-radius: 20px; font: inherit; color: #fff; background: rgba(255,255,255,.06); text-align: left; cursor: pointer; transition: background .2s, transform .2s var(--ease); }
 .pz-gal button:active { transform: scale(.98); background: rgba(255,255,255,.1); }
@@ -195,7 +195,7 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-ab { display: none; } .pz-ac.on .pz-ab { display: block; animation: pzIn .3s var(--ease); }
 .pz-al2 { padding: 0 14px 14px 56px; }
 @media (max-width: 600px) { .pz-al2 { padding-left: 14px; } .pz-al2 .pz-seg { display: flex; } .pz-al2 .pz-seg button { flex: 1; padding: 0 6px; } }
-.pz-lb { margin: 8px 2px 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.4); }
+.pz-lb { margin: 8px 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.4); }
 .pz-sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
 .pz-sw { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border: 0; border-radius: 16px; font: inherit; font-size: 15px; color: #fff; background: rgba(0,0,0,.2); text-align: left; cursor: pointer; }
 .pz-sw span { flex: 1; }
@@ -243,11 +243,12 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-loc { display: flex; align-items: center; gap: 8px; margin: 22px 0 0 !important; font-size: 13px !important; line-height: 1.35; color: rgba(255,255,255,.4) !important; text-align: left; }
 .pz-loc svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
 /* ---- Admin (owner) ---- */
-.pz-akp button { padding: 14px 14px 12px; border: 0; border-radius: 20px; font: inherit; color: #fff; text-align: left; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); line-height: 1; cursor: pointer; transition: background .2s, box-shadow .2s, transform .15s; }
+.pz-akp button { display: flex; flex-direction: column; justify-content: flex-start; padding: 14px 14px 12px; border: 0; border-radius: 20px; font: inherit; color: #fff; text-align: left; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); line-height: 1; cursor: pointer; transition: background .2s, box-shadow .2s, transform .15s; }
 .pz-akp button:active { transform: scale(.97); }
 .pz-akp button.on { background: rgba(var(--g), .12); box-shadow: inset 0 0 0 2px rgb(var(--g)); }
 .pz-akp button:first-child b { color: rgb(var(--g)); } .pz-akp button.warn b { color: rgb(255, 160, 90); }
 .pz-atb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pz-atb .pz-seg { height: 44px; } .pz-atb .pz-seg button { height: 38px; }   /* as tall as the search and sort beside it */
 .pz-srch { flex: 1 1 240px; position: relative; display: flex; align-items: center; }
 .pz-srch svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2; pointer-events: none; }
 .pz-srch input { width: 100%; height: 44px; padding: 0 14px 0 42px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; color: #fff; background: rgba(255,255,255,.08); outline: none; -webkit-appearance: none; appearance: none; }
@@ -379,6 +380,9 @@ body.pz-pub { overflow: hidden; }
 .annp:active { transform: scale(.92); background-color: rgba(255,255,255,.2); }
 @media (hover: hover) { .annp:hover { background-color: rgba(255,255,255,.16); } }
 .pz-nf { display: flex; flex-direction: column; gap: 14px; }
+/* Send to / Kind / Share with read like the other field labels (Title, Description): 13px, 4px in, 6px above their control */
+.pz-nf > .pz-lb { margin: 0 4px -8px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.6); }
+.pz-cal > .pz-lb { margin-bottom: -4px; }
 .pz-fl textarea { width: 100%; min-height: 120px; padding: 14px 16px; border: 0; border-radius: 16px; font: inherit; font-size: 17px; line-height: 1.4; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); outline: none; resize: vertical; box-sizing: border-box; transition: box-shadow .2s, background .2s; -webkit-user-select: text; user-select: text; }
 .pz-fl textarea::placeholder { color: rgba(255,255,255,.3); }
 .pz-fl textarea:focus { background: rgba(255,255,255,.11); box-shadow: inset 0 0 0 2px rgb(var(--g)); }
@@ -412,6 +416,7 @@ body.pz-pub { overflow: hidden; }
 .soc-i, .soc-add { position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 16px; overflow: hidden; cursor: pointer; background: rgba(255,255,255,.06); transition: transform .15s var(--ease, ease); }
 .soc-i:active, .soc-add:active { transform: scale(.96); }
 .soc-i img, .soc-i video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.soc-i img { object-position: 50% 0; }   /* tall posts keep their headline in the square */
 .soc-pl { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); }
 .soc-pl svg { width: 20px; height: 20px; fill: #fff; stroke: none; margin-left: 3px; }
 .soc-more { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 700; }
@@ -465,7 +470,7 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 /* calendar: add an event (admins) */
 .pz-cal { display: flex; flex-direction: column; gap: 10px; }
 .pz-ck { display: flex; flex-wrap: wrap; gap: 6px; }
-.pz-ck button { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 0; border-radius: 19px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); cursor: pointer; transition: background .2s, color .2s, transform 80ms ease-out; }
+.pz-ck button { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); cursor: pointer; transition: background .2s, color .2s, transform 80ms ease-out; }
 .pz-ck button:active { transform: scale(.95); }
 .pz-ck button i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); }
 .pz-ck button[aria-checked="true"] { color: #fff; background: rgba(var(--c), .2); box-shadow: inset 0 0 0 1.5px rgba(var(--c), .7); }
@@ -473,3 +478,14 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 .pz-cd { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pz-cd em { font-style: normal; color: rgba(255,255,255,.35); font-weight: 500; }
 .pz-fl input[type="date"] { color-scheme: dark; }
+.pz-ainfo > span { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: #fff; }
+.pz-ainfo > span svg { width: 16px; height: 16px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-f input[name=badge] { text-transform: uppercase; letter-spacing: .5px; }
+.pz-f input[name=badge]::placeholder { text-transform: none; letter-spacing: 0; }
+
+/* sign in: these are not Vivint Okta credentials */
+.pz-okta { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 16px; padding: 12px 14px; border-radius: 14px; background: rgba(223,255,26,.08); border: 1px solid rgba(223,255,26,.28); text-align: left; }
+.pz-okta svg { flex: none; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: rgb(223,255,26); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-okta p { margin: 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.78); }
+.pz-okta b { color: #fff; font-weight: 600; }
+.pz-okta button { all: unset; color: rgb(5,229,175); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

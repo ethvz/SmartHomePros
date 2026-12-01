@@ -117,3 +117,8 @@ html.ipp #p-social .hot:nth-of-type(2){background-position:calc(222px - var(--th
 html.ipp #p-social .hot:nth-of-type(3){background-position:calc(222px - var(--th) * 1.2169) calc(var(--th) * -.169)}
 html.ipp #p-social .hot:nth-of-type(4){background-position:calc(222px - var(--th) * 1.6676) calc(var(--th) * -.169)}
 @media (prefers-reduced-motion:reduce){html.ipp #p-social .hot:active,html.ipp #p-reviews .rv2-sc .rc:active{transform:none}}
+
+/* alignment pass: every comparison row the same height (they ranged 65 to 158) */
+html.ipp .cmp tr:has(td.l){height:104px}
+/* Reviews: the hero text on the 72px headline line */
+html.ipp #p-reviews .rv2-hero .tx{margin-left:4px}

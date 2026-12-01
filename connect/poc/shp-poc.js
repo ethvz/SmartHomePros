@@ -90,14 +90,15 @@
   function remove(el) {
     var k = el.dataset.k, h = hidden(); if (h.indexOf(k) < 0) h.push(k); setHidden(h);
     el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { el.hidden = true; if (window.shpcFit) window.shpcFit(); };
-    toast((el.dataset.n || 'Widget') + ' removed', 'Undo', function () { show(k); });
+    toast((el.dataset.n || 'Widget') + ' removed', 'Undo', function () { show(k, true); });
   }
-  function show(k) {
+  /* an added widget goes to the bottom of the screen (Undo puts a removed one back where it was) */
+  function show(k, keep) {
     var el = $(':scope > [data-k="' + k + '"]', grid); if (!el) return; setHidden(hidden().filter(function (x) { return x !== k; }));
-    el.hidden = false; grid.insertBefore(el, grid.firstElementChild); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
+    el.hidden = false; if (!keep) grid.insertBefore(el, plus.parentNode === grid ? plus : null); window.SHPW.render(el); if (window.shpcFit) window.shpcFit();
     el.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     try { var o = JSON.parse(ls('shpc_order') || '{}'); o.secs = $$(':scope > [data-k]', grid).map(function (x) { return x.dataset.k; }); if (!o.apps) o.apps = $$('.cards > [data-k]').map(function (x) { return x.dataset.k; }); ls('shpc_order', JSON.stringify(o)); } catch (e) {}
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.scrollIntoView({ behavior: 'smooth', block: keep ? 'center' : 'end' });
   }
   /* window capture runs before the home screen's own hold-and-drag handlers, so the − button is never a drag */
   addEventListener('pointerdown', function (e) { if (body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm')) e.stopPropagation(); }, true);
@@ -151,18 +152,19 @@
     el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p class="pz-tag"></p><form class="pz-f" novalidate></form>' +
       (D.server() ? '' : '<p class="pz-loc">' + ic('lock') + '<span>Preview: accounts are saved on this device until the team server is connected.</span></p>') + '</div>';
     body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
-    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '';
+    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '', BADGEF = field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"');
     var V = {
-      in: ['Sign in to your tools, numbers and messages.', field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
+      in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>Not your Vivint Okta login.</b> This is a separate Smart Home Pros account. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') + BADGEF +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
-      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') +
+      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
         field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
       forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
+      badge: ['Add your Vivint badge ID. You’ll use it each time you sign in.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>'],
       newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
     };
     function show(v, note) {
@@ -186,13 +188,14 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(finish, function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password'), val('badge')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
-          var form = { name: val('name'), email: val('email'), phone: val('phone'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
+          var form = { name: val('name'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
           D.signUp(form).then(function (r) { if (r.me) finish(r.me); else show('sent', 'We sent a link to ' + form.email.trim() + '. Tap it to finish, then sign in.'); }, function (x) { busy(false); fail(x.message); });
         }
+        else if (mode === 'badge') { busy(true, 'Saving…'); D.setBadge(val('badge')).then(finish, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }
       });
@@ -204,7 +207,7 @@
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
     return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([])]).then(function (r) {
-      S.stats = r[0]; S.ann = r[2];
+      S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
       return Promise.all(r[1].map(function (id) { return Promise.all([D.person(id), D.stats(id)]); })).then(function (w) {
         S.watch = w.map(function (x) { return { p: x[0], s: x[1] }; }).filter(function (x) { return x.p; });
         var reps = r[3].filter(function (p) { return p.role === 'rep'; });
@@ -301,25 +304,38 @@
       im.src = url;
     });
   }
-  function newAnn() {
+  /* edit / remove (admins and up), from the announcement's card in the story viewer (index.html) */
+  window.shpcAnnEdit = function (a) { newAnn(a); };
+  window.shpcAnnDel = function (a, done) {
+    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. This can’t be undone.</p><p class="pz-err" role="alert"></p>' +
+      '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-go2" data-no style="flex:1;background:rgba(255,255,255,.12);color:#fff">Keep it</button><button type="button" class="pz-go2" data-yes style="flex:1;background:#ff453a;color:#fff">Remove</button></div>', 'sm');
+    var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
+    $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
+    $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
+      D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); }).then(function () { toast('Announcement removed'); },
+        function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
+    setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
+  };
+  function newAnn(ed) {
     if (lv() < 2) return;
     var aud = D.audiences(), picked = [];
-    var s = sheet('New announcement', '<form class="pz-nf" novalidate>' +
+    var s = sheet(ed ? 'Edit announcement' : 'New announcement', '<form class="pz-nf" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="title" type="text" maxlength="120" autocomplete="off" placeholder="What’s it about?"></label>' +
       '<label class="pz-fl"><span>Description</span><textarea name="body" rows="5" maxlength="2000" placeholder="Write the details"></textarea></label>' +
-      '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
+      (ed ? '' : '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
         '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
-        '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>' +
-      (aud.length > 1 ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
+        '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>') +
+      (aud.length > 1 && !ed ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="pz-nfr"><button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button></div>' +
-      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Post announcement</button></form>', 'sm nann');
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ed ? 'Save changes' : 'Post announcement') + '</button></form>', 'sm nann');
     var f = $('form', s), fs = $('.pz-fs', s), er = $('.pz-err', s), go = $('.pz-go2', s);
-    function paintFiles() {
+    if (ed) { f.elements.title.value = ed.title || ''; f.elements.body.value = ed.body || ''; $('.pz-urg', s).setAttribute('aria-checked', String(!!ed.urgent)); }
+    function paintFiles() { if (!fs) return;
       fs.innerHTML = picked.map(function (x, i) { return '<span class="pz-fi">' + (x.th ? '<img src="' + x.th + '" alt="">' : ic('doc')) + '<span>' + esc(x.f.name || 'File') + '</span><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(x.f.name || 'file') + '">' + ic('x') + '</button></span>'; }).join('');
       fs.style.display = picked.length ? '' : 'none';
     }
     paintFiles();
-    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = 'Post announcement'; }
+    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ed ? 'Save changes' : 'Post announcement'; }
     $$('input[type=file]', s).forEach(function (inp) { inp.addEventListener('change', function () {
       [].forEach.call(inp.files || [], function (x) {
         if (x.size > 25 * 1048576) { fail(x.name + ' is over 25 MB'); return; }
@@ -338,6 +354,9 @@
       var t = f.elements.title.value.trim(), m = f.elements.body.value.trim();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
       if (!m) { fail('Write a description'); f.elements.body.focus(); return; }
+      if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
+        D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
       var ad = $('.pz-nfa [aria-checked="true"]', s), k = ad ? ad.dataset.aud : (aud[0] && aud[0].k) || 'all', kn = ad ? ad.textContent : 'everyone';
       go.setAttribute('aria-busy', 'true'); go.textContent = picked.length ? 'Uploading…' : 'Posting…';
       Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
@@ -469,7 +488,7 @@
         if (st.f === 'act' && !(k === 'now' || k === 'day' || k === 'wk')) return false;
         if (st.f === 'idle' && !(k === 'old')) return false;
         if (st.f === 'off' && !p.disabled) return false;
-        return !q || (p.n + p.email + p.phone).toLowerCase().replace(/[()\-\s]/g, '').indexOf(q) >= 0; })
+        return !q || (p.n + p.email + p.phone + (p.badge || '')).toLowerCase().replace(/[()\-\s]/g, '').indexOf(q) >= 0; })
         .sort(CMP[st.sort]);
     }
     function draw() {
@@ -492,7 +511,7 @@
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
-      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
         '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
@@ -999,6 +1018,9 @@
   }
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
+    /* the widgets this person has turned off leave before the grid first shows (index.html keeps it hidden until pz-wset) */
+    try { var h0 = hidden(); $$(':scope > .wg', grid).forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
+    document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
     wnSetup();
     if (EMB) { embed(); return; }
@@ -1031,7 +1053,7 @@
     addEventListener('message', bye);
   }
   D.session().then(function (me) {
-    if (me && !D.recovering) { boot(me); return; }
+    if (me && !D.recovering) { if (!me.badge && !D.art) signInScreen('badge').then(boot); else boot(me); return; }
     if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=2', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
     signInScreen(me ? 'newpw' : null).then(boot);
   });

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../../../index.html?pick')}}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px 'Vivint Sans',Helvetica,Arial,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="dark only"><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../../../index.html?pick')}}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px 'Vivint Sans',Helvetica,Arial,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fast Pitch Home Tour</title>
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -25,7 +25,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   --f-display:"Vivint Sans",-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --f-body:"Vivint Sans",-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
   --ease:cubic-bezier(.2,.75,.2,1);
-  color-scheme:dark;
+  color-scheme:dark only;
 }
 @font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Light.woff) format("woff");font-weight:300;font-display:swap}
 @font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
@@ -384,6 +384,7 @@ html.emb body:not([data-fk=app]):not([data-fk=ysign]) #card #cFull{display:inlin
    product (no tiles, nothing moving); on a phone held upright there is no room beside it, so the list sits under the product.
    In landscape the product carousel stands down the left edge. Soft edge shading keeps the white text readable on bright walls. */
 html body #card{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:10px;border-radius:0!important}
+html body #card>#dmAct{margin:0!important}   /* one 10px gap between every close-up control (it carried 2px side margins) */
 html body #card #prev,html body #card #next,html body #card #cX{background:none!important;box-shadow:none!important;border:0!important;width:44px;height:44px;color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.75));transition:transform 120ms var(--ease),opacity 150ms}
 html body #card #prev:active,html body #card #next:active,html body #card #cX:active{transform:scale(.88);opacity:.7}
 html body #card #prev svg,html body #card #next svg{width:24px;height:24px}
@@ -1880,7 +1881,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 71;
+const TOURV = 75;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

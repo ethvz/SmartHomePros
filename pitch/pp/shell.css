@@ -30,13 +30,13 @@ html.pp #bar #hmode button:active,html.pp #bar #homeX .bbtn:active,html.pp #barR
 
 /* Home: one row = the four categories on the left (12-412), Tiles | 3D Home in the bottom-right corner (422-588). Burger + logo are at the top;
    About / Videos / Yard Sign live in the menu only (the old #homeX pill is gone, nav/shpnav.css) */
-html.pp #bar #hmode{left:auto!important;right:12px!important;transform:none!important;bottom:var(--ppB)!important}
+html.pp #bar #hmode{left:auto!important;right:16px!important;transform:none!important;bottom:var(--ppB)!important}
 html.pp #bar #hmode button{width:78px!important}
 html.pp #bar #hmode i{top:5px!important;left:5px!important;width:78px!important;height:58px!important;border-radius:29px!important}
 html.pp #bar #hmode.d3 i{transform:translateX(80px)!important}
-html.pp #bar.home #barRight.pnav{left:12px!important;right:auto!important;transform:none!important;bottom:var(--ppB)!important;width:calc(100% - 12px - 12px - 166px - 10px)!important;box-sizing:border-box;justify-content:space-between}
+html.pp #bar.home #barRight.pnav{left:16px!important;right:auto!important;transform:none!important;bottom:var(--ppB)!important;width:calc(100% - 16px - 16px - 166px - 10px)!important;box-sizing:border-box;justify-content:space-between}
 html.pp #bar.home #barRight.pnav .bbtn{flex:1 1 0!important;width:auto!important;min-width:0}
-html.pp #bar #homeX{left:auto!important;right:12px!important;transform:none!important}
+html.pp #bar #homeX{left:auto!important;right:16px!important;transform:none!important}
 html.pp #bar #homeX .bbtn{width:84px!important}
 html.pp #homeX .hxi{width:84px!important;height:58px!important;border-radius:29px!important;transform:translateX(calc(var(--hxi)*86px))!important}
 /* About / Videos / Yard Sign pages: their pill sits in the middle of the footer */
@@ -55,15 +55,15 @@ html.pp #ppHome:active,html.pp #ppHome.pressed{transform:scale(.92);background-c
 @media (prefers-reduced-motion:reduce){html.pp #ppHome{transition:background-color .15s ease}html.pp #ppHome:active,html.pp #ppHome.pressed{transform:none}}
 
 /* All Products: a footer pill like the others (icon over a short label) */
-html.pp #bar #prodBtn{right:12px!important;bottom:var(--ppB)!important;height:68px!important;width:68px!important;padding:0!important;border-radius:34px!important;flex-direction:column;justify-content:center;gap:4px;font-size:0!important;color:#fff}
+html.pp #bar #prodBtn{right:16px!important;bottom:var(--ppB)!important;height:68px!important;width:68px!important;padding:0!important;border-radius:34px!important;flex-direction:column;justify-content:center;gap:4px;font-size:0!important;color:#fff}
 html.pp #bar #prodBtn svg{width:22px!important;height:22px!important}
 html.pp #bar #prodBtn::after{content:"Products";font-size:12px;font-weight:500;line-height:1;color:rgba(255,255,255,.75)}
 
 /* Section nav on section pages: a pill along the footer between Home and Products.
    Up to 5 sections: equal tabs with names. More: fixed 58px icon tabs that scroll sideways (the current one keeps its
    name and is scrolled into view), with an edge fade where more tabs hide. */
-html.pp #stage #bar:not(.home) #barRight.pnav.pph{position:absolute!important;top:auto!important;right:auto!important;left:12px!important;bottom:var(--ppB)!important;transform:none!important;
-  flex-direction:row!important;width:calc(100% - 12px - 86px)!important;height:68px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
+html.pp #stage #bar:not(.home) #barRight.pnav.pph{position:absolute!important;top:auto!important;right:auto!important;left:16px!important;bottom:var(--ppB)!important;transform:none!important;
+  flex-direction:row!important;width:calc(100% - 16px - 90px)!important;height:68px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
 html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:58px!important;border-radius:29px!important;gap:4px}
 html.pp #bar:not(.home) #barRight.pnav.pph .rdiv{display:none}
 html.pp #barRight.pnav.pph.ico .bbtn span{display:none}
@@ -216,3 +216,10 @@ html.pp #burger .ic,html.pp #burger svg{width:40px!important;height:40px!importa
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .strip.fsx>.fsp-pane{padding-top:calc(var(--ppNavT) + 4px)!important}
 html.pp #stage #ocHist.hx{padding-top:calc(var(--ppNavT) + 2px)!important}
 
+
+/* alignment pass: 15px tile labels so the longest ones (Door/Window, the Spotlight tile) keep air at both sides */
+html.pp #allTiles .ht .cl{font-size:15px!important}
+html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
+html.pp #allTiles .ht .cl[data-pps]::after{font-size:15px}
+/* product pages: the top 3D Home button ends on the same 584 edge as the footer, the AI orb and the Home tiles (16 stage px = 100vw*16/600) */
+html.pp #tourBack.tbTop{right:calc(100vw*16/600)}

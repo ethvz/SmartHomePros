@@ -6,6 +6,10 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-11-30', t: 'Badge ID at sign-in', s: 'Everyone adds their Vivint badge ID when they sign in. Admins see it on each person.', go: 'shp:account' },
+  { d: '2026-11-30', t: 'Edit and remove announcements', s: 'New announcements show in the header circles. Admins: open one to edit or remove it.', go: 'shp:ann', lv: 2 },
+  { d: '2026-11-30', t: 'New comparison layout', s: 'Doorbell and Outdoor Camera: Why We Win list on the left, Vivint footage above the competitor on the right.', go: 'pitch:ocp/cmp' },
+  { d: '2026-11-30', t: 'Hub and keypad light bars', s: 'In the 3D Home the LED bar under the Smart Hub and Keypad glows and lights the wall in the arm colour.', go: 'pitch:3d' },
   { d: '2026-11-30', t: 'Outdoor camera comparisons', s: 'Side-by-side footage against Arlo, Ring, Nest, Blink, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:ocp/cmp' },
   { d: '2026-11-30', t: 'Calendar events', s: 'Admins: tap + on the calendar to add an event for everyone or chosen divisions, or remove one.', go: 'shp:cal', lv: 2 },
   { d: '2026-11-30', t: 'Custom Flow on every device', s: 'Your starred Fast Recruit sections and their order follow your account.', go: 'recruit:recruiting-home' },

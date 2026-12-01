@@ -375,7 +375,7 @@ const KP = {
     const mats = [...(p.statusIcons || []).flatMap(meshMats), ...(p.slot ? meshMats(p.slot) : [])], x0 = g.position.clone(), side = V(0, 0, 1).applyQuaternion(g.quaternion).cross(V(0, 1, 0)).normalize();
     tween(.6, (e, k) => { const on = Math.sin(k*3*Math.PI) ** 2; mats.forEach(m => glowMat(m, RED, 2.2*on)); g.position.copy(x0).addScaledVector(side, Math.sin(k*Math.PI*6)*(1 - k)*.004); }, t => t)
       .then(() => { g.position.copy(x0); mats.forEach(m => glowMat(m, RED, 0)); KP.paint(); }); },
-  paint(){ const p = parts('keypad'); if(p.slot) meshMats(p.slot).forEach(m => { m.emissive && m.emissive.setHex(M.alarm ? RED : M.arm === 'dis' ? 0x83f4b8 : AMBER); m.emissiveIntensity = 1.1; });
+  paint(){ const p = parts('keypad'); if(p.slot) meshMats(p.slot).forEach(m => { m.emissive && m.emissive.setHex(M.alarm ? RED : M.arm === 'dis' ? GREEN : AMBER); m.emissiveIntensity = 1.5; });
   (p.statusIcons || []).forEach((r, i) => meshMats(r).forEach(m => glowMat(m, RED, M.alarm && i === 2 ? 2 : 0))); } };
 /* Downcast status light bar (Smart Hub and Keypad): a lit bar along the bottom edge and the wash it throws down the wall,
    wide as the bar and fading below it (green disarmed / orange armed / red alarm) */
@@ -385,18 +385,21 @@ function barWashTex(s){ const W = 256, H = 128, c = document.createElement('canv
     const i = (py*W + px)*4; im.data[i] = im.data[i+1] = im.data[i+2] = 255; im.data[i+3] = Math.round(255*a); }
   x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function downBar(k, o){ const p = P(k); if(!p) return { set(){} };
-  const m = new THREE.MeshBasicMaterial({ color:GREEN, map:barWashTex(o.bar/o.ww), transparent:true, depthWrite:false, toneMapped:false, blending:THREE.AdditiveBlending, opacity:o.op });
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(o.ww, o.wh), m); w.position.set(0, o.y - o.wh/2, .0015); w.renderOrder = 2; p.model.add(w);
-  let strip = null; if(o.t){   // the keypad has its own lit slot (prod/keypad.js, KP.paint)
-    strip = new THREE.Mesh(new THREE.PlaneGeometry(o.bar, o.t), new THREE.MeshBasicMaterial({ color:GREEN, toneMapped:false, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
-    strip.position.set(0, o.y - .0003, o.z); strip.rotation.x = Math.PI/2; strip.renderOrder = 3; p.model.add(strip); }
-  const pr = p.model.userData.parts || (p.model.userData.parts = {}); pr.barWash = w;
+  // the device's own little LED bar (o.led finds it) glows in the state colour, and the wash starts at that bar, centred on it
+  // (normal blending: the same colour on a light or a dark wall; in front of the contact shadow, which sits 1.7 mm off the wall)
+  const led = o.led(p.model); let ledM = null;
+  if(led && o.ownMat){ ledM = new THREE.MeshStandardMaterial({ color:0x0c0d0e, roughness:.5, emissive:GREEN, emissiveIntensity:1.5 }); led.material = ledM; }
+  const m = new THREE.MeshBasicMaterial({ color:GREEN, map:barWashTex(o.bar/o.ww), transparent:true, depthWrite:false, toneMapped:false, opacity:o.op });
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(o.ww, o.wh), m); w.position.set(o.x || 0, o.y - o.wh/2, o.z || .0024); w.renderOrder = 2; p.model.add(w);
+  const pr = p.model.userData.parts || (p.model.userData.parts = {}); pr.barWash = w; if(ledM) pr.barStrip = led;
   let pulse = null;
-  return { set(hex, alarm){ m.color.setHex(hex); strip && strip.material.color.setHex(hex);
-    if(alarm && !pulse){ pulse = now => { m.opacity = o.op*(.6 + .6*Math.abs(Math.sin(now/260))); }; perFrame.add(pulse); kick(); }
-    if(!alarm && pulse){ perFrame.delete(pulse); pulse = null; m.opacity = o.op; } } }; }
-const HUBBAR = downBar('hub', { bar:.2, t:.0024, ww:.32, wh:.15, y:-.0792, z:.012, op:.95 }),
-  KPBAR = downBar('keypad', { bar:.04, ww:.1, wh:.075, y:-.0751, op:.9 });
+  return { set(hex, alarm){ m.color.setHex(hex); ledM && ledM.emissive.setHex(hex);
+    if(alarm && !pulse){ pulse = now => { const a = .6 + .6*Math.abs(Math.sin(now/260)); m.opacity = o.op*a; if(ledM) ledM.emissiveIntensity = 1.5*a; }; perFrame.add(pulse); kick(); }
+    if(!alarm && pulse){ perFrame.delete(pulse); pulse = null; m.opacity = o.op; if(ledM) ledM.emissiveIntensity = 1.5; } } }; }
+/* the hub's LED bar: the short dark bar on its underside (right of centre); the keypad's: its downcast slot (KP.paint colours it) */
+const hubLed = g => { let r = null; g.traverse(x => { if(!r && x.isMesh && x.material && x.material.color && x.material.color.getHex() === 0x060607) r = x; }); return r; };
+const HUBBAR = downBar('hub', { led:hubLed, ownMat:true, z:.0045, x:.0356, bar:.115, ww:.2, wh:.13, y:-.0786, op:.62 }),
+  KPBAR = downBar('keypad', { led:g => (g.userData.parts || {}).slot, x:0, bar:.04, ww:.08, wh:.07, y:-.0751, op:.55 });
 const HUBLED = { set(hex, alarm){ HUBBAR.set(hex, alarm); KPBAR.set(hex, alarm); } };
 /* the 3D hub's own glass: an always-on status screen drawn to match the live hub (demo time 6:30 pm, arm state), so the
    panel never shows a stale screenshot next to the live UI */

@@ -570,7 +570,8 @@
       if (brand) {
         var sp = document.createElement('div'); sp.className = 'shpn-hdrsp'; sp.setAttribute('aria-hidden', 'true'); brand.parentNode.insertBefore(sp, brand);
         var fitH = function () { var h = brand.offsetHeight + 'px'; if (sp.style.height !== h) { sp.style.height = h; H.style.setProperty('--shpn-hh', h); } };
-        H.classList.add('shpn-float'); fitH(); if (window.ResizeObserver) new ResizeObserver(fitH).observe(brand); addEventListener('resize', fitH);
+        H.classList.add('shpn-float', 'shpn-notr'); fitH();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { H.classList.remove('shpn-notr'); }); });   /* pinned in place at once, no slide in */ if (window.ResizeObserver) new ResizeObserver(fitH).observe(brand); addEventListener('resize', fitH);
         /* the hero scene (connect/hero/hero.js) measures the header to place its coin counter, and re-measures when the hero resizes:
            nudge the hero by half a pixel for one frame (twice: now and after the header's entrance animation) so it re-measures */
         var hero = brand.parentNode, nudge = function () { hero.style.minHeight = (hero.offsetHeight + .5) + 'px'; requestAnimationFrame(function () { requestAnimationFrame(function () { hero.style.minHeight = ''; }); }); };

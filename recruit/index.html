@@ -6,6 +6,7 @@
 <title>Fast Recruit</title>
 <meta name="description" content="See why top reps choose Vivint: the experience, the culture, and the earning opportunity — in one interactive recruiting guide.">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -46,7 +47,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <link rel="stylesheet" href="fonts.css">
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark; }
+  :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark only; }   /* (the same in iOS light and dark mode) */
   html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; -webkit-tap-highlight-color: transparent; }
   /* no pinch-zoom: zooming makes Safari redraw the whole app at a much higher resolution and run out of memory */
   html, body { touch-action: pan-x pan-y; }
@@ -134,7 +135,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* "next section" button: a pulsing down arrow centred between the page arrows, on every section that has one below it.
      It replaces the title screen's own arrow so every section has the same one. Solid tint (no live blur) so its pulse stays cheap. */
   .board a[aria-label^="Scroll to"] > svg[data-name="Footer"] { display: none !important; }
-  .secdn { position: fixed; left: 50%; top: 0; width: 58px; height: 58px; margin-left: -29px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 60;
+  .secdn { position: fixed; left: calc(50% + var(--shpn-rx, 0px) / 2); top: 0; width: 58px; height: 58px; margin-left: -29px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 60;
     transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; }
   .secdn svg { animation: secdnBlink 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
   .secdn.tap svg { animation: none; transform: translateY(6px); transition: transform .15s; }
@@ -153,6 +154,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board .rv.rv-in { opacity: 1; transform: none; }
   /* side-rail fast scroller (dock): the title nearest the finger grows; the rail itself stays put */
   .board nav.frscrub, #phdr .ph-prog.frscrub { touch-action: none; }
+  html:not(.phone) .board nav { margin-top: var(--nvc, 0px); }
   /* while scrubbing, the side rail holds still where the finger found it, with every title showing (a collapsed rail opens up) */
   .board nav.frscrub { opacity: 1 !important; visibility: visible !important; }
   .board nav.frscrub a > span:last-child { max-width: 420px !important; opacity: 1 !important; }
@@ -207,7 +209,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .board [data-name="Product card"] button[aria-label="Close"]::after { content: ""; position: absolute; inset: -30px; }
   html.pph .board .pmid > button[aria-label="Close video"]::after { content: ""; position: absolute; inset: -30px; }
   html.tport .board .pmid:has(> button[aria-label="Close video"]) { scale: 1.12; }
-  html.tport #frame { --TP: 1.35; --TL: 1.25; --TLL: 80px; }   /* iPad upright: header links and Guide / Onboard at about their landscape size (see phoneChrome) */
+  html.tport #frame { --TP: 1.35; --TL: 1.25; --TLL: 60px; }   /* iPad upright: header links and Guide / Onboard at about their landscape size (see phoneChrome) */
   /* iPads: while a long section's content runs past the bottom of the screen, the bottom row (page pills, Create Custom
      Flow) steps away; it comes back on the section's last screen and on one-screen sections */
   html:not(.pph) .layer.pinon .board :is(.pdown, .pgflow) { transition: opacity .25s ease; }
@@ -276,7 +278,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.phone.fill :has(> .pbgw)::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, #000 0px, #000 var(--X, 0px), rgba(0,0,0,0) calc(var(--X, 0px) + 190px), rgba(0,0,0,0) calc(var(--X, 0px) + 1276px), #000 calc(var(--X, 0px) + 1466px), #000 100%); }
   html.port .pbgimg, html.fill .pbgimg { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; }
-  .pcont.ptall { top: 0 !important; }
+  .pcont.ptall { top: calc(var(--Et, 0px) / 2) !important; }   /* (iPads sideways: a long section's content starts as low as every other section's; --Et, see tallE) */
   /* upright screens: section photos keep their own shape across the full width at the top of the section, and fade into
      the black below (a gradient drawn over them, not a mask — masks double the photo memory on phones) */
   html.port:not(.pland) .board .pbx { top: 0 !important; height: var(--ph, 1024px) !important; margin-top: 0 !important; }
@@ -600,6 +602,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 14px"] { flex-wrap: wrap; row-gap: 12px; }
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] > div > button { padding: 8px 0 !important; }
   html.pph #sec-faqs > .favpin { flex: none; }
+  html:not(.pph) .board #sec-faqs > .favpin { margin-top: -150px; }   /* (FAQs has 150px of padding on top: its star sits where every other section's does) */
   /* iPhone upright, Hourly comparison: the rate rows share out the tile's height */
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] { flex: 1; display: flex; flex-direction: column; }
@@ -612,6 +615,12 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-scroll { justify-content: flex-start; }
   #phdr .ph-scroll > :first-child { margin-left: auto; }   /* (right-aligned without pushing the first pill off the left edge when space is tight) */
   #phdr .ph-p { padding: 0 9px; letter-spacing: .05em; margin-left: 0; font-size: 10px; height: 28px; line-height: 26px; }
+  /* upright iPhones: GUIDE and ONBOARD NOW the same size and place as on Home (80 and 128 wide, 28.8 tall, right edge 12px in,
+     like the bottom bar); no edge fade over them (they fit, nothing scrolls) */
+  html.pph #phdr .ph-scroll { padding-right: 12px; -webkit-mask-image: none; mask-image: none; }
+  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: 80px; height: 28.8px; line-height: 26.8px; padding: 0; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
+  html.pph #phdr .ph-p.g:not(.ic) { width: 128px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
+  html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: 5.6px; }
   /* iPhone portrait: the page buttons live in a glass pill along the bottom; it shrinks while you scroll and comes back when you land */
   html.pph .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"], html.pph .layer:not([data-fn="Main.dc.html"]) .board .pdown { display: none !important; }
   /* iPhone upright: the page buttons sit in a frosted white bar along the bottom (Instagram style, no border); five equal
@@ -880,13 +889,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* Custom Flow / All Sections: a small switch (two arrows) on the left says it flips between the two */
   :root { --navswap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h15M15.5 4.5 19 8l-3.5 3.5M20 16H5M8.5 12.5 5 16l3.5 3.5'/%3E%3C/svg%3E"); }
   .board .pgflow:is([data-m="flow"], [data-m="all"])::before { width: 32px; height: 32px; border-radius: 16px; -webkit-mask: none; mask: none; background: rgba(255,255,255,.14) var(--navswap) center / 17px no-repeat; box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); }
-  .board .pgflow:is([data-m="flow"], [data-m="all"]) .pgf-c { display: none; }
+  .board .pgflow .pgf-c { display: none !important; }   /* (no chevron in any mode: hidden from the start, so it never shows for a frame) */
   /* Home: the same flow button as every other page (its own bigger one is kept for upright iPhones); In loving memory bottom left */
   html:not(.pph) .layer[data-fn="Main.dc.html"] .board .pdown > :is([data-name="Begin"], [data-name="Glass arrow pill"], [data-name="Group 6504 hotspot"], svg[data-name="Group 6502"]) { display: none !important; }
   html:not(.phone) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { left: 120px !important; text-align: left !important; }
+  /* upright iPhones: on three short lines, so it can be drawn big enough to read beside Custom Flow (phHome sizes it) */
+  html.pph .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { width: 100px !important; text-align: left !important; white-space: normal !important; }
   html.pph .board .pgflow { display: none !important; }
   /* Create Custom Flow on the footer line, level with the corner logo (alignFlowRow sets --cfy); Home's All Sections link rides down with it */
   .board .pgflow, .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { margin-top: var(--cfy, 0px) !important; }   /* (upright iPhones have no next button: the menu has this) */
+  .board .pgflow { margin-left: var(--cfx, 0px) !important; }   /* (right edge on ONBOARD NOW's: alignFlowRow) */
+  html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph { left: 0 !important; top: 0 !important; right: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -1396,6 +1409,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      phone FAQs ran underneath Guide. The link row now slides left by exactly the overlap (and never past the left safe edge). */
   html.pland .board p.hot[data-name^="("][data-pc] { translate: calc(-1 * clamp(0px, (406px - 50vw) * var(--isc, 1) + var(--MXR, 0px), max(0px, (50vw - 226px) * var(--isc, 1) - var(--MXL, 0px)))) var(--MY, 0px); }
   html.pland .board :is([data-x="Guide button"], [data-x="Onboard button"])::after { content: ''; position: absolute; inset: -22px -4px -10px; }
+  /* iPads: the header buttons and Custom Flow answer a touch a little outside their edges (at least 40px tall on screen) */
+  html:not(.phone) .board :is([data-x="Guide button"], [data-x="Onboard button"])::after { content: ''; position: absolute; inset: -9px -4px; }
+  html:not(.phone) .board .pgflow::after { content: ''; position: absolute; inset: -6px -4px; }
   /* the last lists that scrolled without momentum or let the page rubber-band through them */
   .pmenu .pm-list, .fs-list, .fb-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 </style>
@@ -1403,8 +1419,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=e6492179">
-<script src="../nav/shpnav.js?v=e6492179" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=0504b7d3">
+<script src="../nav/shpnav.js?v=0504b7d3" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1575,7 +1591,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const ncs = pphOn() ? Math.max(1, Math.min(2.2, 0.54 / scale)) : PHONE && (!portrait || stk) ? Math.max(1, Math.min(2.4, 0.6 / scale)) : 1;
     document.documentElement.style.setProperty('--sat', safeTop + 'px'); document.documentElement.style.setProperty('--sab', safeBot + 'px');
     if (ncs !== CS || (oldH !== H && !(stk && wasStk && Math.abs(oldH - H) < 400))) { CS = ncs; frame.querySelectorAll('.layer').forEach(phoneChrome); }
-    const st2 = frame.style; st2.setProperty('--isc', (1 / scale).toFixed(4)); st2.setProperty('--SH', H + 'px'); st2.setProperty('--fsc', scale.toFixed(5)); st2.setProperty('--H', H + 'px'); st2.setProperty('--E', (stk ? 0 : H - 1024) + 'px'); st2.setProperty('--CS', CS); st2.setProperty('--SP', SP() + 'px'); st2.setProperty('--dy', (H - 1024) + 'px'); st2.setProperty('--dyh', ((H - 1024) / 2) + 'px'); st2.setProperty('--sabd', Math.round(safeBot / scale) + 'px'); st2.setProperty('--pk', (pstackOn() && !PHONE ? Math.min(1.9, 1 / scale) : 1).toFixed(3));   // (iPad upright: bottom row at full touch size)
+    const st2 = frame.style; st2.setProperty('--isc', (1 / scale).toFixed(4)); st2.setProperty('--SH', H + 'px'); st2.setProperty('--fsc', scale.toFixed(5)); st2.setProperty('--H', H + 'px'); st2.setProperty('--E', (stk ? 0 : H - 1024) + 'px'); st2.setProperty('--Et', tallE() + 'px'); st2.setProperty('--CS', CS); st2.setProperty('--SP', SP() + 'px'); st2.setProperty('--dy', (H - 1024) + 'px'); st2.setProperty('--dyh', ((H - 1024) / 2) + 'px'); st2.setProperty('--sabd', Math.round(safeBot / scale) + 'px'); st2.setProperty('--pk', (pstackOn() && !PHONE ? Math.min(1.9, 1 / scale) : 1).toFixed(3));   // (iPad upright: bottom row at full touch size)
     // Re-laying out every page is only needed when the layout mode changes. On an upright iPhone, Safari's toolbars
     // growing/shrinking while you scroll change the height many times a second: then only the sizes above update
     // (sections keep their size in that mode), otherwise the whole page was rebuilt mid-scroll and Safari ran out of memory.
@@ -1706,9 +1722,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (PHONE || (TOUCH && upright)) mk = mk.replace(/\b(?:a|img)([\/_])([0-9a-f]{32})\.(?:webp|png|jpg)/g, (m, sep, h) => PM.has(h) ? 'am' + sep + h + '.webp' : m);
     // header page titles: a small down arrow that opens that page's section menu
     mk = mk.replace(/(<p id="\w+" class="hot" data-name="\((?!FAQs\))[^)"]+\)"[^>]*>)([^<]+)<\/p>/g, (m, open, t) => open + t + '<span class="hchev" role="button" aria-label="' + t + ' sections"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>');
-    // pages: the Custom flow / All Sections link in the bottom row, in the (hidden) next-page button's place, right edges lined up; syncPgFlow sets its words
+    // pages: the Custom flow / All Sections link in the bottom row, in the (hidden) next-page button's place, its right edge on ONBOARD NOW's (1438); syncPgFlow sets its words
     mk = mk.replace(/<div data-name="Glass arrow pill" aria-hidden="true" style="position: absolute; left: (1[2-4]\d\d)px; top: (\d+)px;([^"]*)">/, (m, l, t, rest) =>
-      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0" style="position: absolute; left: ' + (+l + 190 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></div>' + m);
+      '<div class="pgflow" data-x="Page flow" role="button" tabindex="0"' + pgfAttr() + ' style="position: absolute; left: ' + (1438 - 300) + 'px; top: ' + (+t) + 'px; width: 300px; height: 50px; z-index: 5;' + (/\{\{pillStyle\}\}/.test(rest) ? ' {{pillStyle}}' : '') + '"><span class="pgf-t">' + pgfText() + '</span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></div>' + m);
     // (FAQs is a page again, linked in the header: no separate FAQs pill)
     if (isLite()) mk = flat3d(mk);
     const pr = prep(mk), loops = pr.loops;
@@ -1841,10 +1857,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const TOUCH = (() => { try { return navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
   const scrollerOf = layer => layer && layer._inst && layer._inst.scroller;
   // ---- portrait scroll mapping: boards think in landscape section positions; sections are taller in portrait ----
+  // long sections on iPads held sideways get the same space above their content as the short ones (half the extra height
+  // above, half below), so headings start at the same height in every section; upright screens and phones keep them at the top
+  function tallE() { return !upright && !PHONE && H > 1024 ? H - 1024 : 0; }
   function secMap(sc) {
     if (sc.__map && sc.__mapE === H) return sc.__map;
-    let T = 0, R = 0; const m = [];
-    (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(el => { const h = +el.dataset.h || el.offsetHeight, tall = h > 1100 && !el.__hr; const hr = el.__hr || (tall ? h : h + (H - 1024)); m.push({ T, R, h, hr, tall, ps: !!el.__hr }); T += h; R += hr; });
+    let T = 0, R = 0; const m = [], TE = tallE();
+    (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(el => { const h = +el.dataset.h || el.offsetHeight, tall = h > 1100 && !el.__hr; const hr = el.__hr || (tall ? h + TE : h + (H - 1024)); m.push({ T, R, h, hr, tall, ps: !!el.__hr }); T += h; R += hr; });
     sc.__map = m; sc.__mapE = H; return m;
   }
   // Content position on the real (portrait) page -> the same spot in landscape. Short sections have padding above and
@@ -1856,13 +1875,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // ...and never behind what is really on screen, so everything in view counts as scrolled to (its animations have run)
       const f = Math.min(s.h, 1024), a = c <= H ? Math.max(0, c) * f / H : f + (s.h > f && s.hr > H ? (c - H) * (s.h - f) / (s.hr - H) : 0);
       return s.T + Math.min(s.h, Math.max(a, Math.max(0, c) * s.h / s.hr)); }
-    return s.tall ? s.T + Math.min(s.h, c) : s.T + Math.max(0, Math.min(s.h, c - E / 2));
+    return s.tall ? s.T + Math.max(0, Math.min(s.h, c - tallE() / 2)) : s.T + Math.max(0, Math.min(s.h, c - E / 2));
   }
   function Pinv(m, v) {
     const E = H - 1024; let s = m[0]; m.forEach(x => { if (v > x.T) s = x; });
     const c = v - s.T;
     if (s.ps) { const f = Math.min(s.h, 1024), c1 = c <= f ? Math.max(0, c) * H / f : H + (s.h > f ? Math.min(s.h - f, c - f) * (s.hr - H) / (s.h - f) : 0); return s.R + Math.min(c1, Math.max(0, Math.min(s.h, c)) * s.hr / s.h); }
-    if (s.tall) return s.R + c;
+    if (s.tall) return c >= s.h ? s.R + s.hr : s.R + tallE() / 2 + c;
     return c >= s.h ? s.R + s.hr : s.R + E / 2 + c;
   }
   // The board's animations think the screen is 1024 tall, so tell them where the BOTTOM of the real screen is:
@@ -2044,9 +2063,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
             if (k > 1) { const t1 = Math.max(TM, Math.min(BM - k * hh, (T + B) / 2 - k * hh / 2)); oy = (t1 - k * T) / (1 - k); }
           }
         }
-        w.dataset.nx = Math.round(nx); w.dataset.k = k.toFixed(3); w.style.transformOrigin = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+        w.dataset.nx = Math.round(nx); w.dataset.k = k.toFixed(3); w.dataset.o = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
         w.style.translate = pt; w.style.scale = ps;
       }
+      if (on && w.dataset.o && w.style.transformOrigin !== w.dataset.o) w.style.transformOrigin = w.dataset.o;   // (the row reserve below sets its own origin)
       w.style.translate = on && +w.dataset.nx ? w.dataset.nx + 'px 0px' : '';
       w.style.scale = on && +w.dataset.k > 1 ? w.dataset.k : '';
     }
@@ -2055,13 +2075,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!on && !upright && !PHONE) { const RB = rowTopOf(layer); if (RB) {
       const ck = 'rsv:' + (layer._fn || '') + '#' + sec.id; if (!spanCache.has(ck)) { const pt = w.style.translate, ps = w.style.scale; w.style.translate = ''; w.style.scale = ''; const sp = contentSpan(w); w.style.translate = pt; w.style.scale = ps; if (sp && sp[3] > sp[2]) spanCache.set(ck, sp); }
       const sp = spanCache.get(ck);
-      if (sp) { const T = sp[2], B = sp[3], lim = (+sec.dataset.h || 1024) - H + RB - 18; /* (a long section: its last screen ends above the row) */ if (B > lim) { const k = Math.max(0.78, (lim - T) / (B - T)); w.style.transformOrigin = '733px ' + T.toFixed(0) + 'px'; w.style.scale = k.toFixed(3); } } } }
+      // (drawn smaller from the page's left margin and the eyebrow line (150), not its middle or its top, so headings keep the
+      // same left edge and height from section to section, even where a picture runs off the top)
+      if (sp) { const T = sp[2], B = sp[3], lim = (+sec.dataset.h || 1024) - H + RB - 18 + (w.classList.contains('ptall') ? tallE() : H - 1024) / 2; /* (its last screen ends above the row; the content sits half the extra height down the section) */ const oy = Math.max(T, 150); if (B > lim) { const k = Math.max(0.78, (lim - oy) / (B - oy));
+        { const ML = { 'Why-Vivint.dc.html': 240, 'Experience.dc.html': 300, 'Opportunity.dc.html': 380 }[layer._fn] || sp[0]; w.style.transformOrigin = ML + 'px ' + oy.toFixed(0) + 'px'; w.style.scale = k.toFixed(3); } } } } }
   }
   // top of the bottom row (page pills, Create Custom Flow) in design pixels
   function rowTopOf(layer) {
     const sc = scrollerOf(layer), root = sc && sc.parentElement; if (!root) return 0; const rr = root.getBoundingClientRect(); if (rr.height < 2) return 0;
     const k = rr.height / (root.offsetHeight || 1); let y = 1e9;
-    layer.querySelectorAll('.board .pdown > *, .board .pgflow').forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden') y = Math.min(y, (r.top - rr.top) / k); });
+    // (measured where the row is drawn, without the --cfy drop alignFlowRow adds, so the answer never changes after it lands)
+    const cfy = parseFloat(getComputedStyle(layer).getPropertyValue('--cfy')) || 0, CF = '.pgflow, .layer[data-fn="Main.dc.html"] .pdown > :is(.fx-r, [data-name="Group 6502"])';
+    layer.querySelectorAll('.board .pdown > *, .board .pgflow').forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden') y = Math.min(y, (r.top - rr.top) / k - (e.matches(CF) ? cfy : 0)); });
     return y < 1e9 ? y : 0;
   }
   // portrait: scale each section's content up so it fills the screen width (full-bleed decoration may crop at the sides)
@@ -2427,7 +2452,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const h = parseFloat(sec.style.height) || 1024; sec.dataset.h = h; sec.classList.add('fx-full');
         const tall = h > 1100;   // long scrolling sections keep their length and start at the top of the screen
         if (tall) sec.classList.add('ptall-sec');
-        sec.style.height = tall ? h + 'px' : 'calc(' + h + 'px + var(--E, 0px))';
+        sec.style.height = tall ? 'calc(' + h + 'px + var(--Et, 0px))' : 'calc(' + h + 'px + var(--E, 0px))';
         const wrap = document.createElement('div'); wrap.className = tall ? 'pcont ptall' : 'pcont'; wrap.style.height = h + 'px';
         [...sec.children].forEach(c => { if ((c.dataset.name || '').startsWith('Background (stays')) {
             // the pinned background fills the whole portrait screen
@@ -2538,6 +2563,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         if (el.dataset.pc) { const o = getComputedStyle(el).transformOrigin.split(' '); el.style.setProperty('transform-origin', (parseFloat(o[0]) - d) + 'px ' + (o[1] || '0px'), 'important'); }   // phones: keep growing from the same spot
         el.style.left = nl + 'px'; el.style.width = (w[i] + gap) + 'px'; x += w[i] + gap;
       });
+      // second look, at the words as drawn (a chevron's margin is not in the measured width, so a link after one sat 2px close):
+      // the gaps between the words come out equal to the pixel; each link's move is measured, so any scaling in between is fine
+      const ink = () => list.map(el => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return [b.left, b.right]; });
+      const I = ink(), tot = I.reduce((t, q) => t + q[1] - q[0], 0), g2 = (I[n - 1][1] - I[0][0] - tot) / (n - 1);
+      let x2 = I[0][0];
+      list.forEach((el, i) => { const want = x2 - I[i][0]; x2 += I[i][1] - I[i][0] + g2; if (Math.abs(want) < 0.1) return;
+        const l0 = parseFloat(el.style.left), o = getComputedStyle(el).transformOrigin.split(' '), o0 = parseFloat(o[0]) || 0;
+        const put = dl => { el.style.left = (l0 + dl) + 'px'; if (el.dataset.pc) el.style.setProperty('transform-origin', (o0 - dl) + 'px ' + (o[1] || '0px'), 'important'); };   // (phones: keep growing from the same spot)
+        put(1); const r = document.createRange(); r.selectNodeContents(el); const u = r.getBoundingClientRect().left - I[i][0];
+        put(u > 0.01 ? want / u : 0); });
       done++;
     });
     if (done) layer.__eh = true;
@@ -2635,6 +2670,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (layer._vupdate) layer._vupdate();
       layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
       navFor(layer);
+      try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} try { alignFlowRow(layer); } catch (e) {}   // (laid out before it shows, not after it lands)
       if (sc && H !== 1024) sc.dispatchEvent(new Event('scroll'));   // portrait: sync the board with the mapped position
       current = { board: t.board, layer };
       try { phdrSync(); } catch (e) {}
@@ -2948,6 +2984,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     d.iv = setInterval(() => { if (FDROP !== d) { clearInterval(d.iv); return; } if (!FLOW) { flowUndrop(k); return; } if (!here()) rebuild(); }, 350);
   }
   // the link above each page's next button: All Sections (in the flow), Custom flow, or Create Custom Flow (nothing starred yet)
+  // (a new page's button is built already in the right mode and wording, so nothing flips after it appears)
+  function pgfMode() { try { return FLOW ? 'all' : validFavs().length ? 'flow' : 'create'; } catch (e) { return 'flow'; } }
+  function pgfText(m) { m = m || pgfMode(); return m === 'all' ? 'All Sections' : m === 'flow' ? 'Custom Flow' : 'Create Custom Flow'; }
+  function pgfAttr() { const m = pgfMode(); return ' data-m="' + m + '" aria-label="' + (m === 'all' ? 'Switch to all sections' : m === 'flow' ? 'Switch to your Custom flow' : 'Create your Custom flow') + '"'; }
   function syncPgFlow() {
     const n = validFavs().length, mode = FLOW ? 'all' : n ? 'flow' : 'create';
     document.querySelectorAll('.pgflow').forEach(b => { if (b.dataset.m === mode) return; b.dataset.m = mode;
@@ -2991,18 +3031,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const last = as[as.length - 1], end = last.offsetTop + last.offsetHeight / 2, top = parseFloat(tr.style.top) || 0;
       if (end > top && tr.style.height !== Math.round(end - top) + 'px') tr.style.height = Math.round(end - top) + 'px';
       // the list sits at the middle of the page, top to bottom (iPads and computers; iPhones keep their own spot)
+      // (kept as an offset on the page, not the list's own top: the list is redrawn on every section change and would
+      // otherwise jump back to its design spot until the next fix-up)
       const bd = n.closest('.board'); if (bd && !document.documentElement.classList.contains('phone')) {
         const a0 = as[0].offsetTop, h = last.offsetTop + last.offsetHeight - a0, t = Math.round((bd.offsetHeight - h) / 2 - a0);
-        if (t > 0 && n.style.top !== t + 'px') n.style.top = t + 'px'; }
+        const base = parseFloat(n.style.top) || 0, v = (t > 0 ? t - base : 0) + 'px';
+        if (layer.style.getPropertyValue('--nvc') !== v) layer.style.setProperty('--nvc', v); }
     });
   }
   function setupFlowBtn(layer) {
     try { fitNavTrack(layer); setTimeout(() => fitNavTrack(layer), 500); } catch (e) {}
     // Home: the big button is Custom Flow (hold it to edit the flow); "All sections" walks every page from the start
     if (layer._fn === 'Main.dc.html') { const pill = layer.querySelector('.board [data-name="Glass arrow pill"]');   // (the pages' flow button, in the same place)
-      if (pill && !layer.querySelector('.board .pgflow')) { const g = document.createElement('div'); g.className = 'pgflow'; g.dataset.x = 'Page flow'; g.setAttribute('role', 'button'); g.tabIndex = 0;
-        g.style.cssText = 'position: absolute; left: 1135px; top: ' + (parseFloat(pill.style.top) || 946) + 'px; width: 300px; height: 50px; z-index: 5;';
-        g.innerHTML = '<span class="pgf-t"></span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';
+      if (pill && !layer.querySelector('.board .pgflow')) { const g = document.createElement('div'); g.className = 'pgflow'; g.dataset.x = 'Page flow'; g.dataset.m = pgfMode(); g.setAttribute('role', 'button'); g.tabIndex = 0;
+        g.style.cssText = 'position: absolute; left: 1138px; top: ' + (parseFloat(pill.style.top) || 946) + 'px; width: 300px; height: 50px; z-index: 5;';
+        g.innerHTML = '<span class="pgf-t">' + pgfText() + '</span><svg class="pgf-c" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg><svg class="pgf-p" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';
         pill.parentNode.insertBefore(g, pill); noDrag(g); longPress(g, openEdit); } }
     if (layer._fn === 'Main.dc.html') layer.querySelectorAll('.board [data-name="Group 6504 hotspot"]').forEach(b => {
       noDrag(b); longPress(b, openEdit); b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Start your Custom flow');
@@ -3894,18 +3937,46 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     im.style.visibility = 'hidden';
   }
-  setInterval(() => { try { homeLogo(); } catch (e) {} try { if (current && current.layer) fitNavTrack(current.layer); } catch (e) {} }, 500);   // (also keeps the side list centred when a page is rebuilt) addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });
+  setInterval(() => { try { homeLogo(); } catch (e) {} try { if (current && current.layer) fitNavTrack(current.layer); } catch (e) {} }, 500);   // (also keeps the side list centred when a page is rebuilt)
+  addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });   // (was stuck inside the comment above)
   // Create Custom Flow (Home's pill and each page's link) sits on the footer line: its centre level with the corner Vivint logo
   // (iPads, phones held sideways; upright phones have neither). --cfy is the drop in design pixels, measured, so it holds at any size.
-  function alignFlowRow() {
+  // Called as soon as a page is laid out (before it shows), not only on the timer, so the row never drops after a page lands.
+  // The last value also goes on #frame, so a page built later starts from it before its own measure.
+  function alignFlowRow(only) {
+    if (!only && busy) return;   // (not while a page slides in: the timer would measure it mid-move)
     const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rmenu' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');
     const lr = !off && lg.getBoundingClientRect(), cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
-    document.querySelectorAll('.layer').forEach(L => {
-      if (!cy) { L.style.removeProperty('--cfy'); return; }
-      const ref = L.querySelector('.board .pgflow, .board [data-name="Group 6504 hotspot"]'); if (!ref) return;
-      const r = ref.getBoundingClientRect(); if (r.height < 2 || !ref.offsetHeight) return; const k = r.height / ref.offsetHeight;
-      const cur = parseFloat(L.style.getPropertyValue('--cfy')) || 0, d = Math.round((cy - (r.top + r.height / 2)) / k + cur);
-      if (Math.abs(d) > 160) return; if (d !== cur) L.style.setProperty('--cfy', d + 'px'); });
+    if (!cy) frame.style.removeProperty('--cfy');
+    (only ? [only] : document.querySelectorAll('.layer')).forEach(L => {
+      if (!cy) { ['--cfy', '--cfx', '--cmy'].forEach(v => L.style.removeProperty(v)); return; }
+      const ref = [...L.querySelectorAll('.board .pgflow, .board [data-name="Group 6504 hotspot"]')].find(e => e.offsetHeight); if (!ref) return;
+      const midY = r => r.top + r.height / 2;
+      const d = nudgeVar(L, '--cfy', ref, midY, cy); if (d == null) return;
+      if ((only || (current && current.layer === L)) && frame.style.getPropertyValue('--cfy') !== d + 'px') frame.style.setProperty('--cfy', d + 'px');
+      // its right edge on ONBOARD NOW's (already so sideways; upright iPads scale the header and the row differently)
+      const ob = L.querySelector('.board [data-x="Onboard button"]'), pf = ref.classList.contains('pgflow') ? ref : null;
+      if (pf && ob && ob.offsetWidth) nudgeVar(L, '--cfx', pf, r => r.right, ob.getBoundingClientRect().right);
+      // Home: In loving memory on the same line
+      const mem = L._fn === 'Main.dc.html' && L.querySelector('.board p[data-name="In memory"]');
+      if (mem && mem.offsetHeight && pf) nudgeVar(L, '--cmy', mem, midY, midY(pf.getBoundingClientRect()));
+    });
+  }
+  // Sets a CSS variable on a page (a shift in design pixels, used as a margin) so that pos(el's box) lands on `to` on screen.
+  // Measured, so it holds whatever scaling sits in between, and solved in a few synchronous tries (each a layout read: the
+  // second try learns how far one design pixel moves it on this screen), so it is exact before the page shows, not later.
+  function nudgeVar(L, v, el, pos, to) {
+    let r = el.getBoundingClientRect(); if (r.height < 2) return null;
+    let cur = parseFloat(getComputedStyle(L).getPropertyValue(v)) || 0, p = pos(r), g = r.height / (el.offsetHeight || 1) || 1;
+    for (let i = 0; i < 4; i++) {
+      const d = Math.round((cur + (to - p) / g) * 2) / 2;
+      if (Math.abs(d) > 160 || d === cur) break;
+      L.style.setProperty(v, d + 'px'); const p2 = pos(el.getBoundingClientRect());
+      if (Math.abs(p2 - p) > 0.05) g = (p2 - p) / (d - cur);
+      cur = d; p = p2;
+    }
+    if (L.style.getPropertyValue(v) !== cur + 'px') L.style.setProperty(v, cur + 'px');   // (always its own value, never #frame's)
+    return cur;
   }
   setInterval(() => { try { alignFlowRow(); } catch (e) {} }, 500); addEventListener('resize', () => setTimeout(() => { try { alignFlowRow(); } catch (e) {} }, 120));
   function phHome() {
@@ -3978,7 +4049,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         place(cf, fb, xa, Y - 8 - fb.h * s2, s2); } }
     // In loving memory: bottom left, level with Begin, as big as fits beside it
     const im = G.mem[0];
-    if (im && mid != null && memT && memR && memT.w) { const r0 = raw.get(im), s = Math.min(1.5, (pl - 14 - M) / memT.w), f = (memT.w * s) / memR.w;
+    if (im && mid != null && memT && memR && memT.w) { const r0 = raw.get(im), s = Math.min(4, (pl - 14 - M) / memT.w), f = (memT.w * s) / memR.w;
       const X = M - (memR.x - r0.x) * f, Y = mid - memT.h * s / 2 - (memR.y - r0.y) * f; put(im, X, Y, r0.w * f); }
     phHomeSt.textContent = css;
   }
@@ -4739,7 +4810,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.style.width = b.style.height = size + 'px'; b.style.marginLeft = (-size / 2) + 'px';
       b.firstChild.style.width = b.firstChild.style.height = Math.round(size * 0.66) + 'px';
       // (iPad upright: the full-size page pills leave no room between them, so the arrow sits level with Create Custom Flow)
-      const cf = document.documentElement.classList.contains('tport') && host.querySelector('.pgflow'), cr = cf && cf.getBoundingClientRect();
+      // (iPads either way: level with Custom Flow, which alignFlowRow puts on the footer line; the hidden page pills sit a little higher)
+      const cf = !pphOn() && host.querySelector('.pgflow'), cr = cf && cf.getBoundingClientRect();
       if (cr && cr.width > 0) { b.style.top = (cr.top + cr.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else if (r) { b.style.top = (r.top + r.height / 2 - size / 2) + 'px'; b.style.bottom = ''; }
       else { b.style.top = 'auto'; b.style.bottom = pphOn() ? 'calc(max(8px, calc(4px + var(--sab, 0px) * .42)) + 66px)' : 'calc(env(safe-area-inset-bottom) + 22px)'; }

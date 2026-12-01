@@ -38,6 +38,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Smart Home Pros">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
@@ -61,7 +62,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 @font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Regular.woff) format('woff'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Medium.woff) format('woff'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Bold.woff) format('woff'); font-weight: 700; font-display: swap; }
-:root { --g: 5, 229, 175; --y: 223, 255, 26; --pk: 255, 102, 204; --or: 255, 135, 54;
+:root { color-scheme: dark only; --g: 5, 229, 175; --y: 223, 255, 26; --pk: 255, 102, 204; --or: 255, 135, 54;
   --ink: #0d1114; --dusk: 16, 20, 24;
   --pad: clamp(16px, 3vmin, 36px); --gap: clamp(10px, 1.8vmin, 18px); --ease: cubic-bezier(.2, .8, .2, 1);
   --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); --sal: env(safe-area-inset-left); --sar: env(safe-area-inset-right); }
@@ -94,7 +95,9 @@ button { font: inherit; color: inherit; }
 .brand .t { flex-direction: row; align-items: center; gap: clamp(10px, 1.4vmin, 14px); }
 .brand .t .mk { width: auto; height: calc(clamp(26px, 3.9vmin, 38px) * .73);   /* as tall as the title's capitals */ fill: #fff; flex: none; filter: drop-shadow(0 2px 10px rgba(0,0,0,.35)); }
 .brand .t b { font-size: clamp(26px, 3.9vmin, 38px); margin-top: 0; white-space: nowrap; }
-@media (max-width: 700px) { .brand .t b { font-size: 23px; } .brand .t .mk { height: calc(23px * .73); } .brand .news { display: none; } .brand .annb { margin-left: auto; } }
+@media (max-width: 700px) { .brand .t b { font-size: 23px; } .brand .t .mk { height: calc(23px * .73); } .brand .news { display: none; } .brand .annb { margin-left: auto; }
+  .brand .annp { margin-left: auto; } .brand .annp + .annb { margin-left: 0; } }   /* the + groups with bell, gear and photo on the right */
+@media (max-width: 420px) { .brand { gap: 8px; } }   /* phone: menu, title, +, bell, gear and photo fit inside the 16px margins */
 .brand .t .ts { display: none; }
 /* SHP mark (the rep silhouette badge, owner 2026-11-27): taller than the title's capitals, like a badge */
 .brand .t .mk.shpm { height: calc(clamp(26px, 3.9vmin, 38px) * 1.25) !important; width: auto; box-sizing: border-box; border: 2px solid #fff; border-radius: 24% / 14%; padding: 0;
@@ -151,7 +154,7 @@ button { font: inherit; color: inherit; }
 .card.pitch:focus-visible .go, .card.pitch:active .go { background: rgb(var(--g)); } .card.recruit:focus-visible .go, .card.recruit:active .go { background: rgb(var(--y)); } .card.pulse:focus-visible .go, .card.pulse:active .go { background: rgb(var(--pk)); } .card.book:focus-visible .go, .card.book:active .go { background: rgb(var(--or)); }
 .card:focus-visible .go svg, .card:active .go svg { stroke: #000; }
 @media (hover: hover) { .card.pitch:hover .go { background: rgb(var(--g)); } .card.recruit:hover .go { background: rgb(var(--y)); } .card.pulse:hover .go { background: rgb(var(--pk)); } .card.book:hover .go { background: rgb(var(--or)); } .card:hover .go svg { stroke: #000; } }
-.card .last, .card .tag { position: absolute; top: clamp(14px, 2vmin, 22px); right: clamp(12px, 1.8vmin, 18px); height: 26px; padding: 0 10px; border-radius: 13px; display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.9); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.card .last, .card .tag { position: absolute; top: clamp(14px, 2.2vmin, 22px); right: clamp(14px, 2.2vmin, 22px); height: 26px; padding: 0 10px; border-radius: 13px; display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.9); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
 .card .tag { display: inline-flex; }
 .card .last i, .card .tag i { width: 6px; height: 6px; border-radius: 3px; }
 .card.pitch .last i { background: rgb(var(--g)); } .card.recruit .last i { background: rgb(var(--y)); }
@@ -246,6 +249,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 @keyframes calIn { from { opacity: 0; transform: translateX(var(--dx, 0)); } to { opacity: 1; transform: none; } }
 /* month */
 .mh { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 12px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.42); text-align: center; }
+.pg:has(> .wk) { display: grid; grid-template-rows: auto; grid-auto-rows: 1fr; }   /* every week row as tall as the tallest */
 .wk { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); --ln: 0; }
 .dc { position: relative; min-width: 0; min-height: clamp(92px, 12.5vmin, 128px); padding: calc(40px + var(--ln) * 22px) 5px 6px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: background .2s; outline-offset: -2px; }
 .dc + .dc { box-shadow: inset 1px 0 0 rgba(255,255,255,.05); }
@@ -338,7 +342,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .evp.on { visibility: visible; } .evp.on .scrim { opacity: 1; } .evp.on .pn { opacity: 1; transform: none; }
 .evp .im { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; margin-bottom: 14px; border-radius: 18px; background: #1a2025 center / cover no-repeat; cursor: pointer; box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: transform .25s var(--ease), filter .2s; }
 .evp .im:active { transform: scale(.985); filter: brightness(.85); }
-.evp .row { display: flex; align-items: flex-start; gap: 12px; padding: 4px 6px 0 8px; }
+.evp .row { display: flex; align-items: flex-start; gap: 12px; padding: 4px 8px 0 8px; }
 .evp .kd { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: rgb(var(--c)); }
 .evp .kd i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); }
 .evp h3 { margin: 6px 0 4px; font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 1.1; }
@@ -410,6 +414,22 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .story .pic { margin: auto; flex: none; max-width: 100%; max-height: 100%; border-radius: clamp(10px, 1.6vmin, 18px); box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.08); opacity: 0; }
 .story .pic.go { animation: picIn .5s var(--ease) forwards; }
 @keyframes picIn { from { opacity: 0; transform: translateX(var(--dx, 0)) scale(.985); } to { opacity: 1; transform: none; } }
+/* a posted announcement (Supabase): a card with its photos, words, files and, for admins and up, Edit / Remove */
+.story .stxt { margin: auto; width: min(100%, 640px); max-height: 100%; overflow: auto; pointer-events: auto; box-sizing: border-box; padding: clamp(20px, 3vmin, 30px); border-radius: clamp(14px, 2vmin, 22px); background: #14181b; box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.08); color: #fff; opacity: 0; scrollbar-width: none; }
+.story .stxt::-webkit-scrollbar { display: none; }
+.story .stxt.go { animation: picIn .5s var(--ease) forwards; }
+.story .stxt .ph { display: grid; gap: 8px; margin: 0 0 18px; }
+.story .stxt .ph img { display: block; width: 100%; border-radius: 12px; }
+.story .stxt .tg { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin: 0 0 12px; border-radius: 12px; font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #1a0a00; background: rgb(255, 135, 54); }
+.story .stxt h3 { margin: 0 0 10px; font-size: clamp(22px, 3.2vmin, 28px); line-height: 1.2; font-weight: 600; letter-spacing: -.3px; }
+.story .stxt p { margin: 0; font-size: clamp(15px, 2.1vmin, 17px); line-height: 1.5; color: rgba(255,255,255,.82); white-space: pre-wrap; }
+.story .stxt .fl { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.story .stxt .fl a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(255,255,255,.1); color: #fff; font-size: 14px; text-decoration: none; }
+.story .stxt .by { margin: 18px 0 0; font-size: 13px; color: rgba(255,255,255,.5); }
+.story .stxt .ad { display: flex; gap: 10px; margin: 20px 0 0; }
+.story .stxt .ad button { flex: 1; height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); }
+.story .stxt .ad button.rm { color: #ff6b5e; }
+.story .stxt .ad button:active { transform: scale(.97); }
 .story .view.zoom { overflow: auto; pointer-events: auto; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 14px; }
 .story .view.zoom::-webkit-scrollbar { display: none; }
 .story .view.zoom .pic { max-width: none; max-height: none; border-radius: 0; }
@@ -421,10 +441,10 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .story .foot .zb.on { background: #fff; color: #000; }
 .story .foot .oncal { color: #000; background: rgb(var(--g)); box-shadow: none; }
 .story .foot .pnote { height: 26px; padding: 0 10px; border-radius: 13px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); }
-.story .nav { position: absolute; z-index: 3; top: 50%; width: 52px; height: 52px; margin-top: -26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: none; place-items: center; cursor: pointer; transition: background .2s, transform .25s var(--ease); }
+.story .nav { position: absolute; z-index: 3; top: calc(50% + 2px); width: 52px; height: 52px; margin-top: -26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: none; place-items: center; cursor: pointer; transition: background .2s, transform .25s var(--ease); }
 .story .nav:active { transform: scale(.92); background: rgba(255,255,255,.24); }
 .story .nav svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.story .nav.pv { left: calc(var(--sal) + 14px); } .story .nav.nx { right: calc(var(--sar) + 14px); }
+.story .nav.pv { left: calc(var(--sal) + 16px); } .story .nav.nx { right: calc(var(--sar) + 16px); }
 @media (hover: hover) and (pointer: fine) { .story .nav { display: grid; } .story .view { left: calc(var(--sal) + 80px); right: calc(var(--sar) + 80px); } }
 
 /* ---- every announcement: grid menu ---- */
@@ -462,7 +482,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
   .card .ln, .card .tag { display: none; }
   .card .nm { font-size: 21px; }
   .card .go { display: none; }
-  .card .last { top: auto; bottom: auto; top: 12px; padding: 0 8px; font-size: 11px; height: 22px; }
+  .card .last { top: auto; bottom: auto; top: 14px; padding: 0 8px; font-size: 11px; height: 22px; }
   .links { grid-template-columns: 1fr 1fr; }
   .lk .lt small { display: none; }
 }
@@ -485,7 +505,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annb { flex: none; height: clamp(44px, 5.6vmin, 50px); border: 0; padding: 0 16px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap;
   background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); transition: background .25s, transform .35s var(--ease); position: relative; }
 .annb svg { width: 22px; height: 22px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.annb i { position: absolute; top: 3px; left: 26px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: rgb(var(--g)); color: #04241e; font-size: 11px; font-weight: 700; font-style: normal; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px rgba(10,14,16,.85); }
+.annb i { position: absolute; top: -5px; left: 22px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: rgb(var(--g)); color: #04241e; font-size: 11px; font-weight: 700; font-style: normal; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px rgba(10,14,16,.85); }
 .annb i:empty { display: none; }
 @media (hover: hover) { .annb:hover { background: rgba(255,255,255,.16); } } .annb:active { transform: scale(.94); background: rgba(255,255,255,.2); }
 @media (max-width: 700px) { .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; } .brand .t small { display: none; } }
@@ -503,7 +523,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .sheet h2 { margin: 0; font-size: clamp(26px, 4vmin, 38px); font-weight: 700; letter-spacing: -.02em; }
 .sheet .x { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .3s var(--ease); } @media (hover: hover) { .sheet .x:hover { background: rgba(255,255,255,.18); } } .sheet .x:active { transform: scale(.9); }
 .sheet .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.sheet .lb { margin: 20px 6px 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.sheet .lb { margin: 20px 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5); }
 .sheet .grp { border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
 .opt { width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
 .opt + .opt { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
@@ -517,7 +537,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .opt[aria-checked="true"] .ck { background: rgb(var(--g)); box-shadow: none; } .opt[aria-checked="true"] .ck svg { opacity: 1; transform: none; }
 .opt[disabled] { cursor: default; opacity: .45; } .opt[disabled]:hover, .opt[disabled]:active { background: none; }
 .opt .soon { font-size: 11px; font-weight: 500; padding: 4px 9px; border-radius: 10px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.7); }
-.sheet .note { margin: 12px 8px 2px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.45); }
+.sheet .note { margin: 12px 4px 2px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.45); }
 /* offline downloads */
 .dlrow { display: flex; align-items: center; gap: 14px; padding: 13px 16px; position: relative; }
 .dlrow + .dlrow { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
@@ -586,12 +606,13 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .hbm:active, .meb:active { transform: scale(.92); background-color: rgba(255,255,255,.2); }
 .meb { overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
 .meb .pz-av { width: 100% !important; height: 100% !important; font-size: clamp(14px, 1.9vmin, 17px) !important; border-radius: 50%; }
-body:not(.pz-in-ok) .brand .meb { display: none; }
+body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the bell and gear never shift when it appears */
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
    s 2x2, m 4x2, l 4x4 (8 columns on iPad, 4 on phones). Each size has its own face (.wf, built by SHPW.render);
    the enlarge button opens the full section (.wx) over the page. ---- */
+html:not(.pz-wset) .more .in { visibility: hidden; }   /* until the signed-in widget set is applied (shp-poc.js boot): no tiles swapping places */
 .more .in { --cols: 8; --wgap: 14px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--wgap); grid-auto-flow: row dense;
   grid-auto-rows: var(--u, calc((min(100vw - 2 * var(--pad) - var(--sal) - var(--sar), 1240px) - (var(--cols) - 1) * var(--wgap)) / var(--cols)));
   padding-top: clamp(16px, 2.6vmin, 26px); transition: padding .4s var(--ease); }
@@ -606,13 +627,13 @@ body:not(.pz-in-ok) .brand .meb { display: none; }
 .wg[data-sz="xl"] > .wx { display: block; padding: clamp(16px, 2.6vmin, 24px) clamp(16px, 3vmin, 28px) clamp(18px, 3vmin, 28px); }
 body.wedit .wg > .wx { pointer-events: none; }
 .wg > .wx { display: none; }
-.wf { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; padding: clamp(12px, 7cqmin, 20px); display: flex; flex-direction: column; }
+.wf { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; padding: clamp(12px, 5.3cqw, 20px); display: flex; flex-direction: column; }
 .wf.nw { animation: wfIn .45s var(--ease); } @keyframes wfIn { from { opacity: 0; } }
 .wt { flex: none; display: flex; align-items: center; gap: 7px; height: 26px; margin-right: 34px; font-size: clamp(12px, 5.2cqmin, 14px); font-weight: 600; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; }
 .wt span { overflow: hidden; text-overflow: ellipsis; }
 .wt svg, .wmore svg { width: 15px; height: 15px; flex: none; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* enlarge (top right) and, in edit mode, the resize corner (bottom right) */
-.wbig { position: absolute; z-index: 3; top: calc(clamp(12px, 7cqmin, 20px) - 9px); right: calc(clamp(12px, 7cqmin, 20px) - 9px); width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; transition: opacity .25s, transform .25s var(--ease); }
+.wbig { position: absolute; z-index: 3; top: calc(clamp(12px, 5.3cqw, 20px) - 9px); right: calc(clamp(12px, 5.3cqw, 20px) - 9px); width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; transition: opacity .25s, transform .25s var(--ease); }
 .wbig i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: background .2s; }
 .wbig svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .wbig:active { transform: scale(.88); } .wbig:active i { background: rgba(255,255,255,.22); }
@@ -647,7 +668,9 @@ body.wedit .wg > .wx { pointer-events: none; }
 .cc b { margin: 1px 0 auto; font-size: clamp(14px, 7cqmin, 21px); font-weight: 700; line-height: 1.1; color: rgb(var(--g)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cc span { margin-bottom: auto; font-size: clamp(10.5px, 4.4cqmin, 13px); color: rgba(255,255,255,.5); white-space: nowrap; }
 .cc b { margin-bottom: 2px !important; }
-.cc .cbs { margin-top: 6px; } .cc .cb { width: clamp(30px, 15.5cqmin, 44px); height: clamp(30px, 15.5cqmin, 44px); }
+.cc .cbs { margin-top: 6px; } .cc .cb { width: clamp(40px, 15.5cqmin, 44px); height: clamp(40px, 15.5cqmin, 44px); }
+/* short tiles (iPad portrait, phone): the names get the room; the enlarge button still opens every contact */
+@container (max-height: 220px) { #secCalls .cg ~ .wmore { display: none; } .cc small { display: none; } .cc { padding: 6px; } .cc .cbs { margin-top: 4px; } }   /* two-line names fit above the 40px buttons */
 .cll { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: clamp(6px, 2.4cqmin, 10px); margin-top: 8px; }
 .crw { min-height: 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 clamp(10px, 3cqmin, 16px); border-radius: clamp(14px, 4cqmin, 20px); background: rgba(255,255,255,.05); }
 .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -725,9 +748,16 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
 .wov .wx > h2:first-child, .wov .wx > .calhd:first-child { padding-right: 52px; min-height: 44px; }
 @media (max-width: 480px) { .wov .wx > h2:first-child { flex-wrap: wrap; white-space: nowrap; row-gap: 4px; align-items: center; } .wov .wx > h2:first-child small { order: 3; flex-basis: 100%; } }   /* phone: "All hours MST" drops under the title instead of squeezing it */
 .wx .ongo { margin-left: 0; margin-right: 0; padding: 0; }
-.wov .x { position: absolute; z-index: 2; top: clamp(14px, 2.4vmin, 22px); right: clamp(14px, 2.4vmin, 22px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
+.wov .x { position: absolute; z-index: 2; top: clamp(16px, 2.6vmin, 24px); right: clamp(16px, 3vmin, 28px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
 .wov .x:active { transform: scale(.9); background: rgba(255,255,255,.2); }
 .wov .x svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* calendar: the close button centres on the 50px Day / Week / Month row; the panel keeps the colour key in view (the days scroll instead) */
+.wov .wp:has(.wb > .wx > .calhd:first-child) .x { top: calc(clamp(16px, 2.6vmin, 24px) + 3px); }
+.wov .wb:has(> .wx > .calv) { display: flex; flex-direction: column; }
+.wov .wb > .wx:has(> .calv) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.wov .wb > .wx:has(> .calv) > * { flex: none; }
+.wov .wb > .wx > .calv { flex: 1 1 auto; min-height: min(240px, 40vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.wov .wb > .wx > .calv::-webkit-scrollbar { display: none; }
 /* the Done bar */
 .rbar { position: fixed; z-index: 33; left: 50%; bottom: calc(var(--sab) + 18px); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 30px; max-width: calc(100% - 24px);
   background: rgba(22,25,28,.8); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.6);
@@ -781,6 +811,10 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 @media (max-width: 834px) { .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; } }
 .brand .news { padding-left: 14px; padding-right: 14px; margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 
+/* contacts sheet (connect/contacts.css): the filter as tall as the search beside it; each card's chevron on the buttons' right edge */
+.mc-f button { height: 40px; }
+.mc-h { padding-right: 0; }
+
 /* ---- polish: panels leave the way they arrive; quiet scroll areas; focus rings that are not clipped; reduced motion ---- */
 /* the event card, link drawer and Settings stay painted while they fade out (they used to vanish at once) */
 .evp, .drawer, .sheet { pointer-events: none; transition: visibility 0s .45s; }
@@ -795,8 +829,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=e6492179">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=13">
+<link rel="stylesheet" href="nav/shpnav.css?v=0504b7d3">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=16">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -875,6 +909,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
       });
     };
     try { var o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); if (o) shpcOrder(o); } catch (e) {}
+    setTimeout(function () { document.documentElement.classList.add('pz-wset'); }, 1500);   /* never keep the widgets hidden for long */
     /* widget sizes (s / m / l), shpc_wsz { data-k: size } */
     try { var z = JSON.parse(localStorage.getItem('shpc_wsz') || 'null'); if (z) [].forEach.call(I.children, function (w) { if (/^(s|m|l|xl)$/.test(z[w.dataset.k])) w.dataset.sz = z[w.dataset.k]; }); } catch (e) {}
   })();
@@ -903,7 +938,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <div class="story" role="dialog" aria-modal="true" aria-label="Announcement">
   <div class="stage">
     <div class="sbg"></div>
-    <div class="view"><img class="pic" alt="" draggable="false"></div>
+    <div class="view"><img class="pic" alt="" draggable="false"><div class="stxt" hidden></div></div>
     <div class="top">
       <div class="bars"></div>
       <div class="who"><span class="av"></span><span class="wt"><b></b><small></small></span>
@@ -927,7 +962,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     <div class="lb">Open on launch</div>
 <div class="grp" role="radiogroup" aria-label="Open on launch">
       <button class="opt" role="radio" data-v="last"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 1.8"/></svg></span><span class="ot"><b>Last used</b><small id="stLast">Whichever app you had open</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-      <button class="opt" role="radio" data-v="home"><span class="oi"><img src="icon-192.png" alt=""></span><span class="ot"><b>Dashboard</b><small>Choose an app every time</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="opt" role="radio" data-v="home"><span class="oi"><img src="icon-192.png" alt=""></span><span class="ot"><b>Dashboard</b><small>Start here every time</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-v="pitch"><span class="oi"><img src="pitch/assets/icon-192.png" alt=""></span><span class="ot"><b>Fast Pitch</b><small>Sell</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-v="recruit"><span class="oi"><img src="recruit/icon.png" alt=""></span><span class="ot"><b>Fast Recruit</b><small>Recruit</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       
@@ -1169,11 +1204,13 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     { id: 'deter', t: 'Smart Deter', l: 'Smart Deter', part: 1, f: [.27, .35, 2.4] },
     { id: 'comfort', t: 'Smart Comfort', l: 'Comfort', part: 1, f: [.31, .37, 2.4] }
   ];
-  var big = function (p) { return 'connect/ann/' + p.id + '.webp'; }, small = function (p) { return 'connect/ann/c/' + p.id + '.webp'; };
-  var ICONS = { shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' };
+  var big = function (p) { return p.db ? (p.img || '') : 'connect/ann/' + p.id + '.webp'; }, small = function (p) { return p.db ? (p.img || '') : 'connect/ann/c/' + p.id + '.webp'; };
+  var STATIC = POSTS.slice(), ANNADM = false;
+  var ICONS = { mega: '<path d="M4 10v4h3l6 4V6l-6 4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' };
   /* the circle shows part of the picture: f = [x, y, zoom]; or ic: an icon for text-only posts */
   function crop(el, p) {
     if (p.ic) { el.style.background = 'linear-gradient(140deg, #c9f7ec, #5fd8c4 55%, #2a8f9e)'; el.innerHTML = '<svg class="ic" viewBox="0 0 24 24">' + ICONS[p.ic] + '</svg>'; return; }
+    if (p.db) { el.innerHTML = ''; el.style.background = 'url(' + p.img + ') center / cover no-repeat'; return; }
     var f = p.f || [.5, .5, 1], z = Math.max(1, f[2]), w = z * (p.r || 1.77), cl = function (v) { return Math.max(0, Math.min(100, v * 100)).toFixed(1); };
     el.style.backgroundImage = 'url(' + small(p) + ')'; el.style.backgroundSize = 'auto ' + (z * 100) + '%';
     el.style.backgroundPosition = cl((f[0] * w - .5) / (w - 1)) + '% ' + (z > 1 ? cl((f[1] * z - .5) / (z - 1)) : 50) + '%';
@@ -1208,24 +1245,32 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     if (b.classList.contains('sc')) { b.classList.add('bye'); setTimeout(function () { b.remove(); }, 500); } }); if (window.__annUnread) window.__annUnread(); }
 
   /* circles: running now and coming up (within 60 days) first, then the newest undated posts, then ones that are over (dimmed) */
-  var news = $('.news'), ALL = POSTS.map(function (_, i) { return i; }), FS = ALL.map(function (i) { return focus(POSTS[i]); });
-  var LATEST = [].concat(
-    ALL.filter(function (i) { return FS[i].st === 0; }),
-    ALL.filter(function (i) { return FS[i].st === 1 && FS[i].d - TODAY <= 60; }).sort(function (a, b) { return FS[a].d - FS[b].d; }),
-    ALL.slice(0, STORIES).filter(function (i) { return FS[i].st === 2; }),
-    ALL.slice(0, STORIES).filter(function (i) { return FS[i].st === 3; })).slice(0, STORIES);
-  LATEST = LATEST.filter(function (i) { return !seen[POSTS[i].id]; });   /* a viewed announcement leaves the header; it stays in All announcements */
-  LATEST.forEach(function (i, j) {
-    var p = POSTS[i], b = document.createElement('button');
-    b.className = 'sc' + (seen[p.id] ? ' seen' : '') + (FS[i].st === 3 ? ' old' : ''); b.dataset.p = p.id; b.setAttribute('aria-label', p.t + (FS[i].st === 3 ? ', ended' : ''));
-    b.innerHTML = '<span class="ring"><b></b></span><span>' + esc(p.l) + '</span>';
-    crop($('b', b), p);
-    b.addEventListener('click', function () { openStory(LATEST, j, b); });
-    news.appendChild(b);
-  });
+  /* circles: posted announcements first (newest first), then running now and coming up (within 60 days), then the newest
+     undated posts, then ones that are over (dimmed). Runs again when the posted ones arrive (__annDb) */
+  var news = $('.news'), ALL, FS, LATEST;
+  function buildCircles() {
+    ALL = POSTS.map(function (_, i) { return i; }); FS = ALL.map(function (i) { return focus(POSTS[i]); });
+    var DB = ALL.filter(function (i) { return POSTS[i].db; }), ST = ALL.filter(function (i) { return !POSTS[i].db; });
+    LATEST = [].concat(DB,
+      ST.filter(function (i) { return FS[i].st === 0; }),
+      ST.filter(function (i) { return FS[i].st === 1 && FS[i].d - TODAY <= 60; }).sort(function (a, b) { return FS[a].d - FS[b].d; }),
+      ST.slice(0, STORIES).filter(function (i) { return FS[i].st === 2; }),
+      ST.slice(0, STORIES).filter(function (i) { return FS[i].st === 3; })).slice(0, STORIES);
+    LATEST = LATEST.filter(function (i) { return !seen[POSTS[i].id]; });   /* a viewed announcement leaves the header; it stays in All announcements */
+    $$('.sc', news).forEach(function (x) { x.remove(); });
+    LATEST.forEach(function (i, j) {
+      var p = POSTS[i], b = document.createElement('button');
+      b.className = 'sc' + (seen[p.id] ? ' seen' : '') + (FS[i].st === 3 ? ' old' : ''); b.dataset.p = p.id; b.setAttribute('aria-label', p.t + (FS[i].st === 3 ? ', ended' : ''));
+      b.innerHTML = '<span class="ring"><b></b></span><span>' + esc(p.l) + '</span>';
+      crop($('b', b), p);
+      b.addEventListener('click', function () { openStory(LATEST, j, b); });
+      news.appendChild(b);
+    });
+  }
+  buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">All announcements</span><i></i>';
-  function unread() { var n = POSTS.filter(function (p) { return !seen[p.id]; }).length; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : '')); }
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : '')); }
   unread(); window.__annUnread = unread;
   allBtn.addEventListener('click', function () { openGrid(allBtn); });
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
@@ -1234,13 +1279,31 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 
   /* ---------- every announcement: grid ---------- */
   var ax = $('.annx'), axGr = $('.gr', ax), axOpener = null;
-  $('.cnt', ax).textContent = POSTS.length;
-  POSTS.forEach(function (p, i) {
-    var b = document.createElement('button'); b.className = 'ac'; b.dataset.p = p.id; b.style.setProperty('--i', i); b.setAttribute('aria-label', p.t + (seen[p.id] ? '' : ', new'));
-    b.innerHTML = '<span class="im" style="background-image:url(' + small(p) + ')">' + (seen[p.id] ? '' : '<em></em>') + (p.part ? '<u>Partial</u>' : '') + '</span><b>' + esc(p.t) + '</b>' + (when(p) ? '<small>' + esc(when(p)) + '</small>' : '');
-    b.addEventListener('click', function () { openStory(ALL, i, b); });
-    axGr.appendChild(b);
-  });
+  function buildGrid() {
+    $('.cnt', ax).textContent = POSTS.length; axGr.innerHTML = '';
+    POSTS.forEach(function (p, i) {
+      var b = document.createElement('button'); b.className = 'ac'; b.dataset.p = p.id; b.style.setProperty('--i', i); b.setAttribute('aria-label', p.t + (seen[p.id] ? '' : ', new'));
+      var im = p.db && !p.img ? ' style="background:linear-gradient(140deg, #c9f7ec, #5fd8c4 55%, #2a8f9e);display:grid;place-items:center"><svg class="ic" viewBox="0 0 24 24" style="width:34%;height:auto;fill:none;stroke:#0d3b36;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">' + ICONS.mega + '</svg>' : ' style="background-image:url(' + small(p) + ')">';
+      b.innerHTML = '<span class="im"' + im + (seen[p.id] ? '' : '<em></em>') + (p.part ? '<u>Partial</u>' : '') + '</span><b>' + esc(p.t) + '</b>' + (when(p) ? '<small>' + esc(when(p)) + '</small>' : '');
+      b.addEventListener('click', function () { openStory(ALL, i, b); });
+      axGr.appendChild(b);
+    });
+  }
+  buildGrid();
+  /* posted announcements (SHPData, after sign-in and after each post / edit / remove) join the header and the grid */
+  var AGO = function (t) { var m = Math.round((Date.now() - t) / 6e4); return m < 60 ? Math.max(1, m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : MO[new Date(t).getMonth()] + ' ' + new Date(t).getDate(); };
+  window.__annDb = function (list, admin) {
+    ANNADM = !!admin;
+    var dbp = (list || []).map(function (a) {
+      var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
+      return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
+        files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };
+    });
+    var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
+    if (sig === window.__annSig) return; window.__annSig = sig;
+    POSTS = dbp.concat(STATIC); buildCircles(); buildGrid(); unread();
+    if (st.classList.contains('on') && POSTS[seq[cur]] && POSTS[seq[cur]].db) closeStory();
+  };
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   function openGrid(from) { axOpener = from || null; origin($('.pn', ax), from); axGr.scrollTop = 0; ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   function closeGrid() { ax.classList.remove('on'); if (axOpener) axOpener.focus({ preventScroll: true }); }
@@ -1257,8 +1320,19 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     unzoom();
     bars.innerHTML = few ? seq.map(function (_, j) { return '<i><b class="' + (j < cur ? 'done' : j === cur ? 'run' : '') + '"></b></i>'; }).join('') : '<i><b class="run"></b></i>';
     crop($('.who .av', st), p); $('.who b', st).textContent = p.t;
-    $('.who small', st).textContent = [when(p), few ? '' : (cur + 1) + ' of ' + seq.length].filter(Boolean).join(' · ');
-    sbg.style.backgroundImage = 'url(' + small(p) + ')';
+    $('.who small', st).textContent = [p.db ? p.sub : when(p), few ? '' : (cur + 1) + ' of ' + seq.length].filter(Boolean).join(' · ');
+    sbg.style.backgroundImage = small(p) ? 'url(' + small(p) + ')' : 'none';
+    var tx = $('.stxt', st); tx.classList.remove('go'); tx.hidden = !p.db; pic.style.display = p.db ? 'none' : ''; zb.style.display = p.db ? 'none' : '';
+    if (p.db) {
+      var a = p.db;
+      tx.innerHTML = (p.photos.length ? '<div class="ph">' + p.photos.map(function (f) { return '<img src="' + esc(f.u) + '" alt="' + esc(f.n || 'Photo') + '" draggable="false">'; }).join('') + '</div>' : '') +
+        (a.urgent ? '<span class="tg">Urgent</span>' : '') + '<h3>' + esc(a.title) + '</h3><p>' + esc(a.body) + '</p>' +
+        (p.files.length ? '<div class="fl">' + p.files.map(function (f) { return '<a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.n || 'File') + '</a>'; }).join('') + '</div>' : '') +
+        '<div class="by">' + esc((a.fromName || 'Smart Home Pros') + (a.audName ? ' · ' + a.audName : '')) + '</div>' +
+        (ANNADM ? '<div class="ad"><button type="button" class="ed">Edit</button><button type="button" class="rm">Remove</button></div>' : '');
+      tx.scrollTop = 0; oncal.style.display = 'none'; $('.pnote', st).style.display = 'none';
+      loading = false; hold(); runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p); return;
+    }
     oncal.style.display = p.cal ? '' : 'none'; $('.pnote', st).style.display = p.part ? '' : 'none';
     pic.classList.remove('go'); pic.style.opacity = '0'; loading = true; hold(); pic.alt = p.t; pic.src = big(p);
     var go = function () { if (my !== tok) return; loading = false; hold(); runBar(); pic.style.setProperty('--dx', (dir || 0) * 34 + 'px'); pic.style.opacity = ''; void pic.offsetWidth; pic.classList.add('go'); };
@@ -1266,6 +1340,12 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     markSeen(p);
     [seq[cur + 1], seq[cur - 1]].forEach(function (k) { if (k != null) (new Image()).src = big(POSTS[k]); });
   }
+  $('.stxt', st).addEventListener('click', function (e) {
+    var p = POSTS[seq[cur]]; if (!p || !p.db) return;
+    if (e.target.closest('.ed')) { closeStory(); closeGrid(); if (window.shpcAnnEdit) shpcAnnEdit(p.db); }
+    else if (e.target.closest('.rm')) { held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db, function (gone) { held = false; hold(); if (gone) closeStory(); }); }
+  });
+  $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   bars.addEventListener('animationend', function (e) { if (e.target.classList.contains('run') && st.classList.contains('on')) next(); });
   function next() { if (cur < seq.length - 1) { cur++; render(1); } else closeStory(); }
   function prev() { if (cur > 0) { cur--; render(-1); } else runBar(); }
@@ -1872,14 +1952,14 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   var toast = window.shpcToast;
 })();
 </script>
-<script src="connect/hero/hero.js?v=10" defer></script>
+<script src="connect/hero/hero.js?v=11" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=2" defer></script>
-<script src="connect/poc/shp-data.js?v=14" defer></script>
-<script src="connect/poc/shp-poc.js?v=17" defer></script>
+<script src="connect/whatsnew.js?v=3" defer></script>
+<script src="connect/poc/shp-data.js?v=15" defer></script>
+<script src="connect/poc/shp-poc.js?v=20" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=e6492179" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=0504b7d3" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

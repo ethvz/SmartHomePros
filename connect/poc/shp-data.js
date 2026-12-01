@@ -71,10 +71,11 @@
     /* the founding owner can look at the app as a rep, manager or admin (this device only; the server still knows them as owner) */
     var real = role, founder = real === 'owner' && !r.promoted, canView = founder || (ART && real === 'owner'), va = canView ? get('viewas', null) : null;   /* (the artifact's own owner is Ethan too) */
     if (va && ROLES[va] && va !== real) role = va;
-    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', team: r.division || '', teamName: DIVS[r.division] || '',
+    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: r.division || '', teamName: DIVS[r.division] || '',
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
+  var BADGE = /^[A-Za-z0-9-]{3,20}$/;   /* Vivint badge ID: letters, numbers and dashes */
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
   function cleanEmail(e) { return String(e || '').trim().toLowerCase(); }
   function checkUp(f) {
@@ -82,6 +83,7 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(f.email))) return 'Enter a valid email';
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
     if (!DIVS[f.division]) return 'Pick your sales division';
+    if (!BADGE.test(String(f.badge || '').trim())) return 'Enter your Vivint badge ID';
     if (String(f.password || '').length < 8) return 'Password needs at least 8 characters';
     return '';
   }
@@ -105,7 +107,7 @@
       var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
         var h = x[0]; u = LOCAL.users();
-        u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), division: f.division, role: x[1] ? 'owner' : 'rep',
+        u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division, role: x[1] ? 'owner' : 'rep',
           apps: Object.assign({}, ALL_APPS), disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
@@ -144,6 +146,8 @@
     anns: function () { return Promise.resolve(get('ann2', [])); },
     upload: function (f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(err('Couldn’t read ' + (f.name || 'that file'))); }; r.readAsDataURL(f.blob || f); }); },
     post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); },
+    annEdit: function (id, patch) { var l = get('ann2', []), a = l.filter(function (x) { return String(x.id) === String(id); })[0]; if (!a) return Promise.reject(err('That announcement is gone')); Object.assign(a, patch); put('ann2', l); return Promise.resolve(a); },
+    annDel: function (id) { put('ann2', get('ann2', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     socs: function () { return Promise.resolve(get('soc', [])); },
     socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
@@ -198,7 +202,7 @@
         function (e) { if (/Signed out/.test(e.message)) return null; return get('mecache', null); }); },
     signUp: function (f) {
       return SB.auth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(f.email), password: f.password,
-        data: { name: f.name.trim(), phone: f.phone.trim(), division: f.division } }).then(function (j) {
+        data: { name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division } }).then(function (j) {
         if (j && j.access_token) { SB.keep(j); return SB.me().then(function (r) { return { me: r }; }); }
         if (j && j.user && j.user.identities && !j.user.identities.length) throw err('That email already has an account. Sign in instead.');
         return { confirm: true };
@@ -230,6 +234,8 @@
     post: function (a) { delete a.author; if (!a.files || !a.files.length) delete a.files;
       return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
         function (e) { if (a.files && /files/i.test(e.message)) throw err('Attachments need the latest database update (supabase.sql). Post without files for now.'); throw e; }); },
+    annEdit: function (id, patch) { return SB.rest('announcements?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Editing announcements needs the latest database update (supabase.sql).'); return r[0]; }); },
+    annDel: function (id) { return SB.rest('announcements?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Removing announcements needs the latest database update (supabase.sql).'); return r; }); },
     /* social media library (social_posts): everyone reads, admins and the owner add, the author or an owner removes */
     socs: function () { return SB.rest('social_posts?select=*&order=created_at.desc&limit=300').then(null, function () { return []; }); },
     socPost: function (a) { delete a.author; return SB.rest('social_posts', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
@@ -303,14 +309,20 @@
     /* accounts */
     check: checkUp,
     signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
-    signIn: function (email, pw) {
+    /* every sign-in asks for the badge ID: the first one saves it to the account, after that it has to match */
+    signIn: function (email, pw, badge) {
       if (!cleanEmail(email) || !pw) return Promise.reject(err('Enter your email and password'));
+      badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID'));
       return B().signIn(email, pw).then(function (r) {
         if (!r) throw err('Your account is not set up yet. Try again in a minute.');
         if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
-        setMe(r); D.track('signin'); return me;
-      });
+        if (r.badge && String(r.badge).toUpperCase() !== badge) { B().signOut(); throw err('That badge ID doesn’t match this account'); }
+        if (!r.badge) return B().update(r.id, { badge: badge }).then(function (x) { return x || r; }, function () { r.badge = badge; return r; });
+        return r;
+      }).then(function (r) { setMe(r); D.track('signin'); return me; });
     },
+    /* someone signed in before badge IDs: they add theirs once */
+    setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
     resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
     newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
     session: function () {
@@ -368,6 +380,9 @@
       return Promise.all(fl.map(function (f) { return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
         .then(function (files) { if (files.length) row.files = files; return B().post(row); }).then(function (r) { D.track('post'); return r; });
     },
+    /* admins and up edit (title, words, urgent) and remove any announcement */
+    editAnn: function (id, a) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can edit announcements')); return B().annEdit(id, { title: a.title, body: a.body, urgent: !!a.urgent }); },
+    removeAnn: function (id) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can remove announcements')); return B().annDel(id); },
     /* social media library: what admins added (the starter content is in shp-poc.js). lib: 'recruit' | 'sell' */
     social: function () {
       return B().socs().then(function (l) { return (l || []).map(function (a) { return { id: a.id, lib: a.lib, cap: a.caption || '', files: Array.isArray(a.files) ? a.files : [], t: Date.parse(a.created_at), mine: a.author === me.id }; })

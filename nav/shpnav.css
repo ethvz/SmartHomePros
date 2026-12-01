@@ -77,7 +77,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
 .shpn-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .3s ease; }
 .shpn-dw.on .shpn-scrim { opacity: 1; }
 .shpn-card { position: absolute; left: var(--shpn-l); bottom: calc(var(--shpn-foot) + 8px); max-height: calc(100% - var(--shpn-t) - var(--shpn-foot) - 8px); width: min(460px, calc(100vw - 2 * var(--shpn-l)));
-  box-sizing: border-box; padding: 22px 20px 18px; border-radius: 30px; background: #121212; box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  box-sizing: border-box; padding: 20px; border-radius: 30px; background: #121212; box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .06);
   display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   clip-path: inset(var(--ct, 90%) var(--cr, 80%) var(--cb, 0px) var(--cl, 0px) round 30px); transition: clip-path .42s var(--shpn-e); }
 .shpn-dw.on .shpn-card { clip-path: inset(0 0 0 0 round 30px); transition: clip-path .55s var(--shpn-e); }
@@ -92,7 +92,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
   -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
 .shpn-x svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; fill: none; pointer-events: none; }
 .shpn-x:active { transform: scale(.9); background: #3a3a3c; }
-.shpn-lb { margin: 20px 4px 10px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8e8e93; font-weight: 500; flex: none; }
+.shpn-lb { margin: 20px 0 10px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8e8e93; font-weight: 500; flex: none; }
 .shpn-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; }
 .shpn-t { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; border: 0; border-radius: 20px; background: #1f1f21; color: #fff;
   font: 500 17px/1.1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.2px; text-align: left; text-decoration: none; cursor: pointer; min-width: 0;
@@ -136,11 +136,12 @@ html:not(.pp) #bar #barlogo, html:not(.pp) #bar.home #barlogo { height: 26px !im
 html:not(.pp):not(.ipp) #drawer .shpn-apps { font-size: 17px; margin-bottom: 12px; }
 html:not(.pp) #drawer .shpn-app span { font-size: .92em; }   /* labels ~12 CSS px on an iPad */
 html:not(.pp):not(.ipp) #drawer .m2-t { height: 70px !important; }
-html:not(.pp):not(.ipp) #drawer .m2-s { height: 40px !important; }
-html:not(.pp):not(.ipp) #drawer .m2-l { margin: 14px 4px 4px !important; }
+html:not(.pp):not(.ipp) #drawer .m2-s { height: 51px !important; }   /* 40 CSS px tap targets at the 0.795 stage scale */
+html:not(.pp):not(.ipp) #drawer .m2-l { margin: 14px 0 4px !important; }   /* MORE starts with the row icons (padding-left in Fast Pitch) */
 html.pp #drawer .shpn-apps { font-size: 22px; margin: 0 0 14px; }
 html.pp #stage #drawer .m2-t { height: 72px !important; }   /* room for the selector */
-html.pp #stage #drawer .m2-s { height: 46px !important; }
+html.pp #stage #drawer .m2-s { height: 62px !important; }   /* 40 CSS px at the phone's 0.65 stage scale */
+html.pp #drawer .m2-l { margin-left: 0 !important; margin-right: 0 !important; padding-left: 10px; }   /* MORE starts with the row icons (rows are padded 10px here) */
 @media (max-height: 700px) { html.pp #drawer .shpn-apps { font-size: 19px; margin-bottom: 10px; } html.pp #stage #drawer .m2-t { height: 60px !important; } html.pp #stage #drawer .m2-s { height: 40px !important; } }
 /* iPad portrait (html.ipp, nav block owned by the shared navigation): footer = the landscape footer (burger + logo bottom left),
    lifted clear of the home indicator; the menu card a little wider. --ippFoot = height kept clear by the footer. */
@@ -154,8 +155,17 @@ html.ipp #drawer .shpn-apps { font-size: 20px; }
    the page's own place() then keeps Tiles / 3D Home halfway between the logo and it (12px either side). */
 html.ipp #stage #bar.home #barRight { left: 551px !important; }
 html.ipp #drawer .m2-t { height: 84px !important; }
-html.ipp #drawer .m2-s { height: 48px !important; }
+html.ipp #drawer .m2-s { height: 56px !important; }   /* 40 CSS px at the 0.721 stage scale */
+html.ipp #drawer .m2-l { margin-left: 0 !important; margin-right: 0 !important; }   /* MORE starts with the row icons */
 html.ipp #drawer .m2-f { margin-top: 18px !important; }
+/* Feedback / Privacy: 15 stage px tall; an invisible hit area makes them 40 CSS px tall at every scale */
+#drawer .m2-f a { position: relative; }
+#drawer .m2-f a::after { content: ''; position: absolute; inset: -18px -10px; }
+html.ipp #drawer .m2-f a::after { inset: -21px -10px; }
+html.pp #drawer .m2-f a::after { inset: -24px -10px; }
+/* phone: the close X is 40 stage px (26 CSS px); a hit area brings it to 40 CSS px */
+html.pp #drawer .m2-x { position: relative; }
+html.pp #drawer .m2-x::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; }
 
 /* ======================= Fast Recruit (html.shpn-recruit) ======================= */
 /* the header's own hamburger + logo move to the corner */
@@ -273,6 +283,8 @@ html.pp #stage #gTitle span { white-space: normal !important; display: -webkit-b
 /* ======================= SHP page (html.shpn-home): floating header instead of a corner + menu (owner) ======================= */
 /* .brand (SHP title, bell, gear) is pinned at the top: same place as before at rest (shpnav.js puts a spacer where it was),
    frosted once the page scrolls, below the status bar / Dynamic Island. Sheets and viewers (z 30+) still cover it. */
+/* the first frame of the floating header lands in place (no slide from the corner): shpnav.js drops shpn-notr two frames later */
+html.shpn-notr .hero .brand { transition: none !important; }
 html.shpn-home.shpn-float .hero .brand { position: fixed; z-index: 25; top: 0; left: 0; right: 0; margin: 0;
   padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + var(--pad)) calc(var(--sar, 0px) + var(--pad)) 10px calc(var(--sal, 0px) + var(--pad));
   transition: background-color .3s ease, padding .3s var(--shpn-e), box-shadow .3s ease; }
@@ -354,10 +366,14 @@ html.shpn-going .shpn-rtg { z-index: 2147483001; }
 .shpn-asmc.out { opacity: 0; }
 /* Account settings and the gear menu over an app: the SHP page in a see-through frame beside the bar */
 .shpn-emb { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx); width: calc(100% - var(--shpn-rx)); height: 100%; border: 0; margin: 0; padding: 0; z-index: 99989;
-  background: transparent; color-scheme: normal; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s .18s; }
+  background: transparent; color-scheme: dark only; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s .18s; }
 .shpn-emb.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
 /* SHP page: the menu drops from the header's menu button (top left) */
-html.shpn-home .shpn-card { left: max(12px, calc(env(safe-area-inset-left, 0px) + 12px)); top: calc(var(--shpn-hh, 76px) + 6px); bottom: auto; max-height: calc(100% - var(--shpn-hh, 76px) - 18px); }
+html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top: calc(var(--shpn-hh, 76px) + 6px); bottom: auto; max-height: calc(100% - var(--shpn-hh, 76px) - 18px);
+  width: min(460px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
+/* the selector's labels stay on one line (a wrapped label lifts its icon above the others); phones shrink them to fit */
+.shpn-card .shpn-app span { white-space: nowrap; }
+@media (max-width: 420px) { .shpn-card .shpn-app span { font-size: .66em; } .shpn-card .shpn-t { padding: 0 12px; gap: 10px; } .shpn-card .shpn-t span { font-size: 13px; } }   /* "Announcements" fits a 154px tile */
 /* bar hidden: the app is full width again; Fast Pitch's home title steps right of the floating show button */
 html.shpn-pitch.shpn-hasrail:not(.shpn-railon) .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }
 /* the early copy of the bar never animates in */
@@ -427,14 +443,19 @@ html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
 .dw.shpn-dock .dw-in { padding: 20px 24px max(18px, env(safe-area-inset-bottom, 0px)) !important; }
 .dw.shpn-dock .dw-x, .dw.shpn-dock .dw-grab { display: none !important; }
 .dw.shpn-dwc .dw-u:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-/* show/hide and back: transparent liquid-glass circles (on the bar and floating over the app) */
-html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !important; width: 44px; height: 44px;
+/* show/hide and back: round; transparent liquid-glass circles only while the bar is hidden (floating over the app).
+   With the bar open they sit plain on the black bar like its other buttons. */
+html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !important; width: 44px; height: 44px; color: #fff;
+  transition: background-color .25s ease, box-shadow .25s ease, opacity .2s ease, transform .3s var(--shpn-e); }
+html.shpn-railon .shpn-rtg, .shpn-rail .shpn-rback { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { border-radius: 50% !important; width: 44px; height: 44px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
 .shpn-rail .shpn-rback { margin: 2px auto; }
 .shpn-rail .shpn-rback svg, html.shpn-hasrail .shpn-rtg svg { width: 21px; height: 21px; }
-html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .24) !important; }
+html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg:active { background: rgba(255, 255, 255, .24) !important; }
 /* both app menus: the same docked size (560 stage px, full height, flush to the bar) in one dark gray */
 html.shpn-hasrail { --shpn-mbg: #18181a; }
 html.shpn-hasrail #stage #drawer { background: var(--shpn-mbg) !important; }

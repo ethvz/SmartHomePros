@@ -190,8 +190,8 @@
     var cw = LW * S + 'px', ch = LH * S + 'px'; if (cv.style.width !== cw || cv.style.height !== ch) { cv.style.width = cw; cv.style.height = ch; }
     G = floor((gy - 2) / S) - 8;   // sidewalk top: the 8-row sidewalk ends just above the tiles
     cnt.b = max(1, round(18 / (5 * S)));
-    var lo = 0; if (br) [].forEach.call(br.querySelectorAll('button'), function (b) { var r = b.getBoundingClientRect(); if (r.width && r.bottom > lo) lo = r.bottom; });   // just under the header's buttons (bell, gear)
-    cnt.y = round(((lo || bb.bottom) - hr.top + (lo ? 6 : 12)) / S); cnt.x = floor((bb.right - hr.left) / S);
+    var lo = 0, rx = 0; if (br) [].forEach.call(br.querySelectorAll('button'), function (b) { var r = b.getBoundingClientRect(); if (r.width) { if (r.bottom > lo) lo = r.bottom; if (r.right > rx) rx = r.right; } });   // just under the header's buttons (bell, gear, photo)
+    cnt.y = round(((lo || bb.bottom) - hr.top + (lo ? 6 : 12)) / S); cnt.x = floor(((rx || bb.right) - hr.left) / S);   // right edge on the last button, not the screen edge
     cnt.off = gy - (bb.bottom - hr.top) < 48;   // no sky between the header and the tiles (phone landscape): no counter, it would hide behind a tile
     var ft = round(gy + 4) + 'px'; if (wrap.style.getPropertyValue('--ft') !== ft) wrap.style.setProperty('--ft', ft);
     ctx.imageSmoothingEnabled = false;

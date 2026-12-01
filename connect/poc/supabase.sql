@@ -33,12 +33,17 @@ create or replace function public.my_division() returns text language sql stable
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
 -- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep
+-- Vivint badge ID: asked at sign-up and at every sign-in (the first one saves it; after that it has to match)
+alter table public.profiles add column if not exists badge text not null default '';
+alter table public.profiles drop constraint if exists profiles_badge_fmt;
+alter table public.profiles add constraint profiles_badge_fmt check (badge = '' or badge ~ '^[A-Z0-9-]{3,20}$');
 create or replace function public.shp_on_signup() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name, phone, division, role)
+  insert into public.profiles (id, email, name, phone, badge, division, role)
   values (new.id, lower(new.email),
     left(coalesce(new.raw_user_meta_data->>'name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'phone', ''), 30),
+    case when upper(coalesce(new.raw_user_meta_data->>'badge', '')) ~ '^[A-Z0-9-]{3,20}$' then upper(new.raw_user_meta_data->>'badge') else '' end,
     case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph') then new.raw_user_meta_data->>'division' else 'evolution' end,
     case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end)
   on conflict (id) do nothing;
@@ -57,6 +62,8 @@ begin
   -- the profile email only ever follows the sign-in email (shp_on_email)
   if new.email is distinct from old.email and new.email is distinct from (select lower(u.email) from auth.users u where u.id = new.id) then new.email := old.email; end if;
   new.created_at := old.created_at;
+  -- a badge ID, once saved, changes only by an owner
+  if old.badge <> '' and coalesce(public.my_role(), '') <> 'owner' then new.badge := old.badge; end if;
   if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
   new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
   return new;
@@ -106,7 +113,12 @@ create policy "post announcement files" on storage.objects for insert to authent
   with check (bucket_id = 'ann-files' and public.my_role() in ('manager','admin','owner'));
 drop policy if exists "delete announcements" on public.announcements;
 create policy "delete announcements" on public.announcements for delete to authenticated
-  using (author = auth.uid() or public.my_role() = 'owner');
+  using (author = auth.uid() or public.my_role() in ('admin','owner'));
+-- admins and up edit any announcement (title, words, urgent)
+drop policy if exists "edit announcements" on public.announcements;
+create policy "edit announcements" on public.announcements for update to authenticated
+  using (public.my_role() in ('admin','owner')) with check (public.my_role() in ('admin','owner'));
+grant update (title, body, urgent) on public.announcements to authenticated;
 
 -- ---------- social media library (menus > Social media): photos and videos reps can post ----------
 create table if not exists public.social_posts (

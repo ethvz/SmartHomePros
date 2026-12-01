@@ -97,7 +97,7 @@ html.pp #ocHeroHot .fsp.htog:nth-of-type(1){bottom:calc(var(--pf) - var(--H) + 1
 html.pp #ocHeroHot .fsp.htog:nth-of-type(2){bottom:calc(var(--pf) - var(--H) + 98px)!important}
 html.pp #ocHeroHot .fsp.htog{height:62px!important}
 html.pp #ocHeroHot .fsp.htog button{font-size:18px!important}
-html.pp #ocHeroHot .ocb[data-go=ai]{left:auto!important;right:24px;top:24px!important}
+html.pp #ocHeroHot .ocb[data-go=ai]{left:auto!important;right:16px;top:24px!important}
 html.pp #ocHeroHot .ocb[data-whistle]{left:auto!important;right:104px;top:24px!important}
 /* hero photo gallery (swipe left on the hero) */
 html.pp :is(#ocScroll,#dbScroll) .hgl{left:0!important;width:600px!important;height:var(--H)!important}
@@ -110,7 +110,7 @@ html.pp #dbScroll .dbh-scrim{left:0!important;width:600px!important;height:var(-
 html.pp #dbScroll .dbh-txt{left:36px!important;right:36px;width:auto!important;top:auto!important;bottom:calc(var(--pf) + 96px);margin:0!important}
 html.pp #dbScroll .dbh-txt h1{font-size:66px;letter-spacing:-1.8px;margin:0 0 16px}
 html.pp #dbScroll .dbh-txt p{font-size:21px;max-width:none}
-html.pp #dbScroll .dbai.aiorb{top:24px!important;right:24px!important}
+html.pp #dbScroll .dbai.aiorb{top:24px!important;right:16px!important}
 
 /* ---------- 360 spin (scroll-scrubbed frames): canvas fills the upright screen ---------- */
 html.pp :is(#ocScroll,#dbScroll)>.hum{height:calc(var(--H) + 774px)!important;overflow:clip!important}
@@ -472,3 +472,9 @@ html.pp #ocArlo .ocwc-pg{width:100%;height:min(560px,60vh);flex:none}
 html.pp #ocArlo .ocwc-f{margin-top:6px}
 html.pp #ocArlo .dbwc-x{right:16px!important;top:16px!important;width:46px;height:46px}
 html.pp #ocArlo .ocar-w span[data-ocw]{height:auto!important;min-height:52px;padding:10px 20px!important}
+/* compare views (Doorbell + Outdoor): footage stacked full width, then the Why We Win list (cmxFit stacks below 760 wide) */
+html.pp #stage :is(#ocArlo,#dbVs) .cmx{left:24px!important;right:24px!important;top:calc(var(--ppNavT) + 20px)!important;bottom:40px!important}
+html.pp .cmx-hd{gap:18px}
+html.pp .cmx-h{font-size:40px;gap:16px;letter-spacing:-1px}html.pp .cmx-h i{width:46px}
+html.pp .cmx-win>b{font-size:26px;margin-bottom:14px}
+html.pp button.cmx-li{min-height:58px;font-size:17px}
