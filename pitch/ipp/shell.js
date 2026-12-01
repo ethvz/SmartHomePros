@@ -10,9 +10,9 @@
        row 2  3 x 3 sensors                 | Smart Hub, then Keypad | App
        row 3  Lock | Garage / Therm | Plug  | Outdoor Camera Pro with Spotlight                                          ---- */
   const grid = () => {
-    const SH = window.SH || 1485, W = 1032, G = 14, X0 = 20.6, Y0 = 51;
+    const SH = window.SH || 1485, W = 1032, G = 14, X0 = 20.6, Y0 = window.HMT || 51;   /* HMT / HMB: index.html hmGeo (as much room above the tiles as the footer strip below) */
     const foot = parseFloat(getComputedStyle(st).getPropertyValue('--ippFoot')) || 84;
-    const Y1 = SH - foot, cw = (W - 2 * X0 - G) / 2, half = (cw - G) / 2, x1 = X0 + cw + G;
+    const Y1 = window.HMB || (SH - foot), cw = (W - 2 * X0 - G) / 2, half = (cw - G) / 2, x1 = X0 + cw + G;
     const A = Y1 - Y0 - 2 * G, h1 = Math.round(A * 0.29), h2 = Math.round(A * 0.40), h3 = A - h1 - h2;
     const y2 = Y0 + h1 + G, y3 = y2 + h2 + G, P = {};
     P.ocp = [X0, Y0, cw, h1]; P.dbcp = [x1, Y0, half, h1]; P.icp = [x1 + half + G, Y0, half, h1];

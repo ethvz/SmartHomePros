@@ -3203,7 +3203,9 @@ $('#allTiles').innerHTML=Object.entries(ALLPOS).map(([k,[x,y,w,h]])=>k==='shortc
   $('#homeAll').insertAdjacentHTML('afterbegin','<div class="hall-h"><div><div class="eb">Full Vivint Product Suite</div><h1>One system. Every corner of your home.</h1></div></div>'); }
 $('#p-home').insertAdjacentHTML('beforeend','<div id="flipLayer"></div>');
 /* All grid: built from one spec so every gap is exactly G on every iPad width */
-function allGrid(Wt){ const G=14, X0=20.6, Y0=51, Y1=950, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
+/* the tiles run from HMT to the footer's top (HMB): the strip above them is as tall as the footer strip below, which holds the menus */
+function hmGeo(){ const st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&&b.offsetTop)||SHv-68, T=Math.max(51,SHv-bt); window.HMT=T; window.HMB=bt; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',bt+'px'); } }
+function allGrid(Wt){ hmGeo(); const G=14, X0=20.6, Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,cw,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(cw-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
   const kh=Math.round(rest*0.43), hh=rest-G-kh; P.shp2=[cx[1],y2,cw,hh]; P.keypad=[cx[1],y2+hh+G,half,kh]; P.app=[cx[1]+half+G,y2+hh+G,half,kh];
@@ -3930,7 +3932,7 @@ Object.assign(NLAB,{sign0:'Sign',sign1:'In yard'});
 IP.ysign='<circle cx="12" cy="10.5" r="9"/><path d="M12 19.5V23"/><text x="12" y="12.3" text-anchor="middle" font-size="5.6" font-weight="700" letter-spacing="-.2" fill="currentColor" stroke="none" font-family="Vivint Sans,Figtree,sans-serif">vivint</text>';
 navify=function(){ const r=$('#barRight'); if(!r) return;
   if($('#bar').classList.contains('home')){
-    r.innerHTML=[['all','All'],['sensors','Sensors'],['smart','Smart Home'],['cams','Cameras']].map(([k,l])=>`<button class="bbtn${hcat===k?' on':''}" data-hcat="${k}">${SVGI(k,22)}<span>${l}</span></button>`).join('')+
+    r.innerHTML=[['all','All'],['sensors','Sensors'],['smart','Smart Home'],['cams','Cameras']].map(([k,l])=>`<button class="bbtn${hcat===k?' on':''}" data-hcat="${k}"><span>${l}</span></button>`).join('')+
       '';
     let hx=$('#homeX'); if(!hx){ $('#bar').insertAdjacentHTML('beforeend','<div id="homeX"></div>'); hx=$('#homeX'); }
     hx.innerHTML=`<button class="bbtn" data-go="about">${SVGI('about',22)}<span>About</span></button><button class="bbtn" data-go="videos">${SVGI('vid',22)}<span>Videos</span></button><button class="bbtn" data-go="sign">${SVGI('ysign',22)}<span>Yard Sign</span></button>`;
@@ -5294,7 +5296,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 /* Home view toggle: Grid | 3D Home */
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
-    pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
+    pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); if(typeof uline==='function') uline();
     if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=75&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
@@ -5304,7 +5306,15 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const b=bar.getBoundingClientRect(), p=pill.getBoundingClientRect(), k=bar.offsetWidth/(b.width||1), cw=cat.offsetWidth; if(!p.width||!cw) return;   /* the stage is scaled to fit: back to bar px */
     const l=lg&&lg.getBoundingClientRect(), left=p.left-b.left<b.width/2;   /* the view pill: bottom left (iPad), bottom right (phone) */
     const lo=left?(p.right-b.left)*k+12:(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=left?bar.offsetWidth-12:(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
+    if(!document.documentElement.classList.contains('pp')){   /* iPad: the format menu sits just left of the centred category pill (the pair shifts right if it would leave the screen) */
+      const pw=pill.offsetWidth, G=10, X0=20.6; let cx=mid; if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
+      if(Math.abs(cx-mid)<.5) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx',cx+'px');
+      pill.style.left=(cx-cw/2-G-pw).toFixed(1)+'px'; uline(); return; }
+    pill.style.left=''; uline(); bar.style.setProperty('--hmw',pill.offsetWidth+'px');
     if(mid+cw/2<=hi&&mid-cw/2>=lo) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx', Math.max(cw/2+8,(lo+hi)/2)+'px'); };
+  /* the green underline sits under the chosen format, whatever its width */
+  function uline(){ const on=pill.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42);
+    pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); }
   addEventListener('resize',place); new ResizeObserver(place).observe($('#bar')); [0,120,400,700,1200].forEach(t=>setTimeout(place,t));
   $('#barRight').addEventListener('transitionend',place);
   new MutationObserver(place).observe($('#bar'),{attributes:true,attributeFilter:['class']});
@@ -6064,7 +6074,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 }
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
-<link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=3"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=3"><script src="ipp/prodA.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=5"><script src="ipp/prodB.js?v=1" defer></script>
@@ -6133,7 +6143,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=0f34cabd"><script src="../nav/shpnav.js?v=0f34cabd" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=8dacc83f"><script src="../nav/shpnav.js?v=8dacc83f" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -6239,4 +6249,34 @@ html:not(.pp):not(.ipp) :is(#p-social>img,#p-social .hot){translate:-16px 0}   /
 html:not(.pp):not(.ipp) .aibox{left:116.5px}   /* the modal layer starts 6.5 left of the screen */
 html:not(.pp):not(.ipp) .aw-grid{grid-auto-rows:1fr}
 html:not(.pp):not(.ipp) #p-pricing .kit{left:60px;width:1256px}
+</style>
+<style id="fmtMenu">
+/* Home footer: the format menu (Tiles | 3D Home: icon beside a small word, a thin line between them) sits just left of the
+   category pill (words only, thinner). Both are centred in the footer strip, which is as tall as the strip above the tiles,
+   where the category's green eyebrow sits on the right. Phone (html.pp): same looks, format menu on the left. */
+html:not(.pp) #homeTrack,html:not(.pp) #p-home .hpane{height:var(--hmB,964px)!important}
+html:not(.pp) #homeTrack .hcat{padding-top:var(--hmT,68px)!important;padding-bottom:0!important}
+html:not(.pp) #lpT{top:0!important;left:20.6px!important;width:calc(var(--W,1376px) - 41.2px)!important;height:var(--hmT,68px)!important}
+html:not(.pp) #lpT .lpl{left:auto!important;right:0!important;bottom:auto!important;top:calc(var(--hmT,68px)/2 - 8px)!important;text-align:right;white-space:nowrap}
+html:not(.pp) #lpT .lpl .eb{line-height:16px}
+#bar #hmode{display:flex!important;align-items:center;gap:0!important;padding:5px 2px!important}
+#bar #hmode button{width:auto!important;height:34px!important;padding:0 11px!important;flex-direction:row!important;gap:6px!important;border-radius:17px!important}
+#bar #hmode button svg{width:15px!important;height:15px!important}
+#bar #hmode button span{font-size:12px!important;letter-spacing:.1px!important}
+#bar #hmode button+button{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 0 50%/1px 16px no-repeat!important}
+#bar #hmode i,html.pp body #bar #hmode i{left:var(--hmi-x,14px)!important;width:var(--hmi-w,30px)!important;transform:none!important;bottom:4px!important;height:2.5px!important;transition:left .4s cubic-bezier(.22,1,.36,1),width .4s cubic-bezier(.22,1,.36,1)!important}
+html.pp body #bar #hmode.d3 i{transform:none!important}
+html:not(.pp) #bar #hmode{bottom:12px!important;height:44px;box-sizing:border-box}
+html:not(.pp) #bar.home #barRight.pnav{bottom:12px!important;padding:4px!important;gap:2px!important}
+#bar.home #barRight.pnav .bbtn .ic{display:none!important}
+html:not(.pp) #bar.home #barRight.pnav .bbtn{width:auto!important;min-width:64px;height:36px!important;padding:0 18px!important;border-radius:18px!important;gap:0!important}
+#bar.home #barRight.pnav .bbtn span{font-size:14px!important;font-weight:500;letter-spacing:0!important}
+html:not(.pp):not(.ipp) #bar.home #barRight.pnav .bbtn::after{inset:-4px 0}
+/* phone: format menu bottom left, categories fill the rest of the row (68-tall controls kept for the thumb) */
+html.pp #bar #hmode{left:16px!important;right:auto!important;padding:5px 4px!important}
+html.pp #bar #hmode button{height:58px!important;padding:0 12px!important;border-radius:29px!important}
+html.pp #bar #hmode button svg{width:18px!important;height:18px!important}
+html.pp #bar #hmode button span{font-size:13px!important}
+html.pp #bar.home #barRight.pnav{left:auto!important;right:16px!important;width:calc(100% - 32px - 10px - var(--hmw,214px))!important}
+html.pp #bar.home #barRight.pnav .bbtn span{font-size:13px!important}
 </style>

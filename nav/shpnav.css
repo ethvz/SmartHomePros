@@ -150,10 +150,6 @@ html.ipp #stage { --ippFoot: 104px; }
 html.ipp #stage #bar { bottom: 20px !important; }
 html.ipp #stage #drawer { width: 700px !important; top: auto !important; height: auto !important; bottom: 100px !important; max-height: calc(var(--H) - 116px); overflow-y: auto; }
 html.ipp #drawer .shpn-apps { font-size: 20px; }
-/* Home footer: the 1032-wide stage has less room between the logo (ends ~219) and the centred category pill (304 wide) than the
-   Tiles / 3D Home pill needs (156): start the category pill 12px after where that pill ends (219 + 12 + 156 + 12 = 399, centre 551);
-   the page's own place() then keeps Tiles / 3D Home halfway between the logo and it (12px either side). */
-html.ipp #stage #bar.home #barRight { left: 551px !important; }
 html.ipp #drawer .m2-t { height: 84px !important; }
 html.ipp #drawer .m2-s { height: 56px !important; }   /* 40 CSS px at the 0.721 stage scale */
 html.ipp #drawer .m2-l { margin-left: 0 !important; margin-right: 0 !important; }   /* MORE starts with the row icons */
