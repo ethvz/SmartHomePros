@@ -29,8 +29,7 @@ def gate(s, root='../'):
     m = re.search(r'<head>(<meta charset=[^>]*>)?', s); assert m, 'patch target missing: gate'
     g = ('<script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */'
          "try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('" + root + "index.html?pick')}}catch(e){}</script>")
-    g += ('<script id="shprail">/* iPad: the side bar\'s space from the first frame (nav/shpnav.js builds the bar) */'
-          "try{if(Math.min(innerWidth,innerHeight)>=600&&localStorage.getItem('shpc_rail')!=='off'){var h=document.documentElement;h.classList.add('shpn-hasrail','shpn-railon');h.style.setProperty('--shpn-rx','76px')}}catch(e){}</script>")
+    g += '<script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\\/pitch\\//.test(p)?\'pitch\':/\\/recruit\\//.test(p)?\'recruit\':\'\';if(!a||Math.min(innerWidth,innerHeight)<600)return;h.classList.add(\'shpn-\'+a,\'shpn-hasrail\',\'shpn-noback\');if(localStorage.getItem(\'shpc_rail\')!==\'off\'){h.classList.add(\'shpn-railon\');h.style.setProperty(\'--shpn-rx\',\'76px\')}var c=localStorage.getItem(\'shpc_railc\');if(!c)return;var d=document.createElement(\'div\');d.innerHTML=c;[].forEach.call(d.querySelectorAll(\'.shpn-ron\'),function(x){x.classList.remove(\'shpn-ron\')});var o=d.querySelector(\'[data-ra="\'+a+\'"]\');if(o)o.classList.add(\'shpn-ron\');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add(\'shpn-pre\');h.appendChild(e)}h.classList.add(\'shpn-rpre\')})()}catch(e){}</script>'
     return s[:m.end()] + g + s[m.end():]
 
 def copy_tree(src_repo, dst, skip):

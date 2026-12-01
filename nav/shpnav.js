@@ -333,6 +333,13 @@
     b.innerHTML = ph ? '<img src="' + m.av + '" alt="" draggable="false">' : ini ? '<span>' + ini.replace(/[<>&"]/g, '') + '</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>';
     b.classList.toggle('shpn-rph', !!ph);
     b.setAttribute('aria-label', 'Account settings' + (m && m.n ? ' for ' + m.n : ''));
+    railCache();
+  }
+  /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
+  function railCache() {
+    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '')).replace(/ pressed\b/g, '');
+    try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
   function railSync() {
     var want = railWanted(), on = want && railOpen();
@@ -374,7 +381,7 @@
     if (APP === 'recruit') { if (document.querySelector('.dw')) return true; var h = location.hash.replace('#', ''); return !!h && h !== 'recruiting-home'; }
     return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on'));
   }
-  function backSync() { if (rail) H.classList.toggle('shpn-noback', !canBack()); }
+  function backSync() { if (rail && !leaving) H.classList.toggle('shpn-noback', !canBack()); }
   function railBack() {
     if (embOn()) { embClose(); return; }
     if (APP === 'pitch') {
@@ -455,13 +462,17 @@
         return; }
       if (t.classList.contains('shpn-roff')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
       try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
+      /* the bar already looks like the next app's (its icon lit, no back), so nothing changes when it opens */
+      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
       leave(a.url, t);
     });
     railMe();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); });
   }
   function railInit() {
-    makeRail(); railSync(); H.classList.add('shpn-rbuilt'); backSync();
+    makeRail(); railSync(); backSync();
+    [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre');
+    railCache();
     setInterval(function () { if (!document.hidden) backSync(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* get Account / Settings ready in the background once the app has settled, so they open at once */

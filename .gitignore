@@ -10,3 +10,6 @@ _artifact.manifest
 
 # iCloud conflict copies (Documents is iCloud-synced): never ship "name 2.ext" duplicates
 * 2.*
+
+# iCloud conflict copies ("name 2.webp"): never commit or publish them
+* [0-9].*
