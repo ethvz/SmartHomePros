@@ -504,3 +504,10 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
   .pz-srch { flex-basis: 320px; }
   .soc-g { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }   /* Social media: a fourth (fifth) column of posts */   /* Admin: the search keeps its whole placeholder; the division filter wraps under it */
 }
+
+/* ---------- sheets solid enough that the page behind is only a dim backdrop; 12 px labels ---------- */
+.pz-sh .pn { background: rgba(26,28,30,.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pz-sh .scrim { background: rgba(0,0,0,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pz-lb { font-size: 12px; }
+:focus:not(:focus-visible) { outline: none; }
+@media (hover: none) and (pointer: coarse) { .pz-sh .x:focus-visible, .pz-ac .pz-ah:focus-visible, .pz-arh:focus-visible, .soc-tabs button:focus-visible { outline: none; } }

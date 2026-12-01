@@ -798,7 +798,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 .hero { z-index: 2; }
 /* at rest only the grab handle peeks; the first heading starts just below the fold, leaving the bottom-left corner
    (shared Vivint logo + menu) clear. The peek is .hero's --peek: clamp(64px, 9vh, 92px). */
-.more { padding-top: calc(21px + max(6px, calc(clamp(64px, 9vh, 92px) - 14px - clamp(16px, 2.6vmin, 26px)))); }   /* the room the old grab handle took */
+.more { padding-top: 6px; }   /* the old grab handle is gone: the widgets start right under the apps (with .in's own 16-26 px) */
 /* Conveyour: the presenter (40% across the square clip) centred in the tile at any tile shape */
 .card.book .ph { background: #1a1410; container-type: size; }
 .card.book .ph .pv { --s: max(124cqw, 150cqh);   /* 150%: the clip's name caption (78-90% down the frame) falls below the tile at every tile shape */ inset: auto; width: var(--s); height: var(--s); left: calc(50cqw - .405 * var(--s)); top: clamp(100cqh - var(--s), 40cqh - .36 * var(--s), 0px); }
@@ -843,7 +843,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .brand .t b { text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 2px 14px rgba(0,0,0,.5); }
 .brand .t .mk.shpm { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)) drop-shadow(0 2px 10px rgba(0,0,0,.4)); }
-.hbm, .gear, .annb, .brand .annp { background-color: rgba(14,18,21,.56); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.3); }   /* darker glass: the buttons read on the bright street without a fade */
+.hbm, .gear, .annb, .brand .annp { background-color: rgba(0,0,0,.45); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.3); }   /* darker glass: the buttons read on the bright street without a fade */
 .meb { box-shadow: 0 0 0 1.5px rgba(255,255,255,.28), 0 2px 10px rgba(0,0,0,.3); }
 .card .sh { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 58%, rgba(0,0,0,.8) 100%); }
 .card .bd .tx { text-shadow: 0 1px 2px rgba(0,0,0,.5), 0 2px 12px rgba(0,0,0,.35); }
@@ -868,7 +868,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .card .bd { padding: 14px; }
   .card .ey { font-size: 14px; }
   .card .nm { font-size: clamp(22px, 2.9vw, 27px); }
-  .card .ln { font-size: 14px; line-height: 1.3; height: 2.6em; }
+  .card .ln { font-size: 14px; line-height: 1.3; height: 3.9em; -webkit-line-clamp: 3; }
   .card .go { display: none; }   /* as on upright phones: the name and line get the tile's full width (the whole tile is the button) */
   .card .last, .card .tag { top: 12px; right: 12px; font-size: 12px; }
   .more { padding-top: 6px; padding-bottom: calc(var(--sab) + 24px); }
@@ -882,19 +882,86 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .gmenu button { min-height: 46px; }
   .sheet { padding: calc(var(--sat) + 10px) calc(var(--sar) + 14px) calc(var(--sab) + 10px) calc(var(--sal) + 14px); }
   .sheet .hd { padding: 14px 18px 2px 22px; } .sheet h2 { font-size: 24px; } .sheet .lb { margin-top: 14px; }
-  .sheet .bdy { padding: 0 18px 16px; }
+  .sheet .bdy { padding: 0 18px calc(var(--sab) + 16px); }
   .wov { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px); }
   .annx .hd { padding-top: calc(var(--sat) + 10px); padding-bottom: 10px; } .annx h2 { font-size: 26px; }
   /* story viewer: the picture gets the height the header and buttons used to take */
   .story .top { padding-top: calc(var(--sat) + 8px); }
   .story .who { margin-top: 8px; }
-  .story .view { top: calc(var(--sat) + 70px); bottom: calc(var(--sab) + 62px); }
-  .story .foot { bottom: calc(var(--sab) + 10px); }
+  /* zoom and See on calendar stand in a right-hand column under grid / close; the picture takes the rest, top to bottom */
+  .story .view { top: calc(var(--sat) + 64px); bottom: calc(var(--sab) + 12px); right: calc(var(--sar) + 226px); }
+  .story .foot { left: auto; right: calc(var(--sar) + 16px); top: calc(var(--sat) + 72px); bottom: auto; width: auto; padding: 0; flex-direction: column; align-items: flex-end; }
+  .story .foot button { white-space: nowrap; padding: 0 16px; }
   .story .foot button { height: 44px; } .story .foot .zb { width: 44px; }
+  /* header: short title on the smallest phones; the stories strip ends in a clean fade, clear of the + */
+  .brand .news { margin-right: 2px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 40px), transparent); padding-right: 30px; }
+  /* Who to call beside the calendar: as tall as it, with its group labels, More contacts and bigger buttons */
+  .more .in:has(> #secCal[data-sz="l"]) > #secCalls[data-sz="m"] { grid-row: span 4; }
+  #secCalls .cc .cbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #secCalls .cc .cb { width: auto; height: 52px; border-radius: 26px; }   /* call | text as two 52 px pills: two circles that big do not fit the column */
+  #secCalls .cc b { -webkit-line-clamp: 2; font-size: clamp(15px, 4.8cqw, 20px); } #secCalls .cc { padding: 10px 8px; }   /* "Account Creation" fits on two lines at 667 */
+  .cc span, .cc small { font-size: 12px; }
+  /* Settings keeps two columns (Open on launch | Offline downloads) down to 640 px wide */
+  .sheet .bdy { grid-template-columns: 1fr 1fr; }
+  /* enlarged calendar: one header line (month, Day/Week/Month, running-now chips, + Today ‹ ›, close), short month rows, no legend */
+  .wov .wb:has(> .wx > .calv) { padding: 8px 12px 8px; }
+  .wov .wb > .wx:has(> .calv) { flex-flow: row wrap; align-items: center; gap: 8px; }
+  .wov .wx:has(> .calv) > .calhd, .wov .wx:has(> .calv) > .calbar { display: contents; }
+  .wov .wx:has(> .calv) > .calhd h2 { display: none; }
+  .wov .wx:has(> .calv) .calbar .ttl { order: 1; flex: none; margin: 0; font-size: 20px; }
+  .wov .wx:has(> .calv) .seg { order: 2; margin: 0; flex: none; } .wov .wx:has(> .calv) .seg button { height: 40px; min-width: 0; padding: 0 11px; font-size: 14px; }
+  .wov .wx:has(> .calv) > .ongo { order: 3; flex: 1 1 60px; min-width: 0; margin: 0; padding: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+  .wov .wx:has(> .calv) > .ongo:empty { display: block; }
+  .wov .wx:has(> .calv) .og { height: 40px; }
+  .wov .wx:has(> .calv) .cadd { order: 4; width: 40px; height: 40px; } .wov .wx:has(> .calv) .tdy { order: 5; height: 40px; padding: 0 12px; }
+  .wov .wx:has(> .calv) .cnav { order: 6; width: 40px; height: 40px; } .wov .wx:has(> .calv) .cnav.nx { margin-right: 46px; }
+  .wov .wx:has(> .calv) > .calv { order: 7; flex: 1 1 100%; }
+  .wov .wx:has(> .calv) > .lg { display: none; }
+  .wov .wx:has(> .calv) > .pz-sub-b { order: 8; margin-top: 4px; }   /* Add to my calendar: under the month */
+  .wov .wp:has(.wb > .wx > .calv) .x { top: 10px; right: 12px; width: 40px; height: 40px; }
+  .wov .mh { padding: 4px 0 3px; }
+  .wov .pg:has(> .wk) { grid-auto-rows: auto; }   /* each week only as tall as its own bars: all five fit */
+  .wov .dc { min-height: 0; padding: calc(24px + var(--ln) * 14px) 2px 3px; }
+  .wov .dc .n { top: 2px; width: 22px; height: 22px; margin-left: -11px; font-size: 13.5px; }
+  .wov .bar { top: calc(24px + var(--l) * 14px); height: 13px; line-height: 13px; font-size: 11px; border-radius: 4px; }
+  .wov .dc .ev { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding-top: 2px; }   /* one-day items as dots, as on upright phones; tap the day for the list */
+  .wov .pl { padding: 0; } .wov .pl span { display: none; } .wov .pl i { width: 6px; height: 6px; }
+  .wov .dc .mo { font-size: 11px; padding: 0; line-height: 8px; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
+  .brand .t .tl { display: none; } .brand .t .ts { display: inline; letter-spacing: .02em; }
+  .wov .wb > .wx:has(> .calv) { gap: 6px; } .wov .wx:has(> .calv) .seg button { padding: 0 9px; } .wov .wx:has(> .calv) .calbar .ttl { font-size: 18px; }
+  .wov .wx:has(> .calv) > .ongo { flex-basis: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) { .sheet .bdy { grid-template-columns: 1fr; } }
+
+/* ---- the header while scrolled: only the round buttons (menu; bell, settings, photo), each on its own glass; it slides away
+   while you scroll down past the apps and comes back as soon as you scroll up (html.shp-hcmp / shp-hhide, set below) ---- */
+html.shpn-home.shpn-float body .hero .brand { transition: translate .34s var(--ease), padding .3s var(--shpn-e, ease); }
+.hero .brand .t, .hero .brand .news, .hero .brand .annp { transition: opacity .22s, visibility 0s; }
+html.shp-hcmp body .hero .brand .t, html.shp-hcmp body .hero .brand .news, html.shp-hcmp body .hero .brand .annp { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s, visibility 0s .22s; }
+html.shp-hcmp body .hero .brand :is(.hbm, .gear, .annb, .meb) { background-color: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }   /* over the widgets: each button on its own small glass */
+html.shp-hhide.shpn-float body .hero .brand { translate: 0 calc(-100% - 16px); }
+html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--sat); pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0)); }   /* behind the status bar only */
+
+/* ---- panels are solid enough that the page behind is only a dim backdrop (no text on text) ---- */
+.sheet .panel { background: rgba(24,25,27,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.drawer .pn, .evp .pn { background: rgba(26,30,33,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gmenu { background: rgba(30,34,37,.95); }
+.annx .pn { background: rgba(12,16,19,.96); }
+.sheet .scrim, .drawer .scrim, .evp .scrim, .wov .scrim { background: rgba(0,0,0,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* ---- focus rings: only for the keyboard, never on a tapped or auto-focused item ---- */
+:focus:not(:focus-visible) { outline: none; }
+@media (hover: none) and (pointer: coarse) {
+  .gmenu button:focus-visible, .opt:focus-visible, .drawer .rw:focus-visible, .sheet .x:focus-visible, .story .x:focus-visible, .annx .x:focus-visible, .wov .x:focus-visible, .evp .x:focus-visible, .seg button:focus-visible, .dlm button:focus-visible { outline: none; }
+}
+
+/* ---- small text: 12 px floor for calendar letters and labels ---- */
+.mm .mw { font-size: 12px; }
+@media (max-width: 600px) { .bar { top: calc(34px + var(--l) * 18px); height: 16px; line-height: 16px; font-size: 11px; } .dc { padding-top: calc(34px + var(--ln) * 18px); } }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=be6ed67e">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=17">
+<link rel="stylesheet" href="nav/shpnav.css?v=32c9b613">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=18">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -1581,7 +1648,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
 
   function month() {
     var t = dt(cd), y = t.getUTCFullYear(), m = t.getUTCMonth(), first = Math.round(Date.UTC(y, m, 1) / 864e5), dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-    var start = first - dow(first), rows = Math.ceil((dow(first) + dim) / 7), narrow = innerWidth <= 600, maxL = narrow ? 2 : 3, maxP = narrow ? 4 : 2;
+    var start = first - dow(first), rows = Math.ceil((dow(first) + dim) / 7), narrow = innerWidth <= 600, short = innerHeight <= 500 && innerWidth > innerHeight, maxL = narrow || short ? 2 : 3, maxP = narrow || short ? 4 : 2;   /* short: phone landscape, all five weeks on screen */
     var h = '<div class="mh">' + DAYS.map(function (d) { return '<span>' + (narrow ? d[0] : d) + '</span>'; }).join('') + '</div>';
     for (var w = 0; w < rows; w++) {
       var ws = start + w * 7, we = ws + 6, evs = on(ws, we, false), lanes = [], extra = {}, bars = '';
@@ -2027,7 +2094,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
 <script src="connect/poc/shp-data.js?v=15" defer></script>
 <script src="connect/poc/shp-poc.js?v=21" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=be6ed67e" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=32c9b613" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
@@ -2039,5 +2106,18 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
 })();
 </script>
 <script src="dock.js?v=9" data-app="connect" data-free defer></script>
+<script>/* the header while scrolled (CSS: html.shp-hcmp / shp-hhide): round buttons only once the page moves; slides away while you scroll
+   down past the apps, back on any scroll up. One passive listener, class writes only when the state changes. */
+(function () {
+  var app = document.querySelector('.app'), H = document.documentElement, ly = 0, q = 0; if (!app) return;
+  function set(c, on) { if (H.classList.contains(c) !== on) H.classList.toggle(c, on); }
+  function run() { q = 0;
+    var y = app.scrollTop, cd = document.querySelector('.cards'), lim = cd ? cd.offsetTop + cd.offsetHeight * .6 : 300, hide = H.classList.contains('shp-hhide');
+    if (y <= lim || ly - y > 6) hide = false; else if (y - ly > 6) hide = true;
+    if (Math.abs(y - ly) > 6 || y <= lim) ly = y;
+    set('shp-hcmp', y > 8); set('shp-hhide', hide); }
+  app.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(run); }, { passive: true }); run();
+})();
+</script>
 </body>
 </html>

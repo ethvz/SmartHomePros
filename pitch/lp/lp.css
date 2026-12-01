@@ -9,6 +9,8 @@
 #stage.phl #bar{padding-left:calc(var(--lpb) - 14px)}
 #stage.phl #burger{transform:scale(1.15)}
 #stage.phl #barlogo{height:36px!important;margin-left:18px!important}
+/* menu + logo share one dark pill like All Products, so they float over content without a fade */
+#stage.phl #bar::before{content:'';position:absolute;left:calc(var(--lpb) - 28px);bottom:6px;width:236px;height:62px;border-radius:31px;background:#1c1c1c;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:-1;pointer-events:none}
 #stage.phl #prodBtn{right:var(--lpb);bottom:6px;height:62px;font-size:20px!important;padding:0 26px 0 22px;gap:10px}
 #stage.phl #bar #tourBack{right:calc(var(--lpb) + 214px);bottom:6px;height:62px;font-size:20px;padding:0 26px 0 22px;gap:10px}
 #stage.phl #prodBtn svg,#stage.phl #bar #tourBack svg{width:22px;height:22px}
@@ -133,9 +135,9 @@
    same callouts show as a two-column list beside the product (.fsp-lst, built by fsFeat); the pane is fitted as a whole (JS) */
 .fsp-lst{display:none}
 #stage.phl .fsp-pane .fsp-co,#stage.phl .fsp-pane .fsp-ln{display:none}
-#stage.phl .fsp-lst{display:grid;position:absolute;width:1120px;grid-template-columns:1fr 1fr;gap:34px 50px;align-content:start;z-index:2}
-#stage.phl .fsp-lst b{display:block;color:var(--vg,#05E5AF);font-size:38px;line-height:44px;font-weight:600;letter-spacing:-.3px;margin-bottom:8px}
-#stage.phl .fsp-lst p{margin:0;font-size:31px;line-height:40px;color:rgba(255,255,255,.84)}
+#stage.phl .fsp-lst{display:grid;position:absolute;grid-template-columns:1fr 1fr;gap:22px 40px;align-content:center;z-index:2;height:var(--lh,auto)}
+#stage.phl .fsp-lst b{display:block;color:var(--vg,#05E5AF);font-size:23px;line-height:28px;font-weight:600;letter-spacing:-.3px;margin-bottom:4px}
+#stage.phl .fsp-lst p{margin:0;font-size:19px;line-height:25px;color:rgba(255,255,255,.84)}
 #stage.phl .lpage .fsp-pane{overflow:visible!important}
 /* Specs table: larger type in pane units (the pane is fitted down to the short screen) */
 #stage.phl .fsp-pane .fst{width:780px}
@@ -154,10 +156,60 @@
 #stage.phl #p-hub #hbSpec .hbspec div{padding:8px 0;font-size:20px;line-height:1.3}
 #stage.phl #p-hub #hbSpec .hbspec div b{width:230px;font-size:21px;padding-right:16px;box-sizing:border-box}
 /* Home tiles: names readable on the phone (product a touch smaller so the name never meets it) */
-#stage.phl #p-home .ht .cl{font-size:19px!important;line-height:1.15}
-#stage.phl #allTiles .ht .cl,#stage.phl #allTiles .ht .tl-lb,#stage.phl #p-home .sm .cl{font-size:16px!important;letter-spacing:-.2px;white-space:nowrap;bottom:6%!important}
+#stage.phl #p-home .ht .cl{font-size:20px!important;line-height:1.15}
+#stage.phl #allTiles .ht .cl,#stage.phl #allTiles .ht .tl-lb,#stage.phl #p-home .sm .cl{font-size:18px!important;letter-spacing:-.2px;white-space:nowrap;bottom:6%!important}
 #stage.phl #allTiles .ht.abs img.cp,#stage.phl #p-home .sm img.cp{height:50%;top:40%}
 #stage.phl #allTiles .ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime]) .cl{font-size:14.5px!important;letter-spacing:-.3px}
 #stage.phl #allTiles .ht[data-k=shp2]::after{font-size:16px}
 #stage.phl #allTiles .ht img.cp.big{height:64%!important;top:41%!important}
 #stage.phl #allTiles .ht[data-k=ocp]>img:not(.cp){height:84%!important;object-fit:contain!important}
+/* comparison tables (Hub History / Compare, Outdoor Camera History): taller than one screen here, so the section grows and scrolls
+   instead of running under the bar; 11pt text */
+#stage.phl .lpage>.otab[data-t=hist]:has(#ocHist){height:1180px!important}
+#stage.phl .lpage>.otab[data-t=hist]:has(#hbX){height:1110px!important}
+#stage.phl .lpage>.otab[data-t=cmp]:has(#hbCmp){height:940px!important}
+#stage.phl #hb3{top:966px}
+#stage.phl #ocHist .hgrid .hc{font-size:18px!important;line-height:1.3}
+#stage.phl #ocHist .hgrid .rl{font-size:20px}
+#stage.phl #ocHist .hgrid .hd{font-size:19px}
+#stage.phl :is(#hbX,#hbCmp) .hbt .c{font-size:18px!important}
+#stage.phl :is(#hbX,#hbCmp) .hbt .c small{font-size:16px!important}
+#stage.phl :is(#hbX,#hbCmp) .hbt .rl{font-size:19px!important}
+#stage.phl :is(#hbX,#hbCmp) .hbt .hd{font-size:19px!important}
+/* Outdoor Camera Pro 3 overview: headline block anchored above the toggles, toggles stacked bottom left above the bar, camera right */
+#stage.phl #ocScroll .ochx{height:var(--H)}
+#stage.phl #ocScroll .och-txt{top:auto;bottom:236px;width:780px}
+#stage.phl #ocScroll .och-txt h1{font-size:72px!important;letter-spacing:-1.8px!important}
+#stage.phl #ocScroll .och-sub{font-size:22px;margin-top:16px}
+#stage.phl #ocScroll .och-prod{left:780px!important;top:40px;height:540px;width:560px}
+#stage.phl #ocHeroHot>.fsp{left:72px!important;top:calc(var(--H) - 212px)!important}
+#stage.phl #ocHeroHot>.fsp+.fsp{top:calc(var(--H) - 142px)!important}
+/* Thermostat Highlights (same treatment as the Doorbell's .dbm-*): heading + 2-column list on the left, the render + phone right */
+#stage.phl .thc .thc-col{left:50px;top:78px;bottom:84px;width:680px;justify-content:flex-start}
+#stage.phl .thc .thc-col h2{height:auto!important;font-size:46px!important}
+#stage.phl .thc .thc-col .sub{height:auto!important;min-height:0;width:620px!important;font-size:21px!important;margin:12px 0 18px}
+#stage.phl .thc #thfL{width:680px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:2px 8px}
+#stage.phl .thc .th-list button{height:50px;font-size:19px;padding:0 12px;gap:12px}
+#stage.phl .thc .th-media{left:760px!important;top:40px!important;transform:scale(.78)}
+/* Smart Hub Modes: bigger Hub (layout() in index.html) and 11pt mode labels */
+#stage.phl #p-hub .hbmodes.al .hbm{width:auto!important;min-width:76px;height:68px!important;padding:0 14px;font-size:18px;gap:5px}
+#stage.phl #p-hub .hbmodes.al .hbm .mic{width:24px;height:24px}
+#stage.phl #allTiles .ht:is([data-k=ocp],[data-k=dbcp],[data-k=icp],[data-k=ocspot],[data-k=lock],[data-k=garage]) .cl,#stage.phl #allTiles .ht[data-k=shp2]::after{font-size:20px!important}
+/* Spotlight tile: the whole product (cut-out) instead of the cropped photo */
+#stage.phl #allTiles .ht[data-k=ocspot]>img:not(.cp){display:none!important}
+#stage.phl #allTiles .ht[data-k=ocspot]>img.cp.ppalt{display:block!important;height:76%!important;top:44%!important;max-width:90%}
+/* home header + switches: 11pt */
+#stage.phl #lpT .lpl .eb{font-size:18px}
+#stage.phl #bar #hmode{height:62px!important;bottom:6px!important;padding:5px 4px!important}
+#stage.phl #bar #hmode button{height:52px!important;padding:0 16px!important;gap:8px!important;border-radius:26px!important}
+#stage.phl #bar #hmode button svg{width:22px!important;height:22px!important}
+#stage.phl #bar #hmode button span{font-size:18px!important}
+#stage.phl #bar.home #barRight.pnav{bottom:6px!important}
+#stage.phl #bar.home #barRight.pnav .bbtn{height:52px!important;padding:0 20px!important;width:auto!important}
+#stage.phl #bar.home #barRight.pnav .bbtn span,#stage.phl #bar.home #barRight.pnav .bbtn{font-size:18px!important}
+/* Outdoor/Indoor Camera Highlights: the caption on a dark chip so it reads over the light renders; footnote 11pt */
+#stage.phl .ocm-cap.on{background:rgba(12,12,14,.82);padding:14px 20px 16px;border-radius:20px;width:560px;box-sizing:border-box;gap:10px 20px;flex-direction:row}
+#stage.phl .ocm-cap i{width:1px;height:auto}
+#stage.phl .ocm-cap b{font-size:34px}
+#stage.phl .ocm-cap span{font-size:19px;line-height:1.3;color:rgba(255,255,255,.8)}
+#stage.phl .ocm-cap em,#stage.phl .ocm-cap small{font-size:17px;line-height:1.3}

@@ -369,6 +369,16 @@ html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top:
   width: min(460px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
 /* the selector's labels stay on one line (a wrapped label lifts its icon above the others); phones shrink them to fit */
 .shpn-card .shpn-app span { white-space: nowrap; }
+.shpn-t[hidden] { display: none; }
+/* phones sideways: a wide, short card (apps on top, the page's places in three columns), so it all shows at once */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shpn-card, html.shpn-home .shpn-card { width: min(720px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); padding: 14px 16px; border-radius: 26px; }
+  .shpn-card .shpn-apps { font-size: 17px; }
+  .shpn-h { margin-bottom: 10px; } .shpn-x { width: 40px; height: 40px; }
+  .shpn-lb { margin: 12px 0 8px; }
+  .shpn-g { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .shpn-t { height: 50px; padding: 0 14px; gap: 10px; font-size: 15px; border-radius: 16px; }
+}
 @media (max-width: 420px) { .shpn-card .shpn-app span { font-size: .66em; } .shpn-card .shpn-t { padding: 0 12px; gap: 10px; } .shpn-card .shpn-t span { font-size: 13px; } }   /* "Announcements" fits a 154px tile */
 /* bar hidden: the app is full width again; Fast Pitch's home title steps right of the floating show button */
 html.shpn-pitch.shpn-hasrail .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }
@@ -489,3 +499,5 @@ html.shpn-rdrag, html.shpn-rdrag * { cursor: grabbing !important; }
 .shpn-peek { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; z-index: 0; background: #000; visibility: hidden; pointer-events: none; color-scheme: dark; }
 html.shpn-pinch .shpn-peek.ok { visibility: visible; }
 .shpn-pdim { position: fixed; inset: 0; z-index: 0; background: #000; pointer-events: none; }
+/* focus rings only for keyboards (the menu focuses its first item when it opens) */
+:is(.shpn-card, .shpn-rail, .shpn-corner, .shpn-dw) :focus:not(:focus-visible) { outline: none; }

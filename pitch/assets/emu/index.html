@@ -1468,7 +1468,7 @@ function loop(){
   if(Math.abs(FR.qt-FR.q) > .0005){ FR.qt += (FR.q-FR.qt)*.12; dirty = 2; } else FR.qt = FR.q;
   if(FR.follow){ const v = want(); const k = snap ? 1 : .2; snap = false;
     if(cam.position.distanceTo(P0) > 1e-5 || ctl.target.distanceTo(Pt) > 1e-5){ cam.position.lerp(P0, k); ctl.target.lerp(Pt, k); cam.lookAt(ctl.target); dirty = 2; }
-    const ht = (v.w/1.44)/2; modeEl.style.left = v.cx+'px'; modeEl.style.top = Math.max(118, v.cy - ht - 92)+'px';
+    const ht = (v.w/1.44)/2; modeEl.style.left = v.cx+'px'; modeEl.style.top = Math.max(innerHeight<760?50:118, v.cy - ht - (innerHeight<760?62:92))+'px';   /* phone landscape: a short frame, the Hub sits higher */
     dimEl.style.opacity = (FR.p*.92).toFixed(3); dimEl.style.background = `radial-gradient(ellipse ${(v.w*.78)|0}px ${(v.w*.6)|0}px at ${v.cx|0}px ${v.cy|0}px, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%)`; }
   if(!FR.follow && ctl.update()) dirty = 2;
   if(ledPulse && ledOn){ const k = .5+.5*Math.sin(performance.now()/170); ledM.color.copy(LEDC).multiplyScalar(.35+.65*k); down.intensity = .8+2.6*k; dirty = 1; } else down.intensity = 2.4;

@@ -1945,6 +1945,7 @@ body:has(#p-verify.on) #vrBg img{animation:kbz 18s ease-out both}
 @keyframes kbz{from{scale:1.08}to{scale:1}}
 #vrBg .sc{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.36) 30%,rgba(0,0,0,0) 52%),linear-gradient(0deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 20%)}
 #p-verify,#p-nrg{text-shadow:0 1px 14px rgba(0,0,0,.4)}  /* lighter scrims: text keeps a soft shadow */
+#gTitle span,.lh-txt,.dbh-txt,.ich-txt,.hbh-txt,.vr-txt,.och-txt{text-shadow:0 1px 14px rgba(0,0,0,.55)}   /* green page labels and hero headlines over bright photos */
 #p-verify .vr-txt{position:absolute;left:calc(72px + var(--gx,0px));bottom:140px;width:480px;color:#fff}
 #p-verify .vr-eb{font-size:14px;letter-spacing:3px;text-transform:uppercase;font-weight:500;color:var(--vg,#05E5AF);margin-bottom:18px}
 #p-verify h1{font-size:76px;line-height:.98;letter-spacing:-2.6px;font-weight:500;margin:0}
@@ -2602,7 +2603,7 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="strip"><div class="hbpane" id="hbCall"></div><div class="hbpane" id="hbSpec"></div></div>
         <div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div>
       </div>
-      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=15"></iframe></div></div>
+      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=16"></iframe></div></div>
       <div class="otab hb" data-t="hist"><div class="hx3" id="hbX"><div class="hbpane" id="hbHist"></div><div class="hbpane" id="hbNew"></div><div class="hbpane" id="hbOut"></div></div><div class="hb3pill" id="hb3"><i class="ind"></i><button class="on" data-hb3="0">Historical</button><button data-hb3="1">What’s New</button><button data-hb3="2">Internet Outage</button></div></div>
       <div class="otab hb" data-t="cmp"><div id="hbCmp"></div></div>
       <div class="otab tall hb" data-t="videos" hidden><div id="hbVlib"></div></div>
@@ -2707,7 +2708,8 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
      landscape (not like the phone). Every section has an ipp layout in ipp/*.css. IPPON gates it while those layouts are being built. */
   const ipp=!pp && IPPON && vh>vw*1.05 && Math.min(vw,vh)>=500; document.documentElement.classList.toggle('ipp',ipp);
   /* iPhone landscape: the same widening, uncapped, so the stage fills the much wider screen (no side bars) and keeps the iPad layout */
-  const phl=!pp&&!ipp&&vw>vh&&!tablet;
+  let pg='home'; try{ pg=cur; }catch(e){}   /* only Home and the product pages; the other pages keep the fitted iPad layout so each still fits one screen */
+  const phl=!pp&&!ipp&&vw>vh&&!tablet&&['home','prod','ocp','dbcp','hub','therm'].includes(pg);
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
@@ -3213,7 +3215,7 @@ $('#allTiles').innerHTML=Object.entries(ALLPOS).map(([k,[x,y,w,h]])=>k==='shortc
 $('#p-home').insertAdjacentHTML('beforeend','<div id="flipLayer"></div>');
 /* All grid: built from one spec so every gap is exactly G on every iPad width */
 /* the tiles run from HMT to the footer's top (HMB): the strip above them is as tall as the footer strip below, which holds the menus */
-function hmGeo(){ const st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&&b.offsetTop)||SHv-68, T=Math.max(51,SHv-bt); window.HMT=T; window.HMB=bt; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',bt+'px'); } }
+function hmGeo(){ const st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&&b.offsetTop)||SHv-68, T=st&&st.classList.contains('phl')?40:Math.max(51,SHv-bt);   /* phone landscape: a slimmer header strip, the grid gets the height */ window.HMT=T; window.HMB=bt; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',bt+'px'); } }
 function allGrid(Wt){ hmGeo(); const G=14, X0=20.6, Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,cw,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(cw-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
@@ -3560,7 +3562,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
     const hc=$('#hbCall'), hs=$('#hbSpec'); if(hc) hc.style.transform=`translate(${h.tx.toFixed(1)}px,${h.ty.toFixed(1)}px) scale(${h.sc.toFixed(4)})`; if(hs) hs.style.transform=`translate(${sp.tx.toFixed(1)}px,${sp.ty.toFixed(1)}px) scale(${sp.sc.toFixed(4)})`;
     if(phl){ const s=Math.min((B-T)/600,.66), hx=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)+40+s*351, hy=(T+B)/2; Object.assign(h,{sc:s,tx:hx-s*686,ty:hy-s*498}); const q=s*.8; Object.assign(sp,{sc:q,tx:hx-q*372,ty:hy-q*450});   /* phone landscape: Hub on the left, text as a list beside it at full size */
       [hc,hs].forEach(e=>{ if(e){ e.style.transform='none'; e.style.setProperty('--hbx',Math.round(hx+s*351+50)+'px'); } }); }
-    const hm=$('#hbModes'), PP=document.documentElement.classList.contains('pp'), mph=hm&&hm.offsetHeight||76, mtop=Hl-104-mph, MT=190;
+    const hm=$('#hbModes'), PP=document.documentElement.classList.contains('pp'), mph=hm&&hm.offsetHeight||76, mtop=Hl-(phl?80:104)-mph, MT=phl?112:190;
     if(hm&&rr&&rr.height){ hm.classList.add('al'); hm.style.setProperty('--mt',mtop+'px'); hm.style.setProperty('--mcx',(Wl/2)+'px');   /* one row, centred under the Hub */
       hm.querySelectorAll('.hbm').forEach(b=>{ const im=b.querySelector(':scope>img'); if(im){ const i=document.createElement('i'); i.className='mic'; i.style.setProperty('--m',`url("${im.getAttribute('src')}")`); im.replaceWith(i); }
         [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()){ const sp=document.createElement('span'); sp.textContent=n.textContent.trim(); n.replaceWith(sp); } }); });
@@ -3847,7 +3849,7 @@ const XCAT={
  garage:['Garage','<path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-8h10v8M7 15h10"/>'],
  home:['Whole home','<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>'],
  therm:['Thermostat','<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>']};
-const XNAME={ocp:'Outdoor Camera Pro 3',ocspot:'Spotlight Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub Pro 2',icp:'Indoor Camera Pro',motion:'Motion Sensor',glass:'Glass Break Detector',window:'Door & Window Sensor',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Firefighter',pendant:'Emergency Pendant',fob:'Key Fob',chime:'Chime Extender',keypad:'Keypad',app:'Vivint App',lock:'Smart Lock',plug:'Smart Plug',garage:'Garage Door Control'};
+const XNAME={ocp:'Outdoor Camera Pro 3',ocspot:'Spotlight Pro',dbcp:'Doorbell Camera Pro 2',hub:'Smart Hub Pro 2',icp:'Indoor Camera Pro',motion:'Motion Sensor',glass:'Glass Break Detector',window:'Door & Window Sensor',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Firefighter',pendant:'Emergency Pendant',fob:'Key Fob',chime:'Chime Extender',keypad:'Keypad',app:'Vivint App',lock:'Smart Lock',plug:'Smart Plug',garage:'Garage Door Control'};
 const XIMG=k=>`assets/cat/${k==='hub'?'shp2_home':k}.webp?v=176`;
 const XGO=k=>k==='ocspot'?'data-ocspot="1"':['ocp','dbcp','hub','therm'].includes(k)?`data-go="${k}"`:`data-pr="${k}"`;
 const XARR='<svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h19M14 1l6 6-6 6"/></svg>';
@@ -4602,7 +4604,7 @@ function fsFeat(d){ d=fsTight(d); const im=d.im.map(([u,[a,b,c,e]])=>`<img class
   const ln=`<svg class="fsp-ln" viewBox="0 0 1376 964" preserveAspectRatio="none">${d.segs.map(([a,b,c,e])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`).join('')}${d.dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6"/>`).join('')}</svg>`;
   const co=d.co.map(c=>`<div class="fsp-co ${c.a}" style="left:${c.x}px;top:${c.y}px;width:${c.w}px"><b>${c.t}</b>${c.b?`<p>${c.b}</p>`:''}</div>`).join('');
   /* iPhone landscape (lp/lp.css): the same callouts as a list beside the product instead of around it */
-  const lst=`<div class="fsp-lst" style="left:${Math.max(...d.im.map(x=>x[1][2]))+70}px;top:${Math.min(...d.im.map(x=>x[1][1]))}px">${d.co.map(c=>`<div><b>${c.t}</b>${c.b?`<p>${c.b}</p>`:''}</div>`).join('')}</div>`;
+  const lst=`<div class="fsp-lst" data-b="${[Math.min(...d.im.map(x=>x[1][0])),Math.min(...d.im.map(x=>x[1][1])),Math.max(...d.im.map(x=>x[1][2])),Math.max(...d.im.map(x=>x[1][3]))]}" style="left:${Math.max(...d.im.map(x=>x[1][2]))+70}px;top:${Math.min(...d.im.map(x=>x[1][1]))}px">${d.co.map(c=>`<div><b>${c.t}</b>${c.b?`<p>${c.b}</p>`:''}</div>`).join('')}</div>`;
   return `<div class="fsp-pane ${d.cls||''}">${im}${ln}${co}${lst}${d.note?`<div class="fsp-note" style="left:${Math.min(...d.im.map(x=>x[1][0]))}px;top:${Math.max(...d.im.map(x=>x[1][3]))+22}px;bottom:auto">${d.note}</div>`:''}</div>`; }
 function fsSpec(d){ const im=d.im.map(([u,b])=>{ const [a,t,c,e]=b||[150,180,650,780]; return `<img class="fsp-im" src="assets/fs/${u}.webp${FSV}" alt="" style="left:${a}px;top:${t}px;width:${c-a}px;height:${e-t}px">`; }).join('');
   const y0=(d.rows[0]?d.rows[0][2]:300)-14, kw=d.vx-d.kx;
@@ -5056,7 +5058,17 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
     const rail=$('#barRight.pnav'), rr=rail&&rail.getBoundingClientRect(), vr=rr&&rr.width&&rr.height>rr.width, onL=vr&&rr.left<br.left+br.width/2, railL=vr&&!onL?rr.left:br.right, railR=onL?rr.right:null; const tt=$('#gTitle'), tr=tt&&tt.getBoundingClientRect();
     const cx=br.left+br.width/2, X=x=>(x-sr.left)/k, Y=y=>(y-snapTop)/k;
     const L=X(railR!=null?railR+22:br.left+28), R=X(railL-22), C=X(cx), T=Math.max(Y(tr&&tr.height?tr.bottom+14:br.top+70),20), B=sec.closest('#stage.phl')?sec.offsetHeight-132:pill.offsetTop-16;   /* iPhone landscape: the switch is top right (lp/lp.css) */
+    if(sec.__lh&&!sec.closest('#stage.phl')){ sec.style.removeProperty('height'); sec.__lh=0; }
     panes.forEach(pn=>{ if(pn.__fit===key) return; pn.style.transform=''; const pr=pn.getBoundingClientRect(); const ls=leafs(pn); if(!ls.length) return;
+      const lst=sec.closest('#stage.phl')&&pn.querySelector(':scope>.fsp-lst'); if(lst){   /* iPhone landscape Hardware: the product whole on the left inside the safe margin, its callouts as a list at real size beside it */
+        const sg=$('#stage').getBoundingClientRect(), lp=(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*k, SL=X(sg.left+lp)+8, SR=X(sg.right-lp)-8, T2=Math.max(T,86), B2=sec.offsetHeight-84;
+        const [a0,b0,a1,b1]=lst.dataset.b.split(',').map(Number); let ox=0,oy=0; for(let e=pn;e&&e!==sec&&sec.contains(e);e=e.offsetParent){ ox+=e.offsetLeft; oy+=e.offsetTop; }   /* product box from fsFeat's data: no measuring mid-animation */
+        const s2=Math.min(1.45,(B2-T2)/(b1-b0),.4*(SR-SL)/(a1-a0)), top=(T2+B2)/2-s2*(b1-b0)/2, lx=SL+s2*(a1-a0)+56;
+        const tx=SL-ox-s2*a0, ty=top-oy-s2*b0; const put=()=>{ pn.style.transformOrigin='0 0'; pn.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s2.toFixed(4)})`; };
+        put();
+        Object.assign(lst.style,{left:(a0+(lx-SL)/s2).toFixed(1)+'px',top:(b0+(T2-top)/s2).toFixed(1)+'px',width:Math.round(SR-lx)+'px',height:'auto',transform:`scale(${(1/s2).toFixed(4)})`,transformOrigin:'0 0'});
+        const lh=lst.offsetHeight; if(lh>B2-T2){ sec.style.setProperty('height',Math.ceil(T2+lh+110)+'px','important'); sec.__lh=1; } else lst.style.height=Math.round(B2-T2)+'px';   /* a long list: the section grows and scrolls rather than running under the bar */
+        pn.__fit=key; return; }
       let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9; ls.forEach(e=>{ const r=e.getBoundingClientRect(); u0=Math.min(u0,(r.left-pr.left)/k); v0=Math.min(v0,(r.top-pr.top)/k); u1=Math.max(u1,(r.right-pr.left)/k); v1=Math.max(v1,(r.bottom-pr.top)/k); });
       const bw=u1-u0, bh=v1-v0, half=Math.min(C-L,R-C);
       /* Hardware (callout) panes: center the product image itself on the screen, not the whole layout */
@@ -5321,7 +5333,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const l=lg&&lg.getBoundingClientRect(), left=p.left-b.left<b.width/2;   /* the view pill: bottom left (iPad), bottom right (phone) */
     const lo=left?(p.right-b.left)*k+12:(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=left?bar.offsetWidth-12:(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
     if(!document.documentElement.classList.contains('pp')){   /* iPad: the format menu sits just left of the centred category pill (the pair shifts right if it would leave the screen) */
-      const pw=pill.offsetWidth, G=10, X0=20.6; let cx=mid; if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
+      const pw=pill.offsetWidth, G=10, X0=$('#stage.phl')?(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*.72+220:20.6;   /* phone landscape: clear of the menu + logo pill (lp/lp.css) */ let cx=mid; if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
       if(Math.abs(cx-mid)<.5) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx',cx+'px');
       pill.style.left=(cx-cw/2-G-pw).toFixed(1)+'px'; uline(); return; }
     pill.style.left=''; uline(); bar.style.setProperty('--hmw',pill.offsetWidth+'px');
@@ -6157,7 +6169,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=be6ed67e"><script src="../nav/shpnav.js?v=be6ed67e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=32c9b613"><script src="../nav/shpnav.js?v=32c9b613" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -6319,4 +6331,4 @@ body.hd3 #bar #hmode button{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(
 body.hd3 #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 </style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=4">
+<link rel="stylesheet" href="lp/lp.css?v=5">

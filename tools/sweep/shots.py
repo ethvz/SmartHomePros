@@ -52,9 +52,9 @@ def main():
             for x in dict.fromkeys(sweep.slug(v['name']) for v in proto['artboards'].values() if v.get('name')):
                 if not x or not want(f'recruit-{x}'): continue
                 page.evaluate("a => { location.hash = '#' + a; }", x)
-                try: page.wait_for_function("() => FR.snapshot().nav === 'idle'", timeout=8000)
+                try: page.evaluate("() => Promise.race([FR.whenIdle ? FR.whenIdle() : null, new Promise(r => setTimeout(r, 8000))])")
                 except Exception: pass
-                page.wait_for_timeout(900); snap(page, f'recruit-{x}')
+                page.wait_for_timeout(2500); snap(page, f'recruit-{x}')   # (the previous section is still fading out before this)
         b.close()
     srv.shutdown(); print(f'{n} screenshots in {out}')
 
