@@ -79,6 +79,7 @@ create policy "update profiles" on public.profiles for update to authenticated
   using ((id = auth.uid() and public.my_role() is not null) or public.my_role() = 'owner');
 
 -- what signed-in people may see about everyone else (no email or phone)
+drop view if exists public.people;   -- re-runs: the live view has more columns (added further down), and a view can't lose columns
 create or replace view public.people as
   select id, name, division, role, disabled, last_seen from public.profiles
   where public.my_role() is not null;

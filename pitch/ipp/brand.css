@@ -66,9 +66,9 @@ html.ipp #p-map .usm-t{top:auto!important;bottom:calc(100% + 40px);left:50%;tran
 html.ipp #p-map .usm-t b{margin:12px 0 8px}
 
 /* ================= AWARDS: the same two-column list on the narrower stage ================= */
-html.ipp #p-awards .scroll{padding:0 32px 150px!important}
+html.ipp #p-awards .scroll{padding:0 40px 150px!important}
 /* the headline starts on the same line as on every other page here (stage x 72, under the page name); the cards keep the full width */
-html.ipp #p-awards .aw-h.pv h1{margin-left:40px}
+html.ipp #p-awards .aw-h.pv h1{margin-left:32px}
 html.ipp #p-awards .aw-c{gap:20px;padding:22px 24px 22px 20px}
 html.ipp #p-awards .aw-b{width:120px;height:120px}
 
@@ -85,8 +85,8 @@ html.ipp #p-sign .sgn-s:nth-child(2) img{inset:auto!important;object-fit:fill!im
 html.ipp #p-sign .sgn-s:nth-child(2)::after{content:'';position:absolute;left:0;right:0;top:0;height:16%;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0));pointer-events:none}
 
 /* ================= VIDEOS: featured film across the top, then three across ================= */
-html.ipp #p-videos .vl2{padding:56px 32px 150px}
-html.ipp #p-videos .vl2-h :is(h2,.vl2-chips){margin-left:40px}   /* headline and filter on the page-name line; the tiles keep the full width */
+html.ipp #p-videos .vl2{padding:56px 40px 150px}
+html.ipp #p-videos .vl2-h :is(h2,.vl2-chips){margin-left:32px}   /* headline and filter on the page-name line; the tiles keep the full width */
 html.ipp #p-videos .vl2-g{grid-template-columns:repeat(3,1fr);gap:16px}
 html.ipp #p-videos .vl2-c{aspect-ratio:4/5}
 html.ipp #p-videos .vl2-c.big{grid-column:1/-1;grid-row:auto;aspect-ratio:16/9}

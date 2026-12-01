@@ -437,9 +437,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child { order: 3; width: 100% !important; display: flex; justify-content: flex-start; padding-left: 4px; box-sizing: border-box; }
   html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child img { width: auto !important; max-width: 100% !important; height: auto !important; max-height: 112px; }
   html.pph #sec-package-costs [data-name="Package rows"] > div > div:nth-child(2) { padding-left: 4px !important; }
-  /* wide landscape, Sales tools: the iPads aren't cut off by the page frame or the section's bottom edge */
-  html.fill:not(.port) #sec-sales-tools [data-name="Sales tools iPads"] { overflow: visible !important; }
-  html.fill:not(.port) #sec-sales-tools [data-name="iPad surface"] { scale: .78; translate: 30px -10px; }
+  /* landscape, Sales tools: the tilted iPads are scaled down as one piece (same 3D look) and centred in the free area right of
+     the copy, clear of the title, the star / Sales rules buttons and the bottom row; every iPad stays fully on screen */
+  html:not(.pstack) #sec-sales-tools [data-name="Sales tools iPads"] { overflow: visible !important; transform-origin: 1116px 515px; scale: .66; translate: -73px 40px; }
   /* iPhone upright, Sales tools: the copy is set a little wider so it fills the screen at a larger size */
   html.pph #sec-sales-tools [data-name="Kit copy"] { width: 480px !important; }
   html.pph #sec-sales-tools [data-name="Section heading"] { width: 700px !important; }
