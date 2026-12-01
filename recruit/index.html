@@ -158,13 +158,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* while scrubbing, the side rail holds still where the finger found it, with every title showing (a collapsed rail opens up) */
   .board nav.frscrub { opacity: 1 !important; visibility: visible !important; }
   .board nav.frscrub a > span:last-child { max-width: 420px !important; opacity: 1 !important; }
-  /* ...on a dark panel of its own, so the titles read over whatever the page shows behind them */
-  .board nav.frscrub::before { content: ''; position: absolute; left: 6px; top: var(--frPT, 30px); width: var(--frPW, 340px); height: var(--frPH, 600px); border-radius: 26px; background: rgba(12,14,14,.88); box-shadow: 0 18px 50px rgba(0,0,0,.55); z-index: -1; pointer-events: none; animation: frPanel .18s ease-out both; }
-  @keyframes frPanel { from { opacity: 0; } to { opacity: 1; } }
-  /* an opened section menu (upright screens) already has its box: while scrubbing it keeps its own top and bottom (it covers
-     the whole list) and only grows wide enough for the grown titles; on an iPad's title screen it shows too */
-  html.pstack .layer.pnav-open .board nav.frscrub::before { height: auto; right: auto; width: calc(var(--frPW, 340px) + 28px); }
-  html.pstack:not(.pph) .layer.pnav-open.at-title .board nav.frscrub::before { display: block; }
+  /* (no dark panel behind the list while scrubbing: Ethan wants the titles straight over the page) */
+  /* header page names: 48 design px apart (they were ~81), centred on the whole screen whether the Smart Home Pros side bar is
+     open or hidden (--shpn-rx = the bar's width in screen px, --fsc = screen px per design px). Translate only: their boxes,
+     taps and the section menus under them stay where the board puts them. */
+  html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Why Vivint)"] { translate: calc(49.8px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
+  html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Experience)"] { translate: calc(16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
+  html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Opportunity)"] { translate: calc(-16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
+  html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(FAQs)"] { translate: calc(-49.8px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   .board nav.frscrub a, .board nav.frscrub a > span, #phdr .ph-prog.frscrub b { transition: translate .12s cubic-bezier(.2,.8,.2,1), scale .12s cubic-bezier(.2,.8,.2,1), color .15s ease !important; }
   .board nav.frsettle a, .board nav.frsettle a > span, #phdr .ph-prog.frsettle b { transition: translate .35s cubic-bezier(.2,.8,.2,1), scale .35s cubic-bezier(.2,.8,.2,1), color .3s ease !important; }
   #phdr .ph-prog .frtip { position: absolute; top: 16px; left: 0; translate: -50% 0; padding: 7px 13px; border-radius: 15px; background: rgba(20,22,22,.92); border: 1px solid rgba(5,229,175,.45);
@@ -209,7 +210,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .board [data-name="Product card"] button[aria-label="Close"]::after { content: ""; position: absolute; inset: -30px; }
   html.pph .board .pmid > button[aria-label="Close video"]::after { content: ""; position: absolute; inset: -30px; }
   html.tport .board .pmid:has(> button[aria-label="Close video"]) { scale: 1.12; }
-  html.tport #frame { --TP: 1.35; --TL: 1.25; --TLL: 60px; }   /* iPad upright: header links and Guide / Onboard at about their landscape size (see phoneChrome) */
+  html.tport #frame { --TP: 1.35; --TL: 1.25; --TLL: 109px; }   /* iPad upright: header links and Guide / Onboard at about their landscape size (see phoneChrome) */
   /* iPads: while a long section's content runs past the bottom of the screen, the bottom row (page pills, Create Custom
      Flow) steps away; it comes back on the section's last screen and on one-screen sections */
   html:not(.pph) .layer.pinon .board :is(.pdown, .pgflow) { transition: opacity .25s ease; }
@@ -1419,8 +1420,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=8dacc83f">
-<script src="../nav/shpnav.js?v=8dacc83f" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=88c5b380">
+<script src="../nav/shpnav.js?v=88c5b380" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1956,7 +1957,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // iPad upright: the page links grow to their landscape size too; centred they would run into Guide / Onboard, so the row
       // starts further left (the top-left corner is empty on every page)
       if (links.length) { const mx = Math.min(...links.map(k => k[1]));
-        links.forEach(([id, x, y]) => pcRule(id + '-t', 'html.tport [data-pc="' + id + '"] { scale: var(--TL, 1); transform-origin: ' + (-x) + 'px ' + (-y) + 'px !important; translate: calc(var(--TLL, ' + mx + 'px) - ' + mx + 'px * var(--TL, 1)) 0; }')); }
+        const ord = links.map(k => k[1]).sort((a, b) => a - b), off = [0, -33.2, -66.4, -99.6];   // the links sit closer together (48 design px apart, as in landscape), the row still starting at the same spot
+        links.forEach(([id, x, y]) => pcRule(id + '-t', 'html.tport [data-pc="' + id + '"] { scale: var(--TL, 1); transform-origin: ' + (-x) + 'px ' + (-y) + 'px !important; translate: calc(var(--TLL, ' + mx + 'px) - ' + (mx - (off[ord.indexOf(x)] || 0)) + 'px * var(--TL, 1)) 0; }')); }
     }
     // the section menu grows as far as it can without running into the arrow buttons at the bottom
     const w = root.querySelector(':scope > .pnavw'), nav = w && w.querySelector('nav');
@@ -5228,6 +5230,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const back = pos && P.boards[pos.b] && P.artboards[start].board === pos.b && Date.now() - pos.t < 6 * 3600e3 ? { v: pos.v } : null;
     await go(start, 'none', 0, undefined, back);
     document.getElementById('loading').classList.add('done');
+    try { homeLogo(); } catch (e) {}   // the header logo in place before the first screen shows (its timer is every 500ms)
     booted = true; FR.set('boot', 'ready', current ? current.board : '');
     // Automatic crash reports are off for now (Ethan, 2026-11-17). Crash recovery (same spot, lighter mode) still runs.
     // To turn them back on: if (CRASH) setTimeout(() => FB.crash(CRASH), 2200);

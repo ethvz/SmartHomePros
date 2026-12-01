@@ -679,7 +679,21 @@
       /* the apps size themselves from measured boxes; anything measured mid-flight is redone once every piece has landed */
       setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, Math.min(280, picked.length * 20) + 400);
     };
-    var ready = function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); };
+    /* Fast Recruit builds its first screen after the page has loaded (it fetches its content, then lays out): assemble once it
+       says it is ready (<html data-fr-boot="ready">), with its own loading screen dropped at once, so nothing settles under the
+       fly-in and its fade does not run over it. The black cover stays until then. */
+    var appReady = function (cb) {
+      if (APP !== 'recruit') { cb(); return; }
+      var t0 = Date.now();
+      (function chk() {
+        if (go.done) return;
+        if (H.getAttribute('data-fr-boot') === 'ready' || Date.now() - t0 > 6000) {
+          var l = document.getElementById('loading'); if (l) { l.style.transition = 'none'; l.classList.add('done'); }
+          cb(); return; }
+        setTimeout(chk, 25);
+      })();
+    };
+    var ready = function () { appReady(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); setTimeout(go, 400); }); };   // (the timer: the cover never waits on paused frames)
     if (document.readyState === 'complete') ready(); else { addEventListener('load', ready); setTimeout(ready, 1400); }
   })();
 
