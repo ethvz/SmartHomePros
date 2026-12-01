@@ -175,6 +175,7 @@ html.pp .ht>.ppcl.top{top:10px;bottom:auto}
 html.pp .ht:has(>.ppcl.top)>img:not(.ppalt){top:32px!important;bottom:0!important;height:calc(100% - 32px)!important;inset:32px 0 0 0!important}
 /* Keypad / Vivint App: the whole product (added by shell.js) instead of the bottom-bleed artwork, like every other small tile */
 html.pp .ht>.ppalt{display:block}
+html.pp .ht:has(>.cl.ppalt)>.cl:not(.ppalt){display:none!important}   /* one name per tile when the whole product shows */
 html.pp .ht:has(>img.ppalt)>img:not(.ppalt),html.pp .ht:has(>img.ppalt)>.ppcl{display:none!important}
 html.pp #allTiles .ht>img.ppalt{transform:translate(-50%,-50%)}
 /* the two outdoor cameras: whole product fitted above the name (head and mount both in view at every tile height) */

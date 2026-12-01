@@ -22,14 +22,19 @@ def tracked(repo):
     return subprocess.run(['git', '-C', repo, 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n')
 
 
+# switching apps: the screen is black from the first frame until nav/shpnav.js assembles it (shp_asm, set by the side bar / SHP page)
+SHPASM = '<script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem(\'shp_asm\')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia(\'(prefers-reduced-motion: reduce)\').matches))document.documentElement.classList.add(\'shpn-asm0\')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style>'
+
 # sign-in gate, first thing in <head>: signed out or removed people go back to the SHP page before anything shows
 def gate(s, root='../'):
     s = re.sub(r'<script id="shpgate">.*?</script>', '', s, flags=re.S)
     s = re.sub(r'<script id="shprail">.*?</script>', '', s, flags=re.S)
+    s = re.sub(r'<script id="shpasm">.*?</script><style id="shpasms">.*?</style>', '', s, flags=re.S)
     m = re.search(r'<head>(<meta charset=[^>]*>)?', s); assert m, 'patch target missing: gate'
     g = ('<script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */'
          "try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('" + root + "index.html?pick')}}catch(e){}</script>")
     g += '<script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\\/pitch\\//.test(p)?\'pitch\':/\\/recruit\\//.test(p)?\'recruit\':\'\';if(!a||Math.min(innerWidth,innerHeight)<600)return;h.classList.add(\'shpn-\'+a,\'shpn-hasrail\',\'shpn-noback\');if(localStorage.getItem(\'shpc_rail\')!==\'off\'){h.classList.add(\'shpn-railon\');h.style.setProperty(\'--shpn-rx\',\'76px\')}var c=localStorage.getItem(\'shpc_railc\');if(!c)return;var d=document.createElement(\'div\');d.innerHTML=c;[].forEach.call(d.querySelectorAll(\'.shpn-ron\'),function(x){x.classList.remove(\'shpn-ron\')});var o=d.querySelector(\'[data-ra="\'+a+\'"]\');if(o)o.classList.add(\'shpn-ron\');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add(\'shpn-pre\');h.appendChild(e)}h.classList.add(\'shpn-rpre\')})()}catch(e){}</script>'
+    g += SHPASM
     return s[:m.end()] + g + s[m.end():]
 
 def copy_tree(src_repo, dst, skip):

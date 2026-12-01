@@ -140,7 +140,7 @@
   /* big tiles whose names are baked into the artwork (too small upright): the baked line is clipped off in CSS and a live label added */
   /* where the baked name sits in each artwork: cut below (fraction of the picture's height) or above */
   const BAKED = { 'tiles/ocp.webp': ['b', .855], 'tiles/ocspot.webp': ['b', .905], 'tiles/shp2_cam.webp': ['b', .905], 'tiles/keypad.webp': ['t', .09], 'tiles/app.webp': ['t', .09] };
-  const BIGN = { ocp: 'Outdoor Camera Pro III', ocspot: 'Outdoor Camera Pro III with Spotlight', keypad: 'Keypad', app: 'Vivint App', shp2: 'Smart Hub Pro II' };
+  const BIGN = { ocp: 'Outdoor Camera Pro 3', ocspot: 'Outdoor Camera Pro 3 with Spotlight', keypad: 'Keypad', app: 'Vivint App', shp2: 'Smart Hub Pro 2' };
   const bakedOf = im => { const s = im.getAttribute('src') || ''; for (const k in BAKED) if (s.indexOf(k) >= 0) return BAKED[k]; return null; };
   /* clip the baked line off the picture as drawn (object-fit:contain leaves bands, so work in element px) */
   function clipBaked(im) {

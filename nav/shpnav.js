@@ -645,10 +645,15 @@
      The SHP page leaves a timestamp in sessionStorage (shp_asm) when a card is tapped. */
   (function assemble() {
     var t = 0; try { t = +sessionStorage.getItem('shp_asm') || 0; sessionStorage.removeItem('shp_asm'); } catch (e) {}
-    if (APP === 'home' || EMBED || !t || Date.now() - t > 6000 || !Element.prototype.animate) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var cov = document.createElement('div'); cov.className = 'shpn-asmc'; (document.body || H).appendChild(cov);
+    var off0 = function () { H.classList.remove('shpn-asm0'); };   // the page's own first-frame cover (the shpasm script in <head>)
+    if (APP === 'home' || EMBED || !t || Date.now() - t > 6000 || !Element.prototype.animate) return off0();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return off0();
+    var cov = document.createElement('div'); cov.className = 'shpn-asmc'; (document.body || H).appendChild(cov); off0();
     var go = function () { if (go.done) return; go.done = 1;
+      /* the app's own entrance animations (Fast Pitch's tile fade-ups, Recruit's first layer fade) end now: nothing animates twice,
+         and every piece is measured where it rests */
+      try { document.getAnimations().forEach(function (a) { var ct = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+        if (ct && isFinite(ct.endTime) && a.playState === 'running') a.finish(); }); } catch (e) {}
       var W = innerWidth, VH = innerHeight, VA = W * VH, picked = [];
       var walk = function (el, depth) {
         for (var c = el.firstElementChild; c && picked.length < 40; c = c.nextElementSibling) {
@@ -667,27 +672,38 @@
       cov.classList.add('out'); setTimeout(function () { cov.remove(); }, 220);
       var cx = W / 2, cy = VH / 2;
       picked.sort(function (a, b) { return (a.r.top + a.r.left * .6) - (b.r.top + b.r.left * .6); });
+      var mine = [];
       picked.forEach(function (p, i) {
         var r = p.r, mx = r.left + r.width / 2 - cx, my = r.top + r.height / 2 - cy, d = Math.sqrt(mx * mx + my * my) || 1,
             push = 36 + Math.min(110, d * .16), dx = (mx / d * push).toFixed(1), dy = (my / d * push + 16).toFixed(1),
             o = { duration: 360, delay: Math.min(280, i * 20), easing: 'cubic-bezier(.2,.85,.25,1.08)', fill: 'backwards' };
         try {
-          p.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.86)' }, { transform: 'translate(0,0) scale(1)' }], Object.assign({ composite: 'add' }, o));
-          p.el.animate([{ opacity: 0 }, { opacity: p.op }], Object.assign({}, o, { duration: 240, easing: 'ease-out' }));
+          mine.push(p.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.86)' }, { transform: 'translate(0,0) scale(1)' }], Object.assign({ composite: 'add' }, o)));
         } catch (e) {}
+        try { p.el.animate([{ opacity: 0 }, { opacity: p.op }], Object.assign({}, o, { duration: 240, easing: 'ease-out' })); } catch (e) {}
       });
-      /* the apps size themselves from measured boxes; anything measured mid-flight is redone once every piece has landed */
-      setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, Math.min(280, picked.length * 20) + 400);
+      /* the apps place things from measured boxes (on timers, too): while the pieces fly, every box reads where it lands, so
+         nothing is placed from a mid-flight spot and nothing jumps once they land */
+      if (!mine.length) return;
+      var EP = Element.prototype, RP = window.Range && Range.prototype, keep = [], wrap = function (o, k) {
+        var f = o && o[k]; if (!f) return; keep.push([o, k, f]);
+        o[k] = function () { var ts = mine.map(function (a) { var c = a.currentTime; try { a.currentTime = 5000; } catch (e) {} return c; });
+          try { return f.apply(this, arguments); } finally { mine.forEach(function (a, i) { try { a.currentTime = ts[i]; } catch (e) {} }); } };
+      };
+      wrap(EP, 'getBoundingClientRect'); wrap(EP, 'getClientRects'); wrap(RP, 'getBoundingClientRect'); wrap(RP, 'getClientRects');
+      setTimeout(function () { keep.forEach(function (x) { x[0][x[1]] = x[2]; }); }, Math.min(280, picked.length * 20) + 380);
     };
     /* Fast Recruit builds its first screen after the page has loaded (it fetches its content, then lays out): assemble once it
        says it is ready (<html data-fr-boot="ready">), with its own loading screen dropped at once, so nothing settles under the
        fly-in and its fade does not run over it. The black cover stays until then. */
+    /* Fast Pitch hides its stage while its layout settles (<html class="booting">, then "booted"): the same wait */
     var appReady = function (cb) {
-      if (APP !== 'recruit') { cb(); return; }
+      if (APP !== 'recruit' && APP !== 'pitch') { cb(); return; }
       var t0 = Date.now();
       (function chk() {
         if (go.done) return;
-        if (H.getAttribute('data-fr-boot') === 'ready' || Date.now() - t0 > 6000) {
+        var ok = APP === 'recruit' ? H.getAttribute('data-fr-boot') === 'ready' : H.classList.contains('booted') && !H.classList.contains('booting');
+        if (ok || Date.now() - t0 > 6000) {
           var l = document.getElementById('loading'); if (l) { l.style.transition = 'none'; l.classList.add('done'); }
           cb(); return; }
         setTimeout(chk, 25);

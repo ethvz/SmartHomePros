@@ -19,7 +19,7 @@
     const sw = (cw - 2 * G) / 3, sh = (h2 - 2 * G) / 3;
     [['motion', 'glass', 'window'], ['water', 'smokeco', 'fire'], ['pendant', 'fob', 'chime']].forEach((r, ri) =>
       r.forEach((k, ci) => P[k] = [X0 + ci * (sw + G), y2 + ri * (sh + G), sw, sh]));
-    const kh = Math.round((h2 - G) * 0.45), hh = h2 - G - kh;
+    const hh = 2 * sh + G, kh = sh;   /* rows line up: the hub spans the sensors' first two rows, Keypad | App share their last */
     P.shp2 = [x1, y2, cw, hh]; P.keypad = [x1, y2 + hh + G, half, kh]; P.app = [x1 + half + G, y2 + hh + G, half, kh];
     const rh = (h3 - G) / 2;
     P.lock = [X0, y3, half, rh]; P.garage = [X0 + half + G, y3, half, rh]; P.therm = [X0, y3 + rh + G, half, rh]; P.plug = [X0 + half + G, y3 + rh + G, half, rh];
@@ -29,7 +29,7 @@
   /* ---- whole products: the landscape artwork of these tiles is cropped (camera heads, keypad/app bottoms, hub frame) and
      carries a baked-in name. Add the whole cut-out (assets/cat, same kind as every other tile) + a live name;
      ipp/shell.css shows them only in ipp, sized like the other cut-outs. Built once, never rewritten. ---- */
-  const NAME = { ocp: 'Outdoor Camera Pro III', ocspot: 'Outdoor Camera Pro III with Spotlight', keypad: 'Keypad', app: 'Vivint App', shp2: 'Smart Hub Pro II' };
+  const NAME = { ocp: 'Outdoor Camera Pro 3', ocspot: 'Outdoor Camera Pro 3 with Spotlight', keypad: 'Keypad', app: 'Vivint App', shp2: 'Smart Hub Pro 2' };
   const HUB = { all: 'shp2_home', sensors: 'shp2_sens', smart: 'shp2_home', cams: 'shp2_cam' };
   const whole = () => {
     $$('#allTiles .ht[data-k], .hcat .ht[data-k]').forEach(t => {
