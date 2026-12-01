@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-01', t: 'Pinch out to the Dashboard', s: 'On the Fast Pitch or Fast Recruit home screen, pinch in with two fingers to go back to the Dashboard.', go: 'pitch:home' },
   { d: '2026-11-30', t: 'New side bar on iPad', s: 'Menu, Dashboard and back on top, your apps in your order (hold one and drag), your photo opens Settings.', go: 'pitch:home' },
   { d: '2026-11-30', t: 'Badge ID at sign-in', s: 'Everyone adds their Vivint badge ID when they sign in. Admins see it on each person.', go: 'shp:account' },
   { d: '2026-11-30', t: 'Edit and remove announcements', s: 'New announcements show in the header circles. Admins: open one to edit or remove it.', go: 'shp:ann', lv: 2 },

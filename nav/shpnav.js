@@ -713,6 +713,73 @@
     if (document.readyState === 'complete') ready(); else { addEventListener('load', ready); setTimeout(ready, 1400); }
   })();
 
+  /* Pinch in on Fast Pitch's or Fast Recruit's home screen: the app shrinks under your fingers, the Dashboard sign shows behind it,
+     and letting go once it is small enough (or after a quick pinch) opens the Dashboard; otherwise it springs back. The app's own
+     outer box (#stage / #frame) moves with `scale` + `translate`, so its own fit (`transform`) is untouched. */
+  (function pinchHome() {
+    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || !window.TouchEvent) return;
+    var box = function () { return document.getElementById(APP === 'pitch' ? 'stage' : 'frame'); };
+    var atHome = function () {
+      if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;
+      if (APP === 'pitch') { var h = document.getElementById('p-home'), b = document.body;
+        return !!(h && h.classList.contains('on') && !h.classList.contains('d3') && !b.classList.contains('menu') && !b.classList.contains('ly-on') && !document.querySelector('.modal.on')); }
+      var F = window.FR, st = F && F.snapshot ? F.snapshot() : null;
+      return !!(st && st.boot === 'ready' && st.nav === 'idle' && st.ui === 'none' && st.page === 'Home' && !(st.zoom > 1.001));
+    };
+    var g = null, ptr = {}, sign = null;
+    addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
+    var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
+    ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
+    var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
+    var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
+    var put = function (c, anim) {
+      var el = g.el, ms = anim ? 240 : 0, k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1);
+      el.style.transition = anim ? 'scale ' + ms + 'ms cubic-bezier(.2,.8,.2,1), translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
+      el.style.scale = c === 1 ? '' : String(c);
+      el.style.translate = c === 1 ? '' : ((g.P[0] - g.O[0]) * (1 - c)).toFixed(1) + 'px ' + ((g.P[1] - g.O[1]) * (1 - c)).toFixed(1) + 'px';
+      var r = Math.min(1, (1 - c) * 5) * 34 / (k * Math.max(c, .2));
+      el.style.clipPath = el.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + r.toFixed(1) + 'px)';
+      el.style.opacity = c >= 1 ? '' : String(Math.min(1, .25 + c));
+      var v = Math.max(0, Math.min(1, (1 - c) * 3.2));
+      sign.style.transition = anim ? 'opacity ' + ms + 'ms ease, scale ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none';
+      sign.style.opacity = String(v); sign.style.scale = String(.86 + .14 * v);
+      g.c = c;
+    };
+    var clear = function () { var el = box(); if (el) { el.style.transition = el.style.scale = el.style.translate = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.zIndex = ''; }
+      if (sign) { sign.remove(); sign = null; } H.classList.remove('shpn-pinch'); };
+    addEventListener('touchstart', function (e) {
+      if (g || e.touches.length !== 2 || !atHome()) return;
+      var el = box(); if (!el) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect();
+      var m0 = mid(e.touches);   /* shrinks toward the fingers, from low on the screen, so the Dashboard sign shows above it */
+      g = { el: el, d0: gap(e.touches), t0: Date.now(), c: 1, P: [m0[0], Math.max(m0[1], innerHeight * .74)], O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
+      /* the first finger may have started a swipe: the app lets it go */
+      Object.keys(ptr).forEach(function (id) { var t = ptr[id]; g.ids.push(+id);
+        try { (t && t.isConnected ? t : document.body).dispatchEvent(new PointerEvent('pointercancel', { pointerId: +id, pointerType: 'touch', bubbles: true })); } catch (x) {} });
+      if (!sign) { sign = document.createElement('div'); sign.className = 'shpn-pdash'; sign.setAttribute('aria-hidden', 'true');
+        sign.innerHTML = RI.house + '<span>Dashboard</span>'; el.parentElement.insertBefore(sign, el); }
+      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+    }, { capture: true, passive: false });
+    addEventListener('touchmove', function (e) {
+      if (!g) return; e.preventDefault(); e.stopImmediatePropagation();
+      if (e.touches.length < 2) return;
+      var q = gap(e.touches) / g.d0, c = q < 1 ? Math.max(.42, 1 - (1 - q) * 1.15) : 1 + Math.min(.025, (q - 1) * .06);
+      put(c, false);
+    }, { capture: true, passive: false });
+    var end = function (e) {
+      if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
+      var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
+      if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away, the sign comes forward */
+        put(Math.min(gg.c, .5), true); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        setTimeout(function () { location.href = PICK; }, 230);
+        g = null; return; }
+      put(1, true); setTimeout(function () { if (!g) clear(); }, 260); g = null;
+    };
+    addEventListener('touchend', end, true); addEventListener('touchcancel', end, true);
+    addEventListener('pageshow', function (e) { if (e.persisted) { g = null; clear(); } });
+  })();
+
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social,
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
