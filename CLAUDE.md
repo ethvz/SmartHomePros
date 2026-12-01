@@ -25,6 +25,12 @@ Vivint no longer sells solar: never show solar panels or solar products.
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
   It expects the Fast-Recruit checkout next to this repo (`../Fast-Recruit`) or set `FR_REPO`.
+- `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+): a black side bar down the right edge in all three
+  apps (hide/show at the top, your photo = Account settings, back; Fast Pitch / Fast Recruit / Pulse / Conveyour; Vivint house =
+  this app's home, gear = SHP settings menu, hamburger = this page's menu). It replaces the corner logo + hamburger and Fast Pitch's
+  footer logo/hamburger there; phones keep the corner. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js).
+  Apps fit left of it: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`, SHP page CSS).
+  From Pitch/Recruit the photo and gear open `index.html?pick#account` / `#settings`.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).
@@ -40,7 +46,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
-  over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Rep sign in button posts `{shp:'signin'}` to lift it off the sign-in form.
+  over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after
   editing EVENTS in `index.html`.
 - `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)

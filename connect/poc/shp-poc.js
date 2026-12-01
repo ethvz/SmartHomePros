@@ -447,6 +447,8 @@
   }
 
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */
+  /* the iPad side bar (nav/shpnav.js) shows your photo in every app: a small copy of who you are */
+  function cacheMe() { if (!ME) return; ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
   function paintWho(w) { w = w || $('.gmenu .pz-who'); if (w) w.innerHTML = av(ME) + '<span class="pz-wn"><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span><span class="cv">' + ic('chev') + '</span>'; }
   /* a square, small JPEG of the middle of the photo (about 30 KB) */
   function squarePhoto(file) {
@@ -473,7 +475,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="email"] .gt b', s).textContent = ME.email; paintWho();
+      $('[data-r="email"] .gt b', s).textContent = ME.email; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -563,9 +565,12 @@
       if (b.dataset.pm === 'acct') setTimeout(accountPage, 120);
       else if (b.dataset.pm === 'a2hs') setTimeout(homeScreen, 120);
       else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
-      else D.signOut().then(function () { location.reload(); });
+      else { ls('shpc_me', null); D.signOut().then(function () { location.reload(); }); }
     });
   }
+
+  window.shpcAccount = function () { if (ME) accountPage(); };
+  window.shpcGear = function () { var g = $('.gear'); if (g) g.click(); };
 
   /* ---------- app tiles: locked when an app is turned off for this person; every open is counted ---------- */
   function locks() {
@@ -581,7 +586,10 @@
   /* ---------- start ---------- */
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
-    locks(); menu(); D.track('home'); maybeHomeScreen();
+    locks(); menu(); D.track('home'); cacheMe();
+    /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
+    var hs = location.hash; if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
@@ -590,10 +598,10 @@
     /* new day, new numbers; the app may sit open for hours */
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);
   }
-  /* signed out: the public smarthomepros.com site covers everything; its Rep sign in button lifts it off the sign-in form below */
+  /* signed out: the public smarthomepros.com site covers everything; its Log in button lifts it off the sign-in form below */
   var PUBLIC_SITE = true;
   function publicSite() {
-    var w = document.createElement('div'); w.className = 'pz-site'; w.innerHTML = '<iframe src="connect/site/index.html?v=1" title="Smart Home Pros"></iframe>';
+    var w = document.createElement('div'); w.className = 'pz-site'; w.innerHTML = '<iframe src="connect/site/index.html?v=2" title="Smart Home Pros"></iframe>';
     body.appendChild(w); body.classList.add('pz-pub');
     function bye(e) {
       if (!e.data || e.data.shp !== 'signin' || e.source !== w.firstChild.contentWindow) return; removeEventListener('message', bye);
@@ -604,7 +612,7 @@
   }
   D.session().then(function (me) {
     if (me && !D.recovering) { boot(me); return; }
-    if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=1', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
+    if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=2', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
     signInScreen(me ? 'newpw' : null).then(boot);
   });
 })();

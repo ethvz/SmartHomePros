@@ -101,6 +101,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     background: linear-gradient(#000, #000) center / 16px 2.6px no-repeat, linear-gradient(#000, #000) center / 2.6px 16px no-repeat; border-radius: 2px; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -1px; background: #000; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
   .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #16191a !important; }
+  /* Home: Custom Flow without the pill, plain white words like each page's Custom flow link (its down arrow switches Custom flow /
+     All sections, so Home has no separate All Sections link) */
+  html .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { background: none !important; border-color: transparent !important; box-shadow: none !important; animation: none !important; }
+  html .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #fff !important; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+  html .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { background: #DFFF1A; }
+  html .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] path { fill: #fff !important; }
+  html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { background: linear-gradient(#fff, #fff) center / 16px 2.6px no-repeat, linear-gradient(#fff, #fff) center / 2.6px 16px no-repeat; }
+  html .layer[data-fn="Main.dc.html"] .board .cfdd::before { background: rgba(255,255,255,.3); }
+  html .layer[data-fn="Main.dc.html"] .board .cfdd svg { stroke: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
+  html .layer[data-fn="Main.dc.html"] .board .cfdd:active { background: rgba(255,255,255,.12); }
+  html .layer[data-fn="Main.dc.html"] .board [data-x="All sections"] { visibility: hidden !important; pointer-events: none !important; }
   /* the down arrow at the right end of Custom Flow (Home's pill, each page's link): a small menu to switch Custom flow / All sections */
   html.std .dw-row:has(> .dw-s.soon), html.std .pmenu button.soon { display: none !important; }
   .board .cfdd { position: absolute; right: 0; top: 0; bottom: 0; width: 52px; display: grid; place-items: center; cursor: pointer; pointer-events: auto !important; border-radius: 0 25px 25px 0; }
@@ -1381,8 +1392,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=fa42a713">
-<script src="../nav/shpnav.js?v=fa42a713" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=16b8e42a">
+<script src="../nav/shpnav.js?v=16b8e42a" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1524,7 +1535,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // the page runs right down to the bottom edge, under the home indicator (no black band there); the bottom controls are
     // lifted clear of the indicator instead (--sab on screen, --sabd in design pixels)
     const safeBot = botInset(); fit.sat = safeTop; fit.sab = safeBot;
-    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - safeTop;
+    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - safeTop;
     st.style.top = safeTop + 'px'; st.style.height = vh + 'px';
     // upright: same landscape content, on a canvas with iPad-portrait proportions (fills an iPad; letterboxed on a phone)
     const portrait = vh > vw * 1.02, oldH = H, ar = vw / vh;
@@ -3845,7 +3856,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // Create Custom Flow (Home's pill and each page's link) sits on the footer line: its centre level with the corner Vivint logo
   // (iPads, phones held sideways; upright phones have neither). --cfy is the drop in design pixels, measured, so it holds at any size.
   function alignFlowRow() {
-    const R = document.documentElement, lg = document.querySelector('.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');
+    const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rmenu' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');
     const lr = !off && lg.getBoundingClientRect(), cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
     document.querySelectorAll('.layer').forEach(L => {
       if (!cy) { L.style.removeProperty('--cfy'); return; }

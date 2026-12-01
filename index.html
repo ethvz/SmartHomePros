@@ -776,7 +776,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=fa42a713">
+<link rel="stylesheet" href="nav/shpnav.css?v=16b8e42a">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=8">
 </head>
 <body>
@@ -1603,7 +1603,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   var GRIP = '<svg viewBox="0 0 12 20"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="9" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="9" cy="17" r="1.8"/></svg>';
 
   /* menu */
-  function place() { var r = gear.getBoundingClientRect(); menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
+  function place() { var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rgear');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
+    if (rg) { var a = rg.getBoundingClientRect(); menu.style.right = (innerWidth - a.left + 10) + 'px'; menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
+    var r = gear.getBoundingClientRect(); menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
   function openMenu() { place(); menu.classList.add('on'); gear.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('button', menu).focus({ preventScroll: true }); }, 40); }
   function closeMenu(back) { if (!menu.classList.contains('on')) return; menu.classList.remove('on'); gear.setAttribute('aria-expanded', 'false'); if (back) gear.focus({ preventScroll: true }); }
   gear.addEventListener('click', function (e) { e.stopPropagation(); if (menu.classList.contains('on')) closeMenu(); else openMenu(); });
@@ -1830,9 +1832,9 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/poc/shp-data.js?v=9" defer></script>
-<script src="connect/poc/shp-poc.js?v=9" defer></script>
+<script src="connect/poc/shp-poc.js?v=10" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=fa42a713" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=16b8e42a" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
