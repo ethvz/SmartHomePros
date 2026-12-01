@@ -36,6 +36,23 @@ socketserver.TCPServer.request_queue_size = 256
 socketserver.TCPServer.handle_error = lambda *a: None   # a browser dropping a request it no longer needs is not a problem
 
 
+# counts window/document listeners still attached (with where they were added), to catch pages that never let go of them
+LIS = """(() => { const live = new Map(); let n = 0; window.__lis = live;
+  const A = EventTarget.prototype.addEventListener, R = EventTarget.prototype.removeEventListener;
+  const key = (t, o) => t + '|' + (typeof o === 'object' ? !!(o && o.capture) : !!o);
+  EventTarget.prototype.addEventListener = function (t, f, o) {
+    if ((this === window || this === document) && f && !(o && o.signal && o.signal.aborted)) { let m = live.get(f); if (!m) live.set(f, m = {});
+      const k = key(t, o); if (!m[k]) { m[k] = { t, at: (new Error().stack || '').split('\\n').slice(2, 4).join(' | ') }; if (o && o.signal) o.signal.addEventListener('abort', () => { delete m[k]; if (!Object.keys(m).length) live.delete(f); }); } }
+    return A.call(this, t, f, o); };
+  EventTarget.prototype.removeEventListener = function (t, f, o) {
+    if ((this === window || this === document) && f) { const m = live.get(f); if (m) { delete m[key(t, o)]; if (!Object.keys(m).length) live.delete(f); } }
+    return R.call(this, t, f, o); };
+})();"""
+LIS_TOP = """() => { const c = {}; let all = 0; for (const m of (window.__lis || new Map()).values()) for (const x of Object.values(m)) { all++; const k = x.t + ' @ ' + x.at.replace(/https?:\\/\\/[^/]+\\//g, '').replace(/\\s+/g, ' '); c[k] = (c[k] || 0) + 1; }
+  return { all, top: Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3) }; }"""
+LIS_GROWTH = 40   # listeners added by one pass through every section and never removed
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -103,11 +120,19 @@ def heap(run, page, label):
         dc = cdp.send('Memory.getDOMCounters')
         img = page.evaluate("() => Math.round([...document.images].filter(i => i.isConnected && i.complete && i.offsetParent).reduce((t, i) => t + i.naturalWidth * i.naturalHeight * 4, 0) / 1e6)")
         mb = round(m.get('JSHeapUsedSize', 0) / 1e6)
-        run.heap[label] = {'heapMB': mb, 'nodes': dc['nodes'], 'documents': dc['documents'], 'listeners': dc['jsEventListeners'], 'shownImagesMB': img}
-        if dc['documents'] > 4: run.add('memory', f"{label}: {dc['documents']} documents alive (frames left behind?)")
+        run.heap.setdefault(label, {}).update({'heapMB': mb, 'nodes': dc['nodes'], 'documents': dc['documents'], 'listeners': dc['jsEventListeners'], 'shownImagesMB': img})
+        fr = page.evaluate("() => [...document.querySelectorAll('iframe')].map(f => (f.className || 'frame') + ' ' + (f.getAttribute('src') || ''))")
+        run.heap[label]['frames'] = fr
+        if len(fr) > 3: run.add('memory', f"{label}: {len(fr)} frames kept in the page: {fr}")
         if img > 400: run.add('memory', f'{label}: {img} MB of decoded pictures on screen at once')
         if mb > HEAP_LIMIT_MB: run.add('memory', f'{label}: JS heap {mb} MB after the sweep (limit {HEAP_LIMIT_MB})')
     except Exception as e: run.heap[label] = {'error': str(e)[:120]}
+
+
+def lis(run, page, label, l0):
+    r = page.evaluate(LIS_TOP); grew = r['all'] - l0
+    run.heap.setdefault(label, {})['listenerGrowth'] = grew
+    if grew > LIS_GROWTH: run.add('memory leak', f"{label}: {grew} window/document listeners left behind after one pass; most from {r['top']}")
 
 
 def sign_in(page):
@@ -123,6 +148,7 @@ def sweep_pitch(run, page, quick):
     run.where = 'Fast Pitch · load'; page.goto(BASE + 'pitch/index.html?art', wait_until='load'); check(run, page, 4)
     pages = page.evaluate("() => [...document.querySelectorAll('[id^=\"p-\"]')].filter(e => e.classList.contains('page') || e.parentElement && e.parentElement.id === 'screen').map(e => e.id.slice(2))")
     if not pages: pages = page.evaluate("() => [...document.querySelectorAll('[id^=\"p-\"]')].map(e => e.id.slice(2))")
+    l0 = page.evaluate(LIS_TOP)['all']
     for p in [x for x in pages if x not in ('home',)]:
         run.where = f'Fast Pitch · {p}'
         try:
@@ -134,6 +160,7 @@ def sweep_pitch(run, page, quick):
                 check(run, page, 0.9)
         except Exception as e: run.add('CRASH', f'{e}'[:300])
         page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(500)
+    lis(run, page, 'Fast Pitch', l0)
     run.where = 'Fast Pitch · 3D Home'
     page.evaluate("() => { location.hash = '#go=3d'; }"); check(run, page, 6)
     if not quick:
@@ -152,6 +179,7 @@ def sweep_recruit(run, page):
     proto = json.loads((ROOT / 'recruit' / 'proto.json').read_text())
     aids = [slug(b['name']) for b in proto['artboards'].values() if b.get('name')]
     aids = list(dict.fromkeys(a for a in aids if a))
+    l0 = page.evaluate(LIS_TOP)['all']
     for a in aids:
         run.where = f'Fast Recruit · {a}'
         try:
@@ -160,6 +188,7 @@ def sweep_recruit(run, page):
             check(run, page, 0.8)
         except Exception as e: run.add('CRASH', f'{e}'[:300])
     run.where = 'Fast Recruit · home'; page.evaluate("() => { location.hash = '#recruiting-home'; }"); check(run, page, 2)
+    lis(run, page, 'Fast Recruit', l0)
     heap(run, page, 'Fast Recruit')
     return len(aids)
 
@@ -169,7 +198,7 @@ def one(pw, engine, dev, apps, quick):
     b = getattr(pw, engine).launch()
     kw = dict(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=2, user_agent=UA_PHONE if phone else UA_IPAD)
     if engine == 'chromium': kw['is_mobile'] = True
-    ctx = b.new_context(**kw); page = ctx.new_page(); page.set_default_timeout(20000)
+    ctx = b.new_context(**kw); ctx.add_init_script(LIS); page = ctx.new_page(); page.set_default_timeout(20000)
     run = Run(engine, dev); run.watch(page); counts = {}
     try:
         sign_in(page)

@@ -94,6 +94,11 @@ The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redire
 launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844. The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
+Demo sweep: `~/.shp-sweep/bin/python tools/sweep/sweep.py` (`--quick`, `--only dash|pitch|recruit`) opens every Dashboard,
+Fast Pitch page/tab, 3D Home product and Fast Recruit section on 5 iPad/iPhone sizes in WebKit (+ Chromium memory) and reports
+crashes, errors, missing files, broken images, blank screens, safe mode and listeners left behind (report in `tools/sweep/last/`).
+The scheduled task `shp-demo-sweep` runs it every 2 hours and ships fixes that make it pass. Pages must remove their window
+listeners when they close (Recruit: `layer._off` / an AbortController), or every visited page stays in memory.
 
 ## Open items (waiting on Ethan)
 

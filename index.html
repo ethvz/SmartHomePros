@@ -51,8 +51,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('shp-embed');
   /* inside an app, behind its home screen while you pinch back to the Dashboard (nav/shpnav.js pinchHome): a look only, no taps, no pop-ups */
   if (/[?&]peek\b/.test(location.search)) document.documentElement.classList.add('shp-peek');
-  /* the Dashboard behind a pinch is only a picture: no video playing (posters only), no motion; it lives inside a busy app */
-  if (/[?&]peek\b/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
+  /* the Dashboard behind a pinch is only a picture, and the Settings / Account copy over the apps never shows the tiles: no video
+     playing or loading in either (posters only); both live inside a busy app */
+  if (/[?&](peek\b|embed=)/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} v.removeAttribute('src'); try { v.load(); } catch (e) {} }); });
   /* launch setting (Settings → Open on launch): 'home' (default: the SHP page), 'last', or an app */
   var last = null, mode = 'home'; try { last = localStorage.getItem('shpc_last'); mode = localStorage.getItem('shpc_launch') || 'home'; } catch (e) {}

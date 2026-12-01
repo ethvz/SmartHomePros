@@ -1694,6 +1694,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function destroyLayer(layer) {
     if (!layer || layer.__gone) return; layer.__gone = true;
     (layer._off || []).forEach(f => { try { f(); } catch (e) {} }); layer._off = null;
+    layer.querySelectorAll('.stk-w').forEach(x => { if (x.__ro) { x.__ro.disconnect(); x.__ro = null; } });
     try { stopVideos(layer); } catch (e) {}
     const inst = layer._inst;
     if (inst) {
@@ -1980,7 +1981,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const sz = document.createElement('div'); sz.className = 'stk-sz'; sz.appendChild(inn);
     sc.appendChild(sz); sc.__in = inn; sc.classList.add('stk-w');
     const fitH = () => sz.style.setProperty('--inh', inn.offsetHeight + 'px'); fitH();
-    if (window.ResizeObserver) new ResizeObserver(fitH).observe(inn);
+    if (window.ResizeObserver) { sc.__ro = new ResizeObserver(fitH); sc.__ro.observe(inn); }
     const k = () => (document.documentElement.classList.contains('pph') && scale) || 1, E = Element.prototype, Hp = HTMLElement.prototype;
     const conv = (name, proto) => { const d = Object.getOwnPropertyDescriptor(proto, name);
       Object.defineProperty(sc, name, { configurable: true, get() { if (name === 'scrollHeight') fitH(); return d.get.call(this) / k(); }, set: d.set ? function (v) { fitH(); d.set.call(this, v * k()); } : undefined }); };
@@ -3147,7 +3148,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         // and line jumped around while scrolling. Drive them from what's actually on screen instead.
         layer.dataset.fxn = 'f' + Math.random().toString(36).slice(2, 8); layer.__fxk = null;
         let rq = 0; const tick = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; fixFlowNav(layer); }); };
-        sc.addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); setTimeout(tick, 60); setTimeout(tick, 600);
+        sc.addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); (layer._off = layer._off || []).push(() => removeEventListener('resize', tick)); setTimeout(tick, 60); setTimeout(tick, 600);   // (window listeners go when the page closes, or they keep the whole page in memory)
       }
     }
     // side menu: only the run's sections, evenly spaced; a dropped section's star sits on the next kept one (so the
@@ -4843,14 +4844,17 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       place(); b.classList.toggle('off', target() == null || layer.classList.contains('fav-idle') || uiTop() !== 'none'); };
     DN.add(upd);
     sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-    addEventListener('resize', () => upd());
+    // every window listener of this page goes when the page closes; left behind they kept each visited page in memory (the leak that crashed iPads)
+    const ac = new AbortController(), W = { capture: true, signal: ac.signal };
+    (layer._off = layer._off || []).push(() => { ac.abort(); DN.delete(upd); b.remove(); });
+    addEventListener('resize', () => upd(), { signal: ac.signal });
     const TAPPABLE = 'button, a[href]:not([aria-label^="Scroll to"]), input, select, textarea, label, [role="button"], .hapsw, nav';
     // taps are read from pointer down/up (touch screens here don't always send a click); a drag or long press is not a tap
     let pd = null, doneT = 0;
     const hit = (x, y, el) => !b.classList.contains('off') && !b.classList.contains('gone') && !document.body.classList.contains('ly-on') && inStrip(x, y)
       && !(el && el.closest && el.closest(TAPPABLE) && !el.closest('a[aria-label^="Scroll to"]'));   // a real button there still works
     // (on window, ahead of the page-swipe handler, which can stop touch events before they reach the page)
-    addEventListener('pointerdown', e => { pd = e.isPrimary && layer.isConnected && !layer.__gone && layer.contains(e.target) && hit(e.clientX, e.clientY, e.target) ? { x: e.clientX, y: e.clientY, t: performance.now(), y0: sc.scrollTop } : null; }, true);
+    addEventListener('pointerdown', e => { pd = e.isPrimary && layer.isConnected && !layer.__gone && layer.contains(e.target) && hit(e.clientX, e.clientY, e.target) ? { x: e.clientX, y: e.clientY, t: performance.now(), y0: sc.scrollTop } : null; }, W);
     addEventListener('pointerup', e => {
       const d = pd; pd = null; if (!d) return;
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600 || Math.abs(sc.scrollTop - d.y0) > 4) return;
@@ -4860,10 +4864,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 220);
       // (run after the finger's touchend, so the section snap doesn't mistake the glide for a half-finished swipe)
       setTimeout(() => { if (sc.__springTo) sc.__springTo(t); else sc.scrollTo({ top: t, behavior: 'smooth' }); }, 30);
-    }, true);
-    addEventListener('pointercancel', () => { pd = null; }, true);
+    }, W);
+    addEventListener('pointercancel', () => { pd = null; }, W);
     // swallow the click that follows a handled tap, so nothing underneath also reacts
-    addEventListener('click', e => { if (performance.now() - doneT < 700 && layer.contains(e.target) && inStrip(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener('click', e => { if (performance.now() - doneT < 700 && layer.contains(e.target) && inStrip(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, W);
     upd(); setTimeout(upd, 60); setTimeout(upd, 900);
   }
 
