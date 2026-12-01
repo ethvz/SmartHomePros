@@ -48,7 +48,7 @@
   pointer-events: none; -webkit-user-select: none; user-select: none; }
 /* a soft shade behind the corner so it reads on any photo (no box) */
 .shpn-corner::before { content: ''; position: absolute; left: calc(-1 * var(--shpn-l)); bottom: calc(-1 * var(--shpn-b)); width: 260px; height: 130px; pointer-events: none; z-index: -1;
-  background: radial-gradient(70% 80% at 0% 100%, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 72%); transition: opacity .3s ease; }
+  background: radial-gradient(60% 70% at 0% 100%, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%); transition: opacity .3s ease; }
 .shpn-corner > button { pointer-events: auto; display: grid; place-items: center; height: var(--shpn-hit); margin: 0; padding: 0; border: 0; border-radius: calc(var(--shpn-hit) / 2);
   background: transparent; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
 .shpn-corner .shpn-burger { width: var(--shpn-hit); }
@@ -219,7 +219,7 @@ html.shpn-recruit .dw.shpn-rv.drag .dw-in, html.shpn-recruit .dw.shpn-rv.drag .d
    --shpn-head: the height it keeps clear at the top (corner + 8px); menus open downward from it */
 html.shpn-top { --shpn-top0: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 7px); --shpn-head: calc(var(--shpn-top0) + var(--shpn-hit) + 8px); }
 html.shpn-top .shpn-corner { top: var(--shpn-top0); bottom: auto; }
-html.shpn-top .shpn-corner::before { bottom: auto; top: calc(-1 * var(--shpn-top0)); background: radial-gradient(70% 80% at 0% 0%, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 72%); }
+html.shpn-top .shpn-corner::before { bottom: auto; top: calc(-1 * var(--shpn-top0)); background: radial-gradient(60% 70% at 0% 0%, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%); }
 html.shpn-top .shpn-card { top: var(--shpn-head); bottom: auto; max-height: calc(100% - var(--shpn-head) - max(12px, env(safe-area-inset-bottom, 0px))); }
 html.shpn-top .shpn-toast { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 18px); }
 html.shpn-top .shpn-corner.off, html.shpn-top.shp-sheet .shpn-corner { transform: translateY(-10px); }
@@ -262,10 +262,10 @@ html.ipp #stage { --navFoot: calc(var(--ippFoot, 104px) + 4px); }
 /* landscape: the Home page keeps its original footer floating over the black margin (its tile grid is laid out for that);
    every other page gets the same soft band + end spacer as the upright layouts */
 html:not(.pp):not(.ipp) #stage:has(#p-home.on) #shpnFoot { display: none; }
-#shpnFoot { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--navFoot) + 24px); z-index: 15; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, .78) 100%); }   /* a soft fade only: content runs to the bottom edge (owner: no black bar) */
+#shpnFoot { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--navFoot) * .7); z-index: 15; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, .22) 50%, rgba(0, 0, 0, .42) 100%); }   /* a light edge fade only: content runs to the bottom edge, menus float (owner: minimal fades) */
 .shpn-endpad { display: block; flex: none; grid-column: 1 / -1; width: 1px; height: var(--navFoot); pointer-events: none; visibility: hidden; }
-html.pp #stage #ppTopShade { z-index: 15 !important; height: calc(var(--ppNavT) + 14px) !important; background: linear-gradient(180deg, rgba(0, 0, 0, .86) 0, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, 0) 100%) !important; }   /* a fade, not a stripe, over photo heroes */
+html.pp #stage #ppTopShade { z-index: 15 !important; height: calc(var(--ppNavT) * .8) !important; background: linear-gradient(180deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, .22) 55%, rgba(0, 0, 0, 0) 100%) !important; }   /* a light edge fade over photo heroes; the bar floats */
 html.pp #stage #lpT { z-index: 16; }
 /* Hub / Thermostat: the "scroll down" chevron sits above the footer */
 html:is(.pp, .ipp) #stage :is(#hbScroll, #thScroll, #prScroll, #ocScroll, #dbScroll) .nxa { top: auto !important; bottom: calc(var(--navFoot) + 8px) !important; z-index: 16; }

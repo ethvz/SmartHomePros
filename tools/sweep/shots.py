@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Screenshots of every screen (same tour as sweep.py) at one size, for checking layouts by eye.
+
+  ~/.shp-sweep/bin/python tools/sweep/shots.py 844x390                 iPhone landscape, all apps
+  ~/.shp-sweep/bin/python tools/sweep/shots.py 844x390 --only recruit  one app
+  ... --match why                                                       only screens whose name contains "why"
+
+Writes tools/sweep/last/shots/<WxH>/<app>-<screen>.png (WebKit, touch, 2x like a real iPhone/iPad).
+"""
+import argparse, json, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import sweep
+from playwright.sync_api import sync_playwright
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('size'); ap.add_argument('--only', choices=['dash', 'pitch', 'recruit'])
+    ap.add_argument('--match', default=''); ap.add_argument('--scale', type=float, default=1)
+    a = ap.parse_args(); w, h = map(int, a.size.lower().split('x')); phone = min(w, h) < 600
+    out = sweep.OUT / 'shots' / f'{w}x{h}'; out.mkdir(parents=True, exist_ok=True)
+    apps = [a.only] if a.only else ['dash', 'pitch', 'recruit']
+    srv = sweep.serve(); B = sweep.BASE; n = 0
+    want = lambda s: a.match.lower() in s.lower()
+    def snap(page, name):
+        nonlocal n
+        page.screenshot(path=str(out / (re.sub(r'[^\w.-]+', '_', name) + '.png')), scale='css' if a.scale < 2 else 'device'); n += 1
+    with sync_playwright() as pw:
+        b = pw.webkit.launch()
+        ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=2, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+        page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page)
+        if 'dash' in apps and want('dashboard'):
+            page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000); snap(page, 'dash-top')
+            page.evaluate("() => scrollTo(0, innerHeight)"); page.wait_for_timeout(800); snap(page, 'dash-scrolled')
+        if 'pitch' in apps:
+            page.goto(B + 'pitch/index.html?art'); page.wait_for_timeout(4000)
+            if want('pitch-home'): snap(page, 'pitch-home')
+            pages = page.evaluate("() => [...document.querySelectorAll('[id^=\"p-\"]')].map(e => e.id.slice(2)).filter(p => p !== 'home')")
+            for p in pages:
+                if not want(f'pitch-{p}'): continue
+                page.evaluate("p => { location.hash = '#go=' + p; }", p); page.wait_for_timeout(1500); snap(page, f'pitch-{p}')
+                tabs = page.evaluate("""() => [...document.querySelectorAll('#barRight button')].map(b => { const k = Object.keys(b.dataset).find(k => /tab$/i.test(k)); return k ? b.dataset[k] : null; }).filter(Boolean)""")
+                for t in tabs[1:]:
+                    page.evaluate("t => { const b = [...document.querySelectorAll('#barRight button')].find(b => Object.values(b.dataset).includes(t)); if (b) b.click(); }", t)
+                    page.wait_for_timeout(1000); snap(page, f'pitch-{p}-{t}')
+                page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(500)
+            if want('pitch-3d'):
+                page.evaluate("() => { location.hash = '#go=3d'; }"); page.wait_for_timeout(6000); snap(page, 'pitch-3d')
+        if 'recruit' in apps:
+            page.goto(B + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+            proto = json.loads((sweep.ROOT / 'recruit' / 'proto.json').read_text())
+            for x in dict.fromkeys(sweep.slug(v['name']) for v in proto['artboards'].values() if v.get('name')):
+                if not x or not want(f'recruit-{x}'): continue
+                page.evaluate("a => { location.hash = '#' + a; }", x)
+                try: page.wait_for_function("() => FR.snapshot().nav === 'idle'", timeout=8000)
+                except Exception: pass
+                page.wait_for_timeout(900); snap(page, f'recruit-{x}')
+        b.close()
+    srv.shutdown(); print(f'{n} screenshots in {out}')
+
+
+if __name__ == '__main__':
+    main()
