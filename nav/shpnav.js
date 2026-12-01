@@ -397,6 +397,9 @@
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
     railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', railOpen() ? 'Hide the side bar' : 'Show the side bar'); railTg.innerHTML = RI.side;
     document.body.appendChild(railTg);
+    /* with the bar hidden, back stays on the page right under the show button */
+    var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.setAttribute('aria-label', 'Back'); rbk.innerHTML = RI.back;
+    document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
     rail.addEventListener('click', function (e) {

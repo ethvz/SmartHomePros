@@ -338,3 +338,7 @@ html.shpn-recruit.shpn-railon .dw { left: var(--shpn-rx); }   /* its menu opens 
 html.shpn-home.shpn-railon .shpn-card { left: 14px; bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); max-height: calc(100% - var(--shpn-t) - 28px); }
 /* bar hidden: the SHP page header's title steps right, clear of the show button */
 html.shpn-home.shpn-float.shpn-hasrail:not(.shpn-railon) .hero .brand { padding-left: calc(76px + env(safe-area-inset-left, 0px)) !important; }
+/* back, floating under the show button while the bar is hidden */
+html.shpn-hasrail .shpn-rbk { top: calc(var(--shpn-rt) + 54px); }
+html.shpn-railon .shpn-rbk { opacity: 0; pointer-events: none; transform: translateX(-8px); }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s; }
