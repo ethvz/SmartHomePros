@@ -25,11 +25,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
   It expects the Fast-Recruit checkout next to this repo (`../Fast-Recruit`) or set `FR_REPO`.
-- `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+): a black side bar down the right edge in all three
+- `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+): a black side bar down the left edge in all three
   apps (hide/show at the top, your photo = Account settings, back; Fast Pitch / Fast Recruit / Pulse / Conveyour; Vivint house =
   this app's home, gear = SHP settings menu, hamburger = this page's menu). It replaces the corner logo + hamburger and Fast Pitch's
   footer logo/hamburger there; phones keep the corner. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js).
-  Apps fit left of it: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`, SHP page CSS).
+  Apps fit right of it: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`, SHP page CSS).
   From Pitch/Recruit the photo and gear open `index.html?pick#account` / `#settings`.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens

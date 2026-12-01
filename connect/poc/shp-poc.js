@@ -509,7 +509,7 @@
 
   /* ---------- Add to Home Screen: offered once per device after someone signs in, unless this already is the Home Screen app.
      Also in the gear menu while it isn't. ---------- */
-  var INSTALLED = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  var INSTALLED = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true || !!D.art;   /* (the claude.ai artifact can't be installed: no prompt there) */
   var BIP = null;   /* Chrome / Edge / Android: their own install prompt, kept for our Install button */
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
   addEventListener('appinstalled', function () { BIP = null; ls('shpc_a2hs', 'installed'); });

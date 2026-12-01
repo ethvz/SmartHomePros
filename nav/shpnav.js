@@ -304,17 +304,17 @@
     addEventListener('pageshow', pitchFit); if (window.visualViewport) visualViewport.addEventListener('resize', pitchFit);
   }
 
-  /* ---------- iPad: the master navigation bar down the right edge (html.shpn-hasrail; open = html.shpn-railon) ----------
+  /* ---------- iPad: the master navigation bar down the left edge (html.shpn-hasrail; open = html.shpn-railon) ----------
      Top to bottom: hide/show, your photo (Account settings), back | the four apps | Vivint house (this app's home), gear (settings),
      hamburger (this page's menu). Hidden, only the hide/show button stays, in the same spot. Phones keep the corner instead.
      The apps make room for it: --shpn-rx is the bar's width while it's open (0 when hidden), and each app fits its screen
-     to the left of it (Fast Pitch: its safe-area probe; Fast Recruit: fit() subtracts SHPNav.railW(); SHP page: shpnav.css). */
+     to the right of it (Fast Pitch: its safe-area probe; Fast Recruit: fit() subtracts SHPNav.railW(); SHP page: shpnav.css). */
   var RW = 76, rail = null, railTg = null;
   var RI = {
     side: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M14.5 4.5v15"/><path class="rf" d="M14.5 4.5h2.5a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-2.5z"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
-    house: '<svg class="rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
+    house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
     { k: 'pitch', n: 'Pitch', full: 'Fast Pitch', ic: IC.pitch, url: ROOT + 'pitch/index.html' },
@@ -330,13 +330,13 @@
     var b = rail.querySelector('.shpn-rme'), ph = m && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av || '');
     var ini = m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '';
     b.innerHTML = ph ? '<img src="' + m.av + '" alt="" draggable="false">' : ini ? '<span>' + ini.replace(/[<>&"]/g, '') + '</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>';
-    b.classList.toggle('ph', !!ph);
+    b.classList.toggle('shpn-rph', !!ph);
     b.setAttribute('aria-label', 'Account settings' + (m && m.n ? ' for ' + m.n : ''));
   }
   function railSync() {
     var want = railWanted(), on = want && railOpen();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
-    var rx = on ? RW + 'px' : '0px';
+    var rx = on ? RW + 'px' : (want && APP === 'pitch' ? '68px' : '0px');   /* hidden in Fast Pitch: a strip for the show button, clear of its titles */
     if (H.style.getPropertyValue('--shpn-rx') !== rx) { H.style.setProperty('--shpn-rx', rx); return true; }
     return false;
   }
@@ -357,8 +357,7 @@
     toTop();
   }
   function railHome() {
-    if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); return; }
-    if (APP === 'recruit') { frHome(); return; }
+    if (APP !== 'home') { leave(PICK); return; }   /* the house always means the SHP page; back covers the app's own pages */
     shpClose(); toTop();
   }
   function railGear() {
@@ -389,10 +388,10 @@
       + '<button type="button" class="shpn-rme" aria-label="Account settings"></button>' + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + RAPPS.map(function (a) {
           var on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
-          return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' on' : '') + (off ? ' off' : '') + '"' + (on ? ' aria-current="page"' : ''))
-            + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="ri">' + a.ic + '</span><span class="rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
+          return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
+            + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
         }).join('') + '</div>'
-      + '<div class="shpn-rbot">' + btn('shpn-rhome', APP === 'home' ? 'Top of the page' : (APP === 'pitch' ? 'Fast Pitch' : 'Fast Recruit') + ' home', RI.house) + btn('shpn-rgear', 'Settings', RI.gear) + btn('shpn-rmenu', 'Menu', IC.burger) + '</div>';
+      + '<div class="shpn-rbot">' + btn('shpn-rhome', APP === 'home' ? 'Top of the page' : 'Smart Home Pros', RI.house) + btn('shpn-rgear', 'Settings', RI.gear) + btn('shpn-rmenu', 'Menu', IC.burger) + '</div>';
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -411,8 +410,10 @@
       var a = RAPPS.filter(function (x) { return x.k === k; })[0];
       if (a.ext) { close(); return; }   /* the link opens it outside the app */
       e.preventDefault();
-      if (k === APP) { railHome(); return; }
-      if (t.classList.contains('off')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
+      if (k === APP) {   /* the app you are in: back to its own home */
+        if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome();
+        return; }
+      if (t.classList.contains('shpn-roff')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
       try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
       leave(a.url, t);
     });

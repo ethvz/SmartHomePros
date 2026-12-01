@@ -15,6 +15,9 @@
     supabase: { url: 'https://clnfoxrdymusstlmiepi.supabase.co', key: 'sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
   };
   var SERVER = function () { return !!(config.supabase.url && config.supabase.key); };
+  /* the claude.ai artifact copy (tools/art.py): no sign-in there. It opens as an owner kept in that browser only (accounts on
+     this device), so every screen can be seen without the server. ?art does the same anywhere (for testing). */
+  var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
 
   /* ---------- roles, divisions, apps ---------- */
   var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
@@ -108,7 +111,13 @@
       if (!id) { var x = err('No account with this email on this device yet. Create one below.'); x.noacct = 1; return Promise.reject(x); }
       return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong password for this account'); put('sess', id); return LOCAL.fix(id); });
     },
-    restore: function () { var id = get('sess', null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
+    restore: function () { var id = get('sess', null) || (ART ? LOCAL.artMe() : null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
+    artMe: function () {
+      var u = LOCAL.users(), id = 'art-owner';
+      if (!u[id]) { u[id] = { id: id, email: 'owner@artifact.local', name: 'Owner', phone: '', division: 'evolution', role: 'owner', promoted: true, apps: Object.assign({}, ALL_APPS),
+        disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null }; LOCAL.save(u); }
+      put('sess', id); return id;
+    },
     /* the owner's email is always an owner; an owner nobody promoted (the old first-account rule) becomes a Rep; Standard (gone) is now Rep */
     fix: function (id) {
       var u = LOCAL.users(); if (!u[id]) return Promise.resolve(null);
@@ -207,7 +216,7 @@
     anns: function () { return SB.rest('announcements?select=*&order=created_at.desc&limit=100'); },
     post: function (a) { delete a.author; return SB.rest('announcements', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }); }
   };
-  function B() { return SERVER() ? SB : LOCAL; }
+  function B() { return SERVER() && !ART ? SB : LOCAL; }
 
   /* ---------- session ---------- */
   var me = null, ROWS = null;
@@ -248,7 +257,7 @@
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, APPS: APPS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
-    server: SERVER, recovering: false,
+    server: SERVER, art: ART, recovering: false,
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* accounts */
