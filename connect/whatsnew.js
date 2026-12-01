@@ -6,6 +6,12 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-11-30', t: 'Outdoor camera comparisons', s: 'Side-by-side footage against Arlo, Ring, Nest, Blink, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:ocp/cmp' },
+  { d: '2026-11-30', t: 'Calendar events', s: 'Admins: tap + on the calendar to add an event for everyone or chosen divisions, or remove one.', go: 'shp:cal', lv: 2 },
+  { d: '2026-11-30', t: 'Custom Flow on every device', s: 'Your starred Fast Recruit sections and their order follow your account.', go: 'recruit:recruiting-home' },
+  { d: '2026-11-30', t: 'Screen previews in the menu', s: 'The Fast Recruit menu shows each screen again. Hide the previews from the menu header.', go: 'recruit:recruiting-home' },
+  { d: '2026-11-30', t: 'Edit the social library', s: 'Admins: hold a post to edit. Tap the x to remove it, drag to reorder. Everyone sees the change.', go: 'shp:social', lv: 2 },
+  { d: '2026-11-30', t: 'Fast Recruit story posts', s: '12 ready-to-post recruiting stories, video and photo, back in the Recruiting library.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Doorbell comparison videos', s: 'Real side-by-side footage against Ring, Nest, Arlo, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:dbcp/cmp' },
   { d: '2026-11-30', t: 'Social media library', s: 'Ready-to-post photos for recruiting and for selling, in every menu. Share, save or copy the caption.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Post announcements', s: 'Admins can post with photos and files from the + beside All announcements.', go: 'shp:newann', lv: 2 },

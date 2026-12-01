@@ -461,3 +461,14 @@ html.pp #dbVs .dbwc-im,html.pp #dbVs .dbwc-im.nar{flex-direction:column;gap:12px
 html.pp #dbVs .dbwc-im img,html.pp #dbVs .dbwc-im.nar img{max-width:100%!important;max-height:none!important}
 html.pp #dbVs .dbwc-im.nar .dbwc-n{align-self:flex-start;max-width:none}
 html.pp #dbVs .dbwc-x{right:16px!important;top:16px!important;width:46px;height:46px}
+
+/* outdoor compare proof card (phone): one scrolling column */
+html.pp #ocArlo .ocwc .dbwc-c{width:calc(100% - 24px)!important;height:auto;max-height:calc(100% - 160px);padding:28px 22px 22px!important;border-radius:26px!important;overflow:auto;flex-direction:column;gap:18px}
+html.pp #ocArlo .ocwc-l{overflow:visible}
+html.pp #ocArlo .ocwc .dbwc-c h3{font-size:30px!important;margin-right:56px!important}
+html.pp #ocArlo .ocwc .dbwc-c ul{font-size:18px!important}
+html.pp #ocArlo .ocwc-m{width:100%;padding-top:0}
+html.pp #ocArlo .ocwc-pg{width:100%;height:min(560px,60vh);flex:none}
+html.pp #ocArlo .ocwc-f{margin-top:6px}
+html.pp #ocArlo .dbwc-x{right:16px!important;top:16px!important;width:46px;height:46px}
+html.pp #ocArlo .ocar-w span[data-ocw]{height:auto!important;min-height:52px;padding:10px 20px!important}

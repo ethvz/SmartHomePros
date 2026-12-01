@@ -125,6 +125,21 @@ drop policy if exists "add social" on public.social_posts;
 create policy "add social" on public.social_posts for insert to authenticated with check (author = auth.uid() and public.my_role() in ('admin','owner'));
 drop policy if exists "remove social" on public.social_posts;
 create policy "remove social" on public.social_posts for delete to authenticated using (author = auth.uid() or public.my_role() = 'owner');
+-- the library's order and hidden posts (admins hold a post to edit), one row per library, the same for everyone
+create table if not exists public.social_layout (
+  lib text primary key check (lib in ('recruit','sell')),
+  hide jsonb not null default '[]'::jsonb,
+  ord jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.social_layout enable row level security;
+grant select, insert, update on public.social_layout to authenticated;
+drop policy if exists "read social layout" on public.social_layout;
+create policy "read social layout" on public.social_layout for select to authenticated using (public.my_role() is not null);
+drop policy if exists "add social layout" on public.social_layout;
+create policy "add social layout" on public.social_layout for insert to authenticated with check (public.my_role() in ('admin','owner'));
+drop policy if exists "edit social layout" on public.social_layout;
+create policy "edit social layout" on public.social_layout for update to authenticated using (public.my_role() in ('admin','owner')) with check (public.my_role() in ('admin','owner'));
 
 -- ---------- app usage ----------
 create table if not exists public.usage (
@@ -189,3 +204,37 @@ revoke all on public.profiles, public.announcements, public.usage from anon;
 grant select, update on public.profiles to authenticated;
 grant select, insert, delete on public.announcements to authenticated;
 grant insert on public.usage to authenticated;
+
+-- ---------- calendar: events admins add (everyone or chosen divisions), and built-in events they remove ----------
+create table if not exists public.cal_events (
+  id bigint generated always as identity primary key,
+  author uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null default '' check (length(title) <= 120),
+  kind text not null default 'event' check (length(kind) <= 20),
+  s date, e date,
+  divs jsonb not null default '[]'::jsonb,   -- [] = everyone, else division ids
+  hides text check (length(hides) <= 200),    -- set: this row removes a built-in event (its key) instead of adding one
+  created_at timestamptz not null default now()
+);
+alter table public.cal_events enable row level security;
+grant select, insert, delete on public.cal_events to authenticated;
+drop policy if exists "read cal" on public.cal_events;
+create policy "read cal" on public.cal_events for select to authenticated using (public.my_role() is not null and
+  (hides is not null or divs = '[]'::jsonb or divs ? public.my_division() or public.my_role() in ('admin','owner')));
+drop policy if exists "add cal" on public.cal_events;
+create policy "add cal" on public.cal_events for insert to authenticated with check (author = auth.uid() and public.my_role() in ('admin','owner'));
+drop policy if exists "remove cal" on public.cal_events;
+create policy "remove cal" on public.cal_events for delete to authenticated using (public.my_role() in ('admin','owner'));
+
+-- ---------- your own settings, on every device (e.g. Fast Recruit's Custom flow: k = 'fr_flow') ----------
+create table if not exists public.user_prefs (
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  k text not null check (length(k) <= 40),
+  v jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, k)
+);
+alter table public.user_prefs enable row level security;
+grant select, insert, update, delete on public.user_prefs to authenticated;
+drop policy if exists "own prefs" on public.user_prefs;
+create policy "own prefs" on public.user_prefs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());

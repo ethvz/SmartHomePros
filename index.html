@@ -225,6 +225,12 @@ button { font: inherit; color: inherit; }
 .calbar .ttl small { font-weight: 400; color: rgba(255,255,255,.45); }
 .cnav, .tdy { flex: none; height: 44px; border: 0; border-radius: 22px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .25s var(--ease), opacity .25s; }
 .cnav { width: 44px; } .tdy { padding: 0 16px; font-size: 15px; font-weight: 500; }
+.cadd { display: none; flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; place-items: center; cursor: pointer; background: rgba(var(--g), .16); box-shadow: inset 0 0 0 1px rgba(var(--g), .4); color: rgb(var(--g)); transition: transform 80ms ease-out, background .2s; }
+html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); background: rgba(var(--g), .26); }
+.cadd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.evp .aud { margin-top: 12px; font-size: 14px; color: rgba(255,255,255,.55); }
+.evp .rm { width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-size: 16px; font-weight: 600; color: rgb(255, 110, 110); background: rgba(255, 90, 90, .1); box-shadow: inset 0 0 0 1px rgba(255, 90, 90, .25); cursor: pointer; transition: transform 80ms ease-out; }
+.evp .rm:active { transform: scale(.97); } .evp .rm svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tdy.on { opacity: .35; }
 .cnav:active, .tdy:active { transform: scale(.92); background: rgba(255,255,255,.14); }
 .cnav svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -649,7 +655,7 @@ body.wedit .wg > .wx { pointer-events: none; }
 .ct span { font-size: clamp(11px, 3cqmin, 13.5px); color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crw .cb { width: clamp(36px, 10cqmin, 50px); height: clamp(36px, 10cqmin, 50px); }
 .wmore { flex: none; margin-top: 8px; height: 42px; border: 0; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; background: rgba(255,255,255,.08); cursor: pointer; transition: transform .2s var(--ease); }
-.wmore { transition: transform .2s var(--ease), background .2s; } .wmore:active { transform: scale(.97); background: rgba(255,255,255,.14); } .wmore svg { stroke: currentColor; width: 17px; height: 17px; }
+.wmore.sm { margin-top: 6px; height: 34px; font-size: 13px; } .wmore { transition: transform .2s var(--ease), background .2s; } .wmore:active { transform: scale(.97); background: rgba(255,255,255,.14); } .wmore svg { stroke: currentColor; width: 17px; height: 17px; }
 /* faces: calendar */
 .cd1 { flex: none; display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; transition: opacity .2s; } .cd1:active { opacity: .6; }
 .cd1 small { font-size: clamp(11px, 5cqmin, 14px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); }
@@ -789,8 +795,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   .card, .card .ph, .seg .th, .brand .sc { transition-duration: .01s; }
 }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=d674d707">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=10">
+<link rel="stylesheet" href="nav/shpnav.css?v=e6492179">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=13">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -845,7 +851,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   <section class="more" aria-label="More">
     <div class="in">
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
-        <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
         <div class="calv"></div>
         <div class="lg" aria-label="Show or hide"></div></div></div>
@@ -921,7 +927,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     <div class="lb">Open on launch</div>
 <div class="grp" role="radiogroup" aria-label="Open on launch">
       <button class="opt" role="radio" data-v="last"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 1.8"/></svg></span><span class="ot"><b>Last used</b><small id="stLast">Whichever app you had open</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-      <button class="opt" role="radio" data-v="home"><span class="oi"><img src="icon-192.png" alt=""></span><span class="ot"><b>SHP page</b><small>Choose an app every time</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="opt" role="radio" data-v="home"><span class="oi"><img src="icon-192.png" alt=""></span><span class="ot"><b>Dashboard</b><small>Choose an app every time</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-v="pitch"><span class="oi"><img src="pitch/assets/icon-192.png" alt=""></span><span class="ot"><b>Fast Pitch</b><small>Sell</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-v="recruit"><span class="oi"><img src="recruit/icon.png" alt=""></span><span class="ot"><b>Fast Recruit</b><small>Recruit</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       
@@ -1401,11 +1407,21 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   function dow(n) { return (n + 4) % 7; }
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var EV = [];
-  EVENTS.forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
-  POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
-  EV.forEach(function (e, i) { e.i = i; e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
-  EV.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); }).forEach(function (e, i) { e.i = i; });
+  /* the built-in events, plus what admins added (shp-poc.js: shpcCalData), minus the built-in ones they removed (keys) */
+  var EV = [], CALX = [], CALHIDE = {};
+  function evKey(e) { return e.id != null ? 'x:' + e.id : 'b:' + e.ss + ':' + e.t; }
+  function buildEV() {
+    EV.length = 0;
+    EVENTS.forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
+    POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, k: KINDS[e.k] ? e.k : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
+    for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
+    EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
+    EV.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); }).forEach(function (e, i) { e.i = i; });
+  }
+  buildEV();
+  window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; }); buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
+  window.shpcCalKinds = function () { return Object.keys(KINDS).filter(function (k) { return k !== 'post'; }).map(function (k) { return [k, KINDS[k][0], KINDS[k][1]]; }); };
   var hide = {}; try { (JSON.parse(localStorage.getItem('shpc_calhide') || '[]')).forEach(function (k) { hide[k] = 1; }); } catch (e) {}
   var calV = 'month'; try { calV = localStorage.getItem('shpc_calv') || 'month'; } catch (e) {}
   var cd = TODAY, calv = $('.calv'), seg = $('.seg');
@@ -1493,6 +1509,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
   $$('button', seg).forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.v); }); });
   $('.cnav.pv').addEventListener('click', function () { calNav(-1); }); $('.cnav.nx').addEventListener('click', function () { calNav(1); });
   $('.tdy').addEventListener('click', function () { calGo(TODAY); });
+  $('.cadd').addEventListener('click', function () { if (window.shpcCalAdd) shpcCalAdd(dt(cd).toISOString().slice(0, 10)); });
   /* legend: tap a kind to hide or show it */
   $('.lg').innerHTML = Object.keys(KINDS).map(function (k) { return '<button data-k="' + k + '" class="' + (hide[k] ? 'off' : '') + '" style="--c:' + KINDS[k][1] + '" aria-pressed="' + !hide[k] + '"><i></i>' + KINDS[k][0] + '</button>'; }).join('');
   $$('.lg button').forEach(function (b) { b.addEventListener('click', function () {
@@ -1522,7 +1539,10 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
     $('.pn', evp).innerHTML = (p ? '<button class="im" style="background-image:url(' + small(p) + ')" aria-label="Open ' + esc(p.t) + '"></button>' : '') +
       '<div class="row"><div><span class="kd"' + cs(e) + '><i></i>' + KINDS[e.k][0] + '</span><h3 id="evT">' + esc(e.t) + '</h3><div class="when">' + esc(whenEv(e)) + (p && p.t !== e.t ? ' · ' + esc(p.t) : '') + '</div></div>' +
       '<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '');
+      (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '') +
+      (e.aud ? '<div class="aud">Shared with ' + esc(e.aud) + '</div>' : '') +
+      (e.p == null && document.documentElement.classList.contains('shp-caled') ? '<button class="rm" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Remove from calendar</button>' : '');
+    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
     if (p) { $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
@@ -1569,12 +1589,13 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
       }).join('') + '</div>';
     },
     calls: function (sz) {
+      var MC = function (sm) { return '<button class="wmore' + (sm ? ' sm' : '') + '" data-wa="mc">' + svg('ppl') + (sm ? 'More' : 'More contacts') + '</button>'; };   /* every size */
       var acts = function (c, all) {
         return '<a class="cb pri" href="tel:+1' + c.tel + '" aria-label="Call ' + esc(c.n) + ', then press ' + c.opt + '">' + svg('phone') + '</a><a class="cb" href="sms:+1' + c.sms + '" aria-label="Text ' + esc(c.n) + '">' + svg('text') + '</a>' +
           (all ? '<a class="cb" href="mailto:' + c.mail[0] + '" aria-label="Email ' + esc(c.n) + '">' + svg('mail') + '</a>' : '');
       };
-      if (sz === 's') { var c = CALLS[0]; return wt('phone', 'Who to call') + '<div class="c1"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span></div><div class="cbs">' + acts(c) + '</div>'; }
-      if (sz === 'm') return wt('phone', 'Who to call') + '<div class="cg">' + CALLS.map(function (c) { return '<div class="cc"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span><div class="cbs">' + acts(c) + '</div></div>'; }).join('') + '</div>';
+      if (sz === 's') { var c = CALLS[0]; return wt('phone', 'Who to call') + '<div class="c1"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span></div><div class="cbs">' + acts(c) + '</div>' + MC(1); }
+      if (sz === 'm') return wt('phone', 'Who to call') + '<div class="cg">' + CALLS.map(function (c) { return '<div class="cc"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>then ' + c.opt + '</span><div class="cbs">' + acts(c) + '</div></div>'; }).join('') + '</div>' + MC();
       return wt('phone', 'Who to call') + '<div class="cll">' + CALLS.map(function (c) { return '<div class="crw"><div class="ct"><small>' + esc(c.g) + '</small><b>' + esc(c.n) + '</b><span>' + esc(c.h.split(' · ')[0]) + '</span></div><div class="cbs">' + acts(c, 1) + '</div></div>'; }).join('') +
         '</div><button class="wmore" data-wa="mc">' + svg('ppl') + 'More contacts</button>';
     },
@@ -1854,11 +1875,11 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 <script src="connect/hero/hero.js?v=10" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=1" defer></script>
-<script src="connect/poc/shp-data.js?v=12" defer></script>
-<script src="connect/poc/shp-poc.js?v=14" defer></script>
+<script src="connect/whatsnew.js?v=2" defer></script>
+<script src="connect/poc/shp-data.js?v=14" defer></script>
+<script src="connect/poc/shp-poc.js?v=17" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=d674d707" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=e6492179" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

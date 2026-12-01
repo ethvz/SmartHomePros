@@ -408,7 +408,10 @@ html.shpn-hasrail #stage #scrim { background: rgba(0, 0, 0, .45) !important; }
 .dw.shpn-dwc .dw-head .dw-pill > svg:first-child { width: 20px; height: 20px; }
 .dw.shpn-dwc .dw-head .dw-pill .dw-chev { margin-left: auto !important; opacity: .5; }
 .dw.shpn-dwc .dw-head .dw-pill.dw-create .dw-plus { margin-left: auto; }
-.dw.shpn-dwc .dw-pv { display: none !important; }
+html.shpn-nopv .dw.shpn-dwc .dw-pv { display: none !important; }
+.dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 0; border-radius: 17px; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .78); font: 500 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 80ms ease-out, background-color .15s; }
+.dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: rgba(255, 255, 255, .16); }
+.dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dw.shpn-dwc .dw-main { margin-top: 2px; }
 .dw.shpn-dwc .dw-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; padding: 12px 2px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
 .dw.shpn-dwc .dw-u { width: auto; height: 32px; padding: 0; background: none; color: #8e8e93; font-size: 13px; gap: 7px; justify-content: flex-start; }
@@ -424,3 +427,26 @@ html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
 .dw.shpn-dock .dw-in { padding: 20px 24px max(18px, env(safe-area-inset-bottom, 0px)) !important; }
 .dw.shpn-dock .dw-x, .dw.shpn-dock .dw-grab { display: none !important; }
 .dw.shpn-dwc .dw-u:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+/* show/hide and back: transparent liquid-glass circles (on the bar and floating over the app) */
+html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !important; width: 44px; height: 44px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
+.shpn-rail .shpn-rback { margin: 2px auto; }
+.shpn-rail .shpn-rback svg, html.shpn-hasrail .shpn-rtg svg { width: 21px; height: 21px; }
+html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .24) !important; }
+/* both app menus: the same docked size (560 stage px, full height, flush to the bar) in one dark gray */
+html.shpn-hasrail { --shpn-mbg: #18181a; }
+html.shpn-hasrail #stage #drawer { background: var(--shpn-mbg) !important; }
+html.shpn-hasrail #drawer .m2-t { background: #262629; }
+html.shpn-hasrail #drawer :is(.m2-t, .m2-s):active { background: #313134; }
+html.shpn-hasrail #drawer :is(.m2-wn, .m2-x) { background: #303033; }
+html.shpn-recruit .dw.shpn.shpn-dock .dw-panel { top: 0 !important; bottom: 0 !important; height: auto !important; width: calc(560px * var(--shpn-k, .78)) !important; min-width: 0;
+  border-radius: 0 !important; background: var(--shpn-mbg) !important; }
+html.shpn-recruit .dw.shpn-dock .dw-head .dw-pill { background: #262629; }
+html.shpn-recruit .dw.shpn-dock.shpn-rv .dw-panel { transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .42s cubic-bezier(.22, 1, .36, 1); }
+html.shpn-recruit .dw.shpn-dock.shpn-rv.on .dw-panel { clip-path: inset(0 0 0 0); transition: clip-path .5s cubic-bezier(.22, 1, .36, 1); }
+html.shpn-recruit .dw.shpn-dock.shpn-rv.drag .dw-panel { transform: translateX(var(--tx, 0px)); clip-path: none; transition: none; }
+/* the four apps sit at the exact middle of the bar (top and bottom groups hold the ends) */
+html.shpn-hasrail .shpn-rail { justify-content: space-between; }
+html.shpn-hasrail .shpn-rapps { position: absolute; left: env(safe-area-inset-left, 0px); right: 0; top: 50%; transform: translateY(-50%); flex: none; }

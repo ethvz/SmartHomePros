@@ -28,7 +28,11 @@ def files_under(d):
             yield os.path.relpath(os.path.join(dp, f), d)
 
 
+# one artifact version holds at most 256 MiB, so the heaviest videos stay on GitHub Pages only: in the artifact the outdoor
+# comparison clips show their still frames (poster) and the recruiting site's product film is left out
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|connect/site/media/product\.mp4)$')
 def copy(rel):
+    if ART_SKIP.match(rel.replace(os.sep, '/')): return
     s, t = os.path.join(ROOT, rel), os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(t), exist_ok=True); shutil.copy2(s, t)
 
@@ -116,4 +120,4 @@ if __name__ == '__main__':
             copy(f)
     n = sum(1 for _ in files_under(OUT))
     print('artifact files:', n, '(pitch packs %d, recruit packs %d)' % (np, nr))
-    assert n <= 500, 'too many files for one artifact version'
+    assert n <= 700, 'too many files for one artifact version'   # (publishes go in batches of under 255 files / 64MB; the artifact keeps the rest)

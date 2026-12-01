@@ -1194,6 +1194,32 @@ img[src*="nw/securityorg"]{filter:brightness(0) invert(1)}
 .ocar-w b{display:block;font-size:30px;font-weight:500;letter-spacing:-.5px;margin-bottom:18px}
 .ocar-w div{display:flex;flex-wrap:wrap;gap:12px}
 .ocar-w span{height:50px;padding:0 22px;border-radius:25px;background:#1c1c1c;display:flex;align-items:center;font-size:17px;color:#e5e5ea}
+.ocar-w span[data-ocw]{cursor:pointer;gap:10px;color:#eafff6;background:linear-gradient(160deg,rgba(27,251,165,.3),rgba(27,251,165,.1));box-shadow:inset 0 0 0 1px rgba(27,251,165,.55);transition:transform .15s}
+.ocar-w span[data-ocw]:active{transform:scale(.95)}
+.ocar-w span[data-ocw] i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);margin-right:-8px}
+.ocar-w span[data-ocw] i svg{width:10px;height:10px;stroke:#0a3a2c;stroke-width:2.4;stroke-linecap:round}
+#ocArloVid{object-fit:cover;background:#111}
+body.wcOn #barRight,body.wcOn #bar #hmode{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
+.ocwc .dbwc-c{flex-direction:row;gap:40px;height:820px;max-height:none;padding:46px 46px 40px}
+.ocwc-l{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;padding-top:6px}
+.ocwc-e{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:2px;color:#0b9d78}
+.ocwc-l h3{margin-right:0}
+.ocwc-ref{margin:4px 0 0;display:flex;flex-direction:column;gap:8px}
+.ocwc-ref img{width:100%;max-width:440px;border-radius:12px;display:block}
+.ocwc-ref figcaption,.ocwc-l .dbwc-n{font-size:14px;font-style:italic;color:#777;margin:0}
+.ocwc-f{margin-top:auto;padding-top:18px}
+.ocwc-f summary{list-style:none;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:22px;background:#f1f1f3;font-size:16px;font-weight:600;color:#111;cursor:pointer}
+.ocwc-f summary::-webkit-details-marker{display:none}
+.ocwc-f summary b{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font:700 14px/1 Georgia,serif;font-style:italic}
+.ocwc-f p{margin:14px 0 0;font-size:16px;line-height:1.45;color:#444;white-space:pre-line}
+.ocwc-m{flex:none;width:600px;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:58px}
+.ocwc-pg{position:relative;width:600px;flex:1;min-height:0}
+.ocwc-pg>*{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
+.ocwc-nav{display:flex;align-items:center;gap:16px}
+.ocwc-nav button{width:46px;height:46px;border-radius:50%;border:0;background:#111;display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .2s}
+.ocwc-nav button:active{transform:scale(.9)}.ocwc-nav button[disabled]{opacity:.25}
+.ocwc-nav button svg{width:12px;height:18px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ocwc-nav i{width:9px;height:9px;border-radius:50%;background:#ccc;transition:background .2s,transform .2s}.ocwc-nav i.on{background:#111;transform:scale(1.25)}
 .ocar-l{position:absolute;top:250px;height:44px;padding:0 22px;border-radius:22px;background:#1c1c1c;display:flex;align-items:center;font-size:15px;font-weight:500;letter-spacing:1.6px;text-transform:uppercase;z-index:3;box-shadow:0 0 0 4px #000}
 .dbwell,.ocpk .dbwell{background:none!important;border-radius:0!important;overflow:visible!important}.dbwell img{max-width:100%!important;max-height:100%!important}
 .dbwell{position:relative}.dbwell img{position:absolute;left:4%;top:4%;width:92%!important;height:92%!important;object-fit:contain}
@@ -2492,11 +2518,12 @@ body.hd3 #gTitle{opacity:0!important}
         <div id="ocPhoneHot"></div>
       </div>
       <div class="otab" data-t="cmp">
-        <div id="ocPick" class="ocpk"><h2>Camera Comparison</h2><div class="vs"><i></i>Vs.</div><div class="me"><span class="dbbadge">Wired</span><b>Vivint Outdoor<br>Camera Pro 3</b><img src="assets/och/s0.webp?v=98" alt=""></div><div class="dbcards"><div class="dbcard" data-oc="arlo"><div class="dbwell"><img src="assets/oc/pk_arlo_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Arlo Essentials<br>(3<sup>rd</sup> Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="Google Nest comparison"><div class="dbwell"><img src="assets/oc/pk_nest_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Google Nest Outdoor<br>Camera (2nd Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="Arlo Ultra comparison"><div class="dbwell"><img src="assets/oc/pk_arlou_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Arlo Ultra<br>(3rd Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="Ring Spotlight comparison"><div class="dbwell"><img src="assets/oc/pk_ring_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Ring Spotlight<br>Camera Pro (4k)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="Blink comparison"><div class="dbwell"><img src="assets/oc/pk_blink_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Blink Outdoor 2K+</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="SimpliSafe comparison"><div class="dbwell"><img src="assets/oc/pk_simpli_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>SimpliSafe<br>Outdoor Camera</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="EufyCam comparison"><div class="dbwell"><img src="assets/oc/pk_eufy_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>EufyCam S300</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-toast="Wyze comparison"><div class="dbwell"><img src="assets/oc/pk_wyze_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Wyze Cam V4</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div></div>
+        <div id="ocPick" class="ocpk"><h2>Camera Comparison</h2><div class="vs"><i></i>Vs.</div><div class="me"><span class="dbbadge">Wired</span><b>Vivint Outdoor<br>Camera Pro 3</b><img src="assets/och/s0.webp?v=98" alt=""></div><div class="dbcards"><div class="dbcard" data-oc="arloe"><div class="dbwell"><img src="assets/oc/pk_arlo_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Arlo Essentials<br>(3<sup>rd</sup> Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="nest"><div class="dbwell"><img src="assets/oc/pk_nest_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Google Nest Outdoor<br>Camera (2nd Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="arlou"><div class="dbwell"><img src="assets/oc/pk_arlou_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Arlo Ultra<br>(3rd Gen)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="ring"><div class="dbwell"><img src="assets/oc/pk_ring_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Ring Spotlight<br>Camera Pro (4k)</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="blink"><div class="dbwell"><img src="assets/oc/pk_blink_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>Blink Outdoor 2K+</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="simpli"><div class="dbwell"><img src="assets/oc/pk_simpli_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>SimpliSafe<br>Outdoor Camera</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="eufy"><div class="dbwell"><img src="assets/oc/pk_eufy_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge bat">Battery</span><br>EufyCam S300</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div><div class="dbcard" data-oc="wyze"><div class="dbwell"><img src="assets/oc/pk_wyze_t.webp?v=103" alt=""></div><div class="nm"><span class="dbbadge">Wired</span><br>Wyze Cam V4</div><div class="dbplus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div></div></div>
         </div>
-        <div id="ocArlo" class="ocar" hidden><h2>Vivint <i></i> Arlo Essentials</h2><button class="ocar-back" data-oc="pick"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button>
-          <video class="ovid rdy" id="ocArloVid" src="assets/oc/arlo.mp4?v=56" muted playsinline style="left:48px;top:270px;width:1276px;height:358px;border-radius:24px"></video>
-          <span class="ocar-l" style="left:70px">Vivint</span><span class="ocar-l" style="left:676px">Arlo</span><div class="ocar-w"><b>Why we win</b><div><span>Optimized FOV</span><span>Earlier recording during an event</span><span>More detail at distance</span><span>Brighter spotlight</span><span>Better color fidelity</span><span>Crisp detail during live zoom</span><span>Clear IR night vision</span><span>Less blur in low-light</span><span>Better visibility in bright/dark areas</span></div></div>
+        <div id="ocArlo" class="ocar" hidden><h2>Vivint <i></i> <span id="ocVsN">Arlo Essentials</span></h2><button class="ocar-back" data-oc="pick"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button>
+          <video class="ovid rdy" id="ocArloVid" muted playsinline loop preload="auto" style="left:48px;top:262px;width:1276px;height:396px;border-radius:24px"></video>
+          <div class="ocar-w" style="top:694px"><b>Why we win</b><div id="ocWin"></div></div>
+          <div class="dbwc ocwc" role="dialog" aria-modal="true" aria-label="Why we win"><div class="dbwc-s" data-ocwx="1"></div><div class="dbwc-c"></div></div>
         </div>
       </div>
       <div class="otab" data-t="specs">
@@ -2733,7 +2760,7 @@ function barFor(p){
   if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','act','with','faq'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
-function show(p){ document.body.classList.toggle('ishome',p==='home'); if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
+function show(p){ document.body.classList.toggle('ishome',p==='home'); if(document.body.classList.contains('wcOn')){ try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} } if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   el.classList.add('on'); cur=p; barFor(p);
@@ -2854,7 +2881,7 @@ function ai(k){const v=AI[k];const top=v.t.length>18&&v.t!=='Spotlight Tracking'
 
 
 /* ---------- Outdoor Camera Pro 3 ---------- */
-const OC={mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false};
+const OC={mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false,ocw:-1,ocpg:0};
 const FEAT=[
  {bg:'f_detect',dot:[1278,704],tip:[1004,624,350,196],t:'The camera can detect movement and location with pinpoint accuracy—giving you faster smarter deterrence when someone enters your detection zone or gets too close to your vehicle.',spk:1},
  {bg:'f_4k',dot:[1146,294],tip:[936,208,348,200],t:'Thanks to a 4K image sensor and extensive camera tuning, the camera delivers up to 1080HD resolution—even when you zoom in up to 5.3x during live video.'},
@@ -2944,6 +2971,33 @@ function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', v=OC.hist, I=
   if(same&&!foot){ box.querySelectorAll('.hd,.hc').forEach((el,i)=>{}); }
   box.innerHTML=h; box.dataset.k=foot?v:'f'; togGo(box);
   if(!foot&&same) {} }
+/* Outdoor camera comparisons: every brand from assets/oc/oc.json (main synced side-by-side clip + Why We Win pills that open proof cards) */
+const OCV='?v=1'; let OCJ=null;
+const ocJ=()=>OCJ?Promise.resolve(OCJ):fetch('assets/oc/oc.json'+OCV).then(r=>r.json()).then(j=>(OCJ=j));
+function ocVs(J,k){ const b=J[k]; if(!b||OC.arlo!==k) return; const av=$('#ocArloVid'), u='assets/oc/'+b.main.v+OCV;
+  $('#ocVsN').textContent=b.name;
+  const w=$('#ocWin'); if(w.dataset.k!==k){ w.dataset.k=k; w.innerHTML=b.pills.map((p,i)=>`<span role="button" data-ocw="${i}">${p.t}<i><svg viewBox="0 0 10 10"><path d="M5 1v8M1 5h8"/></svg></i></span>`).join(''); }
+  if(av.dataset.k!==k){ av.dataset.k=k; av.poster='assets/oc/'+b.main.p+OCV; av.src=u; const t=$('#ocArloVid2'); if(t){ t.poster=av.poster; t.src=u; t.classList.add('rdy'); } }
+  av.__u=k; if(!$('#ocArlo .ocwc.on')&&av.closest('[data-vis="1"]')){ av.play().catch(()=>{}); } }
+const OCAR='<svg viewBox="0 0 12 18"><path d="M9 2L3 9l6 7"/></svg>';
+function ocCard(i){ const b=OCJ&&OCJ[OC.arlo]; if(!b||!b.pills[i]) return; OC.ocw=i; OC.ocpg=0; const c=b.pills[i].card, w=$('#ocArlo .ocwc');
+  const li=(c.bullets||[]).map(x=>`<li><b>${x[0]}</b> ${x[1]||''}</li>`).join('');
+  w.querySelector('.dbwc-c').innerHTML=`<div class="ocwc-l">${c.eyebrow?`<p class="ocwc-e">${c.eyebrow}</p>`:''}<h3>${c.title||b.pills[i].t}</h3>${li?`<ul>${li}</ul>`:''}`+
+    (c.ref?`<figure class="ocwc-ref"><img src="assets/oc/${c.ref}${OCV}" alt="${c.note||'Reference photo'}"></figure>`:(c.note?`<p class="dbwc-n">${c.note}</p>`:''))+
+    (c.foot?`<details class="ocwc-f"><summary><b>i</b>${c.footTitle||'More about this'}</summary><p>${c.foot}</p></details>`:'')+
+    `</div><div class="ocwc-m"><div class="ocwc-pg"></div>${c.pages.length>1?`<div class="ocwc-nav"><button data-ocpg="-1" aria-label="Previous">${OCAR}</button>${c.pages.map(()=>'<i></i>').join('')}<button data-ocpg="1" aria-label="Next" style="transform:scaleX(-1)">${OCAR}</button></div>`:''}</div>`+
+    `<button class="dbwc-x" data-ocwx="1" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>`;
+  ocPage(0); w.classList.add('on'); document.body.classList.add('wcOn'); const v=$('#ocArloVid'); v.__k=v.__u; v.__u=''; v.pause(); }
+function ocPage(n){ const b=OCJ&&OCJ[OC.arlo], c=b&&b.pills[OC.ocw]&&b.pills[OC.ocw].card; if(!c) return; const w=$('#ocArlo .ocwc'); n=Math.max(0,Math.min(c.pages.length-1,n)); OC.ocpg=n;
+  const pg=c.pages[n], box=w.querySelector('.ocwc-pg'), alt=`Vivint and ${b.name} footage`;
+  box.innerHTML=pg.v?`<video muted playsinline loop autoplay preload="auto" poster="assets/oc/${pg.p}${OCV}" src="assets/oc/${pg.v}${OCV}" aria-label="${alt}"></video>`:`<img src="assets/oc/${pg.p}${OCV}" alt="${alt}">`;
+  const vv=box.querySelector('video'); if(vv) vv.play().catch(()=>{});
+  w.querySelectorAll('.ocwc-nav i').forEach((d,i)=>d.classList.toggle('on',i===n)); const bs=w.querySelectorAll('.ocwc-nav button'); if(bs.length){ bs[0].disabled=n===0; bs[1].disabled=n===c.pages.length-1; } }
+function ocCardX(){ const w=$('#ocArlo .ocwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); OC.ocw=-1; document.body.classList.remove('wcOn');
+  const vv=w.querySelector('.ocwc-pg video'); if(vv) vv.pause();
+  const v=$('#ocArloVid'); if(v.__k){ v.__u=v.__k; } if(OC.arlo&&v.closest('[data-vis="1"]')) v.play().catch(()=>{}); return true; }
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-ocw],[data-ocwx],[data-ocpg]'); if(!t) return; const d=t.dataset;
+  if(d.ocw!==undefined) return ocCard(+d.ocw); if(d.ocwx!==undefined) return ocCardX(); if(d.ocpg!==undefined) return ocPage(OC.ocpg+ +d.ocpg); });
 function ocRender(){
   const g2=OC.mode==='g2';
   $$('#p-ocp .otab').forEach(t=>{t.hidden=t.dataset.t==='videos'||t.dataset.t==='featold'||t.dataset.t==='phoneold'||(g2&&!['hero','feat'].includes(t.dataset.t));});
@@ -2979,7 +3033,8 @@ function ocRender(){
     v.loop=true;
     $('#ocPhoneHot').innerHTML='<svg class="sdico" style="left:751px;top:794px" viewBox="0 0 28 28" fill="none" stroke="'+(OC.phone==4?'#ff3b30':'#fff')+'" stroke-width="2.4"><rect x="3" y="3" width="22" height="22" rx="6.5"/></svg>'+PH.map(([k,n])=>H(126+k*159.7-75,770,150,146,g2&&k?`data-toast="${n} (Gen 2)"`:`data-ph="${k}"`,16)).join('');
   }
-  { $('#ocPick').hidden=OC.arlo; $('#ocArlo').hidden=!OC.arlo; const av=$('#ocArloVid'); av.__u=OC.arlo?'arlo':''; if(OC.arlo&&av.closest('[data-vis="1"]')){av.currentTime=0;av.play().catch(()=>{});} else av.pause(); }
+  { const k=OC.arlo; $('#ocPick').hidden=!!k; $('#ocArlo').hidden=!k; const av=$('#ocArloVid');
+    if(!k){ av.pause(); av.__u=''; ocCardX(); } else ocJ().then(J=>ocVs(J,k)); }
   {
     if(!OC.hist) OC.hist='f'; const inH=true;
     { const sec=$('#ocStrip').closest('.otab'); window.fsFill&&fsFill($('#ocStrip'),'ocp'+(OC.specSpot?1:0));
@@ -3173,7 +3228,7 @@ document.addEventListener('click',e=>{ if(Date.now()-swiped<350){e.stopPropagati
   if(d.tip){OC.tip=true;return ocRender();}
   if(d.tipx){OC.tip=false;return ocRender();}
   if(d.ph!==undefined){OC.phone=+d.ph;ocRender();const v=$('#ocPhoneVid');v.muted=false;v.currentTime=0;v.play().catch(()=>{});return;}
-  if(d.oc){OC.arlo=d.oc==='arlo';return ocRender();}
+  if(d.oc){OC.arlo=d.oc==='pick'?false:d.oc;return ocRender();}
   if(d.note){$('#m-note').classList.remove('on'); if(d.note==='no') jump(cur==='dbcp'?$('#dbScroll'):cur==='hub'?$('#hbScroll'):$('#ocScroll'),cur==='hub'?'hero':'feat'); return;}
   if(d.spec){OC.spec=d.spec;return ocRender();}
   if(d.specspot!==undefined){OC.specSpot=d.specspot==='1';return ocRender();}
@@ -3262,8 +3317,8 @@ const DBNAR={arlo:[2,3],eufy:[1],nest:[1],ring:[2,3],wyze:[2]};
 function dbCard(c,i){ const k=DBC[c][0], e=DBW[k][i], key=Array.isArray(e)?e[0]:e, d=DBK[key], t=Array.isArray(e)&&e[1]||d[0], n=Array.isArray(e)&&e[2]===0?null:d[2]||null;
   const w=$('#dbVs .dbwc'); if(!w) return; const nar=(DBNAR[k]||[]).includes(i);
   w.querySelector('.dbwc-c').innerHTML=`<h3>${t}</h3><ul>${d[1].map(b=>`<li><b>${b[0]}</b> ${b[1]}</li>`).join('')}</ul><div class="dbwc-im${nar?' nar':''}"><img src="assets/db/cw_${k}_${i}.webp${DBV}" alt="Vivint and ${DBC[c][1]} footage side by side">${nar&&n?`<p class="dbwc-n">${n}</p>`:''}</div>${!nar&&n?`<p class="dbwc-n">${n}</p>`:''}<button class="dbwc-x" data-dbwx="1" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>`;
-  w.classList.add('on'); const v=$('#dbVs video'); if(v){ v.__k=v.__u; v.__u=''; v.pause(); } }
-function dbCardX(){ const w=$('#dbVs .dbwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); const v=$('#dbVs video'); if(v&&v.__k){ v.__u=v.__k; } if(v&&v.closest('[data-vis="1"]')) v.play().catch(()=>{}); return true; }
+  w.classList.add('on'); document.body.classList.add('wcOn'); const v=$('#dbVs video'); if(v){ v.__k=v.__u; v.__u=''; v.pause(); } }
+function dbCardX(){ const w=$('#dbVs .dbwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); document.body.classList.remove('wcOn'); const v=$('#dbVs video'); if(v&&v.__k){ v.__u=v.__k; } if(v&&v.closest('[data-vis="1"]')) v.play().catch(()=>{}); return true; }
 const CHK='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#1bfba5"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="#062a1d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dbBuild(){
   $('#dbfVis').innerHTML='';
@@ -5198,14 +5253,15 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m));
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=70&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=71&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
-  /* the view pill sits in the bottom-right corner; the category pill stays centred unless that would touch it,
-     then it moves to the middle of the room left of the view pill (after the logo, when it shows) */
+  /* the view pill sits in a bottom corner; the category pill stays centred unless that would touch it,
+     then it moves to the middle of the room beside the view pill */
   const place=()=>{ const bar=$('#bar'), lg=$('#barlogo'), cat=$('#barRight'); if(!bar||!cat||!bar.classList.contains('home')) return;
     const b=bar.getBoundingClientRect(), p=pill.getBoundingClientRect(), k=bar.offsetWidth/(b.width||1), cw=cat.offsetWidth; if(!p.width||!cw) return;   /* the stage is scaled to fit: back to bar px */
-    const l=lg&&lg.getBoundingClientRect(), lo=(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
+    const l=lg&&lg.getBoundingClientRect(), left=p.left-b.left<b.width/2;   /* the view pill: bottom left (iPad), bottom right (phone) */
+    const lo=left?(p.right-b.left)*k+12:(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=left?bar.offsetWidth-12:(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
     if(mid+cw/2<=hi&&mid-cw/2>=lo) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx', Math.max(cw/2+8,(lo+hi)/2)+'px'); };
   addEventListener('resize',place); new ResizeObserver(place).observe($('#bar')); [0,120,400,700,1200].forEach(t=>setTimeout(place,t));
   $('#barRight').addEventListener('transitionend',place);
@@ -5864,6 +5920,11 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
 #bar #hmode button.on{color:#05E5AF}
 #bar #hmode i{top:5px;left:5px;bottom:auto;width:72px;height:44px;border-radius:22px;background:rgba(5,229,175,.16);transform:none;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 #bar #hmode.d3 i{transform:translateX(74px)}
+/* the view toggle sits bottom left (no pill on the tiles); on the 3D Home it and the category pill are see-through liquid glass */
+html:not(.pp) #bar #hmode{right:auto;left:calc(14px + env(safe-area-inset-left,0px));background:none;box-shadow:none;transition:opacity .3s,visibility 0s .3s,background .35s,box-shadow .35s}
+:is(#bar #hmode,#bar.home #barRight.pnav){transition:opacity .3s,visibility 0s .3s,background .35s,box-shadow .35s}
+body.hd3 #bar #hmode,body.hd3 #bar.home #barRight.pnav{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.28)!important}
+body.hd3 #bar #hmode button:not(.on),body.hd3 #bar.home #barRight.pnav .bbtn:not(.on){color:rgba(255,255,255,.86)}
 #allTiles{transform:none}
 </style>
 <style>
@@ -5908,7 +5969,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 <style>html.pp #stage{height:var(--H)}</style>
 <link rel="stylesheet" href="pp/shell.css?v=15"><script src="pp/shell.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=3"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=17"><script src="pp/prodB.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=18"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=1"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=2"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=2"><script src="pp/brand.js?v=1" defer></script>
@@ -5960,7 +6021,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=2"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=2"><script src="ipp/prodA.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=3"><script src="ipp/prodB.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=4"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=1"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=1"><script src="ipp/sales.js?v=1" defer></script>
 <style id="fpPress">
@@ -6026,4 +6087,4 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=d674d707"><script src="../nav/shpnav.js?v=d674d707" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=e6492179"><script src="../nav/shpnav.js?v=e6492179" defer></script>

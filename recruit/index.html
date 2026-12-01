@@ -195,6 +195,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.tport .board .ptop > [aria-label="Open the recruiting guide"] { scale: var(--TP, 1); transform-origin: 300px 0; }
   html.tport .board .ptop > [aria-label="Open the onboarding tool"] { scale: var(--TP, 1); transform-origin: 188px 0; }
   html.tport .layer[data-fn="Main.dc.html"] .board .pdown > :not([data-name="In memory"]) { scale: var(--TP, 1); }
+  html.tport .layer[data-fn="Main.dc.html"] .board .pdown > .pgflow { transform-origin: right center; }   /* grows inward, never past the right edge */
   html.tport .layer[data-fn="Main.dc.html"] .board .pdown > [data-name="In memory"] { scale: 1.2; }
   /* iPad upright: the product card and the video player use more of the width (bigger text and close / arrow buttons); both stay on screen */
   html.tport .board [data-name="Product card"] { scale: 1.2; }
@@ -1402,8 +1403,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=d674d707">
-<script src="../nav/shpnav.js?v=d674d707" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=e6492179">
+<script src="../nav/shpnav.js?v=e6492179" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1734,7 +1735,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // proto.json in step (src/sync_sections.py); this repeats it whenever a page loads, in case an older proto.json was served.
   // sections that still show only a "coming soon" placeholder: faded in every menu, and skipped by scroll snapping and the
   // next-section arrow (tapping them in a menu still goes there). proto.json flags them (ph); pages built here add any it missed.
-  const STD = (() => { try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.role === 'standard'); } catch (e) { return false; } })();
+  // coming-soon sections: only admins and owners see them (shp_gate from the SHP page; reps and managers get the finished ones)
+  const STD = (() => { try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.role && g.role !== 'admin' && g.role !== 'owner'); } catch (e) { return false; } })();
   if (STD) document.documentElement.classList.add('std');
   const PHS = new Set(); let phSt = null;
   function phAdd(sid) { if (!sid || PHS.has(sid)) return; PHS.add(sid);
@@ -2516,6 +2518,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     T.forEach(e => { if (!e.dataset.l0) e.dataset.l0 = e.style.left; e.style.left = (parseFloat(e.dataset.l0) + dx / u).toFixed(1) + 'px'; });
   }
   addEventListener('resize', () => setTimeout(() => { try { homeRight(current && current.layer); } catch (e) {} }, 450));
+  addEventListener('resize', () => setTimeout(() => { try { if (current && current.layer) fitNavTrack(current.layer); } catch (e) {} }, 500));
   function evenHeader(layer) {
     if (layer.__eh) return;
     const groups = new Map();
@@ -2637,7 +2640,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       try { phdrSync(); } catch (e) {}
       { const AC = { 'Main.dc.html': '223,255,26' };   /* Home in NOT LIKE US yellow; every other page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
-      setTimeout(() => { try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} }, 60);
+      setTimeout(() => { try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} }, 60);   // (the side list centres once the page is on screen and can be measured)
       await animate(layer, old, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
       if (old) destroyLayer(old);
       startScreen(layer);
@@ -2725,13 +2728,24 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       rq.onerror = () => res(null); } catch (e) { res(null); } });
   let FAVS = (() => { let a = null; try { a = favParse(localStorage.getItem(FAVK)); } catch (e) {} return a || favCookie() || []; })();
   const favKey = (fn, id) => fn + '#' + id, isFav = (fn, id) => FAVS.indexOf(favKey(fn, id)) >= 0;
-  const saveFavs = () => { const v = JSON.stringify(FAVS);
+  const saveFavs = quiet => { const v = JSON.stringify(FAVS);
     try { localStorage.setItem(FAVK, v); } catch (e) {}
     try { document.cookie = 'fr_favs=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
-    favIDB(v); };
+    favIDB(v); if (quiet !== true) cloudPut(); };
+  // your Custom flow follows your account to every device (nav/shpnav.js SHPPrefs: the SHP page's database, key fr_flow).
+  // Each save stamps the time; on open the newer copy wins.
+  let cloudT = 0; try { cloudT = +localStorage.getItem('fr_flowt') || 0; } catch (e) {}
+  function cloudPut() { clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {}
+    try { window.SHPPrefs && SHPPrefs.set('fr_flow', { favs: FAVS, mord: typeof MORD === 'undefined' ? null : MORD, t: cloudT }); } catch (e) {} }, 600); }
+  function cloudGet() { try { if (!window.SHPPrefs) return; SHPPrefs.get('fr_flow').then(o => {
+    if (!o || !Array.isArray(o.favs) || !(o.t > cloudT)) { if (FAVS.length && !(o && o.t)) cloudPut(); return; }
+    FAVS = o.favs.filter(x => typeof x === 'string'); if (o.mord && Array.isArray(o.mord.pages) && o.mord.secs) { MORD = o.mord; saveMord(); }
+    cloudT = o.t; try { localStorage.setItem('fr_flowt', String(cloudT)); localStorage.setItem(FAVK, JSON.stringify(FAVS)); } catch (e) {}
+    try { syncStars(); updateFlowCount(); } catch (e) {} }, () => {}); } catch (e) {} }
+  setTimeout(cloudGet, 1200);
   // ask the browser to keep this app's storage, then fill in from the database if the faster copies were cleared
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
-  favIDB(null).then(a => { if (!FAVS.length && a && a.length) { FAVS = a; try { syncStars(); updateFlowCount(); } catch (e) {} } if (FAVS.length) saveFavs(); });
+  favIDB(null).then(a => { if (!FAVS.length && a && a.length) { FAVS = a; try { syncStars(); updateFlowCount(); } catch (e) {} } if (FAVS.length) saveFavs(true); });
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
   FR.set('flow', FLOW ? 'on' : 'off', FLOW ? 'restored' : '');
   if (FLOW) document.documentElement.classList.add('flow');
@@ -2786,7 +2800,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       m.secs[fn] = a; });
     return (MORD = m);
   }
-  const saveMord = () => { try { localStorage.setItem(MORDK, JSON.stringify(MORD)); } catch (e) {} };
+  const saveMord = () => { try { localStorage.setItem(MORDK, JSON.stringify(MORD)); } catch (e) {} cloudPut(); };
   const mrank = k => { const m = mord(), f = fnOf(k), pi = m.pages.indexOf(f), si = (m.secs[f] || []).indexOf(k.slice(f.length + 1)); return (pi < 0 ? 999 : pi) * 1000 + (si < 0 ? 999 : si); };
   function groupFavs() { FAVS = FAVS.filter(k => { const o = secOf(k); return !(o && isTitle(o.fn, o.i)); }); FAVS = FAVS.map((k, i) => [k, mrank(k), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]); }
   function addFav(k) { if (FAVS.indexOf(k) >= 0) return; FAVS.push(k); groupFavs(); }
@@ -2975,7 +2989,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const tr = n.firstElementChild, as = [...n.querySelectorAll(':scope > a')].filter(a => a.offsetParent);
       if (!tr || tr.tagName !== 'DIV' || !as.length || !/2px/.test(tr.style.width)) return;
       const last = as[as.length - 1], end = last.offsetTop + last.offsetHeight / 2, top = parseFloat(tr.style.top) || 0;
-      if (end > top) tr.style.height = Math.round(end - top) + 'px';
+      if (end > top && tr.style.height !== Math.round(end - top) + 'px') tr.style.height = Math.round(end - top) + 'px';
+      // the list sits at the middle of the page, top to bottom (iPads and computers; iPhones keep their own spot)
+      const bd = n.closest('.board'); if (bd && !document.documentElement.classList.contains('phone')) {
+        const a0 = as[0].offsetTop, h = last.offsetTop + last.offsetHeight - a0, t = Math.round((bd.offsetHeight - h) / 2 - a0);
+        if (t > 0 && n.style.top !== t + 'px') n.style.top = t + 'px'; }
     });
   }
   function setupFlowBtn(layer) {
@@ -3649,7 +3667,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       pv.insertBefore(im, bar); frames.set(j, im); return im; };
     const NOPV = document.documentElement.classList.contains('phone');   // (iPhones: no screen preview in the menu: more room for the list, no picture strips loaded)
     const show = j => { if (!all.length || NOPV) return; j = (j + all.length) % all.length; k = j; const f = frame(j); frames.forEach(x => x.classList.toggle('on', x === f));
-      rows.forEach((b, i) => b.classList.toggle('hl', i === j)); cap.textContent = all[j].x.name;
+      cap.textContent = all[j].x.name;
       bar.classList.remove('run'); void bar.offsetWidth; if (!held) bar.classList.add('run'); };
     // (it plays through the page across the middle of the list as you scroll)
     let pageAt = null;
@@ -3876,7 +3894,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     im.style.visibility = 'hidden';
   }
-  setInterval(() => { try { homeLogo(); } catch (e) {} }, 500); addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });
+  setInterval(() => { try { homeLogo(); } catch (e) {} try { if (current && current.layer) fitNavTrack(current.layer); } catch (e) {} }, 500);   // (also keeps the side list centred when a page is rebuilt) addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });
   // Create Custom Flow (Home's pill and each page's link) sits on the footer line: its centre level with the corner Vivint logo
   // (iPads, phones held sideways; upright phones have neither). --cfy is the drop in design pixels, measured, so it holds at any size.
   function alignFlowRow() {

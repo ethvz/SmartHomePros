@@ -12,6 +12,26 @@
   var S = document.currentScript, ROOT = '';
   try { ROOT = new URL('../', S.src).href; } catch (e) { ROOT = location.href.replace(/[^/]*$/, '') + '../'; }
   var H = document.documentElement;
+  try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
+  /* SHPPrefs: small per-person settings saved to your account (Supabase user_prefs), e.g. Fast Recruit's Custom flow, so they follow
+     you to every device. Uses the SHP page's sign-in (shpd_sb / shpd_cfg in local storage); signed out or offline it does nothing. */
+  window.SHPPrefs = (function () {
+    function ls(k) { try { return JSON.parse(localStorage.getItem('shpd_' + k) || 'null'); } catch (e) { return null; } }
+    function tok() {
+      var c = ls('cfg'), s = ls('sb'); if (!c || !s || !s.at) return Promise.resolve(null);
+      if (s.exp - Date.now() > 60e3) return Promise.resolve({ c: c, t: s.at, u: s.uid });
+      return fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
+          var n = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || s.uid };
+          try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
+    }
+    function req(a, path, opt) { opt = opt || {}; var h = { apikey: a.c.key, Authorization: 'Bearer ' + a.t, 'Content-Type': 'application/json' }; if (opt.prefer) h.Prefer = opt.prefer;
+      return fetch(a.c.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); }); }
+    return {
+      get: function (k) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
+      set: function (k, v) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
+    };
+  })();
   var APP = (window.SHPC && window.SHPC.app) || (S && S.getAttribute('data-app')) || 'home';
   H.classList.add('shpn-' + APP);
   var EMBED = /[?&]embed=/.test(location.search);   /* the SHP page inside an app, only to show Account / Settings (see embOpen) */
@@ -36,7 +56,7 @@
       if (!G || !G.u || G.off || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
   }
   var APPS = [
-    { k: 'home', n: 'Home', url: APP === 'home' ? null : PICK },
+    { k: 'home', n: 'Dashboard', url: APP === 'home' ? null : PICK },
     { k: 'pitch', n: 'Fast Pitch', url: ROOT + 'pitch/index.html' },
     { k: 'recruit', n: 'Fast Recruit', url: ROOT + 'recruit/index.html' },
     { k: 'pulse', n: 'Pulse', url: 'https://pulse.vivint.com', ext: 1 },
@@ -78,7 +98,7 @@
       if (a.ext) { el = document.createElement('a'); el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; }
       else { el = document.createElement('button'); el.type = 'button'; }
       el.className = 'shpn-app' + (on ? ' on' : '') + (a.soon ? ' soon' : ''); el.dataset.shpnApp = a.k;
-      el.setAttribute('aria-label', (a.k === 'home' ? 'Smart Home Pros home' : a.n) + (on ? ' (open now)' : a.soon ? ' (coming soon)' : a.ext ? ' (opens in Safari)' : ''));
+      el.setAttribute('aria-label', (a.k === 'home' ? 'Dashboard' : a.n) + (on ? ' (open now)' : a.soon ? ' (coming soon)' : a.ext ? ' (opens in Safari)' : ''));
       if (on) el.setAttribute('aria-current', 'page');
       el.innerHTML = IC[a.k] + '<span>' + a.n + '</span>' + (a.ext ? IC.ext : '') + (a.soon ? '<b class="shpn-soon">Soon</b>' : '');
       press(el);
@@ -250,6 +270,13 @@
        then the sections; Video Library, Social media, Feedback as quiet links along the bottom */
     if (pn && inn && !pn.querySelector('.shpn-dwb')) {
       var bh = document.createElement('div'); bh.className = 'shpn-dwb'; bh.innerHTML = LOGO + '<span>Fast Recruit</span>';
+      /* screen previews under the list: on by default, this hides them (remembered on this device) */
+      if (!H.classList.contains('phone')) {
+        var pvt = document.createElement('button'); pvt.type = 'button'; pvt.className = 'shpn-pvt';
+        var pvSet = function () { var off = H.classList.contains('shpn-nopv'); pvt.setAttribute('aria-pressed', String(!off)); pvt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/>' + (off ? '<path d="M4 3l16 18"/>' : '') + '</svg><span>' + (off ? 'Show previews' : 'Hide previews') + '</span>'; };
+        pvSet(); pvt.addEventListener('click', function (e) { e.stopPropagation(); var off = !H.classList.contains('shpn-nopv'); H.classList.toggle('shpn-nopv', off); try { localStorage.setItem('shpc_dwpv', off ? '0' : '1'); } catch (x) {} pvSet(); });
+        bh.appendChild(pvt);
+      }
       var wn = m.querySelector('.dw-wn'); if (wn) wn.parentNode.removeChild(wn);   /* What's new is in Settings now */
       pn.insertBefore(bh, pn.firstChild);
       var hd = m.querySelector('.dw-head'); if (hd) inn.insertBefore(hd, inn.querySelector('.shpn-apps') ? inn.querySelector('.shpn-apps').nextSibling : inn.firstChild);
@@ -465,13 +492,13 @@
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + '<span class="shpn-rsp" aria-hidden="true"></span>'
-      + '<button type="button" class="shpn-rme" aria-label="Account settings"></button>' + btn('shpn-rback', 'Back', RI.back) + '</div>'
+      + btn('shpn-rhome', APP === 'home' ? 'Top of the page' : 'Dashboard', RI.house) + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + RAPPS.map(function (a) {
           var on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
           return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
             + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
         }).join('') + '</div>'
-      + '<div class="shpn-rbot">' + btn('shpn-rhome', APP === 'home' ? 'Top of the page' : 'Smart Home Pros', RI.house) + btn('shpn-rgear', 'Settings', RI.gear) + btn('shpn-rmenu', 'Menu', IC.burger) + '</div>';
+      + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rme" aria-label="Account settings"></button>' + btn('shpn-rgear', 'Settings', RI.gear) + btn('shpn-rmenu', 'Menu', IC.burger) + '</div>';
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';

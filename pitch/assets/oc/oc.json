@@ -1,0 +1,1948 @@
+{
+ "arloe": {
+  "name": "Arlo Essential",
+  "banner": 5,
+  "main": {
+   "v": "cmp_arloe.mp4",
+   "p": "cmp_arloe.webp",
+   "ar": 3.2258
+  },
+  "pills": [
+   {
+    "t": "Optimized FOV",
+    "card": {
+     "eyebrow": null,
+     "title": "Optimized FOV",
+     "bullets": [
+      [
+       "Wide without compromise.",
+       "Broad coverage without sacrificing image clarity."
+      ],
+      [
+       "Premium optics.",
+       "High-quality sensor and lens keep important details sharp, even with wide FOV."
+      ],
+      [
+       "Focus where it matters.",
+       "Optimized vertical view avoids wasted sky and preserves detail."
+      ]
+     ],
+     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "footTitle": "More about FOV",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Earlier recording during an event",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": "The images to the left are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.",
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_1_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "More detail at distance",
+    "card": {
+     "eyebrow": null,
+     "title": "More detail at distance",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_2_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Brighter spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arloe_3_0.mp4",
+       "p": "oc_arloe_3_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better color fidelity",
+    "card": {
+     "eyebrow": null,
+     "title": "Better color fidelity",
+     "bullets": [
+      [
+       "Precision-tuned sensors.",
+       "High-performing hardware fine-tuned to match real-life by expert camera engineers."
+      ],
+      [
+       "More than sharp.",
+       "Crisp images with vibrant and true-to-life color."
+      ]
+     ],
+     "foot": "There's a big difference between images meant for aesthetics and those meant for security. Aesthetic photos—like art on your wall—are edited to look bright and vibrant.\n\nSecurity images, however, need to be true-to-life, including accurate color. While these colors may look duller, they help you distinguish critical details—like whether a shirt was purple or blue—when reporting an incident.",
+     "footTitle": "More about true-to-life color",
+     "note": "Iphone fidelity for comparison",
+     "ref": "oc_arloe_ref.webp",
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_4_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_5_0.webp",
+       "ar": 0.7983
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arloe_6_0.mp4",
+       "p": "oc_arloe_6_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arloe_7_0.mp4",
+       "p": "oc_arloe_7_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Handles tough lighting.",
+       "Advanced sensor, HDR, and expert tuning balance bright and dark areas."
+      ],
+      [
+       "Details stay visible.",
+       "Faces, plates, and key details aren’t lost to glare or shadows."
+      ],
+      [
+       "Built for real moments.",
+       "Clear evidence—even when lighting is working against you."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arloe_8_0.webp",
+       "ar": 0.8207
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "arlou": {
+  "name": "Arlo Ultra",
+  "banner": 8,
+  "main": {
+   "v": "cmp_arlou.mp4",
+   "p": "cmp_arlou.webp",
+   "ar": 3.2258
+  },
+  "pills": [
+   {
+    "t": "Optimized FOV",
+    "card": {
+     "eyebrow": null,
+     "title": "Optimized FOV for a close-up on the action",
+     "bullets": [
+      [
+       "Wide without compromise.",
+       "Broad coverage without sacrificing image clarity."
+      ],
+      [
+       "Premium optics.",
+       "High-quality sensor and lens keep important details sharp, even with wide FOV."
+      ],
+      [
+       "Focus where it matters.",
+       "Optimized vertical view avoids wasted sky and preserves detail."
+      ]
+     ],
+     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "footTitle": "More about FOV",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arlou_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Earlier recording during events",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": "These images are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.\n\n*This scene was re-created twice, and the Arlo detection was consistent both times.",
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arlou_1_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "“4K quality” at 1080p resolution",
+    "card": {
+     "eyebrow": null,
+     "title": "Image quality that rivals 4K alternatives",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arlou_2_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Brighter spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arlou_3_0.mp4",
+       "p": "oc_arlou_3_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arlou_4_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_arlou_4_1.webp",
+       "ar": 0.6529
+      },
+      {
+       "v": null,
+       "p": "oc_arlou_4_2.webp",
+       "ar": 0.654
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arlou_5_0.mp4",
+       "p": "oc_arlou_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_arlou_6_0.mp4",
+       "p": "oc_arlou_6_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_arlou_7_0.webp",
+       "ar": 0.8207
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "blink": {
+  "name": "Blink",
+  "banner": 10,
+  "main": {
+   "v": "cmp_blink.mp4",
+   "p": "cmp_blink.webp",
+   "ar": 3.2258
+  },
+  "pills": [
+   {
+    "t": "Earlier recording during an event",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_blink_0_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "More detail at distance",
+    "card": {
+     "eyebrow": null,
+     "title": "More detail at distance",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_blink_1_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better color fidelity",
+    "card": {
+     "eyebrow": null,
+     "title": "Better color fidelity",
+     "bullets": [
+      [
+       "Precision-tuned sensors.",
+       "High-performing hardware fine-tuned to match real-life by expert camera engineers."
+      ],
+      [
+       "More than sharp.",
+       "Crisp images with vibrant and true-to-life color."
+      ]
+     ],
+     "foot": "There's a big difference between images meant for aesthetics and those meant for security. Aesthetic photos—like art on your wall—are edited to look bright and vibrant.\n\nSecurity images, however, need to be true-to-life, including accurate color. While these colors may look duller, they help you distinguish critical details—like whether a shirt was purple or blue—when reporting an incident.",
+     "footTitle": "More about true-to-life color",
+     "note": "For reference, here is an image taken on an iPhone showing the true color of the bike.",
+     "ref": "oc_blink_ref.webp",
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_blink_2_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_blink_3_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_blink_3_1.webp",
+       "ar": 0.6529
+      },
+      {
+       "v": null,
+       "p": "oc_blink_3_2.webp",
+       "ar": 0.654
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_blink_4_0.mp4",
+       "p": "oc_blink_4_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_blink_5_0.mp4",
+       "p": "oc_blink_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_blink_6_0.webp",
+       "ar": 0.8207
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "eufy": {
+  "name": "Eufy",
+  "banner": 6,
+  "main": {
+   "v": "cmp_eufy.mp4",
+   "p": "cmp_eufy.webp",
+   "ar": 3.2258
+  },
+  "pills": [
+   {
+    "t": "Optimized FOV",
+    "card": {
+     "eyebrow": null,
+     "title": "Optimized FOV",
+     "bullets": [
+      [
+       "Wide without compromise.",
+       "Broad coverage without sacrificing image clarity."
+      ],
+      [
+       "Premium optics.",
+       "High-quality sensor and lens keep important details sharp, even with wide FOV."
+      ],
+      [
+       "Focus where it matters.",
+       "Optimized vertical view avoids wasted sky and preserves detail."
+      ]
+     ],
+     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "footTitle": "More about FOV",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_eufy_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Earlier recording during events",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_eufy_1_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "“4K quality” at 1080p resolution",
+    "card": {
+     "eyebrow": null,
+     "title": "Image quality that rivals 4K alternatives",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_eufy_2_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Brighter spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_eufy_3_0.mp4",
+       "p": "oc_eufy_3_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_eufy_4_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_eufy_4_1.webp",
+       "ar": 1.0133
+      },
+      {
+       "v": null,
+       "p": "oc_eufy_4_2.webp",
+       "ar": 1.0133
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_eufy_5_0.mp4",
+       "p": "oc_eufy_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_eufy_6_0.webp",
+       "ar": 0.8207
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nest": {
+  "name": "Google Nest",
+  "banner": null,
+  "main": {
+   "v": "cmp_nest.mp4",
+   "p": "cmp_nest.webp",
+   "ar": 3.2129
+  },
+  "pills": [
+   {
+    "t": "More detail at distance",
+    "card": {
+     "eyebrow": null,
+     "title": "More detail at distance",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_nest_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better color fidelity",
+    "card": {
+     "eyebrow": null,
+     "title": "Better color fidelity",
+     "bullets": [
+      [
+       "Precision-tuned sensors.",
+       "High-performing hardware fine-tuned to match real-life by expert camera engineers."
+      ],
+      [
+       "More than sharp.",
+       "Crisp images with vibrant and true-to-life color."
+      ]
+     ],
+     "foot": "There's a big difference between images meant for aesthetics and those meant for security. Aesthetic photos—like art on your wall—are edited to look bright and vibrant.\n\nSecurity images, however, need to be true-to-life, including accurate color. While these colors may look duller, they help you distinguish critical details—like whether a shirt was purple or blue—when reporting an incident.",
+     "footTitle": "More about true-to-life color",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_nest_1_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_nest_2_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_nest_2_1.webp",
+       "ar": 1.0133
+      },
+      {
+       "v": null,
+       "p": "oc_nest_2_2.webp",
+       "ar": 1.0133
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_nest_3_0.mp4",
+       "p": "oc_nest_3_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_nest_4_0.mp4",
+       "p": "oc_nest_4_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_nest_5_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ring": {
+  "name": "Ring",
+  "banner": 6,
+  "main": {
+   "v": "cmp_ring.mp4",
+   "p": "cmp_ring.webp",
+   "ar": 3.2129
+  },
+  "pills": [
+   {
+    "t": "Earlier recording during events",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_ring_0_0.mp4",
+       "p": "oc_ring_0_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "“4K quality” at 1080p resolution",
+    "card": {
+     "eyebrow": null,
+     "title": "Image quality that rivals 4K alternatives",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_ring_1_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur with spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_ring_2_0.mp4",
+       "p": "oc_ring_2_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_ring_3_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_ring_3_1.webp",
+       "ar": 0.6507
+      },
+      {
+       "v": null,
+       "p": "oc_ring_3_2.webp",
+       "ar": 0.654
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_ring_4_0.mp4",
+       "p": "oc_ring_4_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_ring_5_0.mp4",
+       "p": "oc_ring_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "simpli": {
+  "name": "SimpliSafe",
+  "banner": 6,
+  "main": {
+   "v": "cmp_simpli.mp4",
+   "p": "cmp_simpli.webp",
+   "ar": 3.2129
+  },
+  "pills": [
+   {
+    "t": "Optimized FOV",
+    "card": {
+     "eyebrow": null,
+     "title": "Optimized FOV",
+     "bullets": [
+      [
+       "Wide without compromise.",
+       "Broad coverage without sacrificing image clarity."
+      ],
+      [
+       "Premium optics.",
+       "High-quality sensor and lens keep important details sharp, even with wide FOV."
+      ],
+      [
+       "Focus where it matters.",
+       "Optimized vertical view avoids wasted sky and preserves detail."
+      ]
+     ],
+     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "footTitle": "More about FOV",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_simpli_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Earlier recording during events",
+    "card": {
+     "eyebrow": null,
+     "title": "Earlier recording during an event",
+     "bullets": [
+      [
+       "Sees more, sooner.",
+       "A wide field of view and advanced vision can spot activity earlier."
+      ],
+      [
+       "Records before the trigger.",
+       "Up to 8–10 seconds of pre-roll capture what happened before the event."
+      ],
+      [
+       "More context, less guesswork.",
+       "You see how it started—not just what set it off. In this case, that’s the difference between capturing a license plate or not."
+      ]
+     ],
+     "foot": "When our camera detects and records an event, we include footage in the clip from 8-10 second before the initial detection to ensure you have as much context as possible on what happened leading up to the event.",
+     "footTitle": "What is pre-roll",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_simpli_1_0.mp4",
+       "p": "oc_simpli_1_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "More detail at a distance",
+    "card": {
+     "eyebrow": null,
+     "title": "More detail at distance",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_simpli_2_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Brighter spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_simpli_3_0.mp4",
+       "p": "oc_simpli_3_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_simpli_4_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_simpli_4_1.webp",
+       "ar": 1.0133
+      },
+      {
+       "v": null,
+       "p": "oc_simpli_4_2.webp",
+       "ar": 1.0133
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_simpli_5_0.mp4",
+       "p": "oc_simpli_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_simpli_6_0.mp4",
+       "p": "oc_simpli_6_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_simpli_7_0.webp",
+       "ar": 0.8207
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "wyze": {
+  "name": "Wyze",
+  "banner": null,
+  "main": {
+   "v": "cmp_wyze.mp4",
+   "p": "cmp_wyze.webp",
+   "ar": 3.2129
+  },
+  "pills": [
+   {
+    "t": "Optimized FOV",
+    "card": {
+     "eyebrow": null,
+     "title": "Optimized FOV",
+     "bullets": [
+      [
+       "Wide without tradeoffs.",
+       "Broad horizontal coverage without sacrificing image clarity."
+      ],
+      [
+       "Premium optics.",
+       "A high-quality sensor and lens keep important areas sharp."
+      ],
+      [
+       "More coverage, still clear.",
+       "Delivers wider FOV and strong detail through high-performance components and tuning."
+      ]
+     ],
+     "foot": "Image quality has a direct inverse relationship with FOV– the wider the FOV, the lower the overall image quality. This is because a wider FOV has more space for the pixels to coverage, resulting in fewer pixels per square inch of an image. Remember, number of pixels in an image is directly related to resolution, which is one component of image quality. More pixels per square inch of an image = better detail in the square inch of the image.",
+     "footTitle": "More about FOV",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_wyze_0_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "More detail at distance",
+    "card": {
+     "eyebrow": null,
+     "title": "More detail at distance",
+     "bullets": [
+      [
+       "Resolution isn’t everything.",
+       "Resolution is just number of pixels. If each pixel is low quality, resolution doesn’t matter. Real video quality depends on sensors, lenses, and precise tuning."
+      ],
+      [
+       "Engineered for performance, not just specs.",
+       "Vivint uses premium hardware and fine-tunes cameras for weeks to get the perfect image."
+      ],
+      [
+       "Clarity when it matters.",
+       "Distant details you don’t notice every day make all the difference when you need them."
+      ]
+     ],
+     "foot": "A camera works by letting light pass through the lens, which focuses the scene onto the sensor, and the sensor is covered in tiny light-detecting dots called pixels that turn that light into a digital image. The lens affects how sharp and clear the picture looks because it controls how accurately the light is focused. The sensor affects how well the camera handles low light, bright highlights, and dark shadows. The pixels determine how much detail the image can record (more pixels = higher resolution), but more pixels don't automatically mean more real detail. If the lens isn't sharp or the sensor is noisy, a 40-megapixel image can actually look less detailed than a clean 20-megapixel image. In short: the lens shapes the light, the sensor captures it, and the pixels record it—and all three need to be good to get a truly sharp photo.",
+     "footTitle": "More about image quality",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_wyze_1_0.webp",
+       "ar": 0.8243
+      }
+     ]
+    }
+   },
+   {
+    "t": "Brighter spotlight",
+    "card": {
+     "eyebrow": "SPOTLIGHT",
+     "title": "Brighter, clearer and better—even at night.",
+     "bullets": [
+      [
+       "Bright, targeted lighting.",
+       "Floodlight-level brightness with focused precision for clear color and detail at night."
+      ],
+      [
+       "Activates intelligently.",
+       "Turns on only after high-confidence person detection."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_wyze_2_0.mp4",
+       "p": "oc_wyze_2_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better color fidelity",
+    "card": {
+     "eyebrow": null,
+     "title": "True-to-life colors",
+     "bullets": [
+      [
+       "Precision-tuned sensors.",
+       "High-performing hardware fine-tuned to match real-life by expert camera engineers."
+      ],
+      [
+       "More than sharp.",
+       "Crisp images with vibrant and true-to-life color."
+      ]
+     ],
+     "foot": "There's a big difference between images meant for aesthetics and those meant for security. Aesthetic photos—like art on your wall—are edited to look bright and vibrant.\n\nSecurity images, however, need to be true-to-life, including accurate color. While these colors may look duller, they help you distinguish critical details—like whether a shirt was purple or blue—when reporting an incident.",
+     "footTitle": "More about true-to-life color",
+     "note": "For reference, here is an image taken on an iPhone showing the true color of the grass.",
+     "ref": "oc_wyze_ref.webp",
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_wyze_3_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   },
+   {
+    "t": "Crisp detail during live zoom",
+    "card": {
+     "eyebrow": null,
+     "title": "Re-enhancing Live Zoom for detail at distance",
+     "bullets": [
+      [
+       "Zoom that stays clear.",
+       "A 4K sensor preserves detail instead of just cropping the image."
+      ],
+      [
+       "Smarter zooming.",
+       "The image re-enhances as you zoom, staying HD up to 5.3x."
+      ],
+      [
+       "More usable detail.",
+       "Digital zoom goes up to 10x—starting from a clearer, enhanced image."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_wyze_4_0.webp",
+       "ar": 0.7983
+      },
+      {
+       "v": null,
+       "p": "oc_wyze_4_1.webp",
+       "ar": 0.6518
+      },
+      {
+       "v": null,
+       "p": "oc_wyze_4_2.webp",
+       "ar": 0.654
+      }
+     ]
+    }
+   },
+   {
+    "t": "Clear IR night vision",
+    "card": {
+     "eyebrow": "IR NIGHT VISION",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "See more in the dark.",
+       "A high-performing image sensor captures more in low light."
+      ],
+      [
+       "Tuned infrared.",
+       "Carefully calibrated IR preserves clarity after dark."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_wyze_5_0.mp4",
+       "p": "oc_wyze_5_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Less blur in low-light",
+    "card": {
+     "eyebrow": "AMBIENT LIGHT AT NIGHT",
+     "title": "Better detail—even at night.",
+     "bullets": [
+      [
+       "Color with ambient light.",
+       "When light is present at night, Outdoor Camera Pro can capture clear color video."
+      ],
+      [
+       "Built for low light.",
+       "A low-aperture sensor lets in more light, while a fast shutter reduces blur."
+      ]
+     ],
+     "foot": null,
+     "footTitle": null,
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": "oc_wyze_6_0.mp4",
+       "p": "oc_wyze_6_0.webp",
+       "ar": 0.79
+      }
+     ]
+    }
+   },
+   {
+    "t": "Better visibility in bright/dark areas",
+    "card": {
+     "eyebrow": null,
+     "title": "Better visibility in bright and dark areas",
+     "bullets": [
+      [
+       "Balanced for real lighting.",
+       "A high-performing sensor and expert tuning preserve detail in both bright and dark areas."
+      ],
+      [
+       "Details stay readable.",
+       "Faces, plates, and key details aren’t lost to glare or shadow."
+      ],
+      [
+       "Sharper by design.",
+       "Sharper images capture critical security details better than softer, more aesthetic footage."
+      ]
+     ],
+     "foot": "HDR, or high dynamic range, is a camera technology that allows for more detail in the darkest and brightest areas of an image– creating a more balanced and realistic image.",
+     "footTitle": "More about HDR",
+     "note": null,
+     "ref": null,
+     "pages": [
+      {
+       "v": null,
+       "p": "oc_wyze_7_0.webp",
+       "ar": 0.8225
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

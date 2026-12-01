@@ -1880,7 +1880,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 70;
+const TOURV = 71;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2620,8 +2620,12 @@ const FXD = {
   keypad:{ 'Backlit Buttons':(p, R) => { R.dur = 2.6; const P = fxParts(p), all = [P.stay, P.away, ...(P.keys || []).slice(0, 9), P.clear, (P.keys || [])[9]].filter(Boolean), f = all.map(k => fxEmit(R, [k], 0x9ff6dd, .35));
       R.on(t => f.forEach((s, i) => s(.7*fxEnv(t, .1 + i*.05, 2.4, .2, .4)))); },
     'Emergency Buttons':(p, R) => { R.dur = 2.4; const gs = FXP.keypad.em.map(q => fxGlow(R, q, .03, 0xff2a1f)); R.on(t => gs.forEach((g, i) => { g.material.opacity = .95*(Math.sin((t - i*.12)*Math.PI*3) > 0 ? 1 : .15)*fxEnv(t, i*.12, 2.2, .05, .2); })); },
-    'Downcast Status Light':(p, R) => { R.dur = 2.6; const P = fxParts(p), s = fxEmit(R, [P.slot], 0x05e5af), g = fxGlow(R, FXP.keypad.slot, .09, 0x05e5af); g.scale.set(.12, .07, 1);
-      R.on(t => { const k = fxEnv(t, .1, 2.5, .4, .5); s(1.6*k); g.material.opacity = .7*k; }); } },
+    'Downcast Status Light':(p, R) => { R.dur = 2.6; const P = fxParts(p), w = P.barWash, s = fxEmit(R, [P.slot], 0x05e5af);   // the light bar on the bottom edge (demo.js) brightens and its wash grows down the wall
+      if(!w){ const g = fxGlow(R, FXP.keypad.slot, .09, 0x05e5af); g.scale.set(.12, .07, 1); R.on(t => { const k = fxEnv(t, .1, 2.5, .4, .5); s(1.6*k); g.material.opacity = .7*k; }); return; }
+      const o0 = w.material.opacity, s0 = w.scale.y, y0 = w.position.y, h = w.geometry.parameters.height, c0 = w.material.color.getHex();
+      R.undo(() => { w.material.opacity = o0; w.scale.y = s0; w.position.y = y0; w.material.color.setHex(c0); });
+      R.on(t => { const k = fxEnv(t, .1, 2.5, .4, .5), sy = 1 + .45*k; s(1.6*k); w.material.color.setHex(k > .001 ? 0x05e5af : c0);
+        w.material.opacity = Math.min(1, o0 + .3*k); w.scale.y = sy; w.position.y = y0 + h/2 - h*sy/2; }); } },
   smokeco:{ 'Smoke & CO Detection':(p, R) => { R.dur = 2.6; const g = fxGlow(R, FXP.smokeco.face, .2, 0xff2a1f, true); R.on(t => { g.material.opacity = .75*(.35 + .55*Math.abs(Math.sin(t*Math.PI*1.6)))*fxEnv(t, 0, 2.5, .2, .3); }); },
     'Loud 85 dB Siren':fx_siren(() => FXP.smokeco.face, 0xff3b30, .3, 5) },
   fire:{ 'Monitors Your Existing Alarms':(p, R) => { R.dur = 2.6; fxRings(R, FXP.fire.mic, 0xffd0c8, { n:4, r0:.008, r1:.085, life:.9, gap:.25, inward:true, op:.6 }); const g = fxGlow(R, FXP.fire.mic, .06, 0x05e5af, true);

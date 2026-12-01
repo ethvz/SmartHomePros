@@ -10,7 +10,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
 
 ## Layout
 
-- `index.html` - SHP page: rep background photo, stories row (incentives / announcements), 4 app tiles
+- `index.html` - SHP page, called **Dashboard** in the app (labels, menus, settings): rep background photo, stories row (incentives / announcements), 4 app tiles
   (Fast Pitch, Fast Recruit, Pulse -> https://pulse.vivint.com, The Playbook = coming soon), then quick links,
   who-to-call contacts, season calendar, feedback. After an update (or on first open) a pop-up offers the offline downloads once per
   version (`shpc_dlsig`; `?dltest` shows it locally). Settings (gear): Open on launch (last used / SHP page / an app,
@@ -18,18 +18,21 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   Doorbell Camera Pro > Compare: one synced side-by-side clip per competitor (`assets/db/cmp_<k>.mp4`, Vivint | competitor, cut
   from the old Fast Pitch recordings) and Why We Win pills that open white proof cards (DBK/DBW, `assets/db/cw_<k>_<i>.webp`).
+  Outdoor Camera Pro > Compare works the same for 8 brands, all data in `assets/oc/oc.json` (made from the iCloud folder
+  "Outdoor Camera Comparison"): main clip `cmp_<k>.mp4`, pills -> cards with pages (`oc_<k>_<pill>_<page>`), the i note, a ref still.
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
   `house.jpg`) the camera walks through room to room (night lighting). It shows the outside at eye level and switches to the dollhouse
   on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
-  room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. In a product
+  room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
+  throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
 - `recruit/` - Fast Recruit (recruiting presentation). GENERATED: do not hand-edit. Its source is the
   `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
   `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
   It expects the Fast-Recruit checkout next to this repo (`../Fast-Recruit`) or set `FR_REPO`.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
-  the left edge (hide/show at the top, your photo = Account settings, back (only when there is somewhere to go back to); Fast Pitch /
-  Fast Recruit / Pulse / Conveyour; Vivint house = the SHP page, gear = settings, hamburger = this page's menu). Hidden, the app is
+  the left edge (hide/show at the top, Vivint house = the Dashboard, back (only when there is somewhere to go back to); Fast Pitch /
+  Fast Recruit / Pulse / Conveyour; your photo = Account settings, gear = settings, hamburger = this page's menu). Hidden, the app is
   full width again with show + back floating top left. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
@@ -57,7 +60,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
   `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. A dot on the gear
   shows unseen entries (`shpc_wnseen`, `shpc_wnnew`).
-  Edit mode: a + tile at the end of the grid adds back removed widgets. Feedback is a thin bar at the bottom, not a widget.
+  Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
+  widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
+  remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
+  `SHPPrefs` (nav/shpnav.js) keeps per-user settings in Supabase `user_prefs` (Fast Recruit's Custom Flow, key `fr_flow`).
+  Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after

@@ -36,6 +36,7 @@
   var NS = 'shpd_';
   function get(k, d) { try { var v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(NS + k); else localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
+  put('cfg', SERVER() && !ART ? { url: config.supabase.url, key: config.supabase.key } : null);   /* for the apps' SHPPrefs (nav/shpnav.js): your settings on every device */
 
   /* ---------- dates (local, weeks start Monday) ---------- */
   function dayNum(d) { d = d || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
@@ -145,7 +146,12 @@
     post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); },
     socs: function () { return Promise.resolve(get('soc', [])); },
     socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
-    socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); }
+    socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
+    socLay: function () { return Promise.resolve(get('soclay', {})); },
+    cals: function () { return Promise.resolve(get('cal', [])); },
+    calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
+    calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
+    socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); }
   };
 
   /* =====================================================================================================================
@@ -229,6 +235,13 @@
     socPost: function (a) { delete a.author; return SB.rest('social_posts', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
+    calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
+      function (e) { if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
+    calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    socLay: function () { return SB.rest('social_layout?select=*').then(function (r) { var o = {}; (r || []).forEach(function (x) { o[x.lib] = { hide: x.hide || [], ord: x.ord || [] }; }); return o; }, function () { return {}; }); },
+    socLaySave: function (lib, o) { return SB.rest('social_layout?on_conflict=lib', { method: 'POST', body: { lib: lib, hide: o.hide || [], ord: o.ord || [], updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' })
+      .then(null, function (e) { if (/social_layout|relation|404/i.test(e.message)) throw err('Editing the library needs the latest database update (supabase.sql).'); throw e; }); },
     /* an attachment: into the ann-files bucket under a random name; its public address comes back */
     upload: function (f) {
       var ext = (/\.([A-Za-z0-9]{1,6})$/.exec(f.name || '') || [, f.type === 'image/jpeg' ? 'jpg' : 'bin'])[1].toLowerCase();
@@ -367,6 +380,32 @@
         .then(function (files) { return B().socPost({ author: me.id, lib: a.lib === 'sell' ? 'sell' : 'recruit', caption: a.cap || '', files: files }); }).then(function (r) { D.track('social-add'); return r; });
     },
     socialDel: function (id) { return B().socDel(id); },
+    /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
+       { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */
+    calendar: function () {
+      return B().cals().then(function (l) { var lv = ROLES[me.role].lv, ev = [], hides = [];
+        (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides); return; }
+          var dv = Array.isArray(x.divs) ? x.divs : []; if (!SERVER() && lv < 2 && dv.length && dv.indexOf(me.team) < 0) return;
+          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, divs: dv, audName: dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
+        return { events: ev, hides: hides }; });
+    },
+    calAdd: function (a) {
+      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can add to the calendar'));
+      if (!a.t || !a.s) return Promise.reject(err('Add a title and a date'));
+      return B().calPost({ author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: (a.divs || []).filter(function (d) { return DIVS[d]; }) });
+    },
+    /* remove: an added event goes; a built-in one is hidden for everyone */
+    calRemove: function (o) {
+      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can change the calendar'));
+      return o.id != null ? B().calDel(o.id) : B().calPost({ author: me.id, title: '', hides: String(o.key).slice(0, 200), divs: [] });
+    },
+    calRestore: function (key) { return B().cals().then(function (l) { var x = (l || []).filter(function (r) { return r.hides === key; })[0]; return x ? B().calDel(x.id) : null; }); },
+    /* the library's layout { recruit: { hide: [keys], ord: [keys] }, sell: ... }: admins hide and reorder, everyone sees it */
+    socialLayout: function () { return B().socLay(); },
+    saveSocialLayout: function (lib, o) {
+      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can edit the library'));
+      return B().socLaySave(lib === 'sell' ? 'sell' : 'recruit', o);
+    },
     markRead: function (id) { var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
     /* owners' controls: role (owners can make owners), apps, access. Nobody changes their own; the founding owner stays */
     setAccess: function (uid, o) {

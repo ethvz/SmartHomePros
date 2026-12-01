@@ -448,3 +448,28 @@ body.pz-pub { overflow: hidden; }
 .wng .wnall .ot b { font-size: 15px; color: rgb(var(--g)); }
 html.shp-wnnew .gear, html.shp-wnnew .shpn-rgear { position: relative; }
 html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--g)); box-shadow: 0 0 0 2px #000; pointer-events: none; }
+/* social library edit mode (admins: hold a post): jiggle like the home screen, x in the corner, drag to reorder */
+.soc-done { display: none; margin-left: auto; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: rgb(var(--g)); color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pz-sh.soc-ed .soc-done { display: block; }
+.pz-sh.soc-ed .soc-done + .x { margin-left: 8px; }
+.soc-i img, .soc-i video { border-radius: inherit; }
+.pz-sh.soc-ed .soc-i { overflow: visible; --ja: .9deg; animation: jig .26s ease-in-out infinite alternate; animation-delay: var(--jd, 0s); touch-action: none; }
+.pz-sh.soc-ed .soc-i > :not(.pz-rm) { pointer-events: none; }
+.pz-sh.soc-ed .soc-i .pz-rm { opacity: 1; transform: none; pointer-events: auto; }
+.pz-sh.soc-ed .soc-i .pz-rm:active::before { background: rgb(255, 80, 80); }
+.pz-sh.soc-ed .soc-add { opacity: .35; pointer-events: none; }
+.soc-i.soc-drag { z-index: 10; animation: none; transition: none; box-shadow: 0 18px 40px rgba(0,0,0,.55); cursor: grabbing; }
+.soc-i.soc-out { transition: transform .22s var(--ease, ease), opacity .22s; transform: scale(.3); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pz-sh.soc-ed .soc-i { animation: none; } }
+.pz-sh.soc .soc-g { padding: 10px; margin: -10px; }
+/* calendar: add an event (admins) */
+.pz-cal { display: flex; flex-direction: column; gap: 10px; }
+.pz-ck { display: flex; flex-wrap: wrap; gap: 6px; }
+.pz-ck button { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 0; border-radius: 19px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); cursor: pointer; transition: background .2s, color .2s, transform 80ms ease-out; }
+.pz-ck button:active { transform: scale(.95); }
+.pz-ck button i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); }
+.pz-ck button[aria-checked="true"] { color: #fff; background: rgba(var(--c), .2); box-shadow: inset 0 0 0 1.5px rgba(var(--c), .7); }
+.pz-cdv button[aria-pressed="true"] { color: #000; background: rgb(var(--g)); box-shadow: none; }
+.pz-cd { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pz-cd em { font-style: normal; color: rgba(255,255,255,.35); font-weight: 500; }
+.pz-fl input[type="date"] { color-scheme: dark; }

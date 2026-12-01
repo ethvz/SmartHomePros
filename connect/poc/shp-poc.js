@@ -40,7 +40,7 @@
   function first(n) { return String(n).split(' ')[0]; }
   var demoTag = function () { return D.isDemo() ? '<em class="pz-dm">Sample</em>' : ''; };
   function wt(i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span>' + demoTag() + '</div>'; }
-  var APPN = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour', home: 'SHP page', signin: 'Sign-in', post: 'Announcement' };
+  var APPN = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour', home: 'Dashboard', signin: 'Sign-in', post: 'Announcement' };
 
   /* ---------- calendar: Subscribe (real, for everyone; the feed is connect/shp.ics, built by tools/ics.py) ---------- */
   (function () {
@@ -72,8 +72,18 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 }
   ];
   var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'] };
-  var HIDE_K = function () { return 'shpc_whide' + (ME ? '_' + ME.id : ''); };
-  function hidden() { try { return JSON.parse(ls(HIDE_K()) || '[]'); } catch (e) { return []; } }
+  var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
+  /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
+  var EVERY = ['cal', 'calls'];
+  function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
+    return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
+  function hidden() {
+    var h = null; try { h = JSON.parse(ls(HIDE_K()) || 'null'); } catch (e) {}
+    var admin = !!ME && lv() >= 2;
+    if (!Array.isArray(h)) h = admin ? extraKeys() : [];
+    if (!admin) extraKeys().forEach(function (k) { if (h.indexOf(k) < 0) h.push(k); });
+    return h;
+  }
   function setHidden(a) { ls(HIDE_K(), JSON.stringify(a)); }
   /* ---------- edit home screen: remove (−) and add (+) widgets ---------- */
   function addRm() { $$(':scope > .wg', grid).forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
@@ -106,7 +116,7 @@
   /* widgets taken off the screen stay off, and every tile gets its − (signed-in people get their own list once they sign in) */
   (function () { var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); addRm(); })();
   function gallery() {
-    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0; });
+    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0 && (EVERY.indexOf(el.dataset.k) >= 0 || (ME && lv() >= 2)); });
     var info = function (k) { var w = WDEF.filter(function (x) { return x.k === k; })[0]; return w ? [w.i, w.d] : OLD[k] || ['plus', '']; };
     var s = sheet('Add widget', list.length ? '<div class="pz-gal">' + list.map(function (el) { var i = info(el.dataset.k);
       return '<button type="button" data-k="' + el.dataset.k + '"><span class="gi">' + ic(i[0]) + '</span><span class="gt"><b>' + esc(el.dataset.n) + '</b><small>' + esc(i[1]) + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; }).join('') + '</div>'
@@ -692,30 +702,100 @@
       ['s_buyout', 'Switched to Vivint? Here’s how to get your Buy Out gift card.']
     ]
   };
+  /* the Instagram-story posts made for Fast Recruit (each a video and a picture, 9:16), first in Recruiting */
+  var FR_STORIES = [['us-annual-salaries', 'The average 25-year-old makes $50,485.'], ['career-comparison', 'Four years of school. About $70k to start.'],
+    ['summer-jobs', 'The average summer job pays $17,009.'], ['hourly-comparison', '800 hours this summer. What are they worth?'], ['rookie-scenarios', 'Pick your pace. See your summer.'],
+    ['preseason-projections', 'One preseason sale. 5× the summer.'], ['averages', 'Rookies average $38,000. Managers, $249,679.'], ['six-streams', 'More than a summer job.'],
+    ['pay-scales', 'Your summer. Your number.'], ['override-calculator', 'Build a team. Earn on every sale.'], ['three-year-plan', 'Year 3: $183,138.'], ['positions', 'Age 19 to 35: $35k to $521k.']];
   var LIBS = [['recruit', 'Recruiting'], ['sell', 'Selling']];
   function socItems(lib, added) {
     var a = added.filter(function (x) { return x.lib === lib && x.files.length; }).map(function (x) {
-      var f = x.files[0]; return { id: x.id, u: safeUrl(f.u), th: safeUrl(f.u), vid: /^video\//.test(f.ty), n: f.n || 'Post', cap: x.cap, mine: x.mine, more: x.files.length - 1 }; });
-    return a.concat(SOC[lib].map(function (s) { return { u: 'connect/social/' + s[0] + '.jpg', th: 'connect/social/' + s[0] + '_t.jpg', n: 'smart-home-pros-' + s[0].slice(2) + '.jpg', cap: s[1] }; }));
+      var f = x.files[0]; return { id: x.id, k: 'p:' + x.id, u: safeUrl(f.u), th: safeUrl(f.u), vid: /^video\//.test(f.ty), n: f.n || 'Post', cap: x.cap, mine: x.mine, more: x.files.length - 1 }; });
+    var st = [];
+    if (lib === 'recruit') FR_STORIES.forEach(function (x) { var b = 'connect/social/fr_' + x[0];
+      st.push({ k: 'fr:' + x[0] + ':v', u: b + '.mp4', th: b + '-vthumb.jpg', vid: true, story: true, n: 'vivint-' + x[0] + '.mp4', cap: x[1] }, { k: 'fr:' + x[0] + ':p', u: b + '.jpg', th: b + '-thumb.jpg', story: true, n: 'vivint-' + x[0] + '.jpg', cap: x[1] }); });
+    return a.concat(st, SOC[lib].map(function (s) { return { k: 's:' + s[0], u: 'connect/social/' + s[0] + '.jpg', th: 'connect/social/' + s[0] + '_t.jpg', n: 'smart-home-pros-' + s[0].slice(2) + '.jpg', cap: s[1] }; }));
+  }
+  /* the library's layout (admins: hold a post to edit; x hides it, drag to reorder), shared with everyone: { recruit: { hide: [], ord: [] }, sell: ... } */
+  function socArrange(l, lay) {
+    lay = lay || {}; var hide = lay.hide || [], ord = lay.ord || [];
+    l = l.filter(function (x) { return hide.indexOf(x.k) < 0; });
+    var fresh = l.filter(function (x) { return ord.indexOf(x.k) < 0; }), placed = l.filter(function (x) { return ord.indexOf(x.k) >= 0; })
+      .sort(function (a, b) { return ord.indexOf(a.k) - ord.indexOf(b.k); });
+    return fresh.concat(placed);   /* anything new (not placed yet) shows first */
   }
   function socialLib(lib) {
     lib = lib === 'sell' ? 'sell' : 'recruit';
-    var added = [], s = sheet('Social media', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
+    var added = [], lays = {}, editing = false, s = sheet('Social media', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
       return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
       '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
-    var g = $('.soc-g', s);
+    var g = $('.soc-g', s), admin = lv() >= 2;
+    if (admin) { var hd = $('.hd', s), dn = document.createElement('button'); dn.type = 'button'; dn.className = 'soc-done'; dn.textContent = 'Done'; hd.insertBefore(dn, $('.x', hd));
+      dn.addEventListener('click', function () { edit(false); }); }
     function paint() {
-      var l = socItems(lib, added);
-      g.innerHTML = (lv() >= 2 ? '<button type="button" class="soc-add" data-sadd="1">' + ic('plus') + '<span>Add to ' + (lib === 'sell' ? 'Selling' : 'Recruiting') + '</span></button>' : '') +
-        l.map(function (x, i) { return '<button type="button" class="soc-i" role="listitem" data-si="' + i + '" aria-label="' + esc(x.cap || x.n) + '">' +
-          (x.vid ? '<video src="' + esc(x.u) + '#t=0.1" muted playsinline preload="metadata"></video><span class="soc-pl">' + ic('play') + '</span>' : '<img src="' + esc(x.th) + '" alt="" loading="lazy" draggable="false">') +
-          (x.more > 0 ? '<span class="soc-more">+' + x.more + '</span>' : '') + '</button>'; }).join('');
+      var l = socArrange(socItems(lib, added), lays[lib]);
+      g.innerHTML = (admin ? '<button type="button" class="soc-add" data-sadd="1">' + ic('plus') + '<span>Add to ' + (lib === 'sell' ? 'Selling' : 'Recruiting') + '</span></button>' : '') +
+        l.map(function (x, i) { return '<div class="soc-i" role="listitem" tabindex="0" data-si="' + i + '" data-k="' + esc(x.k) + '" aria-label="' + esc(x.cap || x.n) + '" style="--jd:' + (-(i % 5) * .07).toFixed(2) + 's">' +
+          (admin ? '<button type="button" class="pz-rm" data-srm="' + i + '" aria-label="Remove from the library">' + ic('x') + '</button>' : '') +
+          (x.vid && x.th === x.u ? '<video src="' + esc(x.u) + '#t=0.1" muted playsinline preload="metadata"></video>' : '<img src="' + esc(x.th) + '" alt="" loading="lazy" draggable="false">') + (x.vid ? '<span class="soc-pl">' + ic('play') + '</span>' : '') +
+          (x.more > 0 ? '<span class="soc-more">+' + x.more + '</span>' : '') + '</div>'; }).join('');
       g._l = l;
     }
     paint();
-    D.social().then(function (l) { added = l; if (s.isConnected) paint(); }, function () {});
+    D.social().then(function (l) { added = l; if (s.isConnected && !editing) paint(); }, function () {});
+    D.socialLayout().then(function (l) { lays = l || {}; if (s.isConnected && !editing) paint(); }, function () {});
+    function edit(on) {
+      if (editing === on) return; editing = on; s.classList.toggle('soc-ed', on);
+      if (on) { try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }
+    }
+    function saveLay() {
+      var L = lays[lib] || (lays[lib] = { hide: [], ord: [] });
+      L.ord = $$('.soc-i', g).map(function (el) { return el.dataset.k; }).filter(function (k) { return (L.hide || []).indexOf(k) < 0; });
+      return D.saveSocialLayout(lib, L).then(null, function (er) { toast((er && er.message) || 'Couldn\u2019t save the library. Try again.'); });
+    }
+    /* admins: hold a post to edit (as on the home screen); x hides it for everyone (Undo in the toast), drag to reorder */
+    if (admin) {
+      var hold = null, drag = null, sx = 0, sy = 0;
+      g.addEventListener('pointerdown', function (e) {
+        var it = e.target.closest('.soc-i'); if (!it || e.target.closest('.pz-rm')) return;
+        sx = e.clientX; sy = e.clientY;
+        if (!editing) { hold = setTimeout(function () { hold = null; edit(true); it.__held = true; }, 480); return; }
+        drag = { el: it, id: e.pointerId, on: false };
+      });
+      g.addEventListener('pointermove', function (e) {
+        if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { clearTimeout(hold); hold = null; }
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.on) { if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return; drag.on = true; var r = drag.el.getBoundingClientRect(); drag.nl = r.left; drag.nt = r.top; drag.ox = sx - r.left; drag.oy = sy - r.top;
+          drag.el.classList.add('soc-drag'); try { g.setPointerCapture(e.pointerId); } catch (x) {} }
+        e.preventDefault();
+        var put = function () { drag.el.style.transform = 'translate(' + (e.clientX - drag.ox - drag.nl) + 'px,' + (e.clientY - drag.oy - drag.nt) + 'px) scale(1.06)'; };
+        put();
+        drag.el.style.visibility = 'hidden';
+        var over = document.elementFromPoint(e.clientX, e.clientY); over = over && over.closest('.soc-i');
+        drag.el.style.visibility = '';
+        if (over && over !== drag.el && over.parentNode === g) {
+          var all = $$('.soc-i', g), a = all.indexOf(drag.el), b = all.indexOf(over);
+          g.insertBefore(drag.el, a < b ? over.nextSibling : over);
+          drag.el.style.transform = ''; var r1 = drag.el.getBoundingClientRect(); drag.nl = r1.left; drag.nt = r1.top; put();
+        }
+      }, { passive: false });
+      var end = function (e) {
+        if (hold) { clearTimeout(hold); hold = null; }
+        if (!drag || (e && e.pointerId !== drag.id)) return; var d = drag; drag = null;
+        if (d.on) { d.el.classList.remove('soc-drag'); d.el.style.transform = ''; d.el.__moved = true; saveLay(); }
+      };
+      g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+      g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
     s.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-lib]'); if (t) { lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); g.scrollTop = 0; D.track('social:' + lib); return; }
+      var rm = e.target.closest('[data-srm]'); if (rm) { var el = rm.closest('.soc-i'), k = el.dataset.k, L = lays[lib] || (lays[lib] = { hide: [], ord: [] });
+        L.hide = (L.hide || []).concat([k]); el.classList.add('soc-out');
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); saveLay(); }, 220);
+        toast('Removed from ' + (lib === 'sell' ? 'Selling' : 'Recruiting'), 'Undo', function () { L.hide = L.hide.filter(function (h) { return h !== k; }); paint(); saveLay(); });
+        return; }
+      var held = e.target.closest('.soc-i'); if (held && (held.__held || held.__moved)) { held.__held = held.__moved = false; return; }
+      if (editing && !e.target.closest('[data-lib],[data-sadd],.soc-done,.x')) { if (!e.target.closest('.soc-i')) edit(false); return; }
+      var t = e.target.closest('[data-lib]'); if (t) { edit(false); lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); g.scrollTop = 0; D.track('social:' + lib); return; }
       if (e.target.closest('[data-sadd]')) { socAdd(lib, function () { D.social().then(function (l) { added = l; paint(); }); }); return; }
       var i = e.target.closest('[data-si]'); if (i) socView(g._l[+i.dataset.si], function () { D.social().then(function (l) { added = l; paint(); }); });
     });
@@ -726,7 +806,7 @@
   function socView(x, changed) {
     var blob = null, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
     v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
-      '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '" controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
+      '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
       '<div class="soc-vb">' + (x.cap ? '<p class="soc-cap">' + esc(x.cap) + '</p>' : '') +
       '<div class="soc-act"><button type="button" class="pz-go2" data-sa="share">' + ic('send') + '<span>Share</span></button>' +
       '<a class="pz-chip" data-sa="save" href="' + esc(x.u) + '" download="' + esc(x.n) + '">' + ic('down') + '<span>Save</span></a>' +
@@ -746,6 +826,7 @@
       if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(er.message || 'Couldn’t remove it. Try again.'); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
+        if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           copy(true);   /* most apps drop the text when a photo is shared: the caption is on the clipboard to paste */
           navigator.share({ files: [file] }).then(function () { if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
@@ -872,12 +953,56 @@
     post({ shp: 'embed-ready' });
     if (q && q[1] !== 'idle') setTimeout(function () { open(q[1], g && +g[1], tq && tq[1]); }, 60);
   }
+  /* ---------- calendar: admins and up add events (everyone or chosen divisions) and remove any event ---------- */
+  function calLoad() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d); }, function () {}); }
+  function calSetup() {
+    document.documentElement.classList.toggle('shp-caled', lv() >= 2);
+    calLoad();
+    window.shpcCalAdd = calAdd;
+    window.shpcCalRemove = function (o) {
+      D.calRemove(o).then(function () { calLoad(); toast('Removed from the calendar', o.id == null ? 'Undo' : null, o.id == null ? function () { D.calRestore(o.key).then(calLoad); } : null); },
+        function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
+    };
+  }
+  function calAdd(day) {
+    if (lv() < 2) return;
+    var kinds = window.shpcCalKinds ? shpcCalKinds() : [['event', 'Events']];
+    var s = sheet('Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
+      '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
+      '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
+      '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Add to calendar</button></form>', 'sm nann');
+    var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
+    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = 'Add to calendar'; }
+    s.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-ck]'); if (k) { $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); return; }
+      var d = e.target.closest('[data-dv]'); if (d) {
+        if (!d.dataset.dv) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
+        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var any = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
+        er.classList.remove('on'); }
+    });
+    s.addEventListener('input', function () { er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      var t = f.t.value.trim(), sd = f.s.value, ed = f.e.value;
+      if (!t) { fail('Add a title'); f.t.focus(); return; }
+      if (!sd) { fail('Pick the day it starts'); return; }
+      if (ed && ed < sd) { fail('It can\u2019t end before it starts'); return; }
+      var ck = $('[data-ck][aria-checked="true"]', s), divs = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
+      go.setAttribute('aria-busy', 'true'); go.textContent = 'Adding\u2026';
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, divs: divs }).then(function () {
+        closeSheet(s); calLoad(); toast('Added to the calendar' + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
+      }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
+    });
+    setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);
+  }
   function boot(me) {
     ME = me; body.classList.add('pz-in-ok');
     locks(); menu(); cacheMe();
     wnSetup();
     if (EMB) { embed(); return; }
-    annPlus();
+    annPlus(); calSetup();
     if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */

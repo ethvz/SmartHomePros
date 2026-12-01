@@ -168,11 +168,11 @@
   function arloTwin() {
     const v = Q('#ocArloVid'); if (!v) return; let t = Q('#ocArloVid2');
     if (!isPP()) { if (t) t.pause(); return; }
-    if (!t) { t = v.cloneNode(false); t.id = 'ocArloVid2'; t.removeAttribute('style'); t.muted = true; v.after(t);
+    if (!t) { t = v.cloneNode(false); t.id = 'ocArloVid2'; t.removeAttribute('style'); t.muted = true; t.classList.add('rdy'); v.after(t);
       const sync = () => { if (!isPP()) return; if (Math.abs(t.currentTime - v.currentTime) > .12) { try { t.currentTime = v.currentTime; } catch (e) {} }
         if (v.paused !== t.paused) v.paused ? t.pause() : t.play().catch(() => {}); };
       ['play', 'pause', 'seeked', 'timeupdate'].forEach(ev => v.addEventListener(ev, sync)); }
-    if (!t.src && v.currentSrc) t.src = v.currentSrc;
+    if (v.currentSrc && t.src !== v.currentSrc) t.src = v.currentSrc;
   }
 
   /* ---------- focal points: every hero gallery photo (and the DBCP hero video) is cropped so the product sits in the

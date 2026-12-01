@@ -101,7 +101,7 @@ html.ipp :is(#ocScroll,#dbScroll) .dbwell{width:150px!important;height:calc(100%
 
 /* OCP vs Arlo: the split clip shown whole across the content width (as in landscape; a second synced copy halved the frame rate),
    each side labelled, the reasons below */
-html.ipp #ocArlo{--vw:calc(1032px - var(--gx) - 66px);--vh:calc(var(--vw) * .36);--vt:calc(var(--bT) + 210px + max(0px,(var(--H) - var(--bT) - var(--bF) - 210px - var(--vh) - 320px) / 4))}
+html.ipp #ocArlo{--vw:calc(1032px - var(--gx) - 66px);--vh:calc(var(--vw) * .31);--vt:calc(var(--bT) + 210px + max(0px,(var(--H) - var(--bT) - var(--bF) - 210px - var(--vh) - 320px) / 4))}
 html.ipp #ocArlo h2{left:calc(var(--gx) + 44px)!important;top:calc(var(--bT) + 24px)!important;font-size:58px!important;gap:22px!important}
 html.ipp #ocArlo h2 i{width:90px!important}
 html.ipp #ocArlo .ocar-back{left:calc(var(--gx) + 44px)!important;right:auto!important;top:calc(var(--bT) + 116px)!important}
@@ -242,3 +242,9 @@ html.ipp #dbVs{--ih:calc((2 * var(--iw) + 20px) * .4774)}
 html.ipp #dbVs .dbvs-v{left:calc(var(--gx) + 30px)!important;top:var(--it)!important;width:calc(2 * var(--iw) + 20px)!important;height:var(--ih)!important}
 html.ipp #dbVs .dbwc-c{width:calc(100% - 64px)!important}
 html.ipp #dbVs .dbwc-im img{max-height:520px}
+
+/* outdoor compare proof card (upright iPad): text above, the footage below */
+html.ipp #ocArlo .ocwc .dbwc-c{width:calc(100% - 64px)!important;height:auto;max-height:calc(100% - 120px);flex-direction:column;gap:22px;overflow:auto}
+html.ipp #ocArlo .ocwc-m{width:100%;padding-top:0}
+html.ipp #ocArlo .ocwc-pg{width:100%;height:560px;flex:none}
+html.ipp #ocArlo .ocwc-f{margin-top:8px}
