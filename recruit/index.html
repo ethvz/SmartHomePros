@@ -221,11 +221,6 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* (solid behind the menu row and the section dots row, so nothing scrolls through the dots; then a short fade) */
   html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 160px); z-index: -1; pointer-events: none;
     background: linear-gradient(180deg, rgba(0,0,0,.97) 0px, rgba(0,0,0,.95) calc(var(--sat, 0px) + 110px), rgba(0,0,0,.62) calc(var(--sat, 0px) + 132px), rgba(0,0,0,0) 100%); }
-  /* (with a hole where the section's Sales rules / star buttons sit in the dots row, so they don't look switched off under it) */
-  html.pph #phdr.on::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23h)' mask='url(%23m)'/%3E%3C/svg%3E"), linear-gradient(#000 0 0); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23h)' mask='url(%23m)'/%3E%3C/svg%3E"), linear-gradient(#000 0 0);
-    -webkit-mask-size: max(0px, 100vw - var(--fvl, 150vw) + 24px) 76px, 100% 100%; mask-size: max(0px, 100vw - var(--fvl, 150vw) + 24px) 76px, 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-    -webkit-mask-position: calc(var(--fvl, 150vw) - 24px) calc(var(--sat, 0px) + 46px), 0 0; mask-position: calc(var(--fvl, 150vw) - 24px) calc(var(--sat, 0px) + 46px), 0 0;
-    -webkit-mask-composite: xor; mask-composite: exclude; }
   /* (its own layer under the tab bar: drawn inside the bar it covered the bar's white glass and made the labels unreadable) */
   #pband { display: none; }
   html.pph #pband.on { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--sab, 0px) + 92px); z-index: 69; pointer-events: none;
@@ -656,6 +651,23 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .board .tlw p[data-name$="description"] { rotate: -90deg; left: 638px !important; top: 326px !important; width: 440px !important; font-size: 20px !important; line-height: 26px !important; }
   #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--sat, 0px) + 64px); width: 38px; height: 38px; border-radius: 19px; border: 1px solid rgba(5,229,175,.55); background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
+  /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
+     icons; drawn inside the scaled page they came out soft). Each one presses the section's own button. */
+  #phdr .ph-fav { position: absolute; right: 12px; top: calc(var(--sat, 0px) + 64px); height: 38px; display: flex; gap: 8px; }
+  #phdr .ph-fav[hidden] { display: none; }
+  #phdr .ph-fav button { position: relative; flex: none; height: 38px; min-width: 38px; padding: 0; border-radius: 19px; border: 1px solid rgba(255,255,255,.22);
+    background: rgba(28,31,31,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px;
+    font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+    transition: transform .18s ease, background .25s ease, border-color .25s ease; -webkit-tap-highlight-color: transparent; }
+  #phdr .ph-fav button::after { content: ''; position: absolute; inset: -6px -3px; }
+  #phdr .ph-fav button.ffp { padding: 0 14px 0 12px; }
+  #phdr .ph-fav button svg { width: 15px; height: 15px; display: block; overflow: visible; flex: none; }
+  #phdr .ph-fav button.ffp svg { width: 14px; height: 14px; }
+  #phdr .ph-fav button svg path { fill: none; stroke: #fff; stroke-width: 1.7; }
+  #phdr .ph-fav button.on { border-color: rgba(var(--acr, 5,229,175),.8); background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
+  #phdr .ph-fav button.on svg path { fill: rgb(var(--acr, 5,229,175)); stroke: rgb(var(--acr, 5,229,175)); }
+  #phdr .ph-fav button:active { transform: scale(.9); }
+  html.pph .layer .board .favw { visibility: hidden !important; }
   /* iPhone upright, section menu closed: its progress line lies sideways next to the button (a dot per section, filled up to
      where you are); opening swings it down 90° around the button into the full menu with its names */
   #phdr .ph-prog { position: absolute; left: var(--pl, 64px); top: calc(var(--sat, 0px) + 64px + 19px); height: 0; width: var(--pw, 150px); pointer-events: none; transform-origin: calc(31px - var(--pl, 64px)) 0; transition: scale .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; }
@@ -3657,11 +3669,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   document.addEventListener('input', e => { const i = e.target; if (!i || i.tagName !== 'INPUT' || i.type !== 'number' || !i.closest('.board')) return;
     const l = i.getAttribute('aria-label') || '', max = /PRMR/.test(l) ? 999 : /Percent/.test(l) ? 100 : /Investment|deductions|other earnings/.test(l) ? 99999 : 9999;
     const v = parseFloat(i.value); if (isFinite(v) && v > max) i.value = String(max); }, true);
+  // the section's Sales rules / star (and Custom flow edit) buttons, copied into the header at real size; rebuilt only when they change
+  function phFav(src) {
+    const box = phdr.querySelector('.ph-fav'), key = src.map(e => e.className + '|' + (e.getAttribute('aria-label') || '') + '|' + e.innerHTML.length).join('~');
+    box.hidden = !src.length; if (box.__k === key && src.every((e, i) => box.children[i] && box.children[i].__src === e)) return; box.__k = key;
+    box.textContent = '';
+    src.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.className = e.className.replace(/\bfav\b/, '').trim(); b.innerHTML = e.innerHTML; b.__src = e;
+      const l = e.getAttribute('aria-label'); if (l) b.setAttribute('aria-label', l); if (e.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', e.getAttribute('aria-pressed'));
+      b.addEventListener('click', ev => { ev.stopPropagation(); e.click(); box.__k = ''; setTimeout(phdrSync, 30); setTimeout(phdrSync, 300); }); box.appendChild(b); });
+  }
   function phdrSync() {
     const L = current && current.layer, on = pphOn() && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]');
     if (!phdr) {
       phdr = document.createElement('div'); phdr.id = 'phdr';
-      phdr.innerHTML = '<div class="ph-fix"><button class="ph-menu" type="button" aria-label="Open menu"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1 1h20M1 8h20M1 15h20"/></svg></button><img class="ph-logo" alt="Vivint home"></div><div class="ph-scroll"></div><div class="ph-prog" aria-hidden="true"></div><button class="ph-sec" type="button" aria-label="Sections on this page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#05E5AF" stroke-width="1.8" stroke-linecap="round"><circle cx="3" cy="3.5" r="1.2" fill="#05E5AF" stroke="none"/><circle cx="3" cy="8" r="1.2" fill="#05E5AF" stroke="none"/><circle cx="3" cy="12.5" r="1.2" fill="#05E5AF" stroke="none"/><path d="M7 3.5h7M7 8h7M7 12.5h7"/></svg></button>';
+      phdr.innerHTML = '<div class="ph-fix"><button class="ph-menu" type="button" aria-label="Open menu"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1 1h20M1 8h20M1 15h20"/></svg></button><img class="ph-logo" alt="Vivint home"></div><div class="ph-scroll"></div><div class="ph-prog" aria-hidden="true"></div><div class="ph-fav" hidden></div><button class="ph-sec" type="button" aria-label="Sections on this page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#05E5AF" stroke-width="1.8" stroke-linecap="round"><circle cx="3" cy="3.5" r="1.2" fill="#05E5AF" stroke="none"/><circle cx="3" cy="8" r="1.2" fill="#05E5AF" stroke="none"/><circle cx="3" cy="12.5" r="1.2" fill="#05E5AF" stroke="none"/><path d="M7 3.5h7M7 8h7M7 12.5h7"/></svg></button>';
       document.body.appendChild(phdr);
       // hidden (idle): a tap anywhere on it only brings it back
       phdr.addEventListener('pointerdown', e => { if (!phdr.classList.contains('idle')) return; e.preventDefault(); e.stopPropagation(); const i = current && current.layer && current.layer._inst; phdr.__woke = Date.now(); if (i) { i.setState({ hdrHide: false }); if (i.hdrKick) i.hdrKick(); } }, true);
@@ -3685,8 +3706,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const keepA = a => !L._keep || L._keep.has((a.getAttribute('href') || '').slice(5));
     { const pg = phdr.querySelector('.ph-prog'), nav = L.querySelector('.board nav'), as = nav ? [...nav.querySelectorAll('a')].filter(keepA).sort((p, q) => (parseFloat(p.style.top) || 0) - (parseFloat(q.style.top) || 0)) : [];   // (top to bottom as drawn: a reordered flow keeps the page's order in the markup)
       pg.hidden = !as.length;
-      const fl = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140; }).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.top < 160).map(r => r.left);
-      { const v = fl.length ? Math.round(Math.min(...fl) - 6) + 'px' : '150vw'; if (phdr.__fvl !== v) { phdr.__fvl = v; phdr.style.setProperty('--fvl', v); } }   // (the header's dark band leaves the section's Sales rules / star buttons uncovered)
+      const src = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140 && e.getBoundingClientRect().width > 0; });
+      phFav(src);
+      const fl = src.length ? [...phdr.querySelectorAll('.ph-fav button')].map(b => b.getBoundingClientRect().left) : [];
       if (as.length) {
         const st = as.map(a => { const d = a.querySelector('span > span'), ds = d ? d.getAttribute('style') || '' : ''; return { f: /background: #05E5AF/i.test(ds), y: parseFloat(a.style.top) + 22 }; });
         const W = innerWidth, inset = 64, w = Math.max(60, (fl.length ? Math.min(...fl) : W - 50) - 14 - inset), n = st.length, step = n > 1 ? w / (n - 1) : 0;
