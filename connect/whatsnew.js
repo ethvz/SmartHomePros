@@ -6,6 +6,9 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: '3D Home from any product', s: 'Every Fast Pitch product page has the Tiles | 3D Home switch: pick 3D Home to see that product in the house.', go: 'pitch:dbcp' },
+  { d: '2026-12-02', t: 'Springy carousels', s: 'Guests and Incentive trips swipe smoothly and always land on a card; tap a side card to bring it forward.', go: 'recruit:guests' },
+  { d: '2026-12-02', t: 'Brighter photos', s: 'Lighter fades across Fast Pitch and Fast Recruit, so the photos fill the screen. Sales rules is now a round button under the star.', go: 'recruit:why-vivint' },
   { d: '2026-12-02', t: 'Usage insights', s: 'Admin > Insights shows time in each app, top sections, Custom flow favorites, devices and peak hours; People shows each person’s time today, this week and all time.', go: 'shp:admin', lv: 1 },
   { d: '2026-12-02', t: 'Realistic 3D Home', s: 'Lights glow, windows and car paint reflect the night sky, and furniture casts soft contact shadows.', go: 'pitch:3d' },
   { d: '2026-12-01', t: 'Swipe between products', s: 'On any Fast Pitch product page, swipe in from the left or right edge for the previous or next product.', go: 'pitch:dbcp' },

@@ -91,7 +91,7 @@ html.pp #p-awards .aw-row .nl{width:78px;height:56px}
 /* ================= INSTALL: upright photo, installer centred, copy on a bottom scrim ================= */
 html.pp #p-install .lh-media,html.pp #p-install .lh-scrim{left:0!important;width:100%!important;height:100%!important}
 html.pp #p-install .lh-ph{width:100%!important;height:100%!important;object-position:61% 38%!important}
-html.pp #p-install .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 12%,rgba(0,0,0,0) 48%,rgba(0,0,0,.5) 66%,rgba(0,0,0,.82) 100%)!important}
+html.pp #p-install .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.12) 0,rgba(0,0,0,0) 10%,rgba(0,0,0,0) 50%,rgba(0,0,0,.32) 68%,rgba(0,0,0,.56) 100%)!important}
 html.pp #p-install .lh-txt{left:32px;right:32px;width:auto;bottom:calc(68px + 44px)}
 html.pp #p-install .lh-txt .eb{font-size:15px;margin-bottom:14px}
 html.pp #p-install .lh-txt h1{font-size:78px;letter-spacing:-2.4px}

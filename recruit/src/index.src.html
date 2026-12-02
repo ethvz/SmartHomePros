@@ -125,6 +125,7 @@
   html.safe .secdn svg { animation: none !important; }
   @keyframes secdnBlink { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
   .board .hsc { pointer-events: auto; touch-action: pan-x pan-y; scrollbar-width: none; }
+  .board .hsc[data-cfn] { scroll-snap-type: none !important; touch-action: pan-y !important; }   /* 3D card carousels: setupCardSwipe moves them */
   /* inner lists that scroll up and down on their own (US salaries ages): Safari only scrolls a box the finger can actually touch */
   .board [data-vscroll], .board [data-name="Income rows"] { pointer-events: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .board [data-vscroll][data-vchain], .board [data-name="Income rows"] { overscroll-behavior-y: auto; }   /* lists that hand the swipe back to the page at their ends */
@@ -198,7 +199,7 @@
   /* iPhone: content scrolling under the header (corner menu, FAQs, Guide, section dots) or the tab bar fades into black */
   /* (solid behind the menu row and the section dots row, so nothing scrolls through the dots; then a short fade) */
   html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 160px); z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,.97) 0px, rgba(0,0,0,.95) calc(var(--sat, 0px) + 110px), rgba(0,0,0,.62) calc(var(--sat, 0px) + 132px), rgba(0,0,0,0) 100%); }
+    background: linear-gradient(180deg, rgba(0,0,0,.62) 0px, rgba(0,0,0,.5) calc(var(--sat, 0px) + 104px), rgba(0,0,0,.2) calc(var(--sat, 0px) + 128px), rgba(0,0,0,0) 100%); }
   /* (its own layer under the tab bar: drawn inside the bar it covered the bar's white glass and made the labels unreadable) */
   #pband { display: none; }
   html.pph #pband.on { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--sab, 0px) + 92px); z-index: 69; pointer-events: none;
@@ -224,8 +225,8 @@
   html:not(.pph) .layer .board section[id^="sec-"]:last-child { margin-bottom: calc(var(--shpn-foot, 0px) * var(--isc, 1)); }
   /* iPad upright: like iPad landscape, the section photo fills the whole screen behind the content (not just the top) */
   html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-name^="Background"] > :is([data-pb], [data-pf]) { top: 0 !important; height: 100% !important; }
-  html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pb]::before { background: linear-gradient(180deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.12) 55%, rgba(0,0,0,.6) 84%, rgba(0,0,0,.9) 100%) !important; }
-  html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.18) 60%, rgba(0,0,0,.55) 85%, rgba(0,0,0,.85) 100%) !important; }
+  html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pb]::before { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 60%, rgba(0,0,0,.34) 86%, rgba(0,0,0,.55) 100%) !important; }
+  html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.08) 62%, rgba(0,0,0,.3) 86%, rgba(0,0,0,.5) 100%) !important; }
   /* phones: only render the sections near the screen */
   .board section[id^="sec-"] { content-visibility: auto; }
   .stk-in > section[id^="sec-"] { content-visibility: visible; }   /* (inside the scaled holder browsers misjudge which sections are on screen) */
@@ -366,11 +367,11 @@
   html.pph .favw { right: calc(var(--isc, 1) * 12px) !important; transform-origin: 100% 0; }
   /* product tiles re-cut shorter in portrait: their pictures shrink to fit */
   html.pstack .pdtile img { height: auto !important; max-height: 100% !important; }
-  /* portrait: background photos keep only their bottom fade (side and top fades go; a light even dim stays for the text) */
+  /* portrait: background photos keep only a short bottom blend into the black below (side and top fades go; a faint even dim stays for the text) */
   html.port:not(.pland) .board section[id^="sec-"] [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Fade to black"], [data-name="Scrim"], [data-name="Sky shade"], [data-name="Photo fade"]) {
-    background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.3) 74%, rgba(0,0,0,.75) 90%, #000 100%) !important; }
+    background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.1) 76%, rgba(0,0,0,.5) 92%, rgba(0,0,0,.85) 100%) !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] [data-name^="Photo"] { opacity: 1 !important; }
-  html.port:not(.pland) #sec-environment [data-name^="Background"] > :is([data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"]) { background: linear-gradient(180deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.12) 74%, rgba(0,0,0,.65) 90%, #000 100%) !important; }
+  html.port:not(.pland) #sec-environment [data-name^="Background"] > :is([data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"]) { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 76%, rgba(0,0,0,.45) 92%, rgba(0,0,0,.85) 100%) !important; }
   /* upright, Sales tools: a band is opened in the copy (before "Best-in-class apps") and the iPads sit in it, mid-screen */
   html.pstack #sec-sales-tools [data-name="Kit copy"] > p:nth-of-type(2) { margin-top: 400px !important; }
   /* iPhone upright: background photos fade only at the bottom (no top or side fades) */
@@ -378,25 +379,25 @@
      and fades into black at the bottom; its shades stretch with it */
   html.pstack .board section[id^="sec-"] [data-name^="Background"] > :is([data-pb], [data-pf]) { top: 0 !important; height: calc(var(--SH, 2048px) * 0.64) !important; }
   html.pstack .board section[id^="sec-"] [data-pb] > img { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 50% !important; }
-  html.pstack .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 74%, rgba(0,0,0,.7) 90%, #000 100%); }
+  html.pstack .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 74%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.5) 100%); }
   /* iPhone sideways: every section photo fills the whole screen (no side fades, no left-hand shading) and fades to
      black only along the bottom; an even light dim keeps the text readable */
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pb] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html.pland .board section[id^="sec-"] [data-pb] > img { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 50% !important; }
   html.pland .board section[id^="sec-"] [data-pb]::after { display: none !important; }
   html.pland .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 76%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.55) 100%); }
-  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.3) 74%, rgba(0,0,0,.55) 100%) !important; }
+  html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,.16) 74%, rgba(0,0,0,.34) 100%) !important; }
   html.pland .board section[id^="sec-"] [data-name^="Background"] [data-pf="g"]:not([data-name^="Background"] > *) { background: none !important; }
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] ~ [data-pf="g"] { background: none !important; }   /* (a second shade adds no extra dim) */
   html.pland .board section[id^="sec-"] [data-pf="m"] { -webkit-mask-image: none !important; mask-image: none !important; }   /* (no masks sideways: they cost a second full-size copy of the photo) */
-  html.pstack .board [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 74%, rgba(0,0,0,.7) 90%, #000 100%) !important; }
+  html.pstack .board [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 74%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.5) 100%) !important; }
   /* upright: each page's title screen keeps its photo the full height of the screen, fading to black only at the very bottom */
   html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-name^="Background"] > :is([data-pb], [data-pf]) { height: calc(var(--SH, 2048px) * 1) !important; }
   /* Experience title photo: its bottom third is dark stage floor, so it is drawn taller from the top and the dark part runs off the bottom */
   html.pstack .board #sec-experience [data-name^="Background"] > [data-pb] { overflow: hidden !important; }
   html.pstack .board #sec-experience [data-pb] > img { height: 138% !important; object-position: 50% 0% !important; }
-  html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pb]::before { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, rgba(0,0,0,.7) 94%, #000 100%); }
-  html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, rgba(0,0,0,.7) 94%, #000 100%) !important; }
+  html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pb]::before { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, rgba(0,0,0,.3) 94%, rgba(0,0,0,.45) 100%); }
+  html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, rgba(0,0,0,.3) 94%, rgba(0,0,0,.45) 100%) !important; }
   html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pf="m"] { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%) !important; }
   html.pstack .board [data-pf="m"] { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%) !important; }
   html.pph .board :has(> .pbgw)::after { display: none !important; }   /* (no side fades on iPhones upright) */
@@ -631,16 +632,18 @@
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
   /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
      icons; drawn inside the scaled page they came out soft). Each one presses the section's own button. */
-  #phdr .ph-fav { position: absolute; right: 12px; top: calc(var(--sat, 0px) + 64px); height: 38px; display: flex; gap: 8px; }
+  #phdr .ph-fav { position: absolute; right: 12px; top: calc(var(--sat, 0px) + 64px); width: 38px; display: flex; flex-direction: column; gap: 8px; }
+  /* the star on top, Sales rules (a round icon) right under it: the header row never changes width from section to section */
+  #phdr .ph-fav .fstar { order: -1; }
   #phdr .ph-fav[hidden] { display: none; }
   #phdr .ph-fav button { position: relative; flex: none; height: 38px; min-width: 38px; padding: 0; border-radius: 19px; border: 1px solid rgba(255,255,255,.22);
     background: rgba(28,31,31,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px;
     font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
     transition: transform .18s ease, background .25s ease, border-color .25s ease; -webkit-tap-highlight-color: transparent; }
   #phdr .ph-fav button::after { content: ''; position: absolute; inset: -6px -3px; }
-  #phdr .ph-fav button.ffp { padding: 0 14px 0 12px; }
+  #phdr .ph-fav button.ffp { width: 38px; padding: 0; } #phdr .ph-fav button.ffp span { display: none; }
   #phdr .ph-fav button svg { width: 15px; height: 15px; display: block; overflow: visible; flex: none; }
-  #phdr .ph-fav button.ffp svg { width: 14px; height: 14px; }
+  #phdr .ph-fav button.ffp svg { width: 16px; height: 16px; }
   #phdr .ph-fav button svg path { fill: none; stroke: #fff; stroke-width: 1.7; }
   #phdr .ph-fav button.on { border-color: rgba(var(--acr, 5,229,175),.8); background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button.on svg path { fill: rgb(var(--acr, 5,229,175)); stroke: rgb(var(--acr, 5,229,175)); }
@@ -1264,9 +1267,9 @@
   /* upright phone: same spot as on iPad, just under the header of the section on screen */
   /* soft edges: section photos melt into black instead of ending on a hard line as you scroll. Drawn as a black gradient
      on top (not a mask): masks make iPhones keep an extra full-size copy of every photo layer in memory */
-  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after, .board section[id^="sec-"] > div[data-name^="Background"]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.5) 0px, rgba(0,0,0,0) 110px, rgba(0,0,0,0) calc(100% - 130px), rgba(0,0,0,.6) 100%); }
-  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after { background: linear-gradient(180deg, rgba(0,0,0,.55) 0px, rgba(0,0,0,0) 130px, rgba(0,0,0,0) calc(100% - 150px), rgba(0,0,0,.65) 100%); }
-  html.stack .board section[id^="sec-"] > div[data-name^="Background"]::after { background: linear-gradient(180deg, #000 0px, rgba(0,0,0,.65) 120px, rgba(0,0,0,0) 340px, rgba(0,0,0,0) calc(100% - 340px), rgba(0,0,0,.65) calc(100% - 120px), #000 100%); }
+  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after, .board section[id^="sec-"] > div[data-name^="Background"]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.18) 0px, rgba(0,0,0,0) 90px, rgba(0,0,0,0) calc(100% - 110px), rgba(0,0,0,.24) 100%); }
+  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after { background: linear-gradient(180deg, rgba(0,0,0,.22) 0px, rgba(0,0,0,0) 100px, rgba(0,0,0,0) calc(100% - 120px), rgba(0,0,0,.3) 100%); }
+  html.stack .board section[id^="sec-"] > div[data-name^="Background"]::after { background: linear-gradient(180deg, rgba(0,0,0,.5) 0px, rgba(0,0,0,.2) 100px, rgba(0,0,0,0) 220px, rgba(0,0,0,0) calc(100% - 220px), rgba(0,0,0,.2) calc(100% - 100px), rgba(0,0,0,.5) 100%); }
   html.stack .favw, html.phone:not(.pland) .favw { top: calc(96px + var(--dyh, 0px)); right: 26px; }
   html.pland .favw { scale: var(--CS, 1); top: 140px; right: calc(26px + var(--MXR, 0px)); }
   html.pland .board section[id^="sec-"] > .favpin > .favw { top: var(--fvt, 140px); right: var(--fvr, calc(26px + var(--MXR, 0px))); }   /* (sideways phone: in the bottom row, just left of Create Custom Flow; alignFlowRow) */
@@ -1308,8 +1311,11 @@
   .board p.hot[data-name^="("], .board .pgflow { text-shadow: 0 1px 8px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.45); }
   .fav svg { width: 16px; height: 16px; display: block; overflow: visible; }
   /* fine print: small pill beside the star, opens the rules behind the section */
-  .fav.ffp { width: auto; padding: 0 12px 0 10px; border-radius: 18px; display: flex; align-items: center; gap: 6px; color: #fff; font: 600 11px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-  .fav.ffp svg { width: 14px; height: 14px; }
+  /* Sales rules: a round icon button right under the star (every size; the sideways phone keeps its one bottom row) */
+  .favw { flex-direction: column; align-items: center; } .favw > .fstar { order: -1; }
+  html.pland .favw { flex-direction: row; }
+  .fav.ffp { color: #fff; } .fav.ffp span { display: none; }
+  .fav.ffp svg { width: 16px; height: 16px; }
   .fsheet.fp .fs-card { width: min(460px, calc(100vw - 32px)); }
   .fp-body { padding: 4px 16px 16px; }
   .fp-b { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.05); }
@@ -1898,6 +1904,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer.querySelectorAll('[data-hscroll]').forEach(h => { if (h._hs) return; h._hs = 1; noDrag(h); h.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation(); }, { passive: true }); });
     setupScrollGroups(layer);
     setupVirtual(layer);
+    setupCardSwipe(layer);
     // prefetch destinations
     (P.boards[fn].ia || []).forEach(x => { const t = x.dest && P.artboards[x.dest]; if (t) loadBoard(t.board); });
     return layer;
@@ -3689,7 +3696,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const fl = src.length ? [...phdr.querySelectorAll('.ph-fav button')].map(b => b.getBoundingClientRect().left) : [];
       if (as.length) {
         const st = as.map(a => { const d = a.querySelector('span > span'), ds = d ? d.getAttribute('style') || '' : ''; return { f: /background: #05E5AF/i.test(ds), y: parseFloat(a.style.top) + 22 }; });
-        const W = innerWidth, inset = 64, w = Math.max(60, (fl.length ? Math.min(...fl) : W - 50) - 14 - inset), n = st.length, step = n > 1 ? w / (n - 1) : 0;
+        const W = innerWidth, inset = 64, w = Math.max(60, (fl.length ? Math.min(...fl) : W - 50) - 14 - inset)   /* (the buttons are one 38px column: always W - 50) */, n = st.length, step = n > 1 ? w / (n - 1) : 0;
         const key = st.map(x => x.f ? 1 : 0).join('') + '|' + Math.round(w);
         if (pg.__k !== key) { pg.__k = key; pg.style.setProperty('--pw', w + 'px'); pg.style.setProperty('--pl', inset + 'px');
           const bs = pg.querySelectorAll('b');
@@ -4536,6 +4543,52 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const retryAll = () => failed.forEach(im => { if (!im.isConnected) { failed.delete(im); return; } if (!im.complete || !im.naturalWidth) retryImg(im, (im.__retry || 0) + 1); });
   addEventListener('online', retryAll);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retryAll(); });
+  // 3D card carousels (Incentive trips, Guests): your finger moves the cards 1:1, a flick carries on, and a spring always lands
+  // on a card with a little overshoot. (They used the browser's proximity snapping, which jumped between cards mid-swipe and
+  // fought iOS momentum: shaky, and the swipe seemed to switch off and on.) The board's own code still draws the cards from
+  // the strip's scrollLeft; this only decides where scrollLeft goes. Vertical drags still scroll the page.
+  function setupCardSwipe(layer) {
+    const ac = new AbortController(), o = { signal: ac.signal }; (layer._off = layer._off || []).push(() => ac.abort());
+    const RM = matchMedia('(prefers-reduced-motion: reduce)');
+    let g = null, sp = null;
+    const geo = h => { const r = h.getBoundingClientRect(); return { k: (r.width / (h.offsetWidth || 1)) || 1, step: +h.dataset.cfstep || 300, n: +h.dataset.cfn || 1 }; };
+    const put = (h, p) => { const q = geo(h); h.scrollLeft = Math.max(0, Math.min(q.n - 1, p)) * q.step; };
+    function spring(h, from, to, v) {   // damped spring, card units: ~0.5 s to settle, about 7% overshoot
+      if (sp) cancelAnimationFrame(sp.raf); if (RM.matches) { put(h, to); sp = null; return; }
+      const K = 210, C = 2 * 0.62 * Math.sqrt(K); let x = from, vel = v, t0 = performance.now();
+      sp = { h, raf: 0 };
+      const step = now => { const dt = Math.min(0.032, (now - t0) / 1000); t0 = now;
+        const a = -K * (x - to) - C * vel; vel += a * dt; x += vel * dt; put(h, x);
+        if (Math.abs(x - to) < 0.002 && Math.abs(vel) < 0.02) { put(h, to); sp = null; return; }
+        sp.raf = requestAnimationFrame(step); };
+      sp.raf = requestAnimationFrame(step);
+    }
+    const stop = () => { if (sp) { cancelAnimationFrame(sp.raf); sp = null; } };
+    layer.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.hsc[data-cfn]'); if (!h || !e.isPrimary || (e.pointerType === 'mouse' && e.button)) return;
+      stop(); const q = geo(h); g = { h, id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: h.scrollLeft / q.step, q, live: false, v: 0, lx: e.clientX, lt: e.timeStamp || performance.now(), moved: false }; }, Object.assign({ capture: true, passive: true }, o));
+    addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (!g.live) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; if (Math.abs(dy) > Math.abs(dx)) { g = null; return; } g.live = true; g.moved = true; }
+      const unit = g.q.step * g.q.k, t = e.timeStamp || performance.now();
+      if (t > g.lt) { g.v = g.v * 0.35 + (-(e.clientX - g.lx) / unit / ((t - g.lt) / 1000)) * 0.65; g.lx = e.clientX; g.lt = t; }
+      let p = g.p0 - dx / unit; const max = g.q.n - 1;
+      p = Math.max(0, Math.min(max, p));   // (the strip can't scroll past its ends)
+      put(g.h, p); }, Object.assign({ passive: true }, o));
+    const end = e => { if (!g || e.pointerId !== g.id) return; const G = g; g = null; if (!G.live) return;
+      const q = G.q, p = G.h.scrollLeft / q.step, v = (e.timeStamp || performance.now()) - G.lt > 90 ? 0 : G.v;   // (a finger that stopped before lifting has no fling)
+      let to = Math.round(p + Math.max(-6, Math.min(6, v * 0.2)));
+      if (to === Math.round(G.p0) && Math.abs(p - G.p0) > 0.18) to = Math.round(G.p0) + (p > G.p0 ? 1 : -1);   // a short deliberate swipe still moves one card
+      to = Math.max(0, Math.min(q.n - 1, to)); spring(G.h, p, to, v); G.h.__swiped = Date.now(); };
+    addEventListener('pointerup', end, Object.assign({ passive: true }, o)); addEventListener('pointercancel', end, Object.assign({ passive: true }, o));   // (window: a finger lifted anywhere still ends the swipe; removed with the page)
+    // a tap on a side card brings it to the front with the same spring (instead of the board's plain smooth scroll)
+    layer.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.hsc[data-cfn]'); if (!h) return;
+      if (Date.now() - (h.__swiped || 0) < 350) { e.stopImmediatePropagation(); return; }
+      const r = h.getBoundingClientRect(), q = geo(h), x = (e.clientX - r.left) / q.k - h.offsetWidth / 2, G0 = +(h.dataset.cfg || '360').split(',')[0];
+      if (Math.abs(x) < G0 * 0.55) return; e.stopImmediatePropagation();
+      const p = h.scrollLeft / q.step, to = Math.max(0, Math.min(q.n - 1, Math.round(p) + (x > 0 ? 1 : -1))); if (to !== Math.round(p)) spring(h, p, to, 0); }, Object.assign({ capture: true }, o));
+    // trackpad / mouse wheel: scrolls natively, then springs onto the nearest card
+    layer.addEventListener('scroll', e => { const h = e.target; if (!h.matches || !h.matches('.hsc[data-cfn]') || g || sp) return;
+      clearTimeout(h.__wt); h.__wt = setTimeout(() => { if (g || sp) return; const q = geo(h), p = h.scrollLeft / q.step, to = Math.round(p); if (Math.abs(p - to) > 0.01) spring(h, p, to, 0); }, 140); }, Object.assign({ capture: true, passive: true }, o));
+  }
   function setupVirtual(layer) {
     const sc = scrollerOf(layer);
     // phones: a picture is only kept while it is within about a screen of being visible — carousels (35 guest portraits,
