@@ -14,3 +14,6 @@ _artifact.manifest
 # iCloud conflict copies ("name 2.webp"): never commit or publish them
 * [0-9].*
 tools/sweep/last/
+
+# agents' work folders (committed by accident once, which broke every Pages deploy)
+.claude/worktrees/

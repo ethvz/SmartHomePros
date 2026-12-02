@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v426';
+let HW=1376; window.FPV='v427';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -6575,7 +6575,7 @@ html:not(.pp) #lpT .lpl .eb{line-height:16px}
 #bar #hmode button+button{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 0 50%/1px 16px no-repeat!important}
 #bar #hmode i,html.pp body #bar #hmode i{left:var(--hmi-x,14px)!important;width:var(--hmi-w,30px)!important;transform:none!important;bottom:4px!important;height:2.5px!important;transition:left .4s cubic-bezier(.22,1,.36,1),width .4s cubic-bezier(.22,1,.36,1)!important}
 /* the Tiles | 3D Home switch (home and product pages, every size): plain text buttons, never a pill: no backing, no sliding highlight; the picked one is mint, a soft shadow keeps the words readable over photos */
-#bar #hmode,html.pp body #bar #hmode,#tourBack.fm,#bar #tourBack.fm,#tourBack.fm.tbTop{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
+#bar #hmode,html.pp body #bar #hmode,body.hd3 #bar #hmode,html body.hd3 #bar #hmode,#tourBack.fm,#bar #tourBack.fm,#tourBack.fm.tbTop{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
 #bar #hmode i,html.pp body #bar #hmode i,#tourBack.fm i{display:none!important}
 #bar #hmode button,#tourBack.fm button{background:none!important;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
 #tourBack.fm button.on{color:#05E5AF}
