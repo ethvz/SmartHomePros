@@ -666,6 +666,17 @@ html:not(.pz-wset) .more .in { visibility: hidden; }   /* until the signed-in wi
 .wg[data-sz="xl"] { grid-column: 1 / -1; grid-row: span var(--rows, 4); }
 .wg[data-sz="xl"] > .wf, .wg[data-sz="xl"] > .wbig { display: none; }
 .wg[data-sz="xl"] > .wx { display: block; padding: clamp(16px, 2.6vmin, 24px) clamp(16px, 3vmin, 28px) clamp(18px, 3vmin, 28px); }
+/* full-size calendar: exactly as tall as the widget. Whole grid squares never match its content, so the calendar itself takes the
+   difference (Month rows stretch, Week / Day lists grow) instead of an empty band under Add to my calendar. .meas: its natural height (fit()) */
+#secCal[data-sz="xl"] > .wx { position: absolute; inset: 0; display: flex; flex-direction: column; }
+#secCal[data-sz="xl"] > .wx > * { flex: none; }
+#secCal[data-sz="xl"] > .wx > .pz-sub-b { align-self: flex-start; }   /* Add to my calendar keeps its own width */
+#secCal[data-sz="xl"] > .wx > .calv { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
+#secCal[data-sz="xl"] > .wx > .calv > .pg { flex: 1 0 auto; }
+#secCal[data-sz="xl"] > .wx > .calv > .pg:not(:has(> .wk)) { display: flex; flex-direction: column; }
+#secCal[data-sz="xl"] > .wx > .calv > .pg > :is(.wv, .dv) { flex: 1 0 auto; min-height: 0; }
+#secCal[data-sz="xl"].meas > .wx { position: static; display: block; }
+#secCal[data-sz="xl"].meas > .wx > .calv { display: block; }
 body.wedit .wg > .wx { pointer-events: none; }
 .wg > .wx { display: none; }
 .wf { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; padding: clamp(12px, 5.3cqw, 20px); display: flex; flex-direction: column; }
@@ -3311,7 +3322,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     items(grid).forEach(function (w) {
       if (w.dataset.sz !== 'xl') { if (w.style.getPropertyValue('--rows')) w.style.removeProperty('--rows'); return; }
       var x = $(':scope > .wx', w); if (!x) return;
-      var n = String(Math.max(1, Math.ceil((x.offsetHeight + gap) / (u + gap)))); if (w.style.getPropertyValue('--rows') !== n) w.style.setProperty('--rows', n);
+      var cal = w.id === 'secCal', h;   /* the calendar stretches into its rows (CSS above): measure it unstretched */
+      if (cal) w.classList.add('meas'); h = x.offsetHeight; if (cal) w.classList.remove('meas');
+      var n = String(Math.max(cal ? 3 : 1, Math.ceil((h + gap) / (u + gap)))); if (w.style.getPropertyValue('--rows') !== n) w.style.setProperty('--rows', n);
     });
   }
   window.shpcFit = fit;
