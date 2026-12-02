@@ -818,12 +818,13 @@
         if (ct && isFinite(ct.endTime) && a.playState === 'running') a.finish(); }); } catch (e) {}
       /* the whole app arrives as one piece, the same motion as a page change inside the apps: it rises a few pixels and grows
          from just under full size while it fades up out of the black (transform + opacity only, on the app's outer box, whose
-         own fit uses `transform`, so this uses `translate` / `scale`); the iPad side bar fades in with it */
+         own fit uses `transform`, so this uses `translate` / `scale`); the iPad side bar does not move */
       cov.classList.add('out'); setTimeout(function () { cov.remove(); }, 220);
       var box = document.getElementById('stage') || document.body, mine = [], D = 420, EZ = 'cubic-bezier(.22,1,.36,1)';
       try { box.style.willChange = 'transform,opacity';
         mine.push(box.animate([{ opacity: 0, translate: '0 18px', scale: '.965' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: D, easing: EZ, fill: 'backwards' })); } catch (e) {}
-      [].forEach.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner'), function (x) { try { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'backwards' }); } catch (e) {} });
+      /* the iPad side bar stays put (it is the same bar in every app): only the phone corner buttons fade in */
+      [].forEach.call(document.querySelectorAll('.shpn-corner'), function (x) { try { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'backwards' }); } catch (e) {} });
       /* the apps place things from measured boxes (on timers, too): while it moves, every box reads where it lands, so nothing is
          placed from a mid-flight spot and nothing jumps once it stops */
       if (!mine.length) return;

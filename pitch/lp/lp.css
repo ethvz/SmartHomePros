@@ -257,3 +257,4 @@
 #stage.lps #p-videos .vl2-c:not(.big) .pl{top:34%}
 #stage.lps #p-videos .vl2-c:not(.big) .mt{left:18px;right:18px;bottom:14px}
 #stage.lps #p-packages .pk-fine{white-space:nowrap}
+#stage.phl #allTiles .ht[data-k=shp2] img{scale:.78;translate:0 -12%}   /* its title sits under the hub, not on it */

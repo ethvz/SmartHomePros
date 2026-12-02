@@ -594,3 +594,5 @@ html.shpn-pinch .shpn-peek.ok { visibility: visible; }
 .shpn-pdim { position: fixed; inset: 0; z-index: 0; background: #000; pointer-events: none; }
 /* focus rings only for keyboards (the menu focuses its first item when it opens) */
 :is(.shpn-card, .shpn-rail, .shpn-corner, .shpn-dw) :focus:not(:focus-visible) { outline: none; }
+/* bar hidden: the floating glass bubbles keep a dark base, so their white icons read over light photos too */
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg, html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)), rgba(0, 0, 0, .38) !important; }

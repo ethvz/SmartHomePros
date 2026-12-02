@@ -200,8 +200,8 @@
   html:not(.pph) .layer.pinon.rowoff .board :is(.pdown, .pgflow) { opacity: 0 !important; pointer-events: none !important; }
   /* iPhone: content scrolling under the header (corner menu, FAQs, Guide, section dots) or the tab bar fades into black */
   /* (solid behind the menu row and the section dots row, so nothing scrolls through the dots; then a short fade) */
-  html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 160px); z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,.62) 0px, rgba(0,0,0,.5) calc(var(--sat, 0px) + 104px), rgba(0,0,0,.2) calc(var(--sat, 0px) + 128px), rgba(0,0,0,0) 100%); }
+  html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 120px); z-index: -1; pointer-events: none;   /* (a light fade, not a box: the buttons float) */
+    background: linear-gradient(180deg, rgba(0,0,0,.4) 0px, rgba(0,0,0,.26) calc(var(--sat, 0px) + 70px), rgba(0,0,0,0) 100%); }
   /* (its own layer under the tab bar: drawn inside the bar it covered the bar's white glass and made the labels unreadable) */
   #pband { display: none; }
   html.pph #pband.on { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--sab, 0px) + 92px); z-index: 69; pointer-events: none;
@@ -367,7 +367,7 @@
   html.pph .layer[data-fn="Main.dc.html"] .board .ptop > [aria-label="Open the onboarding tool"] { scale: calc(var(--isc, 1) * 1.08); transform-origin: 188px 0; }
   html.pph .layer[data-fn="Main.dc.html"] .board .ptop > [aria-label="Open FAQs"] { scale: calc(var(--isc, 1) * 1.08); transform-origin: 412px 0; }
   /* iPhone upright Home: the photo fades to black at the top and bottom, so it meets the black status-bar and home-bar strips without a hard edge */
-  html.pph .layer[data-fn="Main.dc.html"] .board [data-name="Background shade"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 4%, rgba(0,0,0,0) 13%, rgba(0,0,0,0) 84%, rgba(0,0,0,.35) 100%); }
+  html.pph .layer[data-fn="Main.dc.html"] .board [data-name="Background shade"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 9%, rgba(0,0,0,0) 84%, rgba(0,0,0,.35) 100%); }
   html.pph .favw { right: calc(var(--isc, 1) * 12px) !important; transform-origin: 100% 0; }
   /* product tiles re-cut shorter in portrait: their pictures shrink to fit */
   html.pstack .pdtile img { height: auto !important; max-height: 100% !important; }
@@ -3424,7 +3424,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       list.sort((a, b) => parseFloat(a.el.style.left) - parseFloat(b.el.style.left));
       const pageOrder = []; S.forEach(g => { if (pageOrder.indexOf(g.fn) < 0) pageOrder.push(g.fn); });   // your page order
       const vis = list.filter(o => inFlow.has(o.b)).sort((a, b) => pageOrder.indexOf(a.b) - pageOrder.indexOf(b.b)); list.forEach(o => { if (!inFlow.has(o.b)) o.el.classList.add('flowhide'); });
-      const BW = 150, total = vis.length * BW, x0 = Math.max(200, Math.min(733 - total / 2, 1150 - total));
+      /* each slot fits its word plus the ⌄ that hangs after it */
+      const BW = Math.max(150, ...vis.map(o => { const r = document.createRange(); r.selectNodeContents(o.el); const rw = r.getBoundingClientRect().width, k = o.el.offsetWidth ? o.el.getBoundingClientRect().width / o.el.offsetWidth : 0; return rw > 0 && k > 0 ? Math.ceil(rw / k) + 64 : 210; })), total = vis.length * BW, x0 = Math.max(200, Math.min(733 - total / 2, 1150 - total));
       vis.forEach((o, q) => { o.el.style.left = (x0 + q * BW) + 'px'; o.el.style.width = BW + 'px'; });
       return;   // (Exit custom flow lives beside the edit button on each section)
       const ref = vis[0] || list[0]; if (!ref) return;
