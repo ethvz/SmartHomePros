@@ -6,6 +6,13 @@
    - .shpn-dw        the menu card on the SHP page (Fast Pitch and Fast Recruit keep their own menus and get the selector).
    Motion: transform / opacity / clip-path only; reduced motion = fades. */
 
+/* iOS 26 Home Screen app (WebKit 301108): with viewport-fit=cover the window is drawn from the top but sized one status bar
+   short, a dead black band along the bottom, whenever the document is shorter than the screen. A document at least
+   screen-tall makes WebKit size it to the whole screen. Not inside the embed frames. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html:not(.shp-embed) { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))) !important; background: #000; }
+}
+
 :root {
   --shpn-g: 5, 229, 175;
   --shpn-e: cubic-bezier(.22, 1, .36, 1);
