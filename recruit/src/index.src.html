@@ -598,10 +598,13 @@
   #phdr .ph-p { padding: 0 9px; letter-spacing: .05em; margin-left: 0; font-size: 10px; height: 28px; line-height: 26px; }
   /* upright iPhones: GUIDE and ONBOARD NOW the same size and place as on Home (80 and 128 wide, 28.8 tall, right edge 12px in,
      like the bottom bar); no edge fade over them (they fit, nothing scrolls) */
-  html.pph #phdr .ph-scroll { padding-right: 12px; -webkit-mask-image: none; mask-image: none; }
-  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: 80px; height: 28.8px; line-height: 26.8px; padding: 0; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
-  html.pph #phdr .ph-p.g:not(.ic) { width: 128px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
-  html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: 5.6px; }
+  /* GUIDE / ONBOARD NOW size on upright iPhones, set once here: every page's header pills (#phdr) and Home's own (phHome reads
+     --phGW and --phR) use these, so changing them changes both */
+  html.pph { --phGW: 80px; --phOW: 128px; --phPH: 28.8px; --phGap: 5.6px; --phR: 12px; }
+  html.pph #phdr .ph-scroll { padding-right: var(--phR); -webkit-mask-image: none; mask-image: none; }
+  html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: var(--phGW); height: var(--phPH); line-height: calc(var(--phPH) - 2px); padding: 0; text-align: center; font-size: calc(var(--phPH) * .3472); font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
+  html.pph #phdr .ph-p.g:not(.ic) { width: var(--phOW); font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
+  html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: var(--phGap); }
   /* upright iPhone, FAQs: the intro stacks (heading, then its line at full width) and every size steps up to read at arm's length
      (the board is drawn ~1/3 size there: 34px questions came out ~11px) */
   html.pph #sec-faqs > div > div:nth-child(2) { flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; }
@@ -4271,7 +4274,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // (room on the left for the menu button and the logo beside it)
     const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0, crn = document.querySelector('.shpn-corner'), crr = crn && crn.getBoundingClientRect(), leftUsed = 58 + 90 + 12;
     const rowC = crr && crr.height ? crr.top + crr.height / 2 : sat + 29;   // (level with the Dashboard corner, which grows on wider iPhones)
-    if (hb) { const s = Math.min(0.85, (W - Math.round(W * 0.03) - leftUsed) / hb.w), Y = rowC - hb.h * s / 2; place(G.hdr, hb, W - Math.round(W * 0.03) - hb.w * s, Y, s); hMid = rowC; }   // (FAQs, Guide and Onboard now, clear of the menu button)
+    // (GUIDE / ONBOARD NOW: the same size and right edge as every other page's header pills, from the shared --phGW / --phR)
+    const gEl = B.querySelector('.ptop > [aria-label="Open the recruiting guide"]'), oEl = B.querySelector('.ptop > [aria-label="Open the onboarding tool"]'), gv = gEl && vis.get(gEl), ov = oEl && vis.get(oEl);
+    const hcs = getComputedStyle(document.documentElement), pGW = parseFloat(hcs.getPropertyValue('--phGW')) || 80, pR = parseFloat(hcs.getPropertyValue('--phR')) || 12;
+    if (hb && gv && gv.w && ov && ov.w) { const s = pGW / gv.w, Y = rowC - hb.h * s / 2; place(G.hdr, hb, W - pR - (ov.r - hb.x) * s, Y, s); hMid = rowC; }
+    else if (hb) { const s = Math.min(0.85, (W - Math.round(W * 0.03) - leftUsed) / hb.w), Y = rowC - hb.h * s / 2; place(G.hdr, hb, W - Math.round(W * 0.03) - hb.w * s, Y, s); hMid = rowC; }   // (FAQs, Guide and Onboard now, clear of the menu button)
     const mbb = box(G.mbt); if (mbb) { const s = 44 / mbb.w; place(G.mbt, mbb, 6, rowC - mbb.h * s / 2, s); }   // (the menu button the other pages have: 44px, 6px in)
     // (the logo: homeLogo() shows the header's own logo beside the menu button, as on every other page)
     // page menu on the left, NOT LIKE US on the right: side by side, the same height, centred on each other
