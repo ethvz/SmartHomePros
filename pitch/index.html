@@ -1306,6 +1306,7 @@ body.wcOn #barRight,body.wcOn #bar #hmode{opacity:0!important;pointer-events:non
 #prodBtn:active{transform:scale(.95)}
 #prodBtn svg{width:20px;height:20px}#prodBtn{font-size:17px!important}
 #bar.home #prodBtn{display:none}
+html.pp #bar #prodBtn,#stage.phl #bar #prodBtn{visibility:hidden!important;pointer-events:none!important}   /* (iPhone: no All Products button) */
 #bar:not(.home) #barRight.pnav{top:-498px!important}
 #psheet{position:absolute;left:0;right:0;bottom:0;height:356px;z-index:40;pointer-events:none}
 #psheet .dim{position:absolute;left:0;right:0;bottom:0;height:1032px;background:rgba(0,0,0,.5);opacity:0;transition:opacity .35s ease}
@@ -5380,7 +5381,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     if(!pb.offsetWidth) return; const s=tb.style, top=pb.offsetWidth<70; tb.classList.toggle('tbTop',top); document.body.classList.toggle('tb3top',top);
     const home=top?document.body:tbBar; if(tb.parentNode!==home) home.appendChild(tb);   /* (the footer is scaled on phones: the corner button lives on the page itself) */
     if(top){ ['right','bottom','height','borderRadius','fontSize','paddingLeft','paddingRight','gap'].forEach(k=>s[k]=''); return; }   /* (upright phone: All Products is a small icon in the tab bar, no room beside it: top-right instead) */
-    s.right=(bw-pb.offsetLeft+10)+'px'; s.bottom=cs.bottom; s.height=cs.height; s.borderRadius=cs.borderRadius; s.fontSize=cs.fontSize; s.paddingLeft=cs.paddingLeft; s.paddingRight=cs.paddingRight; s.gap=cs.gap; };
+    const gone=cs.visibility==='hidden';   /* (iPhone landscape: no All Products, 3D Home takes its corner) */
+    s.right=(gone?bw-pb.offsetLeft-pb.offsetWidth:bw-pb.offsetLeft+10)+'px'; s.bottom=cs.bottom; s.height=cs.height; s.borderRadius=cs.borderRadius; s.fontSize=cs.fontSize; s.paddingLeft=cs.paddingLeft; s.paddingRight=cs.paddingRight; s.gap=cs.gap; };
   addEventListener('resize',()=>setTimeout(tbPlace,60));
   /* it is on every full product page, however the rep got there: it opens the house on that same product */
   const TK={dbcp:'dbcp',ocp:'ocp',hub:'hub',therm:'therm'}, tkey=()=>cur==='prod'?(MAP[PR.id]?PR.id:null):(TK[cur]||null);
@@ -6070,7 +6072,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 </script>
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
-<link rel="stylesheet" href="pp/shell.css?v=19"><script src="pp/shell.js?v=9" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=20"><script src="pp/shell.js?v=9" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=6"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=21"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=2"><script src="pp/sales.js?v=1" defer></script>
