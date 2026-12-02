@@ -583,6 +583,15 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .dlrow .bar { position: absolute; left: 16px; right: 16px; top: auto; bottom: 6px; width: auto; padding: 0; height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; transition: opacity .3s; }
 .dlrow .bar i { display: block; height: 100%; width: 0; background: rgb(var(--g)); border-radius: 2px; transition: width .35s var(--ease); }
 .dlrow.busy .bar { opacity: 1; }
+/* Download updates automatically: a switch row under the two apps */
+.dlauto { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.dlauto .oi { background: rgba(var(--g),.14); color: rgb(var(--g)); } .dlauto .oi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dlauto .tg { flex: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(255,255,255,.16); position: relative; transition: background .25s var(--ease); }
+.dlauto .tg::after { content: ''; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s var(--ease); }
+.dlauto[aria-checked="true"] .tg { background: rgb(var(--g)); } .dlauto[aria-checked="true"] .tg::after { transform: translateX(20px); }
+.dlauto:active .tg::after { width: 31px; } .dlauto[aria-checked="true"]:active .tg::after { transform: translateX(16px); }
+html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto .tg { background: rgba(0,0,0,.14); }
+@media (prefers-reduced-motion: reduce) { .dlauto .tg, .dlauto .tg::after { transition: none; } }
 .dlrow .pct { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
 .dlrow .ok { width: 24px; height: 24px; border-radius: 50%; background: rgb(var(--g)); display: none; place-items: center; }
 .dlrow .ok svg { width: 13px; height: 13px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -2285,6 +2294,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     <div class="grp">
       <div class="dlrow" data-k="pitch"><span class="oi"><img src="pitch/assets/icon-192.png" alt=""></span><span class="ot"><b>Fast Pitch</b><span class="st">Checking…</span></span><span class="pct"></span><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bar"><i></i></span></div>
       <div class="dlrow" data-k="recruit"><span class="oi"><img src="recruit/icon.png" alt=""></span><span class="ot"><b>Fast Recruit</b><span class="st">Checking…</span></span><span class="pct"></span><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bar"><i></i></span></div>
+      <button class="dlrow dlauto" role="switch" aria-checked="true"><span class="oi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/><path d="M12 8.5v4l2.5 1.5"/></svg></span><span class="ot"><b>Download updates automatically</b><span class="st">Saves each app and its updates in the background</span></span><span class="tg" aria-hidden="true"></span>
     </div>
     <div class="dlw">
       <button class="dlb" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>Download for offline</span><svg class="cv" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
@@ -2294,7 +2304,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
         <button role="menuitem" data-dl="recruit"><img src="recruit/icon.png" alt="">Fast Recruit<small></small></button>
       </div>
     </div>
-    <p class="note" id="dlNote">Saves every page, photo and video so the apps work with no signal. Downloads stay up to date when the apps change.</p>
+    <p class="note" id="dlNote">Saves every page, photo and video so the apps work with no signal. With automatic downloads on, updates save in the background.</p>
     </div>
     <div>
     <div class="lb">What’s new</div>
@@ -2364,7 +2374,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     sh.querySelector('.dlm [data-dl="all"]').disabled = all;
     var dlBusy = D.pitch.st === 'busy' || D.recruit.st === 'busy';
     dlb.disabled = !OK || all; dlb.classList.toggle('fin', OK && all); dlb.setAttribute('aria-busy', String(OK && dlBusy && !all)); dlb.querySelector('span').textContent = !OK ? 'Download for offline' : all ? 'Everything is saved ✓' : 'Download for offline';
-    document.getElementById('dlNote').textContent = OK ? 'Saves every page, photo and video so the apps work with no signal. Downloads stay up to date when the apps change.' : 'Add Smart Home Pros to your Home Screen, open it from there, then download the apps here to use them with no signal.';
+    document.getElementById('dlNote').textContent = OK ? 'Saves every page, photo and video so the apps work with no signal. With automatic downloads on, updates save in the background.' : 'Add Smart Home Pros to your Home Screen, open it from there, then download the apps here to use them with no signal.';
   }
   var REG = {};
   function reg(k) { /* the same helper each app registers for itself (same file, same scope) */
@@ -2381,7 +2391,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       if (d.t === 'dlp') { D.recruit.f = d.total ? d.done / d.total : 0; D.recruit.st = d.busy ? 'busy' : d.ready ? 'ready' : D.recruit.st === 'busy' && !d.ready ? 'error' : 'idle'; paintDl(); }
       else if (d.type === 'status') { fpHave = d.done; fpPaint(); }
       else if (d.type === 'progress') { D.pitch.st = 'busy'; D.pitch.f = d.N ? d.n / d.N : 0; paintDl(); }
-      else if (d.type === 'done') { fpHave = String(d.v); fpLatest = fpLatest || d.v; D.pitch.st = 'idle'; fpPaint(); toast('Fast Pitch is ready to use offline'); }
+      else if (d.type === 'done') { fpHave = String(d.v); fpLatest = fpLatest || d.v; D.pitch.st = 'idle'; fpPaint(); if (!autoBusy) toast('Fast Pitch is ready to use offline'); }
       else if (d.type === 'error') { D.pitch.st = 'error'; D.pitch.f = 0; paintDl(); }
     });
     navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
@@ -2401,52 +2411,25 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   dlb.addEventListener('click', function (e) { e.stopPropagation(); if (!OK) return; menu(!dlw.classList.contains('open')); });
   sh.querySelectorAll('.dlm [data-dl]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); menu(false); var k = b.dataset.dl; (k === 'all' ? ['pitch', 'recruit'] : [k]).forEach(start); }); });
   sh.querySelector('.panel').addEventListener('click', function () { menu(false); });
-  /* after an update (and the first time the app is opened): one pop-up offering to download what is not saved yet. It is asked
-     once per version (shpc_dlsig = Fast Pitch's offline.json version + Fast Recruit's worker version); "?dltest" shows it anywhere. */
-  var UPD = null, CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var UP = { pitch: ['Fast Pitch', 'pitch/assets/icon-192.png', 'Presentation and 3D Home'], recruit: ['Fast Recruit', 'recruit/icon.png', 'Recruiting presentation'] };
-  function updClose() { var u = UPD; if (!u) return; UPD = null; u.classList.remove('on'); setTimeout(function () { u.remove(); }, 420); }
-  function updPaint() { if (!UPD) return; var busy = false, want = 0, left = 0;
-    UPD.querySelectorAll('.opt').forEach(function (o) { var d = D[o.dataset.k], sm = o.querySelector('small');
-      o.classList.toggle('busy', d.st === 'busy'); o.classList.toggle('done', d.st === 'ready'); o.querySelector('.bar i').style.width = (d.st === 'ready' ? 100 : d.f * 100).toFixed(1) + '%';
-      if (d.st === 'busy') { busy = true; sm.textContent = 'Downloading… ' + Math.round(d.f * 100) + '%'; }
-      else sm.textContent = d.st === 'ready' ? 'Ready offline' : d.st === 'error' ? 'Download failed. Try again.' : UP[o.dataset.k][2];
-      if (d.st === 'ready') { o.setAttribute('aria-checked', 'true'); o.disabled = true; }
-      if (o.getAttribute('aria-checked') === 'true') { want++; if (d.st !== 'ready') left++; } });
-    var b = UPD.querySelector('.dlb'); b.disabled = busy || !left; b.setAttribute('aria-busy', String(busy)); b.classList.toggle('fin', !!(UPD._run && !busy && !left && want)); b.querySelector('span').textContent = busy ? 'Downloading…' : UPD._run && !left && want ? 'All saved ✓' : 'Download';
-    UPD.querySelector('.later').textContent = busy ? 'Hide (keeps downloading)' : UPD._run && !left ? 'Done' : 'Not now';
-    if (UPD._run && !busy && !left && want) { clearTimeout(UPD._t); UPD._t = setTimeout(updClose, 1400); }
+  /* automatic downloads (Settings > Offline downloads > Download updates automatically, on unless turned off; shpc_autodl '0' = off):
+     each app and every update to it is saved in the background with no pop-up, from the Dashboard or from the Dashboard frame the
+     apps keep loaded (embed=idle), never from the pinch-out preview. Only apps not already saved and current are fetched. */
+  var auto = sh.querySelector('.dlauto'), AUTO_ON = function () { try { return localStorage.getItem('shpc_autodl') !== '0'; } catch (e) { return true; } }, autoBusy = false;
+  function paintAuto() { auto.setAttribute('aria-checked', String(AUTO_ON())); auto.disabled = !OK; }
+  auto.addEventListener('click', function () { var on = !AUTO_ON(); try { localStorage.setItem('shpc_autodl', on ? '1' : '0'); } catch (e) {} paintAuto();
+    if (on) autoDl(true); });
+  paintAuto();
+  function autoDl(now) {
+    var H = document.documentElement;
+    if (!OK || !AUTO_ON() || !navigator.onLine || H.classList.contains('shp-peek')) return;
+    if (H.classList.contains('shp-embed') && !/[?&]embed=idle\b/.test(location.search)) return;
+    refreshDl();
+    /* the apps' helpers answer their status first; then fetch whatever is missing or out of date */
+    setTimeout(function () { ['pitch', 'recruit'].forEach(function (k) { var st = D[k].st; if (st === 'idle' || st === 'update' || st === 'error') { autoBusy = true; start(k); } }); }, now ? 600 : 2500);
   }
-  function updShow(keys, isUpdate) {
-    if (UPD || document.querySelector('.sheet.on') || document.documentElement.classList.contains('shp-embed')) return;
-    var u = UPD = document.createElement('div'); u.className = 'upd'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Download for offline');
-    u.innerHTML = '<div class="scrim"></div><div class="ucard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div><h3>' + (isUpdate ? 'New update' : 'Use it with no signal') + '</h3><p>' + (isUpdate ? 'Download the latest so it works offline.' : 'Download the apps so they work offline.') + '</p><div class="grp">' +
-      keys.map(function (k) { return '<button class="opt" role="checkbox" aria-checked="true" data-k="' + k + '"><span class="oi"><img src="' + UP[k][1] + '" alt=""></span><span class="ot"><b>' + UP[k][0] + '</b><small></small></span><span class="ck">' + CK + '</span><span class="bar"><i></i></span></button>'; }).join('') +
-      '</div><button class="dlb"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="later">Not now</button></div>';
-    document.body.appendChild(u);
-    u.querySelectorAll('.opt').forEach(function (o) { o.addEventListener('click', function () { if (D[o.dataset.k].st === 'busy' || D[o.dataset.k].st === 'ready') return; o.setAttribute('aria-checked', o.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); updPaint(); }); });
-    u.querySelector('.dlb').addEventListener('click', function () { u._run = true; u.querySelectorAll('.opt[aria-checked="true"]').forEach(function (o) { start(o.dataset.k); }); updPaint(); });
-    u.querySelector('.later').addEventListener('click', updClose); u.querySelector('.scrim').addEventListener('click', updClose);
-    updPaint(); requestAnimationFrame(function () { requestAnimationFrame(function () { u.classList.add('on'); }); });
-  }
-  var paintDl0 = paintDl; paintDl = function () { paintDl0(); updPaint(); };
-  (function () {
-    var force = /[?&]dltest\b/.test(location.search);
-    if ((!OK && !force) || !navigator.onLine || document.documentElement.classList.contains('shp-peek')) return;
-    var txt = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); };
-    Promise.all([txt('pitch/offline.json'), txt('recruit/sw.js')]).then(function (a) {
-      var v = ''; try { v = String(JSON.parse(a[0]).v); } catch (e) {}
-      var sig = v + '|' + ((/fast-recruit-[\w-]+/.exec(a[1]) || [''])[0]), had = null; try { had = localStorage.getItem('shpc_dlsig'); } catch (e) {}
-      if (sig === '|' || (had === sig && !force)) return;
-      refreshDl();
-      setTimeout(function () {
-        try { localStorage.setItem('shpc_dlsig', sig); } catch (e) {}
-        var ks = ['pitch', 'recruit'].filter(function (k) { return D[k].st !== 'ready' && D[k].st !== 'busy'; });
-        /* wait while sign-in, the public site or another sheet (like Add to Home Screen) is up */
-        (function show() { if (!ks.length) return; if (document.querySelector('.pz-in, .pz-site, .pz-sh.on')) { setTimeout(show, 1500); return; } updShow(ks, had !== null); })();
-      }, 1800);
-    });
-  })();
+  autoDl(false);
+  addEventListener('online', function () { autoDl(false); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { clearTimeout(autoDl._t); autoDl._t = setTimeout(function () { autoDl(false); }, 4000); } });
   /* the page's one toast: toast(msg) or toast(msg, 'Undo', fn) */
   function toast(msg, act, fn) {
     var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -3560,7 +3543,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=1" defer></script>
 <script src="connect/search.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=16" defer></script>
+<script src="connect/whatsnew.js?v=17" defer></script>
 <script src="connect/poc/shp-data.js?v=19" defer></script>
 <script src="connect/poc/shp-poc.js?v=26" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->

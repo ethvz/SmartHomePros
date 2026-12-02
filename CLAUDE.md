@@ -12,8 +12,7 @@ Vivint no longer sells solar: never show solar panels or solar products.
 
 - `index.html` - SHP page, called **Dashboard** in the app (labels, menus, settings): rep background photo, stories row (incentives / announcements), 4 app tiles
   (Fast Pitch, Fast Recruit, Pulse -> https://pulse.vivint.com, The Playbook = coming soon), then quick links,
-  who-to-call contacts, season calendar, feedback. After an update (or on first open) a pop-up offers the offline downloads once per
-  version (`shpc_dlsig`; `?dltest` shows it locally). Settings (gear): Open on launch (last used / SHP page / an app,
+  who-to-call contacts, season calendar, feedback. Offline downloads save on their own in the background (first open and every update, from the Dashboard or the apps' idle Dashboard frame) unless Settings > Download updates automatically is off (`shpc_autodl` '0'); no pop-up. Settings (gear): Open on launch (last used / SHP page / an app,
   localStorage `shpc_launch`, last app in `shpc_last`) and Offline downloads (drives each app's own service worker).
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   Doorbell Camera Pro > Compare: one synced side-by-side clip per competitor (`assets/db/cmp_<k>.mp4`, Vivint | competitor, cut
