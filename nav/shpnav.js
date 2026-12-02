@@ -193,6 +193,7 @@
   var leaving = false;
   function leave(url, el) {
     if (leaving) return; leaving = true; H.classList.add('shpn-going');
+    if (url === PICK) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
@@ -725,6 +726,9 @@
     railCache();
     setInterval(function () { if (!document.hidden) backSync(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
+    /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
+       Fast Recruit calls SHPNav.backSync when it sets the page's address) */
+    if (APP === 'pitch' && document.body) try { new MutationObserver(backSync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
     /* get Account / Settings ready in the background once the app has settled, so they open at once */
     if (APP !== 'home') setTimeout(function () { if (!emb && railWanted()) { embMake('idle', embGy()); } }, 5000);
     var re = function () { if (railSync()) try { dispatchEvent(new Event('resize')); } catch (e) {} };
@@ -797,44 +801,24 @@
          and every piece is measured where it rests */
       try { document.getAnimations().forEach(function (a) { var ct = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
         if (ct && isFinite(ct.endTime) && a.playState === 'running') a.finish(); }); } catch (e) {}
-      var W = innerWidth, VH = innerHeight, VA = W * VH, picked = [];
-      var walk = function (el, depth) {
-        for (var c = el.firstElementChild; c && picked.length < 40; c = c.nextElementSibling) {
-          if (/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT|BR|IFRAME)$/.test(c.tagName) || /\bshpn-(rail|rtg|asmc)\b/.test(typeof c.className === 'string' ? c.className : '')) continue;
-          var cs = getComputedStyle(c); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-          var r = c.getBoundingClientRect();
-          if (r.width < 2 || r.height < 2) { if (depth < 14) walk(c, depth + 1); continue; }   // empty wrappers around fixed pieces
-          if (r.bottom < 0 || r.top > VH || r.right < 0 || r.left > W || +cs.opacity < .05) continue;
-          var a = r.width * r.height / VA;
-          if (a > .4) { if (depth < 14) walk(c, depth + 1); continue; }   // a screen-sized layer: its pieces assemble, it just fades in
-          if (a < .0012) continue;
-          picked.push({ el: c, r: r, op: cs.opacity });
-        }
-      };
-      walk(document.body, 0);
+      /* the whole app arrives as one piece, the same motion as a page change inside the apps: it rises a few pixels and grows
+         from just under full size while it fades up out of the black (transform + opacity only, on the app's outer box, whose
+         own fit uses `transform`, so this uses `translate` / `scale`); the iPad side bar fades in with it */
       cov.classList.add('out'); setTimeout(function () { cov.remove(); }, 220);
-      var cx = W / 2, cy = VH / 2;
-      picked.sort(function (a, b) { return (a.r.top + a.r.left * .6) - (b.r.top + b.r.left * .6); });
-      var mine = [];
-      picked.forEach(function (p, i) {
-        var r = p.r, mx = r.left + r.width / 2 - cx, my = r.top + r.height / 2 - cy, d = Math.sqrt(mx * mx + my * my) || 1,
-            push = 36 + Math.min(110, d * .16), dx = (mx / d * push).toFixed(1), dy = (my / d * push + 16).toFixed(1),
-            o = { duration: 360, delay: Math.min(280, i * 20), easing: 'cubic-bezier(.2,.85,.25,1.08)', fill: 'backwards' };
-        try {
-          mine.push(p.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.86)' }, { transform: 'translate(0,0) scale(1)' }], Object.assign({ composite: 'add' }, o)));
-        } catch (e) {}
-        try { p.el.animate([{ opacity: 0 }, { opacity: p.op }], Object.assign({}, o, { duration: 240, easing: 'ease-out' })); } catch (e) {}
-      });
-      /* the apps place things from measured boxes (on timers, too): while the pieces fly, every box reads where it lands, so
-         nothing is placed from a mid-flight spot and nothing jumps once they land */
+      var box = document.getElementById('stage') || document.body, mine = [], D = 420, EZ = 'cubic-bezier(.22,1,.36,1)';
+      try { box.style.willChange = 'transform,opacity';
+        mine.push(box.animate([{ opacity: 0, translate: '0 18px', scale: '.965' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: D, easing: EZ, fill: 'backwards' })); } catch (e) {}
+      [].forEach.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner'), function (x) { try { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'backwards' }); } catch (e) {} });
+      /* the apps place things from measured boxes (on timers, too): while it moves, every box reads where it lands, so nothing is
+         placed from a mid-flight spot and nothing jumps once it stops */
       if (!mine.length) return;
       var EP = Element.prototype, RP = window.Range && Range.prototype, keep = [], wrap = function (o, k) {
         var f = o && o[k]; if (!f) return; keep.push([o, k, f]);
-        o[k] = function () { var ts = mine.map(function (a) { var c = a.currentTime; try { a.currentTime = 5000; } catch (e) {} return c; });
-          try { return f.apply(this, arguments); } finally { mine.forEach(function (a, i) { try { a.currentTime = ts[i]; } catch (e) {} }); } };
+        o[k] = function () { var ts = mine.map(function (a) { var c = a.currentTime; try { if (a.playState === 'running') a.currentTime = D - .5; } catch (e) {} return c; });
+          try { return f.apply(this, arguments); } finally { mine.forEach(function (a, i) { try { if (a.playState === 'running') a.currentTime = ts[i]; } catch (e) {} }); } };
       };
       wrap(EP, 'getBoundingClientRect'); wrap(EP, 'getClientRects'); wrap(RP, 'getBoundingClientRect'); wrap(RP, 'getClientRects');
-      setTimeout(function () { keep.forEach(function (x) { x[0][x[1]] = x[2]; }); }, Math.min(280, picked.length * 20) + 380);
+      setTimeout(function () { keep.forEach(function (x) { x[0][x[1]] = x[2]; }); box.style.willChange = ''; }, D + 60);
     };
     /* Fast Recruit builds its first screen after the page has loaded (it fetches its content, then lays out): assemble once it
        says it is ready (<html data-fr-boot="ready">), with its own loading screen dropped at once, so nothing settles under the
@@ -890,7 +874,8 @@
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
     var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
     var put = function (c, anim, v) {
-      var el = g.el, ms = anim ? 240 : 0, k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1), ez = ms + 'ms cubic-bezier(.2,.8,.2,1)';
+      var el = g.el, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
+      var k = g.k || (g.k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1));   /* the app's own fit scale: measured once, never mid-pinch */
       el.style.transition = anim ? 'scale ' + ez + ', translate ' + ez + ', opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
       el.style.scale = c === 1 ? '' : String(c);
       el.style.translate = c === 1 ? '' : ((g.P[0] - g.O[0]) * (1 - c)).toFixed(1) + 'px ' + ((g.P[1] - g.O[1]) * (1 - c)).toFixed(1) + 'px';
@@ -934,6 +919,7 @@
       var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
         put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
         setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
       put(1, true, 0); setTimeout(function () { if (!g) clear(); }, 260); g = null;
@@ -943,6 +929,6 @@
   })();
 
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social,
-    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; },
+    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();
