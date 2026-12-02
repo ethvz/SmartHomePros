@@ -1129,7 +1129,7 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .wov.page .scrim { background: rgba(8,10,12,.82); }
 .wov.page .wp { width: 100%; height: 100%; max-height: none; border-radius: 0; background: rgba(14,17,20,.97); box-shadow: none; }
 .wov.page .wb { flex: 1; padding: calc(var(--sat) + clamp(14px, 2.4vmin, 24px)) calc(var(--sar) + var(--pad)) calc(var(--sab) + 24px) calc(var(--sal) + var(--pad)); }
-.wov.page .wx { max-width: 1180px; margin: 0 auto; }
+.wov.page .wx { max-width: 1180px; margin: 0 auto; width: 100%; min-width: 0; box-sizing: border-box; }   /* never wider than the screen (a phone's calendar pushed Day / Week / Month off the side) */
 .wov.page .x { top: calc(var(--sat) + clamp(14px, 2.4vmin, 24px)); right: calc(var(--sar) + var(--pad)); }
 html.shpn-railon .wov.page .wb { padding-left: calc(var(--shpn-rx, 0px) + var(--pad)); }
 .wov.page .wx > h2:first-child, .wov.page .wx > .calhd:first-child h2 { font-size: clamp(28px, 4.2vmin, 40px); }
@@ -2119,6 +2119,7 @@ html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none;
 html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
 html.lt body .hfeat .fdots b { background: #0e1216; }
 .calv .pl .pt { font-weight: 700; opacity: .75; }   /* an event's time before its title in Month */
+@media (max-width: 600px) { .wov .wx > .calhd { flex-wrap: wrap; row-gap: 10px; } .wov .wx > .calhd .seg { margin-left: 0; } }   /* phones: Day / Week / Month go under the title instead of off the screen */
 /* light: the footer street fades into the light page at its top, not into black */
 html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4f7, rgba(242,244,247,.5) 45%, rgba(242,244,247,0)); }
 /* pinned header past the announcement photo: a frosted bar in the page's colour; in light mode the logo, title and icons turn black */
@@ -3564,7 +3565,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=1" defer></script>
 <script src="connect/search.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=11" defer></script>
+<script src="connect/whatsnew.js?v=12" defer></script>
 <script src="connect/poc/shp-data.js?v=17" defer></script>
 <script src="connect/poc/shp-poc.js?v=24" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->

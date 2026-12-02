@@ -7,6 +7,7 @@
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
   { d: '2026-12-01', t: 'Light mode', s: 'The Dashboard follows your iPhone or iPad\'s light or dark setting; pick one in Settings > Appearance.', go: 'shp:settings' },
+  { d: '2026-12-01', t: 'Event times', s: 'Calendar events can have a start and end time, shown in Month, Week, Day and Coming up.', go: 'shp:cal' },
   { d: '2026-12-01', t: 'Video library', s: 'Every Fast Pitch and Fast Recruit video in one place, filtered by app. Open it from the Dashboard menu.', go: 'shp:videos' },
   { d: '2026-12-01', t: 'Full pages', s: 'Calendar, Contacts and Quick links each open as a full page from the Dashboard menu or their widget.', go: 'shp:cal' },
   { d: '2026-12-01', t: 'Search or ask', s: 'Search every page of the app from the Dashboard, or ask a question and get the answer from inside the app.', go: 'shp:search' },
