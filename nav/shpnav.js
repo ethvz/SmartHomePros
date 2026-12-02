@@ -817,7 +817,7 @@
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
     document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
     /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
-    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', APP === 'home' ? 'Dashboard' : 'Home'); rlg.innerHTML = LOGO;
+    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', APP === 'home' ? 'Dashboard' : 'Home'); rlg.innerHTML = LOGO.replace('class="lg"', 'class="shpn-wm"');   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
     document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });

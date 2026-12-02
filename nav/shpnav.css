@@ -515,9 +515,10 @@ html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 19px; height: 19px; margin-lef
 .shpn-rlg { display: none; }
 html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(176px + env(safe-area-inset-left, 0px)); height: 44px; padding: 0 8px;
   border: 0; margin: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
-  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .55)); transition: opacity .2s ease, transform .3s var(--shpn-e); }
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .3)); transition: opacity .2s ease, transform .3s var(--shpn-e); }
 .shpn-rlg svg, html body > .shpn-rlg svg.lg { display: block; position: static !important; inset: auto !important; margin: 0 !important; height: 19px !important; width: auto !important; fill: currentColor; transform: none !important; }
 .shpn-rlg svg * { fill: currentColor; }
+.shpn-rlg svg, .shpn-rlg svg::before { background: none !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; }   /* the wordmark alone, nothing behind it */
 .shpn-rlg:active, .shpn-rlg.pressed { opacity: .6; }
 .shpn-rlg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; border-radius: 10px; }
 html.shpn-noback .shpn-rlg { transform: translateX(-106px); }   /* nowhere to go back to: the logo takes back's place */
@@ -663,3 +664,7 @@ html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { width: 100vw !important
   .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel { opacity: 1 !important; transition: opacity .15s ease, visibility 0s !important; }
   .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) { transform: none !important; }
 }
+
+/* Fast Pitch, side bar hidden on an iPad: the product page title steps down under the show / Back / Vivint row instead of running under it */
+html.shpn-pitch.shpn-hasrail #gTitle { transition: opacity .2s, translate .35s var(--shpn-e); }
+html.shpn-pitch.shpn-hasrail:not(.shpn-railon):not(.pp) #gTitle { translate: 0 32px; }
