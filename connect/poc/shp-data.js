@@ -78,9 +78,14 @@
   var BADGE = /^[A-Za-z0-9-]{3,20}$/;   /* Vivint badge ID: letters, numbers and dashes */
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
   function cleanEmail(e) { return String(e || '').trim().toLowerCase(); }
+  /* accounts are for Vivint people: a Vivint or Smart Home Pros work email (also enforced by the database, supabase.sql) */
+  var WORK = /^[^@\s]+@(vivint|smarthomepros)\.com$/;
+  function workEmail(e) { return WORK.test(cleanEmail(e)); }
+  var WORK_MSG = 'Use your Vivint email (@vivint.com or @smarthomepros.com)';
   function checkUp(f) {
     if (!String(f.name || '').trim()) return 'Enter your full name';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(f.email))) return 'Enter a valid email';
+    if (!workEmail(f.email)) return WORK_MSG;
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
     if (!DIVS[f.division]) return 'Pick your sales division';
     if (!BADGE.test(String(f.badge || '').trim())) return 'Enter your Vivint badge ID';
@@ -169,11 +174,13 @@
       if (wk.indexOf('pwned') >= 0) return 'That password has shown up in a data leak. Pick a different one.';
       if (wk.indexOf('characters') >= 0) return 'Use a capital letter, a small letter, a number and a symbol (like ! or #).';
       if (/invalid login/i.test(m)) return 'Wrong email or password';
+      if (/database error saving new user|shp_work_email/i.test(m)) return WORK_MSG;
       if (/error sending|email address .* is invalid/i.test(m)) return 'Couldn’t send the confirmation email. Try again later, or ask the owner.';
       if (/already registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
       if (/not confirmed/i.test(m)) return 'Confirm your email first: tap the link we sent you.';
       if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
       if (/same.*password|password.*different/i.test(m)) return 'Pick a password you haven’t used here before.';
+    if (/shp_work_email/i.test(m)) return WORK_MSG;
     if (/email.*(exists|registered)|already.*email/i.test(m)) return 'That email already has an account';
     if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Pick a stronger password (at least 8 characters).';
       return m;
@@ -266,7 +273,9 @@
   var me = null, ROWS = null;
   function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = norm(r); gate(); return me; }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role } : { u: null })); } catch (e) {} }
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, bad: mustSwitch() } : { u: null })); } catch (e) {} }
+  /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
+  function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
   function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* who someone looks after: a manager their division's reps, admins and the owner everyone */
@@ -333,10 +342,12 @@
     },
     signOut: function () { flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
+    workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
     /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
     setPhoto: function (dataUrl) { if (dataUrl && dataUrl.length >= 150000) return Promise.reject(err('That photo is too big')); return D.updateMe({ avatar: dataUrl || '' }); },
     changeEmail: function (email, pw) {
       var e = cleanEmail(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(err('Enter a valid email'));
+      if (!workEmail(e)) return Promise.reject(err(WORK_MSG));
       if (e === me.email) return Promise.reject(err('That’s already your email'));
       if (!pw) return Promise.reject(err('Enter your current password'));
       return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e, pw); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });

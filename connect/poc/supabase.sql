@@ -54,6 +54,18 @@ begin
 end $$;
 drop trigger if exists shp_on_signup on auth.users;
 create trigger shp_on_signup after insert on auth.users for each row execute function public.shp_on_signup();
+-- Vivint emails only (2026-12-01): new accounts and email changes must be @vivint.com or @smarthomepros.com. Accounts made
+-- before this keep working until they switch (the app makes them switch first); a change can't move one back to a personal email
+create or replace function public.shp_work_email() returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.email is not null and lower(new.email) !~ '^[^@\s]+@(vivint|smarthomepros)\.com$'
+     and (tg_op = 'INSERT' or new.email is distinct from old.email) then
+    raise exception 'SHP_WORK_EMAIL: Use your Vivint email (@vivint.com or @smarthomepros.com)';
+  end if;
+  return new;
+end $$;
+drop trigger if exists shp_work_email on auth.users;
+create trigger shp_work_email before insert or update of email on auth.users for each row execute function public.shp_work_email();
 
 -- people edit their own name, phone, division, watch list and last-seen time; only owners change roles, apps and access
 -- (including making other owners); nobody changes their own role or access, and the founding owner can't be demoted or removed
@@ -208,6 +220,7 @@ begin
   select * into u from auth.users where id = auth.uid();
   if u.encrypted_password is null or extensions.crypt(current_password, u.encrypted_password) <> u.encrypted_password then raise exception 'Your current password is wrong'; end if;
   if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Enter a valid email'; end if;
+  if e !~ '^[^@\s]+@(vivint|smarthomepros)\.com$' then raise exception 'SHP_WORK_EMAIL: Use your Vivint email (@vivint.com or @smarthomepros.com)'; end if;
   if exists (select 1 from auth.users where lower(email) = e and id <> u.id) then raise exception 'That email already has an account'; end if;
   update auth.users set email = e, email_change = '', email_change_token_new = '', email_change_token_current = '', email_change_confirm_status = 0, updated_at = now() where id = u.id;
   update auth.identities set identity_data = identity_data || jsonb_build_object('email', e), updated_at = now() where user_id = u.id and provider = 'email';

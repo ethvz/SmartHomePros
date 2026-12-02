@@ -132,11 +132,11 @@
     var t = $('.toast.on'); if (t) t.classList.remove('on');   /* a sheet replaces whatever the toast was saying */
     body.appendChild(s); requestAnimationFrame(function () { s.classList.add('on'); });
     try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(true); } catch (e) {}
-    s.addEventListener('click', function (e) { if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
+    s.addEventListener('click', function (e) { if (s.classList.contains('pz-must')) return; if (e.target.closest('.x') || e.target.classList.contains('scrim')) closeSheet(s); });
     return s;
   }
   function closeSheet(s) { s.classList.remove('on'); try { window.SHPNav && SHPNav.sheet && SHPNav.sheet(false); } catch (e) {} setTimeout(function () { s.remove(); }, 420); }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s) closeSheet(s); } });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { var s = $$('.pz-sh.on').pop(); if (s && !s.classList.contains('pz-must')) closeSheet(s); } });
 
   if (!ON) return;
   body.classList.add('pz');
@@ -157,7 +157,7 @@
       in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>Not your Vivint Okta login.</b> This is a separate Smart Home Pros account. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') + BADGEF +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
-      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Email', 'email', 'email', ' inputmode="email"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
+      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
         field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
@@ -1082,6 +1082,7 @@
     if (EMB) { embed(); return; }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
+    if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
     if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
@@ -1096,6 +1097,29 @@
     });
     /* new day, new numbers; the app may sit open for hours */
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);
+  }
+  /* an account made with a personal email before Vivint emails were required: it must move to a work email before anything
+     else (no close button, scrim or Escape; Fast Pitch and Fast Recruit send it back here through shp_gate.bad) */
+  function mustWorkEmail() {
+    if ($('.pz-sh.pz-must')) return;
+    var s = sheet('Switch to your Vivint email', '<p class="pz-must-p">' + ic('mail') + '<span>Smart Home Pros accounts now use a Vivint email. Move <b>' + esc(ME.email) + '</b> to your <b>@vivint.com</b> or <b>@smarthomepros.com</b> email to keep going.</span></p>' +
+      '<form class="pz-f pz-mustf" novalidate>' + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('password', 'Current password', 'password', 'current-password') +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go">Switch email</button><button type="button" class="pz-mustout">Sign out</button></form>', 'pz-must');
+    var f = $('form', s), b = $('.pz-go', f), er = $('.pz-err', f);
+    f.addEventListener('input', function () { er.classList.remove('on'); });
+    f.addEventListener('click', function (e) { var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; } });
+    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); D.signOut().then(function () { location.reload(); }); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Switching…';
+      D.changeEmail(f.elements.email.value, f.elements.password.value).then(function (x) {
+        b.removeAttribute('aria-busy'); b.textContent = 'Switch email';
+        if (x.confirm) { er.textContent = 'Check ' + f.elements.email.value.trim() + ' for a link to confirm the change.'; er.classList.add('on'); return; }
+        ME = x.me; cacheMe(); s.classList.remove('pz-must'); closeSheet(s); toast('Email switched. Sign in with ' + ME.email + ' from now on.');
+      }, function (x) {
+        b.removeAttribute('aria-busy'); b.textContent = 'Switch email'; er.textContent = x.message; er.classList.add('on');
+        er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 });
+      });
+    });
   }
   /* signed out: the public smarthomepros.com site covers everything; its Log in button lifts it off the sign-in form below */
   var PUBLIC_SITE = true;

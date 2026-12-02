@@ -53,7 +53,7 @@
      turned off for the person: back to the SHP page, which shows sign-in or says the app is off. */
   if (APP === 'pitch' || APP === 'recruit') {
     try { var G = JSON.parse(localStorage.getItem('shp_gate') || 'null');
-      if (!G || !G.u || G.off || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
+      if (!G || !G.u || G.off || G.bad || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
   }
   var APPS = [
     { k: 'home', n: 'Dashboard', url: APP === 'home' ? null : PICK },

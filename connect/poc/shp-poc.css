@@ -515,3 +515,13 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 
 /* new announcement: the optional date, read back in words under the box */
 .pz-dh { min-height: 0; padding-left: 4px; font-size: 13px; color: rgb(var(--g)); } .pz-dh:empty { display: none; } .pz-dh.bad { color: rgba(255,255,255,.5); }
+
+/* switch to a Vivint email: can't be closed (no x, scrim or Escape) */
+.pz-sh.pz-must .hd .x { display: none; }
+.pz-must-p { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.75); }
+.pz-must-p b { color: #fff; overflow-wrap: anywhere; }
+.pz-must-p svg { flex: none; width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-mustf .pz-go { margin: 4px 0 0; width: 100%; height: 50px; justify-content: center; border-radius: 25px; }
+.pz-mustf .pz-go[aria-busy] { cursor: progress; opacity: 1; }
+.pz-mustout { align-self: center; padding: 8px 14px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.55); cursor: pointer; }
+.pz-mustout:active { opacity: .6; }
