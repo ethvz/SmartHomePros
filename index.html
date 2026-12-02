@@ -973,7 +973,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
    while you scroll down past the apps and comes back as soon as you scroll up (html.shp-hcmp / shp-hhide, set below) ---- */
 html.shpn-home.shpn-float body .hero .brand { transition: translate .34s var(--ease), padding .3s var(--shpn-e, ease); }
 .hero .brand .t, .hero .brand .news, .hero .brand .annp { transition: opacity .22s, visibility 0s; }
-html.shp-hcmp body .hero .brand .t, html.shp-hcmp body .hero .brand .news, html.shp-hcmp body .hero .brand .annp { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s, visibility 0s .22s; }
+/* the title and story circles stay pinned the whole scroll (they used to fade out here) */
 html.shp-hcmp body .hero .brand :is(.hbm, .gear, .annb, .meb) { background-color: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }   /* over the widgets: each button on its own small glass */
 html.shp-hhide.shpn-float body .hero .brand { translate: 0 calc(-100% - 16px); }
 html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--sat); pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0)); }   /* behind the status bar only */
@@ -2118,6 +2118,19 @@ html.lt body .hfeat::after { background: linear-gradient(180deg, rgba(242,244,24
 html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none; }
 html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
 html.lt body .hfeat .fdots b { background: #0e1216; }
+/* pinned header past the announcement photo: a frosted bar in the page's colour; in light mode the logo, title and icons turn black */
+html.shp-hcmp.shpn-float body .hero .brand { background-color: rgba(0,0,0,.62) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4) !important; backdrop-filter: blur(18px) saturate(1.4) !important; box-shadow: 0 1px 0 rgba(255,255,255,.07) !important; }
+html.shp-hcmp body .hero .brand::before { display: none; }
+html.shp-hpast body .hero .brand .t .mk, html.shp-hpast body .hero .brand .hbm svg { filter: none; }
+html.lt.shp-hpast.shpn-float body .hero .brand { background-color: rgba(242,244,247,.84) !important; box-shadow: 0 1px 0 rgba(14,18,22,.08) !important; }
+html.lt.shp-hpast body .hero .brand { color: #0e1216; }
+html.lt.shp-hpast body .hero .brand .t b, html.lt.shp-hpast body .hero .brand .t small { color: #0e1216; text-shadow: none; }
+html.lt.shp-hpast body .hero .brand .t .mk.shpm { filter: brightness(0); border-color: #0e1216; }
+html.lt.shp-hpast body .hero .brand .hbm { color: #0e1216; }
+html.lt.shp-hpast body .hero .brand .hbm svg { stroke: #0e1216; }
+html.lt.shp-hpast body .hero .brand :is(.gear, .annb, .meb, .srp) { background-color: rgba(14,18,22,.07) !important; color: #0e1216; box-shadow: inset 0 0 0 1px rgba(14,18,22,.08) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lt.shp-hpast body .hero .brand :is(.gear, .annb, .srp) svg { stroke: #0e1216; }
+html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm, html.lt.shp-hpast body .hero .brand .t b { transition: color .25s; }
 /* ==== /LIGHT MODE ==== */
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=4be8df59">
@@ -3565,7 +3578,9 @@ html.lt body .hfeat .fdots b { background: #0e1216; }
     var y = app.scrollTop, cd = document.querySelector('.cards'), lim = cd ? cd.offsetTop + cd.offsetHeight * .6 : 300, hide = H.classList.contains('shp-hhide');
     if (y <= lim || ly - y > 6) hide = false; else if (y - ly > 6) hide = true;
     if (Math.abs(y - ly) > 6 || y <= lim) ly = y;
-    set('shp-hcmp', y > 8); set('shp-hhide', hide); }
+    var hf = document.querySelector('.hfeat'), br = document.querySelector('.hero .brand'), past = false;
+    if (hf && br) past = hf.getBoundingClientRect().bottom - 170 < br.getBoundingClientRect().bottom;   /* the photo is gone from behind the header: page colour behind it now */
+    set('shp-hcmp', y > 8); set('shp-hpast', past); set('shp-hhide', false); }   /* the header stays pinned the whole way (never slides away) */
   app.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(run); }, { passive: true }); run();
 })();
 </script>
