@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v420';
+let HW=1376; window.FPV='v421';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -5614,10 +5614,23 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const tbPick=v=>tb.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   /* it sits in the footer, just left of All Products, the same height and look (measured from that pill, so it holds at every size) */
   const tbBar=document.getElementById('bar'); (tbBar||document.body).appendChild(tb);
+  /* the menu looks exactly like the landing page's Tiles | 3D Home menu (#hmode) at every size: its sizes, spacing, colours and
+     divider are read from that menu (its styles are spread over several sheets), and on an upright phone its place too */
+  const TBP=['position','top','right','bottom','left','transform','padding','gap','height','width','zIndex','alignItems'], TBB=['width','height','flexDirection','gap','padding','justifyContent','alignItems','fontWeight'],
+    TBS=['fontSize','lineHeight','letterSpacing','fontWeight'], TBV=['width','height','filter'], TBD=['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat'];
+  const tbCopy=(to,from,keys)=>{ const c=getComputedStyle(from); keys.forEach(k=>to.style.setProperty(k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),c[k],'important')); };
+  const tbClear=(to,keys)=>keys.forEach(k=>to.style.removeProperty(k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())));
+  let tbAt=0; const tbLook=top=>{ const H=document.getElementById('hmode'); if(!H) return; const hb=H.querySelectorAll('button'), bs=tb.querySelectorAll('button'); if(hb.length<2) return;
+    const on=H.querySelector('button.on')||hb[0], off=[...hb].find(b=>b!==on)||hb[1], co=getComputedStyle(on), cf=getComputedStyle(off);
+    tb.style.setProperty('--fmOn',co.color); tb.style.setProperty('--fmOnTs',co.textShadow); tb.style.setProperty('--fmOff',cf.color); tb.style.setProperty('--fmOffTs',cf.textShadow);
+    bs.forEach((b,i)=>{ tbCopy(b,hb[i],TBB); tbCopy(b.querySelector('span'),hb[i].querySelector('span'),TBS); tbCopy(b.querySelector('svg'),hb[i].querySelector('svg'),TBV); if(i) tbCopy(b,hb[i],TBD); });
+    if(top){ tbCopy(tb,H,TBP); tbAt=1; }
+    else if(tbAt){ tbClear(tb,TBP); tbAt=0; } };
   const tbPlace=()=>{ const pb=document.getElementById('prodBtn'); if(!pb||!tbBar||!tb.classList.contains('on')) return; const cs=getComputedStyle(pb), bw=tbBar.clientWidth;
     if(!pb.offsetWidth) return; const s=tb.style, top=pb.offsetWidth<70; tb.classList.toggle('tbTop',top); document.body.classList.toggle('tb3top',top);
-    const home=top?document.body:tbBar; if(tb.parentNode!==home) home.appendChild(tb);   /* (the footer is scaled on phones: the corner button lives on the page itself) */
-    if(top){ ['right','bottom','height','borderRadius'].forEach(k=>s[k]=''); tbLine(); return; }   /* (upright phone: All Products is a small icon in the tab bar, no room beside it: top-right instead) */
+    if(tb.parentNode!==tbBar) tbBar.appendChild(tb);   /* (always in the footer, scaled with it, like the landing page's menu) */
+    tbLook(top);
+    if(top){ tbLine(); return; }   /* (upright phone: All Products is a small icon in the tab bar, no room beside it: the landing menu's own top-right spot instead) */
     const gone=cs.visibility==='hidden';   /* (iPhone landscape: no All Products, 3D Home takes its corner) */
     s.right=(gone?bw-pb.offsetLeft-pb.offsetWidth:bw-pb.offsetLeft+10)+'px'; s.bottom=cs.bottom; s.height=cs.height; s.borderRadius=cs.borderRadius; tbLine(); };
   addEventListener('resize',()=>setTimeout(tbPlace,60));
@@ -6596,6 +6609,15 @@ html:not(.pp) #allTiles .ht[data-k=ocp]>.cl:not(.ppalt){translate:13% 0}   /* it
 body.hd3 #bar #hmode{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.hd3 #bar #hmode button{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)}
 body.hd3 #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+/* product pages: the Tiles | 3D Home menu looks exactly like the landing page's (same word and icon sizes, spacing, picked colour and glow; tbLook copies the live values) */
+#tourBack.fm button{color:var(--fmOff,rgba(255,255,255,.62))!important;text-shadow:var(--fmOffTs,0 1px 8px rgba(0,0,0,.75))!important}
+#tourBack.fm button.on{color:var(--fmOn,#fff)!important;text-shadow:var(--fmOnTs,0 0 12px rgba(5,229,175,.55))!important}
+#bar #tourBack.fm:not(.tbTop) button{padding:0 11px!important;gap:6px!important;font-weight:400}
+#bar #tourBack.fm:not(.tbTop) button svg{width:15px!important;height:15px!important}
+#tourBack.fm button span{font-size:12px;line-height:12px;font-weight:500;letter-spacing:.1px}
+html.pp #bar #tourBack.fm:not(.tbTop) button{padding:0 12px!important}
+html.pp #bar #tourBack.fm:not(.tbTop) button svg{width:18px!important;height:18px!important}
+html.pp #tourBack.fm button span{font-size:13px}
 </style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=6">

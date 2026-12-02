@@ -81,7 +81,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   var last = null, mode = 'home'; try { last = localStorage.getItem('shpc_last'); mode = localStorage.getItem('shpc_launch') || 'home'; } catch (e) {}
   var to = mode === 'last' ? last : mode;
   if (!/[?&]pick\b/.test(location.search) && (to === 'pitch' || to === 'recruit')) {
-    document.documentElement.style.background = '#000';
+    document.documentElement.style.background = '#000'; document.documentElement.style.visibility = 'hidden';   /* (nothing of the Dashboard, e.g. its header, draws while the app loads) */
     location.replace(to + '/index.html' + location.hash);
   }
 })();
