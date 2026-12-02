@@ -3184,7 +3184,7 @@ const TIMG={sensors:{shp2:'shp2_sscr.webp?v=176#'},cams:{shp2:'shp2_cam'},smart:
 const CNAME={ocp:'Outdoor Camera Pro 3',ocspot:'Outdoor Camera Pro 3 with Spotlight',dbcp:'Doorbell Camera Pro 2',icp:'Indoor Camera Pro',shp2:'Smart Hub Pro 2',motion:'Motion Sensor',glass:'Glass Break Sensor',window:'Door/Window Sensor',water:'Water Sensor',smokeco:'Smoke/CO Detector',fire:'Smoke/CO Monitor',pendant:'Panic Pendant',fob:'Key Fob',chime:'Chime Extender',keypad:'Keypad',app:'Vivint App',lock:'Smart Lock',garage:'MyQ Garage',therm:'Smart Thermostat',plug:'Smart Plug'};
 const CROPK=['ocp','ocspot','keypad','app','shp2'];
 const HUBC={sensors:'shp2_sens',smart:'shp2_home',cams:'shp2_cam'};   /* category tiles: every product is its whole cut-out (assets/cat), the hub with that category's screen */
-const ALLEQ=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','lock','garage','therm','plug','keypad','app'];
+const ALLEQ=['motion','glass','window','water','smokeco','fire','pendant','fob','chime','lock','garage','therm','plug'];   /* Keypad and App keep their big renders, cropped off the bottom (img.tall) */
 const timg=(c,k)=>(TIMG[c]&&TIMG[c][k])||(k==='ocp'?'ocp_c':k==='ocspot'?'ocspot_n':k);   /* ocp_c: the camera centred in its tile, name as live text */
 const HCAT={cams:[['shp2','ocp'],['ocspot','dbcp','icp']],smart:[['shp2','lock'],['garage','therm','plug']],
  sensors:[['shp2','keypad','app'],['motion','glass','window','water','smokeco'],['fire','pendant','fob','chime']]};
@@ -3220,9 +3220,8 @@ function hmGeo(){ const st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&
 function allGrid(Wt){ hmGeo(); const G=14, X0=20.6, Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,cw,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(cw-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
-  const hh=2*sh+G, y3=y2+2*(sh+G);   /* every row lines up: hub, lock and garage span the sensors' first two rows, the rest share the last */
-  P.shp2=[cx[1],y2,cw,hh]; P.keypad=[cx[1],y3,half,sh]; P.app=[cx[1]+half+G,y3,half,sh];
-  P.lock=[cx[2],y2,half,hh]; P.garage=[cx[2]+half+G,y2,half,hh]; P.therm=[cx[2],y3,half,sh]; P.plug=[cx[2]+half+G,y3,half,sh]; return P; }
+  const kh=Math.round(rest*0.43), hh=rest-G-kh; P.shp2=[cx[1],y2,cw,hh]; P.keypad=[cx[1],y2+hh+G,half,kh]; P.app=[cx[1]+half+G,y2+hh+G,half,kh];   /* hub a little shorter, Keypad + App taller */
+  const rh=(rest-G)/2; P.lock=[cx[2],y2,half,rh]; P.garage=[cx[2]+half+G,y2,half,rh]; P.therm=[cx[2],y2+rh+G,half,rh]; P.plug=[cx[2]+half+G,y2+rh+G,half,rh]; return P; }
 window.homeLayout=function(){ const P=allGrid(HW-41.2);
   $$('#allTiles .ht[data-k]').forEach(el=>{ const r=P[el.dataset.k]; if(!r) return; const [x,y,w,h]=r; Object.assign(el.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:h.toFixed(1)+'px'}); });
   $$('#homeTrack .hcat').forEach(pn=>pn.style.left=(HW*HORD.indexOf(pn.dataset.c))+'px');

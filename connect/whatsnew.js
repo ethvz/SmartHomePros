@@ -6,6 +6,9 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-01', t: 'Light mode', s: 'The Dashboard follows your iPhone or iPad\'s light or dark setting; pick one in Settings > Appearance.', go: 'shp:settings' },
+  { d: '2026-12-01', t: 'Video library', s: 'Every Fast Pitch and Fast Recruit video in one place, filtered by app. Open it from the Dashboard menu.', go: 'shp:videos' },
+  { d: '2026-12-01', t: 'Full pages', s: 'Calendar, Contacts and Quick links each open as a full page from the Dashboard menu or their widget.', go: 'shp:cal' },
   { d: '2026-12-01', t: 'Search or ask', s: 'Search every page of the app from the Dashboard, or ask a question and get the answer from inside the app.', go: 'shp:search' },
   { d: '2026-12-01', t: 'Manage announcements', s: 'Hold an announcement in All announcements: hide it to the Archive or remove it. The + tile adds a new one. Every event and announcement can be edited.', go: 'shp:ann', lv: 2 },
   { d: '2026-12-01', t: 'Announcements up top', s: 'The Dashboard opens on the five newest announcements: swipe through them, tap one for full screen, then Share it.', go: 'shp:ann' },
