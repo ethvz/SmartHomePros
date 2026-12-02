@@ -2111,6 +2111,13 @@ html.lt body .mc-c.open { background: #fff; box-shadow: 0 0 0 1.5px rgba(0,150,1
 html.lt body .mc-c.star { background: linear-gradient(135deg, rgba(var(--g), .16), rgba(var(--g), .05)), #fff; box-shadow: inset 0 0 0 1px rgba(var(--g), .45), var(--lt-card); }
 html.lt body .mc-b.k-e { background: #fff; box-shadow: inset 0 0 0 1px rgba(16,24,32,.16); }
 html.lt body .srch { --sb: rgba(242,244,247,.95); }
+/* light: the four apps sit on the light page, the announcement photos fade into it (not into black) */
+html.lt body .bg, html.lt body .bg i { background: #f2f4f7; }
+html.lt body .hfeat { background: #f2f4f7; }
+html.lt body .hfeat::after { background: linear-gradient(180deg, rgba(242,244,247,0), rgba(242,244,247,.55) 45%, #f2f4f7 85%); }
+html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none; }
+html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
+html.lt body .hfeat .fdots b { background: #0e1216; }
 /* ==== /LIGHT MODE ==== */
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=4be8df59">
