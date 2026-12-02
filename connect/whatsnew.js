@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Why we win, right in the compare', s: 'In Doorbell and Outdoor Camera compares, tap a reason: both cameras switch to that proof and the explanation shows under the list. Full comparison brings the clip back.', go: 'pitch:dbcp/cmp' },
   { d: '2026-12-02', t: 'Settings on every device', s: 'Your look, start screen, layout and side bar follow you to every device you sign in on. The Dashboard starts in dark mode, or match your system. Apps download themselves in the Home Screen app.', go: 'shp:settings' },
   { d: '2026-12-02', t: 'Feedback in the app', s: 'Send ideas or problems from any menu. Crashes report themselves with the device and screen, and admins see everything in Settings > Feedback.', go: 'shp:sendfb' },
   { d: '2026-12-02', t: 'Managers post announcements', s: 'Managers can post announcements to their own division from the + in All announcements.', go: 'shp:newann' },

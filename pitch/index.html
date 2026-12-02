@@ -2630,9 +2630,8 @@ body.hd3 #gTitle{opacity:0!important}
         </div>
         <div id="ocArlo" class="ocar" hidden>
           <div class="cmx" data-ar="1.902"><div class="cmx-hd"><button class="dbback" data-oc="pick"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button><div class="cmx-h" role="heading" aria-level="2">Vivint<i></i><span id="ocVsN">Arlo Essentials</span></div></div>
-            <div class="cmx-win"><b>Why we win</b><div class="cmx-list" id="ocWin"></div></div>
+            <div class="cmx-win"><button class="dbchip cmx-li cmx-all on" data-cmxall="1"><span class="cmx-ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span><span class="cmx-at">Full comparison</span></button><b>Why we win</b><div class="cmx-list" id="ocWin"></div><div class="cmx-why" aria-live="polite"></div></div>
             <div class="cmx-vids"><div class="cmx-v"><video class="ovid rdy" muted playsinline loop preload="auto"></video><span class="cmx-l">Vivint</span></div><div class="cmx-v"><video class="ovid rdy" muted playsinline loop preload="auto"></video><span class="cmx-l"></span></div></div></div>
-          <div class="dbwc ocwc" role="dialog" aria-modal="true" aria-label="Why we win"><div class="dbwc-s" data-ocwx="1"></div><div class="dbwc-c"></div></div>
         </div>
       </div>
       <div class="otab" data-t="specs">
@@ -2764,7 +2763,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v427';
+let HW=1376; window.FPV='v428';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -2884,7 +2883,7 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
   const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',patents:'Patents',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab);
   return nm+(t?' › '+(NLAB[t]||t):''); };
-function show(p){ document.body.classList.toggle('ishome',p==='home'); if(document.body.classList.contains('wcOn')){ try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} } if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
+function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   $$('video[data-lsrc]',el).forEach(v=>{ v.src=v.dataset.lsrc; delete v.dataset.lsrc; });   // (videos on pages not yet opened load only when their page opens: a light, quick launch)
@@ -3121,36 +3120,65 @@ function cmxFit(x){ if(!x) return; const W=x.clientWidth, H=x.clientHeight, ar=+
     vs.style.cssText=`left:${W-w}px;top:${top}px;width:${w}px`; win.style.cssText=`left:0;top:${top}px;width:${W-w-cg}px;max-height:${H-top}px;overflow:auto`; }
   else { w=W; h=Math.round(w/ar); if(2*h+g>H*.55){ h=Math.round((H*.55-g)/2); w=Math.round(h*ar); }
     vs.style.cssText=`left:${(W-w)/2}px;top:${top}px;width:${w}px`; const t2=top+2*h+g+30; win.style.cssText=`left:0;top:${t2}px;width:${W}px;max-height:${Math.max(120,H-t2)}px;overflow:auto`; }
-  bx.forEach(b=>{ b.style.width=w+'px'; b.style.height=h+'px'; }); x.classList.add('fit'); }
+  bx.forEach(b=>{ b.style.width=w+'px'; b.style.height=h+'px'; }); x.classList.add('fit'); x.querySelectorAll('.cmx-pc').forEach(pfPlace); }
 if(window.ResizeObserver){ const ro=new ResizeObserver(es=>es.forEach(e=>cmxFit(e.target))); window.__cmxRO=ro; }
 const cmxWatch=x=>{ if(x&&!x.__ro&&window.__cmxRO){ x.__ro=1; window.__cmxRO.observe(x); } };
 addEventListener('resize',()=>document.querySelectorAll('.cmx').forEach(cmxFit));
-const CMXPLUS='<span class="dbci"><svg viewBox="0 0 10 10"><path d="M5 1v8M1 5h8"/></svg></span>';
+const CMXPLUS='<span class="dbci"><svg viewBox="0 0 10 10"><path d="M3.6 1.6L7 5 3.6 8.4"/></svg></span>';
+/* Why We Win in place (Doorbell + Outdoor compare): the list starts with Full comparison (the synced clip); a reason swaps both
+   boxes to its proof and its explanation shows under the list, no pop-up. Each proof picture or clip is one image of both cameras
+   (Doorbell: Vivint | competitor side by side; Outdoor: Vivint over competitor). PFC: per proof [W, H, Vivint x,y,w,h, competitor
+   x,y,w,h] measured from the white gutter between them, so each half fills its own box; 0 = the halves touch or share insets and
+   call-outs, so the proof fills both boxes as one picture. */
+const PFC={"db/cw_arlo_0":[1400,713,[4,4,671,706],[724,4,672,695]],"db/cw_arlo_1":[1400,704,[4,3,671,697],[725,4,671,696]],"db/cw_arlo_2":[1400,1092,[6,5,656,1081],[741,7,653,1078]],"db/cw_arlo_3":[1400,1092,[6,5,656,1082],[739,6,656,1081]],"db/cw_eufy_0":[1400,700,[4,4,677,692],[731,5,665,689]],"db/cw_eufy_1":[1400,1095,[6,5,656,1084],[738,7,656,1082]],"db/cw_eufy_2":[1400,705,[3,3,671,698],[724,4,672,697]],"db/cw_nest_0":[1400,717,[4,4,672,710],[725,4,672,696]],"db/cw_nest_1":[1369,1071,[6,5,640,1060],[723,7,639,1058]],"db/cw_nest_2":[1400,686,[4,4,667,678],[687,5,710,677]],"db/cw_ring_0":[1400,725,[4,4,684,717],[725,5,671,705]],"db/cw_ring_1":[1400,705,[4,3,671,698],[725,4,671,697]],"db/cw_ring_2":[1400,1089,[6,5,654,1078],[740,7,654,1076]],"db/cw_ring_3":[1400,1091,[6,6,654,1079],[740,8,654,1077]],"db/cw_simpli_0":[1400,674,[4,4,629,667],[675,4,722,431]],"db/cw_simpli_1":[1400,686,[4,3,653,679],[690,4,706,424]],"db/cw_simpli_2":0,"db/cw_simpli_3":[1400,682,[4,3,649,675],[683,4,714,427]],"db/cw_wyze_0":[1400,705,[4,4,672,697],[726,5,670,524]],"db/cw_wyze_1":[1400,681,[4,3,632,675],[666,4,731,638]],"db/cw_wyze_2":[1400,1089,[6,5,656,1078],[738,7,657,1076]],"db/cw_wyze_3":[1400,674,[4,3,644,667],[696,4,700,547]],"oc/oc_arloe_0_0":[760,922,[6,9,749,446],[6,474,749,443]],"oc/oc_arloe_1_0":[760,924,[6,8,749,448],[6,475,749,444]],"oc/oc_arloe_2_0":[760,922,[6,7,749,448],[6,474,749,443]],"oc/oc_arloe_3_0":0,"oc/oc_arloe_4_0":[760,924,[6,8,749,448],[6,475,749,444]],"oc/oc_arloe_5_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_arloe_6_0":0,"oc/oc_arloe_7_0":0,"oc/oc_arloe_8_0":[760,926,[6,0,749,457],[6,476,749,445]],"oc/oc_arlou_0_0":[760,922,[6,9,749,446],[6,474,749,443]],"oc/oc_arlou_1_0":[760,924,[6,9,749,447],[6,476,749,443]],"oc/oc_arlou_2_0":[760,922,[6,7,749,448],[6,474,749,443]],"oc/oc_arlou_3_0":0,"oc/oc_arlou_4_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_arlou_4_1":[760,1164,[7,9,343,715],[7,782,746,376]],"oc/oc_arlou_4_2":[760,1162,[7,9,345,709],[7,781,747,375]],"oc/oc_arlou_5_0":0,"oc/oc_arlou_6_0":0,"oc/oc_arlou_7_0":[760,926,[6,0,749,457],[6,476,749,445]],"oc/oc_blink_0_0":[760,924,[6,8,749,448],[6,475,749,444]],"oc/oc_blink_1_0":[760,922,[6,8,749,448],[6,474,749,443]],"oc/oc_blink_2_0":[760,924,[6,8,749,448],[6,475,749,444]],"oc/oc_blink_3_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_blink_3_1":[760,1164,[7,9,344,715],[7,782,746,376]],"oc/oc_blink_3_2":[760,1162,[7,9,345,709],[7,781,747,375]],"oc/oc_blink_4_0":0,"oc/oc_blink_5_0":0,"oc/oc_blink_6_0":[760,926,[6,0,749,457],[6,476,749,445]],"oc/oc_eufy_0_0":[760,922,[6,9,749,446],[6,474,749,443]],"oc/oc_eufy_1_0":[760,924,[6,8,749,448],[6,475,749,444]],"oc/oc_eufy_2_0":[760,922,[6,7,749,448],[6,474,749,443]],"oc/oc_eufy_3_0":0,"oc/oc_eufy_4_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_eufy_4_1":0,"oc/oc_eufy_4_2":0,"oc/oc_eufy_5_0":0,"oc/oc_eufy_6_0":[760,926,[6,0,749,457],[6,476,749,445]],"oc/oc_nest_0_0":[760,922,[6,7,748,448],[6,474,748,442]],"oc/oc_nest_1_0":[760,924,[6,8,748,463],[6,475,748,449]],"oc/oc_nest_2_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_nest_2_1":0,"oc/oc_nest_2_2":0,"oc/oc_nest_3_0":0,"oc/oc_nest_4_0":0,"oc/oc_nest_5_0":[760,924,[6,0,748,456],[6,475,748,444]],"oc/oc_ring_0_0":[760,924,[6,8,748,448],[6,475,748,443]],"oc/oc_ring_1_0":[760,922,[6,7,748,448],[6,474,748,442]],"oc/oc_ring_2_0":0,"oc/oc_ring_3_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_ring_3_1":[760,1168,[7,9,344,717],[7,784,746,377]],"oc/oc_ring_3_2":[760,1162,[7,10,344,707],[7,780,746,375]],"oc/oc_ring_4_0":0,"oc/oc_ring_5_0":0,"oc/oc_simpli_0_0":[760,922,[6,9,748,446],[6,473,748,443]],"oc/oc_simpli_1_0":[760,924,[6,8,748,448],[6,475,748,443]],"oc/oc_simpli_2_0":[760,922,[6,7,748,448],[6,474,748,443]],"oc/oc_simpli_3_0":0,"oc/oc_simpli_4_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_simpli_4_1":0,"oc/oc_simpli_4_2":0,"oc/oc_simpli_5_0":0,"oc/oc_simpli_6_0":0,"oc/oc_simpli_7_0":[760,926,[6,0,748,457],[6,476,748,444]],"oc/oc_wyze_0_0":[760,922,[6,9,748,446],[6,474,749,442]],"oc/oc_wyze_1_0":0,"oc/oc_wyze_2_0":0,"oc/oc_wyze_3_0":[760,924,[6,8,748,448],[6,475,748,443]],"oc/oc_wyze_4_0":[760,952,[6,0,748,459],[7,504,747,443]],"oc/oc_wyze_4_1":[760,1166,[7,9,343,716],[7,783,746,376]],"oc/oc_wyze_4_2":[760,1162,[7,9,344,708],[7,780,746,375]],"oc/oc_wyze_5_0":0,"oc/oc_wyze_6_0":0,"oc/oc_wyze_7_0":0};
+function pfPlace(c){ const b=c.parentNode, r0=c.__r, t=Math.round(r0[3]*.09), r=[r0[0]+3,r0[1]+3+t,r0[2]-6,r0[3]-9-t],   /* (3px in from the measured edge: no hairline of the white gutter; the top 9% holds the picture's own VIVINT / brand tag, the box has its own) */ W=c.__W, H=c.__H, bw=b.clientWidth, bh=b.clientHeight, m=c.firstChild; if(!bw||!bh||!m) return;
+  const ca=r[2]/r[3], ba=bw/bh, s=Math.abs(Math.log(ca/ba))<.25?Math.max(bw/r[2],bh/r[3]):Math.min(bw/r[2],bh/r[3]);   /* close in shape: fill the box; else show all of it */
+  const cw=Math.min(bw,r[2]*s), ch=Math.min(bh,r[3]*s); Object.assign(c.style,{width:cw+'px',height:ch+'px',left:(bw-cw)/2+'px',top:(bh-ch)/2+'px'});
+  Object.assign(m.style,{width:W*s+'px',height:H*s+'px',left:((cw-r[2]*s)/2-r[0]*s)+'px',top:((ch-r[3]*s)/2-r[1]*s)+'px'}); }
+function cmxProof(x,still,clip,alt){
+  if(!x) return; const old=[...x.querySelectorAll('.cmx-p')]; old.forEach(e=>{ e.classList.remove('on'); e.classList.add('out'); e.querySelectorAll('video').forEach(v=>v.pause()); setTimeout(()=>e.remove(),400); });
+  if(!still){ x.classList.remove('pf','pfw'); cmxPlay(x); return; }
+  if(!x.classList.contains('pf')) cmxPause(x); x.classList.add('pf');   /* (pause once: a second pause would forget which clip to resume) */
+  const key=still.replace(/^assets\//,'').replace(/\.webp.*$/,''), c=PFC[key]; x.classList.toggle('pfw',!c);
+  const mk=()=>{ if(clip){ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto'; v.poster=still; v.src=clip; v.setAttribute('aria-label',alt); return v; }
+    const i=new Image(); i.src=still; i.alt=alt; i.draggable=false; return i; };
+  const add=[];
+  if(c){ x.querySelectorAll('.cmx-v').forEach((b,i)=>{ const p=document.createElement('div'); p.className='cmx-p'; const cc=document.createElement('div'); cc.className='cmx-pc';
+      cc.__r=c[2+i]; cc.__W=c[0]; cc.__H=c[1]; cc.appendChild(mk()); p.appendChild(cc); b.appendChild(p); add.push(p); pfPlace(cc); }); }
+  else { const p=document.createElement('div'); p.className='cmx-p cmx-pw'; p.appendChild(mk()); x.querySelector('.cmx-vids').appendChild(p); add.push(p); }
+  const vv=add.map(p=>p.querySelector('video')).filter(Boolean);
+  if(vv.length){ const a=vv[0], b=vv[1]; if(b){ const f=()=>{ if(Math.abs(b.currentTime-a.currentTime)>.1){ try{ b.currentTime=a.currentTime; }catch(e){} } if(a.paused!==b.paused) a.paused?b.pause():b.play().catch(()=>{}); };
+      ['play','pause','seeked','timeupdate'].forEach(ev=>a.addEventListener(ev,f)); } vv.forEach(v=>v.play().catch(()=>{})); }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>add.forEach(p=>p.classList.add('on')))); }
+/* the list: which row is chosen, the explanation under it, and the column scrolled so the explanation shows */
+function cmxPick(x,i,html){ if(!x) return; const win=x.querySelector('.cmx-win'), why=x.querySelector('.cmx-why');
+  win.querySelector('.cmx-all').classList.toggle('on',i<0); win.querySelectorAll('.cmx-list .cmx-li').forEach((b,j)=>{ b.classList.toggle('on',j===i); b.setAttribute('aria-pressed',String(j===i)); });
+  why.classList.remove('on'); why.innerHTML=html||'';
+  if(i>=0) requestAnimationFrame(()=>{ why.classList.add('on');
+    const end=why.offsetTop+why.offsetHeight+8-win.clientHeight, row=win.querySelectorAll('.cmx-list .cmx-li')[i], keep=row?row.offsetTop-12:0;
+    if(end>win.scrollTop) win.scrollTo({top:Math.max(0,Math.min(end,keep)),behavior:'smooth'}); });
+  else win.scrollTo({top:0,behavior:'smooth'}); }
+const cmxNote=t=>t?String(t).replace(/\b(images|videos|pictures) to the (left|right)\b/gi,'$1 shown'):'';
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-cmxall]'); if(!t) return; if(t.closest('#dbVs')) dbCardX(); else ocCardX(); });
 /* Outdoor camera comparisons: every brand from assets/oc/oc.json (main synced side-by-side clip + Why We Win pills that open proof cards) */
 const OCV='?v=1'; let OCJ=null;
 const ocJ=()=>OCJ?Promise.resolve(OCJ):fetch('assets/oc/oc.json'+OCV).then(r=>r.json()).then(j=>(OCJ=j));
 function ocVs(J,k){ const b=J[k]; if(!b||OC.arlo!==k) return; const x=$('#ocArlo .cmx'), u='assets/oc/'+b.main.v+OCV;
   $('#ocVsN').textContent=b.name; x.querySelectorAll('.cmx-l')[1].textContent=b.name; cmxWatch(x);
-  const w=$('#ocWin'); if(w.dataset.k!==k){ w.dataset.k=k; w.innerHTML=b.pills.map((p,i)=>`<button class="dbchip cmx-li" data-ocw="${i}">${p.t}${CMXPLUS}</button>`).join(''); } b.pills.forEach(p=>{ const c=p.card||{}; [c.ref,...(c.pages||[]).map(g=>g.p)].forEach(f=>{ if(f){ const im=new Image(); im.src='assets/oc/'+f+OCV; } }); }); /* proof card stills ready before a pill is tapped */
+  const w=$('#ocWin'); if(w.dataset.k!==k){ ocCardX(); w.dataset.k=k; w.innerHTML=b.pills.map((p,i)=>`<button class="dbchip cmx-li" data-ocw="${i}">${p.t}${CMXPLUS}</button>`).join(''); } b.pills.forEach(p=>{ const c=p.card||{}; [c.ref,...(c.pages||[]).map(g=>g.p)].forEach(f=>{ if(f){ const im=new Image(); im.src='assets/oc/'+f+OCV; } }); }); /* proof card stills ready before a pill is tapped */
   cmxSet(x,'oc',u,'assets/oc/'+b.main.p+OCV);
-  if(!$('#ocArlo .ocwc.on')) cmxPlay(x,k); else cmxVids(x).forEach(v=>v.__k=k); }
+  if(OC.ocw<0) cmxPlay(x,k); else cmxVids(x).forEach(v=>v.__k=k); }
 const OCAR='<svg viewBox="0 0 12 18"><path d="M9 2L3 9l6 7"/></svg>';
-function ocCard(i){ const b=OCJ&&OCJ[OC.arlo]; if(!b||!b.pills[i]) return; OC.ocw=i; OC.ocpg=0; const c=b.pills[i].card, w=$('#ocArlo .ocwc');
-  const li=(c.bullets||[]).map(x=>`<li><b>${x[0]}</b> ${x[1]||''}</li>`).join('');
-  w.querySelector('.dbwc-c').innerHTML=`<div class="ocwc-l">${c.eyebrow?`<p class="ocwc-e">${c.eyebrow}</p>`:''}<h3>${c.title||b.pills[i].t}</h3>${li?`<ul>${li}</ul>`:''}`+
-    (c.ref?`<figure class="ocwc-ref"><img src="assets/oc/${c.ref}${OCV}" alt="${c.note||'Reference photo'}"></figure>`:(c.note?`<p class="dbwc-n">${c.note}</p>`:''))+
-    (c.foot?`<details class="ocwc-f"><summary><b>i</b>${c.footTitle||'More about this'}</summary><p>${c.foot}</p></details>`:'')+
-    `</div><div class="ocwc-m"><div class="ocwc-pg"></div>${c.pages.length>1?`<div class="ocwc-nav"><button data-ocpg="-1" aria-label="Previous">${OCAR}</button>${c.pages.map(()=>'<i></i>').join('')}<button data-ocpg="1" aria-label="Next" style="transform:scaleX(-1)">${OCAR}</button></div>`:''}</div>`+
-    `<button class="dbwc-x" data-ocwx="1" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>`;
-  ocPage(0); w.classList.add('on'); document.body.classList.add('wcOn'); cmxPause($('#ocArlo .cmx')); }
-function ocPage(n){ const b=OCJ&&OCJ[OC.arlo], c=b&&b.pills[OC.ocw]&&b.pills[OC.ocw].card; if(!c) return; const w=$('#ocArlo .ocwc'); n=Math.max(0,Math.min(c.pages.length-1,n)); OC.ocpg=n;
-  const pg=c.pages[n], box=w.querySelector('.ocwc-pg'), alt=`Vivint and ${b.name} footage`;
-  box.innerHTML=pg.v?`<video muted playsinline loop autoplay preload="auto" poster="assets/oc/${pg.p}${OCV}" src="assets/oc/${pg.v}${OCV}" aria-label="${alt}"></video>`:`<img src="assets/oc/${pg.p}${OCV}" alt="${alt}">`;
-  const vv=box.querySelector('video'); if(vv) vv.play().catch(()=>{});
-  w.querySelectorAll('.ocwc-nav i').forEach((d,i)=>d.classList.toggle('on',i===n)); const bs=w.querySelectorAll('.ocwc-nav button'); if(bs.length){ bs[0].disabled=n===0; bs[1].disabled=n===c.pages.length-1; } }
-function ocCardX(){ const w=$('#ocArlo .ocwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); OC.ocw=-1; document.body.classList.remove('wcOn');
-  const vv=w.querySelector('.ocwc-pg video'); if(vv) vv.pause();
-  if(OC.arlo) cmxPlay($('#ocArlo .cmx')); return true; }
+function ocCard(i){ const b=OCJ&&OCJ[OC.arlo]; if(!b||!b.pills[i]) return; if(OC.ocw===i) return; OC.ocw=i; OC.ocpg=0; const c=b.pills[i].card;
+  const li=(c.bullets||[]).map(x=>`<li><b>${x[0]}</b> ${x[1]||''}</li>`).join(''), n=c.pages.length;
+  cmxPick($('#ocArlo .cmx'),i,(n>1?`<div class="cmx-pg"><button data-ocpg="-1" aria-label="Previous example">${OCAR}</button><span></span><button data-ocpg="1" aria-label="Next example" style="transform:scaleX(-1)">${OCAR}</button></div>`:'')+
+    (li?`<ul>${li}</ul>`:'')+(c.ref?`<figure class="cmx-ref"><img src="assets/oc/${c.ref}${OCV}" alt="${c.note||'Reference photo'}">${c.note?`<figcaption>${cmxNote(c.note)}</figcaption>`:''}</figure>`:(c.note?`<p class="cmx-n">${cmxNote(c.note)}</p>`:''))+
+    (c.foot?`<details class="cmx-f"><summary><b>i</b>${c.footTitle||'More about this'}</summary><p>${c.foot}</p></details>`:''));
+  ocPage(0); }
+function ocPage(n){ const b=OCJ&&OCJ[OC.arlo], c=b&&b.pills[OC.ocw]&&b.pills[OC.ocw].card; if(!c) return; n=Math.max(0,Math.min(c.pages.length-1,n)); OC.ocpg=n;
+  const pg=c.pages[n], x=$('#ocArlo .cmx'); cmxProof(x,'assets/oc/'+pg.p+OCV,pg.v?'assets/oc/'+pg.v+OCV:null,`Vivint and ${b.name} footage`);
+  const nav=x.querySelector('.cmx-pg'); if(nav){ nav.querySelector('span').textContent=`Example ${n+1} of ${c.pages.length}`; const bs=nav.querySelectorAll('button'); bs[0].disabled=n===0; bs[1].disabled=n===c.pages.length-1; } }
+function ocCardX(){ const x=$('#ocArlo .cmx'); if(!x||OC.ocw<0) return false; OC.ocw=-1; cmxPick(x,-1); cmxProof(x,null); return true; }
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-ocw],[data-ocwx],[data-ocpg]'); if(!t) return; const d=t.dataset;
   if(d.ocw!==undefined) return ocCard(+d.ocw); if(d.ocwx!==undefined) return ocCardX(); if(d.ocpg!==undefined) return ocPage(OC.ocpg+ +d.ocpg); });
 function ocRender(){
@@ -3479,11 +3507,11 @@ const DBW={arlo:['fov','early',['dark','Fewer dark blind spots, and a bright ima
  simpli:['fov','night',['dark',0,0],'early'],wyze:['fov','wsharp','wsoft','wir'],nest:['fov','dark','color']};
 /* the frames: narrow (portrait crops, the note beside them) or wide */
 const DBNAR={arlo:[2,3],eufy:[1],nest:[1],ring:[2,3],wyze:[2]};
-function dbCard(c,i){ const k=DBC[c][0], e=DBW[k][i], key=Array.isArray(e)?e[0]:e, d=DBK[key], t=Array.isArray(e)&&e[1]||d[0], n=Array.isArray(e)&&e[2]===0?null:d[2]||null;
-  const w=$('#dbVs .dbwc'); if(!w) return; const nar=(DBNAR[k]||[]).includes(i);
-  w.querySelector('.dbwc-c').innerHTML=`<h3>${t}</h3><ul>${d[1].map(b=>`<li><b>${b[0]}</b> ${b[1]}</li>`).join('')}</ul><div class="dbwc-im${nar?' nar':''}"><img src="assets/db/cw_${k}_${i}.webp${DBV}" alt="Vivint and ${DBC[c][1]} footage side by side">${nar&&n?`<p class="dbwc-n">${n}</p>`:''}</div>${!nar&&n?`<p class="dbwc-n">${n}</p>`:''}<button class="dbwc-x" data-dbwx="1" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>`;
-  w.classList.add('on'); document.body.classList.add('wcOn'); cmxPause($('#dbVs .cmx')); }
-function dbCardX(){ const w=$('#dbVs .dbwc'); if(!w||!w.classList.contains('on')) return false; w.classList.remove('on'); document.body.classList.remove('wcOn'); cmxPlay($('#dbVs .cmx')); return true; }
+function dbCard(c,i){ const k=DBC[c][0], e=DBW[k][i], key=Array.isArray(e)?e[0]:e, d=DBK[key], n=Array.isArray(e)&&e[2]===0?null:d[2]||null, x=$('#dbVs .cmx'); if(!x) return;
+  if(DB.w===i&&x.classList.contains('pf')) return; DB.w=i; DB.wc=c;
+  cmxPick(x,i,`<ul>${d[1].map(b=>`<li><b>${b[0]}</b> ${b[1]}</li>`).join('')}</ul>${n?`<p class="cmx-n">${cmxNote(n)}</p>`:''}`);
+  cmxProof(x,`assets/db/cw_${k}_${i}.webp${DBV}`,null,`Vivint and ${DBC[c][1]} footage`); }
+function dbCardX(){ const x=$('#dbVs .cmx'); DB.w=-1; if(!x||!x.classList.contains('pf')) return false; cmxPick(x,-1); cmxProof(x,null); return true; }
 const CHK='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#1bfba5"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="#062a1d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dbBuild(){
   $('#dbfVis').innerHTML='';
@@ -3514,10 +3542,10 @@ function dbRender(){
   if(DB.c===null){ vs.classList.remove('on'); g.classList.remove('off'); vs.querySelectorAll('video').forEach(v=>v.pause()); }
   else { const [k,s,,,w]=DBC[DB.c]; w.forEach((_,i)=>{ const im=new Image(); im.src=`assets/db/cw_${k}_${i}.webp${DBV}`; }); /* proof cards ready before a pill is tapped */
     vs.innerHTML=`<div class="cmx" data-ar="${(586/585).toFixed(4)}"><div class="cmx-hd"><button class="dbback" data-dbx="1"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button><div class="cmx-h" role="heading" aria-level="2">Vivint<i></i><span>${s}</span></div></div>
-      <div class="cmx-win"><b>Why we win</b><div class="cmx-list">${w.map((x,i)=>`<button class="dbchip cmx-li" data-dbw="${i}">${x}${CMXPLUS}</button>`).join('')}</div></div>
-      <div class="cmx-vids" aria-label="Vivint and ${s} doorbell cameras recording the same delivery"><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">Vivint</span></div><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">${s}</span></div></div></div>
-      <div class="dbwc" role="dialog" aria-modal="true" aria-label="Why we win"><div class="dbwc-s" data-dbwx="1"></div><div class="dbwc-c"></div></div>`;
-    const x=vs.querySelector('.cmx'); vs.classList.add('on'); g.classList.add('off'); cmxWatch(x); cmxSet(x,'db',`assets/db/cmp_${k}.mp4${DBV}`); cmxPlay(x,k); }
+      <div class="cmx-win"><button class="dbchip cmx-li cmx-all on" data-cmxall="1"><span class="cmx-ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span><span class="cmx-at">Full comparison</span></button><b>Why we win</b><div class="cmx-list">${w.map((x,i)=>`<button class="dbchip cmx-li" data-dbw="${i}">${x}${CMXPLUS}</button>`).join('')}</div><div class="cmx-why" aria-live="polite"></div></div>
+      <div class="cmx-vids" aria-label="Vivint and ${s} doorbell cameras recording the same delivery"><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">Vivint</span></div><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">${s}</span></div></div></div>`;
+    const x=vs.querySelector('.cmx'); vs.classList.add('on'); g.classList.add('off'); cmxWatch(x); cmxSet(x,'db',`assets/db/cmp_${k}.mp4${DBV}`); cmxPlay(x,k);
+    if(DB.wc===DB.c&&DB.w>=0){ const i=DB.w; DB.w=-1; dbCard(DB.c,i); } else { DB.w=-1; DB.wc=DB.c; } }
 }
 function dbTab(k){ if(k==='cube') return; if(k==='play') k='videos'; jump($('#dbScroll'),k); }
 const dbSpy=spy($('#dbScroll'),t=>{ DB.tab=t; if(cur==='dbcp') $$('#barRight [data-dbtab]').forEach(b=>b.classList.toggle('on',b.dataset.dbtab===t||(b.dataset.dbtab==='hero'&&t==='spin')||(b.dataset.dbtab==='play'&&t==='videos')));
@@ -6334,6 +6362,39 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 </script>
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
+<style id="cmxwhy">
+/* Why We Win in place: Full comparison above the list, the chosen row lit, its explanation under the list, proofs in the boxes */
+.cmx-win button.cmx-li.cmx-all{justify-content:flex-start;gap:14px;margin:0 0 30px;padding-left:16px}
+.cmx-ai{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);transition:background .25s,color .25s}
+.cmx-ai svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.cmx-win button.cmx-li{transition:transform .15s,background .25s,box-shadow .25s}
+.cmx-win button.cmx-li.on{background:rgba(5,229,175,.14)!important;box-shadow:inset 0 0 0 1.5px rgba(5,229,175,.75)!important;color:#fff!important}
+.cmx-win button.cmx-li.on .cmx-ai{background:rgb(5,229,175);color:#03241b}
+.cmx-win button.cmx-li .dbci svg{fill:none}
+.cmx-win button.cmx-li.on .dbci{background:rgb(5,229,175)}
+.cmx-why{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1);padding:22px 4px 8px}
+.cmx-why.on{opacity:1;transform:none}.cmx-why:empty{display:none}
+.cmx-why ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.cmx-why li{font-size:17px;line-height:1.42;color:rgba(255,255,255,.68);padding-left:18px;position:relative}
+.cmx-why li::before{content:'';position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:rgb(5,229,175)}
+.cmx-why li b{color:#fff;font-weight:600}
+.cmx-n,.cmx-ref figcaption{margin:16px 0 0;font-size:13.5px;line-height:1.4;font-style:italic;color:rgba(255,255,255,.45)}
+.cmx-ref{margin:18px 0 0}.cmx-ref img{display:block;width:100%;max-width:420px;border-radius:12px}
+.cmx-f{margin-top:18px}
+.cmx-f summary{list-style:none;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 16px 0 10px;border-radius:21px;background:rgba(255,255,255,.08);font-size:15px;font-weight:600;color:#fff;cursor:pointer}
+.cmx-f summary::-webkit-details-marker{display:none}
+.cmx-f summary b{width:22px;height:22px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:700 14px/1 Georgia,serif;font-style:italic}
+.cmx-f p{margin:12px 0 0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.6);white-space:pre-line}
+.cmx-pg{display:flex;align-items:center;gap:14px;margin:0 0 18px;font-size:15px;font-weight:600;color:rgba(255,255,255,.8)}
+.cmx-pg button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .2s}
+.cmx-pg button:active{transform:scale(.9)}.cmx-pg button[disabled]{opacity:.3}
+.cmx-pg button svg{width:10px;height:16px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cmx-p{position:absolute;inset:0;z-index:2;background:#111;opacity:0;transition:opacity .35s}.cmx-p.on{opacity:1}.cmx-p.out{z-index:1}
+.cmx-pc{position:absolute;overflow:hidden}.cmx-pc>*{position:absolute;display:block;max-width:none}
+.cmx-pw{border-radius:22px;overflow:hidden}.cmx-pw>*{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.cmx-l{transition:opacity .25s,background .25s;z-index:3}.cmx.pf .cmx-l{background:rgba(12,12,12,.94);-webkit-backdrop-filter:none;backdrop-filter:none}.cmx.pfw .cmx-l{opacity:0}   /* (over a proof: solid, covering the picture's own half-cut tag; one-picture proofs carry their own) */
+html.pp .cmx-why,#stage.phl .cmx-why{padding-bottom:96px}
+</style>
 <link rel="stylesheet" href="pp/shell.css?v=25"><script src="pp/shell.js?v=11" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=22"><script src="pp/prodB.js?v=4" defer></script>

@@ -17,8 +17,9 @@ Vivint no longer sells solar: never show solar panels or solar products.
 - `pitch/` - Fast Pitch (sales presentation). This folder is Fast Pitch's source of truth: edit it in place.
   Doorbell Camera Pro > Compare: one synced side-by-side clip per competitor (`assets/db/cmp_<k>.mp4`, Vivint | competitor, cut
   from the old Fast Pitch recordings) and Why We Win pills that open white proof cards (DBK/DBW, `assets/db/cw_<k>_<i>.webp`).
-  Both brand views share one `.cmx` layout (Why We Win list left, Vivint clip above the competitor's right; `CMXC` crops one
-  side-by-side clip twice, `cmxFit` lays it out).
+  Both brand views share one `.cmx` layout (Full comparison row, then the Why We Win list left, Vivint clip above the competitor's right;
+  `CMXC` crops one side-by-side clip twice, `cmxFit` lays it out). Why We Win has no pop-up: a reason swaps both boxes to its proof
+  (`cmxProof`: each half cropped into its own box from `PFC`, measured gutters; 0 = one picture across both) and its text shows under the list.
   Outdoor Camera Pro > Compare works the same for 8 brands, all data in `assets/oc/oc.json` (made from the iCloud folder
   "Outdoor Camera Comparison"): main clip `cmp_<k>.mp4`, pills -> cards with pages (`oc_<k>_<pill>_<page>`), the i note, a ref still.
   `pitch/assets/tour/` is the 3D Home (three.js): a one-storey 3 bed / 2 bath ranch (Blender model + Cycles lightmaps in
