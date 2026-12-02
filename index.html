@@ -2118,6 +2118,7 @@ html.lt body .hfeat::after { background: linear-gradient(180deg, rgba(242,244,24
 html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none; }
 html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
 html.lt body .hfeat .fdots b { background: #0e1216; }
+.calv .pl .pt { font-weight: 700; opacity: .75; }   /* an event's time before its title in Month */
 /* light: the footer street fades into the light page at its top, not into black */
 html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4f7, rgba(242,244,247,.5) 45%, rgba(242,244,247,0)); }
 /* pinned header past the announcement photo: a frosted bar in the page's colour; in light mode the logo, title and icons turn black */
@@ -2136,7 +2137,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* ==== /LIGHT MODE ==== */
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=4be8df59">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=20">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=21">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -3008,15 +3009,22 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /* the built-in events, plus what admins added (shp-poc.js: shpcCalData), minus the built-in ones they removed (keys) */
   var EV = [], CALX = [], CALHIDE = {};
-  function evKey(e) { return e.id != null ? 'x:' + e.id : 'b:' + e.ss + ':' + e.t; }
+  function evKey(e) { return e.id != null ? 'x:' + e.id : 'b:' + e.ss + ':' + (e.ot || e.t); }   /* ot: a built-in's title as written (with its time), so hides made before times still match */
+  /* times: an event may have a start (tm) and end (te), 'HH:MM'. Built-in titles carry theirs at the end ("TNT 8pm"): it moves to tm. */
+  var TRX = /\s+(\d{1,2})(?::(\d\d))?\s*(am|pm)$/i;
+  function tmOf(t) { var m = TRX.exec(t || ''); if (!m) return null; var h = (+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0); return { t: t.slice(0, m.index), tm: (h < 10 ? '0' : '') + h + ':' + (m[2] || '00') }; }
+  function hm(v) { var x = /^(\d\d):(\d\d)/.exec(v || ''); return x ? { h: +x[1], m: +x[2] } : null; }
+  function tfmt(v, noAp) { var x = hm(v); if (!x) return ''; return (x.h % 12 || 12) + (x.m ? ':' + (x.m < 10 ? '0' : '') + x.m : '') + (noAp ? '' : x.h < 12 ? 'am' : 'pm'); }
+  function tl(e) { if (!hm(e.tm)) return ''; var a = hm(e.tm), b = hm(e.te); if (!b) return tfmt(e.tm); return tfmt(e.tm, (a.h < 12) === (b.h < 12)) + '\u2013' + tfmt(e.te); }   /* 8pm, 6\u20138pm, 10am\u20132pm */
+  window.shpcTl = tl;
   function buildEV() {
     EV.length = 0;
-    EVENTS.forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
+    EVENTS.forEach(function (e) { var x = tmOf(e.t); EV.push({ t: x ? x.t : e.t, ot: e.t, tm: x && x.tm, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
     POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
-    EV.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); }).forEach(function (e, i) { e.i = i; });
+    EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
   }
   buildEV();
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
@@ -3025,7 +3033,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   /* for the search / ask pill (connect/search.js): announcements, coming events and quick links in words, and opening an announcement */
   window.__shpSearch = function () {
     if (!EV.length) buildEV();
-    var cal = EV.filter(function (e) { return e.e >= TODAY && e.s <= TODAY + 90; }).slice(0, 80).map(function (e) { return e.t + ' (' + KINDS[e.k][0] + '): ' + (e.s === e.e ? DAYL[dow(e.s)] + ' ' + span(e.ss) : span(e.ss, e.es)) + '.'; }).join(' ');
+    var cal = EV.filter(function (e) { return e.e >= TODAY && e.s <= TODAY + 90; }).slice(0, 80).map(function (e) { return e.t + ' (' + KINDS[e.k][0] + '): ' + (e.s === e.e ? DAYL[dow(e.s)] + ' ' + span(e.ss) : span(e.ss, e.es)) + (tl(e) ? ' at ' + tl(e) : '') + '.'; }).join(' ');
     return {
       ann: POSTS.map(function (p) { return { id: p.id, t: p.t, x: [p.t, p.db ? p.db.body : '', when(p)].filter(Boolean).join('. ') }; }),
       cal: cal,
@@ -3060,7 +3068,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       for (var c = 0; c < 7; c++) {
         var d = ws + c, dd = dt(d), singles = evs.filter(function (e) { return e.s === e.e && e.s === d; }), n = singles.length + (extra[c] || 0), k = 0;
         h += '<div class="dc' + (dd.getUTCMonth() !== m ? ' out' : '') + (c === 0 || c === 6 ? ' we' : '') + (d === TODAY ? ' today' : '') + '" data-d="' + d + '" tabindex="0" role="button" aria-label="' + DAYL[c] + ', ' + MONL[dd.getUTCMonth()] + ' ' + dd.getUTCDate() + (n ? ', ' + n + ' more' : '') + '"><span class="n">' + dd.getUTCDate() + '</span><span class="ev">';
-        singles.forEach(function (e) { if (k++ < maxP) h += '<span class="pl" data-e="' + e.i + '"' + cs(e) + '><i></i><span>' + esc(e.t) + '</span></span>'; });
+        singles.forEach(function (e) { if (k++ < maxP) h += '<span class="pl" data-e="' + e.i + '"' + cs(e) + '><i></i><span>' + (e.tm ? '<b class="pt">' + tfmt(e.tm) + '</b> ' : '') + esc(e.t) + '</span></span>'; });
         var more = n - Math.min(singles.length, maxP);
         if (more > 0) h += '<span class="mo">+' + more + '</span>';
         h += '</span></div>';
@@ -3083,7 +3091,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       var dd = dt(d), evs = on(d, d, false).filter(function (e) { return e.s === e.e || (!wide && Math.max(e.s, ws) === d); })
         .sort(function (x, y) { return (y.e > y.s) - (x.e > x.s) || x.s - y.s; });
       h += '<div class="wd' + (d === TODAY ? ' today' : '') + '" data-d="' + d + '" tabindex="0" role="button" aria-label="' + DAYL[dow(d)] + ' ' + MONL[dd.getUTCMonth()] + ' ' + dd.getUTCDate() + '"><div class="h"><small>' + DAYS[dow(d)] + '</small><b>' + dd.getUTCDate() + '</b></div><div class="evs">' +
-        (evs.length ? evs.map(function (e) { return '<span class="ec" data-e="' + e.i + '"' + cs(e) + '>' + esc(e.t) + '<small>' + esc(e.e > e.s ? (e.e > we ? span(e.ss, e.es) : 'until ' + DAYS[dow(e.e)] + ' ' + dt(e.e).getUTCDate()) : KINDS[e.k][0]) + '</small></span>'; }).join('') : (wide && lanes.length ? '' : '<span class="none">–</span>')) + '</div></div>';
+        (evs.length ? evs.map(function (e) { return '<span class="ec" data-e="' + e.i + '"' + cs(e) + '>' + esc(e.t) + '<small>' + esc(e.e > e.s ? (e.e > we ? span(e.ss, e.es) : 'until ' + DAYS[dow(e.e)] + ' ' + dt(e.e).getUTCDate()) : tl(e) || KINDS[e.k][0]) + '</small></span>'; }).join('') : (wide && lanes.length ? '' : '<span class="none">–</span>')) + '</div></div>';
     }
     var ttl = a.getUTCMonth() === b.getUTCMonth() ? MO[a.getUTCMonth()] + ' ' + a.getUTCDate() + ' – ' + b.getUTCDate() : MO[a.getUTCMonth()] + ' ' + a.getUTCDate() + ' – ' + MO[b.getUTCMonth()] + ' ' + b.getUTCDate();
     return { h: h + bars + '</div>', a: ws, b: we, ttl: ttl + ' <small>' + b.getUTCFullYear() + '</small>', has: TODAY >= ws && TODAY <= we };
@@ -3094,7 +3102,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var evs = on(cd, cd, false);
     h += '</div><div class="dv">' + (evs.length ? evs.map(function (e) {
       var p = e.p != null ? POSTS[e.p] : null;
-      return '<span class="ec" data-e="' + e.i + '"' + cs(e) + ' role="button" tabindex="0">' + (p ? '<span class="im" style="background-image:url(' + small(p) + ')"></span>' : '') + '<span class="tx">' + esc(e.t) + '<small>' + esc(e.s === e.e ? KINDS[e.k][0] : span(e.ss, e.es)) + '</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
+      return '<span class="ec" data-e="' + e.i + '"' + cs(e) + ' role="button" tabindex="0">' + (p ? '<span class="im" style="background-image:url(' + small(p) + ')"></span>' : '') + '<span class="tx">' + esc(e.t) + '<small>' + esc(e.s === e.e ? (tl(e) ? tl(e) + ' \u00b7 ' : '') + KINDS[e.k][0] : span(e.ss, e.es) + (tl(e) ? ' \u00b7 ' + tl(e) : '')) + '</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
     }).join('') : '<div class="none"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Nothing on this day</div>') + '</div>';
     return { h: h, a: cd, b: cd, ttl: (cd === TODAY ? 'Today' : DAYL[dow(cd)]) + ' <small>' + MO[dd.getUTCMonth()] + ' ' + dd.getUTCDate() + '</small>', has: cd === TODAY };
   }
@@ -3149,7 +3157,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function openEv(i, from) {
     var e = EV.filter(function (x) { return x.i === i; })[0], p = e.p != null ? POSTS[e.p] : null; evpOpener = from || null;
     $('.pn', evp).innerHTML = (p ? '<button class="im" style="background-image:url(' + small(p) + ')" aria-label="Open ' + esc(p.t) + '"></button>' : '') +
-      '<div class="row"><div><span class="kd"' + cs(e) + '><i></i>' + KINDS[e.k][0] + '</span><h3 id="evT">' + esc(e.t) + '</h3><div class="when">' + esc(whenEv(e)) + (p && p.t !== e.t ? ' · ' + esc(p.t) : '') + '</div></div>' +
+      '<div class="row"><div><span class="kd"' + cs(e) + '><i></i>' + KINDS[e.k][0] + '</span><h3 id="evT">' + esc(e.t) + '</h3><div class="when">' + esc(whenEv(e) + (tl(e) ? ' \u00b7 ' + tl(e) : '')) + (p && p.t !== e.t ? ' · ' + esc(p.t) : '') + '</div></div>' +
       '<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '') +
       (e.aud ? '<div class="aud">Shared with ' + esc(e.aud) + '</div>' : '') +
@@ -3159,7 +3167,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t }); });
     var edb = $('.adm .ed', evp); if (edb) edb.addEventListener('click', function () { closeEv(true);
       var x = e.id != null ? CALX.filter(function (c) { return c.id === e.id; })[0] : null;
-      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [] }); });
+      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [] }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
     if (p) { $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
@@ -3184,8 +3192,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       .sort(function (a, b) { return Math.max(a.s, TODAY) - Math.max(b.s, TODAY) || a.i - b.i; }).slice(0, n);
   }
   function whenS(e) {
-    if (e.s <= TODAY) return e.e > e.s ? 'Now · to ' + span(e.es) : 'Today';
-    return (e.s === TODAY + 1 ? 'Tomorrow' : DAYS[dow(e.s)] + ' · ' + span(e.ss)) + (e.e > e.s ? ' – ' + span(e.es) : '');
+    var t = tl(e) ? ' \u00b7 ' + tl(e) : '';
+    if (e.s <= TODAY) return e.e > e.s ? 'Now · to ' + span(e.es) : 'Today' + t;
+    return (e.s === TODAY + 1 ? 'Tomorrow' : DAYS[dow(e.s)] + ' · ' + span(e.ss)) + (e.e > e.s ? ' – ' + span(e.es) : '') + t;
   }
   function evRows(n) {
     var u = upcoming(n);
@@ -3556,8 +3565,8 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/search.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=11" defer></script>
-<script src="connect/poc/shp-data.js?v=16" defer></script>
-<script src="connect/poc/shp-poc.js?v=23" defer></script>
+<script src="connect/poc/shp-data.js?v=17" defer></script>
+<script src="connect/poc/shp-poc.js?v=24" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=4be8df59" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people

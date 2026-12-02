@@ -234,6 +234,9 @@ create table if not exists public.cal_events (
   hides text check (length(hides) <= 200),    -- set: this row removes a built-in event (its key) instead of adding one
   created_at timestamptz not null default now()
 );
+-- an event's time of day, 'HH:MM' (optional): st starts, et ends
+alter table public.cal_events add column if not exists st text check (st ~ '^[0-2][0-9]:[0-5][0-9]$');
+alter table public.cal_events add column if not exists et text check (et ~ '^[0-2][0-9]:[0-5][0-9]$');
 alter table public.cal_events enable row level security;
 grant select, insert, delete on public.cal_events to authenticated;
 drop policy if exists "read cal" on public.cal_events;

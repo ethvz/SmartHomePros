@@ -1039,11 +1039,12 @@
       '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
       '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
+      '<div class="pz-cd"><label class="pz-fl"><span>Time <em>(optional)</em></span><input type="time" name="tm" step="300"></label><label class="pz-fl"><span>Until <em>(optional)</em></span><input type="time" name="te" step="300"></label></div>' +
       '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ev ? 'Save changes' : 'Add to calendar') + '</button></form>', 'sm nann');
     var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
     function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ev ? 'Save changes' : 'Add to calendar'; }
-    if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e;
+    if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e; f.tm.value = ev.tm || ''; f.te.value = ev.te || '';
       if ($('[data-ck="' + ev.k + '"]', s)) $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.ck === ev.k)); });
       if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
     s.addEventListener('click', function (e) {
@@ -1060,9 +1061,12 @@
       if (!t) { fail('Add a title'); f.t.focus(); return; }
       if (!sd) { fail('Pick the day it starts'); return; }
       if (ed && ed < sd) { fail('It can\u2019t end before it starts'); return; }
+      var tm = f.tm.value, te = f.te.value;
+      if (te && !tm) { fail('Add the time it starts'); return; }
+      if (tm && te && te <= tm && (!ed || ed === sd)) { fail('It can\u2019t end before it starts'); return; }
       var ck = $('[data-ck][aria-checked="true"]', s), divs = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, divs: divs }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key }) : null; }).then(function () {
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key }) : null; }).then(function () {
         closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
     });

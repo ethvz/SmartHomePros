@@ -243,7 +243,7 @@
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
-      function (e) { if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
+      function (e) { if (/\b(st|et)\b|column/i.test(e.message)) throw err('Event times need the latest database update: run supabase.sql in Supabase.'); if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
     calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     socLay: function () { return SB.rest('social_layout?select=*').then(function (r) { var o = {}; (r || []).forEach(function (x) { o[x.lib] = { hide: x.hide || [], ord: x.ord || [] }; }); return o; }, function () { return {}; }); },
     socLaySave: function (lib, o) { return SB.rest('social_layout?on_conflict=lib', { method: 'POST', body: { lib: lib, hide: o.hide || [], ord: o.ord || [], updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' })
@@ -402,13 +402,15 @@
       return B().cals().then(function (l) { var lv = ROLES[me.role].lv, ev = [], hides = [];
         (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides); return; }
           var dv = Array.isArray(x.divs) ? x.divs : []; if (!SERVER() && lv < 2 && dv.length && dv.indexOf(me.team) < 0) return;
-          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, divs: dv, audName: dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
+          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, audName: dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
         return { events: ev, hides: hides }; });
     },
     calAdd: function (a) {
       if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can add to the calendar'));
       if (!a.t || !a.s) return Promise.reject(err('Add a title and a date'));
-      return B().calPost({ author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: (a.divs || []).filter(function (d) { return DIVS[d]; }) });
+      var row = { author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: (a.divs || []).filter(function (d) { return DIVS[d]; }) }, TM = /^\d\d:\d\d$/;
+      if (TM.test(a.tm || '')) { row.st = a.tm; if (TM.test(a.te || '')) row.et = a.te; }   /* times only when set: untimed events need no database change */
+      return B().calPost(row);
     },
     /* remove: an added event goes; a built-in one is hidden for everyone */
     calRemove: function (o) {
