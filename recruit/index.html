@@ -316,6 +316,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.4) 55%, rgba(0,0,0,.12) 80%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,.5) 100%); }
   .pcont { position: absolute; left: var(--X, 0px); top: calc(var(--E, 0px) / 2); width: 1466px; transition: translate .55s cubic-bezier(.2,.8,.2,1), scale .55s cubic-bezier(.2,.8,.2,1); }
   html.lite .pcont { transition: none; }
+  html.pph .board section[id^="sec-"] > .pcont { margin-top: var(--edgeT, 0px); }   /* (the page runs under the clock: its content stays below it) */
   html.safe .board [style*="box-shadow"] { box-shadow: none !important; }
   /* phones: colour filters on logos (Awards) make the phone keep an extra copy of each logo; dim them with opacity instead */
   html.lite .board [style*="filter: saturate"], html.lite .board [style*="filter: grayscale"] { filter: none !important; }
@@ -1504,7 +1505,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 <script>
 (() => {
   'use strict';
-  const W = 1466; let H = 1024, FW = 1466, upright = false, stk = false, CS = 1;
+  const W = 1466; let H = 1024, FW = 1466, upright = false, stk = false, CS = 1, EDT = 0;
   // ── crash recovery ── if Safari runs out of memory it reloads the page: come back to the same spot, and run lighter
   // from then on so it doesn't happen again. A page that errors, hangs while loading or comes back blank refreshes itself.
   const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
@@ -1655,8 +1656,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // the page runs right down to the bottom edge, under the home indicator (no black band there); the bottom controls are
     // lifted clear of the indicator instead (--sab on screen, --sabd in design pixels)
     const safeBot = botInset(); fit.sat = safeTop; fit.sab = safeBot;
-    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - safeTop;
-    st.style.top = safeTop + 'px'; st.style.height = vh + 'px';
+    // upright iPhones: the page runs up under the clock / Dynamic Island too (no black band there): the photos fill the screen edge
+    // to edge and the header, which already sits below the clock (--sat), floats over them
+    const edge = PHONE && innerHeight > innerWidth, top0 = edge ? 0 : safeTop;
+    const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - top0;
+    st.style.top = top0 + 'px'; st.style.height = vh + 'px';
     // upright: same landscape content, on a canvas with iPad-portrait proportions (fills an iPad; letterboxed on a phone)
     const portrait = vh > vw * 1.02, oldH = H, ar = vw / vh;
     // upright iPhones and iPads: every section is one full screen tall; its photo runs edge to edge along the top and fades
@@ -1673,6 +1677,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0]; });
     H = nh;
     scale = Math.min(vw / FW, vh / H);
+    EDT = edge && safeTop ? Math.round(safeTop / scale) : 0; frame.style.setProperty('--edgeT', EDT + 'px');   // (upright iPhone: each section's content starts below the clock, its photo runs to the top)
     st2pre(frame.style);
     document.documentElement.classList.toggle('port', H !== 1024 && !stk);
     document.documentElement.classList.toggle('fill', (H !== 1024 && !stk) || FW !== W);
@@ -1684,7 +1689,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const ncs = pphOn() ? Math.max(1, Math.min(2.2, 0.54 / scale)) : PHONE && (!portrait || stk) ? Math.max(1, Math.min(2.4, 0.6 / scale)) : 1;
     document.documentElement.style.setProperty('--sat', safeTop + 'px'); document.documentElement.style.setProperty('--sab', safeBot + 'px');
     if (ncs !== CS || (oldH !== H && !(stk && wasStk && Math.abs(oldH - H) < 400))) { CS = ncs; frame.querySelectorAll('.layer').forEach(phoneChrome); }
-    const st2 = frame.style; st2.setProperty('--isc', (1 / scale).toFixed(4)); st2.setProperty('--SH', H + 'px'); st2.setProperty('--fsc', scale.toFixed(5)); st2.setProperty('--H', H + 'px'); st2.setProperty('--E', (stk ? 0 : H - 1024) + 'px'); st2.setProperty('--Et', tallE() + 'px'); st2.setProperty('--CS', CS); st2.setProperty('--SP', SP() + 'px'); st2.setProperty('--dy', (H - 1024) + 'px'); st2.setProperty('--dyh', ((H - 1024) / 2) + 'px'); st2.setProperty('--sabd', Math.round(safeBot / scale) + 'px'); st2.setProperty('--pk', (pstackOn() && !PHONE ? Math.min(1.9, 1 / scale) : 1).toFixed(3));   // (iPad upright: bottom row at full touch size)
+    const st2 = frame.style; st2.setProperty('--isc', (1 / scale).toFixed(4)); st2.setProperty('--SH', H + 'px'); st2.setProperty('--fsc', scale.toFixed(5)); st2.setProperty('--H', H + 'px'); st2.setProperty('--E', (stk ? 0 : H - 1024 - (edge && safeTop ? Math.round(safeTop / scale) : 0)) + 'px');   /* (upright iPhone: the clock's strip is not room for content: see --edgeT) */ st2.setProperty('--Et', tallE() + 'px'); st2.setProperty('--CS', CS); st2.setProperty('--SP', SP() + 'px'); st2.setProperty('--dy', (H - 1024) + 'px'); st2.setProperty('--dyh', ((H - 1024) / 2) + 'px'); st2.setProperty('--sabd', Math.round(safeBot / scale) + 'px'); st2.setProperty('--pk', (pstackOn() && !PHONE ? Math.min(1.9, 1 / scale) : 1).toFixed(3));   // (iPad upright: bottom row at full touch size)
     // Re-laying out every page is only needed when the layout mode changes. On an upright iPhone, Safari's toolbars
     // growing/shrinking while you scroll change the height many times a second: then only the sizes above update
     // (sections keep their size in that mode), otherwise the whole page was rebuilt mid-scroll and Safari ran out of memory.
@@ -2601,20 +2606,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const boxTop = Math.min(...tops.filter(t => t.h >= 240).map(t => t.y), 1e9);
     const title = first ? [] : tops.filter(t => t.y < 345 && t.y + t.h <= boxTop + 6), body = tops.filter(t => title.indexOf(t) < 0);
     if (!sec.__ptt) { sec.__ptt = document.createElement('style'); document.head.appendChild(sec.__ptt); }
+    const HE = H - EDT;   // (upright iPhone: the clock's strip above the content is not room for it)
     const TT = 132, BOT = 120, GAP = 34;   // title top (below the header), room for the bottom buttons, space between title and body
     if (!title.length || !body.length) {   // no separate title: the whole section sits centred (opening titles), or a little above centre
       sec.__ptt.textContent = '';
-      const k = Math.max(1, Math.min((1466 - PADL - PADR) / (R - L), (H - 2 * PADV) / (B - T), 1.9));
-      const tx = PADL + ((1466 - PADL - PADR) - (R - L) * k) / 2 - L * k, freeY = h + (H - 1024) - (B - T) * k;
+      const k = Math.max(1, Math.min((1466 - PADL - PADR) / (R - L), (HE - 2 * PADV) / (B - T), 1.9));
+      const tx = PADL + ((1466 - PADL - PADR) - (R - L) * k) / 2 - L * k, freeY = h + (HE - 1024) - (B - T) * k;
       const ty = (first ? freeY / 2 : Math.max(TT, Math.min(freeY / 2, freeY * 0.3))) - T * k;
       wrap.style.transformOrigin = '0 0'; wrap.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')'; return;
     }
     const tT = Math.min(...title.map(t => t.y)), tB = Math.max(...title.map(t => t.y + t.h)), bT = Math.min(...body.map(t => t.y)), bB = Math.min(h, Math.max(...body.map(t => t.y + t.h)));
-    const k = Math.max(1, Math.min((1466 - PADL - PADR) / (R - L), (H - TT - BOT - GAP) / ((tB - tT) + (bB - bT)), 1.9));
+    const k = Math.max(1, Math.min((1466 - PADL - PADR) / (R - L), (HE - TT - BOT - GAP) / ((tB - tT) + (bB - bT)), 1.9));
     const tx = PADL + ((1466 - PADL - PADR) - (R - L) * k) / 2 - L * k;
     // body: centred on the screen, but never under the title or over the bottom buttons
     const bodyH = (bB - bT) * k, titleEnd = TT + (tB - tT) * k;
-    const bodyTop = Math.max(titleEnd + GAP, Math.min((H - bodyH) / 2, H - BOT - bodyH));
+    const bodyTop = Math.max(titleEnd + GAP, Math.min((HE - bodyH) / 2, HE - BOT - bodyH));
     const ty = bodyTop - bT * k;
     wrap.style.transformOrigin = '0 0'; wrap.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
     // title: the same spot near the top in every section
@@ -4316,9 +4322,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const ar = cf[0] && raw.get(cf[0]);
         if (prr && tn && ar && ar.w) { const g = document.createRange(); g.selectNodeContents(tn); const tr = g.getBoundingClientRect(), fr = (tr.right - ar.x) / ar.w; /* (measured as laid out, untransformed) */ xa = X + (prr.r - cb.x) * s - fr * fb.w * s2; }
         place(cf, fb, xa, Y - 8 - fb.h * s2, s2); } }
-    // In loving memory: bottom left, level with Begin, as big as fits beside it
+    // In loving memory: bottom left, level with Begin, small and quiet (about a tenth of the screen wide)
     const im = G.mem[0];
-    if (im && mid != null && memT && memR && memT.w) { const r0 = raw.get(im), s = Math.min(4, (pl - 14 - M) / memT.w), f = (memT.w * s) / memR.w;
+    if (im && mid != null && memT && memR && memT.w) { const r0 = raw.get(im), s = Math.min(4, (pl - 14 - M) / memT.w, W * 0.1 / memT.w), f = (memT.w * s) / memR.w;
       const X = M - (memR.x - r0.x) * f, Y = mid - memT.h * s / 2 - (memR.y - r0.y) * f; put(im, X, Y, r0.w * f); }
     phHomeSt.textContent = css;
   }
