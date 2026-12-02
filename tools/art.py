@@ -67,7 +67,7 @@ def app(name, prefix_js, prefix_re, groups, first, strip=()):
     write_packs(base, packs, os.path.join(OUT, name, 'packs'))
     for f in files_under(base):
         rel = name + '/' + f
-        if f == 'index.html' or f.rsplit('.', 1)[-1].lower() not in SERVED:
+        if f == 'index.html' or f.startswith('src/') or f.rsplit('.', 1)[-1].lower() not in SERVED:   # recruit/src: Fast Recruit's source, not served in the artifact
             continue
         if f in packed and rel not in LANDING_KEEP:
             continue

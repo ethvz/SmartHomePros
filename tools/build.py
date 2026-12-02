@@ -1,8 +1,13 @@
 """Smart Home Pros build.
 
-  python3 tools/build.py            refresh recruit/ from the Fast Recruit working copy, then patch both apps
+  python3 tools/build.py            rebuild Fast Recruit from its source in this repo (recruit/src/index.src.html), then patch both apps
+  python3 tools/build.py --from-fr  one-off: re-import recruit/ from an old ethvz/Fast-Recruit checkout (FR_REPO, default ../Fast-Recruit)
   python3 tools/build.py --pitch    also re-copy pitch/ from a Fast Pitch checkout (only for the first import:
                                     pitch/ is Fast Pitch's home now, edit it in place)
+
+All three apps live in this repo: the Dashboard (index.html, connect/), Fast Pitch (pitch/, edited in place) and Fast Recruit
+(recruit/: edit recruit/src/index.src.html, never recruit/index.html; this script writes recruit/index.html from it, keeps the
+menu's section lists in step with the pages, versions recruit/sw.js and applies the Smart Home Pros patches below).
 
 Patches (all idempotent, applied on every run):
   * both apps use the Smart Home Pros manifest and icon, so "Add to Home Screen" from anywhere installs the app
@@ -143,8 +148,18 @@ def patch_pitch():
     open(p, 'w').write(s)
 
 
+def build_recruit():
+    """recruit/src/index.src.html -> recruit/index.html (+ proto.json section lists, sw.js version), run inside recruit/."""
+    subprocess.run([sys.executable, 'src/rebuild_index.py'], cwd=os.path.join(ROOT, 'recruit'), check=True)
+
+
 if __name__ == '__main__':
-    copy_tree(FR, os.path.join(ROOT, 'recruit'), ['src/', 'README.md', '.gitignore'])
+    if '--from-fr' in sys.argv:   # legacy import from the old Fast-Recruit repo (keeps recruit/src)
+        keep = os.path.join(ROOT, 'recruit', 'src'); tmp = keep + '.keep'
+        if os.path.isdir(keep): shutil.move(keep, tmp)
+        copy_tree(FR, os.path.join(ROOT, 'recruit'), ['src/', 'README.md', '.gitignore'])
+        if os.path.isdir(tmp): shutil.move(tmp, keep)
+    build_recruit()
     if '--pitch' in sys.argv:
         copy_tree(FP, os.path.join(ROOT, 'pitch'), ['README.md', 'tools/', '.gitignore'])
     patch_recruit(); patch_pitch()

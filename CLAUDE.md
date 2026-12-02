@@ -28,10 +28,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
   throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
-- `recruit/` - Fast Recruit (recruiting presentation). GENERATED: do not hand-edit. Its source is the
-  `connect-source` branch of https://github.com/ethvz/Fast-Recruit (`src/index.src.html`, rebuilt with
-  `python3 src/rebuild_index.py`), then `python3 tools/build.py` copies it here and applies the Smart Home Pros patches.
-  It expects the Fast-Recruit checkout next to this repo (`../Fast-Recruit`) or set `FR_REPO`.
+- `recruit/` - Fast Recruit (recruiting presentation). All three apps live in this one repo. Its source is
+  `recruit/src/index.src.html` (with `recruit/src/STATE.md`, `crash-log.md`, `bake.py`): edit that, never `recruit/index.html`, then run
+  `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
+  version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
+  The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
   the left edge. Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back (only when there is somewhere to go
   back to); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
