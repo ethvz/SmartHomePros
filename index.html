@@ -76,7 +76,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   /* the Dashboard behind a pinch is only a picture, and the Settings / Account copy over the apps never shows the tiles: no video
      playing or loading in either (posters only); both live inside a busy app */
   if (/[?&](peek\b|embed=)/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} v.removeAttribute('src'); try { v.load(); } catch (e) {} }); });
+    document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} v.removeAttribute('src'); try { v.load(); } catch (e) {} if (v.classList.contains('pv')) v.style.display = 'none'; }); });
   /* launch setting (Settings → Open on launch): 'home' (default: the SHP page), 'last', or an app */
   var last = null, mode = 'home'; try { last = localStorage.getItem('shpc_last'); mode = localStorage.getItem('shpc_launch') || 'home'; } catch (e) {}
   var to = mode === 'last' ? last : mode;
@@ -173,6 +173,13 @@ html.shp-arr :is(.brand, .news, .card, .more) { animation-duration: .42s !import
 .card .ph { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.04); transition: transform 1.2s var(--ease); }
 .card.pitch .ph { background-image: url(pitch/assets/vl/imagine.webp?v=1); }
 .card .ph .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* tile videos: the still (.pvp, a copy of the poster laid out exactly like the video) shows until the video is really playing, so a
+   paused, blocked (Low Power Mode) or broken video never shows the iOS play sign; the sign itself is hidden too */
+.card .ph video.pv { opacity: 0; transition: opacity .4s ease; }
+.card .ph video.pv.on { opacity: 1; }
+.card .ph .pvp { background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+.card video::-webkit-media-controls, .card video::-webkit-media-controls-panel, .card video::-webkit-media-controls-overlay-play-button,
+.card video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0 !important; }
 .card.recruit .ph { background-image: url(recruit/a_470ace19f4f41e262a08af30291d0034.webp); background-position: 38% 40%; }
 .card .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,.2) 46%, rgba(0,0,0,.88) 100%); }
 .card .bd { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(14px, 2.2vmin, 22px); display: flex; align-items: flex-end; gap: 10px; }
@@ -2196,6 +2203,28 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       </span>
     </a>
   </section>
+  <script>
+  /* tile videos: a still under each (the poster, placed like the video), the video fades in only once it plays; keep asking it to
+     play (load, back to the page, first touch: a touch lets iOS play even in Low Power Mode) */
+  (function () {
+    var vs = [].slice.call(document.querySelectorAll('.cards video.pv')), peek = /[?&](peek\b|embed=)/.test(location.search);
+    vs.forEach(function (v) {
+      var st = document.createElement('span'); st.className = 'pv pvp'; st.setAttribute('aria-hidden', 'true');
+      if (v.poster) st.style.backgroundImage = 'url("' + v.poster + '")';
+      v.parentNode.insertBefore(st, v);
+      st.style.backgroundPosition = getComputedStyle(v).objectPosition || '50% 50%';
+      v.controls = false; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+      v.addEventListener('playing', function () { v.classList.add('on'); });
+      ['pause', 'error', 'emptied', 'stalled', 'abort'].forEach(function (e) { v.addEventListener(e, function () { if (v.paused || e === 'error') v.classList.remove('on'); }); });
+      v.addEventListener('error', function () { setTimeout(play, 4000); });
+    });
+    function play() { if (peek || document.hidden) return; vs.forEach(function (v) { if (!v.paused || !v.getAttribute('src')) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }); }
+    play();
+    addEventListener('load', play); addEventListener('pageshow', play); addEventListener('focus', play);
+    document.addEventListener('visibilitychange', play);
+    ['touchstart', 'pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, play, { passive: true, capture: true }); });
+  })();
+  </script>
   </div>
 
   <section class="more" aria-label="More">
