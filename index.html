@@ -1168,6 +1168,10 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .wov.page .wx { max-width: 1180px; margin: 0 auto; width: 100%; min-width: 0; box-sizing: border-box; }   /* never wider than the screen (a phone's calendar pushed Day / Week / Month off the side) */
 .wov.page .x { top: calc(var(--sat) + clamp(14px, 2.4vmin, 24px)); right: calc(var(--sar) + var(--pad)); }
 html.shpn-railon .wov.page .wb { padding-left: calc(var(--shpn-rx, 0px) + var(--pad)); }
+/* the full calendar's close stays clear of the iPhone's clock (upright) and notch (sideways): the calendar's own close rules above are stronger than .wov.page .x */
+.wov.page .wp:has(.wb > .wx > .calhd:first-child) .x { top: calc(var(--sat) + clamp(14px, 2.4vmin, 24px) + 3px); right: calc(var(--sar) + var(--pad)); }
+@media (orientation: landscape) and (max-height: 500px) { .wov.page .wp:has(.wb > .wx > .calv) .x { top: calc(var(--sat) + 10px); right: calc(var(--sar) + 12px); }
+  .wov.page .wb:has(> .wx > .calv) { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px); } }
 .wov.page .wx > h2:first-child, .wov.page .wx > .calhd:first-child h2 { font-size: clamp(28px, 4.2vmin, 40px); }
 .lfull { display: none; }
 .wov.page .links { display: none; }
