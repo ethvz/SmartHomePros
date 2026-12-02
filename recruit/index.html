@@ -2405,20 +2405,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const PFIT = { 'sec-sales-tools': 1, 'sec-travel': 1 };
   function placeStack(sec) {
     const S = sec.__stk; if (!S || S.skip) return null;
-    const key = scale.toFixed(4) + ':' + H; if (S.key === key) return S.res;
+    const HP = H - EDT;   // (upright iPhone: the content sits below the clock's strip, the section itself still runs to the top)
+    const key = scale.toFixed(4) + ':' + H + ':' + EDT; if (S.key === key) return S.res;
     const RC = PGRID[sec.id] && PGRID[sec.id](PHONE);
     const pfit = PHONE && !!PFIT[sec.id]; let one = S.h <= 1100 || !!(RC && RC.fit) || pfit; const PADX = PHONE ? 50 : 84, CW = 1466 - 2 * PADX, READ = one ? 0.4 : 0.33;
     const TOP = PHONE ? 120 / scale : 150, BOT = PHONE ? (Math.max(8, 4 + 0.42 * (fit.sab || 0)) + 60 + 16) / scale : 245,   // (phones: above the tab bar)   // (iPads upright: room for the full-size bottom row)
       GAP = PHONE ? 26 / scale : 70;
     // tablets: every iPad gets the same arrangement (worked out for the squarest one), only centred on its own screen
-    const HL = PHONE ? H : 2110, KS = PHONE ? scale : 0.56;
+    const HL = PHONE ? HP : 2110, KS = PHONE ? scale : 0.56;
     const cw = c => c.x1 - c.x0, ok = w => !PHONE || !!PSPLIT[sec.id] || CW / Math.max(1, w) * scale >= READ;
     let rules = ''; const PL = {}; const put = (it, nx, ny, k) => { PL[it.id] = { nx, ny, k };
       if (it.rot) { const cx = nx + it.w * k / 2 - (it.X0 + it.w0 / 2), cy = ny + it.h * k / 2 - (it.Y0 + it.h0 / 2);
         rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:50% 50% !important;translate:' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px !important;rotate:90deg !important;scale:' + k.toFixed(4) + ' !important;}\n'; return; }
       const dx = nx - it.x - it.ox * (1 - k), dy = ny - it.y - it.oy * (1 - k);
       rules += 'html.pstack [data-pst="' + it.id + '"]{translate:' + dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px !important;' + (Math.abs(k - 1) > 0.001 ? 'scale:' + k.toFixed(4) + ' !important;' : '') + '}\n'; };
-    const fin = hr => { (S.bgs || []).forEach(it => { rules += 'html.pstack [data-pst="' + it.id + '"]{height:' + hr + 'px !important;}\n'; });
+    const fin = hr => { hr += EDT; (S.bgs || []).forEach(it => { rules += 'html.pstack [data-pst="' + it.id + '"]{height:' + hr + 'px !important;}\n'; });
       if (!S.style) { S.style = document.createElement('style'); document.head.appendChild(S.style); }
       S.style.textContent = rules; S.key = key; S.res = { hr, ty: 0 }; return S.res; };
     // rows inside a re-cut tile spread over its new height (headers along the top stay put; lines drawn top-to-bottom
@@ -2438,9 +2439,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const rows = S.rows, box = (rs) => ({ x0: Math.min(...rs.map(r => r.x0)), x1: Math.max(...rs.map(r => r.x1)), y0: Math.min(...rs.map(r => r.y0)), y1: Math.max(...rs.map(r => r.y1)) });
     const each = (rs, f) => rs.forEach(r => r.cols.forEach(c => c.items.concat(c.fl || []).forEach(f)));
     if (S.first) {   // opening title: one block, centred on the screen
-      const b = box(rows), k = Math.min(CW / (b.x1 - b.x0), (H - TOP - BOT) / (b.y1 - b.y0), Math.max(1.5, 0.8 / KS));
-      const X = (1466 - (b.x1 - b.x0) * k) / 2, Y = (H - (b.y1 - b.y0) * k) / 2;
-      each(rows, it => put(it, X + (it.x - b.x0) * k, Y + (it.y - b.y0) * k, k)); return fin(H);
+      const b = box(rows), k = Math.min(CW / (b.x1 - b.x0), (HP - TOP - BOT) / (b.y1 - b.y0), Math.max(1.5, 0.8 / KS));
+      const X = (1466 - (b.x1 - b.x0) * k) / 2, Y = (HP - (b.y1 - b.y0) * k) / 2;
+      each(rows, it => put(it, X + (it.x - b.x0) * k, Y + (it.y - b.y0) * k, k)); return fin(HP);
     }
     const boxTop = Math.min(...rows.filter(r => !r.full && r.cols.some(c => c.items.some(i => i.h >= 240))).map(r => r.y0), 1e9);
     let nT = 0; while (nT < rows.length && !rows[nT].full && rows[nT].y0 < 345 && rows[nT].y1 <= boxTop + 6) nT++;
@@ -2504,7 +2505,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         g.full || g.grid ? 1 : g.pic ? Math.min(1.8, CW / g.w) : g.lab ? Math.min(CW / g.w, kRef) : CW / Math.max(1, g.w); });
       let t = 0; G.forEach((g, n) => { g.gap = n ? (G[n - 1].row === g.row ? 28 : Math.max(16, Math.min(90, g.y0 - G[n - 1].y1))) * Math.min(g.k, 1.6) : 0; t += g.gap + g.h * g.k; });
       return { G, total: t }; };
-    const availB = HL - TOP - tH - (nT ? GAP : 0) - BOT, availR = H - TOP - tH - (nT ? GAP : 0) - BOT, hasRot = bR.some(r => r.cols.some(c => c.items.some(i => i.rot)));
+    const availB = HL - TOP - tH - (nT ? GAP : 0) - BOT, availR = HP - TOP - tH - (nT ? GAP : 0) - BOT, hasRot = bR.some(r => r.cols.some(c => c.items.some(i => i.rot)));
     let L = layout(mode);
     if (GT) { GRID = gridLay(Math.max(RC.minA || 400, availR - L.total - (PHONE ? 30 / scale : 60))); L = layout(mode); }
     // how much of the free space an arrangement uses (too tall = it has to shrink, which narrows it)
@@ -2521,9 +2522,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (one && L.total > availR) { const gs = L.G.reduce((a, g) => a + g.gap, 0), cut = Math.min(L.total - availR, gs / 2); if (cut > 0) { L.G.forEach(g => { g.gap *= 1 - cut / gs; }); L.total -= cut; } }
     let fitB = one && L.total > availR ? availR / L.total : 1; const grow = PHONE && !hasRot && !pfit && fitB < 0.86; if (grow) fitB = 1;
     const total = L.total * fitB;
-    const hr = Math.round(one && !grow ? H : Math.max(H, TOP + tH + (nT ? GAP : 0) + total + BOT));
+    const hr = Math.round(one && !grow ? HP : Math.max(HP, TOP + tH + (nT ? GAP : 0) + total + BOT));
     const minTop = TOP + tH + (nT ? GAP : 0);
-    let y = one && !grow ? Math.max(minTop, Math.min((H - total) / 2, H - BOT - total)) : minTop;
+    let y = one && !grow ? Math.max(minTop, Math.min((HP - total) / 2, HP - BOT - total)) : minTop;
     // iPads, Environment: the team photo keeps the top of the screen; the words run the full width underneath it
     if (!PHONE && sec.id === 'sec-environment') { const bw = Math.max(...L.G.filter(g => !g.full).map(g => g.w)), k0 = CW / Math.max(1, bw);
       L.G.forEach(g => { if (!g.full) g.k = k0; }); y = Math.max(y, 1024 + 40); }
@@ -2545,7 +2546,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // iPhones, Path to progression: the levels run down the left, the info tile fills the rest of the screen beside them
     if (PHONE && sec.id === 'sec-positions') { const all = S.rows.flatMap(r => r.cols.flatMap(c => c.items)), tile = all.find(i => i.el && i.el.matches('[data-name="Position detail"]')),
         lad = all.find(i => i.el && i.el.matches('[data-name="Ladder"]')), lv = all.filter(i => i !== tile && i !== lad && i.y > 340 && i.h < 90 && i.x < 600);
-      if (tile && lv.length) { const y0 = minTop, yB = Math.min(hr, H) - BOT, aH = yB - y0, WL = CW * 0.34, kL = Math.min(WL / 232, 2.7), ly0 = Math.min(...lv.map(i => i.y)), ly1 = Math.max(...lv.map(i => i.y)),
+      if (tile && lv.length) { const y0 = minTop, yB = Math.min(hr, HP) - BOT, aH = yB - y0, WL = CW * 0.34, kL = Math.min(WL / 232, 2.7), ly0 = Math.min(...lv.map(i => i.y)), ly1 = Math.max(...lv.map(i => i.y)),
           fy = (aH - 56 * kL) / Math.max(1, ly1 - ly0), R = (it, x, y, k, extra) => { if (!it.el.dataset.pst) return; rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:0 0 !important;translate:' + (x - it.x).toFixed(1) + 'px ' + (y - it.y).toFixed(1) + 'px !important;scale:' + k.toFixed(4) + ' !important;' + (extra || '') + '}\n'; };
         lv.forEach(i => R(i, PADX, y0 + (i.y - ly0) * fy, kL));
         if (lad) R(lad, PADX + (lad.x - 380) * kL, y0 + (lad.y - ly0) * fy, kL, 'height:' + (lad.h * fy / kL).toFixed(1) + 'px !important;');
