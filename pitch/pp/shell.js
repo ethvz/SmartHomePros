@@ -15,7 +15,7 @@
     const sc = (st.getBoundingClientRect().width / st.offsetWidth) || 1, sab = probe.offsetHeight / sc;
     const B = Math.round(Math.max(8, 4 + sab * 0.42)), sig = B + '';   /* just clear of the home indicator (owner: no black bar below the tabs) */
     if (sig === geo) return; geo = sig;
-    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + 76) + 'px'); st.style.setProperty('--ppHomeFoot', (B + 76) + 'px');   /* Home footer: one row now */
+    st.style.setProperty('--ppB', B + 'px'); st.style.setProperty('--ppFoot', (B + 84) + 'px');   /* the 76px section pill + 8 */  st.style.setProperty('--ppHomeFoot', (B + 76) + 'px');   /* Home footer: one row now */
     tourInset();
   }
 

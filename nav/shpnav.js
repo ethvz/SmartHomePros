@@ -12,6 +12,32 @@
   var S = document.currentScript, ROOT = '';
   try { ROOT = new URL('../', S.src).href; } catch (e) { ROOT = location.href.replace(/[^/]*$/, '') + '../'; }
   var H = document.documentElement;
+  /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
+     screen for the rest of the session, a dead black band along the bottom. Remember the tallest window seen for each
+     orientation; when it comes back shorter, hide and re-show the page for one reflow (no visible flash), which makes WebKit
+     re-measure the full screen, then tell the page to re-fit. Standalone only, never inside a frame. */
+  (function () {
+    var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    if (!sa || window.top !== window) return;
+    var best = {}, t = 0;
+    function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
+    function note() { var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; } }
+    function heal() {
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
+      var o = k(), want = Math.max(best[o] || 0, o === 'P' ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
+      if (want - innerHeight <= 4 || Math.abs(innerWidth - (o === 'P' ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))) > 4) return;   /* full, or a split / Stage Manager window */
+      var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
+      b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
+      setTimeout(function () { note(); try { dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+    }
+    function soon(ms) { clearTimeout(t); t = setTimeout(heal, ms); }
+    note(); addEventListener('resize', note);
+    addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
+    addEventListener('orientationchange', function () { soon(450); });
+    addEventListener('pageshow', function () { soon(300); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(300); });
+    if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
+  })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
   /* SHPPrefs: small per-person settings saved to your account (Supabase user_prefs), e.g. Fast Recruit's Custom flow, so they follow
      you to every device. Uses the SHP page's sign-in (shpd_sb / shpd_cfg in local storage); signed out or offline it does nothing. */
