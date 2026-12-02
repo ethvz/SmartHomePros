@@ -59,6 +59,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.fzoom #frame { isolation: isolate; contain: layout; font-optical-sizing: none; }
   html.fzoom { -webkit-text-size-adjust: none; text-size-adjust: none; }   /* (zoomed, iOS would otherwise lift small text to 9px on screen) */   /* zoomed (fit): still its own stacking layer and the box fixed things sit in, as with the transform */
   .layer { position: absolute; left: 0; top: 0; width: 1466px; height: 1024px; overflow: hidden; }
+  .layer.fr-prep { opacity: 0 !important; }   /* a page being built and laid out, unseen (go: shown once it has settled) */
+  .layer.rv-now .board .rv { transition: none !important; }   /* copy already on screen when a page opens: there at once, no fade-up on top of the page's entrance */
   .layer.overlay { background: transparent; z-index: 100; }   /* above z-indexed headers on the page underneath */
   .board { position: absolute; left: 0; top: 0; width: 1466px; height: 1024px; user-select: none; -webkit-user-select: none; }
   .board { text-wrap: pretty; }   /* no one-word last lines in captions and card copy */
@@ -1493,8 +1495,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=2f615e09">
-<script src="../nav/shpnav.js?v=2f615e09" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=1c364a71">
+<script src="../nav/shpnav.js?v=1c364a71" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -2853,13 +2855,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     busy = true; FR.set('nav', 'transitioning', t.board);
     if (fSeg != null) { SEG = fSeg; ssSet('fr_seg', String(SEG)); }
     try {
-      const layer = await makeLayer(t.board);
       let old = current && current.layer;
+      const dir = restore ? -1 : 1;   // Back mirrors the motion
       if (current) { const osc = scrollerOf(old); if (osc) lastTop[current.board] = osc.scrollTop; }
       if (!restore && current) stack.push({ board: current.board, aid: currentAid(), top: (scrollerOf(old) || {}).scrollTop || 0 });
-      // phones / upright: never keep two pages alive at once (the Claude app's viewer runs out of memory) — clear the old
-      // page first, then fade the new one in
-      if (old && (lowMem() || TOUCH)) { destroyLayer(old); old = null; if (tr !== 'none') tr = 'dissolve'; }
+      // phones / upright / iPads: never keep two pages alive at once (the Claude app's viewer and Home Screen apps run out of
+      // memory) — the old page fades off (while the new one is built), is cleared, then the new one comes in
+      const clear = old && (lowMem() || TOUCH);
+      const off = clear && tr !== 'none' ? fadeOff(old, dir) : null;
+      const layer = await makeLayer(t.board);
+      if (off) await off;
+      if (clear) { destroyLayer(old); old = null; if (tr !== 'none') tr = 'dissolve'; }
+      // the new page is built, scrolled and laid out unseen; it is shown once it has settled (see settle)
+      layer.classList.add('fr-prep', 'rv-now');
       frame.appendChild(layer);
       if (pstackOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => { stackParked(x); applyHr(x); });
       if (overlay) frame.appendChild(overlay.layer);
@@ -2874,17 +2882,24 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       try { phdrSync(); } catch (e) {}
       { const AC = { 'Main.dc.html': '223,255,26' };   /* Home in NOT LIKE US yellow; every other page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
-      setTimeout(() => { try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} }, 60);   // (the side list centres once the page is on screen and can be measured)
-      await animate(layer, old, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
+      await settle(layer);
+      // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
+      // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
+      try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
+      prepScreen(layer, true);
+      setHash(restore ? (currentAid() || aid) : aid);
+      layer.classList.remove('fr-prep');
+      await animate(layer, old, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out'], dir);
+      layer.classList.remove('rv-now');
       if (old) destroyLayer(old);
       startScreen(layer);
-      setHash(restore ? (currentAid() || aid) : aid);
       savePos(); drawFlowBar(); markFlowNav(layer);
-    } finally { busy = false; navReady = performance.now() + NAV_GAP; if (navPending) { clearTimeout(navTimer); navTimer = setTimeout(runPending, NAV_GAP); FR.set('nav', 'queued', 'next tap'); } else FR.set('nav', 'idle'); uiSync(); }
+    } finally { try { if (current && current.layer) current.layer.classList.remove('fr-prep'); } catch (e) {}
+      busy = false; navReady = performance.now() + NAV_GAP; if (navPending) { clearTimeout(navTimer); navTimer = setTimeout(runPending, NAV_GAP); FR.set('nav', 'queued', 'next tap'); } else FR.set('nav', 'idle'); uiSync(); }
   }
   function runPending() { const p = navPending; navPending = null; if (p) go(...p); }
   function back() { const s = stack.pop(); if (s) go(s.aid, 'dissolve', 0.3, 'ease-out', s); }
-  function setHash(aid) { try { history.replaceState(null, '', '#' + slug(P.artboards[aid].name)); } catch (e) {} }
+  function setHash(aid) { try { history.replaceState(null, '', '#' + slug(P.artboards[aid].name)); } catch (e) {} try { window.SHPNav && SHPNav.backSync && SHPNav.backSync(); } catch (e) {} }
   // Screen Preview: the address also follows the section you scroll to, so the other screens can follow along
   if (SIM) { let lastA = null; setInterval(() => { try { if (!booted || busy) return; const a = currentAid(); if (a && a !== lastA) { lastA = a; const h = '#' + slug(P.artboards[a].name); if (location.hash !== h) setHash(a); } } catch (e) {} }, 400); }
 
@@ -2893,9 +2908,39 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // while a page slides, its chrome is counter-moved outside the page box, so the page box must not clip it
   const unclip = (layer, on) => { const c = chromeOf(layer); if (!c) return; for (let e = c.parentElement; e; e = e.parentElement) { e.style.overflow = on ? 'visible' : ''; if (e === layer) break; } };
   const bodyOf = layer => { const c = chromeOf(layer); if (!c) return [layer]; return [...c.parentElement.children].filter(x => x !== c && x.tagName !== 'STYLE'); };
-  function animate(layer, old, tr, ms, ease) {
+  // page changes, one motion everywhere (as in Fast Pitch): transform + opacity only, an ease-out glide of a few dozen pixels
+  // from the side the page comes from (Back mirrors it); reduced motion: a plain crossfade
+  const PT_EASE = 'cubic-bezier(.22,1,.36,1)';
+  const stillMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  // the page being left fades off (its header stays: every page has the same one) before it is cleared
+  function fadeOff(old, dir) {
+    const els = bodyOf(old), m = stillMotion(), o = { duration: 200, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' };
+    const a = els.map(b => b.animate([{ opacity: 1 }, { opacity: 0 }], o));
+    if (!m) els.forEach(b => a.push(b.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + (-dir * 18) + 'px,0,0)' }], Object.assign({ composite: 'add' }, o))));
+    return Promise.all(a.map(x => x.finished.catch(() => {})));
+  }
+  // wait (briefly) until a page just added has settled: nothing in it changed for two frames (it re-draws itself once it is
+  // scrolled into place) and its first pictures are decoded, so it never comes in half-built or half-painted. At most ~300 ms.
+  function settle(layer) {
+    return new Promise(res => {
+      let quiet = -1, n = 0, pics = false, fin = false, raf = 0;
+      const mo = new MutationObserver(() => { quiet = 0; });
+      mo.observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      const end = () => { if (fin) return; fin = true; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(cap); res(); };
+      const cap = setTimeout(end, 300);
+      try {
+        const box = layer.getBoundingClientRect();
+        const ims = [...layer.querySelectorAll('img')].filter(i => { if (!i.src || i.loading === 'lazy') return false; const r = i.getBoundingClientRect(); return r.width > 20 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; }).slice(0, 8);
+        Promise.all(ims.map(i => (i.complete ? (i.decode ? i.decode() : Promise.resolve()) : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })).catch(() => {}))).then(() => { pics = true; });
+      } catch (e) { pics = true; }
+      const tick = () => { if (fin) return; n++; quiet++; if (n >= 2 && quiet >= 2 && pics) return end(); raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    });
+  }
+  function animate(layer, old, tr, ms, ease, dir) {
     const T = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
     const o = { duration: ms, easing: ease, fill: 'both' }; const a = [];
+    if (tr === 'dissolve' && dir) { o.duration = stillMotion() ? 220 : 380; o.easing = PT_EASE; }
     switch (tr) {
       case 'slide-left': a.push(layer.animate([{ transform: T(FW, 0) }, { transform: T(0, 0) }], o)); break;
       case 'slide-right': a.push(layer.animate([{ transform: T(-FW, 0) }, { transform: T(0, 0) }], o)); break;
@@ -2906,7 +2951,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       case 'push-up': a.push(layer.animate([{ transform: T(0, H) }, { transform: T(0, 0) }], o)); old && a.push(old.animate([{ transform: T(0, 0) }, { transform: T(0, -H) }], o)); break;
       case 'push-down': a.push(layer.animate([{ transform: T(0, -H) }, { transform: T(0, 0) }], o)); old && a.push(old.animate([{ transform: T(0, 0) }, { transform: T(0, H) }], o)); break;
       case 'none': return Promise.resolve();
-      default: { const c = chromeOf(layer); if (c && old == null) { bodyOf(layer).forEach(b => a.push(b.animate([{ opacity: 0 }, { opacity: 1 }], o))); const pd = c.querySelector('.pdown'); if (pd) a.push(pd.animate([{ opacity: 0 }, { opacity: 1 }], o)); } else a.push(layer.animate([{ opacity: 0 }, { opacity: 1 }], o)); }
+      default: { const c = chromeOf(layer), mv = dir && !stillMotion();
+        // the glide is added on top of whatever the page's own layout transform is (composite: add), so nothing snaps when it ends
+        const fade = el => { a.push(el.animate([{ opacity: 0 }, { opacity: 1 }], o)); if (mv) a.push(el.animate([{ transform: 'translate3d(' + (dir * 28) + 'px,0,0)' }, { transform: 'translate3d(0,0,0)' }], Object.assign({ composite: 'add' }, o))); };
+        if (c && old == null) { bodyOf(layer).forEach(fade); const pd = c.querySelector('.pdown'); if (pd) a.push(pd.animate([{ opacity: 0 }, { opacity: 1 }], o)); }
+        else { fade(layer); if (old && dir) a.push(old.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({}, o, { duration: Math.round(o.duration * .7) }))); } }
     }
     pushFrom = 0; if (old) { old.style.transform = ''; const oc = chromeOf(old); if (oc) oc.style.translate = ''; }
     return Promise.all(a.map(x => x.finished)).then(() => a.forEach(x => x.cancel()));
@@ -2933,7 +2982,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       frame.appendChild(layer);
       overlay = { board: t.board, layer };
       if (aid === GUIDE_AID && openPGuide(layer)) { layer.style.visibility = 'hidden'; layer.style.pointerEvents = 'none'; return; }
+      layer.classList.add('rv-now'); prepScreen(layer, true);   // (set up before it shows, not after it lands)
       await animate(layer, null, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
+      layer.classList.remove('rv-now');
       startScreen(layer);
     } finally { busy = false; FR.set('nav', 'idle'); uiSync(); }
   }
@@ -4301,18 +4352,27 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (LBG_HALF.has(id)) ph.classList.add('lbg-half'); else { ph.classList.add('lbg-ph'); fade(); }
   }
   const landBg = layer => { if (layer) layer.querySelectorAll('section[id^="sec-"]').forEach(landSec); };
-  function startScreen(layer) {
+  // what a page sets up on arrival that changes how it looks: done before it is seen (go calls this while the page is still
+  // unseen, so nothing is added, hidden or moved once it is on screen). Copy already on screen is marked shown at once.
+  function prepScreen(layer, unseen) {
+    if (!layer || layer.__prepped) return; layer.__prepped = true;
     try { landBg(layer); } catch (e) {} try { syncPgFlow(); } catch (e) {}
-    if (layer && layer.dataset && layer.dataset.fn === 'Main.dc.html') { homeFade(); setTimeout(homeFade, 300); }
-    if (layer && layer.dataset && layer.dataset.fn === 'Main.dc.html') setTimeout(phHome, 0);
-    vStart(layer); requestAnimationFrame(() => vStart(layer));
-    startVideos(layer);
+    if (layer.dataset && layer.dataset.fn === 'Main.dc.html') { try { homeFade(); phHome(); } catch (e) {} }
     setupReveal(layer);
-    setupSnap(layer);
+    if (unseen) { const sc = scrollerOf(layer); if (sc) { const b = sc.getBoundingClientRect();
+      layer.querySelectorAll('.board .rv').forEach(p => { const r = p.getBoundingClientRect(); if (r.height && r.bottom > b.top && r.top < b.bottom - b.height * .08) p.classList.add('rv-in'); }); } }
     try { setupPin(layer); } catch (e) {}
     try { frDock(layer); } catch (e) {}
     setupDownArrow(layer);
-    fitSideNav(layer); setTimeout(() => fitSideNav(layer), 700);
+    fitSideNav(layer);
+  }
+  function startScreen(layer) {
+    prepScreen(layer);
+    if (layer && layer.dataset && layer.dataset.fn === 'Main.dc.html') setTimeout(homeFade, 300);
+    vStart(layer); requestAnimationFrame(() => vStart(layer));
+    startVideos(layer);
+    setupSnap(layer);
+    setTimeout(() => fitSideNav(layer), 700);
     (P.boards[layer._fn].ia || []).filter(x => x.t === 'time').forEach(x => setTimeout(() => {
       if (!layer.isConnected) return;
       if (x.a === 'video-playback') videoAction(layer, x, null); else run(x, layer);

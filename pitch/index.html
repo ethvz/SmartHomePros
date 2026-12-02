@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=2f615e09"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=1c364a71"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -783,7 +783,7 @@ html.phm{--shpn-l:calc(var(--phm) + 4px)} html.phm #vlp .x{right:calc(var(--phm)
 @keyframes ahUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.apph .p,.apph .ah-txt>*{opacity:1!important;animation:none!important}}
 /* iPad landscape with the side section tabs: the text clears them */
-html:not(.pp):not(.ipp) #stage.lnav .apph .ah-txt{left:calc(40px + var(--lns,0px)*.5)}
+html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .apph .ah-txt,html:not(.pp):not(.ipp) .page.pt-lnav .apph .ah-txt{left:calc(40px + var(--lns,0px)*.5)}
 /* iPhone landscape: shorter screen, smaller type */
 #stage.phl .apph h1{font-size:54px}#stage.phl .apph .ah-st{margin-top:24px;gap:10px}#stage.phl .apph .ah-st>div{padding:12px 16px;border-radius:18px}
 #stage.phl .apph .ah-st b{font-size:36px}#stage.phl .apph .ah-st i{margin:6px 0}#stage.phl .apph .ah-st small{font-size:14px}#stage.phl .apph .eb{margin-bottom:10px}
@@ -1007,10 +1007,11 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 #p-monitoring .mtab{transform:scale(var(--S));transform-origin:0 0;top:36px!important;border-radius:40px;overflow:hidden;height:964px!important;bottom:auto!important}
 
 /* ---- page transitions ---- */
-.page.on{animation:pgIn .55s var(--ease) backwards}
-#screen[data-dir=back] .page.on{animation-name:pgBack}
-.page.out{display:block!important;z-index:1;pointer-events:none;animation:pgOut .3s ease forwards}
 .page.on{z-index:2}
+/* (page changes: the incoming page is laid out unseen, then glides in; see "page transitions" in the script) */
+.page.pt-prep{opacity:0!important}
+.page.pt-out{display:block!important;z-index:1;pointer-events:none}
+.pt-hold{opacity:0!important}
 .page.hxout{display:block!important;z-index:1;pointer-events:none}
 .page.on.hxno{animation:none!important}body.pxnav .page.on{animation:none!important}
 /* product pages: edge swipe to the previous / next product (the card that slides in from the edge) */
@@ -1043,7 +1044,7 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .rv.d1,.pv.d1{animation-delay:.12s!important}.rv.d2,.pv.d2{animation-delay:.22s!important}.rv.d3,.pv.d3{animation-delay:.32s!important}.rv.d4,.pv.d4{animation-delay:.42s!important}.rv.d5,.pv.d5{animation-delay:.52s!important}.rv.d6,.pv.d6{animation-delay:.62s!important}
 /* slow push-in on hero media */
 @keyframes kb{from{transform:scale(1.09)}to{transform:scale(1)}}
-.in .kb,.page.on .kb{animation:kb 9s cubic-bezier(.2,.6,.2,1) backwards}
+.in .kb,.page.on .kb,.page.pt-out .kb{animation:kb 9s cubic-bezier(.2,.6,.2,1) backwards}
 /* home tiles cascade */
 
 .hrow:nth-child(3) .ht{animation-delay:.08s}.hrow:nth-child(4) .ht{animation-delay:.16s}
@@ -2763,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v416';
+let HW=1376; window.FPV='v417';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -4059,13 +4060,72 @@ navify=function(){ const r=$('#barRight'); if(!r) return;
     if(!k) return; if(d.hbtab==='feat') k='specs'; b.innerHTML=SVGI(k==='videos'?'play':k,22)+`<span>${NLAB[k]||k}</span>`; }); };
 { const _ts=trackSet; trackSet=function(p,a){ _ts(p,a); const near=Math.round(Math.max(0,Math.min(3,p))); $$('#barRight [data-hcat]').forEach(b=>b.classList.toggle('on',b.dataset.hcat===HORD[near])); }; }
 
-/* page transitions */
-{ const _show=show; show=function(p){ const old=$('.page.on'), nx=$('#p-'+p);
-    if(nx&&nx!==old) $$('.lpage>.in',nx).forEach(s=>s.classList.remove('in'));
-    _show(p); const nw=$('.page.on');
-    if(old&&nw&&old!==nw){ old.classList.add('out'); setTimeout(()=>old.classList.remove('out'),320); }
-    
-    if(nw){ nw.classList.add('enter'); clearTimeout(nw.__et); nw.__et=setTimeout(()=>nw.classList.remove('enter'),1200); } };
+/* page transitions: one motion for every page change. The incoming page is built, measured and laid out while it is still
+   invisible (opacity 0, above the old one); it is shown only once its layout has settled (nothing changed in it for two
+   frames, so the fitters that run a frame or two after a page opens are done) and its first pictures are decoded (at most
+   ~220 ms). Then it glides in a little from the side it comes from (Back mirrors it) while the old page fades. Transform +
+   opacity only; sections already on screen arrive in place (no rise-in on top of the page's own entrance). Reduced motion:
+   a crossfade. */
+{ const RM=matchMedia('(prefers-reduced-motion: reduce)'), EZ='cubic-bezier(.22,1,.36,1)', CAP=220;
+  let T=null;   /* the transition in progress */
+  const hold=()=>[$('#barRight'),$('#bkPill')].filter(Boolean);
+  const done=()=>{ const t=T; if(!t) return; T=null; landing=null; t.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); clearTimeout(t.cap); cancelAnimationFrame(t.raf); if(t.mo) t.mo.disconnect();
+    if(t.old){ t.old.classList.remove('pt-out','pt-lnav'); (t.frz||[]).forEach(k=>t.old.style.removeProperty(k)); } t.nx.classList.remove('pt-prep'); t.nx.style.willChange=''; if(t.old) t.old.style.willChange=''; hold().forEach(e=>e.classList.remove('pt-hold'));
+    document.documentElement.classList.remove('pt-busy'); };
+  window.__ptDone=done;
+  /* while a page glides in, anything measured reads it where it lands: fitters that run on timers (resize, centring, balance)
+     then place things from its resting box, not from a mid-flight spot, so nothing jumps when it stops */
+  const MK=[[Element.prototype,'getBoundingClientRect'],[Element.prototype,'getClientRects'],[window.Range&&Range.prototype,'getBoundingClientRect'],[window.Range&&Range.prototype,'getClientRects']].filter(([o,k])=>o&&o[k]);
+  let landing=null;
+  MK.forEach(([o,k])=>{ const f=o[k]; o[k]=function(){ const A=landing; if(!A||A.playState!=='running') return f.apply(this,arguments);
+    const c=A.currentTime; try{ A.currentTime=A.__end; return f.apply(this,arguments); } finally{ A.currentTime=c; } }; });
+  /* the incoming page's first pictures (those on screen), decoded */
+  const pics=el=>{ const H=el.getBoundingClientRect(); if(!H.width) return Promise.resolve();
+    const ims=[...el.querySelectorAll('img')].filter(i=>{ if(!i.src||i.loading==='lazy') return false; const r=i.getBoundingClientRect(); return r.width>20&&r.bottom>H.top&&r.top<H.bottom&&r.right>H.left&&r.left<H.right; }).slice(0,8);
+    return Promise.all(ims.map(i=>(i.complete?(i.decode?i.decode():Promise.resolve()):new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); })).catch(()=>{}))); };
+  /* sections already on screen: shown in place, their rise-in skipped */
+  const land=el=>{ $$('.lpage',el).forEach(lp=>{ const b=lp.getBoundingClientRect(); if(!b.height) return; [...lp.children].forEach(s=>{ const r=s.getBoundingClientRect(); if(r.height&&r.bottom>b.top+2&&r.top<b.bottom-2&&!s.classList.contains('in')){ s.classList.add('in');
+      try{ s.getAnimations({subtree:true}).forEach(a=>{ if(/^(rise|riseAdd|fadeUp)$/.test(a.animationName)) a.finish(); }); }catch(e){} } }); }); };
+  const go2=t=>{ if(T!==t) return; clearTimeout(t.cap); cancelAnimationFrame(t.raf); if(t.mo){ t.mo.disconnect(); t.mo=null; }
+    const {nx,old,dir}=t; land(nx);
+    const still=RM.matches, D=still?220:400;
+    nx.style.willChange='transform,opacity'; if(old) old.style.willChange='transform,opacity';
+    const a=nx.animate(still?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translate3d(${dir*34}px,0,0) scale(.985)`},{opacity:1,transform:'none'}],{duration:D,easing:EZ,fill:'both'});
+    t.anims.push(a); a.__end=D-.5; landing=a;
+    if(old&&old!==nx) t.anims.push(old.animate(still?[{opacity:0}]:[{opacity:0,transform:`translate3d(${-dir*22}px,0,0) scale(.985)`}],{duration:Math.round(D*.7),easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));   /* (from wherever it has got to) */
+    hold().forEach(e=>{ e.classList.remove('pt-hold'); t.anims.push(e.animate([{opacity:0,offset:0}],{duration:Math.round(D*.8),easing:'ease-out'})); });
+    nx.classList.remove('pt-prep');
+    a.finished.then(()=>{ if(T===t) done(); },()=>{}); };
+  /* open a page: everything it does on opening runs now, unseen; it is revealed once it has settled */
+  const begin=(nx,old,dir,build)=>{ done(); const t=T={nx,old,dir,anims:[],t0:performance.now()};
+    nx.classList.add('pt-prep'); if(old&&old!==nx){ old.classList.add('pt-out');
+      /* the page being left keeps the stage's layout values it was drawn with (the new page's fit rewrites them on #stage) */
+      const st=$('#stage'); if(st.classList.contains('lnav')) old.classList.add('pt-lnav'); t.frz=[...st.style].filter(k=>k.startsWith('--')&&!old.style.getPropertyValue(k)); const cs=getComputedStyle(st); t.frz.forEach(k=>old.style.setProperty(k,cs.getPropertyValue(k))); } hold().forEach(e=>e.classList.add('pt-hold')); document.documentElement.classList.add('pt-busy');
+    window.__ptPrep=1; let r; try{ r=build(); } finally{ window.__ptPrep=0; }
+    if(window.__ptResize){ window.__ptResize=0; window.dispatchEvent(new Event('resize')); }   /* the page fitters (barFor) run now, while it is unseen */
+    if(T!==t) return r;
+    /* the page being left answers the tap at once: it starts to recede while the new one settles underneath (a frame or two),
+       and finishes fading as the new one comes in over it (never a black gap between them) */
+    if(old&&old!==nx){ old.style.willChange='transform,opacity'; t.anims.push(old.animate(RM.matches?[{opacity:1},{opacity:.6}]:[{opacity:1,transform:'none'},{opacity:.6,transform:`translate3d(${-dir*10}px,0,0) scale(.993)`}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})); }
+    /* settled = two frames in a row with nothing changed in the page or its bar */
+    let quiet=-1, n=0; t.mo=new MutationObserver(ms=>{ if(ms.some(m=>m.type!=='childList'||[...m.addedNodes,...m.removedNodes].some(x=>x.nodeType===1))) quiet=0; });   /* (text ticking in a counter is not layout) */ t.mo.observe(nx,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden']});
+    const br=$('#barRight'); if(br) t.mo.observe(br,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    let picsOk=false; pics(nx).then(()=>{ picsOk=true; });
+    const tick=()=>{ if(T!==t) return; n++; quiet++; if(n>=2&&quiet>=2&&picsOk) return go2(t); t.raf=requestAnimationFrame(tick); };
+    t.raf=requestAnimationFrame(tick); t.cap=setTimeout(()=>go2(t),CAP);
+    return r; };
+  window.__ptBegin=begin;
+  const _show=show; show=function(p){ const old=$('.page.on'), nx=$('#p-'+p);
+    if(!nx||nx===old||window.__ptOff||document.body.classList.contains('pxnav')||document.documentElement.classList.contains('booting')){ if(T&&nx!==T.nx) done(); return _show.apply(this,arguments); }
+    $$('.lpage>.in',nx).forEach(s=>s.classList.remove('in'));
+    const dir=$('#screen').dataset.dir==='back'?-1:1, args=arguments;
+    return begin(nx,old,dir,()=>_show.apply(this,args)); };
+  /* another product in place of this one (All Products, a link on the page): the page fades off, the new one glides in */
+  const _op=openPr; openPr=function(id){ const el=$('#p-prod');
+    if(cur!=='prod'||!el||window.__ptOff||document.body.classList.contains('pxnav')||RM.matches) return _op.apply(this,arguments);
+    done(); const args=arguments, self=this; el.style.willChange='transform,opacity';
+    const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(-22px,0,0) scale(.985)'}],{duration:180,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    a.finished.then(()=>{ begin(el,null,1,()=>{ a.cancel(); $$('.lpage>.in',el).forEach(s=>s.classList.remove('in')); return _op.apply(self,args); }); },()=>{}); };
   const _go=go; go=function(p){ $('#screen').dataset.dir='fwd'; _go(p); };
   const _back=back; back=function(){ $('#screen').dataset.dir='back'; _back(); }; }
 
@@ -4608,7 +4668,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     if(gg.c<.84){ /* commit: finish collapsing into the home screen behind it */
       P.classList.add('pcol','pcol-go'); P.style.transform='scale(.2)'; P.style.opacity='0'; P.style.clipPath=P.style.webkitClipPath='inset(0 round 220px)';
       if(hm){ hm.classList.add('pbg-go'); hm.style.opacity='1'; }
-      setTimeout(()=>{ try{closeMenu();closeModals();}catch(e){} stack=['home']; if(hm) hm.style.animation='none'; show('home'); if(hm){ hm.classList.add('hxno'); hm.classList.remove('pbg','pbg-go'); hm.style.opacity=''; hm.style.transform='none'; hm.style.animation=''; }
+      setTimeout(()=>{ try{closeMenu();closeModals();}catch(e){} stack=['home']; if(hm) hm.style.animation='none'; window.__ptOff=1; try{ show('home'); } finally{ window.__ptOff=0; } if(hm){ hm.classList.add('hxno'); hm.classList.remove('pbg','pbg-go'); hm.style.opacity=''; hm.style.transform='none'; hm.style.animation=''; }
         /* stays on the category page the product was opened from */
         if(hm){ const fin=()=>{ try{ hm.getAnimations({subtree:true}).forEach(a=>a.finish()); $$('#lpT,#gTitle,#bar').forEach(x=>x.getAnimations({subtree:true}).forEach(a=>a.finish())); }catch(e){} };
           fin(); requestAnimationFrame(()=>{ fin(); requestAnimationFrame(()=>{ fin(); hm.style.transform=''; }); }); }
@@ -4678,13 +4738,13 @@ $$('.hcat .ht[data-k=shp2]').forEach(t=>{ if(t.querySelector('img[src*="scr.webp
     fromEl.classList.add('hxout'); toEl.classList.add('hxno'); [fromEl,toEl].forEach(e=>{ e.style.transition='none'; e.style.animation='none'; });
     fromEl.style.transform=`translateX(${dx0}px)`; toEl.style.transform=`translateX(${dir*W*.6+dx0}px)`; toEl.style.opacity='.4';
     void toEl.offsetWidth;
-    requestAnimationFrame(()=>{ const T='transform .55s cubic-bezier(.22,1,.36,1), opacity .45s ease';
+    requestAnimationFrame(()=>{ const T='transform .42s cubic-bezier(.22,1,.36,1), opacity .3s ease';
       fromEl.style.transition=T; toEl.style.transition=T;
       fromEl.style.transform=`translateX(${-dir*W*.45}px) scale(.94)`; fromEl.style.opacity='0'; toEl.style.transform='none'; toEl.style.opacity='1'; });
     clearTimeout(slide.t); slide.t=setTimeout(()=>{ fromEl.classList.remove('hxout'); [fromEl,toEl].forEach(e=>{ e.style.transition=''; e.style.transform=''; e.style.opacity=''; e.style.animation=''; }); },600); };
   { const _sh=show; show=function(p){ $$('.page.hxno').forEach(e=>e.classList.remove('hxno')); _sh(p); }; }
   const goHX=(to,dx0=0)=>{ if(to===cur) return; const i=HX.indexOf(cur), j=HX.indexOf(to), fromEl=$('#p-'+cur);
-    stack[stack.length-1]=to; show(to); if(i>=0&&j>=0) slide(fromEl,$('#p-'+to),j>i?1:-1,dx0); };
+    stack[stack.length-1]=to; if(matchMedia('(prefers-reduced-motion: reduce)').matches){ show(to); return; } window.__ptOff=1; try{ show(to); } finally{ window.__ptOff=0; } if(i>=0&&j>=0) slide(fromEl,$('#p-'+to),j>i?1:-1,dx0); };
   /* tapping between them swaps in place (no history pile-up) */
   document.addEventListener('click',e=>{ const b=e.target.closest('#homeX [data-go]'); if(!b||!HX.includes(cur)) return; e.stopPropagation(); goHX(b.dataset.go); },true);
   let sx=null,sy=null,blocked=false;
@@ -5127,7 +5187,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
 /* product pages: vertical section rail on the left */
 #stage.lnav #bar:not(.home) #barRight.pnav{right:auto!important;left:18px!important}
 html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--barT,964px))!important}   /* product rail: centred top to bottom on every screen */
-#stage.lnav #p-prod .lpage>*,#stage.lnav #p-ocp .lpage>*,#stage.lnav #p-dbcp .lpage>*,#stage.lnav #p-hub .lpage>*,#stage.lnav #p-therm .lpage>*{--gx:var(--gxl,0px)}
+#stage.lnav #p-prod .lpage>*,#stage.lnav #p-ocp .lpage>*,#stage.lnav #p-dbcp .lpage>*,#stage.lnav #p-hub .lpage>*,#stage.lnav #p-therm .lpage>*,.page.pt-lnav .lpage>*{--gx:var(--gxl,0px)}
 
 /* Outdoor Camera: Highlights + App merged (doorbell-style) */
 .ocm{background:#000;overflow:visible}
@@ -5505,7 +5565,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const setVars=()=>{ const gx=parseFloat(getComputedStyle(st).getPropertyValue('--gx'))||0, S=Math.max(0,96-gx); st.style.setProperty('--lns',S+'px'); st.style.setProperty('--gxl',(gx+S)+'px');
     };
   const apply=p=>{ st.classList.toggle('lnav',PRODP.includes(p)); setVars(); requestAnimationFrame(setVars); setTimeout(setVars,300); $$('.page.on .fsp-pane,.page.on .hbpane').forEach(x=>x.__fit=null); };
-  const _bfb=barFor; barFor=function(p){ _bfb.apply(this,arguments); apply(p); requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); };
+  const _bfb=barFor; barFor=function(p){ _bfb.apply(this,arguments); apply(p); if(window.__ptPrep) window.__ptResize=1; else requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); };   /* (during a page change: once the page is built, while it is unseen) */
   window.addEventListener('resize',()=>{ setVars(); }); apply(cur); }
 
 
@@ -6367,7 +6427,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=2f615e09"><script src="../nav/shpnav.js?v=2f615e09" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=1c364a71"><script src="../nav/shpnav.js?v=1c364a71" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -6425,7 +6485,7 @@ html:not(.pp) #lpT{left:20.6px}
 html:not(.pp) #bar #hmode{left:calc(20.6px + env(safe-area-inset-left,0px))}
 html.ipp #allTiles .ht[data-k=shp2]::after{font-size:15px}
 /* Doorbell + Indoor Camera overview: the AI orb sits as far in from the stage edge as the Outdoor Camera one (its full-bleed section is pushed right by the pill) */
-#stage.lnav :is(#p-dbcp,#p-prod) .hgw .dbai.aiorb{right:calc(var(--gx,0px) + 1376px - var(--W,1376px) + 33px)!important}   /* --gx here is the section's left edge on the stage */
+#stage.lnav :is(#p-dbcp,#p-prod) .hgw .dbai.aiorb,:is(#p-dbcp,#p-prod).pt-lnav .hgw .dbai.aiorb{right:calc(var(--gx,0px) + 1376px - var(--W,1376px) + 33px)!important}   /* --gx here is the section's left edge on the stage */
 /* Vivint App overview: the full-bleed hero is pushed right by the pill; pull it back so the phone collage is not cut */
 /* proof cards: the image keeps its space from the first frame */
 .dbwc-im img{width:100%;aspect-ratio:auto 1400/705;height:auto}.dbwc-im.nar img{aspect-ratio:auto 1400/1090}
@@ -6442,7 +6502,7 @@ html.ipp #allTiles .ht[data-k=shp2]::after{font-size:15px}
 .hbnew>div:last-child{display:flex;flex-direction:column;justify-content:space-between}
 .hbnew .th:last-child,.hbnew .ft:last-child{margin-bottom:0}
 /* product pages (landscape): the scaled sections centre their 72..1304 content block in the space right of the section pill (--gxl..W), not on the whole stage */
-html:not(.pp):not(.ipp) #stage.lnav .lpage{--SX:calc((var(--W,1376px) - var(--gxl,96px))/2 - 688px*var(--S2,.925))}   /* (was W/2 - 742.5*S2, centred on the whole stage) */
+html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(.ipp) .page.pt-lnav .lpage{--SX:calc((var(--W,1376px) - var(--gxl,96px))/2 - 688px*var(--S2,.925))}   /* (was W/2 - 742.5*S2, centred on the whole stage) */
 /* Outdoor Camera history: the Compare pills clear the 3D Home / All Products buttons and are finger-sized */
 #ocScroll .hx{padding-top:70px}
 #ocScroll .hx .cpill{height:44px}

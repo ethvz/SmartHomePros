@@ -68,6 +68,11 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('shp-embed');
   /* inside an app, behind its home screen while you pinch back to the Dashboard (nav/shpnav.js pinchHome): a look only, no taps, no pop-ups */
   if (/[?&]peek\b/.test(location.search)) document.documentElement.classList.add('shp-peek');
+  /* back from an app (nav/shpnav.js leaves a note): after a pinch the Dashboard was already showing behind the app, so it is just
+     there (no entrance at all); from the side bar's Dashboard button it rises in as one quick piece, like a page change */
+  try { var ar = (sessionStorage.getItem('shp_arrive') || '').split(':'); sessionStorage.removeItem('shp_arrive');
+    if (ar.length === 2 && Date.now() - (+ar[1] || 0) < 6000) { var ac = ar[0] === 'pinch' ? 'shp-arr-pinch' : 'shp-arr'; document.documentElement.classList.add(ac);
+      setTimeout(function () { document.documentElement.classList.remove(ac); }, 2500); } } catch (e) {}   /* (then the tiles' own effects, e.g. the coming-soon shake, are theirs again) */
   /* the Dashboard behind a pinch is only a picture, and the Settings / Account copy over the apps never shows the tiles: no video
      playing or loading in either (posters only); both live inside a busy app */
   if (/[?&](peek\b|embed=)/.test(location.search)) document.addEventListener('DOMContentLoaded', function () {
@@ -104,6 +109,9 @@ button { font: inherit; color: inherit; }
   radial-gradient(120% 90% at 66% 30%, transparent 40%, rgba(var(--dusk), .55) 100%); }
 .bg::after { content: ''; position: absolute; inset: 0; z-index: 2; background: rgb(var(--dusk)); opacity: var(--dim, 0); }
 @keyframes settle { to { transform: scale(1); } }
+/* back from an app (head script): after a pinch everything is already in place; otherwise one short shared rise, no stagger */
+html.shp-arr-pinch :is(.brand, .news, .card, .more), html.shp-arr-pinch .bg i { animation-duration: 0s !important; animation-delay: 0s !important; }
+html.shp-arr :is(.brand, .news, .card, .more) { animation-duration: .42s !important; animation-delay: 0s !important; }
 
 .app { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
 .app::-webkit-scrollbar { display: none; }
@@ -2137,7 +2145,7 @@ html.lt.shp-hpast body .hero .brand :is(.gear, .annb, .srp) svg { stroke: #0e121
 html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm, html.lt.shp-hpast body .hero .brand .t b { transition: color .25s; }
 /* ==== /LIGHT MODE ==== */
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=2f615e09">
+<link rel="stylesheet" href="nav/shpnav.css?v=1c364a71">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=23">
 </head>
 <body>
@@ -3543,11 +3551,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=1" defer></script>
 <script src="connect/search.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=17" defer></script>
+<script src="connect/whatsnew.js?v=18" defer></script>
 <script src="connect/poc/shp-data.js?v=19" defer></script>
 <script src="connect/poc/shp-poc.js?v=26" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=2f615e09" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=1c364a71" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
