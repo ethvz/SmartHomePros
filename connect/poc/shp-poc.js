@@ -971,6 +971,7 @@
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     closeSettings(); setTimeout(function () { shpGo(p); }, 380);
   }
+  window.shpcGo = function (g) { wnGo(g); };
   function shpGo(p) {
     if (p === 'social') return socialLib('recruit');
     if (p === 'account') return accountPage();

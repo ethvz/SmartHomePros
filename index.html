@@ -624,11 +624,10 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .meb { overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
 .meb .pz-av { width: 100% !important; height: 100% !important; font-size: clamp(14px, 1.9vmin, 17px) !important; border-radius: 50%; }
 body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the bell and gear never shift when it appears */
-/* phones: the gear folds into your photo (one button opens Settings; your name at its top opens Account settings); a new What's New entry rings the photo */
-@media (max-width: 599px), (max-height: 599px) {
-  body.pz-in-ok .brand .gear { display: none; }
-  html.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 0 2px rgb(5,229,175), 0 2px 10px rgba(0,0,0,.3); }
-}
+/* every size: the gear folds into your photo (one button opens Settings; your name at its top opens Account settings), as on the
+   iPad side bar; a new What's New entry rings the photo */
+body.pz-in-ok .brand .gear { display: none; }
+html.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 0 2px rgb(5,229,175), 0 2px 10px rgba(0,0,0,.3); }
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
@@ -830,7 +829,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 @media (min-width: 601px) and (orientation: portrait) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
 @media (orientation: portrait) and (min-width: 700px) { .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
 /* narrow iPads: bell-only announcements button (as on phones) so the story circles have room; their row fades at the edges */
-@media (max-width: 834px) { .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; } }
+/* All announcements: a round bell (with the new count) at every size */
+.annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
 .brand .news { padding-left: 14px; padding-right: 14px; margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 
 /* contacts sheet (connect/contacts.css): the filter as tall as the search beside it; each card's chevron on the buttons' right edge */
@@ -1019,6 +1019,65 @@ body.wedit .hfeat { pointer-events: none; }
 .hstrip .hscene::before { top: 0; height: 34%; background: linear-gradient(180deg, #000, rgba(0,0,0,.5) 45%, rgba(0,0,0,0)); }
 .hstrip .hscene::after { display: none; }
 body.wedit .hstrip { opacity: .35; }
+/* ---- search / ask (connect/search.js): a pill left of the bell (a round button on phones), and its full-screen panel ---- */
+.srp { flex: none; height: clamp(44px, 5.6vmin, 50px); border: 0; padding: 0 18px 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: rgba(255,255,255,.72); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap;
+  min-width: clamp(150px, 17vw, 210px); background-color: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.3); transition: background-color .2s, transform .12s ease-out; }
+.srp svg { width: 21px; height: 21px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; flex: none; }
+@media (hover: hover) { .srp:hover { background-color: rgba(255,255,255,.16); } } .srp:active { transform: scale(.95); }
+@media (max-width: 999px) and (orientation: portrait), (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
+  .srp { width: clamp(44px, 5.6vmin, 50px); min-width: 0; padding: 0; justify-content: center; } .srp span { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .srp { width: 44px; height: 44px; } }
+@media (max-width: 700px) { .brand .srp { margin-left: auto; } .brand .srp ~ .annb, .brand .srp ~ .annp { margin-left: 0; } }
+html.hc-shp .srp, html.shp-hcmp body .hero .brand .srp { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+.srch { --sb: rgba(14,17,20,.86); --sf: rgba(255,255,255,.08); --sl: rgba(255,255,255,.12); --st: #fff; --sm: rgba(255,255,255,.55);
+  position: fixed; inset: 0; z-index: 120; display: flex; justify-content: center; background: var(--sb); -webkit-backdrop-filter: blur(26px) saturate(1.3); backdrop-filter: blur(26px) saturate(1.3);
+  opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s .22s; color: var(--st); }
+.srch.on { opacity: 1; visibility: visible; transition: opacity .22s ease; }
+html.sr-open, html.sr-open body { overflow: hidden; }
+.sr-in { width: min(720px, 100%); display: flex; flex-direction: column; padding: calc(var(--sat, 0px) + 14px) calc(var(--sar, 0px) + 18px) 0 calc(var(--sal, 0px) + 18px); box-sizing: border-box;
+  transform: translateY(-10px); transition: transform .3s var(--ease); }
+.srch.on .sr-in { transform: none; }
+html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
+.sr-bar { display: flex; align-items: center; gap: 12px; flex: none; }
+.sr-f { flex: 1; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--sf); box-shadow: inset 0 0 0 1px var(--sl); }
+.sr-f > svg { width: 21px; height: 21px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; flex: none; }
+.sr-f input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--st); font: inherit; font-size: 17px; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+.sr-f input::placeholder { color: var(--sm); }
+.sr-f input::-webkit-search-cancel-button { display: none; }
+.sr-clr { width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; display: none; place-items: center; cursor: pointer; }
+.srch.has .sr-clr { display: grid; }
+.sr-clr svg { width: 15px; height: 15px; stroke: var(--sm); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.sr-x { border: 0; background: none; color: rgb(var(--g)); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; padding: 10px 2px; }
+.sr-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 0 calc(var(--sab, 0px) + 24px); }
+.sr-h { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sm); margin: 6px 4px 10px; }
+.sr-sug { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-sug button { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 15px 0 12px; border: 0; border-radius: 999px; background: var(--sf); box-shadow: inset 0 0 0 1px var(--sl); color: var(--st); font: inherit; font-size: 14px; cursor: pointer; }
+.sr-sug svg { width: 16px; height: 16px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr-note { display: flex; gap: 10px; align-items: flex-start; color: var(--sm); font-size: 14px; line-height: 1.45; margin: 22px 4px 0; }
+.sr-note svg { width: 18px; height: 18px; flex: none; margin-top: 1px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.8; stroke-linejoin: round; }
+.sr-list { display: flex; flex-direction: column; gap: 2px; }
+.sr-r { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; border: 0; border-radius: 16px; background: none; color: var(--st); font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .sr-r:hover { background: var(--sf); } } .sr-r:active { background: var(--sf); transform: scale(.99); }
+.sr-ic { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; background: rgba(var(--c), .14); }
+.sr-ic svg { width: 21px; height: 21px; fill: none; stroke: rgb(var(--c)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sr-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sr-tx b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-tx small { font-size: 13px; color: var(--sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-r i svg, .sr-open svg { width: 16px; height: 16px; fill: none; stroke: var(--sm); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.sr-ans { border-radius: 20px; padding: 16px 18px; margin-bottom: 20px; background: linear-gradient(160deg, rgba(var(--c), .16), rgba(var(--c), .05)); box-shadow: inset 0 0 0 1px rgba(var(--c), .3); }
+.sr-ah { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--sm); }
+.sr-ah span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-ah svg { width: 17px; height: 17px; flex: none; fill: rgb(var(--c)); stroke: none; }
+.sr-ans p { margin: 10px 0 14px; font-size: 16px; line-height: 1.5; }
+.sr-ans p b { color: rgb(var(--c)); font-weight: 700; }
+.sr-open { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: rgb(var(--c)); color: #04241e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sr-open svg { stroke: #04241e; }
+.sr-none { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; padding: 50px 20px; color: var(--sm); font-size: 14px; }
+.sr-none b { color: var(--st); font-size: 17px; }
+.sr-wait { height: 3px; margin: 20px 30%; border-radius: 2px; background: linear-gradient(90deg, transparent, rgb(var(--g)), transparent); animation: srw 1s ease-in-out infinite alternate; }
+@keyframes srw { from { opacity: .3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sr-in { transform: none !important; } }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=5132a189">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=19">
@@ -1437,7 +1496,22 @@ body.wedit .hstrip { opacity: .35; }
     return on ? { st: 0, d: TODAY, at: on[0] } : nx ? { st: 1, d: nx[0], at: nx[0] } : r.length ? { st: 3, d: r[0][0], at: r[0][0] } : { st: 2 };
   }
   var seen = {}; try { (JSON.parse(localStorage.getItem('shpc_seen') || '[]')).forEach(function (k) { seen[k] = 1; }); } catch (e) {}
-  function saveSeen() { try { localStorage.setItem('shpc_seen', JSON.stringify(Object.keys(seen))); } catch (e) {} }
+  /* seen follows you to every device: kept in your account too (SHPPrefs, Supabase user_prefs 'ann_seen'), merged both ways */
+  var seenT = 0;
+  function saveSeen() { try { localStorage.setItem('shpc_seen', JSON.stringify(Object.keys(seen))); } catch (e) {}
+    clearTimeout(seenT); seenT = setTimeout(function () { if (window.SHPPrefs) SHPPrefs.set('ann_seen', Object.keys(seen).slice(-400)); }, 800); }
+  function syncSeen() {
+    if (!window.SHPPrefs) return;
+    SHPPrefs.get('ann_seen').then(function (v) {
+      if (!Array.isArray(v)) v = []; var add = 0;
+      v.forEach(function (k) { if (!seen[k]) { seen[k] = 1; add++; } });
+      if (add) { try { localStorage.setItem('shpc_seen', JSON.stringify(Object.keys(seen))); } catch (e) {}
+        buildCircles(); unread(); $$('.ac[data-p]').forEach(function (b) { if (seen[b.dataset.p]) { var m = $('em', b); if (m) m.parentNode.removeChild(m); } }); }
+      if (Object.keys(seen).length > v.length) SHPPrefs.set('ann_seen', Object.keys(seen).slice(-400));
+    }, function () {});
+  }
+  if (document.readyState === 'complete') setTimeout(syncSeen, 0); else addEventListener('load', function () { syncSeen(); }, { once: true });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncSeen(); });
   function markSeen(p) { seen[p.id] = 1; saveSeen(); $$('[data-p="' + p.id + '"]').forEach(function (b) { b.classList.add('seen'); var n = $('em', b); if (n) n.remove();
     if (b.classList.contains('sc')) { b.classList.add('bye'); setTimeout(function () { b.remove(); }, 500); } }); if (window.__annUnread) window.__annUnread(); }
 
@@ -1473,7 +1547,7 @@ body.wedit .hstrip { opacity: .35; }
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
   /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
-  var mebOne = function () { return Math.min(innerWidth, innerHeight) < 600 && document.body.classList.contains('pz-in-ok'); };
+  var mebOne = function () { return document.body.classList.contains('pz-in-ok'); };
   var mebLabel = function () { $('.brand .meb').setAttribute('aria-label', mebOne() ? 'Settings' : 'Account settings'); };
   mebLabel(); addEventListener('resize', mebLabel); new MutationObserver(mebLabel).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (mebOne()) { $('.gear').click(); return; } if (window.shpcAccount) shpcAccount(); });
@@ -1814,6 +1888,17 @@ body.wedit .hstrip { opacity: .35; }
   }
   buildEV();
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; }); buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
+  /* for the search / ask pill (connect/search.js): announcements, coming events and quick links in words, and opening an announcement */
+  window.__shpSearch = function () {
+    if (!EV.length) buildEV();
+    var cal = EV.filter(function (e) { return e.e >= TODAY && e.s <= TODAY + 90; }).slice(0, 80).map(function (e) { return e.t + ' (' + KINDS[e.k][0] + '): ' + (e.s === e.e ? DAYL[dow(e.s)] + ' ' + span(e.ss) : span(e.ss, e.es)) + '.'; }).join(' ');
+    return {
+      ann: POSTS.map(function (p) { return { id: p.id, t: p.t, x: [p.t, p.db ? p.db.body : '', when(p)].filter(Boolean).join('. ') }; }),
+      cal: cal,
+      links: LINKS.map(function (c) { return { t: c.n, x: c.l.map(function (l) { return Array.isArray(l) ? l[0] : l; }).join(', ') }; })
+    };
+  };
+  window.__annOpen = function (id) { for (var i = 0; i < POSTS.length; i++) if (POSTS[i].id === id) return openStory([i], 0, null); };
   window.shpcCalKinds = function () { return Object.keys(KINDS).filter(function (k) { return k !== 'post'; }).map(function (k) { return [k, KINDS[k][0], KINDS[k][1]]; }); };
   var hide = {}; try { (JSON.parse(localStorage.getItem('shpc_calhide') || '[]')).forEach(function (k) { hide[k] = 1; }); } catch (e) {}
   var calV = 'month'; try { calV = localStorage.getItem('shpc_calv') || 'month'; } catch (e) {}
@@ -2267,6 +2352,7 @@ body.wedit .hstrip { opacity: .35; }
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
+<script src="connect/search.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=8" defer></script>
 <script src="connect/poc/shp-data.js?v=15" defer></script>

@@ -2803,6 +2803,7 @@ function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; cons
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
   if(m[1]==='home'||m[1]==='3d'){ if(cur!=='home'){ stack.length=0; stack.push('home'); show('home'); } if(window.HOMEVIEW) HOMEVIEW(m[1]==='3d'?'3d':'grid'); return; }
+  { const pi=document.querySelector('#psheet .pi[data-pk="'+m[1]+'"]'); if(pi&&!document.getElementById('p-'+m[1])){ pi.click(); if(m[2]) setTimeout(()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===m[2])); if(b) b.click(); },650); return; } }   /* a product (Smart Lock, Keypad...): as if picked in All Products */
   go(m[1]); if(m[2]) setTimeout(()=>{ const b=[...document.querySelectorAll('#barRight button')].find(b=>Object.keys(b.dataset).some(k=>/tab$/i.test(k)&&b.dataset[k]===m[2])); if(b) b.click(); },650); }
 addEventListener('hashchange',deepGo); addEventListener('load',()=>setTimeout(deepGo,350));
 function back(){ if($('.modal.on')){closeModals();return;} if(cur==='protection'&&$('#covTbl').style.display!=='none'){cov(false);return;}
