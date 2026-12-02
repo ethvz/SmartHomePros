@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v433';
+let HW=1376; window.FPV='v434';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -2823,14 +2823,23 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);
 /* the page name in the floating row (side bar hidden, iPads): vertically centred on the row, just right of the Vivint wordmark */
 window.gtPlace=function(){ const st=$('#stage'), g=$('#gTitle'), lg=document.querySelector('body > .shpn-rlg'), R=document.documentElement;
-  if(!st||!g||!lg) return; const on=R.classList.contains('shpn-hasrail')&&!R.classList.contains('shpn-railon')&&!R.classList.contains('pp')&&!st.classList.contains('phl');
-  if(!on){ st.style.removeProperty('--gtx'); st.style.removeProperty('--gty'); return; }
+  if(!st||!g) return; if(!lg){ orbPlace(false); return; } const on=R.classList.contains('shpn-hasrail')&&!R.classList.contains('shpn-railon')&&!R.classList.contains('pp')&&!st.classList.contains('phl');
+  if(!on){ st.style.removeProperty('--gtx'); st.style.removeProperty('--gty'); orbPlace(false); return; }
   const sc=+st.style.getPropertyValue('--sc')||1, sp=g.querySelector('span'), tr=g.style.transition; g.style.transition='none'; g.style.translate='0px 0px';
   const gr=g.getBoundingClientRect(); g.style.translate=''; void g.offsetWidth; g.style.transition=tr;   /* (measured where it rests, not mid-slide) */
   const noback=R.classList.contains('shpn-noback'), lx=lg.offsetLeft+lg.offsetWidth-(noback?106:0), ly=lg.offsetTop+lg.offsetHeight/2;   /* (layout box: the wordmark slides left 106px with no Back) */
   const pad=sp?parseFloat(getComputedStyle(sp).left)||22:22;
-  st.style.setProperty('--gtx',((lx+12-gr.left)/sc-pad).toFixed(1)+'px'); st.style.setProperty('--gty',((ly-gr.top)/sc-g.offsetHeight/2).toFixed(1)+'px'); };
+  st.style.setProperty('--gtx',((lx+12-gr.left)/sc-pad).toFixed(1)+'px'); st.style.setProperty('--gty',((ly-gr.top)/sc-g.offsetHeight/2).toFixed(1)+'px'); orbPlace(true,ly); };
+/* the AI button on a product page's top right: on the same centre line as the page name; on iPads it sits at the right end
+   (clear of the page name), and with the side bar hidden centred on the show / Back / Vivint row. An upright iPhone keeps its own spot. */
+function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$('#gTitle');
+  document.querySelectorAll('.dbai.aiorb').forEach(o=>{ o.style.translate=''; if(!o.offsetWidth||R.classList.contains('pp')) return;
+    const r=o.getBoundingClientRect(), k=r.width/o.offsetWidth||1; let cy=ly;
+    if(!row){ const sp=g&&(g.querySelector('span')||g); if(!sp||!g.textContent.trim()) return; const q=sp.getBoundingClientRect(); if(!q.height) return; cy=q.top+q.height/2; }
+    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; }); }
+window.orbPlace=orbPlace; [600,1500,3500].forEach(t=>setTimeout(()=>window.gtPlace&&gtPlace(),t));   /* (the AI button is built after the first layout) */
 new MutationObserver(()=>requestAnimationFrame(gtPlace)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+addEventListener('hashchange',()=>{ setTimeout(gtPlace,80); setTimeout(gtPlace,700); }); { const gt=$('#gTitle'); if(gt) new MutationObserver(()=>requestAnimationFrame(gtPlace)).observe(gt,{childList:true,subtree:true,characterData:true}); }
 /* crash breadcrumbs: remember where the app was every second; if the last session ended without a clean exit, show where in the logo-tap readout */
 { const K='fpCrumb'; let last=null; try{ last=JSON.parse(localStorage.getItem(K)||'null'); }catch(e){}
   if(last&&!last.ok&&Date.now()-last.t<15*60e3) window.__lastCrash=last.w+' ('+Math.round((Date.now()-last.t)/1000)+'s ago)';

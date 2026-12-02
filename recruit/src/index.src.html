@@ -6253,11 +6253,28 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   var R = document.documentElement, SEL = '.board [data-name="Header"] [data-name^="("], .board [aria-label="Open the recruiting guide"], .board [aria-label="Open the onboarding tool"]';
   function reset(e) { if (e.__hr) { e.style.translate = ''; e.style.scale = ''; e.style.transformOrigin = ''; e.style.transition = ''; e.__hr = 0; } }
   function box(e) { if (e.tagName === 'P') { var rg = document.createRange(); rg.selectNodeContents(e); var q = rg.getBoundingClientRect(); if (q.width) return q; } return e.getBoundingClientRect(); }   /* (the links' tap boxes are wider than their words) */
+  /* every other size: keep each item where the board puts it across, and only line them all up on one centre line (the floating
+     show / Back / Vivint row when the side bar is hidden, else the Onboard now button) */
+  function vert(els, cy) {
+    var L = new Map(); els.forEach(function (e) { var k = e.closest('.layer') || document.body; if (!L.has(k)) L.set(k, []); L.get(k).push(e); });
+    L.forEach(function (list) {
+      list.forEach(function (e) { e.style.transition = 'none'; e.style.translate = ''; e.style.scale = ''; e.style.transformOrigin = ''; e.__hr = 0; });
+      var M = list.filter(function (e) { return e.getBoundingClientRect().width > 0; }); if (!M.length) return;
+      var ob = M.find(function (e) { return /onboarding/.test(e.getAttribute('aria-label') || ''); }) || M[M.length - 1];
+      var c = cy; if (c == null) { var q = ob.getBoundingClientRect(); c = q.top + q.height / 2; }
+      M.forEach(function (e) {
+        var r = box(e), b = e.getBoundingClientRect(), bs = parseFloat(getComputedStyle(e).scale) || 1, kt = e.offsetWidth ? b.width / e.offsetWidth / bs : 1;
+        var dy = (c - (r.top + r.height / 2)) / kt; if (Math.abs(dy) < .3) return;
+        var t = (getComputedStyle(e).translate || '').split(' '), tx = t[0] && t[0] !== 'none' ? parseFloat(t[0]) || 0 : 0, ty = t[1] ? parseFloat(t[1]) || 0 : 0;
+        e.style.translate = tx.toFixed(2) + 'px ' + (ty + dy).toFixed(2) + 'px'; e.__hr = 1;
+      });
+    });
+  }
   function run() {
     var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
     var lg = document.querySelector('body > .shpn-rlg');
-    if (window.__noHR) on = false;
-    if (!on || !lg) { els.forEach(reset); return; }
+    if (window.__noHR) { els.forEach(reset); return; }
+    if (!on || !lg) { vert(els, R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && lg ? lg.offsetTop + lg.offsetHeight / 2 : null); return; }
     var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
     var nb = R.classList.contains('shpn-noback'), lx = lg.offsetLeft + lg.offsetWidth - (nb ? 106 : 0), cy = lg.offsetTop + lg.offsetHeight / 2, end = innerWidth - 14;
     layers.forEach(function (list) {
@@ -6279,7 +6296,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   var q = 0; function soon() { if (!q) q = requestAnimationFrame(function () { q = 0; run(); }); }
   addEventListener('resize', soon); addEventListener('orientationchange', function () { setTimeout(soon, 300); }); addEventListener('hashchange', function () { setTimeout(soon, 60); setTimeout(soon, 600); });
   new MutationObserver(soon).observe(R, { attributes: true, attributeFilter: ['class'] });
-  setInterval(function () { if (!document.hidden && R.classList.contains('tport')) run(); }, 1500);   /* (a new section page brings its own header) */
+  setInterval(function () { if (!document.hidden) run(); }, 1500);   /* (a new section page brings its own header) */
   setTimeout(soon, 400);
 })();
 </script>
