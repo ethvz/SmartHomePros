@@ -342,3 +342,64 @@ alter table public.user_prefs enable row level security;
 grant select, insert, update, delete on public.user_prefs to authenticated;
 drop policy if exists "own prefs" on public.user_prefs;
 create policy "own prefs" on public.user_prefs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Feedback and crash reports (every app's Feedback form, and crashes sent on their own). Only admins and owners read them
+-- (Settings > Feedback). A scheduled Claude task reads new rows: crashes it fixes and ships; ideas and feedback it builds on a
+-- branch, sets status 'ready', and waits for the owner's Approve (status 'approved') before it goes live.
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  author uuid default auth.uid() references auth.users on delete set null,
+  name text, division text,
+  kind text not null check (kind in ('idea','bug','content','other','crash')),
+  body text not null default '' check (length(body) <= 4000),
+  app text, place text, model text, device text, screen text, orientation text, version text,
+  info jsonb not null default '{}'::jsonb,
+  sig text, n int not null default 1,
+  status text not null default 'new' check (status in ('new','working','ready','approved','fixed','done','declined')),
+  note text, branch text
+);
+create index if not exists feedback_sig on public.feedback (sig) where kind = 'crash';
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+grant select on public.feedback to authenticated;
+grant update (status) on public.feedback to authenticated;
+drop policy if exists "admins read feedback" on public.feedback;
+create policy "admins read feedback" on public.feedback for select to authenticated using (public.my_role() in ('admin','owner'));
+drop policy if exists "admins set feedback status" on public.feedback;
+create policy "admins set feedback status" on public.feedback for update to authenticated
+  using (public.my_role() in ('admin','owner')) with check (public.my_role() in ('admin','owner'));
+-- only an owner approves a build for the live site; admins can mark things done or declined
+create or replace function public.feedback_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and new.status = 'approved' and old.status <> 'approved' and coalesce(public.my_role(), '') <> 'owner' then
+    raise exception 'Only an owner can approve';
+  end if;
+  if auth.uid() is not null and new.status is distinct from old.status and new.status not in ('approved','done','declined','new') then raise exception 'Not allowed'; end if;
+  return new;
+end $$;
+drop trigger if exists feedback_guard on public.feedback;
+create trigger feedback_guard before update on public.feedback for each row execute function public.feedback_guard();
+-- sending: everyone signed in, through this function (a crash already reported and not yet fixed just counts up)
+create or replace function public.shp_feedback(f jsonb) returns bigint language plpgsql security definer set search_path = public as $$
+declare k text := f->>'kind'; s text := left(f->>'sig', 300); rid bigint; me public.profiles;
+begin
+  select * into me from public.profiles where id = auth.uid() and not disabled;
+  if me.id is null or k not in ('idea','bug','content','other','crash') then return null; end if;
+  if k <> 'crash' and length(trim(coalesce(f->>'body', ''))) = 0 then return null; end if;
+  if (select count(*) from public.feedback where author = auth.uid() and created_at > now() - interval '1 hour') >= 30 then return null; end if;
+  if k = 'crash' and s is not null then
+    update public.feedback set n = n + 1, last_at = now(), info = info || jsonb_build_object('last', case when length((f->'info')::text) > 12000 then to_jsonb(left((f->'info')::text, 12000)) else f->'info' end)
+      where id = (select id from public.feedback where kind = 'crash' and sig = s and status in ('new','working') order by id desc limit 1) returning id into rid;
+    if rid is not null then return rid; end if;
+  end if;
+  insert into public.feedback (author, name, division, kind, body, app, place, model, device, screen, orientation, version, info, sig)
+  values (auth.uid(), coalesce(nullif(f->>'name', ''), me.name), me.division, k, left(coalesce(f->>'body', ''), 4000),
+    left(f->>'app', 20), left(f->>'place', 200), left(f->>'model', 120), left(f->>'device', 300), left(f->>'screen', 60),
+    left(f->>'orientation', 30), left(f->>'version', 60), case when jsonb_typeof(f->'info') <> 'object' then '{}'::jsonb when length((f->'info')::text) > 20000 then jsonb_build_object('cut', left((f->'info')::text, 20000)) else f->'info' end, s)
+  returning id into rid;
+  return rid;
+end $$;
+revoke all on function public.shp_feedback(jsonb) from public, anon;
+grant execute on function public.shp_feedback(jsonb) to authenticated;

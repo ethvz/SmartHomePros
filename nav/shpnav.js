@@ -150,6 +150,119 @@
     };
   })();
 
+  /* SHPFeedback: the Feedback form (Settings > Feedback for admins and owners, connect/poc/shp-poc.js) and crash reports that send
+     themselves. Every report carries where you were, the device model, screen size and orientation, the app version and the app's
+     state; crashes also carry the error and the last places you went. They go up through rpc shp_feedback (connect/poc/supabase.sql);
+     offline they wait on the device (shpf_q). With no server (the artifact, local tests) they stay in local storage (shpf_local).
+     Inside a frame (the Dashboard over an app, the 3D Home) it hands everything to the app around it. */
+  window.SHPFeedback = (function () {
+    try { if (window.top !== window && window.top.SHPFeedback) return window.top.SHPFeedback; } catch (e) {}
+    var IPH = { '375x667': 'iPhone SE / 8', '375x812': 'iPhone X / XS / 11 Pro / 12–13 mini', '390x844': 'iPhone 12 / 13 / 14 / 16e', '393x852': 'iPhone 14 Pro / 15 / 15 Pro / 16',
+      '402x874': 'iPhone 16 Pro / 17 / 17 Pro', '414x896': 'iPhone XR / 11 / 11 Pro Max', '420x912': 'iPhone Air', '428x926': 'iPhone 12–13 Pro Max / 14 Plus',
+      '430x932': 'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus', '440x956': 'iPhone 16 Pro Max / 17 Pro Max' };
+    var IPAD = { '744x1133': 'iPad mini (6th gen or newer)', '768x1024': 'iPad 9.7" / iPad mini 5', '810x1080': 'iPad 10.2" (7th–9th gen)', '820x1180': 'iPad 10th / 11th gen / iPad Air 10.9"',
+      '834x1112': 'iPad Air 3 / iPad Pro 10.5"', '834x1194': 'iPad Pro 11" / iPad Air 11"', '834x1210': 'iPad Pro 11" (M4)', '1024x1366': 'iPad Pro 12.9" / iPad Air 13"', '1032x1376': 'iPad Pro 13" (M4)' };
+    var WHERE = {
+      home: function () { var d = [].slice.call(document.querySelectorAll('[role="dialog"].on[aria-label]')).pop(); return d ? d.getAttribute('aria-label') : 'Dashboard'; },
+      pitch: function () { return window.__fpWhere ? window.__fpWhere() : ''; },
+      recruit: function () { if (!window.FR || !FR.snapshot) return ''; var s = FR.snapshot(); return s.page ? s.page + (s.section && s.section !== s.page ? ' › ' + s.section : '') : 'Home'; }
+    };
+    var NAMES = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' };
+    function lsg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function model() {
+      var ua = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0), k = a + 'x' + b;
+      if (/iPhone|iPod/.test(ua)) return IPH[k] || 'iPhone (' + k + ')';
+      if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return IPAD[k] || 'iPad (' + k + ')';
+      if (/Android/.test(ua)) return ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android').replace(/ Build.*/, '');
+      return /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
+    }
+    function device() {
+      var ua = navigator.userAgent || '', os = (ua.match(/OS (\d+)[_.](\d+)/) || []).slice(1).join('.'), av = (ua.match(/Android ([\d.]+)/) || [])[1];
+      var br = /CriOS|Chrome/.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /EdgiOS|Edg\//.test(ua) ? 'Edge' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+      var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+      return model() + (os && /iPhone|iPad|Macintosh/.test(ua) ? ' · iOS ' + os : av ? ' · Android ' + av : '') + ' · ' + (sa ? 'Home Screen app' : br);
+    }
+    function orient() { return innerWidth > innerHeight ? 'Landscape' : 'Portrait'; }
+    function scr() { var s = window.screen || {}; return innerWidth + '×' + innerHeight + ' (screen ' + (s.width || 0) + '×' + (s.height || 0) + ' @' + (window.devicePixelRatio || 1) + 'x)'; }
+    function place() { try { var f = WHERE[APP]; return (f && f()) || NAMES[APP] || APP; } catch (e) { return NAMES[APP] || APP; } }
+    function version() { var v = []; if (window.FPV) v.push('Fast Pitch ' + window.FPV); try { var n = S && S.src && (S.src.match(/[?&]v=(\w+)/) || [])[1]; if (n) v.push('nav ' + n); } catch (e) {} return v.join(' · ') || 'nav'; }
+    function state() {
+      var o = {};
+      try { if (APP === 'recruit' && window.FR && FR.snapshot) o.app = FR.snapshot(); } catch (e) {}
+      try { o.url = location.pathname.split('/').slice(-2).join('/') + location.hash; } catch (e) {}
+      o.mode = [].filter.call(H.classList, function (c) { return /^(lite|safe|pland|pph|phone|stack|fill|port|lt|shpn-railon|shpn-hasrail)$/.test(c); }).join(' ');
+      o.online = navigator.onLine; o.ua = navigator.userAgent; o.lang = navigator.language;
+      try { if (performance && performance.memory) o.heapMB = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) {}
+      o.trail = trail.slice(-10);
+      return o;
+    }
+    /* the last places you went, with how long ago (seconds), for crash reports */
+    var trail = lsg('shpf_trail') || [], lastP = '';
+    function step() { var p = place(); if (p && p !== lastP) { lastP = p; trail.push([p, Date.now()]); if (trail.length > 12) trail = trail.slice(-12); lss('shpf_trail', trail); } }
+    function ctx() { step(); return { app: APP, appName: NAMES[APP] || APP, place: place(), model: model(), device: device(), screen: scr(), orientation: orient(), version: version(), info: state() }; }
+    function me() { var g = lsg('shp_gate'); return g && g.u; }
+    /* send one report; true once it is up (or safely kept to send later) */
+    function post(row) {
+      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      if (!cfg) { var l = lsg('shpf_local') || []; row.id = Date.now(); row.created_at = new Date().toISOString(); row.status = 'new'; row.n = 1; row.author = me();
+        if (row.kind === 'crash') { var d = l.filter(function (x) { return x.kind === 'crash' && x.sig === row.sig && x.status === 'new'; })[0]; if (d) { d.n++; lss('shpf_local', l); return Promise.resolve(true); } }
+        l.unshift(row); lss('shpf_local', l.slice(0, 200)); return Promise.resolve(true); }
+      return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out'); return SHPPrefs._req(a, 'rpc/shp_feedback', { method: 'POST', body: { f: row }, keepalive: true }); })
+        .then(function () { return true; }, function () { var q = lsg('shpf_q') || []; row._t = Date.now(); q.push(row); lss('shpf_q', q.slice(-20)); return false; });
+    }
+    var flushing = false;
+    function flush() {
+      var q = lsg('shpf_q'); if (!q || !q.length || flushing || !navigator.onLine) return; flushing = true; lss('shpf_q', null);
+      var left = q.filter(function (r) { return Date.now() - (r._t || 0) < 14 * 864e5; }), i = 0;
+      (function next() { if (i >= left.length) { flushing = false; return; } var r = left[i++]; delete r._t; post(r).then(next, next); })();
+    }
+    function send(kind, body, extra) {
+      var c = (extra && extra.ctx) || ctx(), row = { kind: kind, body: String(body || '').slice(0, 4000), app: c.app, place: c.place, model: c.model, device: c.device, screen: c.screen, orientation: c.orientation, version: c.version, info: c.info };
+      if (extra) Object.keys(extra).forEach(function (k) { if (k === 'ctx') return; if (k === 'info') Object.keys(extra.info || {}).forEach(function (j) { row.info[j] = extra.info[j]; }); else row[k] = extra[k]; });
+      return post(row);
+    }
+    /* crashes: script errors in the app (and its own frames), and the app closing by itself (iOS reloads a page that ran out of
+       memory). At most 3 a page load, the same one once in 6 hours from this device. */
+    var sent = 0, seen = lsg('shpf_seen') || {};
+    function sigOf(msg, at) { return (APP + '|' + String(msg || '').replace(/\d+/g, '#').slice(0, 160) + '|' + String(at || '')).slice(0, 300); }
+    function crash(msg, at, more) {
+      if (!me() || sent >= 3) return; var sig = sigOf(msg, at), now = Date.now();
+      Object.keys(seen).forEach(function (k) { if (now - seen[k] > 6 * 36e5) delete seen[k]; });
+      if (seen[sig]) return; seen[sig] = now; lss('shpf_seen', seen); sent++;
+      var info = { error: String(msg || '').slice(0, 500), at: at || '' }; if (more) Object.keys(more).forEach(function (k) { info[k] = more[k]; });
+      send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: (more && more.place) || place() });
+    }
+    var NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
+    function onErr(e) {
+      var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
+      var f = String(e.filename || ''); if (f && f.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(f)) return;
+      crash(m, f.split('/').slice(-2).join('/').split('?')[0] + ':' + (e.lineno || 0) + ':' + (e.colno || 0), { stack: String((e.error && e.error.stack) || '').slice(0, 2500) });
+    }
+    function onRej(e) {
+      var r = e && e.reason, m = r && (r.message || (typeof r === 'string' ? r : '')); if (!m || NOISE.test(m) || (r && r.name === 'AbortError')) return;
+      var st = String((r && r.stack) || ''), at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
+      crash('Unhandled: ' + m, at, { stack: st.slice(0, 2500) });
+    }
+    function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej); } catch (e) {} }
+    var EMB = /[?&](embed|peek)\b/.test(location.search);
+    if (!EMB) {
+      hook(window);
+      setInterval(function () { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { if (f[i].contentWindow && f[i].contentWindow.location.origin === location.origin) hook(f[i].contentWindow); } catch (e) {} } }, 4000);
+      /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
+      var A = 'shpf_alive', prev = lsg(A);
+      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3)
+        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr }); }, 3000);
+      var alive = function (ok) { lss(A, { app: APP, t: Date.now(), ok: ok, p: place(), tr: trail.slice(-6) }); };
+      alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
+      document.addEventListener('visibilitychange', function () { alive(document.hidden); });
+      addEventListener('pagehide', function () { alive(true); });
+      addEventListener('online', flush); setTimeout(flush, 5000);
+    }
+    return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush,
+      local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
+  })();
+
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
   var SHPW = '<span class="shpn-word"><svg viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>SHP</span>';
   var IC = {
@@ -592,6 +705,12 @@
     if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcSocial) window.shpcSocial(lib); }, 200); return; }
     close(); setTimeout(function () { embOpen('social', lib); }, 120);
   }
+  /* Feedback (every menu): the SHP page's Feedback form, over the app; it sends where you were and the device with it */
+  function feedback() {
+    try { if (window.SHPFeedback) SHPFeedback.ctx(); } catch (e) {}
+    if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcFeedback) window.shpcFeedback(); }, 200); return; }
+    close(); setTimeout(function () { embOpen('feedback'); }, 120);
+  }
   /* a dot on the gear while there's something new in What's New (the SHP page keeps shpc_wnnew) */
   function wnDot() { var on = false; try { on = localStorage.getItem('shpc_wnnew') === '1'; } catch (e) {} H.classList.toggle('shp-wnnew', on); }
   if (APP !== 'home') { wnDot(); addEventListener('storage', function (e) { if (e.key === 'shpc_wnnew') wnDot(); }); }
@@ -947,7 +1066,7 @@
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
-  window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social,
+  window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();

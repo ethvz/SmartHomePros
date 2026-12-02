@@ -3584,6 +3584,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const stateText = o => o ? Object.keys(o).filter(k => o[k] != null && o[k] !== '').map(k => k + ': ' + o[k]).join(' · ') : '(not recorded)';
     const BUILD = '2026-11-24g';   // shows in every report, so an email tells which app version sent it
     async function send(subject, fields) {
+      /* Smart Home Pros: reports live in the app now (Settings > Feedback for admins, rpc shp_feedback), not email */
+      if (window.SHPFeedback) {
+        const crash = /crash ·/i.test(subject) && !fields.Feedback, info = { reportedAs: subject };
+        Object.keys(fields).forEach(k => { if (!/^(Feedback|Device|Orientation)$/.test(k)) info[k.replace(/\W+/g, '_')] = String(fields[k]).slice(0, 2000); });
+        return SHPFeedback.send(crash ? 'crash' : 'bug', crash ? 'Fast Recruit closed unexpectedly' : fields.Feedback || '', crash ? { sig: 'recruit|closed|' + (fields['Crashed on'] || ''), place: fields['Crashed on'] || undefined, info } : { info });
+      }
       const m = Object.assign({ _subject: subject, Sent: new Date().toLocaleString() }, fields);
       const ok = await post(m), saved = await keep(m, ok);
       if (ok || saved) return true;   // emailed now, or safely stored for the scheduled task to email
@@ -3600,6 +3606,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const meta = rows => '<dl class="fb-meta">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>';
 
     function feedback() {
+      if (window.SHPNav && SHPNav.feedback) { SHPNav.feedback(); return; }   // the shared Feedback form (Smart Home Pros)
       const at = here(), dev = device(), o = orient();
       const sh = sheet('<div class="fs-h"><div><div class="fs-eye">Feedback</div><div class="fs-t">Help make Fast Recruit better</div></div><button type="button" class="fs-x" aria-label="Close">' + XIC + '</button></div>'
         + '<div class="fb-body"><p class="fb-lead">Ideas, bugs, wrong info, anything. It goes straight to Ethan.</p>'
@@ -3627,11 +3634,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const sent = send('Fast Recruit crash · ' + pg + ' · ' + o.split(' ')[0], { 'Crashed on': pg, Device: dev, Orientation: o, 'Crash time': info && info.t ? new Date(info.t).toLocaleString() : '', Mode: (info && info.st && info.st.device) || [...document.documentElement.classList].filter(c => /^(lite|safe|pland|stack|phone|fill|port)$/.test(c)).join(' '),
         'App state': stateText(info && info.st), 'App version': BUILD, 'Last steps': (info && info.tr) || '(not recorded)', Note: '(none)' });
       const sh = sheet('<div class="fs-h"><div><div class="fs-eye">Crash report</div><div class="fs-t">The app closed unexpectedly</div></div><button type="button" class="fs-x" aria-label="Close">' + XIC + '</button></div>'
-        + '<div class="fb-body"><p class="fb-lead fb-st">Sending a crash report to Ethan so it can be fixed…</p>' + meta([['Crashed on', pg], ['Device', dev], ['Orientation', o]])
+        + '<div class="fb-body"><p class="fb-lead fb-st">Sending a crash report so it can be fixed…</p>' + meta([['Crashed on', pg], ['Device', dev], ['Orientation', o]])
         + '<textarea class="fb-msg" style="min-height:70px" placeholder="What were you doing? (optional)" aria-label="What were you doing"></textarea></div>'
         + '<div class="fs-foot"><button type="button" class="fb-later">Done</button><button type="button" class="fb-send">ADD NOTE</button></div>');
       sh.classList.add('fc'); stopKeys(sh); shut(sh);
-      sent.then(ok => { const st = sh.querySelector('.fb-st'); if (st) st.textContent = ok ? 'A crash report was sent to Ethan so it can be fixed.' : 'Report saved. It will send by itself when there\'s signal.'; });
+      sent.then(ok => { const st = sh.querySelector('.fb-st'); if (st) st.textContent = ok ? 'A crash report was sent so it can be fixed.' : 'Report saved. It will send by itself when there\'s signal.'; });
       sh.querySelector('.fb-send').addEventListener('click', async e => {
         const note = sh.querySelector('.fb-msg').value.trim();
         if (!note) { sh.querySelector('.fb-msg').focus(); toast('Type a note first'); return; }

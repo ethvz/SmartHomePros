@@ -79,6 +79,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   `usage_daily`), or kept in `shpd_ev` without a server. Admin > Insights (`insightsView` in shp-poc.js, rpc `shp_insights`) and the
   People rows (time today / this week / all time); Export makes a CSV.
   Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
+  Feedback: every menu's Feedback link (`SHPNav.feedback`, the Dashboard's bar) opens one form (`feedbackSheet` in shp-poc.js, over
+  the apps through the embed frame). `SHPFeedback` (nav/shpnav.js) adds the place, device model, screen, orientation, version and
+  app state, and sends crashes by itself (script errors, and an app that closed on screen); rpc `shp_feedback`, table `feedback`.
+  Settings > Feedback (admins and owners) lists them; owners Approve builds. The scheduled task `shp-feedback` (hourly) fixes
+  crashes and ships them, builds ideas on `feedback/<id>` branches, notifies Ethan, and ships only rows he approved.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after

@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Feedback in the app', s: 'Send ideas or problems from any menu. Crashes report themselves with the device and screen, and admins see everything in Settings > Feedback.', go: 'shp:sendfb' },
   { d: '2026-12-02', t: 'Managers post announcements', s: 'Managers can post announcements to their own division from the + in All announcements.', go: 'shp:newann' },
   { d: '2026-12-02', t: 'Who is on right now', s: 'Admin shows how many people are using the app right now. Tap the number to see who.', go: 'shp:admin' },
   { d: '2026-12-02', t: 'Smoother page changes', s: 'Pages in Fast Pitch and Fast Recruit glide in fully drawn, with no flashes or jumps, and apps open in one smooth motion.', go: 'pitch:home' },

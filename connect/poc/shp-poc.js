@@ -28,6 +28,8 @@
     clip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>',
     img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>', doc: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>', bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    bug: '<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 7v13M9 7a3 3 0 0 1 6 0M3.5 13h4M16.5 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -699,6 +701,98 @@
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && !peo.hidden) load(); }, 60e3);
   }
 
+  /* ---------- Feedback: the form (every app's Feedback link, SHPNav.feedback) and Settings > Feedback (admins and owners only).
+     Reports go up through SHPFeedback (nav/shpnav.js) with where you were and the device; crashes send themselves. A scheduled
+     Claude task fixes crashes and builds ideas on a branch; a build waits for an owner's Approve here before it goes live. ---------- */
+  var FBK = [['idea', 'Idea', 'bulb'], ['bug', 'Problem', 'bug'], ['content', 'Wrong info', 'doc'], ['other', 'Other', 'chat']];
+  var FBST = { 'new': 'New', working: 'Claude is on it', ready: 'Ready for your OK', approved: 'Approved, going live', fixed: 'Fixed', done: 'Done', declined: 'Declined' };
+  function feedbackSheet() {
+    var F = window.SHPFeedback; if (!F) return;
+    var c = F.ctx(), meta = [['Where', c.appName + (c.place && c.place !== c.appName ? ' › ' + c.place : '')], ['Device', c.model], ['Screen', c.screen.split(' (')[0] + ' · ' + c.orientation]];
+    var s = sheet('Feedback', '<form class="pz-nf pz-fbf" novalidate><p class="pz-fbl">Ideas, problems, wrong info, anything. It goes straight to the team.</p>' +
+      '<div class="pz-seg pz-fbk" role="radiogroup" aria-label="Type">' + FBK.map(function (k, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-k="' + k[0] + '">' + ic(k[2]) + k[1] + '</button>'; }).join('') + '</div>' +
+      '<label class="pz-fl"><span>Your feedback</span><textarea name="body" rows="5" maxlength="4000" placeholder="What’s on your mind?"></textarea></label>' +
+      '<p class="pz-fbn">Sent with it, so we see what you saw</p><dl class="pz-fbm">' + meta.map(function (m) { return '<dt>' + m[0] + '</dt><dd>' + esc(m[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send feedback</button></form>', 'sm fbs');
+    var f = $('form', s), go = $('.pz-go2', s), er = $('.pz-err', s);
+    s.addEventListener('click', function (e) { var k = e.target.closest('.pz-fbk [data-k]'); if (!k) return; $$('.pz-fbk [data-k]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); });
+    setTimeout(function () { try { f.elements.body.focus({ preventScroll: true }); } catch (x) {} }, 350);
+    f.addEventListener('input', function () { er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      var body = f.elements.body.value.trim(), k = ($('.pz-fbk [aria-checked="true"]', s) || {}).dataset || {};
+      if (!body) { er.textContent = 'Type your feedback first'; er.classList.add('on'); f.elements.body.focus(); return; }
+      go.setAttribute('aria-busy', 'true'); go.textContent = 'Sending…';
+      F.send(k.k || 'idea', body, { name: ME && ME.n, ctx: c }).then(function (ok) { closeSheet(s); toast(ok ? 'Thanks! Feedback sent' : 'Saved. It sends when you’re back online'); });
+    });
+  }
+  window.shpcFeedback = function () { if (ME) feedbackSheet(); };
+
+  function fbApi(path, opt) { return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('Sign in again to see feedback'); return SHPPrefs._req(a, path, opt); }); }
+  function fbLoad() {
+    if (!(window.SHPPrefs && SHPPrefs._cfg())) return Promise.resolve(window.SHPFeedback ? SHPFeedback.local() : []);
+    return fbApi('feedback?select=*&order=last_at.desc&limit=300');
+  }
+  function fbSet(id, status) {
+    if (!(window.SHPPrefs && SHPPrefs._cfg())) { var l = SHPFeedback.local(); l.forEach(function (x) { if (x.id === id) x.status = status; }); SHPFeedback.setLocal(l); return Promise.resolve(); }
+    return fbApi('feedback?id=eq.' + id, { method: 'PATCH', body: { status: status }, prefer: 'return=minimal' });
+  }
+  /* how many new ones (the dot on Settings > Feedback) */
+  function fbNew() { return fbLoad().then(function (l) { return (l || []).filter(function (x) { return x.status === 'new' || x.status === 'ready'; }).length; }, function () { return 0; }); }
+  function feedbackPage() {
+    if (lv() < 2) return;
+    var st = { f: ls('shpc_fbf') || 'open', k: 'all', open: null, rows: [] }, OWNR = D.isOwner();
+    var s = sheet('Feedback', '<div class="pz-fbp"><div class="pz-fbt"><div class="pz-seg pz-fbkf" role="radiogroup" aria-label="Type"></div>' +
+      '<div class="pz-seg pz-fbsf" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-sf="open">Open</button><button type="button" role="radio" data-sf="closed">Closed</button></div></div>' +
+      '<div class="pz-fbl2"><div class="pz-load"></div></div>' + (window.SHPPrefs && SHPPrefs._cfg() ? '' : '<p class="pz-note">Preview: this shows feedback sent from this device. Once the team server is connected it shows everyone’s.</p>') + '</div>', 'wide fbp');
+    var list = $('.pz-fbl2', s), kf = $('.pz-fbkf', s);
+    var OPEN = { 'new': 1, working: 1, ready: 1, approved: 1 };
+    function kindOf(r) { return r.kind === 'crash' ? ['crash', 'Crash', 'alert'] : (FBK.filter(function (k) { return k[0] === r.kind; })[0] || FBK[3]); }
+    function match(r, t) { return t === 'all' || (t === 'crash' ? r.kind === 'crash' : t === 'idea' ? r.kind === 'idea' : r.kind !== 'idea' && r.kind !== 'crash'); }
+    function shown() { return st.rows.filter(function (r) { return (st.f === 'open') === !!OPEN[r.status] && match(r, st.k); }); }
+    function pre(o) { try { return esc(typeof o === 'string' ? o : JSON.stringify(o, null, 2)); } catch (e) { return ''; } }
+    function detail(r) {
+      var i = r.info || {}, an = r.app === 'pitch' ? 'Fast Pitch' : r.app === 'recruit' ? 'Fast Recruit' : 'Dashboard', rows = [['Where', an + (r.place && r.place !== an ? ' › ' + r.place : '')], ['Device', r.device || r.model], ['Screen', r.screen], ['Orientation', r.orientation], ['Version', r.version]];
+      if (r.kind === 'crash') rows.push(['Error', i.error || r.body], ['At', i.at], ['Times', (r.n || 1) + (r.n > 1 ? ' (last ' + when(new Date(r.last_at).getTime()) + ')' : '')]);
+      var tr = (i.trail || []).map(function (t) { return esc(t[0]) + ' <i>' + Math.max(0, Math.round((new Date(r.created_at).getTime() - t[1]) / 1000)) + 's before</i>'; });
+      return '<dl class="pz-fbm">' + rows.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+        (tr.length ? '<div class="pz-lb">Last places</div><ol class="pz-fbtr">' + tr.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' : '') +
+        (i.stack ? '<div class="pz-lb">Details</div><pre class="pz-fbpre">' + pre(i.stack) + '</pre>' : '') +
+        (i.app ? '<div class="pz-lb">App state</div><pre class="pz-fbpre">' + pre(i.app) + '</pre>' : '') +
+        (r.note ? '<div class="pz-fbcl">' + ic('bolt') + '<span><b>Claude</b>' + esc(r.note) + (r.branch ? '<small>Branch ' + esc(r.branch) + '</small>' : '') + '</span></div>' : '') +
+        '<div class="pz-fba">' + (r.status === 'ready' && OWNR ? '<button type="button" class="pz-go2" data-st="approved">' + ic('check') + 'Approve, put it live</button><button type="button" class="pz-chip" data-st="declined">Decline</button>' :
+          OPEN[r.status] ? '<button type="button" class="pz-chip" data-st="done">' + ic('check') + 'Mark done</button>' + (r.status === 'new' ? '<button type="button" class="pz-chip" data-st="declined">Decline</button>' : '') :
+          '<button type="button" class="pz-chip" data-st="new">Reopen</button>') + '</div>';
+    }
+    function card(r) {
+      var k = kindOf(r), on = st.open === r.id;
+      return '<div class="pz-fbc k-' + k[0] + (on ? ' on' : '') + '" data-id="' + r.id + '"><button type="button" class="pz-fbh"><span class="pz-fbi">' + ic(k[2]) + '</span><span class="nm"><b>' + esc(r.kind === 'crash' ? (r.place || 'Crash') : (r.name || 'Someone')) + '</b>' +
+        '<small>' + esc(k[1] + ' · ' + when(new Date(r.created_at).getTime()) + (r.kind !== 'crash' && r.place ? ' · ' + r.place : '') + (r.kind === 'crash' && r.n > 1 ? ' · ' + r.n + ' times' : '')) + '</small></span>' +
+        '<span class="pz-fbs s-' + r.status + '">' + esc(FBST[r.status] || r.status) + '</span>' + ic('down') + '</button>' +
+        '<p class="pz-fbb">' + esc(r.kind === 'crash' ? (r.info && r.info.error) || r.body : r.body) + '</p><div class="pz-fbd">' + (on ? detail(r) : '') + '</div></div>';
+    }
+    function draw() {
+      ls('shpc_fbf', st.f); $$('[data-sf]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sf === st.f)); });
+      var base = st.rows.filter(function (r) { return (st.f === 'open') === !!OPEN[r.status]; }), cnt = function (t) { return base.filter(function (r) { return match(r, t); }).length; };
+      kf.innerHTML = [['all', 'All'], ['idea', 'Ideas'], ['fb', 'Feedback'], ['crash', 'Crashes']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (st.k === t[0]) + '" data-kf="' + t[0] + '">' + t[1] + ' <i>' + cnt(t[0]) + '</i></button>'; }).join('');
+      var l = shown();
+      list.innerHTML = l.length ? l.map(card).join('') : '<div class="pz-empty big">' + ic('chat') + '<span>' + (st.f === 'open' ? 'Nothing waiting. New feedback shows up here.' : 'Nothing closed yet') + '</span></div>';
+    }
+    function load() { return fbLoad().then(function (r) { st.rows = r || []; draw(); }, function (e) { list.innerHTML = '<div class="pz-empty big">' + ic('chat') + '<span>' + esc(e.message || 'Couldn’t load feedback') + '</span></div>'; }); }
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sf]'); if (b) { st.f = b.dataset.sf; st.open = null; draw(); return; }
+      b = e.target.closest('[data-kf]'); if (b) { st.k = b.dataset.kf; draw(); return; }
+      var c = e.target.closest('.pz-fbc'); if (!c) return; var id = +c.dataset.id, r = st.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+      if (e.target.closest('.pz-fbh')) { st.open = st.open === id ? null : id; draw(); return; }
+      b = e.target.closest('[data-st]'); if (!b || b.getAttribute('aria-busy')) return;
+      var to = b.dataset.st, old = r.status; b.setAttribute('aria-busy', 'true');
+      r.status = to; draw();
+      fbSet(id, to).then(function () { toast(to === 'approved' ? 'Approved. Claude puts it live on its next check.' : to === 'done' ? 'Marked done' : to === 'declined' ? 'Declined' : 'Reopened'); },
+        function (x) { r.status = old; draw(); toast(x.message === 'Only an owner can approve' ? x.message : 'Couldn’t save that. Try again.'); });
+    });
+    load(); var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && !st.open) load(); }, 60e3);
+  }
+
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */
   /* the iPad side bar (nav/shpnav.js) shows your photo in every app: a small copy of who you are */
   function cacheMe() { if (!ME) return; var mb = $('.brand .meb'); if (mb) mb.innerHTML = av(ME); ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
@@ -817,14 +911,17 @@
     gm.insertBefore(who, gm.firstChild);
     var items = [];
     if (ME.access.caps.usage) items.push(['admin', 'users', 'Admin']);
+    if (lv() >= 2) items.push(['fb', 'chat', 'Feedback']);
     if (!INSTALLED) items.push(['a2hs', 'plus', 'Add to Home Screen']);
     items.push(['out', 'out', 'Sign out']);
+    if (lv() >= 2) setTimeout(function () { fbNew().then(function (n) { var b = $('[data-pm="fb"]', gm); if (b && n) { var d = document.createElement('i'); d.className = 'pz-fbdot'; d.textContent = n; b.appendChild(d); } }); }, 1500);
     items.forEach(function (it) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.dataset.pm = it[0]; b.innerHTML = '<span class="mi">' + ic(it[1]) + '</span>' + it[2]; gm.appendChild(b); });
     gm.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pm]'); if (!b) return; var g = $('.gear'); if (g) g.click();
       if (b.dataset.pm === 'acct') setTimeout(accountPage, 120);
       else if (b.dataset.pm === 'a2hs') setTimeout(homeScreen, 120);
       else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
+      else if (b.dataset.pm === 'fb') setTimeout(feedbackPage, 120);
       else { ls('shpc_me', null); D.signOut().then(function () { (EMB ? top : window).location.reload(); }); }
     });
   }
@@ -1085,6 +1182,8 @@
     if (p === 'social') return socialLib('recruit');
     if (p === 'account') return accountPage();
     if (p === 'admin') return lv() >= 1 && adminPage();
+    if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
+    if (p === 'sendfb') return feedbackSheet();
     if (p === 'newann') return newAnn();
     if (p === 'settings') return window.shpcSettings && window.shpcSettings();
     if (p === 'ann') { var b = $('.brand .annb'); if (b) b.click(); return; }
@@ -1103,6 +1202,7 @@
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
       else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
+      else if (k === 'feedback') { if (!$('.pz-sh.on.fbs')) { if ($('.gmenu.on')) window.shpcGear(); feedbackSheet(); } }
       else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
       seen = false; idle = 0;
     }
