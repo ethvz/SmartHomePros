@@ -85,7 +85,7 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
 /* ------------------------------------------------------------------ styles + HUD */
 const css = document.createElement('style'); css.id = 'demoCss'; css.textContent = `
 #dmHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 18px);right:max(18px,env(safe-area-inset-right,0px));z-index:8;display:flex;gap:8px;transition:opacity .4s,transform .4s var(--ease)}
-.emb #dmHud{top:22px}
+.emb #dmHud{top:max(22px,var(--ft,0px))}   /* (below the host's top corner + Tiles | 3D Home menu on an upright iPhone) */
 .dmPill{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;font-weight:600;font-size:15px;color:#fff;transition:transform .2s var(--ease),background .25s}
 .dmPill:active{transform:scale(.95)}
 .dmPill svg{width:22px;height:22px;flex:none}
@@ -97,7 +97,7 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 @keyframes dmBlink{50%{opacity:.25}}
 #dmScenes{position:fixed;z-index:9;top:calc(env(safe-area-inset-top,0px) + 76px);right:max(18px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 32px));padding:14px;border-radius:24px;
   display:grid;grid-template-columns:1fr 1fr;gap:10px;transform-origin:top right;transition:opacity .3s,transform .4s var(--ease)}
-.emb #dmScenes{top:80px}
+.emb #dmScenes{top:calc(max(22px,var(--ft,0px)) + 58px)}
 #dmScenes.off{opacity:0;transform:scale(.92) translateY(-8px);pointer-events:none}
 #dmScenes h3{grid-column:1/-1;margin:2px 4px 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
 .dmSc{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left;font-weight:600;font-size:15px;transition:transform .2s var(--ease),background .25s}
@@ -222,7 +222,7 @@ body.dmMode #dmHud{opacity:0;pointer-events:none;transform:translateY(-10px)}
   #dmPad{top:calc(env(safe-area-inset-top,0px) + 76px)}
   .emb #dmPad{top:78px}
 }
-@media (max-width:560px){ body:not(.focus) #dmHud{top:calc(env(safe-area-inset-top,0px) + 64px)} .emb body:not(.focus) #dmHud{top:66px} body:not(.focus) #dmScenes{top:calc(env(safe-area-inset-top,0px) + 116px)} .emb body:not(.focus) #dmScenes{top:118px} }
+@media (max-width:560px){ body:not(.focus) #dmHud{top:calc(env(safe-area-inset-top,0px) + 64px)} .emb body:not(.focus) #dmHud{top:max(66px,var(--ft,0px))} body:not(.focus) #dmScenes{top:calc(env(safe-area-inset-top,0px) + 116px)} .emb body:not(.focus) #dmScenes{top:calc(max(66px,var(--ft,0px)) + 52px)} }
 @media (max-width:430px){ #dmCap .st{display:none} #dmPad .cd{display:none} }
 `; document.head.appendChild(css);
 
@@ -535,7 +535,7 @@ function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inn
   if(tmpV.copy(camera.position).sub(P('hub').center).dot(n) < .02) return null;           // looking at the back of the hub
   for(const p of screenCorners()){ const v = p.project(camera); if(v.z > 1 || v.z < -1) return null; pts.push([(v.x + 1)/2*W, (1 - v.y)/2*H]); }
   return homog(pts); }
-function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*.46)/1280, top = (document.documentElement.classList.contains('emb') ? 22 : 18) + 14;
+function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*.46)/1280, top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 14;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 1280*s - 22},${top},0,1)`; }
 function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(), hub = P('hub').model; if(m && m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }   // the transform first: it rides the glass even while it fades
   const off = !m || !hub.visible || occluded('panel', screenCorners(), hub, OCH);
@@ -587,7 +587,7 @@ function appMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inne
   if(tmpV.copy(camera.position).sub(P('app').center).dot(V(0, 0, 1).applyQuaternion(appQuat())) < .02) return null;
   for(const p of appCorners()){ const v = p.project(camera); if(v.z > 1 || v.z < -1) return null; pts.push([(v.x + 1)/2*W, (1 - v.y)/2*H]); }
   return homog(pts, 440, 956); }
-function appPip(){ const W = innerWidth, H = innerHeight, s = Math.min(300, H*.4, W*.3*956/440)/956, top = (document.documentElement.classList.contains('emb') ? 22 : 18) + 18;
+function appPip(){ const W = innerWidth, H = innerHeight, s = Math.min(300, H*.4, W*.3*956/440)/956, top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 18;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 440*s - 30},${top},0,1)`; }
 let appHideT = 0;
 function appVis(on){ clearTimeout(appHideT); if(on){ appEl.style.visibility = ''; if(!appEl.classList.contains('vis')) appEl.classList.add('vis'); }

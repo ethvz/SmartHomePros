@@ -339,7 +339,8 @@
   .board .fx-full { width: var(--FW, 1466px) !important; }
   /* ---- portrait v2 header: logo + menu stay put, the page links scroll sideways ---- */
   html.pph .layer:not([data-fn="Main.dc.html"]) .board :is([data-name="Header"], [data-name="Header bar"], [data-x="Menu button"], img[data-name^="Vivint Logo"], img[data-name^="Logo (header"], button[aria-label$="section menu"], [aria-label="Open the recruiting guide"], [aria-label="Open FAQs"], [aria-label="Open the onboarding tool"]) { display: none !important; }
-  #phdr { position: fixed; left: 0; right: 0; top: 0; z-index: 70; display: none; box-sizing: border-box; align-items: center; height: calc(var(--sat, 0px) + 58px); padding: var(--sat, 0px) 0 0;
+  /* (--phs: the top inset the Dashboard corner (hamburger + logo) also uses, and its height (--shpn-hit, which grows on wider iPhones), so GUIDE / ONBOARD NOW stay on its centre line) */
+  #phdr { position: fixed; left: 0; right: 0; top: 0; z-index: 70; display: none; box-sizing: border-box; align-items: center; --phs: max(var(--sat, 0px), env(safe-area-inset-top, 0px)); height: calc(var(--phs) + 14px + var(--shpn-hit, 44px)); padding: var(--phs) 0 0;
     background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.28) 60%, rgba(0,0,0,0) 100%);
     transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
   html.pph #phdr.on { display: flex; }
@@ -598,6 +599,21 @@
   html.pph #phdr .ph-p:not(.ic) { box-sizing: border-box; width: 80px; height: 28.8px; line-height: 26.8px; padding: 0; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: .22em; text-indent: .22em; }
   html.pph #phdr .ph-p.g:not(.ic) { width: 128px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
   html.pph #phdr .ph-p:not(.ic) + .ph-p.g { margin-left: 5.6px; }
+  /* upright iPhone, FAQs: the intro stacks (heading, then its line at full width) and every size steps up to read at arm's length
+     (the board is drawn ~1/3 size there: 34px questions came out ~11px) */
+  html.pph #sec-faqs > div > div:nth-child(2) { flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; }
+  html.pph #sec-faqs > div > div:nth-child(2) > div:first-child { font-size: 104px !important; line-height: 104px !important; }
+  html.pph #sec-faqs > div > div:nth-child(2) > div:last-child { width: auto !important; font-size: 40px !important; line-height: 54px !important; }
+  html.pph #sec-faqs > div > div:nth-child(1) { font-size: 30px !important; }
+  html.pph #sec-faqs button[aria-expanded] { padding: 44px 0 !important; }
+  html.pph #sec-faqs button[aria-expanded] > span:first-child { font-size: 52px !important; line-height: 62px !important; }
+  html.pph #sec-faqs button[aria-expanded] > span:last-child { width: 76px !important; height: 76px !important; }
+  html.pph #sec-faqs button[aria-expanded] > span:last-child svg { width: 26px !important; height: 26px !important; }
+  html.pph #sec-faqs button[aria-expanded] + div div[style*="font-size: 20px"] { font-size: 40px !important; line-height: 58px !important; }
+  html.pph #sec-faqs button[aria-expanded] + div div[style*="font-size: 17px"] { font-size: 36px !important; line-height: 50px !important; }
+  html.pph #sec-faqs button[aria-expanded] + div > div > div { padding-right: 0 !important; }
+  html.pph #sec-faqs [style*="font-size: 26px"] { font-size: 46px !important; }
+  html.pph #sec-faqs [style*="font-size: 18px"] { font-size: 34px !important; line-height: 46px !important; }
   /* iPhone portrait: the page buttons live in a glass pill along the bottom; it shrinks while you scroll and comes back when you land */
   html.pph .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"], html.pph .layer:not([data-fn="Main.dc.html"]) .board .pdown { display: none !important; }
   /* iPhone upright: the page buttons sit in a frosted white bar along the bottom (Instagram style, no border); five equal
@@ -628,7 +644,7 @@
   html.pph .board [data-name="Swipe hint"] { display: none !important; }
   html.pph .board .tlw [data-name="Year"], html.pph .board .tlw [data-name="Logo"] > div { rotate: -90deg; }
   html.pph .board .tlw p[data-name$="description"] { rotate: -90deg; left: 638px !important; top: 326px !important; width: 440px !important; font-size: 20px !important; line-height: 26px !important; }
-  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--sat, 0px) + 64px); width: 38px; height: 38px; border-radius: 19px; border: 1px solid rgba(5,229,175,.55); background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
+  #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 20px + var(--shpn-hit, 44px)); width: 38px; height: 38px; border-radius: 19px; border: 1px solid rgba(5,229,175,.55); background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
   /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
      icons; drawn inside the scaled page they came out soft). Each one presses the section's own button. */
@@ -4195,7 +4211,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // header: Guide + Onboard tucked into the top-right corner, a little smaller; the menu button level with them
     const hb = box(G.hdr); let hMid = null;
     // (room on the left for the menu button and the logo beside it)
-    const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0, rowC = sat + 29, leftUsed = 58 + 90 + 12;
+    const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0, crn = document.querySelector('.shpn-corner'), crr = crn && crn.getBoundingClientRect(), leftUsed = 58 + 90 + 12;
+    const rowC = crr && crr.height ? crr.top + crr.height / 2 : sat + 29;   // (level with the Dashboard corner, which grows on wider iPhones)
     if (hb) { const s = Math.min(0.85, (W - Math.round(W * 0.03) - leftUsed) / hb.w), Y = rowC - hb.h * s / 2; place(G.hdr, hb, W - Math.round(W * 0.03) - hb.w * s, Y, s); hMid = rowC; }   // (FAQs, Guide and Onboard now, clear of the menu button)
     const mbb = box(G.mbt); if (mbb) { const s = 44 / mbb.w; place(G.mbt, mbb, 6, rowC - mbb.h * s / 2, s); }   // (the menu button the other pages have: 44px, 6px in)
     // (the logo: homeLogo() shows the header's own logo beside the menu button, as on every other page)

@@ -180,7 +180,7 @@ html.shpn-recruit #phdr .ph-fix { display: none !important; }
 html.shpn-recruit #phdr .ph-scroll { padding-left: 8px; }
 html.shpn-recruit.shpn-top #phdr .ph-scroll { padding-left: 150px; }   /* the corner sits at the left of the header row */
 /* status bar / Dynamic Island: the phone header starts below it */
-html.shpn-recruit #phdr { padding-top: max(var(--sat, 0px), env(safe-area-inset-top, 0px)) !important; height: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 58px) !important; }
+html.shpn-recruit #phdr { padding-top: max(var(--sat, 0px), env(safe-area-inset-top, 0px)) !important; height: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 14px + var(--shpn-hit, 44px)) !important; }   /* (row centred on the corner, whose size grows on wider iPhones) */
 /* phone footer (page tabs): beside the corner, level with it, clear of the home indicator */
 html.shpn-recruit #pfoot { left: calc(var(--shpn-l) + 146px) !important; right: max(12px, calc(env(safe-area-inset-right, 0px) + 4px)) !important; }
 /* phone: the corner sits level with the page tabs (#pfoot: bottom var(--sab) + 10px, 60px tall) */

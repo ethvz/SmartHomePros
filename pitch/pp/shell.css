@@ -240,3 +240,7 @@ html.pp #tourBack.tbTop{right:calc(100vw*16/600)}
    of their own so they still read over bright photos */
 html.pp #ppTopShade{display:none!important}
 html.pp .shpn-corner .shpn-burger,html.pp .shpn-corner .shpn-logo{filter:drop-shadow(0 1px 5px rgba(0,0,0,.45))}
+/* lighter fades (2026-12-02): white words keep a soft shadow so they still read over the palest product photos */
+html.pp :is(#prScroll,#thScroll,#dbScroll,#ocScroll,#hbScroll,#icScroll) :is(h1,h2,.lh-txt p,.hl p){text-shadow:0 2px 22px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28)}
+html.pp #tourBack.fm.tbTop button,html.pp body #bar #hmode button{text-shadow:0 0 12px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.55)!important}
+html.pp #tourBack.fm.tbTop button svg,html.pp body #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
