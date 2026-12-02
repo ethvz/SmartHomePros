@@ -46,7 +46,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   var d = document.documentElement, emb = /[?&]embed=/.test(location.search), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   function pref() { var v = 'dark'; try { v = localStorage.getItem('shpc_theme') || 'dark'; } catch (e) {} return /^(auto|light|dark)$/.test(v) ? v : 'dark'; }
   function apply() {
-    var p = pref(), lt = !emb && (p === 'light' || (p === 'auto' && !!(mq && mq.matches)));
+    var p = pref(), lt = !emb && !document.querySelector('.pz-in') && (p === 'light' || (p === 'auto' && !!(mq && mq.matches)));   /* sign-in / sign-up is a dark screen: always dark */
     d.classList.toggle('lt', lt); d.style.colorScheme = lt ? 'light only' : 'dark only';
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', lt ? '#f2f4f7' : '#000000');
     var c = document.querySelector('meta[name="color-scheme"]'); if (c) c.setAttribute('content', lt ? 'light only' : 'dark only');
@@ -54,6 +54,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   apply();
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
   addEventListener('storage', function (e) { if (e.key === 'shpc_theme') apply(); });
+  /* the sign-in screen coming or going switches the look at once */
+  var had = null; function watch() { if (!document.body || !window.MutationObserver) return; new MutationObserver(function () { var h = !!document.querySelector('.pz-in'); if (h !== had) { had = h; apply(); } }).observe(document.body, { childList: true }); }
+  if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
   window.shpcTheme = function (v) { if (v === undefined) return pref(); try { localStorage.setItem('shpc_theme', v); } catch (e) {} apply(); };
 })();
 </script>
