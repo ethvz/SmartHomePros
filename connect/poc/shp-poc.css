@@ -334,8 +334,12 @@ body.pz-pub { overflow: hidden; }
 .pz-arow.open .pz-arf { display: flex; }
 .pz-arf .pz-go2 { height: 52px; font-size: 17px; }
 /* Admin: usage lives here now (the 14-day activity beside each person, app opens in the numbers row) */
-.pz-akp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (max-width: 600px) { .pz-akp { grid-template-columns: 1fr 1fr; } .pz-akp button:first-child { grid-column: span 2; } }
+.pz-akp { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pz-akp button.live b { display: flex; align-items: center; gap: .3em; color: rgb(var(--g)); } .pz-akp button.live.zero b { color: #fff; }
+.pz-live { flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--g)); box-shadow: 0 0 0 0 rgba(var(--g), .6); animation: pzLive 2s ease-out infinite; } .pz-akp .zero .pz-live { background: rgba(255,255,255,.3); animation: none; }
+@keyframes pzLive { 0% { box-shadow: 0 0 0 0 rgba(var(--g), .55); } 100% { box-shadow: 0 0 0 9px rgba(var(--g), 0); } }
+@media (prefers-reduced-motion: reduce) { .pz-live { animation: none; } }
+@media (max-width: 600px) { .pz-akp { grid-template-columns: 1fr 1fr; } }
 .pz-alist .pz-asp { width: 84px; flex: none; }
 @media (max-width: 900px) { .pz-alist .pz-asp { display: none; } }
 /* Admin: sort menu, and the exact last-on time beside each person */

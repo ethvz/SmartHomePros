@@ -625,17 +625,18 @@
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
         if (st.div && p.team !== st.div) return false;
         if (st.f === 'act' && !(k === 'now' || k === 'day' || k === 'wk')) return false;
+        if (st.f === 'now' && !(k === 'now' && !p.disabled)) return false;
         if (st.f === 'idle' && !(k === 'old')) return false;
         if (st.f === 'off' && !p.disabled) return false;
         return !q || (p.n + p.email + p.phone + (p.badge || '')).toLowerCase().replace(/[()\-\s]/g, '').indexOf(q) >= 0; })
         .sort(CMP[st.sort]);
     }
     function draw() {
-      var R = st.rows, act = R.filter(function (r) { return !r.p.disabled && r.last > D.TODAY - 7; }).length, now = R.filter(function (r) { return status(r)[0] === 'now'; }).length;
+      var R = st.rows, act = R.filter(function (r) { return !r.p.disabled && r.last > D.TODAY - 7; }).length, now = R.filter(function (r) { return !r.p.disabled && status(r)[0] === 'now'; }).length;
       var off = R.filter(function (r) { return r.p.disabled; }).length, idle = R.filter(function (r) { return status(r)[0] === 'old'; }).length;
       var opens = R.reduce(function (a, r) { return a + r.week; }, 0), tw = R.reduce(function (a, r) { return a + (r.tm ? r.tm.week : 0); }, 0);
-      kp.innerHTML = [['all', R.length, 'People'], ['act', act, 'Active this week' + (now ? ' · ' + now + ' now' : '')], st.noTime ? ['open', opens, 'App opens this week'] : ['open', dur(tw), 'Time in apps this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
-        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
+      kp.innerHTML = [['all', R.length, 'People'], ['now', now, 'Active now'], ['act', act, 'Active this week'], st.noTime ? ['open', opens, 'App opens this week'] : ['open', dur(tw), 'Time in apps this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
+        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + (k[0] === 'now' ? ' live' + (now ? '' : ' zero') : '') + '"><b>' + (k[0] === 'now' ? '<i class="pz-live"></i>' : '') + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
       $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
       $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
       var l = shown();
@@ -695,6 +696,7 @@
       }
     });
     load(); if (ls('shpc_atab') === 'ins') tab('ins');
+    var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && !peo.hidden) load(); }, 60e3);
   }
 
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */

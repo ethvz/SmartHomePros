@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Who is on right now', s: 'Admin shows how many people are using the app right now. Tap the number to see who.', go: 'shp:admin' },
   { d: '2026-12-02', t: 'Smoother page changes', s: 'Pages in Fast Pitch and Fast Recruit glide in fully drawn, with no flashes or jumps, and apps open in one smooth motion.', go: 'pitch:home' },
   { d: '2026-12-02', t: 'Automatic offline downloads', s: 'Fast Pitch and Fast Recruit save to your device in the background and stay up to date, no pop-up. Turn it off in Settings.', go: 'shp:settings' },
   { d: '2026-12-02', t: 'New menus', s: 'The Dashboard, Fast Pitch and Fast Recruit menus share one look: switch apps at the top, your current page is marked, and they open from the menu button.', go: 'pitch:home' },
