@@ -4969,7 +4969,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let phHold = false;   // landed on a placeholder section from a menu tap: stay there until the finger or wheel moves the page
     // (a page that opens straight onto a placeholder, from a menu or a link, also stays put)
     const onPh = y => { const sp = SP(); return secs.some(el => el.dataset.ph && el.isConnected && Math.abs(el.offsetTop - sp - y) < 3); };
-    const zoneAt = y => { if (phHold || onPh(y)) return null; build(); for (const z of Z) if (y > z[0] + 1 && y < z[1] - 1) return z; return null; };
+    // (the edge tolerance is a few screen pixels, not one design pixel: a scaled page's scroll lands on whole screen pixels, which on a
+    // phone is over three design pixels, so a page parked exactly on a section edge read as "between sections" and snapped again
+    // and again, a few times a second, for ever)
+    const tol = () => Math.max(1, 2.5 / (scale || 1));
+    const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
+    let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
     let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let lastZ = null, relT = 0;
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
@@ -4982,7 +4987,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const dt = Math.min(0.032, (now - t0) / 1000); t0 = now;
         const a = -K * x - C * v; v += a * dt; x += v * dt;
         sc.scrollTop = to + x;
-        if (Math.abs(x) < 0.5 && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; return; }
+        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; landed = to; landT = performance.now(); return; }
         anim = requestAnimationFrame(step);
       };
       // (scrolling stays locked until the spring lands, so leftover momentum can't push it past the section edge afterwards)
@@ -5013,7 +5018,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (!zNow) lastZ = null;
       clearTimeout(idleT);
       // wheel / trackpad / momentum settle: snap shortly after the scroll comes to rest
-      idleT = setTimeout(() => { if (touching || springing) return; const to = decide(sc.scrollTop, 0); if (to != null) spring(to, 0); }, 110);
+      idleT = setTimeout(() => { if (touching || springing) return; if (landed != null && Math.abs(sc.scrollTop - landed) <= tol() * 2) return; const to = decide(sc.scrollTop, 0); if (to != null && Math.abs(to - sc.scrollTop) > tol()) spring(to, 0); }, 110);
     }, { passive: true });
     const VSC = '[data-vscroll], [data-name="Income rows"]';   // inner lists that scroll on their own: the page doesn't snap around them
     let inner = false;
@@ -5050,7 +5055,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
     sc.addEventListener('wheel', () => { phHold = false; if (springing) stopSpring(); }, { passive: true });
-    sc.addEventListener('touchstart', () => { phHold = false; }, { passive: true });
+    sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
   }
 
   // ---------------- next-section arrow ----------------

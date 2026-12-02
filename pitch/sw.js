@@ -20,9 +20,9 @@ const bare = url => { const u = new URL(url); u.search = ''; u.hash = ''; return
 async function rangeFrom(res, req) {
   const range = req.headers.get('range');
   if (!range || !res) return res;
-  const buf = await res.arrayBuffer();
+  const buf = await res.blob();   // (a Blob slice reads only the piece asked for, not the whole video into memory)
   const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
-  const size = buf.byteLength;
+  const size = buf.size;
   let start = m[1] === '' || m[1] == null ? NaN : +m[1];
   let end = m[2] === '' || m[2] == null ? NaN : +m[2];
   if (isNaN(start)) { start = Math.max(0, size - (isNaN(end) ? size : end)); end = size - 1; }
