@@ -5,7 +5,8 @@
    when the page is hidden or the hero is scrolled away, and holds one still frame for reduced motion.
    window.__hero = { t(sec), stop(), start(), info() } for scripted checks. */
 (function () {
-  var hero = document.querySelector('.hero'); if (!hero) return;
+  /* a thin strip at the very bottom of the page (.hstrip): the street alone, the coin counter in its top right corner */
+  var bstrip = document.querySelector(".hstrip"), hero = bstrip || document.querySelector('.hero'); if (!hero) return;
   var wrap = document.createElement('div'); wrap.className = 'hscene'; wrap.setAttribute('aria-hidden', 'true');
   var cv = document.createElement('canvas'); wrap.appendChild(cv); hero.insertBefore(wrap, hero.firstChild);
   var ctx = cv.getContext('2d', { alpha: false }); if (!ctx) return;
@@ -180,6 +181,15 @@
   /* ---------------- layout ---------------- */
   var W = 0, H = 0, S = 2, LW = 0, LH = 0, G = 0, now = 0, cnt = { x: 0, y: 0, b: 1 };
   function layout() {
+    if (bstrip) {
+      var sr = wrap.getBoundingClientRect(); W = round(sr.width); H = round(sr.height); if (!W || !H) return;
+      S = max(2, min(4, floor(H / 84)));   // the houses (64 rows with the roof) plus sidewalk and a strip of road fit the height
+      LW = M.ceil(W / S); LH = M.ceil(H / S);
+      if (cv.width !== LW || cv.height !== LH) { cv.width = LW; cv.height = LH; }
+      var cw0 = LW * S + 'px', ch0 = LH * S + 'px'; if (cv.style.width !== cw0 || cv.style.height !== ch0) { cv.style.width = cw0; cv.style.height = ch0; }
+      G = LH - 14; cnt.b = 1; cnt.y = floor(LH * .3); cnt.x = LW - 6; cnt.off = false;
+      ctx.imageSmoothingEnabled = false; return;
+    }
     var hr = hero.getBoundingClientRect(), br = hero.querySelector('.brand'), cr = hero.querySelector('.cards');
     var bb = br ? br.getBoundingClientRect() : { bottom: hr.top + 90, right: hr.right - 20 }, gy = cr ? cr.getBoundingClientRect().top - hr.top : hr.height * .55;
     W = round(hr.width); H = round(hr.height);

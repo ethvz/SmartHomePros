@@ -448,6 +448,16 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .story .foot .zb.on { background: #fff; color: #000; }
 .story .foot .oncal { color: #000; background: rgb(var(--g)); box-shadow: none; }
 .story .foot .pnote { height: 26px; padding: 0 10px; border-radius: 13px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); }
+/* the buttons float right under the picture (or the card); a posted one's words follow in a short caption that opens them in full */
+.story .foot.under { bottom: auto; top: var(--fy, auto); }
+.story .foot .rm { color: #ff7a6e; }
+.story .foot .shr, .story .foot .ed, .story .foot .rm { padding: 0 18px; }
+.story .cap { position: absolute; z-index: 3; left: 50%; top: var(--cy, auto); translate: -50% 0; width: min(640px, calc(100% - 32px - var(--sal) - var(--sar))); margin: 0; padding: 0; border: 0; background: none; color: rgba(255,255,255,.82); font: inherit; font-size: 15px; line-height: 1.45; text-align: center; cursor: pointer;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-wrap; }
+.story .cap[hidden] { display: none; }
+.story .cap.side { left: auto; right: calc(var(--sar) + 16px); bottom: calc(var(--sab) + 10px); translate: none; width: 194px; text-align: right; font-size: 13px; display: block; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
+.story .cap em { font-style: normal; font-weight: 600; color: rgb(var(--g)); }
+@media (max-width: 560px) { .story .foot .shr, .story .foot .ed, .story .foot .rm { width: 50px; padding: 0; justify-content: center; } .story .foot .shr span, .story .foot .ed span, .story .foot .rm span { display: none; } }
 .story .nav { position: absolute; z-index: 3; top: calc(50% + 2px); width: 52px; height: 52px; margin-top: -26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: none; place-items: center; cursor: pointer; transition: background .2s, transform .25s var(--ease); }
 .story .nav:active { transform: scale(.92); background: rgba(255,255,255,.24); }
 .story .nav svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -964,9 +974,54 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 /* ---- small text: 12 px floor for calendar letters and labels ---- */
 .mm .mw { font-size: 12px; }
 @media (max-width: 600px) { .bar { top: calc(34px + var(--l) * 18px); height: 16px; line-height: 16px; font-size: 11px; } .dc { padding-top: calc(34px + var(--ln) * 18px); } }
+
+/* ---- top of the page: the newest announcements, one at a time, edge to edge (index.html, buildFeat) ---- */
+.hfeat { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--ft, 60%) + 70px); z-index: -1; overflow: hidden; background: #000; }
+.hero > .spacer { pointer-events: none; }
+.hfeat .fsl { position: absolute; inset: 0; touch-action: pan-y; }
+.hfeat .fs { position: absolute; inset: 0; padding: 0; border: 0; margin: 0; background: #000; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s, transform .35s var(--ease); -webkit-tap-highlight-color: transparent; }
+.hfeat .fs.on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease), visibility 0s, transform .35s var(--ease); z-index: 1; }
+.hfeat .fs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); }
+.hfeat .fs.on img { animation: fkb 9s linear forwards, fin .8s var(--ease); }
+@keyframes fkb { from { transform: scale(1.04); } to { transform: scale(1.1); } }   /* a slow push in while it shows */
+@keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
+.hfeat.paused .fs.on img { animation-play-state: paused; }
+.hfeat .fb { display: none; }
+.hfeat .fs.ct .fb { display: block; position: absolute; inset: -8%; background: #0e1316 center / cover no-repeat; filter: blur(36px) saturate(1.4) brightness(.55); }
+.hfeat .fs.ct img { inset: auto; left: 50%; top: calc((var(--hb, 80px) + var(--ft, 60%) - 40px) / 2); translate: -50% -50%; width: auto; height: auto; max-width: calc(100% - 2 * var(--pad, 16px));
+  max-height: calc(var(--ft, 60%) - var(--hb, 80px) - 60px); object-fit: contain; border-radius: clamp(10px, 1.6vmin, 16px); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transform: none; }
+.hfeat .fs.ct.on img { animation: fin2 .8s var(--ease); }
+@keyframes fin2 { from { opacity: 0; translate: calc(-50% + var(--fx, 0)) -50%; } to { opacity: 1; translate: -50% -50%; } }
+.hfeat .ft { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 12%; background: linear-gradient(140deg, #0d3b36, #12584f 50%, #0b2522); color: #fff; }
+.hfeat .ft svg { width: clamp(40px, 7vmin, 64px); height: auto; fill: none; stroke: rgb(var(--g)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hfeat .ft b { font-size: clamp(24px, 4.4vmin, 44px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-align: center; }
+/* header readable on any picture; the bottom melts into black under the tiles */
+.hfeat::before, .hfeat::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.hfeat::before { top: 0; height: calc(var(--sat) + 110px); background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.25) 55%, rgba(0,0,0,0)); }
+.hfeat::after { top: calc(var(--ft, 60%) - 90px); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.55) 45%, #000 85%); }
+/* five dots, bottom centre just above the tiles; the one showing is a long bar that fills */
+.hfeat .fdots { position: absolute; z-index: 3; left: 50%; top: calc(var(--ft, 60%) - 34px); translate: -50% 0; display: flex; align-items: center; }
+.hfeat .fdots button { padding: 10px 4px; border: 0; margin: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hfeat .fdots i { position: relative; display: block; width: 7px; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.42); box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: width .4s var(--ease), background .3s; }
+.hfeat .fdots .on i { width: 30px; background: rgba(255,255,255,.35); }
+.hfeat .fdots b { position: absolute; inset: 0; background: #fff; border-radius: inherit; transform: scaleX(0); transform-origin: left; }
+.hfeat .fdots .on b { animation: fprog 6.5s linear forwards; }
+.hfeat.paused .fdots .on b { animation-play-state: paused; }
+@keyframes fprog { to { transform: none; } }
+.hfeat.tight .fdots { display: none; }   /* phone sideways: no room between the header and the tiles */
+@media (prefers-reduced-motion: reduce) { .hfeat .fs.on img { animation: none; } .hfeat .fdots .on b { animation: none; transform: none; } }
+body.wedit .hfeat { pointer-events: none; }
+
+/* ---- the pixel street: a thin strip at the very bottom of the page (connect/hero/hero.js), edge to edge, under the home indicator ---- */
+.more:has(> .hstrip) { padding-bottom: 0 !important; }
+.hstrip { position: relative; height: calc(clamp(170px, 21vmin, 196px) + var(--sab)); margin: 30px calc(-1 * (var(--sar) + var(--pad))) 0 calc(-1 * (var(--sal) + var(--pad))); background: #2a2e38; overflow: hidden; }
+.hstrip .hscene { inset: 0 0 var(--sab) 0; z-index: 0; background: #2a2e38; }
+.hstrip .hscene::before { top: 0; height: 34%; background: linear-gradient(180deg, #000, rgba(0,0,0,.5) 45%, rgba(0,0,0,0)); }
+.hstrip .hscene::after { display: none; }
+body.wedit .hstrip { opacity: .35; }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=5132a189">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=18">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=19">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -1029,6 +1084,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
       <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
     </div>
     <button class="fbar" type="button" data-soon-link="Feedback form"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
+    <div class="hstrip" aria-hidden="true"></div>
   </section>
   <script>
   /* home page order (hold the home screen, or Settings > Edit home screen), applied before the first paint. Saved per device in shpc_order:
@@ -1085,7 +1141,8 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
         <button class="ib all" aria-label="All announcements"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button>
         <button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
-    <div class="foot"><button class="zb" aria-label="Zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button><button class="oncal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>See on calendar</span></button><span class="pnote">Partial</span></div>
+    <div class="foot"><button class="zb" aria-label="Zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button><button class="shr" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>Share</span></button><button class="oncal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>See on calendar</span></button><button class="ed" aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>Edit</span></button><button class="rm" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Remove</span></button><span class="pnote">Partial</span></div>
+    <button class="cap" type="button" hidden></button>
     <button class="nav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="nav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
@@ -1434,6 +1491,75 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
     });
   }
   buildGrid();
+  /* ---------- top of the page: the five newest announcements, one at a time, edge to edge (like a streaming preview) ----------
+     each one shows for 6.5 s (its dot is the long bar, filling), swipe sideways for the next, tap to open it full screen.
+     Paused while held, while it is off screen, while an announcement is open, and for reduced motion. */
+  var heroEl = $('.hero'), feat = document.createElement('div'), FE = [], fcur = 0, fDrag = false;
+  feat.className = 'hfeat'; feat.setAttribute('role', 'region'); feat.setAttribute('aria-roledescription', 'carousel'); feat.setAttribute('aria-label', 'Latest announcements');
+  feat.innerHTML = '<div class="fsl"></div><div class="fdots" role="tablist" aria-label="Choose an announcement"></div>';
+  heroEl.insertBefore(feat, heroEl.firstChild);
+  var fsl = $('.fsl', feat), fdots = $('.fdots', feat), fRM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  function buildFeat() {
+    FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0;
+    fsl.innerHTML = FE.map(function (k, j) {
+      var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
+      return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
+        ? '<i class="fb" style="background-image:url(' + esc(p.db ? u : small(p)) + ')"></i><img src="' + esc(u) + '" alt="" draggable="false" decoding="async" style="object-position:' + Math.round(f[0] * 100) + '% ' + Math.round(f[1] * 100) + '%">'
+        : '<span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span>') + '</button>';
+    }).join('');
+    fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
+    fShow(0, 0);
+  }
+  function fShow(j, dir) {
+    if (!FE.length) return;
+    fcur = (j + FE.length) % FE.length;
+    $$('.fs', fsl).forEach(function (b, i) {
+      var on = i === fcur; b.style.transform = ''; b.tabIndex = on ? 0 : -1; b.setAttribute('aria-hidden', String(!on));
+      if (on && !b.classList.contains('on')) b.style.setProperty('--fx', (dir || 0) * 6 + '%');
+      b.classList.toggle('on', on);
+    });
+    $$('button', fdots).forEach(function (d, i) { var on = i === fcur, bb = $('b', d); d.classList.toggle('on', on); d.setAttribute('aria-selected', String(on)); if (on) { bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; } });
+    fPause();
+  }
+  var fHeld = false, fSeen = true;
+  function fPause() { var sv = $('.story'); feat.classList.toggle('paused', fHeld || !fSeen || document.hidden || !!(fRM && fRM.matches) || !!(sv && sv.classList.contains('on'))); }
+  fdots.addEventListener('animationend', function (e) { if (e.target.tagName === 'B' && e.target.closest('.on')) fShow(fcur + 1, 1); });
+  fdots.addEventListener('click', function (e) { var d = e.target.closest('[data-j]'); if (d) fShow(+d.dataset.j, +d.dataset.j > fcur ? 1 : -1); });
+  fsl.addEventListener('click', function (e) { var b = e.target.closest('.fs'); if (!b || fDrag) { fDrag = false; return; } openStory(FE, +b.dataset.j, b); fPause(); });
+  /* swipe: the picture follows the finger a little; past 50 px it moves on */
+  var fx0 = 0, fy0 = 0, fOn = false;
+  fsl.addEventListener('pointerdown', function (e) { fx0 = e.clientX; fy0 = e.clientY; fOn = true; fDrag = false; fHeld = true; fPause(); });
+  fsl.addEventListener('pointermove', function (e) {
+    if (!fOn) return; var dx = e.clientX - fx0, dy = e.clientY - fy0;
+    if (!fDrag && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) fDrag = true;
+    if (fDrag) { var b = $('.fs.on', fsl); if (b) b.style.transform = 'translateX(' + dx * .35 + 'px)'; }
+  });
+  function fUp(e) {
+    if (!fOn) return; fOn = false; fHeld = false; var dx = e.clientX - fx0;
+    if (fDrag && Math.abs(dx) > 50) fShow(fcur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    else { var b = $('.fs.on', fsl); if (b) b.style.transform = ''; fPause(); }
+    if (fDrag) setTimeout(function () { fDrag = false; }, 0);
+  }
+  fsl.addEventListener('pointerup', fUp); fsl.addEventListener('pointercancel', function (e) { fDrag = false; fUp(e); });
+  document.addEventListener('visibilitychange', fPause);
+  if (fRM) (fRM.addEventListener ? fRM.addEventListener('change', fPause) : fRM.addListener && fRM.addListener(fPause));
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { fSeen = es[es.length - 1].isIntersecting; fPause(); }).observe(feat);
+  new MutationObserver(fPause).observe($('.story'), { attributes: true, attributeFilter: ['class'] });
+  /* the pictures fill the top down to the app tiles (--ft) and fade into black under them; the dots sit just above the tiles */
+  function fLay() {
+    var hr = heroEl.getBoundingClientRect(), c = $('.cards', heroEl), br = $('.brand', heroEl);
+    var ft = c ? c.getBoundingClientRect().top - hr.top : hr.height * .55, bb = br ? br.getBoundingClientRect().bottom - hr.top : 80;
+    feat.style.setProperty('--ft', Math.round(ft) + 'px'); feat.style.setProperty('--hb', Math.round(bb) + 'px'); feat.classList.toggle('tight', ft - bb < 70);
+    /* a picture that filling the space would crop by more than about 40% (iPhone upright; the posts are flyers with words on them) shows whole,
+       big in the middle, over a blurred copy of itself that fills the space */
+    var bw = hr.width, bh = Math.max(1, ft + 70);
+    $$('.fs img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1); if (!im.naturalWidth) { im.onload = fLater; return; }
+      im.parentNode.classList.toggle('ct', Math.min(r / (bw / bh), (bw / bh) / r) < .62); });
+  }
+  var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
+  if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
+  heroEl.addEventListener('animationend', fLater);
+  buildFeat(); fLay();
   /* posted announcements (SHPData, after sign-in and after each post / edit / remove) join the header and the grid */
   var AGO = function (t) { var m = Math.round((Date.now() - t) / 6e4); return m < 60 ? Math.max(1, m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : MO[new Date(t).getMonth()] + ' ' + new Date(t).getDate(); };
   window.__annDb = function (list, admin) {
@@ -1445,7 +1571,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
     });
     var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
     if (sig === window.__annSig) return; window.__annSig = sig;
-    POSTS = dbp.concat(STATIC); buildCircles(); buildGrid(); unread();
+    POSTS = dbp.concat(STATIC); buildCircles(); buildGrid(); unread(); buildFeat();
     if (st.classList.contains('on') && POSTS[seq[cur]] && POSTS[seq[cur]].db) closeStory();
   };
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
@@ -1459,6 +1585,25 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
   var seq = [], cur = 0, held = false, loading = false, tok = 0, opener = null, zoomed = false;
   function hold() { st.classList.toggle('paused', held || loading || zoomed); }
   function runBar() { var b = $('b.run', bars); if (!b) return; b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); }
+  var foot = $('.foot', st), cap = $('.cap', st), shr = $('.shr', st), edB = $('.foot .ed', st), rmB = $('.foot .rm', st), more = false, shareF = null;
+  /* the row of buttons sits right under the picture (or the posted card); the picture is sized so the row and caption always fit,
+     so a tall (portrait) photo shows whole on every screen with no scrolling */
+  var sideM = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 500px)') : { matches: false };   // phone sideways: the buttons stand in a column right of the picture
+  function placeFoot() {
+    if (!st.classList.contains('on')) return;
+    if (sideM.matches) { foot.classList.remove('under'); cap.classList.add('side'); cap.style.setProperty('--cy', (foot.offsetTop + foot.offsetHeight + 12) + 'px'); cap.style.visibility = zoomed ? 'hidden' : ''; return; }
+    cap.classList.remove('side');
+    var el = pic.style.display !== 'none' ? pic : $('.stxt', st);
+    if (zoomed || !el || !el.offsetHeight) { foot.classList.remove('under'); cap.style.visibility = zoomed ? 'hidden' : ''; return; }
+    var y = view.offsetTop + el.offsetTop + el.offsetHeight + 14;
+    foot.style.setProperty('--fy', y + 'px'); foot.classList.add('under');
+    cap.style.setProperty('--cy', (y + foot.offsetHeight + 12) + 'px'); cap.style.visibility = '';
+  }
+  function reserve() {   // room under the picture for the row (50) and the caption
+    if (sideM.matches) { view.style.bottom = ''; return; }
+    var ch = cap.hidden ? 0 : cap.offsetHeight + 12;
+    view.style.bottom = 'calc(var(--sab) + ' + (22 + 50 + 14 + ch) + 'px)';
+  }
   function render(dir) {
     var p = POSTS[seq[cur]], my = ++tok, few = seq.length <= 12;
     unzoom();
@@ -1466,36 +1611,56 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
     crop($('.who .av', st), p); $('.who b', st).textContent = p.t;
     $('.who small', st).textContent = [p.db ? p.sub : when(p), few ? '' : (cur + 1) + ' of ' + seq.length].filter(Boolean).join(' · ');
     sbg.style.backgroundImage = small(p) ? 'url(' + small(p) + ')' : 'none';
-    var tx = $('.stxt', st); tx.classList.remove('go'); tx.hidden = !p.db; pic.style.display = p.db ? 'none' : ''; zb.style.display = p.db ? 'none' : '';
-    if (p.db) {
-      var a = p.db;
-      tx.innerHTML = (p.photos.length ? '<div class="ph">' + p.photos.map(function (f) { return '<img src="' + esc(f.u) + '" alt="' + esc(f.n || 'Photo') + '" draggable="false">'; }).join('') + '</div>' : '') +
+    var tx = $('.stxt', st), photo = p.db ? (p.photos[0] && p.photos[0].u) : big(p), card = p.db && (!photo || more);
+    tx.classList.remove('go'); tx.hidden = !card; pic.style.display = card ? 'none' : ''; zb.style.display = card ? 'none' : '';
+    oncal.style.display = p.cal ? '' : 'none'; $('.pnote', st).style.display = p.part && !card ? '' : 'none';
+    edB.style.display = rmB.style.display = p.db && ANNADM ? '' : 'none';
+    foot.classList.remove('under'); foot.style.visibility = 'hidden';
+    /* share: the picture itself when the device can share files (fetched now, so the tap shares at once) */
+    shareF = null;
+    if (photo && window.fetch && window.File) { var pid = p.id; fetch(photo).then(function (r) { return r.blob(); }).then(function (b) {
+      if (POSTS[seq[cur]] && POSTS[seq[cur]].id === pid) shareF = new File([b], (p.t || 'announcement').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.' + ((b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: b.type || 'image/jpeg' }); }).catch(function () {}); }
+    /* a posted one with a photo: its words in a caption under the buttons (tap: the whole post) */
+    var a = p.db;
+    if (a && photo) { cap.hidden = false; cap.innerHTML = more ? '<em>← Back to the photo</em>' : esc(a.body || '') + ' <em>More</em>'; }
+    else { cap.hidden = true; cap.textContent = ''; }
+    reserve();
+    if (card) {
+      tx.innerHTML = (p.photos.length && more ? '<div class="ph">' + p.photos.map(function (f) { return '<img src="' + esc(f.u) + '" alt="' + esc(f.n || 'Photo') + '" draggable="false">'; }).join('') + '</div>' : '') +
         (a.urgent ? '<span class="tg">Urgent</span>' : '') + '<h3>' + esc(a.title) + '</h3><p>' + esc(a.body) + '</p>' +
         (p.files.length ? '<div class="fl">' + p.files.map(function (f) { return '<a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.n || 'File') + '</a>'; }).join('') + '</div>' : '') +
-        '<div class="by">' + esc((a.fromName || 'Smart Home Pros') + (a.audName ? ' · ' + a.audName : '')) + '</div>' +
-        (ANNADM ? '<div class="ad"><button type="button" class="ed">Edit</button><button type="button" class="rm">Remove</button></div>' : '');
-      tx.scrollTop = 0; oncal.style.display = 'none'; $('.pnote', st).style.display = 'none';
-      loading = false; hold(); runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p); return;
+        '<div class="by">' + esc((a.fromName || 'Smart Home Pros') + (a.audName ? ' · ' + a.audName : '')) + '</div>';
+      tx.scrollTop = 0;
+      loading = false; hold(); if (!more) runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p);
+      requestAnimationFrame(function () { placeFoot(); foot.style.visibility = ''; }); return;
     }
-    oncal.style.display = p.cal ? '' : 'none'; $('.pnote', st).style.display = p.part ? '' : 'none';
-    pic.classList.remove('go'); pic.style.opacity = '0'; loading = true; hold(); pic.alt = p.t; pic.src = big(p);
-    var go = function () { if (my !== tok) return; loading = false; hold(); runBar(); pic.style.setProperty('--dx', (dir || 0) * 34 + 'px'); pic.style.opacity = ''; void pic.offsetWidth; pic.classList.add('go'); };
+    pic.classList.remove('go'); pic.style.opacity = '0'; loading = true; hold(); pic.alt = p.t; pic.src = photo;
+    var go = function () { if (my !== tok) return; loading = false; hold(); runBar(); pic.style.setProperty('--dx', (dir || 0) * 34 + 'px'); pic.style.opacity = ''; void pic.offsetWidth; pic.classList.add('go'); placeFoot(); foot.style.visibility = ''; };
     if (pic.decode) pic.decode().then(go, go); else if (pic.complete) go(); else pic.onload = pic.onerror = go;
     markSeen(p);
-    [seq[cur + 1], seq[cur - 1]].forEach(function (k) { if (k != null) (new Image()).src = big(POSTS[k]); });
+    [seq[cur + 1], seq[cur - 1]].forEach(function (k) { if (k != null && !POSTS[k].db) (new Image()).src = big(POSTS[k]); });
   }
-  $('.stxt', st).addEventListener('click', function (e) {
-    var p = POSTS[seq[cur]]; if (!p || !p.db) return;
-    if (e.target.closest('.ed')) { closeStory(); closeGrid(); if (window.shpcAnnEdit) shpcAnnEdit(p.db); }
-    else if (e.target.closest('.rm')) { held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db, function (gone) { held = false; hold(); if (gone) closeStory(); }); }
+  addEventListener('resize', function () { if (st.classList.contains('on')) { reserve(); requestAnimationFrame(placeFoot); } });
+  cap.addEventListener('click', function () { more = !more; held = more; hold(); render(0); });
+  shr.addEventListener('click', function () {
+    var p = POSTS[seq[cur]]; if (!p) return;
+    var u = p.db ? (p.photos[0] && p.photos[0].u) : big(p), d = { title: p.t, text: p.db ? p.t + (p.db.body ? '\n\n' + p.db.body : '') : p.t + (when(p) ? ' · ' + when(p) : '') };
+    if (shareF && navigator.canShare && navigator.canShare({ files: [shareF] })) d.files = [shareF];
+    else if (u) d.url = new URL(u, location.href).href;
+    held = true; hold();
+    var done = function () { held = false; hold(); };
+    if (navigator.share) navigator.share(d).then(done, done);
+    else { var t = (d.url ? d.url : d.text); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { if (window.shpcToast) shpcToast('Copied'); }, function () { if (window.shpcToast) shpcToast('Sharing isn’t available here'); }).then(done); }
   });
+  edB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p || !p.db) return; closeStory(); closeGrid(); if (window.shpcAnnEdit) shpcAnnEdit(p.db); });
+  rmB.addEventListener('click', function () { var p = POSTS[seq[cur]]; if (!p || !p.db) return; held = true; hold(); if (window.shpcAnnDel) shpcAnnDel(p.db, function (gone) { held = false; hold(); if (gone) closeStory(); }); });
   $('.stxt', st).addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   bars.addEventListener('animationend', function (e) { if (e.target.classList.contains('run') && st.classList.contains('on')) next(); });
-  function next() { if (cur < seq.length - 1) { cur++; render(1); } else closeStory(); }
-  function prev() { if (cur > 0) { cur--; render(-1); } else runBar(); }
+  function next() { more = false; if (cur < seq.length - 1) { cur++; render(1); } else closeStory(); }
+  function prev() { more = false; if (cur > 0) { cur--; render(-1); } else runBar(); }
   function openStory(list, i, from) {
-    opener = from || null; seq = list; cur = i; origin(stage, from); held = false;
-    render(0); st.classList.add('on');
+    opener = from || null; seq = list; cur = i; origin(stage, from); held = false; more = false;
+    st.classList.add('on'); render(0);
     setTimeout(function () { $('.x', st).focus({ preventScroll: true }); }, 60);
   }
   function closeStory() { unzoom(); st.classList.remove('on'); bars.innerHTML = ''; if (opener) opener.focus({ preventScroll: true }); }
@@ -1505,9 +1670,11 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
     zoomed = true; hold(); view.classList.add('zoom'); zb.classList.add('on'); zb.setAttribute('aria-pressed', 'true');
     pic.style.width = Math.round(Math.max(w * 2.2, view.clientHeight * pic.naturalWidth / (pic.naturalHeight || 1))) + 'px';
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2; view.scrollTop = (view.scrollHeight - view.clientHeight) / 2;
+    placeFoot();
   }
   function unzoom() {
     if (!zoomed) return; zoomed = false; hold(); view.classList.remove('zoom'); zb.classList.remove('on'); zb.setAttribute('aria-pressed', 'false'); pic.style.width = '';
+    requestAnimationFrame(placeFoot);
   }
   zb.addEventListener('click', function () { if (zoomed) unzoom(); else zoom(); });
   oncal.addEventListener('click', function () {
@@ -1595,9 +1762,11 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
      Add events to EVENTS: d one day, or s + e a range (YYYY-MM-DD); t title; k kind (one of KINDS).
      Announcements put their own dates on it (POSTS[].cal). Ranges longer than 3 weeks show as "running now" chips. */
   var KINDS = {
-    post: ['Posts', G], due: ['Deadlines', OR], race: ['Races', PK], blitz: ['Blitz', Y], tnt: ['TNT', '96, 165, 255'],
-    train: ['Training', '196, 204, 212'], event: ['Events', '170, 140, 255'], pay: ['Pay & key dates', '255, 200, 90'], hol: ['Holidays', '255, 110, 110']
+    post: ['Posts', G], due: ['Deadlines', OR], race: ['Incentives & competitions', PK], blitz: ['Blitz', Y],
+    train: ['Training', '96, 165, 255'], event: ['Events', '170, 140, 255'], pay: ['Pay & key dates', '255, 200, 90'], hol: ['Holidays', '255, 110, 110']
   };
+  /* TNT (Tuesday / Thursday night training) is training; races and incentives are one kind (key race, kept for saved events) */
+  var KALIAS = { tnt: 'train', inc: 'race', comp: 'race' }, kal = function (k) { return KALIAS[k] || k; };
   var EVENTS = [
     /* 2026 summer season (old Vivint Connect calendar) */
     { d: '2026-04-13', t: 'First Day of Summer', k: 'event' }, { d: '2026-04-20', t: 'Dinner Goal 2', k: 'event' }, { d: '2026-04-27', t: 'Dinner Goal 3', k: 'event' }, { d: '2026-04-27', t: 'Viper Seeding', k: 'race' },
@@ -1636,9 +1805,9 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
   function evKey(e) { return e.id != null ? 'x:' + e.id : 'b:' + e.ss + ':' + e.t; }
   function buildEV() {
     EV.length = 0;
-    EVENTS.forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
-    POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: e.k, s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, k: KINDS[e.k] ? e.k : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
+    EVENTS.forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
+    POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
     EV.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); }).forEach(function (e, i) { e.i = i; });
@@ -2096,12 +2265,12 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
   var toast = window.shpcToast;
 })();
 </script>
-<script src="connect/hero/hero.js?v=11" defer></script>
+<script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=7" defer></script>
+<script src="connect/whatsnew.js?v=8" defer></script>
 <script src="connect/poc/shp-data.js?v=15" defer></script>
-<script src="connect/poc/shp-poc.js?v=21" defer></script>
+<script src="connect/poc/shp-poc.js?v=22" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=5132a189" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people

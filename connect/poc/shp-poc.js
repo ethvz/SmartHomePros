@@ -316,12 +316,41 @@
         function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
+  /* 'Dec 5', 'December 5, 2026', '12/5', '2026-12-05', 'Dec 5 - 12', 'Dec 29 to Jan 3', '12/5-12/12' -> { s, e, txt } (YYYY-MM-DD), or null */
+  function annDates(v) {
+    var MO = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var parts = String(v).toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/,/g, ' ').split(/\s*(?:–|—|-(?!\d{1,2}-)|\bto\b|\bthrough\b|\bthru\b|\buntil\b)\s*/).filter(Boolean);
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(v.trim())) parts = [v.trim()];
+    if (!parts.length || parts.length > 2) return null;
+    function one(p, ref) {   // -> [y|null, m, d] or null
+      var m;
+      if ((m = p.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return [+m[1], +m[2] - 1, +m[3]];
+      if ((m = p.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))) return [m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null, +m[1] - 1, +m[2]];
+      if ((m = p.match(/^([a-z]{3,9})\.?\s+(\d{1,2})(?:\s+(\d{4}))?$/))) { var i = MO.indexOf(m[1].slice(0, 3)); return i < 0 ? null : [m[3] ? +m[3] : null, i, +m[2]]; }
+      if (ref && (m = p.match(/^(\d{1,2})(?:\s+(\d{4}))?$/))) return [m[2] ? +m[2] : ref[0], ref[1], +m[1]];   // 'Dec 5 - 12': the end in the start's month
+      return null;
+    }
+    var a = one(parts[0].trim()); if (!a) return null;
+    var b = parts[1] ? one(parts[1].trim(), a) : null; if (parts[1] && !b) return null;
+    function ok(x) { return x[1] >= 0 && x[1] < 12 && x[2] >= 1 && x[2] <= new Date(Date.UTC(x[0], x[1] + 1, 0)).getUTCDate(); }
+    if (a[0] == null) { a[0] = now.getFullYear(); if (Date.UTC(a[0], a[1], a[2]) < t0 - 120 * 864e5) a[0]++; }   // no year: the coming one (a date long past means next year)
+    if (b) { if (b[0] == null) { b[0] = a[0]; if (Date.UTC(b[0], b[1], b[2]) < Date.UTC(a[0], a[1], a[2])) b[0]++; } }
+    if (!ok(a) || (b && !ok(b))) return null;
+    var iso = function (x) { return x[0] + '-' + ('0' + (x[1] + 1)).slice(-2) + '-' + ('0' + x[2]).slice(-2); }, s = iso(a), e = b ? iso(b) : s;
+    if (e < s) return null;
+    var txt = MN[a[1]] + ' ' + a[2] + (a[0] !== now.getFullYear() ? ', ' + a[0] : '');
+    if (e !== s) txt = MN[a[1]] + ' ' + a[2] + ' – ' + (b[1] === a[1] && b[0] === a[0] ? '' : MN[b[1]] + ' ') + b[2] + (b[0] !== now.getFullYear() ? ', ' + b[0] : '');
+    return { s: s, e: e, txt: txt };
+  }
+  window.__annDates = annDates;
   function newAnn(ed) {
     if (lv() < 2) return;
     var aud = D.audiences(), picked = [];
     var s = sheet(ed ? 'Edit announcement' : 'New announcement', '<form class="pz-nf" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="title" type="text" maxlength="120" autocomplete="off" placeholder="What’s it about?"></label>' +
       '<label class="pz-fl"><span>Description</span><textarea name="body" rows="5" maxlength="2000" placeholder="Write the details"></textarea></label>' +
+      (ed ? '' : '<label class="pz-fl"><span>Date <em>(optional)</em></span><input name="when" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Dec 5 or Dec 5 \u2013 12"><small class="pz-dh" aria-live="polite"></small></label>') +
       (ed ? '' : '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
         '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
         '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>') +
@@ -348,12 +377,17 @@
       var d = e.target.closest('.pz-nfa [data-aud]'); if (d) { $$('.pz-nfa [data-aud]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === d)); }); return; }
       var u = e.target.closest('.pz-urg'); if (u) u.setAttribute('aria-checked', String(u.getAttribute('aria-checked') !== 'true'));
     });
-    s.addEventListener('input', function () { er.classList.remove('on'); });
+    /* the optional date: read as typed, shown back in words; a date puts the announcement on the calendar */
+    var wIn = f.elements.when, dh = $('.pz-dh', s);
+    function whenTxt() { var v = wIn ? wIn.value.trim() : '', r = v ? annDates(v) : null;
+      if (dh) { dh.textContent = !v ? '' : r ? 'Goes on the calendar: ' + r.txt : 'Try a date like Dec 5, 12/5 or Dec 5 \u2013 12'; dh.classList.toggle('bad', !!v && !r); } return r; }
+    s.addEventListener('input', function () { er.classList.remove('on'); whenTxt(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (go.getAttribute('aria-busy')) return;
-      var t = f.elements.title.value.trim(), m = f.elements.body.value.trim();
+      var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = whenTxt();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
       if (!m) { fail('Write a description'); f.elements.body.focus(); return; }
+      if (wIn && wIn.value.trim() && !wd) { fail('Check the date, or leave it empty'); wIn.focus(); return; }
       if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
           .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
@@ -362,8 +396,12 @@
       Promise.all(picked.map(function (x) { return shrink(x.f); })).then(function (fl) {
         if (!(D.server() && !D.art) && fl.reduce(function (n, x) { return n + x.size; }, 0) > 3 * 1048576) throw new Error('On this device, attachments can total 3 MB. Pick fewer or smaller files.');
         return D.post({ title: t, body: m, aud: k, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: fl });
-      }).then(function () { picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s); return reload(); })
-        .then(function () { toast('Posted to ' + (k === 'all' ? 'everyone' : kn), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+      }).then(function () {
+        picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s);
+        /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
+        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
+        return Promise.all([reload(), cal]);
+      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }

@@ -511,3 +511,6 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 .pz-lb { font-size: 12px; }
 :focus:not(:focus-visible) { outline: none; }
 @media (hover: none) and (pointer: coarse) { .pz-sh .x:focus-visible, .pz-ac .pz-ah:focus-visible, .pz-arh:focus-visible, .soc-tabs button:focus-visible { outline: none; } }
+
+/* new announcement: the optional date, read back in words under the box */
+.pz-dh { min-height: 0; padding-left: 4px; font-size: 13px; color: rgb(var(--g)); } .pz-dh:empty { display: none; } .pz-dh.bad { color: rgba(255,255,255,.5); }

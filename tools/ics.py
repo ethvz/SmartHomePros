@@ -9,7 +9,7 @@ import hashlib, os, re, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'connect', 'shp.ics')
-KIND = {'post': 'Posts', 'due': 'Deadlines', 'race': 'Races', 'blitz': 'Blitz', 'tnt': 'TNT', 'train': 'Training', 'event': 'Events', 'pay': 'Pay & key dates', 'hol': 'Holidays'}
+KIND = {'post': 'Posts', 'due': 'Deadlines', 'race': 'Incentives & competitions', 'blitz': 'Blitz', 'tnt': 'Training', 'train': 'Training', 'event': 'Events', 'pay': 'Pay & key dates', 'hol': 'Holidays'}
 
 html = open(SRC, encoding='utf-8').read()
 ev_re = re.compile(r"\{\s*(?:d:\s*'(?P<d>[\d-]+)'|s:\s*'(?P<s>[\d-]+)',\s*e:\s*'(?P<e>[\d-]+)')\s*,\s*t:\s*'(?P<t>[^']*)'\s*,\s*k:\s*'(?P<k>\w+)'\s*\}")
