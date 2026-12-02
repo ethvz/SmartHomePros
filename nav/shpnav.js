@@ -84,6 +84,19 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
   }
+  /* coming back to the app (iPad app switcher, Home Screen, another tab): iPadOS resizes the page for its snapshots and can hand it back
+     with a stale size, so the app's own fit (Fast Recruit's canvas, Fast Pitch's safe area) ran once with the wrong screen and was left
+     shrunk in a corner. Ask it to fit again a few times while the size settles. */
+  if (APP !== 'home') (function () {
+    var tt = [], last = '', syn = false;
+    function dims() { var v = window.visualViewport; return [innerWidth, innerHeight, v ? Math.round(v.width) : 0, v ? Math.round(v.height) : 0].join('x'); }
+    addEventListener('resize', function () { if (!syn) last = dims(); });   /* the size the apps last fit to */
+    function check() { if (document.hidden || dims() === last) return; last = dims(); syn = true; try { dispatchEvent(new Event('resize')); } finally { syn = false; } }
+    function refit() { tt.forEach(clearTimeout); tt = [60, 250, 600, 1200, 2000].map(function (ms) { return setTimeout(check, ms); }); }
+    last = dims();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refit(); });
+    addEventListener('pageshow', refit); addEventListener('focus', refit);
+  })();
   addEventListener('pageshow', function (e) {   /* back from another app (back-forward cache): undo the fade */
     if (!e.persisted) return; leaving = false; H.classList.remove('shpn-going');
     [].forEach.call(document.querySelectorAll('.shpn-leave'), function (f) { f.remove(); });
