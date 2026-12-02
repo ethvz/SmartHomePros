@@ -33,7 +33,7 @@ create or replace function public.my_division() returns text language sql stable
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
 -- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep
--- Vivint badge ID: asked at sign-up and at every sign-in (the first one saves it; after that it has to match)
+-- Vivint badge ID: asked at sign-up (accounts from before badge IDs add it once); not asked at sign-in
 alter table public.profiles add column if not exists badge text not null default '';
 alter table public.profiles drop constraint if exists profiles_badge_fmt;
 alter table public.profiles add constraint profiles_badge_fmt check (badge = '' or badge ~ '^[A-Z0-9-]{3,20}$');

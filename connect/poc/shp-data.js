@@ -351,15 +351,12 @@
     /* accounts */
     check: checkUp,
     signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
-    /* every sign-in asks for the badge ID: the first one saves it to the account, after that it has to match */
-    signIn: function (email, pw, badge) {
+    /* the badge ID is asked when the account is made (or once, for accounts from before badge IDs), not at sign-in */
+    signIn: function (email, pw) {
       if (!cleanEmail(email) || !pw) return Promise.reject(err('Enter your email and password'));
-      badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID'));
       return B().signIn(email, pw).then(function (r) {
         if (!r) throw err('Your account is not set up yet. Try again in a minute.');
         if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
-        if (r.badge && String(r.badge).toUpperCase() !== badge) { B().signOut(); throw err('That badge ID doesn’t match this account'); }
-        if (!r.badge) return B().update(r.id, { badge: badge }).then(function (x) { return x || r; }, function () { r.badge = badge; return r; });
         return r;
       }).then(function (r) { setMe(r); D.track('signin'); return me; });
     },
