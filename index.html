@@ -1018,6 +1018,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 @keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
 .hfeat.paused .fs.on img { animation-play-state: paused; }
 .hfeat .fb { display: none; }
+.hfeat .fs.pt img { object-position: 50% 22% !important; }   /* over the inline focus point: a flyer's headline is near its top */
 .hfeat .fs.ct .fb { display: block; position: absolute; inset: -8%; background: #0e1316 center / cover no-repeat; filter: blur(36px) saturate(1.4) brightness(.55); }
 .hfeat .fs.ct img { inset: auto; left: 50%; top: calc((var(--hb, 80px) + var(--ft, 60%) - 40px) / 2); translate: -50% -50%; width: auto; height: auto; max-width: calc(100% - 2 * var(--pad, 16px));
   max-height: calc(var(--ft, 60%) - var(--hb, 80px) - 60px); object-fit: contain; border-radius: clamp(10px, 1.6vmin, 16px); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); transform: none; }
@@ -2766,7 +2767,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
        big in the middle, over a blurred copy of itself that fills the space */
     var bw = hr.width, bh = Math.max(1, ft + 70);
     $$('.fs img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1); if (!im.naturalWidth) { im.onload = fLater; return; }
-      im.parentNode.classList.toggle('ct', Math.min(r / (bw / bh), (bw / bh) / r) < .62); });
+      /* portrait flyers always fill the banner edge to edge (Ethan's call), anchored near their top where the headline is */
+      im.parentNode.classList.toggle('pt', r < 1);
+      im.parentNode.classList.toggle('ct', r >= 1 && Math.min(r / (bw / bh), (bw / bh) / r) < .62); });
   }
   var fRq = 0, fLater = function () { if (!fRq) fRq = requestAnimationFrame(function () { fRq = 0; fLay(); }); };
   if ('ResizeObserver' in window) { var fro = new ResizeObserver(fLater); fro.observe(heroEl); if ($('.brand', heroEl)) fro.observe($('.brand', heroEl)); } else addEventListener('resize', fLater);
