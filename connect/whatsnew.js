@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Back goes exactly back', s: 'Back returns to the exact page, tab or close-up you just left, even across apps and the Dashboard. The Vivint logo always takes you to the Dashboard.', go: 'pitch:home' },
   { d: '2026-12-02', t: 'Edge to edge', s: 'Pages run all the way to the top of the screen with no fades. On an upright iPad the header fits one row, and Sales rules sits beside the star in Fast Recruit.', go: 'recruit:job-description' },
   { d: '2026-12-02', t: 'What works, what doesn’t', s: 'Admin > Insights now shows the pages and sections used least (even ones never opened), what is least added to Custom flow, and which sections, screen sizes and versions crash most.', go: 'shp:insights', lv: 1 },
   { d: '2026-12-02', t: 'Menus open from the side bar', s: 'Every menu now opens top to bottom out of the side bar, and fills the screen on an upright iPhone. With the bar hidden, Back and the Vivint logo (home) sit along the top.', go: 'pitch:home' },

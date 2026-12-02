@@ -399,7 +399,7 @@
   }
   var leaving = false;
   function leave(url, el) {
-    if (leaving) return; leaving = true; H.classList.add('shpn-going');
+    if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url === PICK) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
@@ -808,37 +808,69 @@
   /* a dot on the gear while there's something new in What's New (the SHP page keeps shpc_wnnew) */
   function wnDot() { var on = false; try { on = localStorage.getItem('shpc_wnnew') === '1'; } catch (e) {} H.classList.toggle('shp-wnnew', on); }
   if (APP !== 'home') { wnDot(); addEventListener('storage', function (e) { if (e.key === 'shpc_wnnew') wnDot(); }); }
-  /* back shows only when there is somewhere to go back to */
-  function canBack() {
-    if (embOn()) return true;
-    if (APP === 'pitch') { var b = document.body.classList; return b.contains('menu') || !b.contains('ishome') || !!document.querySelector('.modal.on'); }
-    if (APP === 'recruit') { if (document.querySelector('.dw')) return true; var h = location.hash.replace('#', ''); return !!h && h !== 'recruiting-home'; }
+  /* Back takes you to exactly where you just were: first the steps inside this app (Fast Pitch's pages, tabs, close-ups and cards:
+     fpCanBack / fpBack; Fast Recruit's pages, sections and overlays: FRNAV), then across apps. Every app notes its exact place
+     (shpn_last) as you leave it; arriving somewhere new adds that to a trail (this tab's session), and Back with nothing left
+     inside the app returns to the last place on the trail. It shows only when there is somewhere to go back to. */
+  var TOPWIN = (function () { try { return window.top === window; } catch (e) { return false; } })() && !EMBED && !/[?&]peek\b/.test(location.search);
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function trail() { try { var t = JSON.parse(ssGet('shpn_trail') || '[]'); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
+  function trailSet(t) { ssSet('shpn_trail', JSON.stringify(t.slice(-25))); }
+  function here() {
+    var p = location.pathname, q = location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '');
+    if (APP === 'pitch') { var w = ''; try { w = window.fpHere ? window.fpHere() : ''; } catch (e) {} return p + q + (w && w !== 'home' ? '#go=' + w : ''); }
+    if (APP === 'recruit') return p + q + location.hash;
+    return PICK;
+  }
+  function noteHere() { if (TOPWIN) ssSet('shpn_last', JSON.stringify({ a: APP, u: here(), t: Date.now() })); }
+  if (TOPWIN) {
+    (function () {   /* arriving: the place you came from (another app or the Dashboard) joins the trail, unless Back brought you here */
+      var via = ssGet('shpn_viaback'); ssSet('shpn_viaback', null);
+      var L = null; try { L = JSON.parse(ssGet('shpn_last') || 'null'); } catch (e) {}
+      if (!via && L && L.u && L.a !== APP && Date.now() - (L.t || 0) < 120000) { var t = trail(); if (t[t.length - 1] !== L.u) t.push(L.u); trailSet(t); }
+    })();
+    addEventListener('pagehide', noteHere);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) noteHere(); });
+  }
+  function appCan() {
+    if (APP === 'pitch') { if (document.body.classList.contains('menu')) return true; try { if (window.fpCanBack) return !!window.fpCanBack(); } catch (e) {} var b = document.body.classList; return !b.contains('ishome') || !!document.querySelector('.modal.on'); }
+    if (APP === 'recruit') { if (document.querySelector('.dw')) return true; try { if (window.FRNAV) return !!window.FRNAV.can(); } catch (e) {} return false; }
     return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on'));
+  }
+  function canBack() { return embOn() || appCan() || (TOPWIN && trail().length > 0); }
+  function trailBack() {
+    var t = trail(), u = t.pop();
+    if (!u) { if (APP !== 'home') leave(PICK); return; }
+    trailSet(t); ssSet('shpn_viaback', '1');
+    var same = false; try { same = new URL(u, location.href).pathname === location.pathname; } catch (e) {}
+    if (same) { leaving = true; location.href = u; setTimeout(function () { location.reload(); }, 60); return; }   /* (same page, other place: a hash alone would not reload it) */
+    leave(u);
   }
   function backSync() { if (rail && !leaving) H.classList.toggle('shpn-noback', !canBack()); }
   function railBack() {
     if (embOn()) { embClose(); return; }
     if (APP === 'pitch') {
       if (document.body.classList.contains('menu')) { close(); return; }
-      if (!document.body.classList.contains('ishome') || document.querySelector('.modal.on')) { if (typeof window.back === 'function') window.back(); return; }
-      leave(PICK); return;
+      if (window.fpBack && window.fpCanBack && window.fpCanBack()) { window.fpBack(); return; }
+      if (!window.fpBack && (!document.body.classList.contains('ishome') || document.querySelector('.modal.on'))) { if (typeof window.back === 'function') window.back(); return; }
+      trailBack(); return;
     }
     if (APP === 'recruit') {
       if (document.querySelector('.dw')) { close(); return; }
-      var h = location.hash.replace('#', '');
-      if (h && h !== 'recruiting-home') { history.back(); return; }
-      leave(PICK); return;
+      if (window.FRNAV && window.FRNAV.can()) { window.FRNAV.back(); return; }
+      trailBack(); return;
     }
     if (dw && dw.classList.contains('on')) { shpClose(); return; }
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
-    toTop();
+    trailBack();
   }
   function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
   /* another app always opens on its landing page (Fast Recruit would otherwise pick up where you left it) */
   function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
   function railHome() {
-    /* in an app: first that app's own landing page, then (already there) the SHP page */
-    if (APP !== 'home') { if (canBack()) { embClose(true); appHome(); } else leave(PICK); return; }
+    /* the Vivint logo: straight to the Dashboard, from anywhere (Back returns to the exact place you left) */
+    if (APP !== 'home') { noteHere(); leave(PICK); return; }
     shpClose(); toTop();
   }
   function railGear() {
@@ -878,7 +910,7 @@
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
     document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
     /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
-    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', APP === 'home' ? 'Dashboard' : 'Home'); rlg.innerHTML = LOGO.replace('class="lg"', 'class="shpn-wm"');   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
+    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = LOGO.replace('class="lg"', 'class="shpn-wm"');   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
     document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
@@ -967,13 +999,23 @@
     if (APP === 'home') new MutationObserver(re).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
+  /* a real tap on an app's own Vivint logo (Fast Pitch's footer, Fast Recruit's header) also goes to the Dashboard; the apps' own
+     "home" calls (appHome / frHome click them in script) still work. A long press (Fast Pitch's logo readout) is left alone. */
+  if (APP !== 'home') (function () {
+    var LG = APP === 'pitch' ? '#barlogo' : '.board img[data-name="Vivint Logo"], #phdr .ph-logo', t0 = 0, tap = 0;
+    addEventListener('pointerdown', function (e) { t0 = e.target.closest && e.target.closest(LG) ? Date.now() : 0; }, true);
+    /* (Fast Pitch turns a footer tap into a scripted click on pointer-up: a real tap is a quick press that ends on the logo) */
+    addEventListener('pointerup', function (e) { if (t0 && Date.now() - t0 < 800 && e.target.closest && e.target.closest(LG)) tap = Date.now(); }, true);
+    addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest(LG) || !(e.isTrusted || Date.now() - tap < 400)) return; if (t0 && Date.now() - t0 > 800) return;
+      tap = 0; e.preventDefault(); e.stopImmediatePropagation(); close(); leave(PICK); }, true);
+  })();
   function init() {
     if (APP === 'pitch') {
       if (!mountPitch()) { var n = 0, iv = setInterval(function () { if (mountPitch() || ++n > 40) clearInterval(iv); }, 250); }
       pitchReserve();
     } else if (APP === 'recruit') {
       /* (the logo drawn in the same frame as Fast Pitch's logo image, pitch/assets/logo.svg, so the two match exactly) */
-      makeCorner(frMenu, frHome, 'Fast Recruit home', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
+      makeCorner(frMenu, function () { leave(PICK); }, 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
       /* iPad / sideways: the bottom corner steps aside while a page scrolls down, back on the way up or at either end */
       var fq = 0, fe = null, fscr = function () { fq = 0; var el = fe; if (!el || H.classList.contains('shpn-top')) return;
         var y = el.scrollTop, ly = el.__shpnY || 0, max = el.scrollHeight - el.clientHeight, away = H.classList.contains('shpn-away');

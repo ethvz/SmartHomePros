@@ -2860,7 +2860,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (busy) return;
     if (current && current.board === t.board && !restore && !fresh) {
       const sc = scrollerOf(current.layer);
-      if (sc) sc.scrollTo({ top: rScroll(sc, sectionTop(t.board, t.section)), behavior: 'smooth' });
+      if (sc) { const ca = currentAid(); if (ca && ca !== aid) stack.push({ board: t.board, aid: ca, top: sc.scrollTop, same: 1 }); sc.scrollTo({ top: rScroll(sc, sectionTop(t.board, t.section)), behavior: 'smooth' }); }   // (Back returns to the section you jumped from)
       setHash(aid); if (fSeg != null) SEG = fSeg; return;
     }
     busy = true; FR.set('nav', 'transitioning', t.board);
@@ -2909,7 +2909,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       busy = false; navReady = performance.now() + NAV_GAP; if (navPending) { clearTimeout(navTimer); navTimer = setTimeout(runPending, NAV_GAP); FR.set('nav', 'queued', 'next tap'); } else FR.set('nav', 'idle'); uiSync(); }
   }
   function runPending() { const p = navPending; navPending = null; if (p) go(...p); }
-  function back() { const s = stack.pop(); if (s) go(s.aid, 'dissolve', 0.3, 'ease-out', s); }
+  function back() { const s = stack.pop(); if (!s) return;
+    if (s.same && current && current.board === s.board) { const sc = scrollerOf(current.layer); if (sc) sc.scrollTo({ top: s.top, behavior: 'smooth' }); setHash(s.aid); return; }
+    go(s.aid, 'dissolve', 0.3, 'ease-out', s); }
+  /* the shared Back button (nav/shpnav.js): an open overlay (guide, video) first, then the pages and sections you came through */
+  window.FRNAV = { can: () => !!overlay || stack.length > 0, back: () => { if (overlay) closeOverlay(); else back(); } };
   function setHash(aid) { try { history.replaceState(null, '', '#' + slug(P.artboards[aid].name)); } catch (e) {} try { window.SHPNav && SHPNav.backSync && SHPNav.backSync(); } catch (e) {} }
   // Screen Preview: the address also follows the section you scroll to, so the other screens can follow along
   if (SIM) { let lastA = null; setInterval(() => { try { if (!booted || busy) return; const a = currentAid(); if (a && a !== lastA) { lastA = a; const h = '#' + slug(P.artboards[a].name); if (location.hash !== h) setHash(a); } } catch (e) {} }, 400); }

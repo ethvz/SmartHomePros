@@ -37,10 +37,14 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
   the left edge. Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back (only when there is somewhere to go
-  back to); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
+  back to: the exact last place, see below); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
   full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
+  Back steps through the exact places you were: in the app first (Pitch `fpCanBack`/`fpBack`: Products card, 3D close-up, Why We Win proof,
+  compare brand, tabs, pages, 3D -> tiles; Recruit `FRNAV`: overlays, pages, section jumps), then across apps: each app notes its place
+  (`shpn_last`, Pitch `fpHere()` -> `#go=`) and arriving adds it to `shpn_trail` (sessionStorage). Every Vivint logo goes straight to the
+  Dashboard. On iPads the pages' own back buttons are hidden (Pitch `#bkPill`, "Compare others", the 3D Home's `#back`); iPhones keep them.
   Every menu (Dashboard, Pitch `#drawer`, Recruit `.dw`) is a square, top-to-bottom panel that unrolls out of the bar (clip-path
   reveal, in the bar's black); full screen on an upright iPhone. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
