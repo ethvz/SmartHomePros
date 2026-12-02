@@ -159,6 +159,9 @@
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
     set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
+    ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
+    vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
+    srch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
   function shpBuild() {
@@ -167,17 +170,22 @@
       + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
     var card = dw.querySelector('.shpn-card');
     card.appendChild(selector());
-    var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'On this page'; card.appendChild(lb);
+    var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'Pages'; card.appendChild(lb);
     var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
-    var items = [{ k: 'top', n: 'Apps', go: toTop }];
-    [].forEach.call(document.querySelectorAll('.more .sec[data-k][data-n]'), function (sec) {
-      items.push({ k: sec.dataset.k, n: sec.dataset.n, sec: sec, go: function () { var m = document.querySelector('.more'); if (m && m.classList) m.classList.add('open'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-    });
-    items.push({ k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } });
-    items.push({ k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } });
+    var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
+    var items = [
+      { k: 'ann', n: 'Announcements', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'cal', n: 'Calendar', go: go('cal') },
+      { k: 'calls', n: 'Contacts', go: go('calls') },
+      { k: 'links', n: 'Quick links', go: go('links') },
+      { k: 'vid', n: 'Video library', go: go('videos') },
+      { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
+      { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
+      { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
+    ];
     items.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
-      b.__sec = it.sec; press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, it.k === 'set' ? 120 : 260); }); g.appendChild(b);
+      press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
     });
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
@@ -187,7 +195,6 @@
     if (!dw) shpBuild();
     if (dw.classList.contains('on')) return shpClose();
     /* only the sections that are on the page now (widgets can be turned off or are for admins only) */
-    [].forEach.call(dw.querySelectorAll('.shpn-t'), function (b) { var sc = b.__sec; if (sc) b.hidden = !sc.isConnected || sc.hidden || getComputedStyle(sc).display === 'none'; });
     lastFocus = document.activeElement;
     var card = dw.querySelector('.shpn-card');
     dw.style.visibility = 'visible'; fromBurger(card); dw.style.visibility = '';

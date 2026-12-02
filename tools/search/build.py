@@ -30,7 +30,7 @@ VIS = """()=>{ """ + TXT + """ const v=[...document.querySelectorAll('section.pa
   return { id: s&&s.id, h: s&&T(s.querySelector('h1,h2')), x: T(s), tabs }; }"""
 
 def main():
-    srv = sweep.serve(); B = sweep.BASE; items = []
+    srv = sweep.serve(); B = sweep.BASE; items = []; vids = []
     with sync_playwright() as pw:
         b = pw.chromium.launch(); ctx = b.new_context(viewport={'width': 1180, 'height': 820}, user_agent=sweep.UA_IPAD)
         pg = ctx.new_page(); sweep.sign_in(pg)
@@ -51,6 +51,11 @@ def main():
                 if tk not in ('hero',): items.append({'t': lab, 'p': t, 'g': 'Fast Pitch', 'go': 'pitch:%s/%s' % (k, tk)})
             pg.evaluate("()=>{location.hash=''}")
         items.append({'t': '3D Home', 'g': 'Fast Pitch', 'go': 'pitch:3d', 'x': 'Walk through a 3D home and see every Vivint product where it goes.'})
+        # Fast Pitch's video library, for the Dashboard's Video library page
+        pg.evaluate("()=>{location.hash='#go=videos'}"); pg.wait_for_timeout(1500)
+        for v in pg.evaluate("()=>[...document.querySelectorAll('#p-videos .vl2-c[data-vid]')].map(c=>({t:c.dataset.vt, cat:c.dataset.cat, src:c.dataset.vid, img:(c.querySelector('img')||{}).getAttribute ? c.querySelector('img').getAttribute('src') : ''}))"):
+            vids.append({'t': v['t'], 'app': 'Fast Pitch', 'cat': v['cat'], 'src': 'pitch/' + v['src'], 'img': ('pitch/' + v['img']) if v['img'] else ''})
+        pg.evaluate("()=>{location.hash=''}")
         # ---- Fast Recruit
         P = json.load(open('recruit/proto.json'))
         secs = list(dict.fromkeys((sweep.slug(v['name']), v['name']) for v in P['artboards'].values() if v.get('name')))
@@ -61,7 +66,21 @@ def main():
             items.append({'t': nm, 'g': 'Fast Recruit', 'go': 'recruit:' + sl, 'x': clean(x)[:MAXT]})
         b.close()
     srv.shutdown()
-    out = {'v': 1, 'items': items}
+    # Fast Recruit's videos: its video sections (an mp4 each) and the YouTube films linked from its pages
+    import glob, html as H
+    yt = set()
+    for f in sorted(glob.glob('recruit/boards_*.json')):
+        m = json.load(open(f))['markup']; sec = re.sub(r'^boards_|\.json$', '', os.path.basename(f)).replace('-', ' ')
+        for x in re.finditer(r'vid_[0-9a-f]+\.mp4', m):
+            t = re.sub(r'\s*Video$', '', sec); win = m[max(0, x.start() - 800):x.end() + 800]
+            pm = re.search(r'poster="([^"]+)"', win)
+            vids.append({'t': t, 'app': 'Fast Recruit', 'cat': 'Recruiting videos', 'src': 'recruit/' + x.group(0), 'img': ('recruit/' + pm.group(1)) if pm else '', 'go': 'recruit:' + sweep.slug(sec)})
+        for x in re.finditer(r'href="(https://www\.youtube\.com/watch\?v=([\w-]+))"[^>]*?aria-label="Watch the (\w+): ([^"]+?) \(opens YouTube\)', m):
+            if x.group(2) in yt: continue
+            yt.add(x.group(2))
+            vids.append({'t': H.unescape(x.group(4)), 'app': 'Fast Recruit', 'cat': {'commercial': 'Commercials'}.get(x.group(3), 'Vivint in the news'), 'yt': x.group(2), 'img': 'https://i.ytimg.com/vi/%s/hqdefault.jpg' % x.group(2)})
+    out = {'v': 1, 'items': items, 'vids': vids}
+    print(len(vids), 'videos')
     json.dump(out, open('connect/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(items), 'items,', os.path.getsize('connect/search.json') // 1024, 'KB')
     for it in items:

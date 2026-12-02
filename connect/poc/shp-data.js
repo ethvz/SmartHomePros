@@ -21,7 +21,7 @@
 
   /* ---------- roles, divisions, apps ---------- */
   var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
-  var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph' };
+  var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };
   var ALL_APPS = { pitch: true, recruit: true, pulse: true, book: true };
@@ -377,7 +377,8 @@
       var row = { author: me.id, aud: div ? 'division' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
       /* attachments (photos come in already shrunk): uploaded first, then the post lists them { n: name, u: address, ty: type, sz: bytes } */
       var fl = a.files || [];
-      return Promise.all(fl.map(function (f) { return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
+      return Promise.all(fl.map(function (f) { if (f.u) return Promise.resolve(f);   // already online (an edited built-in one's picture)
+        return B().upload(f).then(function (u) { return { n: f.name || 'File', u: u, ty: f.type || '', sz: f.size || 0 }; }); }))
         .then(function (files) { if (files.length) row.files = files; return B().post(row); }).then(function (r) { D.track('post'); return r; });
     },
     /* admins and up edit (title, words, urgent) and remove any announcement */

@@ -75,7 +75,7 @@
         var txt = w.slice(s, s + 34).join(' '); if (!txt) break;
         var tk = toks(txt), tf = {}; tk.forEach(function (t) { tf[t] = (tf[t] || 0) + 1; });
         Object.keys(tf).forEach(function (t) { df[t] = (df[t] || 0) + 1; });
-        P.push({ i: i, x: txt, tf: tf, n: tk.length }); tl += tk.length; N++;
+        P.push({ i: i, k: s / 20, x: txt, tf: tf, n: tk.length }); tl += tk.length; N++;
         if (s + 34 >= w.length) break;
       }
     });
@@ -117,9 +117,15 @@
         if (p.n < 8) return; var b = best[p.i]; if (!b) return;
         var sc = 0; uq.forEach(function (t) { var f = p.tf[t]; if (!f) return; var idf = Math.log(1 + (I.N - I.df[t] + .5) / (I.df[t] + .5)); sc += idf * f * 2.2 / (f + 1.2 * (.25 + .75 * p.n / I.avg)); });
         if (!sc) return;
-        if (I.items[p.i].tt.some(function (t) { return uq.indexOf(t) >= 0; })) sc += 2.5;
-        if (wantP && p.tf.price) sc += 3;
-        if (wantD && /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d/i.test(p.x)) sc += 1.5;
+        /* it has to be about the thing asked: a subject word on the passage or in its place's name */
+        var subj = uq.filter(function (t) { return t !== 'price' && t !== 'pay'; }), onIt = I.items[p.i].tt.some(function (t) { return subj.indexOf(t) >= 0; });
+        var hits = subj.filter(function (t) { return p.tf[t]; }).length, tt = I.items[p.i].tt;
+        var cover = subj.filter(function (t) { return p.tf[t] || tt.indexOf(t) >= 0; }).length;
+        if (subj.length && cover < Math.ceil(subj.length * (subj.length <= 3 ? 1 : .6))) return;   // every word of a short question (smart + lock, not just smart)
+        if (onIt) sc += 2.5;
+        sc += hits * .8;
+        if (wantP && p.tf.price && (hits || onIt)) sc += 3;
+        if (wantD && /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d/i.test(p.x)) sc += 1.5 + 3 / (1 + p.k);   // the soonest first (the calendar is in date order)
         if (!top || sc > top.s) top = { s: sc, p: p };
       });
       if (top && top.s > 3) ans = { it: I.items[top.p.i], x: snip(top.p.x, uq, wantP), s: top.s };

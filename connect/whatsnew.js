@@ -6,6 +6,8 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-01', t: 'Search or ask', s: 'Search every page of the app from the Dashboard, or ask a question and get the answer from inside the app.', go: 'shp:search' },
+  { d: '2026-12-01', t: 'Manage announcements', s: 'Hold an announcement in All announcements: hide it to the Archive or remove it. The + tile adds a new one. Every event and announcement can be edited.', go: 'shp:ann', lv: 2 },
   { d: '2026-12-01', t: 'Announcements up top', s: 'The Dashboard opens on the five newest announcements: swipe through them, tap one for full screen, then Share it.', go: 'shp:ann' },
   { d: '2026-12-01', t: 'Dated announcements', s: 'Add a date or date range to a new announcement and it goes on the calendar too.', go: 'shp:newann', lv: 2 },
   { d: '2026-12-01', t: 'One Settings button on iPhone', s: 'Tap your photo for Settings; your name at the top opens your account. Fast Pitch\'s Tiles | 3D Home switch moved to the top corner.', go: 'shp:settings' },

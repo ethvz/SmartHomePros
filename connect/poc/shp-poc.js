@@ -306,13 +306,21 @@
   }
   /* edit / remove (admins and up), from the announcement's card in the story viewer (index.html) */
   window.shpcAnnEdit = function (a) { newAnn(a); };
+  window.shpcAnnHide = function (p, on) {
+    if (lv() < 2) return; var key = 'annh:' + p.id;
+    if (window.__annArc) __annArc(p.id, on);
+    (on ? D.calRemove({ key: key }) : D.calRestore(key)).then(function () {
+      toast(on ? 'Hidden · in Archive' : 'Back for everyone', on ? 'Undo' : null, on ? function () { shpcAnnHide(p, false); } : null); calLoad(); },
+      function (x) { if (window.__annArc) __annArc(p.id, !on); toast((x && x.message) || 'Couldn\u2019t ' + (on ? 'hide' : 'unhide') + ' it. Try again.'); });
+  };
   window.shpcAnnDel = function (a, done) {
-    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. This can’t be undone.</p><p class="pz-err" role="alert"></p>' +
+    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone.' + (a.key ? '' : ' This can’t be undone.') + '</p><p class="pz-err" role="alert"></p>' +
       '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-go2" data-no style="flex:1;background:rgba(255,255,255,.12);color:#fff">Keep it</button><button type="button" class="pz-go2" data-yes style="flex:1;background:#ff453a;color:#fff">Remove</button></div>', 'sm');
     var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
     $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
-      D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); }).then(function () { toast('Announcement removed'); },
+      (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
+        : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Announcement removed'); },
         function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
   };
@@ -386,8 +394,12 @@
       e.preventDefault(); if (go.getAttribute('aria-busy')) return;
       var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = whenTxt();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
-      if (!m) { fail('Write a description'); f.elements.body.focus(); return; }
+      if (!m && !(ed && ed.stat)) { fail('Write a description'); f.elements.body.focus(); return; }
       if (wIn && wIn.value.trim() && !wd) { fail('Check the date, or leave it empty'); wIn.focus(); return; }
+      if (ed && ed.stat) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
+        D.post({ title: t, body: m, aud: 'all', urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: [{ n: t, u: ed.img, ty: 'image/webp', sz: 0 }] })
+          .then(function () { return D.calRemove({ key: 'annr:' + ed.stat }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
+          .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
       if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
           .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
@@ -405,13 +417,9 @@
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
-  function annPlus() {
-    var b = $('.brand .annp'), all = $('.brand .annb');
-    if (lv() < 2 || !all) { if (b) b.parentNode.removeChild(b); return; }
-    if (b) return;
-    b = document.createElement('button'); b.type = 'button'; b.className = 'annp'; b.setAttribute('aria-label', 'New announcement'); b.innerHTML = ic('plus');
-    b.addEventListener('click', function (e) { e.stopPropagation(); newAnn(); });
-    all.parentNode.insertBefore(b, all);
+  function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
+    var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
+    window.shpcNewAnn = lv() >= 2 ? function () { newAnn(); } : null;
   }
   function pickRender(box) {
     D.candidates().then(function (ps) {
@@ -979,6 +987,8 @@
     if (p === 'newann') return newAnn();
     if (p === 'settings') return window.shpcSettings && window.shpcSettings();
     if (p === 'ann') { var b = $('.brand .annb'); if (b) b.click(); return; }
+    if (p === 'search') { if (window.shpcSearch) shpcSearch.open(); return; }
+    if (window.shpcPage && shpcPage.has(p)) return shpcPage.open(p);   // the full pages (index.html): cal, calls, links, videos
     var sec = $('.more .sec[data-k="' + p + '"]'); if (sec) { var mo = $('.more'); if (mo) mo.classList.add('open'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
@@ -1022,17 +1032,20 @@
         function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
     };
   }
-  function calAdd(day) {
+  function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
     if (lv() < 2) return;
     var kinds = window.shpcCalKinds ? shpcCalKinds() : [['event', 'Events']];
-    var s = sheet('Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
+    var s = sheet(ev ? 'Edit event' : 'Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
       '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
       '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
-      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Add to calendar</button></form>', 'sm nann');
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ev ? 'Save changes' : 'Add to calendar') + '</button></form>', 'sm nann');
     var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
-    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = 'Add to calendar'; }
+    function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ev ? 'Save changes' : 'Add to calendar'; }
+    if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e;
+      if ($('[data-ck="' + ev.k + '"]', s)) $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.ck === ev.k)); });
+      if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
     s.addEventListener('click', function (e) {
       var k = e.target.closest('[data-ck]'); if (k) { $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); return; }
       var d = e.target.closest('[data-dv]'); if (d) {
@@ -1048,9 +1061,9 @@
       if (!sd) { fail('Pick the day it starts'); return; }
       if (ed && ed < sd) { fail('It can\u2019t end before it starts'); return; }
       var ck = $('[data-ck][aria-checked="true"]', s), divs = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
-      go.setAttribute('aria-busy', 'true'); go.textContent = 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, divs: divs }).then(function () {
-        closeSheet(s); calLoad(); toast('Added to the calendar' + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
+      go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, divs: divs }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key }) : null; }).then(function () {
+        closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
     });
     setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);

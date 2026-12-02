@@ -8,7 +8,7 @@ create table if not exists public.profiles (
   email text not null default '',
   name text not null default '',
   phone text not null default '',
-  division text not null default 'evolution' check (division in ('evolution','puma','coalition','triumph')),
+  division text not null default 'evolution' check (division in ('evolution','puma','coalition','triumph','corporate')),
   role text not null default 'rep' check (role in ('rep','manager','admin','owner')),
   apps jsonb not null default '{"pitch":true,"recruit":true,"pulse":true,"book":true}',
   disabled boolean not null default false,
@@ -37,6 +37,9 @@ $$ select division from public.profiles where id = auth.uid() and not disabled $
 alter table public.profiles add column if not exists badge text not null default '';
 alter table public.profiles drop constraint if exists profiles_badge_fmt;
 alter table public.profiles add constraint profiles_badge_fmt check (badge = '' or badge ~ '^[A-Z0-9-]{3,20}$');
+-- Corporate (2026-12-01): corporate employees helping build the app, not in a sales division
+alter table public.profiles drop constraint if exists profiles_division_check;
+alter table public.profiles add constraint profiles_division_check check (division in ('evolution','puma','coalition','triumph','corporate'));
 create or replace function public.shp_on_signup() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, email, name, phone, badge, division, role)
@@ -44,7 +47,7 @@ begin
     left(coalesce(new.raw_user_meta_data->>'name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'phone', ''), 30),
     case when upper(coalesce(new.raw_user_meta_data->>'badge', '')) ~ '^[A-Z0-9-]{3,20}$' then upper(new.raw_user_meta_data->>'badge') else '' end,
-    case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph') then new.raw_user_meta_data->>'division' else 'evolution' end,
+    case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph','corporate') then new.raw_user_meta_data->>'division' else 'evolution' end,
     case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end)
   on conflict (id) do nothing;
   return new;
@@ -91,13 +94,15 @@ create table if not exists public.announcements (
   id bigint generated always as identity primary key,
   author uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   aud text not null check (aud in ('all','division')),
-  division text check (division in ('evolution','puma','coalition','triumph')),
+  division text check (division in ('evolution','puma','coalition','triumph','corporate')),
   title text not null check (length(title) between 1 and 120),
   body text not null check (length(body) between 1 and 2000),
   urgent boolean not null default false,
   created_at timestamptz not null default now()
 );
 alter table public.announcements enable row level security;
+alter table public.announcements drop constraint if exists announcements_division_check;
+alter table public.announcements add constraint announcements_division_check check (division in ('evolution','puma','coalition','triumph','corporate'));
 drop policy if exists "read announcements" on public.announcements;
 create policy "read announcements" on public.announcements for select to authenticated
   using (public.my_role() is not null and (aud = 'all' or division = public.my_division() or author = auth.uid() or public.my_role() in ('admin','owner')));
