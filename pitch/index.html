@@ -1141,6 +1141,8 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .xw-why:not(.on){display:none}
 .xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
 .xw-go{top:828px!important}
+/* landscape: five pairings (Doorbell) fit beside the headline */
+html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)) button{padding:0 16px 0 8px;gap:8px;font-size:16px}
 .xw-go:not(.on){display:none!important}
 .xw-foot{position:absolute;left:72px;top:846px;display:flex;align-items:center;gap:12px;font-size:18px;color:#8e8e93;opacity:0;transition:opacity .5s .6s}
 .xs[data-vis="1"] .xw-foot{opacity:1}
@@ -6207,7 +6209,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 <style>html.pp #stage{height:var(--H)}</style>
 <link rel="stylesheet" href="pp/shell.css?v=20"><script src="pp/shell.js?v=9" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=6"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=21"><script src="pp/prodB.js?v=4" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=22"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=2"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=3"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=3"><script src="pp/brand.js?v=1" defer></script>

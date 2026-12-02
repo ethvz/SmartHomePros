@@ -478,3 +478,12 @@ html.pp .cmx-hd{gap:18px}
 html.pp .cmx-h{font-size:40px;gap:16px;letter-spacing:-1px}html.pp .cmx-h i{width:46px}
 html.pp .cmx-win>b{font-size:26px;margin-bottom:14px}
 html.pp button.cmx-li{min-height:58px;font-size:17px}
+
+/* Works With on an upright iPhone: the two cards leave room for the + between them (it never sits on a card),
+   and the Doorbell / Outdoor Camera pairings are one row that scrolls sideways (like every other product page), not a grid that ran under the cards */
+html.pp #stage :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p{width:calc(50% - 42px)!important}
+html.pp #stage :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-link{left:calc(50% - 42px)!important;right:calc(50% - 42px)!important}
+html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick{display:flex!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick::-webkit-scrollbar{display:none}
+html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick button{flex:0 0 auto!important}
+html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick button span{overflow:visible;text-overflow:clip}
