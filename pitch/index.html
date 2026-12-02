@@ -1292,6 +1292,7 @@ button.cmx-li .dbci svg{width:12px;height:12px}
 .cmx-vids{display:flex;flex-direction:column;gap:16px}
 .cmx-v{position:relative;overflow:hidden;border-radius:22px;background:#111;flex:none}
 .cmx-v video{position:absolute;max-width:none;object-fit:fill;opacity:0;transition:opacity .4s}.cmx-v video.rdy{opacity:1}
+.cmx.pf .cmx-v>video{visibility:hidden;transition:opacity .4s,visibility 0s .36s}   /* a proof is up: the full comparison clips can never show through it (iOS paints a playing video over its siblings) */
 .cmx-l{position:absolute;left:14px;top:14px;height:34px;padding:0 15px;border-radius:17px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#fff}
 .cmx-v:first-child .cmx-l::before{content:'';width:8px;height:8px;border-radius:50%;background:rgb(5,229,175)}
 body.wcOn #barRight,body.wcOn #bar #hmode{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
@@ -2763,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v430';
+let HW=1376; window.FPV='v431';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -3058,7 +3059,7 @@ function vid(el,src,box,base='assets/oc/'){ if(!src){el.hidden=true;el.pause();e
 function spy(box,onTab){ let last='';
   const tick=()=>{ const secs=[...box.children].filter(x=>!x.hidden&&x.offsetHeight&&x.dataset.t); const br=box.getBoundingClientRect(), mid=br.top+br.height*0.45; let curS=secs[0];
     if(box.__jt){ curS=secs.find(x=>x.dataset.t===box.__jt)||curS; } else for(const x of secs){ if(x.getBoundingClientRect().top<=mid) curS=x; }
-    secs.forEach(x=>{const on=x===curS; if((x.dataset.vis==='1')!==on){x.dataset.vis=on?'1':'0'; x.querySelectorAll('video').forEach(v=>{ if(on&&!v.hidden&&v.__u){v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});} else v.pause(); });}});
+    secs.forEach(x=>{const on=x===curS; if((x.dataset.vis==='1')!==on){x.dataset.vis=on?'1':'0'; x.querySelectorAll('video').forEach(v=>{ if(on&&!v.hidden&&v.__u&&!(v.parentNode.classList.contains('cmx-v')&&v.closest('.cmx.pf'))){v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});} else v.pause(); });}});
     if(curS&&curS.dataset.t!==last){ last=curS.dataset.t; onTab(last); } };
   box.addEventListener('scroll',()=>{ if(box.__jt){ clearTimeout(box.__jtt); box.__jtt=setTimeout(()=>{ box.__jt=null; tick(); },180); } requestAnimationFrame(tick); },{passive:true});
   box.addEventListener('touchstart',()=>{ if(box.__jt){ box.__jt=null; clearTimeout(box.__jtt); } },{passive:true});
@@ -3101,11 +3102,12 @@ function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', v=OC.hist, I=
 const CMXC={oc:{W:1600,H:496,v:[6,80,780,410],c:[812,80,780,410]},db:{W:1240,H:592,v:[3,3,586,585],c:[651,3,586,585]}};
 function cmxCrop(v,r,W,H){ const s=v.style; s.width=(W/r[2]*100)+'%'; s.height=(H/r[3]*100)+'%'; s.left=(-r[0]/r[2]*100)+'%'; s.top=(-r[1]/r[3]*100)+'%'; }
 function cmxSet(x,kind,u,poster){ const C=CMXC[kind], [a,b]=x.querySelectorAll('.cmx-v video'); [[a,C.v],[b,C.c]].forEach(([v,r])=>cmxCrop(v,r,C.W,C.H));
-  [a,b].forEach(v=>{ if(v.__src===u) return; v.__src=u; if(poster){ v.poster=poster; v.classList.add('rdy'); } else { v.removeAttribute('poster'); v.classList.remove('rdy'); v.addEventListener('playing',()=>v.classList.add('rdy'),{once:true}); } v.src=u; });
+  [a,b].forEach(v=>{ if(!v.__pg){ v.__pg=1; v.addEventListener('play',()=>{ if(x.classList.contains('pf')) v.pause(); }); }   /* while a proof is up, nothing may resume the full comparison */
+    if(v.__src===u) return; v.__src=u; if(poster){ v.poster=poster; v.classList.add('rdy'); } else { v.removeAttribute('poster'); v.classList.remove('rdy'); v.addEventListener('playing',()=>v.classList.add('rdy'),{once:true}); } v.src=u; });
   if(!b.__sync){ b.__sync=1; const f=()=>{ if(Math.abs(b.currentTime-a.currentTime)>.1){ try{ b.currentTime=a.currentTime; }catch(e){} } if(a.paused!==b.paused) a.paused?b.pause():b.play().catch(()=>{}); };
     ['play','pause','seeked','timeupdate'].forEach(ev=>a.addEventListener(ev,f)); }
   cmxFit(x); }
-function cmxVids(x){ return x?[...x.querySelectorAll('.cmx-v video')]:[]; }
+function cmxVids(x){ return x?[...x.querySelectorAll('.cmx-v>video')]:[]; }   /* the main clips only, never a proof's own video */
 function cmxPause(x){ cmxVids(x).forEach(v=>{ v.__k=v.__u; v.__u=''; v.pause(); }); }
 function cmxPlay(x,k){ cmxVids(x).forEach(v=>{ v.__u=k||v.__k||v.__u; if(v.__u&&x.closest('[data-vis="1"]')) v.play().catch(()=>{}); }); }
 function cmxFit(x){ if(!x) return; const W=x.clientWidth, H=x.clientHeight, ar=+x.dataset.ar||1; if(!W||!H) return;
