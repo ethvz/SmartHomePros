@@ -74,8 +74,8 @@
       const pp = PP(), home = bar.classList.contains('home'), items = [...rail.children].filter(e => e.matches('.bbtn') && e.id !== 'amtBtn');
       const flat = pp && !home && rail.classList.contains('pnav') && !bar.classList.contains('hx-ctr') && items.length > 0;
       if (rail.classList.contains('pph') !== flat) rail.classList.toggle('pph', flat);
-      /* the pill is 502 wide (492 inside): up to 7 named tabs; more = fixed 58px icon tabs that scroll sideways */
-      const ico = flat && items.length > 7;
+      /* up to 5 named tabs; more = big icon tabs, 5 in view, that scroll sideways */
+      const ico = flat && items.length > 5;
       if (rail.classList.contains('ico') !== ico) rail.classList.toggle('ico', ico);
       if (bar.classList.contains('ppnav') !== flat) bar.classList.toggle('ppnav', flat);
       if (bar.classList.contains('ppnologo')) bar.classList.remove('ppnologo');

@@ -1,11 +1,11 @@
 /* iPhone portrait (html.pp) layout: shell group. Every rule is scoped to html.pp.
    Footer geometry (stage px, set on #stage by pp/shell.js):
      --ppB     bottom clearance for the home indicator (>= 8px)
-     --ppFoot  height kept clear by the footer on section pages (one row of 68px controls + 8px margin)
+     --ppFoot  height kept clear by the footer on section pages (the 76px section pill + 8px margin)
      --ppHomeFoot  same on the Home page, where the footer has two rows
    Every footer control is 68 stage px (44pt on a 390-wide phone) tall; round buttons are 68 wide. */
 
-html.pp #stage{--ppB:8px;--ppFoot:84px;--ppHomeFoot:84px;--ppNavT:84px;--ppE:cubic-bezier(.2,.8,.2,1)}
+html.pp #stage{--ppB:8px;--ppFoot:92px;--ppHomeFoot:84px;--ppNavT:84px;--ppE:cubic-bezier(.2,.8,.2,1)}
 /* --ppNavT: the top band kept by the shared corner (burger + Vivint logo, top left, 8-76) on every section: content left of
    x 240 must start below it; the floating page name (#gTitle) sits right of the corner in that band */
 
@@ -67,19 +67,19 @@ html.pp #bar #prodBtn svg{width:22px!important;height:22px!important}
 html.pp #bar #prodBtn::after{content:"Products";font-size:12px;font-weight:500;line-height:1;color:rgba(255,255,255,.75)}
 
 /* Section nav on section pages: a pill along the footer between Home and Products.
-   Up to 5 sections: equal tabs with names. More: fixed 58px icon tabs that scroll sideways (the current one keeps its
-   name and is scrolled into view), with an edge fade where more tabs hide. */
+   Up to 5 sections: equal tabs with names. More: big icon tabs, exactly 5 in view, that scroll sideways (the current one
+   keeps its name and is scrolled into view), with an edge fade where more tabs hide. */
 html.pp #stage #bar:not(.home) #barRight.pnav.pph{position:absolute!important;top:auto!important;right:auto!important;left:16px!important;bottom:var(--ppB)!important;transform:none!important;
-  flex-direction:row!important;width:calc(100% - 32px)!important;height:68px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
-html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:58px!important;border-radius:29px!important;gap:4px}
+  flex-direction:row!important;width:calc(100% - 32px)!important;height:76px!important;border-radius:38px!important;box-sizing:border-box;margin:0!important;padding:5px!important;gap:2px!important;justify-content:space-between;touch-action:none;animation:none!important}
+html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto!important;min-width:0;height:66px!important;border-radius:33px!important;gap:4px}
 html.pp #bar:not(.home) #barRight.pnav.pph .rdiv{display:none}
 html.pp #barRight.pnav.pph.ico .bbtn span{display:none}
-html.pp #barRight.pnav.pph.ico .bbtn .ic{width:24px!important;height:24px!important}
+html.pp #barRight.pnav.pph.ico .bbtn .ic{width:34px!important;height:34px!important}
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico{justify-content:flex-start;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ppFL,0px),#000 calc(100% - var(--ppFR,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--ppFL,0px),#000 calc(100% - var(--ppFR,0px)),transparent 100%)}
 html.pp #barRight.pnav.pph.ico::-webkit-scrollbar{display:none}
-html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 58px!important;width:58px!important}
-html.pp #barRight.pnav.pph.ico .bbtn.on span{display:block;font-size:11px!important;letter-spacing:-.1px!important;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 calc((100% - 8px)/5)!important;width:calc((100% - 8px)/5)!important;}
+html.pp #barRight.pnav.pph.ico .bbtn.on span{display:block;font-size:15px!important;letter-spacing:-.1px!important;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.pp #bar:not(.home) #barRight.pnav.pph.idle{opacity:1}
 /* the vertical rail that stays (Yard Sign's 2 buttons, next to the centred About/Videos/Yard Sign pill): lower right, just above the footer */
 html.pp #stage #bar:not(.home) #barRight.pnav:not(.pph){top:auto!important;bottom:calc(var(--ppB) + 80px)!important;right:12px!important;left:auto!important;transform:none!important;animation:none!important;width:auto!important;padding:5px!important}
