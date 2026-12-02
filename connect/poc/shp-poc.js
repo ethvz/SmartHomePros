@@ -353,7 +353,7 @@
   }
   window.__annDates = annDates;
   function newAnn(ed) {
-    if (lv() < 2) return;
+    if (lv() < (ed ? 2 : 1)) return;
     var aud = D.audiences(), picked = [];
     var s = sheet(ed ? 'Edit announcement' : 'New announcement', '<form class="pz-nf" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="title" type="text" maxlength="120" autocomplete="off" placeholder="What’s it about?"></label>' +
@@ -419,7 +419,7 @@
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
-    window.shpcNewAnn = lv() >= 2 ? function () { newAnn(); } : null;
+    window.shpcNewAnn = lv() >= 1 ? function () { newAnn(); } : null;
   }
   function pickRender(box) {
     D.candidates().then(function (ps) {
@@ -722,6 +722,7 @@
     var s = sheet('Account settings', '<div class="pz-acct"><div class="pz-ap"><button type="button" class="pz-aph" aria-label="Change profile photo"></button><b class="nm"></b><small></small><div class="pz-apb"></div>' +
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
       row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
+      row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
       '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
@@ -733,7 +734,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="email"] .gt b', s).textContent = ME.email; paintWho(); cacheMe();
+      $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -761,6 +762,7 @@
       if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
         if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
         ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
       else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });
   }
@@ -1233,7 +1235,7 @@
     addEventListener('message', bye);
   }
   D.session().then(function (me) {
-    if (me && !D.recovering) { if (!me.badge && !D.art) signInScreen('badge').then(boot); else boot(me); return; }
+    if (me && !D.recovering) { boot(me); return; }
     if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=2', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
     signInScreen(me ? 'newpw' : null).then(boot);
   });

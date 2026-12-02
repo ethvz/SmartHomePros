@@ -342,6 +342,12 @@ html.lgr{--lgBlur:url(#lgLens) blur(.8px) saturate(1.6) brightness(1.05)}
 .dmPill.on,#card #dmAct button.tog.on{background:linear-gradient(160deg,rgba(5,229,175,.42),rgba(5,229,175,.14))!important;box-shadow:inset 0 0 0 .5px rgba(120,255,220,.7),inset 1.5px 2px 1px -1px rgba(210,255,240,.9),inset 0 0 18px -6px rgba(5,229,175,.7),var(--lgDrop)!important}
 #card #dmAct button.dtr.on{background:linear-gradient(160deg,rgba(255,69,58,.45),rgba(255,59,48,.16))!important;box-shadow:inset 0 0 0 .5px rgba(255,150,140,.7),inset 1.5px 2px 1px -1px rgba(255,220,215,.85),var(--lgDrop)!important}
 #card #dmAct button.pri,.emb #card #cOpen,#cOpen{background:linear-gradient(180deg,rgba(80,255,205,.95),rgba(5,229,175,.92))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,90,65,.3),0 6px 18px -4px rgba(5,229,175,.55)!important;text-shadow:none;color:#04110d!important}
+/* product bar actions: text and shapes only, no pills (like the top buttons); on = green, deterrent on = red, the main action = bold green */
+html body #card #dmAct button:not(#_),html body #card #cOpen:not(#_){background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:rgba(255,255,255,.92)!important;text-shadow:0 1px 4px rgba(0,0,0,.6)!important}
+html body #card #dmAct button.pri:not(#_),html body #card #cOpen:not(#_){color:rgb(80,255,205)!important;font-weight:700!important}
+html body #card #dmAct button.tog.on:not(#_){color:rgb(80,255,205)!important}
+html body #card #dmAct button.dtr.on:not(#_){color:rgb(255,110,100)!important}
+html body #card #dmAct button:active,html body #card #cOpen:active{opacity:.6}
 /* hotspot rings: clear glass beads */
 .hs .dot{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,rgba(255,255,255,.02) 70%)!important;border:0!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset -1px -2px 2px rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.25)!important}
@@ -463,7 +469,8 @@ body.dmMode #cFeatsL{opacity:0!important}
 body.f6 #fScrim{background:linear-gradient(270deg,rgba(6,9,11,.62),rgba(6,9,11,.34) 20%,rgba(6,9,11,0) 40%),linear-gradient(90deg,rgba(6,9,11,.58),rgba(6,9,11,.3) 24%,rgba(6,9,11,0) 44%),linear-gradient(0deg,rgba(6,9,11,.55),rgba(6,9,11,0) 24%)}
 html.rl body.f6 #cFeats{width:min(260px,23vw)}
 @media (max-aspect-ratio:1/1) and (max-width:900px){ #cFeatsL{width:min(230px,29vw);gap:22px} html body.f6 #cFeats{width:min(230px,29vw)} }
-@media (max-aspect-ratio:1/1) and (min-width:521px) and (max-width:900px){ html body.f6 #cFeats .feat p{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important} }   /* a long right list would climb into the title */
+@media (max-aspect-ratio:1/1) and (min-width:701px) and (max-width:900px){ html body.f6 #cFeats .feat p{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important} }   /* a long right list would climb into the title */
+@media (max-aspect-ratio:1/1) and (max-width:700px){ html body.f6 #cFeats .feat p{display:-webkit-box!important;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden!important} }   /* upright phones: up to five lines (the longest lists still clear the product bar) */
 @media (max-aspect-ratio:1/1) and (max-width:520px){   /* phone upright: two columns of titles under the product */
   #cFeatsL{left:18px;right:calc(50% + 5px);top:auto;bottom:calc(var(--featB, 300px) + 6px);width:auto;gap:11px;transform:none}
   #cFeatsL .feat{grid-template-columns:28px 1fr;column-gap:9px;text-align:left;align-items:center;transform:translateY(10px)}

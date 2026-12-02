@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Managers post announcements', s: 'Managers can post announcements to their own division from the + in All announcements.', go: 'shp:newann' },
   { d: '2026-12-02', t: 'Who is on right now', s: 'Admin shows how many people are using the app right now. Tap the number to see who.', go: 'shp:admin' },
   { d: '2026-12-02', t: 'Smoother page changes', s: 'Pages in Fast Pitch and Fast Recruit glide in fully drawn, with no flashes or jumps, and apps open in one smooth motion.', go: 'pitch:home' },
   { d: '2026-12-02', t: 'Automatic offline downloads', s: 'Fast Pitch and Fast Recruit save to your device in the background and stay up to date, no pop-up. Turn it off in Settings.', go: 'shp:settings' },
@@ -28,7 +29,7 @@ window.SHP_WN = [
   { d: '2026-12-01', t: 'Made for iPhone sideways', s: 'Every app fills a sideways iPhone: bigger text and pictures, menus that float, lighter fades.', go: 'recruit:why-vivint' },
   { d: '2026-12-01', t: 'Pinch out to the Dashboard', s: 'On the Fast Pitch or Fast Recruit home screen, pinch in with two fingers to go back to the Dashboard.', go: 'pitch:home' },
   { d: '2026-11-30', t: 'New side bar on iPad', s: 'Menu, Dashboard and back on top, your apps in your order (hold one and drag), your photo opens Settings.', go: 'pitch:home' },
-  { d: '2026-11-30', t: 'Badge ID at sign-in', s: 'Everyone adds their Vivint badge ID when they sign in. Admins see it on each person.', go: 'shp:account' },
+  { d: '2026-11-30', t: 'Badge ID on your account', s: 'New accounts add their Vivint badge ID when they sign up. Admins see it on each person.', go: 'shp:account' },
   { d: '2026-11-30', t: 'Edit and remove announcements', s: 'New announcements show in the header circles. Admins: open one to edit or remove it.', go: 'shp:ann', lv: 2 },
   { d: '2026-11-30', t: 'New comparison layout', s: 'Doorbell and Outdoor Camera: Why We Win list on the left, Vivint footage above the competitor on the right.', go: 'pitch:ocp/cmp' },
   { d: '2026-11-30', t: 'Hub and keypad light bars', s: 'In the 3D Home the LED bar under the Smart Hub and Keypad glows and lights the wall in the arm colour.', go: 'pitch:3d' },

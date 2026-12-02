@@ -56,10 +56,10 @@ Vivint no longer sells solar: never show solar panels or solar products.
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
-  Creating an account asks for the Vivint badge ID (`profiles.badge`; accounts from before badge IDs add it once after
-  signing in); signing in is just email + password. The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
+  Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + password, never a badge
+  screen (older accounts without one can add it in Account settings). The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
-  Admins and up post announcements (title, description, photos/files) from the + beside All announcements. Posted ones join the
+  Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in All announcements. Posted ones join the
   header circles (`window.__annDb`) and open as a card in the story viewer, where admins and up edit or remove them. Ethan's account
   (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`).
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
