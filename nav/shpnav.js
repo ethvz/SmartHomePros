@@ -295,7 +295,7 @@
     dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
       + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
-    var card = dw.querySelector('.shpn-card');
+    var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
     card.appendChild(selector());
     var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'Pages'; card.appendChild(lb);
     var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
@@ -327,7 +327,7 @@
     dw.style.visibility = 'visible'; fromBurger(card); dw.style.visibility = '';
     void card.offsetWidth;
     dw.classList.add('on'); H.classList.add('shpn-open'); if (corner) corner.querySelector('.shpn-burger').setAttribute('aria-expanded', 'true');
-    setTimeout(function () { var c = dw.querySelector('.shpn-app.on') || dw.querySelector('.shpn-x'); try { c.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    setTimeout(function () { try { card.focus({ preventScroll: true }); } catch (e) {} }, 60);   /* (the card itself: no ring on a touch screen; Tab goes on from there) */
   }
   function shpClose() {
     if (!dw || !dw.classList.contains('on')) return;
@@ -376,7 +376,22 @@
   function mountPitch() {
     var d = document.getElementById('drawer'); if (!d || d.querySelector('.shpn-apps')) return !!d;
     var h = d.querySelector('.m2-h'); if (!h) return false;
-    h.after(selector()); return true;
+    h.after(selector());
+    /* the shared menu design (shpnav.css "the menus"): a "Pages" label over the tiles, as on the Dashboard */
+    var g = d.querySelector('.m2-g'); if (g && !d.querySelector('.shpn-plb')) { var lb = document.createElement('div'); lb.className = 'm2-l shpn-plb'; lb.textContent = 'Pages'; g.before(lb); }
+    /* sizes in CSS px: --mu = one CSS px in stage px (the stage is scaled to the screen) */
+    var st = document.getElementById('stage');
+    var mu = function () { var k = st ? st.getBoundingClientRect().width / (st.offsetWidth || 1) : 1; if (k > 0) d.style.setProperty('--mu', (1 / k).toFixed(4) + 'px'); };
+    mu(); addEventListener('resize', function () { setTimeout(mu, 60); });
+    /* on open: re-measure, and mark the page you're on */
+    var mark = function () {
+      if (!document.body.classList.contains('menu')) return; mu();
+      var pg = document.querySelector('#stage .page.on'), cur = pg && pg.id ? pg.id.replace(/^p-/, '') : '';
+      [].forEach.call(d.querySelectorAll('.m2-t[data-go], .m2-s[data-go]'), function (b) { var on = b.dataset.go === cur;
+        if (b.classList.contains('on') !== on) b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    };
+    new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return true;
   }
 
   /* ---------- Fast Recruit: corner + selector in its menu (rebuilt on every open) ---------- */
@@ -400,9 +415,9 @@
     if (!m || !m.classList || !m.classList.contains('dw') || m.classList.contains('shpn')) return;
     m.classList.add('shpn', 'shpn-dwc');
     var inn = m.querySelector('.dw-in'), pn = m.querySelector('.dw-panel'), dock = H.classList.contains('shpn-hasrail');
-    /* iPads: the menu slides out of the side bar (its apps are on the bar); phones keep the app selector at the top */
+    /* iPads: the menu opens beside the side bar; the app selector shows whenever the bar (which has the apps) is hidden */
     if (dock) m.classList.add('shpn-dock');
-    else if (inn && !inn.querySelector('.shpn-apps')) inn.insertBefore(selector(), inn.firstChild);
+    if (inn && !inn.querySelector('.shpn-apps')) inn.insertBefore(selector(), inn.firstChild);
     /* the same layout as Fast Pitch's menu: logo + app name with What's new at the top, home / Custom flow as two tiles,
        then the sections; Video Library, Social media, Feedback as quiet links along the bottom */
     if (pn && inn && !pn.querySelector('.shpn-dwb')) {

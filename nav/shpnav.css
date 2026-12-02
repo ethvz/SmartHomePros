@@ -25,31 +25,6 @@
   --shpn-foot: calc(var(--shpn-b) + var(--shpn-hit));
 }
 
-/* ---------- app selector ---------- */
-.shpn-apps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3em; padding: .3em; border-radius: 1.35em;
-  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); font-size: 15px; flex: none;
-  font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none; }
-.shpn-app { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .32em;
-  min-width: 0; height: 4.1em; padding: 0 .2em; margin: 0; border: 0; border-radius: 1.08em; background: transparent; color: rgba(255, 255, 255, .78);
-  font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
-  transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease; }
-.shpn-app svg { width: 1.55em; height: 1.55em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shpn-app svg .f { fill: currentColor; stroke: none; }
-.shpn-app span { font-size: .74em; font-weight: 500; line-height: 1.08; letter-spacing: -.01em; text-align: center; white-space: normal; max-width: 100%; overflow: hidden; }
-.shpn-app.on { background: rgba(var(--shpn-g), .16); color: rgb(var(--shpn-g)); box-shadow: inset 0 0 0 1px rgba(var(--shpn-g), .42); }
-.shpn-app.on span { font-weight: 600; }
-.shpn-app:active, .shpn-app.pressed { transform: scale(.94); background-color: rgba(255, 255, 255, .1); }
-.shpn-app.on:active, .shpn-app.on.pressed { background-color: rgba(var(--shpn-g), .24); }
-.shpn-app.soon { color: rgba(255, 255, 255, .5); }
-.shpn-app .shpn-ext { position: absolute; top: .45em; right: .45em; width: .7em; height: .7em; stroke-width: 2.4; opacity: .55; }
-.shpn-app .shpn-soon { position: absolute; top: .4em; right: .4em; padding: .1em .36em; border-radius: .5em; font-size: .5em; font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); line-height: 1.3; white-space: nowrap; }
-.shpn-app.busy { color: rgb(var(--shpn-g)); }
-.shpn-app.busy svg { animation: shpnPulse .7s ease-in-out infinite alternate; }
-.shpn-app.nope { animation: shpnNope .36s ease; }
-@keyframes shpnPulse { from { opacity: 1; } to { opacity: .35; } }
-@keyframes shpnNope { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-
 /* ---------- corner: Vivint logo + hamburger ---------- */
 .shpn-corner { position: fixed; left: var(--shpn-l); bottom: var(--shpn-b); z-index: 100001; display: flex; align-items: center; gap: 2px;
   pointer-events: none; -webkit-user-select: none; user-select: none; }
@@ -78,35 +53,262 @@ html.shpn-recruit:has(.navmenu, .pguide) .shpn-corner > button { pointer-events:
 html.shpn-open .shpn-corner { z-index: 99999; }
 .shpn-corner:not(.off) { transition: opacity .25s ease, transform .35s var(--shpn-e); }
 
-/* ---------- menu card (SHP page) ---------- */
-.shpn-dw { position: fixed; inset: 0; z-index: 100000; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff; visibility: hidden; pointer-events: none; }
-.shpn-dw.on { visibility: visible; pointer-events: auto; }
-.shpn-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .3s ease; }
+/* ======================= the menus: ONE design in all three apps =======================
+   Dashboard (.shpn-dw .shpn-card), Fast Pitch (#drawer, in stage px) and Fast Recruit (.dw.shpn-dwc .dw-panel) share it:
+   header (brand mark + app name + close), app selector, small-caps section labels, 52px tiles with an icon chip,
+   40px rows, quiet footer chips. The current app / page / section: a soft green fill, green icon and a hairline ring.
+   Sizes are written in --mu (1 CSS px; Fast Pitch sets it on #drawer to 1 / its stage scale), so all three measure the same
+   on screen. Colours are tokens (--m-*): light mode (Dashboard) only redefines them.
+   Motion: the card fades + grows out of the hamburger's corner (opacity + transform only, 300ms open / 180ms close);
+   reduced motion = a plain fade. Every control presses (scale .97) on touch-down. */
+:root { --mu: 1px; }
+.shpn-dw, #drawer, .dw.shpn-dwc {
+  --m-bg: #141416; --m-line: rgba(255, 255, 255, .08); --m-tile: rgba(255, 255, 255, .06); --m-tilep: rgba(255, 255, 255, .12);
+  --m-chip: rgba(255, 255, 255, .08); --m-tx: #f5f5f7; --m-tx2: rgba(235, 235, 245, .78); --m-tx3: rgba(235, 235, 245, .46);
+  --m-on: rgba(5, 229, 175, .13); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: rgb(5, 229, 175);
+  --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
+  --m-f: 'Vivint Sans', Helvetica, Arial, sans-serif; }
+html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba(14, 18, 22, .045); --m-tilep: rgba(14, 18, 22, .09);
+  --m-chip: rgba(14, 18, 22, .06); --m-tx: rgb(14, 18, 22); --m-tx2: rgba(14, 18, 22, .74); --m-tx3: rgba(14, 18, 22, .46);
+  --m-on: rgba(5, 229, 175, .15); --m-onl: rgba(0, 150, 118, .34); --m-onc: rgba(5, 229, 175, .26); --m-ont: rgb(0, 150, 118);
+  --m-sh: 0 28px 70px rgba(16, 24, 32, .16); --m-scrim: rgba(10, 14, 18, .32); }
+
+/* ---------- app selector ---------- */
+.shpn-apps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(2 * var(--mu)); padding: calc(4 * var(--mu)); margin: 0;
+  border-radius: calc(20 * var(--mu)); background: var(--m-tile, rgba(255, 255, 255, .06)); flex: none; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; }
+.shpn-app { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5 * var(--mu));
+  min-width: 0; height: calc(58 * var(--mu)); padding: 0 calc(2 * var(--mu)); margin: 0; border: 0; border-radius: calc(16 * var(--mu)); background: transparent;
+  color: var(--m-tx2, rgba(255, 255, 255, .78)); font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease; }
+.shpn-app svg { width: calc(22 * var(--mu)); height: calc(22 * var(--mu)); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-app[data-shpn-app="pulse"] > svg:first-child { width: calc(19 * var(--mu)); height: calc(19 * var(--mu)); margin: calc(1.5 * var(--mu)) 0; }
+.shpn-app svg .f { fill: currentColor; stroke: none; }
+.shpn-app span { font-size: calc(11 * var(--mu)); font-weight: 500; line-height: 1.1; letter-spacing: 0; text-align: center; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.shpn-app.on { background: var(--m-on); color: var(--m-ont); box-shadow: inset 0 0 0 1px var(--m-onl); }
+.shpn-app.on span { font-weight: 600; }
+.shpn-app:active, .shpn-app.pressed { transform: scale(.94); background-color: var(--m-tilep); }
+.shpn-app.on:active, .shpn-app.on.pressed { background-color: var(--m-onc); }
+.shpn-app.soon { opacity: .55; }
+.shpn-app .shpn-ext { position: absolute; top: calc(7 * var(--mu)); right: max(calc(5 * var(--mu)), calc(50% - 23 * var(--mu))); width: calc(8 * var(--mu)); height: calc(8 * var(--mu)); stroke-width: 2.4; opacity: .5; }
+.shpn-app .shpn-soon { position: absolute; top: calc(5 * var(--mu)); right: calc(5 * var(--mu)); padding: .1em .36em; border-radius: .5em; font-size: calc(7.5 * var(--mu)); font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--m-ont); background: var(--m-on); line-height: 1.3; white-space: nowrap; }
+.shpn-app.busy { color: var(--m-ont); }
+.shpn-app.busy svg { animation: shpnPulse .7s ease-in-out infinite alternate; }
+.shpn-app.nope { animation: shpnNope .36s ease; }
+@keyframes shpnPulse { from { opacity: 1; } to { opacity: .35; } }
+@keyframes shpnNope { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ---------- scrim ---------- */
+.shpn-dw { position: fixed; inset: 0; z-index: 100000; font-family: var(--m-f); color: var(--m-tx); visibility: hidden; pointer-events: none; transition: visibility 0s .2s; }
+.shpn-dw.on { visibility: visible; pointer-events: auto; transition: none; }
+.shpn-scrim { position: absolute; inset: 0; background: var(--m-scrim); opacity: 0; transition: opacity .2s ease; }
 .shpn-dw.on .shpn-scrim { opacity: 1; }
-.shpn-card { position: absolute; left: var(--shpn-l); bottom: calc(var(--shpn-foot) + 8px); max-height: calc(100% - var(--shpn-t) - var(--shpn-foot) - 8px); width: min(460px, calc(100vw - 2 * var(--shpn-l)));
-  box-sizing: border-box; padding: 20px; border-radius: 30px; background: #121212; box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .06);
-  display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  clip-path: inset(var(--ct, 90%) var(--cr, 80%) var(--cb, 0px) var(--cl, 0px) round 30px); transition: clip-path .42s var(--shpn-e); }
-.shpn-dw.on .shpn-card { clip-path: inset(0 0 0 0 round 30px); transition: clip-path .55s var(--shpn-e); }
-.shpn-card > * { opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
-.shpn-dw.on .shpn-card > * { opacity: 1; transform: none; transition: opacity .4s ease .12s, transform .5s var(--shpn-e) .12s; }
-.shpn-dw.on .shpn-card > .shpn-apps { transition-delay: .15s; }
-.shpn-dw.on .shpn-card > .shpn-lb, .shpn-dw.on .shpn-card > .shpn-g { transition-delay: .2s; }
-.shpn-h { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex: none; }
-.shpn-h svg.lg { height: 22px; width: auto; fill: #fff; flex: none; }
-.shpn-h .sub { font-size: 14px; color: #8e8e93; letter-spacing: .2px; padding-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shpn-x { margin-left: auto; flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #2a2a2c; display: grid; place-items: center; color: #fff; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
-.shpn-x svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; fill: none; pointer-events: none; }
-.shpn-x:active { transform: scale(.9); background: #3a3a3c; }
-.shpn-lb { margin: 20px 0 10px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8e8e93; font-weight: 500; flex: none; }
-.shpn-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; }
-.shpn-t { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; border: 0; border-radius: 20px; background: #1f1f21; color: #fff;
-  font: 500 17px/1.1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.2px; text-align: left; text-decoration: none; cursor: pointer; min-width: 0;
-  -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
-.shpn-t svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shpn-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shpn-t:active { transform: scale(.97); background: #2c2c2e; }
+html.shpn-pitch body #stage #scrim { background: rgba(0, 0, 0, .5) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: opacity .2s ease !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-scrim { background: rgba(0, 0, 0, .5); transition: opacity .2s ease; }
+html.shpn-recruit body .dw.shpn-dwc.drag .dw-scrim { transition: none; }
+
+/* ---------- the card ---------- */
+.shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel {
+  box-sizing: border-box; padding: calc(16 * var(--mu)) calc(16 * var(--mu)) calc(16 * var(--mu)) !important; border: 0 !important; border-radius: calc(28 * var(--mu)) !important;
+  background: var(--m-bg) !important; box-shadow: var(--m-sh), inset 0 0 0 1px var(--m-line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  display: flex !important; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  color: var(--m-tx); font-family: var(--m-f); clip-path: none !important; will-change: auto;
+  opacity: 0; visibility: hidden; transform: scale(.96); transform-origin: var(--m-o, 0 0);
+  transition: opacity .16s ease, transform .2s ease-in, visibility 0s .2s !important; }
+.shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
+  opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .3s var(--m-ease), visibility 0s !important; }
+html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { opacity: 1; visibility: visible; transform: translateX(var(--tx, 0px)); transition: none !important; }
+:is(.shpn-card, #drawer, .dw-panel)::-webkit-scrollbar { display: none; }
+/* (the contents come with the card: no per-item animation) */
+.shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+/* where each card sits; it grows out of its hamburger's corner (--m-o) */
+.shpn-card { position: absolute; left: var(--shpn-l); bottom: calc(var(--shpn-foot) + 8px); max-height: calc(100% - var(--shpn-t) - var(--shpn-foot) - 8px); width: min(440px, calc(100vw - 2 * var(--shpn-l))); }
+html.shpn-home .shpn-card { --m-o: 22px 0; }
+/* Fast Pitch (stage px): beside its footer hamburger; on an iPad with the side bar, hanging from the bar's hamburger; iPhone upright: under the corner */
+html.shpn-pitch body #stage #drawer { --m-o: 0 100%; left: 16px !important; right: auto !important; top: auto !important; bottom: 76px !important; height: auto !important;
+  width: calc(440 * var(--mu)) !important; max-height: calc(100% - 92px) !important; }
+html.shpn-pitch.ipp body #stage #drawer { bottom: 100px !important; max-height: calc(100% - 116px) !important; }
+html.shpn-pitch.shpn-hasrail body #stage #drawer { --m-o: 0 0; left: calc(10 * var(--mu)) !important; top: calc(10 * var(--mu)) !important; bottom: auto !important;
+  max-height: calc(100% - 20 * var(--mu)) !important; }
+html.shpn-pitch.pp body #stage #drawer { --m-o: 0 0; left: 12px !important; right: 12px !important; width: auto !important; top: var(--ppNavT) !important; bottom: auto !important;
+  max-height: calc(100% - var(--ppNavT) - var(--ppFoot) - 4px) !important; }
+/* Fast Recruit: above the corner (bottom left); upright iPhone: under it; iPad with the side bar: beside the bar */
+html.shpn-recruit body .dw.shpn-dwc .dw-panel { --m-o: 0 100%; width: min(440px, calc(100vw - 24px)) !important; height: auto !important; bottom: calc(var(--shpn-foot) + 8px) !important; }
+html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { --m-o: 0 0; top: var(--shpn-head) !important; bottom: max(12px, calc(var(--sab, 0px) + 8px)) !important; }
+html.shpn-recruit body .dw.shpn-dwc.shpn-dock .dw-panel { --m-o: 0 0; left: 10px !important; top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px)) !important;
+  bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important; height: auto !important; width: 440px !important; min-width: 0; }
+html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
+/* while a menu is open the side bar's floating hide/show + back step aside (they would sit on the card's header) */
+html:is(.shpn-open, :has(body.menu)) :is(.shpn-rtg, .shpn-rbk) { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease !important; }
+
+/* ---------- header: brand mark, app name, close ---------- */
+.shpn-h, html.shpn-pitch body #drawer .m2-h, html.shpn-recruit body .dw.shpn-dwc .shpn-dwb {
+  display: flex; align-items: center; gap: calc(10 * var(--mu)) !important; min-height: calc(36 * var(--mu)); margin: 0 0 calc(14 * var(--mu)) !important; padding: 0 !important; flex: none; flex-wrap: nowrap; }
+.shpn-h .shpn-word { font-size: calc(20 * var(--mu)); gap: calc(5 * var(--mu)); color: var(--m-tx); }
+.shpn-h .shpn-word svg { height: calc(18 * var(--mu)); }
+html.lt .shpn-h .shpn-word svg { fill: rgb(0, 150, 118); }
+html.shpn-pitch body #drawer .m2-h img { height: calc(19 * var(--mu)) !important; width: auto; filter: invert(1); flex: none; }
+html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .lg { height: calc(19 * var(--mu)); width: auto; fill: #fff; flex: none; }
+.shpn-h .sub, html.shpn-pitch body #drawer .m2-h .sub, html.shpn-recruit body .dw.shpn-dwc .shpn-dwb > span {
+  font: 500 calc(15 * var(--mu))/1 var(--m-f) !important; letter-spacing: -.01em !important; color: var(--m-tx3) !important; padding: calc(3 * var(--mu)) 0 0 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html.shpn-recruit body .dw.shpn-dwc .shpn-dwb { padding-right: calc(46 * var(--mu)) !important; }   /* (the close button is placed by Recruit's own script) */
+.shpn-x, html.shpn-pitch body #drawer .m2-x, html.shpn-recruit body .dw.shpn-dwc .dw-x {
+  flex: none; margin-left: auto; width: calc(36 * var(--mu)) !important; height: calc(36 * var(--mu)) !important; padding: 0; border: 0 !important; border-radius: 50% !important;
+  background: var(--m-chip) !important; color: var(--m-tx); display: grid !important; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; position: relative;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+.shpn-x::after, html.shpn-pitch body #drawer .m2-x::after, html.shpn-recruit body .dw.shpn-dwc .dw-x::after { content: ''; position: absolute; inset: calc(-5 * var(--mu)); border-radius: 50%; }   /* 46px to hit */
+.shpn-x svg, html.shpn-pitch body #drawer .m2-x svg { width: calc(14 * var(--mu)); height: calc(14 * var(--mu)); stroke: currentColor !important; stroke-width: 2; stroke-linecap: round; fill: none; pointer-events: none; }
+.shpn-x:active, .shpn-x.pressed, html.shpn-pitch body #drawer .m2-x:active, html.shpn-recruit body .dw.shpn-dwc .dw-x:active { transform: scale(.9); background: var(--m-tilep) !important; scale: none; }
+html.shpn-recruit body .dw.shpn-dwc .dw-x { position: absolute !important; left: auto !important; right: calc(16 * var(--mu)) !important; top: calc(16 * var(--mu)) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-x i { width: calc(15 * var(--mu)); height: 2px; margin: -1px 0 0 calc(-7.5 * var(--mu)); }
+html.shpn-recruit body .dw.shpn-dwc .dw-grab { display: none !important; }
+html.shpn-pitch body #drawer .m2-wn { height: calc(36 * var(--mu)); padding: 0 calc(14 * var(--mu)); border-radius: calc(18 * var(--mu)); background: var(--m-chip); font-size: calc(13 * var(--mu)); }
+
+/* ---------- section labels ---------- */
+.shpn-lb, html.shpn-pitch body #drawer .m2-l {
+  margin: calc(18 * var(--mu)) calc(4 * var(--mu)) calc(8 * var(--mu)) !important; padding: 0 !important; flex: none;
+  font: 600 calc(11 * var(--mu))/1.2 var(--m-f) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--m-tx3) !important; }
+
+/* ---------- tiles (the main places) ---------- */
+.shpn-g, html.shpn-pitch body #drawer .m2-g { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--mu)) !important; flex: none; }
+.shpn-t, html.shpn-pitch body #drawer .m2-t, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill {
+  height: calc(52 * var(--mu)) !important; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start; gap: calc(11 * var(--mu)) !important;
+  padding: 0 calc(12 * var(--mu)) 0 calc(10 * var(--mu)) !important; margin: 0; border: 0 !important; border-radius: calc(15 * var(--mu)) !important;
+  background: var(--m-tile) !important; box-shadow: none; color: var(--m-tx) !important; cursor: pointer; text-align: left; text-decoration: none; white-space: nowrap;
+  font: 500 calc(15 * var(--mu))/1.15 var(--m-f) !important; letter-spacing: -.01em !important; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease, box-shadow .15s ease !important; }
+.shpn-t span, html.shpn-pitch body #drawer .m2-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.shpn-t > svg, html.shpn-pitch body #drawer .m2-t .ic, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill > svg:first-child:not(.dw-plus):not(.dw-chev) {
+  box-sizing: content-box; flex: none; width: calc(18 * var(--mu)) !important; height: calc(18 * var(--mu)) !important; padding: calc(6 * var(--mu)); border-radius: calc(10 * var(--mu));
+  background: var(--m-chip); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: none !important; }
+.shpn-t:active, .shpn-t.pressed, html.shpn-pitch body #drawer .m2-t:active, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill:active { transform: scale(.97); background: var(--m-tilep) !important; }
+html.shpn-pitch body #drawer .m2-t.on, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on { background: var(--m-on) !important; box-shadow: inset 0 0 0 1px var(--m-onl) !important; }
+html.shpn-pitch body #drawer .m2-t.on .ic, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on > svg:first-child { background: var(--m-onc); color: var(--m-ont); }
+
+/* ---------- rows (everything else) ---------- */
+html.shpn-pitch body #drawer .m2-sg { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--mu)) calc(8 * var(--mu)) !important; flex: none; }
+html.shpn-pitch body #drawer .m2-s, html.shpn-recruit body .dw.shpn-dwc .dw-s {
+  height: auto !important; min-height: calc(40 * var(--mu)); box-sizing: border-box; display: flex; align-items: center; gap: calc(11 * var(--mu)) !important; padding: 0 calc(10 * var(--mu)) !important;
+  margin: 0; border: 0; border-radius: calc(12 * var(--mu)) !important; background: transparent; color: var(--m-tx2) !important; text-align: left; cursor: pointer;
+  font: 500 calc(14.5 * var(--mu))/1.15 var(--m-f) !important; letter-spacing: -.005em; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease !important; }
+html.shpn-pitch body #drawer .m2-s .ic { width: calc(18 * var(--mu)) !important; height: calc(18 * var(--mu)) !important; flex: none; color: var(--m-tx3); }
+html.shpn-pitch body #drawer .m2-s:active, html.shpn-recruit body .dw.shpn-dwc .dw-s:active { transform: scale(.98); background: var(--m-tile) !important; }
+html.shpn-pitch body #drawer .m2-s.on, html.shpn-recruit body .dw.shpn-dwc .dw-s.cur { background: var(--m-on) !important; color: var(--m-tx) !important; font-weight: 600 !important; }
+html.shpn-pitch body #drawer .m2-s.on .ic { color: var(--m-ont); }
+/* (Fast Recruit's sections sit on its progress line; "Soon" ones dimmed) */
+html.shpn-recruit body .dw.shpn-dwc .dw-s { padding-left: calc(8 * var(--mu)) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-s.hl:not(.cur) { background: var(--m-tile); color: var(--m-tx) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-s.soon { color: var(--m-tx3) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-s i { background: var(--m-bg); }
+html.shpn-recruit body .dw.shpn-dwc .dw-st { width: calc(36 * var(--mu)); height: calc(36 * var(--mu)); }
+/* each page's name over its sections: a section label (still a button: it opens the page) */
+html.shpn-recruit body .dw.shpn-dwc .dw-pt { min-height: calc(36 * var(--mu)); padding: calc(10 * var(--mu)) calc(4 * var(--mu)) calc(4 * var(--mu)) !important; gap: calc(8 * var(--mu)) !important;
+  font: 600 calc(11 * var(--mu))/1.2 var(--m-f) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--m-tx3) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-pt > :is(svg, .vh) { width: calc(15 * var(--mu)); height: calc(15 * var(--mu)); transform: none; color: var(--m-tx3); }
+html.shpn-recruit body .dw.shpn-dwc .dw-grp.here .dw-pt { color: var(--m-tx2) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-grp.here .dw-pt > :is(svg, .vh) { color: var(--m-ont); }
+html.shpn-recruit body .dw.shpn-dwc .dw-pt:active { opacity: .6; }
+html.shpn-recruit body .dw.shpn-dwc .dw-grp + .dw-grp { margin-top: calc(6 * var(--mu)); padding-top: 0; border-top: 0; }
+
+/* ---------- Fast Recruit's own pieces, in the same parts ---------- */
+html.shpn-recruit body .dw.shpn-dwc .dw-in { position: relative !important; inset: auto !important; flex: 1; min-height: 0; padding: 0 !important; display: flex; flex-direction: column; }
+html.shpn-recruit body .dw.shpn-dwc .dw-in > .shpn-apps { margin: 0 0 calc(10 * var(--mu)); }
+html.shpn-recruit body .dw.shpn-dwc .dw-head { position: static !important; inset: auto !important; height: auto !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--mu)); margin: 0 0 calc(12 * var(--mu)); flex: none; }
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-chev { margin-left: auto !important; opacity: .45; }
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill { white-space: normal !important; line-height: 1.1 !important; }   /* ("Create Custom Flow" may take two lines on a phone) */
+/* (Create Custom Flow: its plus becomes the tile's icon chip) */
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-plus { order: -1; box-sizing: content-box; flex: none; margin: 0 !important; width: calc(14 * var(--mu)) !important; height: calc(14 * var(--mu)) !important;
+  padding: calc(8 * var(--mu)); border-radius: calc(10 * var(--mu)); background: var(--m-onc); color: var(--m-ont); stroke: currentColor; }
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-plus path { stroke: currentColor !important; fill: none !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.dw-flow svg path { fill: none !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.dw-flow > svg:first-child path { fill: rgb(var(--acr)) !important; stroke: none; }
+html.shpn-recruit body .dw.shpn-dwc .dw-tools { margin: 0 0 calc(4 * var(--mu)); gap: calc(8 * var(--mu)); }
+html.shpn-recruit body .dw.shpn-dwc :is(.dw-seg, .dw-ed, .dw-reset) { border: 0; box-shadow: none; }
+html.shpn-recruit body .dw.shpn-dwc .dw-seg { padding: calc(3 * var(--mu)); border-radius: calc(16 * var(--mu)); background: var(--m-tile); }
+html.shpn-recruit body .dw.shpn-dwc .dw-seg button { height: calc(28 * var(--mu)); border-radius: calc(13 * var(--mu)); font: 600 calc(12 * var(--mu))/1 var(--m-f); color: var(--m-tx2); }
+html.shpn-recruit body .dw.shpn-dwc .dw-seg button.on { background: var(--m-tilep); color: var(--m-tx); box-shadow: none; }
+html.shpn-recruit body .dw.shpn-dwc :is(.dw-ed, .dw-reset) { height: calc(34 * var(--mu)); padding: 0 calc(14 * var(--mu)); border-radius: calc(17 * var(--mu)); background: var(--m-tile); color: var(--m-tx);
+  font: 600 calc(12.5 * var(--mu))/1 var(--m-f); letter-spacing: 0; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+html.shpn-recruit body .dw.shpn-dwc :is(.dw-ed, .dw-reset, .dw-seg button):active { transform: scale(.95); }
+html.shpn-recruit body .dw.shpn-dwc.edit .dw-ed { background: var(--m-ont); color: #000; }
+html.shpn-recruit body .dw.shpn-dwc .dw-reset.arm { background: #ff5a4f; color: #fff; }
+html.shpn-recruit body .dw.shpn-dwc .dw-main { margin-top: calc(2 * var(--mu)); }
+html.shpn-recruit body .dw.shpn-dwc .dw-pv { border: 0; border-radius: calc(16 * var(--mu)); box-shadow: inset 0 0 0 1px var(--m-line), 0 10px 30px rgba(0, 0, 0, .35); }
+html.shpn-nopv .dw.shpn-dwc .dw-pv { display: none !important; }
+html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: calc(7 * var(--mu)); height: calc(34 * var(--mu)); padding: 0 calc(13 * var(--mu));
+  border: 0; border-radius: calc(17 * var(--mu)); background: var(--m-tile); color: var(--m-tx2); font: 500 calc(13 * var(--mu))/1 var(--m-f); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: var(--m-tilep); }
+html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: calc(16 * var(--mu)); height: calc(16 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- footer: quiet chips, then plain links ---------- */
+html.shpn-pitch body #drawer .m2-f, html.shpn-recruit body .dw.shpn-dwc .dw-foot {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--mu)) !important; margin: calc(14 * var(--mu)) 0 0 !important; padding: calc(12 * var(--mu)) 0 0 !important;
+  border-top: 1px solid var(--m-line); flex: none; font: 500 calc(13 * var(--mu))/1 var(--m-f); color: var(--m-tx3); }
+html.shpn-pitch body #drawer .m2-dl, html.shpn-recruit body .dw.shpn-dwc .dw-u {
+  display: inline-flex; align-items: center; gap: calc(8 * var(--mu)) !important; width: auto; height: calc(36 * var(--mu)) !important; padding: 0 calc(14 * var(--mu)) !important; margin: 0 !important;
+  border: 0; border-radius: calc(18 * var(--mu)) !important; background: var(--m-tile) !important; box-shadow: none !important; color: var(--m-tx) !important; grid-column: auto !important; order: 0 !important;
+  font: 500 calc(13 * var(--mu))/1 var(--m-f) !important; flex-direction: row !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease !important; }
+html.shpn-pitch body #drawer .m2-dl .ic, html.shpn-recruit body .dw.shpn-dwc .dw-u svg { width: calc(16 * var(--mu)) !important; height: calc(16 * var(--mu)) !important; flex: none; color: var(--m-ont); stroke: var(--m-ont); }
+html.shpn-recruit body .dw.shpn-dwc .dw-u span { display: inline !important; }
+html.shpn-pitch body #drawer .m2-dl:active, html.shpn-recruit body .dw.shpn-dwc .dw-u:active { transform: scale(.95); background: var(--m-tilep) !important; }
+html.shpn-pitch body #drawer .m2-f .m2-soc { margin-right: auto !important; }
+html.shpn-pitch body #drawer .m2-f a { position: relative; padding: 0 calc(6 * var(--mu)); color: var(--m-tx3); cursor: pointer; }
+html.shpn-pitch body #drawer .m2-f a::after { content: ''; position: absolute; inset: calc(-12 * var(--mu)) 0; }
+html.shpn-pitch body #drawer .m2-f a:active { color: var(--m-tx); }
+html.shpn-railon body :is(#drawer, .dw.shpn-dwc) .shpn-apps { display: none !important; }   /* (the side bar has the apps; hidden bar: the selector is back) */
+html.shpn-pitch body #drawer .shpn-apps { margin: 0 !important; }
+
+/* keyboard focus: one ring everywhere; none for touch */
+:is(.shpn-card, #drawer, .dw.shpn-dwc) :focus:not(:focus-visible) { outline: none; }
+html .shpn-dw .shpn-card:is(:focus, :focus-visible) { outline: none; }
+html :is(.shpn-card, #drawer, .dw.shpn-dwc) :focus-visible { outline: 2px solid var(--m-ont); outline-offset: 2px; }
+
+/* phones sideways: a wide, short card, so it all shows at once (Dashboard: places in three columns; Fast Recruit: the list beside the rest) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shpn-card, html.shpn-home body .shpn-card { width: min(720px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); padding: 12px 14px 14px !important; }
+  .shpn-h, html.shpn-pitch body #drawer .m2-h { margin-bottom: calc(10 * var(--mu)) !important; min-height: calc(32 * var(--mu)); }
+  .shpn-apps .shpn-app { height: calc(48 * var(--mu)); gap: calc(3 * var(--mu)); }
+  .shpn-apps .shpn-app svg { width: calc(19 * var(--mu)); height: calc(19 * var(--mu)); }
+  .shpn-lb { display: none; }
+  .shpn-card > .shpn-g { margin-top: 10px; }
+  .shpn-g, html.shpn-pitch body #drawer :is(.m2-g, .m2-sg) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shpn-t, html.shpn-pitch body #drawer .m2-t { height: calc(44 * var(--mu)) !important; }
+  .shpn-t > svg, html.shpn-pitch body #drawer .m2-t .ic { padding: calc(4 * var(--mu)); }
+  html.shpn-pitch body #drawer .m2-l { margin: calc(12 * var(--mu)) calc(4 * var(--mu)) calc(6 * var(--mu)) !important; }
+  html.shpn-pitch:not(.shpn-hasrail) body #stage #drawer { width: min(calc(720 * var(--mu)), calc(100% - 32px)) !important; padding: calc(12 * var(--mu)) calc(14 * var(--mu)) !important; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: min(700px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+    top: max(8px, env(safe-area-inset-top, 0px)) !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important; padding: 12px 14px 14px !important; }
+  html.shpn-recruit body .dw.shpn-dwc .shpn-dwb { margin-bottom: 10px !important; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-x { top: 12px !important; right: 14px !important; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-in { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 14px; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-in > * { grid-column: 1; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-in > .dw-main { grid-column: 2; grid-row: 1 / -1; margin: 0; min-height: 0; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-in > .dw-foot { align-self: end; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill { height: 46px !important; }
+}
+/* narrow phones: the tiles' labels keep to one line */
+@media (max-width: 420px) {
+  .shpn-t, html.shpn-pitch body #drawer .m2-t, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill { gap: calc(9 * var(--mu)) !important; padding: 0 calc(8 * var(--mu)) !important; font-size: calc(14 * var(--mu)) !important; }
+  .shpn-t > svg, html.shpn-pitch body #drawer .m2-t .ic, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill > svg:first-child:not(.dw-plus):not(.dw-chev) { padding: calc(5 * var(--mu)); }
+  .shpn-app span { font-size: calc(10.5 * var(--mu)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel { transform: none !important; transition: opacity .15s ease, visibility 0s .15s !important; }
+  .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel { transition: opacity .15s ease, visibility 0s !important; }
+  html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { transform: translateX(var(--tx, 0px)) !important; }
+  .shpn-app, .shpn-x, .shpn-t { transition: background-color .15s ease, color .15s ease; }
+  .shpn-app:active, .shpn-app.pressed, .shpn-x:active, .shpn-t:active, html.shpn-pitch body #drawer :is(.m2-t, .m2-s, .m2-dl, .m2-x):active,
+  html.shpn-recruit body .dw.shpn-dwc :is(.dw-pill, .dw-s, .dw-u, .dw-x, .dw-ed):active { transform: none !important; }
+  .shpn-app.nope { animation: none; }
+  .shpn-app.busy svg { animation-duration: 1.6s; }
+}
 
 /* ---------- toast ---------- */
 .shpn-toast { position: fixed; left: 50%; bottom: calc(var(--shpn-foot) + 18px); z-index: 100002; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 12px 18px; border-radius: 16px;
@@ -120,18 +322,11 @@ html.shpn-open .shpn-corner { z-index: 99999; }
 
 @media (prefers-reduced-motion: reduce) {
   html.shp-sheet .shpn-corner, .shpn-corner.off { transform: none; }
-  .shpn-app, .shpn-corner > button, .shpn-x, .shpn-t { transition: background-color .15s ease, color .15s ease; }
-  .shpn-app:active, .shpn-app.pressed, .shpn-corner > button:active, .shpn-corner > button.pressed, .shpn-x:active, .shpn-t:active { transform: none; }
-  .shpn-app.nope { animation: none; }
-  .shpn-card, .shpn-dw.on .shpn-card { clip-path: none; transition: opacity .2s ease; }
-  .shpn-card { opacity: 0; } .shpn-dw.on .shpn-card { opacity: 1; }
-  .shpn-card > *, .shpn-dw.on .shpn-card > * { transform: none; transition: opacity .2s ease; }
+  .shpn-corner > button { transition: background-color .15s ease; } .shpn-corner > button:active, .shpn-corner > button.pressed { transform: none; }
   .shpn-toast, .shpn-toast.on { transform: translate(-50%, 0); }
-  .shpn-app.busy svg { animation-duration: 1.6s; }
 }
 
 /* ======================= Fast Pitch (html.shpn-pitch): the selector in its menu (stage px) ======================= */
-#drawer .shpn-apps { font-size: 19px; margin: 0 0 16px; }
 #drawer .m2-app { display: none !important; }   /* the selector replaces the old "Switch app" button */
 #bar #homeX { display: none !important; }
 /* landscape / iPad portrait: Compatibility's artwork carries its own title, so the floating page name stays hidden there */
@@ -139,36 +334,11 @@ html:not(.pp) #stage:has(#p-compat.on) #gTitle { opacity: 0 !important; pointer-
 /* the corner in landscape / iPad portrait: glyph 34 + logo 26 stage px = 26 + 20 CSS px on an iPad, as in the other apps */
 html:not(.pp) #burger .ic, html:not(.pp) #burger svg { width: 34px !important; height: 34px !important; }
 html:not(.pp) #bar #barlogo, html:not(.pp) #bar.home #barlogo { height: 26px !important; }
-/* landscape: the menu keeps its height, so its tiles give up a little room to the selector */
-html:not(.pp):not(.ipp) #drawer .shpn-apps { font-size: 17px; margin-bottom: 12px; }
-html:not(.pp) #drawer .shpn-app span { font-size: .92em; }   /* labels ~12 CSS px on an iPad */
-html:not(.pp):not(.ipp) #drawer .m2-t { height: 70px !important; }
-html:not(.pp):not(.ipp) #drawer .m2-s { height: 51px !important; }   /* 40 CSS px tap targets at the 0.795 stage scale */
-html:not(.pp):not(.ipp) #drawer .m2-l { margin: 14px 0 4px !important; }   /* MORE starts with the row icons (padding-left in Fast Pitch) */
-html.pp #drawer .shpn-apps { font-size: 22px; margin: 0 0 14px; }
-html.pp #stage #drawer .m2-t { height: 72px !important; }   /* room for the selector */
-html.pp #stage #drawer .m2-s { height: 62px !important; }   /* 40 CSS px at the phone's 0.65 stage scale */
-html.pp #drawer .m2-l { margin-left: 0 !important; margin-right: 0 !important; padding-left: 10px; }   /* MORE starts with the row icons (rows are padded 10px here) */
-@media (max-height: 700px) { html.pp #drawer .shpn-apps { font-size: 19px; margin-bottom: 10px; } html.pp #stage #drawer .m2-t { height: 60px !important; } html.pp #stage #drawer .m2-s { height: 40px !important; } }
 /* iPad portrait (html.ipp, nav block owned by the shared navigation): footer = the landscape footer (burger + logo bottom left),
    lifted clear of the home indicator; the menu card a little wider. --ippFoot = height kept clear by the footer. */
 html.ipp #stage { --ippFoot: 104px; }
 /* the footer is lifted 20 stage px (16 CSS px) clear of the home-indicator zone */
 html.ipp #stage #bar { bottom: 20px !important; }
-html.ipp #stage #drawer { width: 700px !important; top: auto !important; height: auto !important; bottom: 100px !important; max-height: calc(var(--H) - 116px); overflow-y: auto; }
-html.ipp #drawer .shpn-apps { font-size: 20px; }
-html.ipp #drawer .m2-t { height: 84px !important; }
-html.ipp #drawer .m2-s { height: 56px !important; }   /* 40 CSS px at the 0.721 stage scale */
-html.ipp #drawer .m2-l { margin-left: 0 !important; margin-right: 0 !important; }   /* MORE starts with the row icons */
-html.ipp #drawer .m2-f { margin-top: 18px !important; }
-/* Feedback / Privacy: 15 stage px tall; an invisible hit area makes them 40 CSS px tall at every scale */
-#drawer .m2-f a { position: relative; }
-#drawer .m2-f a::after { content: ''; position: absolute; inset: -18px -10px; }
-html.ipp #drawer .m2-f a::after { inset: -21px -10px; }
-html.pp #drawer .m2-f a::after { inset: -24px -10px; }
-/* phone: the close X is 40 stage px (26 CSS px); a hit area brings it to 40 CSS px */
-html.pp #drawer .m2-x { position: relative; }
-html.pp #drawer .m2-x::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; }
 
 /* ======================= Fast Recruit (html.shpn-recruit) ======================= */
 /* the header's own hamburger + logo move to the corner */
@@ -203,23 +373,8 @@ html.shpn-recruit.shpn-pk.shpn-top .shpn-corner .shpn-logo svg { width: calc(131
 /* upright iPhone: the header's pills (FAQs, Guide, Onboard) start just past the logo */
 html.shpn-recruit.shpn-pk.shpn-top #phdr .ph-scroll { padding-left: calc(var(--shpn-x0, 0px) + 225.1px * var(--shpn-k)); }
 /* its menu: the same card as the others (solid, 30px corners), above the corner, opening out of the hamburger */
-html.shpn-recruit .dw.shpn .dw-panel { height: auto !important; bottom: calc(var(--shpn-foot) + 8px) !important; border-radius: 30px; background: #121212; -webkit-backdrop-filter: none; backdrop-filter: none;
-  border-color: rgba(255, 255, 255, .08); }
-html.shpn-recruit .dw.shpn .dw-in .shpn-apps { font-size: 15px; margin: 0 0 12px; }
-html.shpn-recruit .dw.shpn .dw-panel { width: min(460px, calc(100vw - 24px)) !important; }
 html.shpn-recruit .dw-foot .dw-app { display: none !important; }
 html.shpn-recruit .dw-foot { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-html.shpn-recruit .dw.shpn-rv .dw-panel { transform: none; clip-path: inset(var(--ct, 90%) var(--cr, 80%) var(--cb, 0px) var(--cl, 0px) round 30px); transition: clip-path .42s var(--shpn-e); }
-html.shpn-recruit .dw.shpn-rv.on .dw-panel { clip-path: inset(0 0 0 0 round 30px); transition: clip-path .55s var(--shpn-e); }
-html.shpn-recruit .dw.shpn-rv.drag .dw-panel { transform: translateX(var(--tx, 0px)); clip-path: inset(0 0 0 0 round 30px); transition: none; }
-html.shpn-recruit .dw.shpn-rv .dw-in, html.shpn-recruit .dw.shpn-rv .dw-head { opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
-html.shpn-recruit .dw.shpn-rv.on .dw-in, html.shpn-recruit .dw.shpn-rv.on .dw-head { opacity: 1; transform: none; transition: opacity .4s ease .12s, transform .5s var(--shpn-e) .12s; }
-html.shpn-recruit .dw.shpn-rv.drag .dw-in, html.shpn-recruit .dw.shpn-rv.drag .dw-head { opacity: 1; transform: none; transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  html.shpn-recruit .dw.shpn-rv .dw-panel, html.shpn-recruit .dw.shpn-rv.on .dw-panel { clip-path: none; opacity: 0; transition: opacity .2s ease; }
-  html.shpn-recruit .dw.shpn-rv.on .dw-panel { opacity: 1; }
-  html.shpn-recruit .dw.shpn-rv .dw-in, html.shpn-recruit .dw.shpn-rv .dw-head { transform: none; }
-}
 
 /* ======================= iPhone upright (html.shpn-top, set by shpnav.js): the corner at the TOP left ======================= */
 /* --shpn-top0: the corner's top, below the status bar / Dynamic Island (Recruit's --sat, else the safe area);
@@ -373,20 +528,8 @@ html.shpn-going .shpn-rtg { z-index: 2147483001; }
 .shpn-emb.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
 /* SHP page: the menu drops from the header's menu button (top left) */
 html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top: calc(var(--shpn-hh, 76px) + 6px); bottom: auto; max-height: calc(100% - var(--shpn-hh, 76px) - 18px);
-  width: min(460px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
-/* the selector's labels stay on one line (a wrapped label lifts its icon above the others); phones shrink them to fit */
-.shpn-card .shpn-app span { white-space: nowrap; }
+  width: min(440px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
 .shpn-t[hidden] { display: none; }
-/* phones sideways: a wide, short card (apps on top, the page's places in three columns), so it all shows at once */
-@media (orientation: landscape) and (max-height: 500px) {
-  .shpn-card, html.shpn-home .shpn-card { width: min(720px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); padding: 14px 16px; border-radius: 26px; }
-  .shpn-card .shpn-apps { font-size: 17px; }
-  .shpn-h { margin-bottom: 10px; } .shpn-x { width: 40px; height: 40px; }
-  .shpn-lb { margin: 12px 0 8px; }
-  .shpn-g { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .shpn-t { height: 50px; padding: 0 14px; gap: 10px; font-size: 15px; border-radius: 16px; }
-}
-@media (max-width: 420px) { .shpn-card .shpn-app span { font-size: .66em; } .shpn-card .shpn-t { padding: 0 12px; gap: 10px; } .shpn-card .shpn-t span { font-size: 13px; } }   /* "Announcements" fits a 154px tile */
 /* bar hidden: the app is full width again; Fast Pitch's home title steps right of the floating show button */
 html.shpn-pitch.shpn-hasrail .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }
 /* the early copy of the bar never animates in */
@@ -406,58 +549,11 @@ html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .board button[data-dc
   translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy) - var(--sat, 0px)) * var(--isc, 1) - 130px);
 }
 
-/* ===== the app menus (Fast Pitch #drawer, Fast Recruit .dw) =====
-   iPads: the menu is a panel that slides out of the side bar (same black, full height, its edge flush against the bar), with no
-   app selector (the bar has the apps) and no close button: the hamburger again, or a tap anywhere outside, folds it away. */
+/* ===== the app menus on iPads: the side bar's hamburger opens the same card (see "the menus" above), beside the bar, without the
+   app selector (the bar has the apps); the hamburger again, the close button or a tap outside folds it away. */
 html.shpn-hasrail .shpn-rmenu { transition: background-color .2s ease, color .2s ease, transform .12s ease-out; }
 html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); }
-/* Fast Pitch (stage px) */
-html.shpn-hasrail #drawer .shpn-apps, html.shpn-hasrail #drawer .m2-x { display: none !important; }
-html.shpn-hasrail #stage #drawer { left: 0 !important; top: 0 !important; bottom: 0 !important; width: 560px !important; max-height: none !important; height: auto !important;
-  border-radius: 0 !important; background: #000 !important; box-shadow: 1px 0 0 rgba(255, 255, 255, .08), 30px 0 70px rgba(0, 0, 0, .55) !important;
-  padding: 34px 28px 26px !important; overflow-y: auto; clip-path: inset(0 100% 0 0) !important; visibility: hidden;
-  transition: clip-path .42s cubic-bezier(.22, 1, .36, 1), visibility 0s .42s !important; }
-html.shpn-hasrail body.menu #stage #drawer { clip-path: inset(0 0 0 0) !important; visibility: visible; transition: clip-path .5s cubic-bezier(.22, 1, .36, 1), visibility 0s !important; }
-html.shpn-hasrail #drawer .m2-h { margin-bottom: 26px !important; }
-html.shpn-hasrail #drawer > * { transform: translateX(-14px); }
-html.shpn-hasrail body.menu #drawer > * { transform: none; }
-html.shpn-hasrail #stage #scrim { background: rgba(0, 0, 0, .45) !important; }
 
-/* Fast Recruit (.shpn-dwc: the tidier layout, phones too) */
-.dw.shpn-dwc .dw-panel { display: flex !important; flex-direction: column; }
-.dw.shpn-dwc .shpn-dwb { flex: none; display: flex; align-items: center; gap: 12px; padding: 20px 22px 0; min-height: 40px; }
-.dw.shpn-dwc .shpn-dwb .lg { height: 22px; width: auto; fill: #fff; flex: none; }
-.dw.shpn-dwc .shpn-dwb > span { font-size: 13px; color: #8e8e93; letter-spacing: .2px; padding-top: 4px; white-space: nowrap; }
-.dw.shpn-dwc .shpn-dwb .dw-wn { margin-left: auto; width: auto; height: 34px; padding: 0 14px; border-radius: 17px; background: #2a2a2c; box-shadow: inset 0 0 0 1px rgba(5, 229, 175, .45); color: #fff; font: 500 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; position: relative; }
-.dw.shpn-dwc .shpn-dwb .dw-wn svg { display: none; }
-.dw.shpn-dwc .shpn-dwb .dw-wn .nw { position: absolute; top: -2px; right: -2px; }
-.dw.shpn-dwc:not(.shpn-dock) .shpn-dwb { padding-right: 70px; }   /* (phones: room for the close button) */
-.dw.shpn-dwc .dw-in { position: relative !important; top: auto !important; left: auto; right: auto; bottom: auto; flex: 1; min-height: 0; padding-top: 18px; }
-.dw.shpn-dwc .dw-head { position: static !important; height: auto !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; flex: none; }
-.dw.shpn-dwc .dw-head .dw-pill { height: 52px; border-radius: 16px; border: 0; background: #1c1c1e; justify-content: flex-start; padding: 0 14px; gap: 10px; font: 500 15px/1.1 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff; box-shadow: none; }
-.dw.shpn-dwc .dw-head .dw-pill.on { background: rgba(5, 229, 175, .14); box-shadow: inset 0 0 0 1px rgba(5, 229, 175, .45); }
-.dw.shpn-dwc .dw-head .dw-pill > svg:first-child { width: 20px; height: 20px; }
-.dw.shpn-dwc .dw-head .dw-pill .dw-chev { margin-left: auto !important; opacity: .5; }
-.dw.shpn-dwc .dw-head .dw-pill.dw-create .dw-plus { margin-left: auto; }
-html.shpn-nopv .dw.shpn-dwc .dw-pv { display: none !important; }
-.dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 0; border-radius: 17px; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .78); font: 500 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 80ms ease-out, background-color .15s; }
-.dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: rgba(255, 255, 255, .16); }
-.dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.dw.shpn-dwc .dw-main { margin-top: 2px; }
-.dw.shpn-dwc .dw-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; padding: 12px 2px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
-.dw.shpn-dwc .dw-u { width: auto; height: 32px; padding: 0; background: none; color: #8e8e93; font-size: 13px; gap: 7px; justify-content: flex-start; }
-.dw.shpn-dwc .dw-u svg { width: 16px; height: 16px; }
-.dw.shpn-dwc .dw-u:active { color: #fff; }
-/* iPads: docked to the side bar */
-html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
-.dw.shpn-dock .dw-scrim { background: rgba(0, 0, 0, .45); }
-.dw.shpn-dock .dw-panel { left: 0 !important; top: 0 !important; bottom: 0 !important; height: auto !important; width: calc(560px * var(--shpn-k, .78)) !important; min-width: 360px;
-  border-radius: 0 !important; border: 0 !important; background: #000 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  box-shadow: 1px 0 0 rgba(255, 255, 255, .08), 30px 0 70px rgba(0, 0, 0, .55) !important; transform: translateX(var(--tx, -101%)); transition: transform .42s cubic-bezier(.22, 1, .36, 1); }
-.dw.shpn-dock .shpn-dwb { padding: calc(var(--shpn-rt) + 12px) 24px 0; }
-.dw.shpn-dock .dw-in { padding: 20px 24px max(18px, env(safe-area-inset-bottom, 0px)) !important; }
-.dw.shpn-dock .dw-x, .dw.shpn-dock .dw-grab { display: none !important; }
-.dw.shpn-dwc .dw-u:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 /* show/hide and back: round; transparent liquid-glass circles only while the bar is hidden (floating over the app).
    With the bar open they sit plain on the black bar like its other buttons. */
 html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !important; width: 44px; height: 44px; color: #fff;
@@ -471,18 +567,6 @@ html.shpn-hasrail .shpn-rtg { border-radius: 50% !important; width: 44px; height
 .shpn-rail .shpn-rback svg, html.shpn-hasrail .shpn-rtg svg { width: 21px; height: 21px; }
 html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
 html.shpn-hasrail .shpn-rtg:active { background: rgba(255, 255, 255, .24) !important; }
-/* both app menus: the same docked size (560 stage px, full height, flush to the bar) in one dark gray */
-html.shpn-hasrail { --shpn-mbg: #18181a; }
-html.shpn-hasrail #stage #drawer { background: var(--shpn-mbg) !important; }
-html.shpn-hasrail #drawer .m2-t { background: #262629; }
-html.shpn-hasrail #drawer :is(.m2-t, .m2-s):active { background: #313134; }
-html.shpn-hasrail #drawer :is(.m2-wn, .m2-x) { background: #303033; }
-html.shpn-recruit .dw.shpn.shpn-dock .dw-panel { top: 0 !important; bottom: 0 !important; height: auto !important; width: calc(560px * var(--shpn-k, .78)) !important; min-width: 0;
-  border-radius: 0 !important; background: var(--shpn-mbg) !important; }
-html.shpn-recruit .dw.shpn-dock .dw-head .dw-pill { background: #262629; }
-html.shpn-recruit .dw.shpn-dock.shpn-rv .dw-panel { transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .42s cubic-bezier(.22, 1, .36, 1); }
-html.shpn-recruit .dw.shpn-dock.shpn-rv.on .dw-panel { clip-path: inset(0 0 0 0); transition: clip-path .5s cubic-bezier(.22, 1, .36, 1); }
-html.shpn-recruit .dw.shpn-dock.shpn-rv.drag .dw-panel { transform: translateX(var(--tx, 0px)); clip-path: none; transition: none; }
 /* the four apps sit at the exact middle of the bar (top and bottom groups hold the ends) */
 html.shpn-hasrail .shpn-rail { justify-content: space-between; }
 html.shpn-hasrail .shpn-rapps { position: absolute; left: env(safe-area-inset-left, 0px); right: 0; top: 50%; transform: translateY(-50%); flex: none; }
