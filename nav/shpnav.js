@@ -240,7 +240,8 @@
       [pg].concat([].slice.call(pg.querySelectorAll('*'))).forEach(function (el) {
         if (el.classList.contains('shpn-endpad') || el.clientHeight < 200) return;
         var cs = getComputedStyle(el); if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 4) return;
-        found = true; spacer(el);
+        found = true; if (el.classList.contains('lpage')) return;   /* product pages: full-screen sections that page one by one; the last one is the end (no blank space past it) */
+        spacer(el);
       });
       /* upright layouts: a page whose content runs a little past the footer, with nothing that scrolls, may scroll now */
       if (!found && !pg.__shpnPad && pg.id !== 'p-home') {
