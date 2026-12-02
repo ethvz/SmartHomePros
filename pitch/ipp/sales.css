@@ -26,7 +26,7 @@ html.ipp #p-packages .pk2{left:40px;width:952px;top:calc(var(--isT) - 4px);heigh
 html.ipp #p-packages .pk2::after{content:"Costs assume 60 months, 0% APR";flex:none;text-align:center;font-size:13px;color:#8e8e93}
 html.ipp #p-packages .pk2-r{position:relative;top:auto!important;left:auto;right:auto;height:auto!important;flex:1 1 0;min-height:0;box-sizing:border-box;
   display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:24px;align-items:center;
-  padding:18px 28px 14px 20px;border-radius:30px;background:linear-gradient(180deg,#17171a,#0d0d0f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  padding:18px 28px 14px 20px;border-radius:30px;background:linear-gradient(180deg,#17171a,#0d0d0f);box-shadow:none}
 html.ipp #p-packages .pk-hub{grid-column:1;grid-row:1/3;width:210px;height:141px}
 html.ipp #p-packages .pk-tx{grid-column:2;grid-row:1;width:auto;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:16px}
 html.ipp #p-packages .pk-tx h3{grid-column:1;grid-row:1}
@@ -106,7 +106,7 @@ html.ipp #p-social>img{display:none}
 html.ipp #p-social h2{display:block!important;left:72px;top:max(70px,calc(var(--isT) - 20px));font-size:76px;font-weight:500;letter-spacing:-2px}
 html.ipp #p-social{--cT:calc(var(--isT) + 100px);--th:calc((var(--H) - var(--cT) - var(--isB) - 24px - 24px)/2)}
 html.ipp #p-social .hot{width:444px!important;height:var(--th)!important;border-radius:32px!important;background-color:#111;background-image:var(--soc);background-repeat:no-repeat;
-  background-size:calc(var(--th) * 1.938) auto;box-sizing:border-box;padding:0 calc((444px - var(--th) * .4507)/2);background-origin:border-box;background-clip:content-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+  background-size:calc(var(--th) * 1.938) auto;box-sizing:border-box;padding:0 calc((444px - var(--th) * .4507)/2);background-origin:border-box;background-clip:content-box;box-shadow:none;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 html.ipp #p-social .hot:active{transform:scale(.97)}
 html.ipp #p-social .hot:nth-of-type(odd){left:60px!important}
 html.ipp #p-social .hot:nth-of-type(even){left:528px!important}

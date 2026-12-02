@@ -3,7 +3,7 @@
 #secCalls h2 small { margin-top: 3px; }
 @media (max-width: 380px) { .mcb .s { display: none; } }
 .mcb .s { margin-left: -3px; } /* "More contacts" reads as two words, not two buttons (the flex gap sat between them) */
-.mcb { margin-left: auto; align-self: center; height: 40px; padding: 0 15px 0 12px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 500; letter-spacing: 0; color: rgb(var(--g)); background: rgba(var(--g), .13); box-shadow: inset 0 0 0 1px rgba(var(--g), .28); cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s cubic-bezier(.2,.8,.2,1); position: relative; }
+.mcb { margin-left: auto; align-self: center; height: 40px; padding: 0 15px 0 12px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 500; letter-spacing: 0; color: rgb(var(--g)); background: rgba(var(--g), .13); box-shadow: none; cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s cubic-bezier(.2,.8,.2,1); position: relative; }
 .mcb::after { content: ''; position: absolute; inset: -4px 0; } /* 48px tall touch target */
 .mcb svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .mcb:hover { background: rgba(var(--g), .2); } } .mcb:active { transform: scale(.95); background: rgba(var(--g), .26); transition-duration: .08s; }
@@ -12,7 +12,7 @@
 .mc.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .mc-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .35s; touch-action: none; }
 .mc.on .mc-scrim { opacity: 1; }
-.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(20,22,24,.94); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform; }
+.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(20,22,24,.94); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform; }
 /* phones: full screen, rises from the bottom */
 .mc-pn { inset: 0; transform: translate3d(0, 104%, 0); transition: transform .48s cubic-bezier(.2,.8,.2,1); }
 .mc.on .mc-pn { transform: none; }
@@ -40,7 +40,7 @@
 @media (hover: hover) { .mc-x:hover { background: rgba(255,255,255,.18); } } .mc-x:active { transform: scale(.9); transition-duration: .08s; }
 
 .mc-bar { margin-top: 14px; }
-.mc-q { position: relative; display: flex; align-items: center; height: 46px; border-radius: 14px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); transition: box-shadow .2s, background .2s; }
+.mc-q { position: relative; display: flex; align-items: center; height: 46px; border-radius: 14px; background: rgba(255,255,255,.08); box-shadow: none; transition: box-shadow .2s, background .2s; }
 .mc-q:focus-within { background: rgba(255,255,255,.11); box-shadow: inset 0 0 0 1.5px rgba(var(--g), .7); }
 .mc-q > svg { position: absolute; left: 13px; width: 19px; height: 19px; fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
 .mc-q input { flex: 1; min-width: 0; height: 100%; padding: 0 44px 0 42px; border: 0; outline: 0; background: none; color: #fff; font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
@@ -66,12 +66,12 @@
 .mc-gr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 @media (min-width: 640px) { .mc-gr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1060px) { .mc-gr { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.mc-c { position: relative; border-radius: 18px; padding: 4px 12px 12px; background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); cursor: pointer; transition: background .25s, box-shadow .25s; }
+.mc-c { position: relative; border-radius: 18px; padding: 4px 12px 12px; background: rgba(255,255,255,.055); box-shadow: none; cursor: pointer; transition: background .25s, box-shadow .25s; }
 .mc-c[hidden] { display: none; }
-.mc-c.open { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.mc-c.open { background: rgba(255,255,255,.08); box-shadow: none; }
 .mc.on .mc-c { animation: mcIn .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 22ms + 80ms); }
 @keyframes mcIn { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
-.mc-c.star { background: linear-gradient(135deg, rgba(var(--g), .16), rgba(var(--g), .05)); box-shadow: inset 0 0 0 1px rgba(var(--g), .3); }
+.mc-c.star { background: linear-gradient(135deg, rgba(var(--g), .16), rgba(var(--g), .05)); box-shadow: none; }
 /* header row: the whole card toggles; this button is the keyboard / screen-reader handle */
 .mc-h { width: 100%; height: 52px; padding: 0 2px 0 4px; border: 0; background: none; display: flex; align-items: center; gap: 8px; color: #fff; text-align: left; cursor: pointer; }
 .mc-h h3 { flex: 1; min-width: 0; margin: 0; font-size: 17.5px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 7px; }
@@ -89,7 +89,7 @@
 .mc-b.k-c { background: rgb(var(--g)); }
 .mc-b.k-t { background: rgb(var(--y)); }
 .mc-b.k-e { background: rgba(255,255,255,.9); }
-.mc-b.mc-sv { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.mc-b.mc-sv { color: #fff; background: rgba(255,255,255,.1); box-shadow: none; }
 .mc-b:active { transform: scale(.94); transition-duration: .08s; }
 .mc-b.mc-sv:active { background: rgba(255,255,255,.18); }
 .mc-sv.go { color: #000; background: rgb(var(--g)); box-shadow: none; }

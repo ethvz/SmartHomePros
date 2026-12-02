@@ -7,6 +7,8 @@ Design rules: simple, foolproof navigation with no training needed; premium feel
 use graphics. It must behave like an app, not a website: no text selection, image dragging, callouts or browser zoom
 (the shared `appLock` block in every page). Vivint Sans font, Vivint green rgb(5,229,175), lime rgb(223,255,26).
 Vivint no longer sells solar: never show solar panels or solar products.
+Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
+shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
 ## Layout
 

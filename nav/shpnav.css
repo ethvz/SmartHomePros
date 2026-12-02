@@ -56,7 +56,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
 /* ======================= the menus: ONE design in all three apps =======================
    Dashboard (.shpn-dw .shpn-card), Fast Pitch (#drawer, in stage px) and Fast Recruit (.dw.shpn-dwc .dw-panel) share it:
    header (brand mark + app name + close), app selector, small-caps section labels, 52px tiles with an icon chip,
-   40px rows, quiet footer chips. The current app / page / section: a soft green fill, green icon and a hairline ring.
+   40px rows, quiet footer chips. The current app / page / section: a soft green fill and a green icon (never a fill and a border together).
    Sizes are written in --mu (1 CSS px; Fast Pitch sets it on #drawer to 1 / its stage scale), so all three measure the same
    on screen. Colours are tokens (--m-*): light mode (Dashboard) only redefines them.
    Motion: the card fades + grows out of the hamburger's corner (opacity + transform only, 300ms open / 180ms close);
@@ -85,7 +85,7 @@ html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba
 .shpn-app[data-shpn-app="pulse"] > svg:first-child { width: calc(19 * var(--mu)); height: calc(19 * var(--mu)); margin: calc(1.5 * var(--mu)) 0; }
 .shpn-app svg .f { fill: currentColor; stroke: none; }
 .shpn-app span { font-size: calc(11 * var(--mu)); font-weight: 500; line-height: 1.1; letter-spacing: 0; text-align: center; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.shpn-app.on { background: var(--m-on); color: var(--m-ont); box-shadow: inset 0 0 0 1px var(--m-onl); }
+.shpn-app.on { background: var(--m-on); color: var(--m-ont); box-shadow: none; }
 .shpn-app.on span { font-weight: 600; }
 .shpn-app:active, .shpn-app.pressed { transform: scale(.94); background-color: var(--m-tilep); }
 .shpn-app.on:active, .shpn-app.on.pressed { background-color: var(--m-onc); }
@@ -111,7 +111,7 @@ html.shpn-recruit body .dw.shpn-dwc.drag .dw-scrim { transition: none; }
 /* ---------- the card ---------- */
 .shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel {
   box-sizing: border-box; padding: calc(16 * var(--mu)) calc(16 * var(--mu)) calc(16 * var(--mu)) !important; border: 0 !important; border-radius: calc(28 * var(--mu)) !important;
-  background: var(--m-bg) !important; box-shadow: var(--m-sh), inset 0 0 0 1px var(--m-line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: var(--m-bg) !important; box-shadow: var(--m-sh) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   display: flex !important; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   color: var(--m-tx); font-family: var(--m-f); clip-path: none !important; will-change: auto;
   opacity: 0; visibility: hidden; transform: scale(.96); transform-origin: var(--m-o, 0 0);
@@ -185,7 +185,7 @@ html.shpn-pitch body #drawer .m2-wn { height: calc(36 * var(--mu)); padding: 0 c
   box-sizing: content-box; flex: none; width: calc(18 * var(--mu)) !important; height: calc(18 * var(--mu)) !important; padding: calc(6 * var(--mu)); border-radius: calc(10 * var(--mu));
   background: var(--m-chip); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: none !important; }
 .shpn-t:active, .shpn-t.pressed, html.shpn-pitch body #drawer .m2-t:active, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill:active { transform: scale(.97); background: var(--m-tilep) !important; }
-html.shpn-pitch body #drawer .m2-t.on, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on { background: var(--m-on) !important; box-shadow: inset 0 0 0 1px var(--m-onl) !important; }
+html.shpn-pitch body #drawer .m2-t.on, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on { background: var(--m-on) !important; box-shadow: none !important; }
 html.shpn-pitch body #drawer .m2-t.on .ic, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on > svg:first-child { background: var(--m-onc); color: var(--m-ont); }
 
 /* ---------- rows (everything else) ---------- */
@@ -237,7 +237,7 @@ html.shpn-recruit body .dw.shpn-dwc :is(.dw-ed, .dw-reset, .dw-seg button):activ
 html.shpn-recruit body .dw.shpn-dwc.edit .dw-ed { background: var(--m-ont); color: #000; }
 html.shpn-recruit body .dw.shpn-dwc .dw-reset.arm { background: #ff5a4f; color: #fff; }
 html.shpn-recruit body .dw.shpn-dwc .dw-main { margin-top: calc(2 * var(--mu)); }
-html.shpn-recruit body .dw.shpn-dwc .dw-pv { border: 0; border-radius: calc(16 * var(--mu)); box-shadow: inset 0 0 0 1px var(--m-line), 0 10px 30px rgba(0, 0, 0, .35); }
+html.shpn-recruit body .dw.shpn-dwc .dw-pv { border: 0; border-radius: calc(16 * var(--mu)); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 html.shpn-nopv .dw.shpn-dwc .dw-pv { display: none !important; }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: calc(7 * var(--mu)); height: calc(34 * var(--mu)); padding: 0 calc(13 * var(--mu));
   border: 0; border-radius: calc(17 * var(--mu)); background: var(--m-tile); color: var(--m-tx2); font: 500 calc(13 * var(--mu))/1 var(--m-f); cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -396,7 +396,7 @@ html.shpn-recruit.shpn-top .dw.shpn .dw-panel { top: var(--shpn-head) !important
    status bar + corner so nothing reads through them; on iPad the last section keeps clear of the bottom corner */
 .shpn-corner { border-radius: 26px; transition: background-color .25s ease, box-shadow .25s ease, opacity .25s ease, transform .35s var(--shpn-e); }
 html.shpn-scrolled .shpn-corner { background-color: rgba(18, 20, 22, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgba(0, 0, 0, .35); }
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
 html.shpn-scrolled .shpn-corner::before { opacity: 0; }
 .shpn-strip { position: fixed; left: 0; right: 0; top: 0; height: var(--shpn-head, 0px); z-index: 100000; pointer-events: none; opacity: 0; transition: opacity .3s ease;
   background: rgba(8, 10, 12, .9); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); display: none; }
@@ -473,7 +473,7 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 .shpn-rhome { color: #fff; }
 .shpn-rb:active, .shpn-rb.pressed, .shpn-ra:active, .shpn-ra.pressed, .shpn-rtg:active, .shpn-rtg.pressed { transform: scale(.9); background-color: rgba(255, 255, 255, .1); }
 .shpn-rme { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(var(--shpn-g), .16); color: rgb(var(--shpn-g));
-  box-shadow: 0 0 0 2px #000, 0 0 0 3.5px rgba(255, 255, 255, .22); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+  box-shadow: none; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
 .shpn-rme.shpn-rph { background: #222; }
 .shpn-rme img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .shpn-rme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -484,7 +484,7 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 .shpn-ra svg .f { fill: currentColor; stroke: none; }
 .shpn-ra[data-ra="pulse"] svg { width: 21px; height: 21px; }
 .shpn-ra .shpn-rn { font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-.shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: inset 0 0 0 1px rgba(var(--shpn-g), .38); }
+.shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
 .shpn-ra.shpn-roff { opacity: .4; }
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
@@ -590,7 +590,7 @@ html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e)
 /* drag an app up or down the bar to reorder it */
 .shpn-rapps { touch-action: none; }
 .shpn-ra { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
-.shpn-ra.shpn-rlift { z-index: 2; transition: none !important; background-color: rgba(255, 255, 255, .12); box-shadow: 0 12px 26px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.shpn-ra.shpn-rlift { z-index: 2; transition: none !important; background-color: rgba(255, 255, 255, .12); box-shadow: 0 12px 26px rgba(0, 0, 0, .55); }
 html.shpn-rdrag, html.shpn-rdrag * { cursor: grabbing !important; }
 
 /* pinch in on an app's home screen: the Dashboard sign behind the shrinking app (shpnav.js pinchHome) */
