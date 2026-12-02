@@ -2118,6 +2118,8 @@ html.lt body .hfeat::after { background: linear-gradient(180deg, rgba(242,244,24
 html.lt body .hfeat .fdots i { background: rgba(14,18,22,.22); box-shadow: none; }
 html.lt body .hfeat .fdots .on i { background: rgba(14,18,22,.18); }
 html.lt body .hfeat .fdots b { background: #0e1216; }
+/* light: the footer street fades into the light page at its top, not into black */
+html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4f7, rgba(242,244,247,.5) 45%, rgba(242,244,247,0)); }
 /* pinned header past the announcement photo: a frosted bar in the page's colour; in light mode the logo, title and icons turn black */
 html.shp-hcmp.shpn-float body .hero .brand { background-color: rgba(0,0,0,.62) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4) !important; backdrop-filter: blur(18px) saturate(1.4) !important; box-shadow: 0 1px 0 rgba(255,255,255,.07) !important; }
 html.shp-hcmp body .hero .brand::before { display: none; }
