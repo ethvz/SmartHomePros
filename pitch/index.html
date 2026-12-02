@@ -956,6 +956,17 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .page.on{z-index:2}
 .page.hxout{display:block!important;z-index:1;pointer-events:none}
 .page.on.hxno{animation:none!important}
+/* product pages: edge swipe to the previous / next product (the card that slides in from the edge) */
+#pxPeek{position:fixed;left:0;top:0;z-index:80;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:40px;background:rgba(26,28,28,.74);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.45);
+  color:#fff;font:600 15px/1.15 'Vivint Sans',Helvetica,Arial,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;opacity:0;will-change:transform,opacity;
+  transition:border-color .2s ease,box-shadow .2s ease}
+#pxPeek.on{visibility:visible}
+#pxPeek.r{flex-direction:row-reverse;padding:8px 8px 8px 18px;text-align:right}
+#pxPeek img{width:54px;height:54px;object-fit:contain;border-radius:30px;background:rgba(255,255,255,.07);flex:none}
+#pxPeek small{display:block;margin-bottom:4px;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);transition:color .2s ease}
+#pxPeek.go{border-color:rgba(5,229,175,.7);box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 0 3px rgba(5,229,175,.18)}
+#pxPeek.go small{color:rgb(5,229,175)}
 @keyframes pgIn{from{opacity:0;transform:translate3d(46px,0,0) scale(.985)}to{opacity:1;transform:none}}
 @keyframes pgBack{from{opacity:0;transform:translate3d(-46px,0,0) scale(.985)}to{opacity:1;transform:none}}
 @keyframes pgOut{to{opacity:0;transform:scale(.975)}}
@@ -4161,6 +4172,69 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
   $('#prodBtn').addEventListener('click',e=>{ e.stopPropagation(); sh.classList.contains('on')?close():open(); });
   sh.addEventListener('click',e=>{ if(e.target.closest('.x')||e.target.classList.contains('dim')) return close(); if(e.target.closest('.pi')) setTimeout(close,10); });
   const _g=go; go=function(p){ close(); _g(p); }; }
+
+/* ===== Product pages: swipe in from the left / right edge for the previous / next product =====
+   The page follows the finger (a card with the coming product slides in from that edge); let go past the mark, or flick,
+   and the page glides off while the next product glides in from the other side. Short of it, it springs back. */
+{ const PAGES=['ocp','dbcp','hub','therm','prod'], EDGE=22;
+  const ORD=()=>$$('#psheet .pi').map(b=>b.dataset.pk);
+  const key=()=>cur==='ocp'?(OC.spot?'ocspot':'ocp'):cur==='hub'?'shp2':cur==='prod'?PR.id:cur;
+  const nb=dir=>{ const o=ORD(), i=o.indexOf(key()); return i<0?null:o[(i+dir+o.length)%o.length]; };
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const pk=document.createElement('div'); pk.id='pxPeek'; pk.setAttribute('aria-hidden','true'); document.body.appendChild(pk);
+  let g=null, busy=false, inNav=false;
+  const ok=()=>PAGES.includes(cur)&&!busy&&!document.body.classList.contains('menu')&&!document.body.classList.contains('psopen')&&!document.querySelector('.modal.on');
+  const SR=()=>$('#stage').getBoundingClientRect();
+  const zoneOf=x=>{ const r=SR(); return x>=r.left-2&&x<=r.left+EDGE?'l':x<=r.right+2&&x>=r.right-EDGE?'r':null; };
+  const pageEl=()=>$('#p-'+cur);
+  const z=()=>{ const st=$('#stage'); return (st.getBoundingClientRect().width/st.offsetWidth)||1; };
+  const bar=()=>$('#bar'), barTo=(o,t)=>{ const b=bar(); if(!b) return; b.style.transition=t?'opacity '+t+'s ease':'none'; b.style.opacity=o;
+    if(t){ clearTimeout(b.__ft); b.__ft=setTimeout(()=>{ if(b.style.opacity==='') b.style.transition=''; },t*1000+60); } };
+  const clr=el=>{ if(!el) return; el.style.transition=''; el.style.transform=''; el.style.opacity=''; el.style.animation=''; el.style.willChange=''; };
+  /* the card: the product's picture and name, sliding in from the edge the finger came from */
+  const peekSet=(k,side)=>{ const b=$('#psheet .pi[data-pk="'+k+'"]'), im=b&&b.querySelector('img'), nm=b?b.textContent.trim():'';
+    pk.className='on'+(side==='r'?' r':''); pk.innerHTML=(im?`<img src="${im.getAttribute('src')}" alt="">`:'')+`<div><small>${side==='r'?'Next':'Previous'}</small>${nm}</div>`;
+    const r=SR(); pk.style.transition='none'; pk.__w=pk.offsetWidth; pk.__y=Math.round(r.top+r.height/2-pk.offsetHeight/2); pk.__l=r.left; pk.__r=r.right; };
+  const peekAt=(p,side)=>{ const w=pk.__w, x=side==='l'?pk.__l-w+(w+14)*p:pk.__r-(w+14)*p;
+    pk.style.transform=`translate3d(${Math.round(x)}px,${pk.__y}px,0) scale(${.86+.14*p})`; pk.style.opacity=String(Math.min(1,p*1.8)); };
+  const peekOff=(fly)=>{ pk.style.transition='transform .34s cubic-bezier(.22,1,.36,1), opacity .26s ease, border-color .2s ease';
+    if(fly){ const r=SR(); pk.style.transform=`translate3d(${Math.round(r.left+r.width/2-pk.__w/2)}px,${pk.__y}px,0) scale(1.04)`; pk.style.opacity='0'; }
+    else { pk.style.opacity='0'; pk.classList.remove('go'); }
+    clearTimeout(pk.__t); pk.__t=setTimeout(()=>{ pk.className=''; pk.style.transition=''; },380); };
+  /* open product k in place of this one (Back still goes where it went before) */
+  const nav=k=>{ const L=stack.length; document.body.insertAdjacentHTML('beforeend',`<button hidden ${XGO(k)}></button>`); const b=document.body.lastElementChild; inNav=true; try{ b.click(); } finally{ inNav=false; } b.remove();
+    if(stack.length>=L) stack.splice(L-1,stack.length-L+1,cur); };
+  const commit=(side,dx)=>{ const k=nb(side==='r'?1:-1), el=pageEl(); if(!k||!el) return;
+    const sg=side==='r'?-1:1, W=el.offsetWidth||1376; busy=true;
+    if(RM.matches){ nav(k); peekOff(false); clr(el); barTo('',.2); setTimeout(()=>busy=false,200); return; }
+    peekOff(true); barTo('0',.18);
+    el.style.transition='transform .22s cubic-bezier(.4,0,.9,.6), opacity .22s ease'; el.style.transform=`translate3d(${sg*W*.55}px,0,0) scale(.94)`; el.style.opacity='0';
+    setTimeout(()=>{ clr(el); nav(k); const ne=pageEl(); if(!ne){ busy=false; return; }
+      ne.classList.add('hxno'); ne.style.transition='none'; ne.style.animation='none'; ne.style.willChange='transform,opacity';
+      ne.style.transform=`translate3d(${-sg*W*.4}px,0,0) scale(.97)`; ne.style.opacity='0'; void ne.offsetWidth;
+      requestAnimationFrame(()=>{ ne.style.transition='transform .56s cubic-bezier(.22,1,.36,1), opacity .38s ease'; ne.style.transform=''; ne.style.opacity=''; barTo('',.4);
+        setTimeout(()=>{ clr(ne); ne.classList.remove('hxno'); busy=false; },600); }); },210); };
+  const back=el=>{ if(!el) return; el.style.transition='transform .46s cubic-bezier(.22,1,.36,1), opacity .3s ease'; el.style.transform=''; el.style.opacity='';
+    setTimeout(()=>clr(el),480); peekOff(false); barTo('',.3); };
+  const NOT='button,a,input,select,textarea,[contenteditable],[data-dial],#bar,#barRight,#psheet,:not(html):not(body)[class*="shpn"],#lyBox';
+  addEventListener('pointerdown',e=>{ g=null; if(!e.isPrimary||e.pointerType==='mouse'&&e.button||!ok()) return; const side=zoneOf(e.clientX); if(!side) return;
+    if(e.target.closest&&e.target.closest(NOT)) return;
+    g={id:e.pointerId,side,x0:e.clientX,y0:e.clientY,live:false,v:0,lx:e.clientX,lt:performance.now()}; e.stopPropagation(); },true);
+  addEventListener('touchstart',e=>{ if(!g) return; if(e.touches.length>1){ if(g.live) back(pageEl()); g=null; return; } e.stopPropagation(); },{capture:true,passive:true});
+  addEventListener('pointermove',e=>{ if(!g||e.pointerId!==g.id) return; e.stopPropagation(); const dx=e.clientX-g.x0, dy=e.clientY-g.y0, m=g.side==='l'?dx:-dx;
+    if(!g.live){ if(m>8&&Math.abs(dx)>Math.abs(dy)*1.2){ const k=nb(g.side==='r'?1:-1); if(!k){ g=null; return; } g.live=true; peekSet(k,g.side); const el=pageEl(); if(el){ el.style.transition='none'; el.style.animation='none'; el.style.willChange='transform,opacity'; } }
+      else { if(Math.abs(dy)>12||m<-6) g=null; return; } }
+    const t=performance.now(); if(t>g.lt){ g.v=g.v*.4+((e.clientX-g.lx)/(t-g.lt))*.6; g.lx=e.clientX; g.lt=t; }
+    const W=SR().width, mm=Math.max(0,m), p=Math.min(1,mm/(W*.24)), el=pageEl();
+    if(el&&!RM.matches){ const d=(g.side==='l'?1:-1)*mm*.8/z(); el.style.transform=`translate3d(${d}px,0,0) scale(${1-.05*Math.min(1,mm/W)})`; el.style.opacity=String(1-.3*Math.min(1,mm/W)); }
+    barTo(String(1-.9*Math.min(1,p*1.3)),0); peekAt(RM.matches?1:p,g.side); pk.classList.toggle('go',p>=1); },true);
+  addEventListener('touchmove',e=>{ if(!g) return; e.stopPropagation(); if(g.live&&e.cancelable) e.preventDefault(); },{capture:true,passive:false});
+  const end=e=>{ if(!g||e.pointerId!==g.id) return; e.stopPropagation(); const G=g; g=null; if(!G.live) return;
+    const m=G.side==='l'?e.clientX-G.x0:G.x0-e.clientX, v=G.side==='l'?G.v:-G.v, W=SR().width;
+    if(e.type==='pointerup'&&(m>=W*.24||(v>.6&&m>48))) commit(G.side,m); else back(pageEl()); };
+  addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
+  /* a swipe that moved never counts as a tap on what was under the finger */
+  addEventListener('click',e=>{ if(busy&&!inNav){ e.stopPropagation(); e.preventDefault(); } },true); }
 
 /* ===== Smoke & CO Detector <-> Smoke/CO Monitor (Firefighter): one linked product ===== */
 IP.which='<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/>';
