@@ -151,7 +151,7 @@
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(FAQs)"] { translate: calc(-49.8px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   /* iPad upright, side bar hidden: the header links and Guide / Onboard sit on the floating show / Back / Vivint row, like landscape (hdrRow) */
   /* ...and each section's eyebrow + headline (and its star / Sales rules) start 24pt lower, clear of that row */
-  html.tport.shpn-hasrail:not(.shpn-railon) .board section[id^="sec-"] > .pcont { margin-top: calc(24px / var(--fsc, .75)); }
+  html.tport.shpn-hasrail:not(.shpn-railon) .board section[id^="sec-"] > .pcont { margin-top: calc(var(--edgeT, 0px) + 24px / var(--fsc, .75)); }
   html.tport.shpn-hasrail:not(.shpn-railon) .board section[id^="sec-"] > .favpin > .favw { translate: 0 calc(24px / var(--fsc, .75)); }
   /* never a fill and a border together (Dec 2 2026): filled shapes keep the fill, outline-only shapes keep the outline */
   .board :is([data-name="Average cards"], [data-name="Weekly schedule"]) > div, .board [data-name="Rep cards"] > button, .pguide .pg-panel,
@@ -303,7 +303,7 @@
     background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.4) 55%, rgba(0,0,0,.12) 80%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,.5) 100%); }
   .pcont { position: absolute; left: var(--X, 0px); top: calc(var(--E, 0px) / 2); width: 1466px; transition: translate .55s cubic-bezier(.2,.8,.2,1), scale .55s cubic-bezier(.2,.8,.2,1); }
   html.lite .pcont { transition: none; }
-  html.pph .board section[id^="sec-"] > .pcont { margin-top: var(--edgeT, 0px); }   /* (the page runs under the clock: its content stays below it) */
+  html:is(.pph, .tport) .board section[id^="sec-"] > .pcont { margin-top: var(--edgeT, 0px); }   /* (the page runs under the clock: its content stays below it) */
   html.safe .board [style*="box-shadow"] { box-shadow: none !important; }
   /* phones: colour filters on logos (Awards) make the phone keep an extra copy of each logo; dim them with opacity instead */
   html.lite .board [style*="filter: saturate"], html.lite .board [style*="filter: grayscale"] { filter: none !important; }
@@ -1655,9 +1655,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // the page runs right down to the bottom edge, under the home indicator (no black band there); the bottom controls are
     // lifted clear of the indicator instead (--sab on screen, --sabd in design pixels)
     const safeBot = botInset(); fit.sat = safeTop; fit.sab = safeBot;
-    // upright iPhones: the page runs up under the clock / Dynamic Island too (no black band there): the photos fill the screen edge
+    // upright iPhones and every iPad (Dec 2 2026): the page runs up under the clock / Dynamic Island too (no black band there): the photos fill the screen edge
     // to edge and the header, which already sits below the clock (--sat), floats over them
-    const edge = PHONE && innerHeight > innerWidth, top0 = edge ? 0 : safeTop;
+    const edge = (PHONE && innerHeight > innerWidth) || (!PHONE && Math.min(innerWidth, innerHeight) >= 500), top0 = edge ? 0 : safeTop;
     const vv = window.visualViewport, vw = Math.round((vv && vv.width) || innerWidth || st.clientWidth) - ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0), vh = Math.round(innerHeight || (vv && vv.height) || st.clientHeight) - top0;
     st.style.top = top0 + 'px'; st.style.height = vh + 'px';
     // upright: same landscape content, on a canvas with iPad-portrait proportions (fills an iPad; letterboxed on a phone)
