@@ -197,18 +197,22 @@ grant execute on function public.usage_summary() to authenticated;
 -- ---------- usage insights (2026-12-02): time, sections, Custom flow, devices (nav/shpnav.js SHPTrack) ----------
 -- one row per person, day, app, kind and key; the apps add to it once a minute through shp_track (never written directly).
 -- kind: time (active ms in the app), sec (a section's views n and time ms), flow (Custom flow adds), sess (sessions, k = device),
--- open (app opens), hour (active ms by local hour, k = 0..23), tap (Dashboard taps), err (script errors)
+-- open (app opens), hour (active ms by local hour, k = 0..23), tap (Dashboard taps), err (script errors),
+-- scr (active ms and sessions per screen size + orientation, k = 'iPad 820x1180 P'), ver (active ms and opens per app version),
+-- crash (crashes per section, k = the place), cscr (crashes per screen size + orientation), cver (crashes per app version)
 create table if not exists public.usage_daily (
   user_id uuid not null references public.profiles(id) on delete cascade,
   day date not null,
   app text not null check (app in ('home','pitch','recruit')),
-  kind text not null check (kind in ('time','sec','flow','sess','open','hour','tap','err')),
+  kind text not null check (kind in ('time','sec','flow','sess','open','hour','tap','err','scr','ver','crash','cscr','cver')),
   k text not null default '' check (length(k) <= 80),
   ms bigint not null default 0,
   n int not null default 0,
   primary key (user_id, day, app, kind, k)
 );
 create index if not exists usage_daily_day on public.usage_daily (day);
+alter table public.usage_daily drop constraint if exists usage_daily_kind_check;
+alter table public.usage_daily add constraint usage_daily_kind_check check (kind in ('time','sec','flow','sess','open','hour','tap','err','scr','ver','crash','cscr','cver'));
 alter table public.usage_daily enable row level security;   -- no policies: only the functions below read and write it
 revoke all on public.usage_daily from anon, authenticated;
 
@@ -219,7 +223,7 @@ begin
   for r in select * from jsonb_array_elements(rows) loop
     begin d := (r->>'day')::date; exception when others then continue; end;
     if d is null or d > today + 1 or d < today - 14 then continue; end if;
-    if coalesce(r->>'app','') not in ('home','pitch','recruit') or coalesce(r->>'kind','') not in ('time','sec','flow','sess','open','hour','tap','err') then continue; end if;
+    if coalesce(r->>'app','') not in ('home','pitch','recruit') or coalesce(r->>'kind','') not in ('time','sec','flow','sess','open','hour','tap','err','scr','ver','crash','cscr','cver') then continue; end if;
     insert into public.usage_daily as u (user_id, day, app, kind, k, ms, n)
     values (auth.uid(), d, r->>'app', r->>'kind', left(coalesce(r->>'k',''), 80),
             least(greatest(coalesce((r->>'ms')::bigint, 0), 0), 6 * 3600000), least(greatest(coalesce((r->>'n')::int, 0), 0), 5000))
@@ -250,7 +254,7 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
         count(distinct user_id) filter (where kind = 'time') as users from r group by app) x),
     'secs', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, sum(ms) as ms, count(distinct user_id) as users
         from r where kind = 'sec' group by app, k order by sum(n) desc limit 400) x),
-    'flow', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'flow' group by k order by sum(n) desc limit 60) x),
+    'flow', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'flow' group by k order by sum(n) desc limit 300) x),
     'taps', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'tap' group by k order by sum(n) desc limit 60) x),
     'devs', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'sess' group by k) x),
     'hours', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(ms) as ms from r where kind = 'hour' group by k) x),
@@ -259,6 +263,17 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
     'errs', (select case when (select role from me) in ('admin','owner') then (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, count(distinct user_id) as users
         from r where kind = 'err' group by app, k order by sum(n) desc limit 30) x) else '[]'::jsonb end),
     'sess', (select coalesce(sum(n), 0) from r where kind = 'sess'),
+    -- what works and what doesn't: time and sessions per screen size + orientation and per app version, crashes per section,
+    -- screen and version (rates are worked out on the Admin page), and the crash reports themselves by place and by screen
+    'scr', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(ms) as ms, sum(n) as n, count(distinct user_id) as users from r where kind = 'scr' group by k) x),
+    'ver', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(ms) as ms, sum(n) as n, count(distinct user_id) as users from r where kind = 'ver' group by app, k order by sum(ms) desc limit 60) x),
+    'crash', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, count(distinct user_id) as users from r where kind = 'crash' group by app, k order by sum(n) desc limit 100) x),
+    'cscr', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'cscr' group by k) x),
+    'cver', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, count(distinct user_id) as users from r where kind = 'cver' group by app, k) x),
+    'fbc', (select case when (select role from me) in ('admin','owner') then (select coalesce(jsonb_agg(x), '[]') from (select f.app as a, coalesce(f.place, '') as k, sum(f.n) as n, count(distinct f.author) as users
+        from public.feedback f, me where f.kind = 'crash' and f.last_at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 7), 365))) group by f.app, f.place order by sum(f.n) desc limit 60) x) else '[]'::jsonb end),
+    'fbs', (select case when (select role from me) in ('admin','owner') then (select coalesce(jsonb_agg(x), '[]') from (select coalesce(f.info->>'scr', '') as scr, coalesce(f.model, '') as model, coalesce(f.orientation, '') as o, sum(f.n) as n
+        from public.feedback f where f.kind = 'crash' and f.last_at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 7), 365))) group by 1, 2, 3 order by sum(f.n) desc limit 60) x) else '[]'::jsonb end),
     'today', (select today from me)
   ) $$;
 revoke all on function public.shp_insights(int) from public, anon;
@@ -361,6 +376,9 @@ create table if not exists public.feedback (
   note text, branch text
 );
 create index if not exists feedback_sig on public.feedback (sig) where kind = 'crash';
+-- who sent it (stamped by shp_feedback from the signed-in account, never taken from the device)
+alter table public.feedback add column if not exists email text;
+alter table public.feedback add column if not exists role text;
 alter table public.feedback enable row level security;
 revoke all on public.feedback from anon, authenticated;
 grant select on public.feedback to authenticated;
@@ -390,14 +408,14 @@ begin
   if k <> 'crash' and length(trim(coalesce(f->>'body', ''))) = 0 then return null; end if;
   if (select count(*) from public.feedback where author = auth.uid() and created_at > now() - interval '1 hour') >= 30 then return null; end if;
   if k = 'crash' and s is not null then
-    update public.feedback set n = n + 1, last_at = now(), info = info || jsonb_build_object('last', case when length((f->'info')::text) > 12000 then to_jsonb(left((f->'info')::text, 12000)) else f->'info' end)
+    update public.feedback set n = n + 1, last_at = now(), info = info || jsonb_build_object('people', (select jsonb_agg(distinct v) from jsonb_array_elements(coalesce(info->'people', '[]'::jsonb) || to_jsonb(coalesce(nullif(me.name, ''), me.email))) v)) || jsonb_build_object('last', case when length((f->'info')::text) > 12000 then to_jsonb(left((f->'info')::text, 12000)) else f->'info' end)
       where id = (select id from public.feedback where kind = 'crash' and sig = s and status in ('new','working') order by id desc limit 1) returning id into rid;
     if rid is not null then return rid; end if;
   end if;
-  insert into public.feedback (author, name, division, kind, body, app, place, model, device, screen, orientation, version, info, sig)
-  values (auth.uid(), coalesce(nullif(f->>'name', ''), me.name), me.division, k, left(coalesce(f->>'body', ''), 4000),
+  insert into public.feedback (author, name, email, role, division, kind, body, app, place, model, device, screen, orientation, version, info, sig)
+  values (auth.uid(), coalesce(nullif(me.name, ''), left(f->>'name', 80)), me.email, me.role, me.division, k, left(coalesce(f->>'body', ''), 4000),
     left(f->>'app', 20), left(f->>'place', 200), left(f->>'model', 120), left(f->>'device', 300), left(f->>'screen', 60),
-    left(f->>'orientation', 30), left(f->>'version', 60), case when jsonb_typeof(f->'info') <> 'object' then '{}'::jsonb when length((f->'info')::text) > 20000 then jsonb_build_object('cut', left((f->'info')::text, 20000)) else f->'info' end, s)
+    left(f->>'orientation', 30), left(f->>'version', 60), case when jsonb_typeof(f->'info') <> 'object' then '{}'::jsonb when length((f->'info')::text) > 30000 then jsonb_build_object('cut', left((f->'info')::text, 30000)) else f->'info' end, s)
   returning id into rid;
   return rid;
 end $$;

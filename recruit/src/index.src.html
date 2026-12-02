@@ -149,8 +149,10 @@
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Experience)"] { translate: calc(16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Opportunity)"] { translate: calc(-16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(FAQs)"] { translate: calc(-49.8px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
-  /* iPad upright, side bar hidden: the header links and Guide / Onboard step down under the floating show, Back and Vivint row */
-  html.tport.shpn-hasrail:not(.shpn-railon) .board :is(.ptop, [data-name="Header"]) { translate: 0 calc(50px / var(--fsc, 1)); }
+  /* iPad upright, side bar hidden: the header links and Guide / Onboard sit on the floating show / Back / Vivint row, like landscape (hdrRow) */
+  /* ...and each section's eyebrow + headline (and its star / Sales rules) start 24pt lower, clear of that row */
+  html.tport.shpn-hasrail:not(.shpn-railon) .board section[id^="sec-"] > .pcont { margin-top: calc(24px / var(--fsc, .75)); }
+  html.tport.shpn-hasrail:not(.shpn-railon) .board section[id^="sec-"] > .favpin > .favw { translate: 0 calc(24px / var(--fsc, .75)); }
   /* never a fill and a border together (Dec 2 2026): filled shapes keep the fill, outline-only shapes keep the outline */
   .board :is([data-name="Average cards"], [data-name="Weekly schedule"]) > div, .board [data-name="Rep cards"] > button, .pguide .pg-panel,
   #phdr :is(.ph-prog b.f, .ph-p.g) { border-color: transparent !important; }
@@ -1358,6 +1360,17 @@
   .fp-src { margin: 14px 4px 0; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.4); }
 
   .fav.fexitb svg { width: 12px; height: 12px; }
+  /* ---- Dec 2 2026 (owner) ---- */
+  /* no top / bottom fades anywhere: photos run edge to edge, the header and bottom row float (text keeps its soft shadow) */
+  .board [data-name="Stat stage"] > div::after, .board [data-name="Gallery stage"] > div::after, .board section[id^="sec-"] > div[data-name^="Background"]::after,
+  html.stack .board section[id^="sec-"] > div[data-name^="Background"]::after { background: none !important; }
+  html.pph #phdr.on::before { background: none !important; } #phdr { background: none !important; } html.pph #pband.on { background: none !important; }
+  /* Sales rules: a pill with its name, just left of the star (every size but the upright iPhone, which keeps its header row) */
+  html:not(.pph) .favw { flex-direction: row !important; align-items: center; }
+  html:not(.pph) .favw > .ffp { order: -2; }
+  html:not(.pph) .fav.ffp { width: auto; padding: 0 14px 0 11px; border-radius: 18px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    font: 600 13px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; color: #fff; }
+  html:not(.pph) .fav.ffp span { display: inline; }
   .fav svg path { fill: none; stroke: #fff; stroke-width: 1.7; transition: fill .25s ease, stroke .25s ease; }
   .fav.on { border: 1.5px solid transparent,0.8); background: rgba(var(--acr),0.2); color: rgb(var(--acr)); box-shadow: none; }
   .fav.on svg path { fill: rgb(var(--acr)); stroke: rgb(var(--acr)); }
@@ -2113,6 +2126,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (x1 < -ex || x0 > 1466 + ex || y1 < 0 || y0 > h + ex) return;
       L = Math.min(L, Math.max(-ex, x0)); R = Math.max(R, Math.min(1466 + ex, x1)); T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h + ex, y1)); };
     const walk = n => {
+      if (n.__hr) return;   // (header links / Guide / Onboard placed on the floating row by hdrRow: not page content)
       const tag = n.tagName.toLowerCase();
       if (n.matches('[data-name$="carousel"] button, [data-name="History wheel"] *')) { if (noFull && n.matches('[data-name$="carousel"] button')) { const b = n.getBoundingClientRect(), y0 = (b.top - r0.top) / k0, y1 = y0 + b.height / k0; if (b.height > 2 && y1 > 0 && y0 < h) { T = Math.min(T, Math.max(0, y0)); B = Math.max(B, Math.min(h, y1)); } } return; }   // (parked carousel cards: their height counts, not their reach to the sides)
       const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return;
@@ -2702,6 +2716,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // into the space after the logo, and if that isn't enough its gaps close up
   function hdrRoom(layer) {
     if (!layer || !layer.isConnected) return;
+    { const R0 = document.documentElement; if (R0.classList.contains('tport') && R0.classList.contains('shpn-hasrail') && !R0.classList.contains('shpn-railon')) { layer.querySelectorAll('.board p.hot[data-l0]').forEach(e => { e.style.left = e.dataset.l0; }); return; } }   // (upright iPad, side bar hidden: hdrRow lays the row out)
     const links = [...layer.querySelectorAll('.board p.hot[data-name^="("]')].filter(e => e.offsetWidth && getComputedStyle(e).display !== 'none');
     links.forEach(e => { if (e.dataset.l0) e.style.left = e.dataset.l0; });
     const groups = new Map(); links.forEach(e => { const p = e.parentElement; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(e); });
@@ -6227,6 +6242,45 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   (async()=>{ try{ db=await claude.use('db'); }catch(e){ db=null; } if(!db) return; col=db.collection('layout');
     col.onSnapshot(s=>{ if(s.metadata&&s.metadata.fromCache) return; const seen={}; DBIDS.clear(); s.docs.forEach(d=>{ if(!d.exists) return; seen[d.id]=1; DBIDS.add(d.id); if(drag&&drag.id===d.id) return; const o=Object.assign({},d.data()); delete o.at; L[d.id]=o; }); for(const id in L) if(!seen[id]&&!(drag&&drag.id===id)&&!pend[id]) delete L[id]; write(); pubState(); },()=>{});
     try{ const u=await claude.use('user'); if(u&&await u.canEdit()&&!new URLSearchParams(location.search).has('sim')){ btn.classList.add('show'); simBtn.classList.add('show'); navResume(); try{ mcp=await claude.use('mcp'); }catch(e){ mcp=null; } pubState(); } }catch(e){} })();
+})();
+</script>
+<script>
+/* iPad upright with the Smart Home Pros side bar hidden: everything the landscape header holds (the four page links, Guide, Onboard
+   now) sits on one row with the floating show / Back / Vivint buttons, centred on them: links from just right of the wordmark,
+   Guide + Onboard now at the right edge; the gaps share what is left, and if a narrow iPad has too little room it all shrinks a touch.
+   Translate + scale only (design px): the boxes and the page menus under the links keep their board positions. */
+(function () {
+  var R = document.documentElement, SEL = '.board [data-name="Header"] [data-name^="("], .board [aria-label="Open the recruiting guide"], .board [aria-label="Open the onboarding tool"]';
+  function reset(e) { if (e.__hr) { e.style.translate = ''; e.style.scale = ''; e.style.transformOrigin = ''; e.style.transition = ''; e.__hr = 0; } }
+  function box(e) { if (e.tagName === 'P') { var rg = document.createRange(); rg.selectNodeContents(e); var q = rg.getBoundingClientRect(); if (q.width) return q; } return e.getBoundingClientRect(); }   /* (the links' tap boxes are wider than their words) */
+  function run() {
+    var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
+    var lg = document.querySelector('body > .shpn-rlg');
+    if (window.__noHR) on = false;
+    if (!on || !lg) { els.forEach(reset); return; }
+    var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
+    var nb = R.classList.contains('shpn-noback'), lx = lg.offsetLeft + lg.offsetWidth - (nb ? 106 : 0), cy = lg.offsetTop + lg.offsetHeight / 2, end = innerWidth - 14;
+    layers.forEach(function (list) {
+      list.forEach(function (e) { e.style.transition = 'none'; e.style.translate = '0px 0px'; e.style.scale = ''; e.style.transformOrigin = ''; });   /* (from no translate at all: the board's own one is replaced) */
+      var M = list.filter(function (e) { return e.getBoundingClientRect().width > 0; }).map(function (e) { return { e: e, bs: parseFloat(getComputedStyle(e).scale) || 1, w: box(e).width }; });
+      if (!M.length) return;
+      var isTab = function (m) { return m.e.matches('[data-name^="("]'); };
+      var tabs = M.filter(isTab), gd = M.find(function (m) { return /guide/.test(m.e.getAttribute('aria-label') || ''); }), ob = M.find(function (m) { return /onboarding/.test(m.e.getAttribute('aria-label') || ''); });
+      var tw = tabs.reduce(function (a, m) { return a + m.w; }, 0), bw = (gd ? gd.w : 0) + (ob ? ob.w : 0), start = lx + 18, avail = end - start, G2 = 18, nG = Math.max(1, tabs.length - 1);
+      var sc = 1, g = (avail - tw - bw - 8 - G2) / nG; if (g < 12) { sc = Math.max(.6, (avail - nG * 12 - 8 - G2) / (tw + bw)); g = 12; } g = Math.min(g, 44);
+      /* scale first (about each box's left edge), then measure where the words are and slide them into place */
+      M.forEach(function (m) { m.e.style.transformOrigin = '0px 50%'; m.e.style.scale = (m.bs * sc).toFixed(3); });
+      M.forEach(function (m) { var b = m.e.getBoundingClientRect(); m.r = box(m.e); m.kt = m.e.offsetWidth ? b.width / m.e.offsetWidth / (m.bs * sc) : 1; });   /* (kt: screen px per translate px) */
+      var put = function (m, left) { m.e.style.translate = ((left - m.r.left) / m.kt).toFixed(2) + 'px ' + ((cy - (m.r.top + m.r.height / 2)) / m.kt).toFixed(2) + 'px'; m.e.__hr = 1; };
+      var x = end; if (ob) { x -= ob.r.width; put(ob, x); x -= 8; } if (gd) { x -= gd.r.width; put(gd, x); }
+      tabs.sort(function (a, b) { return a.r.left - b.r.left; }); var tl = start; tabs.forEach(function (m) { put(m, tl); tl += m.r.width + g; });
+    });
+  }
+  var q = 0; function soon() { if (!q) q = requestAnimationFrame(function () { q = 0; run(); }); }
+  addEventListener('resize', soon); addEventListener('orientationchange', function () { setTimeout(soon, 300); }); addEventListener('hashchange', function () { setTimeout(soon, 60); setTimeout(soon, 600); });
+  new MutationObserver(soon).observe(R, { attributes: true, attributeFilter: ['class'] });
+  setInterval(function () { if (!document.hidden && R.classList.contains('tport')) run(); }, 1500);   /* (a new section page brings its own header) */
+  setTimeout(soon, 400);
 })();
 </script>
 </body>

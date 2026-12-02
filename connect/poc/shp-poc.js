@@ -534,9 +534,9 @@
   }
   var INSAPP = [['pitch', 'Fast Pitch'], ['recruit', 'Fast Recruit'], ['home', 'Dashboard']];
   /* a one-measure bar list: name, bar, value (the bar is the share of the largest) */
-  function ibars(list, val, lab, sub, cls) {
-    var mx = Math.max.apply(null, list.map(val).concat([1]));
-    return '<div class="pz-ibl' + (cls ? ' ' + cls : '') + '">' + list.map(function (x, i) { return '<div class="pz-ibr" title="' + esc(lab(x) + ' · ' + sub(x)) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(lab(x)) + '</span><span class="b"><i style="--v:' + (val(x) / mx).toFixed(3) + '"></i></span><span class="v">' + sub(x) + '</span></div>'; }).join('') + '</div>';
+  function ibars(list, val, lab, sub, cls, rc, mx) {
+    mx = mx || Math.max.apply(null, list.map(val).concat([1]));
+    return '<div class="pz-ibl' + (cls ? ' ' + cls : '') + '">' + list.map(function (x, i) { return '<div class="pz-ibr' + (rc ? ' ' + (rc(x, i) || '') : '') + '" title="' + esc(lab(x) + ' · ' + sub(x)) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(lab(x)) + '</span><span class="b"><i style="--v:' + Math.min(1, val(x) / mx).toFixed(3) + '"></i></span><span class="v">' + sub(x) + '</span></div>'; }).join('') + '</div>';
   }
   function csv(rows) { return rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n'); }
   function saveFile(name, text) {
@@ -544,14 +544,65 @@
     if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { navigator.share({ files: [f] }).catch(function () {}); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  /* every place in the apps, so "Used least" lists the ones nobody opened too. Fast Pitch: its pages (the names pitch/index.html
+     __fpWhere gives, before ' › tab'); Fast Recruit: its sections and the ones that can go in a Custom flow, read from
+     recruit/proto.json (the same way recruit's FR.snapshot and favName name them), or this copy if that can't load */
+  var FP_PAGES = ['Home', '3D Home', 'Outdoor Camera Pro', 'Doorbell Camera Pro', 'Smart Hub', 'Smart Thermostat', 'Indoor Camera Pro', 'Motion Sensor', 'Glass Break Detector', 'Door & Window Sensor', 'Water Sensor',
+    'Smoke & CO Detector', 'Firefighter', 'Emergency Pendant', 'Key Fob', 'Chime Extender', 'Keypad', 'App', 'Smart Lock', 'Smart Plug', 'Smart Garage Door Controller', 'About Vivint', 'AI detection', 'Awards',
+    'Bird’s-eye view', 'Buyouts', 'Comparisons', 'Compatibility', 'Vivint Gives', 'History', 'Install', 'Map', 'Military', 'Monitoring', 'Moves', 'NRG', 'Packages', 'Patents', 'Playback', 'PreView',
+    'Protection', 'PSA', 'Reviews', 'Yard sign', 'Social', 'Verify', 'Videos', 'What’s New'];
+  var FR_MENU = { 'Main.dc.html': 'Home', 'Why-Vivint.dc.html': 'Why Vivint', 'Experience.dc.html': 'Experience', 'Opportunity.dc.html': 'Opportunity', 'FAQs.dc.html': 'FAQs' };
+  var FR_COPY = [['Main.dc.html', 'Recruiting Home'], ['Recruiting-Guide.dc.html', 'Recruiting Guide'], ['Snoop-Dogg-Video.dc.html', 'Snoop Dogg Video'], ['GotG-Video.dc.html', 'GotG Video'], ['Welcome-Video.dc.html', 'Welcome Video'],
+    ['Why-Vivint.dc.html', 'Why Vivint', 'History', 'Awards', 'NRG', 'Marketing', 'Products', 'Package Costs', 'Sales Tools'],
+    ['Experience.dc.html', 'Experience', 'Job Description', 'Keys to Success', 'Growth', 'Environment', 'Travel', 'Housing', 'Schedule', 'Freedom', 'Incentive Trips', 'Guests', 'Campus'],
+    ['Opportunity.dc.html', 'Opportunity', 'US Salaries by Age', 'Career Comparison', 'Summer Job Comparison', 'Hourly Comparison', 'Rookie Scenarios', 'Preseason Projections', 'Averages', '5 Streams of Income',
+      'Commission Calculator', 'Override Calculator', 'Retirement Calculator', '3 Year Plan', 'Path to Progression'], ['FAQs.dc.html', 'FAQs']];
+  var FRK = null;
+  function frKnown() {
+    if (FRK) return Promise.resolve(FRK);
+    function build(B) {   /* B: [[file, section names (coming-soon ones left out)…]] */
+      var secs = [], flow = [];
+      B.forEach(function (b) { var fn = b[0], n = b.slice(1), pg = FR_MENU[fn] || n[0]; n.forEach(function (x, i) { secs.push(i === 0 ? pg : pg + ' › ' + x);
+        if (FR_MENU[fn] && fn !== 'Main.dc.html' && !(i === 0 && n.length > 1)) flow.push(pg + ' › ' + x); }); });
+      return { secs: secs, flow: flow };
+    }
+    var copy = build(FR_COPY);
+    return fetch('recruit/proto.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var B = Object.keys(d.boards || {}).map(function (fn) { return [fn].concat(((d.boards[fn] || {}).sections || []).map(function (x) { return x.ph ? null : x.name; })); })
+        .filter(function (b) { return b[1]; }).map(function (b) { return b.filter(function (x) { return x !== null; }); });
+      FRK = B.length ? build(B) : copy; return FRK;
+    }).then(null, function () { FRK = copy; return FRK; });
+  }
+  /* screen key from nav/shpnav.js SHPTrack ('iPad 820x1180 P') in words */
+  function scrName(k) { var m = /^(\w+) (\d+)x(\d+) ([LP])$/.exec(k || ''); if (!m) return { n: k || 'Unknown', d: '' };
+    var F = window.SHPFeedback, w = m[4] === 'L' ? m[3] + '×' + m[2] : m[2] + '×' + m[3];
+    return { n: w + ' · ' + (m[4] === 'L' ? 'Landscape' : 'Portrait'), d: (F && F.sizeName ? F.sizeName(k) : m[1]) || m[1] }; }
+  /* no server (the artifact, local tests): the new measures come from this device's own record, the same shape as shp_insights */
+  function localExtra(x, from) {
+    if ((D.server() && !D.art) || x.scr) return x;
+    var ev = []; try { ev = JSON.parse(ls('shpd_ev') || '[]') || []; } catch (e) {}
+    var r = ev.filter(function (e) { return e.day >= from; });
+    function agg(kind, byApp) { var m = {}; r.forEach(function (e) { if (e.kind !== kind) return; var key = (byApp ? e.app : '') + '\u0001' + e.k, o = m[key] || (m[key] = { a: e.app, k: e.k, ms: 0, n: 0, _u: {} }); o.ms += +e.ms || 0; o.n += +e.n || 0; o._u[e.u] = 1; });
+      return Object.keys(m).map(function (key) { var o = m[key]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
+    x.scr = agg('scr'); x.ver = agg('ver', 1); x.crash = agg('crash', 1); x.cscr = agg('cscr'); x.cver = agg('cver', 1);
+    var fl = window.SHPFeedback ? SHPFeedback.local().filter(function (f) { return f.kind === 'crash' && String(f.last_at || f.created_at || '').slice(0, 10) >= from; }) : [], c = {}, sc = {};
+    fl.forEach(function (f) { var k = f.app + '\u0001' + (f.place || ''), o = c[k] || (c[k] = { a: f.app, k: f.place || '', n: 0, users: 1 }); o.n += +f.n || 1;
+      var i = f.info || {}, k2 = (i.scr || '') + '\u0001' + (f.model || '') + '\u0001' + (f.orientation || ''), o2 = sc[k2] || (sc[k2] = { scr: i.scr || '', model: f.model || '', o: f.orientation || '', n: 0 }); o2.n += +f.n || 1; });
+    x.fbc = Object.keys(c).map(function (k) { return c[k]; }); x.fbs = Object.keys(sc).map(function (k) { return sc[k]; });
+    return x;
+  }
+  var FEAT = ['pitch', 'recruit', 'pulse', 'book', 'w:cal', 'w:who', 'cal:*', 'social:recruit', 'social:sell', 'social-share', 'social-save', 'social-copy', 'wn'];
+  function rate(n, ms) { return ms > 0 ? n / (ms / 36e6) : 0; }   /* per 10 hours in the app */
+  function rtxt(v) { return v >= 10 ? Math.round(v) + '' : v >= 1 ? v.toFixed(1) : v > 0 ? v.toFixed(2) : '0'; }
   /* the Admin page's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) */
   function insightsView(box, st, ALL) {
     var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), app = ls('shpc_iapp') || 'pitch', by = ls('shpc_iby') || 'n', X = null;
+    var lapp = ls('shpc_ilapp') === 'recruit' ? 'recruit' : 'pitch', lby = /^(n|ms|avg)$/.test(ls('shpc_ilby') || '') ? ls('shpc_ilby') : 'n', KN = null;
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
     var body = $('.pz-ibody', box);
-    function load() { body.innerHTML = '<div class="pz-load"></div>'; D.insights(days).then(function (x) { X = x; draw(); }, function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
+    function load() { body.innerHTML = '<div class="pz-load"></div>'; Promise.all([D.insights(days), frKnown()]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; draw(); }, function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
     function card(t, html, cls) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '"><div class="pz-ih">' + t + '</div>' + html + '</div>'; }
     function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
     function draw() {
@@ -587,14 +638,92 @@
           '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>') +
         card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none()) +
         card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + new Date(r.last + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Never') + '</small></span>'; }).join('') + '</div>' : none('Everyone has used the apps this week')) +
+        works(x, tot, ss) +
         ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide') : '') +
         (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+    }
+    /* the least used places of one app, zero use included: Fast Pitch by page (its tabs added up), Fast Recruit by section */
+    function leastRows(x, a) {
+      var m = {}, kn = a === 'pitch' ? FP_PAGES : (KN && KN.secs) || [];
+      kn.forEach(function (k) { m[k] = { k: k, n: 0, ms: 0, u: 0 }; });
+      (x.secs || []).forEach(function (r) { if (r.a !== a || !r.k) return; var k = a === 'pitch' ? String(r.k).split(' › ')[0] : r.k, o = m[k] || (m[k] = { k: k, n: 0, ms: 0, u: 0 });
+        o.n += +r.n || 0; o.ms += +r.ms || 0; o.u = Math.max(o.u, +r.users || 0); });
+      return Object.keys(m).map(function (k) { return m[k]; });
+    }
+    function seg(attr, list, on, lab) { return '<div class="pz-seg" role="radiogroup" aria-label="' + lab + '">' + list.map(function (b) { return '<button type="button" role="radio" data-' + attr + '="' + b[0] + '" aria-checked="' + (b[0] === on) + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
+    function never(r) { return r.n ? '' : 'zero'; }
+    /* the ones nobody used, as a compact set of chips above the bars of the least used ones that were */
+    function zchips(list, lab, t) { return list.length ? '<div class="pz-inv"><small>' + t + '</small><div>' + list.map(function (r) { return '<span>' + esc(lab(r)) + '</span>'; }).join('') + '</div></div>' : ''; }
+    /* What works, what doesn't: least used, least added to a Custom flow, Dashboard features nobody taps, and crashes by section,
+       screen size + orientation and version, each against the time spent there (per 10 hours active) */
+    function works(x, tot, ss) {
+      var NEW = D.server() && !D.art && !('scr' in x), upd = none('Starts once the latest database update is in (supabase.sql)');
+      /* least used */
+      var L = leastRows(x, lapp), z = L.filter(function (r) { return !r.n; }).length;
+      L = lby === 'avg' ? L.filter(function (r) { return r.n >= 2; }).sort(function (a, b) { return a.ms / a.n - b.ms / b.n; })
+        : L.sort(function (a, b) { return lby === 'ms' ? a.ms - b.ms || a.n - b.n : a.n - b.n || a.ms - b.ms; });
+      var lv = function (r) { return lby === 'ms' ? r.ms : lby === 'avg' ? r.ms / Math.max(1, r.n) : r.n; }, lmx = Math.max.apply(null, L.map(lv).concat([1]));
+      var least = card('Used least' + (z ? ' · <em class="pz-iz">' + z + ' never opened</em>' : ''), '<div class="pz-isub">' + seg('ilapp', [['pitch', 'Fast Pitch'], ['recruit', 'Fast Recruit']], lapp, 'App') +
+          seg('ilby', [['n', 'Views'], ['ms', 'Time'], ['avg', 'Left fastest']], lby, 'Rank by') + '</div>' +
+        (lby === 'avg' ? '' : zchips(L.filter(function (r) { return !r.n; }), function (r) { return r.k; }, 'Never opened')) +
+        (L.filter(function (r) { return r.n; }).length ? (lby === 'avg' ? '' : '<small class="pz-ivl">Opened least</small>') + ibars(L.filter(function (r) { return r.n; }).slice(0, 12), lv, function (r) { return r.k; }, function (r) {
+          return '<b>' + (lby === 'ms' ? dur(r.ms) : lby === 'avg' ? dur(r.ms / r.n) + ' avg' : r.n + (r.n === 1 ? ' view' : ' views')) + '</b><small>' + (lby === 'n' ? dur(r.ms) : r.n + ' views') + ' · ' + r.u + (r.u === 1 ? ' person' : ' people') + '</small>'; }, 'secs low', null, lmx)
+          : lby === 'avg' ? none('Nothing opened twice yet in this range') : ''), 'wide');
+      /* least added to a Custom flow (Fast Recruit) */
+      var fm = {}; ((KN && KN.flow) || []).forEach(function (k) { fm[k] = { k: k, n: 0, users: 0 }; });
+      (x.flow || []).forEach(function (r) { var o = fm[r.k] || (fm[r.k] = { k: r.k, n: 0, users: 0 }); o.n += +r.n || 0; o.users = Math.max(o.users, +r.users || 0); });
+      var FL = Object.keys(fm).map(function (k) { return fm[k]; }).sort(function (a, b) { return a.n - b.n || a.k.localeCompare(b.k); }), fz = FL.filter(function (r) { return !r.n; }).length;
+      var flab = function (r) { return r.k.replace(/^(.+) › \1$/, '$1'); }, FN = FL.filter(function (r) { return r.n; });
+      var flow = card('Least added to Custom flow' + (fz ? ' · <em class="pz-iz">' + fz + ' never</em>' : ''), FL.length ? zchips(FL.filter(function (r) { return !r.n; }), flab, 'Never added') + (FN.length ? '<small class="pz-ivl">Added least</small>' + ibars(FN.slice(0, 10), function (r) { return r.n; }, flab,
+        function (r) { return '<b>' + r.n + '</b><small>' + r.users + (r.users === 1 ? ' person' : ' people') + '</small>'; }, 'secs low', null, Math.max.apply(null, FL.map(function (r) { return r.n; }).concat([1]))) : '') : none());
+      /* Dashboard features nobody taps */
+      var tm = {}; FEAT.forEach(function (k) { tm[k] = { k: k, n: 0, users: 0 }; });
+      (x.taps || []).forEach(function (r) { if (/^(signin|signup|perm|email|password|home|post|social-add)$/.test(r.k) || /^a2hs:/.test(r.k)) return; var k = /^cal:/.test(r.k) ? 'cal:*' : r.k, o = tm[k] || (tm[k] = { k: k, n: 0, users: 0 }); o.n += +r.n || 0; o.users = Math.max(o.users, +r.users || 0); });
+      var TF = Object.keys(tm).map(function (k) { return tm[k]; }).sort(function (a, b) { return a.n - b.n; }), tz = TF.filter(function (r) { return !r.n; }).length;
+      var tlab = function (r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }, TN = TF.filter(function (r) { return r.n; });
+      var feats = card('Dashboard features used least' + (tz ? ' · <em class="pz-iz">' + tz + ' never</em>' : ''), zchips(TF.filter(function (r) { return !r.n; }), tlab, 'Never tapped') + (TN.length ? '<small class="pz-ivl">Tapped least</small>' + ibars(TN.slice(0, 8), function (r) { return r.n; }, tlab,
+        function (r) { return '<b>' + r.n + '</b><small>' + r.users + (r.users === 1 ? ' person' : ' people') + '</small>'; }, 'low', null, Math.max.apply(null, TF.map(function (r) { return r.n; }).concat([1]))) : ''));
+      /* crashes */
+      var CR = (x.crash || []).map(function (r) { return { a: r.a, k: r.k, n: +r.n || 0, u: +r.users || 0 }; }), fromFb = false;
+      if (!CR.length && (x.fbc || []).length) { fromFb = true; CR = x.fbc.map(function (r) { return { a: r.a, k: r.k || 'Unknown', n: +r.n || 0, u: +r.users || 0 }; }); }
+      var secT = {}; (x.secs || []).forEach(function (r) { secT[r.a + '\u0001' + r.k] = (secT[r.a + '\u0001' + r.k] || 0) + (+r.ms || 0); });
+      CR.forEach(function (r) { r.ms = secT[r.a + '\u0001' + r.k] || 0; r.rt = r.ms ? r.n / (r.ms / 36e5) : 0; });
+      CR.sort(function (a, b) { return b.n - a.n || b.rt - a.rt; });
+      var nCr = (x.cscr || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0) || CR.reduce(function (a, r) { return a + r.n; }, 0);
+      var free = ss ? Math.max(0, Math.round(1000 * (1 - Math.min(1, nCr / ss))) / 10) : null, errN = (x.errs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
+      var skp = '<div class="pz-kp pz-iskp">' + [[nCr, 'Crashes', nCr ? 'bad' : 'ok'], [free == null ? '–' : free + '%', 'Crash-free sessions', free == null ? '' : free >= 99 ? 'ok' : free < 95 ? 'bad' : ''], [rtxt(rate(nCr, tot)), 'Per 10 h in the apps', ''], [errN, 'Script errors', errN ? 'warn' : 'ok']]
+        .map(function (k) { return '<div class="' + k[2] + '"><b>' + k[0] + '</b><small>' + k[1] + '</small></div>'; }).join('') + '</div>';
+      var bySec = card('Crashes by section', CR.length ? ibars(CR.slice(0, 12), function (r) { return r.n; }, function (r) { var an = APPN[r.a] || r.a || ''; return r.k && r.k !== an ? an + ' › ' + r.k : an; }, function (r) {
+          return '<b>' + r.n + (r.n === 1 ? ' crash' : ' crashes') + '</b><small>' + r.u + (r.u === 1 ? ' person' : ' people') + (r.ms ? ' · ' + rtxt(r.rt) + ' per hour there' : '') + '</small>'; }, 'secs bad') +
+          (fromFb ? '<p class="pz-itip2">From crash reports (Settings › Feedback)</p>' : '') : NEW && !(x.fbc || []).length ? upd : '<p class="pz-inone pz-iok">' + ic('check') + 'No crashes in this range</p>', 'wide');
+      /* by screen size + orientation, normalised by time on that screen */
+      var sm = {}; (x.scr || []).forEach(function (r) { sm[r.k] = { k: r.k, ms: +r.ms || 0, s: +r.n || 0, n: 0 }; });
+      (x.cscr || []).forEach(function (r) { var o = sm[r.k] || (sm[r.k] = { k: r.k, ms: 0, s: 0, n: 0 }); o.n += +r.n || 0; });
+      var SC = Object.keys(sm).map(function (k) { var o = sm[k]; o.rt = rate(o.n, o.ms); o.ok = o.ms >= 30 * 60e3; return o; })
+        .sort(function (a, b) { return (b.ok - a.ok) || b.rt - a.rt || b.n - a.n || b.ms - a.ms; });
+      var okL = SC.filter(function (r) { return r.ok; }), worst = okL.length > 1 && okL[0].rt > 0 ? okL[0].k : '', best = okL.length > 1 ? okL[okL.length - 1].k : '';
+      var scrHtml = SC.length ? ibars(SC.slice(0, 12), function (r) { return r.rt; }, function (r) { var nm = scrName(r.k); return nm.n + ' · ' + nm.d; }, function (r) {
+          return '<b>' + (r.ms >= 60e3 ? rtxt(r.rt) + ' / 10 h' : r.n + (r.n === 1 ? ' crash' : ' crashes')) + '</b><small>' + r.n + (r.n === 1 ? ' crash · ' : ' crashes · ') + dur(r.ms) + (r.ok ? '' : ' · little use') + '</small>'; }, 'secs bad scr',
+          function (r) { return (r.k === worst ? 'worst' : r.k === best ? 'best' : '') + (r.n ? '' : ' zero'); }) +
+          '<p class="pz-itip2">Crashes per 10 hours used on each screen' + (worst || best ? ' · <i class="pz-dot bad"></i>worst <i class="pz-dot ok"></i>best' : '') + '</p>'
+        : (x.fbs || []).length ? ibars(x.fbs.slice(0, 10), function (r) { return +r.n; }, function (r) { var nm = scrName(r.scr); return r.scr ? nm.n + ' · ' + nm.d : (r.model || 'Unknown') + ' · ' + (r.o || ''); }, function (r) { return '<b>' + r.n + '</b><small>crash reports</small>'; }, 'secs bad')
+        : NEW ? upd : none('No screen data yet for this range');
+      var byScr = card('Crashes by screen', scrHtml);
+      /* by version */
+      var vm = {}; (x.ver || []).forEach(function (r) { var k = r.a + '\u0001' + r.k; vm[k] = { a: r.a, k: r.k, ms: +r.ms || 0, n: 0 }; });
+      (x.cver || []).forEach(function (r) { var k = r.a + '\u0001' + r.k, o = vm[k] || (vm[k] = { a: r.a, k: r.k, ms: 0, n: 0 }); o.n += +r.n || 0; });
+      var VL = Object.keys(vm).map(function (k) { var o = vm[k]; o.rt = rate(o.n, o.ms); return o; }).filter(function (o) { return o.ms >= 60e3 || o.n; }).sort(function (a, b) { return b.rt - a.rt || b.ms - a.ms; });
+      var byVer = card('Crashes by version', VL.length ? ibars(VL.slice(0, 10), function (r) { return r.rt; }, function (r) { return (APPN[r.a] || r.a) + ' ' + r.k; }, function (r) {
+          return '<b>' + (!r.n ? 'No crashes' : r.ms >= 60e3 ? rtxt(r.rt) + ' / 10 h' : r.n + (r.n === 1 ? ' crash' : ' crashes')) + '</b><small>' + r.n + (r.n === 1 ? ' crash · ' : ' crashes · ') + dur(r.ms) + '</small>'; }, 'secs bad', never) : NEW ? upd : none('No version data yet for this range'));
+      return '<h3 class="pz-isec">What works, what doesn’t</h3>' + least + flow + feats + skp + bySec + byScr + byVer;
     }
     function dayStr(back) { var d = new Date(Date.now() - (back - 1) * 864e5); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rng]'); if (b) { days = +b.dataset.rng; ls('shpc_irng', String(days)); $$('[data-rng]', box).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); load(); return; }
       b = e.target.closest('[data-iapp]'); if (b) { app = b.dataset.iapp; ls('shpc_iapp', app); draw(); return; }
       b = e.target.closest('[data-iby]'); if (b) { by = b.dataset.iby; ls('shpc_iby', by); draw(); return; }
+      b = e.target.closest('[data-ilapp]'); if (b) { lapp = b.dataset.ilapp; ls('shpc_ilapp', lapp); draw(); return; }
+      b = e.target.closest('[data-ilby]'); if (b) { lby = b.dataset.ilby; ls('shpc_ilby', lby); draw(); return; }
       b = e.target.closest('[data-tip]'); if (b) { var t = $('.pz-itip', b.closest('.pz-icd')) || $('.pz-itip2', b.closest('.pz-icd')); $$('[data-tip].on', box).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (t) t.textContent = b.dataset.tip; return; }
       if (e.target.closest('[data-csv]') && X) {
         var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'All time (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'Last active']];
@@ -603,6 +732,15 @@
         rows.push([]); rows.push(['App', 'Section', 'Views', 'Minutes', 'People']);
         (X.secs || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, m(r.ms), r.users]); });
         rows.push([]); rows.push(['Custom flow section', 'Adds', 'People']); (X.flow || []).forEach(function (r) { rows.push([r.k, r.n, r.users]); });
+        rows.push([]); rows.push(['Used least: app', 'Page or section', 'Views', 'Minutes']);
+        ['pitch', 'recruit'].forEach(function (a) { leastRows(X, a).sort(function (p, q) { return p.n - q.n; }).forEach(function (r) { rows.push([APPN[a], r.k, r.n, m(r.ms)]); }); });
+        rows.push([]); rows.push(['Crashes: app', 'Section', 'Crashes', 'People']); (X.crash || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, r.users]); });
+        rows.push([]); rows.push(['Screen', 'Device', 'Minutes', 'Crashes', 'Crashes per 10 h']);
+        var sm = {}; (X.scr || []).forEach(function (r) { sm[r.k] = [+r.ms || 0, 0]; }); (X.cscr || []).forEach(function (r) { (sm[r.k] = sm[r.k] || [0, 0])[1] += +r.n || 0; });
+        Object.keys(sm).forEach(function (k) { var nm = scrName(k); rows.push([nm.n, nm.d, m(sm[k][0]), sm[k][1], rtxt(rate(sm[k][1], sm[k][0]))]); });
+        rows.push([]); rows.push(['Version: app', 'Version', 'Minutes', 'Crashes']);
+        var vm = {}; (X.ver || []).forEach(function (r) { vm[r.a + '\u0001' + r.k] = [r.a, r.k, +r.ms || 0, 0]; }); (X.cver || []).forEach(function (r) { (vm[r.a + '\u0001' + r.k] = vm[r.a + '\u0001' + r.k] || [r.a, r.k, 0, 0])[3] += +r.n || 0; });
+        Object.keys(vm).forEach(function (k) { var v = vm[k]; rows.push([APPN[v[0]] || v[0], v[1], m(v[2]), v[3]]); });
         saveFile('SHP usage ' + R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase() + ' ' + dayStr(1) + '.csv', csv(rows));
       }
     });
@@ -752,22 +890,33 @@
     function shown() { return st.rows.filter(function (r) { return (st.f === 'open') === !!OPEN[r.status] && match(r, st.k); }); }
     function pre(o) { try { return esc(typeof o === 'string' ? o : JSON.stringify(o, null, 2)); } catch (e) { return ''; } }
     function detail(r) {
-      var i = r.info || {}, an = r.app === 'pitch' ? 'Fast Pitch' : r.app === 'recruit' ? 'Fast Recruit' : 'Dashboard', rows = [['Where', an + (r.place && r.place !== an ? ' › ' + r.place : '')], ['Device', r.device || r.model], ['Screen', r.screen], ['Orientation', r.orientation], ['Version', r.version]];
-      if (r.kind === 'crash') rows.push(['Error', i.error || r.body], ['At', i.at], ['Times', (r.n || 1) + (r.n > 1 ? ' (last ' + when(new Date(r.last_at).getTime()) + ')' : '')]);
-      var tr = (i.trail || []).map(function (t) { return esc(t[0]) + ' <i>' + Math.max(0, Math.round((new Date(r.created_at).getTime() - t[1]) / 1000)) + 's before</i>'; });
+      var i = r.info || {}, an = r.app === 'pitch' ? 'Fast Pitch' : r.app === 'recruit' ? 'Fast Recruit' : 'Dashboard', dv = i.dev || {}, md = i.media || {};
+      var rows = [['Who', who(r)], ['Where', an + (r.place && r.place !== an ? ' › ' + r.place : '')], ['Device', r.device || r.model], ['Screen', r.screen], ['Orientation', r.orientation], ['Version', r.version]];
+      if (r.kind === 'crash') rows.push(['Error', (i.name && String(i.error || r.body).indexOf(i.name) !== 0 ? i.name + ': ' : '') + (i.error || r.body)], ['At', i.at], ['Times', (r.n || 1) + (r.n > 1 ? ' (last ' + when(new Date(r.last_at).getTime()) + ')' : '')],
+        ['People hit', (i.people || []).join(', ')], ['App open for', i.upSec != null ? dur(i.upSec * 1000) : ''],
+        ['Memory', [i.heapMB != null ? i.heapMB + ' MB used' + (i.heapLimitMB ? ' of ' + i.heapLimitMB : '') : '', dv.memGB ? dv.memGB + ' GB device' : ''].filter(Boolean).join(' · ')],
+        ['On screen', md.video != null ? md.video + ' videos (' + (md.playing || 0) + ' playing) · ' + md.canvas + ' canvas · ' + md.iframe + ' frames · ' + md.nodes + ' elements' : ''],
+        ['Setup', [dv.standalone === true ? 'Home Screen app' : dv.standalone === false ? 'Browser' : '', i.online === false ? 'offline' : '', i.rail === '0' ? 'side bar hidden' : i.rail === '1' ? 'side bar open' : '', dv.zoom && dv.zoom !== 1 ? 'zoom ' + dv.zoom : ''].filter(Boolean).join(' · ')]);
+      var t0 = new Date(r.created_at).getTime(), tl = i.trail || i.trailBefore || [];
+      var tr = tl.map(function (t) { return esc(t[0]) + ' <i>' + Math.max(0, Math.round((t0 - t[1]) / 1000)) + 's before</i>'; });
+      var cl = (i.console || []).map(function (c) { return (c[0] === 'error' ? '✕ ' : '! ') + c[1] + '  ' + c[2]; }).join('\n');
       return '<dl class="pz-fbm">' + rows.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-        (tr.length ? '<div class="pz-lb">Last places</div><ol class="pz-fbtr">' + tr.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' : '') +
+        (tr.length ? '<div class="pz-lb">Last places</div><ol class="pz-fbtr">' + tr.slice(-12).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' : '') +
         (i.stack ? '<div class="pz-lb">Details</div><pre class="pz-fbpre">' + pre(i.stack) + '</pre>' : '') +
+        (cl ? '<div class="pz-lb">Console</div><pre class="pz-fbpre">' + esc(cl) + '</pre>' : '') +
         (i.app ? '<div class="pz-lb">App state</div><pre class="pz-fbpre">' + pre(i.app) + '</pre>' : '') +
         (r.note ? '<div class="pz-fbcl">' + ic('bolt') + '<span><b>Claude</b>' + esc(r.note) + (r.branch ? '<small>Branch ' + esc(r.branch) + '</small>' : '') + '</span></div>' : '') +
         '<div class="pz-fba">' + (r.status === 'ready' && OWNR ? '<button type="button" class="pz-go2" data-st="approved">' + ic('check') + 'Approve, put it live</button><button type="button" class="pz-chip" data-st="declined">Decline</button>' :
           OPEN[r.status] ? '<button type="button" class="pz-chip" data-st="done">' + ic('check') + 'Mark done</button>' + (r.status === 'new' ? '<button type="button" class="pz-chip" data-st="declined">Decline</button>' : '') :
-          '<button type="button" class="pz-chip" data-st="new">Reopen</button>') + '</div>';
+          '<button type="button" class="pz-chip" data-st="new">Reopen</button>') + '<button type="button" class="pz-chip" data-fbcp>' + ic('copy') + 'Copy report</button></div>';
     }
+    /* the person whose device sent it (the server stamps it from their account) */
+    function who(r) { var u = (r.info && r.info.user) || {}, n = r.name || u.name || ''; return [n, r.email, (D.ROLES[r.role] || {}).n, D.DIVS[r.division]].filter(Boolean).join(' · ') || (r.author ? 'Signed-in account' : ''); }
     function card(r) {
       var k = kindOf(r), on = st.open === r.id;
-      return '<div class="pz-fbc k-' + k[0] + (on ? ' on' : '') + '" data-id="' + r.id + '"><button type="button" class="pz-fbh"><span class="pz-fbi">' + ic(k[2]) + '</span><span class="nm"><b>' + esc(r.kind === 'crash' ? (r.place || 'Crash') : (r.name || 'Someone')) + '</b>' +
-        '<small>' + esc(k[1] + ' · ' + when(new Date(r.created_at).getTime()) + (r.kind !== 'crash' && r.place ? ' · ' + r.place : '') + (r.kind === 'crash' && r.n > 1 ? ' · ' + r.n + ' times' : '')) + '</small></span>' +
+      var nm = r.name || (r.info && r.info.user && r.info.user.name) || '';
+      return '<div class="pz-fbc k-' + k[0] + (on ? ' on' : '') + '" data-id="' + r.id + '"><button type="button" class="pz-fbh"><span class="pz-fbi">' + ic(k[2]) + '</span><span class="nm"><b>' + esc(r.kind === 'crash' ? (r.place || 'Crash') : (nm || 'Someone')) + '</b>' +
+        '<small>' + esc(k[1] + ' · ' + when(new Date(r.created_at).getTime()) + (r.kind === 'crash' && nm ? ' · ' + nm : '') + (r.kind !== 'crash' && r.place ? ' · ' + r.place : '') + (r.kind === 'crash' && r.n > 1 ? ' · ' + r.n + ' times' : '')) + '</small></span>' +
         '<span class="pz-fbs s-' + r.status + '">' + esc(FBST[r.status] || r.status) + '</span>' + ic('down') + '</button>' +
         '<p class="pz-fbb">' + esc(r.kind === 'crash' ? (r.info && r.info.error) || r.body : r.body) + '</p><div class="pz-fbd">' + (on ? detail(r) : '') + '</div></div>';
     }
@@ -784,6 +933,8 @@
       b = e.target.closest('[data-kf]'); if (b) { st.k = b.dataset.kf; draw(); return; }
       var c = e.target.closest('.pz-fbc'); if (!c) return; var id = +c.dataset.id, r = st.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
       if (e.target.closest('.pz-fbh')) { st.open = st.open === id ? null : id; draw(); return; }
+      if (e.target.closest('[data-fbcp]')) { var txt = ''; try { txt = JSON.stringify(r, null, 2); } catch (x) {}
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Report copied'); }, function () { toast('Couldn’t copy on this device'); }); return; }
       b = e.target.closest('[data-st]'); if (!b || b.getAttribute('aria-busy')) return;
       var to = b.dataset.st, old = r.status; b.setAttribute('aria-busy', 'true');
       r.status = to; draw();
@@ -1173,7 +1324,7 @@
     if (document.documentElement.classList.contains('shp-wnnew')) wnSeen();
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
-    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, newann: 1, settings: 1 };
+    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1 };
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     closeSettings(); setTimeout(function () { shpGo(p); }, 380);
   }
@@ -1182,6 +1333,7 @@
     if (p === 'social') return socialLib('recruit');
     if (p === 'account') return accountPage();
     if (p === 'admin') return lv() >= 1 && adminPage();
+    if (p === 'insights') { if (lv() < 1) return; ls('shpc_atab', 'ins'); return adminPage(); }
     if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
     if (p === 'sendfb') return feedbackSheet();
     if (p === 'newann') return newAnn();

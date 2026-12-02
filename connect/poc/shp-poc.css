@@ -581,6 +581,28 @@ html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; po
 .pz-iq > span { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 22px; background: rgba(255,255,255,.06); line-height: 1.1; }
 .pz-iq .pz-av { width: 30px; height: 30px; font-size: 12px; } .pz-iq b { font-size: 13.5px; font-weight: 600; } .pz-iq small { font-size: 11.5px; color: rgba(255,255,255,.45); }
 .pz-ier { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: 13px; color: rgba(255,255,255,.7); word-break: break-word; }
+/* What works, what doesn't (Insights): least used (zero use marked in lime), crashes in red, the best / worst screen */
+.pz-isec { grid-column: 1 / -1; margin: 18px 4px 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.pz-iz { font-style: normal; color: rgb(var(--y)); }
+.pz-ibl.low .pz-ibr .b i { background: rgba(255,255,255,.42); }
+.pz-ibr.zero .b i { opacity: 0; } .pz-ibr.zero .v b { color: rgb(var(--y)); } .pz-ibr.zero .n { color: rgba(255,255,255,.75); }
+.pz-ibl.bad .pz-ibr .b i { background: rgb(255,96,96); }
+.pz-ibl.bad .pz-ibr.zero .v b { color: rgb(var(--g)); }
+.pz-ibr.worst .r, .pz-ibr.best .r { font-size: 0; } .pz-ibr.worst .r::after, .pz-ibr.best .r::after { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: rgb(255,96,96); }
+.pz-ibr.best .r::after { background: rgb(var(--g)); }
+.pz-dot { display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 6px; border-radius: 50%; background: rgb(255,96,96); } .pz-dot.ok { background: rgb(var(--g)); }
+.pz-inv { margin: 0 0 12px; } .pz-inv > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pz-inv span { padding: 6px 11px; border-radius: 16px; font-size: 13px; line-height: 1.15; color: rgb(var(--y)); background: rgba(var(--y), .1); }
+.pz-inv small, .pz-ivl { display: block; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.pz-ivl { margin: 2px 0 4px; }
+html.lt .pz-inv span { color: rgb(90,105,0); background: rgba(150,170,0,.12); } html.lt .pz-inv small, html.lt .pz-ivl { color: rgba(14,18,22,.45); }
+.pz-kp.pz-iskp { margin: 0; }
+.pz-kp.pz-iskp div b { color: #fff; } .pz-kp.pz-iskp div.ok b { color: rgb(var(--g)); } .pz-kp.pz-iskp div.bad b { color: rgb(255,96,96); } .pz-kp.pz-iskp div.warn b { color: rgb(255,160,90); }
+.pz-iok { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); } .pz-iok svg { width: 20px; height: 20px; fill: none; stroke: rgb(var(--g)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { .pz-isec { font-size: 18px; margin-top: 12px; } }
+html.lt .pz-isec { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div b { color: rgb(14,18,22); } html.lt .pz-kp.pz-iskp div.ok b { color: rgb(0,150,118); }
+html.lt .pz-ibl.low .pz-ibr .b i { background: rgba(14,18,22,.35); } html.lt .pz-ibl.bad .pz-ibr .b i { background: rgb(226,60,60); } html.lt .pz-ibr.zero .v b, html.lt .pz-iz { color: rgb(120,140,0); }
+html.lt .pz-iok { color: rgba(14,18,22,.7); }
 @media (prefers-reduced-motion: reduce) { .pz-ibr .b i, .pz-idc i, .pz-ihr i { animation: none; } }
 /* light Dashboard (html.lt) */
 html.lt .pz-atm small, html.lt .pz-a3t > span small, html.lt .pz-ibr .r, html.lt .pz-ibr .v small, html.lt .pz-idx, html.lt .pz-iq small, html.lt .pz-inone { color: rgba(14,18,22,.45); }

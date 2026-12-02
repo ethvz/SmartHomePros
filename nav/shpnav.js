@@ -105,7 +105,7 @@
   window.SHPTrack = (function () {
     var noop = function () {};
     if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) {
-      return { at: noop, flow: noop, where: noop, flush: noop, hit: function (k) { try { if (window.top.SHPTrack) window.top.SHPTrack.hit(k); } catch (e) {} } };
+      return { at: noop, flow: noop, where: noop, flush: noop, crash: noop, scr: function () { return ''; }, ver: function () { return ''; }, hit: function (k) { try { if (window.top.SHPTrack) window.top.SHPTrack.hit(k); } catch (e) {} } };
     }
     var TICK = 5000, IDLE = 180e3, SESS = 30 * 60e3, Q = {}, dirty = 0, last = Date.now(), cur = '', src = null, errs = 0, sending = false, hidAt = 0;
     try { Q = JSON.parse(localStorage.getItem('shpt_q') || '{}') || {}; } catch (e) { Q = {}; }
@@ -116,13 +116,29 @@
       o[0] += ms || 0; o[1] += n || 0; dirty = 1;
     }
     function save() { if (!dirty) return; dirty = 0; try { localStorage.setItem('shpt_q', JSON.stringify(Q)); } catch (e) {} }
+    /* the screen as a size class and orientation ("iPad 820x1180 P"), so Insights can compare crashes per hour on each size */
+    function scrK() {
+      var u = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0);
+      var d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      return d + ' ' + a + 'x' + b + ' ' + (innerWidth > innerHeight ? 'L' : 'P');
+    }
+    /* this app's version: Fast Pitch's FPV, else the app's offline cache name (Fast Recruit 'fast-recruit-<hash>', Dashboard 'shpc-<n>') */
+    var VER = APP === 'pitch' && window.FPV ? String(window.FPV) : '';
+    function navV() { try { return 'nav ' + ((S && S.src && (S.src.match(/[?&]v=(\w+)/) || [])[1]) || '?'); } catch (e) { return 'nav ?'; } }
+    (function () {
+      var done = function (v) { if (VER) return; VER = String(v || navV()).slice(0, 60); add('ver', VER, 0, 1); };
+      if (VER) { add('ver', VER, 0, 1); return; }
+      setTimeout(function () { if (APP === 'pitch' && window.FPV) done(window.FPV); }, 1500);
+      try { if (window.caches && caches.keys) caches.keys().then(function (ks) { var re = APP === 'recruit' ? /^fast-recruit-/ : APP === 'home' ? /^shpc-/ : /^fp-/;
+        var m = ks.filter(function (k) { return re.test(k); }).pop(); setTimeout(function () { done(APP === 'pitch' && window.FPV ? window.FPV : m ? m.replace(/^fast-recruit-/, '').slice(0, 24) : ''); }, APP === 'pitch' ? 1600 : 0); }, function () { done(''); }); else setTimeout(function () { done(''); }, 1600); } catch (e) { setTimeout(function () { done(''); }, 1600); }
+    })();
     function dev() {
       var u = navigator.userAgent, d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
       var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
       return d + ' · ' + (sa ? 'Home Screen' : 'Browser');
     }
     /* a session starts after 30 minutes away (moving between the apps stays one session) */
-    function session() { var t = 0; try { t = +localStorage.getItem('shpt_ls') || 0; } catch (e) {} if (Date.now() - t > SESS) add('sess', dev(), 0, 1); stamp(); }
+    function session() { var t = 0; try { t = +localStorage.getItem('shpt_ls') || 0; } catch (e) {} if (Date.now() - t > SESS) { add('sess', dev(), 0, 1); add('scr', scrK(), 0, 1); } stamp(); }
     function stamp() { try { localStorage.setItem('shpt_ls', String(Date.now())); } catch (e) {} }
     function poke() { last = Date.now(); }
     function playing() { var v = document.getElementsByTagName('video'); for (var i = 0; i < v.length; i++) if (!v[i].paused && !v[i].muted && !v[i].ended) return true; return false; }
@@ -139,7 +155,7 @@
     function tick() {
       if (document.hidden) return; frames(); look();
       if (Date.now() - last > IDLE && !playing()) return;
-      add('time', '', TICK, 0); if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); stamp(); save();
+      add('time', '', TICK, 0); if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); add('scr', scrK(), TICK, 0); if (VER) add('ver', VER, TICK, 0); stamp(); save();
     }
     function flush(bye) {
       save(); var keys = Object.keys(Q); if (!keys.length || sending) return;
@@ -178,6 +194,9 @@
       where: function (fn) { src = fn; later(); },
       at: function (k) { src = null; if (k !== cur) { cur = k || ''; if (cur) add('sec', cur, 0, 1); } },
       flow: function (k) { if (k) add('flow', k, 0, 1); },
+      /* a crash (SHPFeedback): counted by section, screen and version, so Insights can rank them against time spent there */
+      crash: function (place, app) { add('crash', place || cur || 'Unknown', 0, 1, app); add('cscr', scrK(), 0, 1, app); add('cver', VER || navV(), 0, 1, app); save(); setTimeout(function () { flush(true); }, 50); },
+      scr: scrK, ver: function () { return VER || navV(); },
       hit: function (k) { if (k) add('tap', k, 0, 1, 'home'); },
       flush: function () { flush(false); }
     };
@@ -220,21 +239,53 @@
     function scr() { var s = window.screen || {}; return innerWidth + '×' + innerHeight + ' (screen ' + (s.width || 0) + '×' + (s.height || 0) + ' @' + (window.devicePixelRatio || 1) + 'x)'; }
     function place() { try { var f = WHERE[APP]; return (f && f()) || NAMES[APP] || APP; } catch (e) { return NAMES[APP] || APP; } }
     function version() { var v = []; if (window.FPV) v.push('Fast Pitch ' + window.FPV); try { var n = S && S.src && (S.src.match(/[?&]v=(\w+)/) || [])[1]; if (n) v.push('nav ' + n); } catch (e) {} return v.join(' · ') || 'nav'; }
+    function cut(v, n) { var t; try { t = typeof v === 'string' ? v : JSON.stringify(v); } catch (e) { t = String(v); } return t && t.length > n ? t.slice(0, n) + '…' : t; }
+    function count(sel) { try { return document.querySelectorAll(sel).length; } catch (e) { return 0; } }
+    /* everything a person (or the scheduled fixer) needs to reproduce a report; no tokens or stored data, bounded in size */
     function state() {
-      var o = {};
-      try { if (APP === 'recruit' && window.FR && FR.snapshot) o.app = FR.snapshot(); } catch (e) {}
-      try { o.url = location.pathname.split('/').slice(-2).join('/') + location.hash; } catch (e) {}
+      var o = {}, T = window.SHPTrack || {};
+      try { if (APP === 'recruit' && window.FR && FR.snapshot) { var sn = FR.snapshot(); o.app = cut(sn, 1500).length >= 1500 ? cut(sn, 1500) : sn; } } catch (e) {}
+      try { if (APP === 'pitch') o.app = { where: window.__fpWhere ? window.__fpWhere() : '', hash: location.hash.slice(0, 120) }; } catch (e) {}
+      try { o.url = location.pathname.split('/').slice(-2).join('/') + location.search.replace(/[?&](access_token|token|code)=[^&]*/g, '') + location.hash; } catch (e) {}
       o.mode = [].filter.call(H.classList, function (c) { return /^(lite|safe|pland|pph|phone|stack|fill|port|lt|shpn-railon|shpn-hasrail)$/.test(c); }).join(' ');
       o.online = navigator.onLine; o.ua = navigator.userAgent; o.lang = navigator.language;
-      try { if (performance && performance.memory) o.heapMB = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) {}
-      o.trail = trail.slice(-10);
+      try { o.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+      var s = window.screen || {}, vv = window.visualViewport;
+      o.dev = { screen: (s.width || 0) + 'x' + (s.height || 0), viewport: innerWidth + 'x' + innerHeight, dpr: window.devicePixelRatio || 1, zoom: vv ? Math.round(vv.scale * 100) / 100 : 1,
+        orient: orient(), standalone: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)),
+        touch: navigator.maxTouchPoints || 0, cores: navigator.hardwareConcurrency || 0, memGB: navigator.deviceMemory || null,
+        net: navigator.connection ? (navigator.connection.effectiveType || '') + (navigator.connection.saveData ? ' save-data' : '') : '' };
+      try { if (performance && performance.memory) { o.heapMB = Math.round(performance.memory.usedJSHeapSize / 1048576); o.heapLimitMB = Math.round(performance.memory.jsHeapSizeLimit / 1048576); } } catch (e) {}
+      o.media = { video: count('video'), playing: [].filter.call(document.getElementsByTagName('video'), function (v) { return !v.paused && !v.ended; }).length, canvas: count('canvas'), iframe: count('iframe'), img: count('img'), nodes: count('*') };
+      try { o.upSec = Math.round(performance.now() / 1000); } catch (e) {}
+      try { var ls0 = +localStorage.getItem('shpt_ls') || 0; if (ls0) o.lastActiveSecAgo = Math.round((Date.now() - ls0) / 1000); } catch (e) {}
+      try { o.rail = localStorage.getItem('shpc_rail'); } catch (e) {}
+      try { o.scr = T.scr ? T.scr() : ''; o.ver = T.ver ? T.ver() : ''; } catch (e) {}
+      o.versions = vers();
+      var now = Date.now(); o.trail = trail.slice(-20).map(function (t) { return [t[0], t[1], Math.round((now - t[1]) / 1000) + 's ago']; });
+      o.console = logs.slice(-15);
       return o;
     }
+    /* every version we can see: Fast Pitch FPV, nav, the Dashboard scripts, and the offline caches (Fast Recruit's sw version, sw CACHE) */
+    var CK = [];
+    try { if (window.caches && caches.keys) caches.keys().then(function (k) { CK = k.slice(0, 8); }, function () {}); } catch (e) {}
+    function vers() {
+      var v = {}; if (window.FPV) v.fpv = String(window.FPV);
+      try { [].forEach.call(document.querySelectorAll('script[src*="?v="]'), function (x) { var m = x.src.match(/([\w-]+)\.js\?v=(\w+)/); if (m && Object.keys(v).length < 12) v[m[1]] = m[2]; }); } catch (e) {}
+      if (CK.length) v.caches = CK.join(' ');
+      return v;
+    }
+    /* the last console errors and warnings (the apps' own and the browser's), for crash reports */
+    var logs = [];
+    function keepLog(lv, a) { try { var t = [].map.call(a, function (x) { return x && x.stack ? String(x.message || x) + ' @ ' + String(x.stack).split('\n').slice(0, 3).join(' | ') : typeof x === 'object' ? cut(x, 200) : String(x); }).join(' ');
+      logs.push([lv, new Date().toISOString().slice(11, 19), t.slice(0, 300)]); if (logs.length > 20) logs.shift(); } catch (e) {} }
     /* the last places you went, with how long ago (seconds), for crash reports */
     var trail = lsg('shpf_trail') || [], lastP = '';
-    function step() { var p = place(); if (p && p !== lastP) { lastP = p; trail.push([p, Date.now()]); if (trail.length > 12) trail = trail.slice(-12); lss('shpf_trail', trail); } }
+    function step() { var p = place(); if (p && p !== lastP) { lastP = p; trail.push([p, Date.now()]); if (trail.length > 24) trail = trail.slice(-24); lss('shpf_trail', trail); } }
     function ctx() { step(); return { app: APP, appName: NAMES[APP] || APP, place: place(), model: model(), device: device(), screen: scr(), orientation: orient(), version: version(), info: state() }; }
     function me() { var g = lsg('shp_gate'); return g && g.u; }
+    /* who sent it: the server stamps the signed-in account (shp_feedback); this copy helps on the device and offline */
+    function who() { var m = lsg('shpc_me') || {}, g = lsg('shp_gate') || {}; return { id: g.u || m.id || null, name: m.n || '', role: g.role || '' }; }
     /* send one report; true once it is up (or safely kept to send later) */
     function post(row) {
       var cfg = window.SHPPrefs && SHPPrefs._cfg();
@@ -252,32 +303,39 @@
     }
     function send(kind, body, extra) {
       var c = (extra && extra.ctx) || ctx(), row = { kind: kind, body: String(body || '').slice(0, 4000), app: c.app, place: c.place, model: c.model, device: c.device, screen: c.screen, orientation: c.orientation, version: c.version, info: c.info };
+      row.info.user = who(); if (!row.name && row.info.user.name) row.name = row.info.user.name;
       if (extra) Object.keys(extra).forEach(function (k) { if (k === 'ctx') return; if (k === 'info') Object.keys(extra.info || {}).forEach(function (j) { row.info[j] = extra.info[j]; }); else row[k] = extra[k]; });
       return post(row);
     }
     /* crashes: script errors in the app (and its own frames), and the app closing by itself (iOS reloads a page that ran out of
        memory). At most 3 a page load, the same one once in 6 hours from this device. */
-    var sent = 0, seen = lsg('shpf_seen') || {};
+    var sent = 0, seen = lsg('shpf_seen') || {}, counted = {}, nCounted = 0;
     function sigOf(msg, at) { return (APP + '|' + String(msg || '').replace(/\d+/g, '#').slice(0, 160) + '|' + String(at || '')).slice(0, 300); }
     function crash(msg, at, more) {
       if (!me() || sent >= 3) return; var sig = sigOf(msg, at), now = Date.now();
       Object.keys(seen).forEach(function (k) { if (now - seen[k] > 6 * 36e5) delete seen[k]; });
+      var pl = (more && more.place) || place();
+      /* every distinct crash counts once a page load for Insights (by section, screen and version), even when the report itself is held back */
+      if (!counted[sig] && nCounted < 10) { counted[sig] = 1; nCounted++; try { if (window.SHPTrack && SHPTrack.crash) SHPTrack.crash(pl, more && more.app); } catch (e) {} }
       if (seen[sig]) return; seen[sig] = now; lss('shpf_seen', seen); sent++;
-      var info = { error: String(msg || '').slice(0, 500), at: at || '' }; if (more) Object.keys(more).forEach(function (k) { info[k] = more[k]; });
-      send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: (more && more.place) || place() });
+      var info = { error: String(msg || '').slice(0, 500), at: at || '' }, m2 = /^(.*?):(\d+):(\d+)$/.exec(at || ''); if (m2) { info.file = m2[1]; info.line = +m2[2]; info.col = +m2[3]; }
+      if (more) Object.keys(more).forEach(function (k) { if (k !== 'app') info[k] = more[k]; });
+      if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
+      send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: pl });
     }
     var NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
     function onErr(e) {
       var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
       var f = String(e.filename || ''); if (f && f.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(f)) return;
-      crash(m, f.split('/').slice(-2).join('/').split('?')[0] + ':' + (e.lineno || 0) + ':' + (e.colno || 0), { stack: String((e.error && e.error.stack) || '').slice(0, 2500) });
+      crash(m, f.split('/').slice(-2).join('/').split('?')[0] + ':' + (e.lineno || 0) + ':' + (e.colno || 0), { stack: String((e.error && e.error.stack) || '').slice(0, 4000), name: (e.error && e.error.name) || '', src: f.split('?')[0].slice(-160) });
     }
     function onRej(e) {
       var r = e && e.reason, m = r && (r.message || (typeof r === 'string' ? r : '')); if (!m || NOISE.test(m) || (r && r.name === 'AbortError')) return;
       var st = String((r && r.stack) || ''), at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
-      crash('Unhandled: ' + m, at, { stack: st.slice(0, 2500) });
+      crash('Unhandled: ' + m, at, { stack: st.slice(0, 4000), name: (r && r.name) || '' });
     }
-    function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej); } catch (e) {} }
+    function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej);
+      var c = w.console; if (c && !c.__shpf) { c.__shpf = 1; ['error', 'warn'].forEach(function (lv) { var o = c[lv]; if (typeof o !== 'function') return; c[lv] = function () { keepLog(lv, arguments); return o.apply(this, arguments); }; }); } } catch (e) {} }
     var EMB = /[?&](embed|peek)\b/.test(location.search);
     if (!EMB) {
       hook(window);
@@ -288,11 +346,14 @@
         setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr }); }, 3000);
       var alive = function (ok) { lss(A, { app: APP, t: Date.now(), ok: ok, p: place(), tr: trail.slice(-6) }); };
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
+      var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', function () { alive(document.hidden); });
       addEventListener('pagehide', function () { alive(true); });
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
-    return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush,
+    /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
+    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
+    return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
 

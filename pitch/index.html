@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600||Math.min(screen.width,screen.height)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=f644849a"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600||Math.min(screen.width,screen.height)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=eb8ed37a"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v432';
+let HW=1376; window.FPV='v433';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -2785,7 +2785,10 @@ function safeBox(){ let pr=document.getElementById('safeProbe'); if(!pr){ pr=doc
   /* home-screen app: after the app switcher iOS (seen on the foldable iPhone Duo) can drop the full-screen (viewport-fit=cover) window and
      leave the app in a smaller window, cut off at the status-bar and home-indicator edges. Always lay out to the real window (never crop),
      remember the largest window seen for this screen + orientation, and if we come back smaller ask iOS to re-apply the full-screen viewport. */
-  const box={x:l, y:t, w:Wd-l-r, h:H-t};
+  /* iPads (and any upright-or-wide screen 500+ on its short side): the page runs up under the status bar, no black strip above it
+     (owner, Dec 2 2026); the top controls keep clear of it through --sat (stage px). Phones keep the status bar clear. */
+  const under=Math.min(Wd,H)>=500; window.__satPx=under?t:0;
+  const box=under?{x:l, y:0, w:Wd-l-r, h:H}:{x:l, y:t, w:Wd-l-r, h:H-t};
   if(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)){
     const B=window.__bestBox||(window.__bestBox={}), k=(screen.width||0)+'x'+(screen.height||0)+(Wd>H?'L':'P'), o=B[k];
     if(!o||Wd*H>=o.W*o.H) B[k]={W:Wd,H}; else if(Wd>=o.W*.8&&H>=o.H*.7) window.__short=1; }
@@ -2810,10 +2813,24 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
   const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:1032;
   st.classList.toggle('phl',phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
-  const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
+  const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
+     (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
+    const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
+    st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
+    st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4)); requestAnimationFrame(()=>window.gtPlace&&gtPlace()); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`; }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit);setTimeout(fit,300);fit();
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);
+/* the page name in the floating row (side bar hidden, iPads): vertically centred on the row, just right of the Vivint wordmark */
+window.gtPlace=function(){ const st=$('#stage'), g=$('#gTitle'), lg=document.querySelector('body > .shpn-rlg'), R=document.documentElement;
+  if(!st||!g||!lg) return; const on=R.classList.contains('shpn-hasrail')&&!R.classList.contains('shpn-railon')&&!R.classList.contains('pp')&&!st.classList.contains('phl');
+  if(!on){ st.style.removeProperty('--gtx'); st.style.removeProperty('--gty'); return; }
+  const sc=+st.style.getPropertyValue('--sc')||1, sp=g.querySelector('span'), tr=g.style.transition; g.style.transition='none'; g.style.translate='0px 0px';
+  const gr=g.getBoundingClientRect(); g.style.translate=''; void g.offsetWidth; g.style.transition=tr;   /* (measured where it rests, not mid-slide) */
+  const noback=R.classList.contains('shpn-noback'), lx=lg.offsetLeft+lg.offsetWidth-(noback?106:0), ly=lg.offsetTop+lg.offsetHeight/2;   /* (layout box: the wordmark slides left 106px with no Back) */
+  const pad=sp?parseFloat(getComputedStyle(sp).left)||22:22;
+  st.style.setProperty('--gtx',((lx+12-gr.left)/sc-pad).toFixed(1)+'px'); st.style.setProperty('--gty',((ly-gr.top)/sc-g.offsetHeight/2).toFixed(1)+'px'); };
+new MutationObserver(()=>requestAnimationFrame(gtPlace)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 /* crash breadcrumbs: remember where the app was every second; if the last session ended without a clean exit, show where in the logo-tap readout */
 { const K='fpCrumb'; let last=null; try{ last=JSON.parse(localStorage.getItem(K)||'null'); }catch(e){}
   if(last&&!last.ok&&Date.now()-last.t<15*60e3) window.__lastCrash=last.w+' ('+Math.round((Date.now()-last.t)/1000)+'s ago)';
@@ -6375,6 +6392,18 @@ html body .hbdot { box-shadow:none!important }
 html body .prow .pc .seal { background:transparent!important }   /* (an outline seal: its faint fill goes) */
 html body #barRight.pnav { box-shadow:0 6px 20px rgba(0,0,0,.45)!important; border-color:transparent!important }
 </style>
+<style id="topband">
+/* iPads: the stage runs under the status bar (fit). Pages whose headline sits at the top move down + shrink a touch to clear it,
+   and with the side bar hidden, to clear the floating show / Back / Vivint row. translate/scale (not transform): page animations keep theirs. */
+html:not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-ai):not(#p-preview):not(#p-birdseye){
+  transform-origin:50% 0;translate:0 var(--tbY0,0px);scale:var(--tbS0,1);transition:translate .35s cubic-bezier(.22,1,.36,1),scale .35s cubic-bezier(.22,1,.36,1)}
+html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-ai):not(#p-preview):not(#p-birdseye){translate:0 var(--tbY1,0px);scale:var(--tbS1,1)}
+/* full-bleed photos behind those pages reach back up to the top edge */
+html:not(.pp) #stage:not(.phl) #screen>.page>img.full{top:calc(-1 * var(--tbY0,0px) / var(--tbS0,1))!important;height:calc(100% + var(--tbY0,0px) / var(--tbS0,1))!important}
+html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page>img.full{top:calc(-1 * var(--tbY1,0px) / var(--tbS1,1))!important;height:calc(100% + var(--tbY1,0px) / var(--tbS1,1))!important}
+/* the page name (eyebrow), side bar hidden: in the row, right of the Vivint wordmark (gtPlace) */
+html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #gTitle{translate:var(--gtx,0px) var(--gty,0px)}
+</style>
 <style id="cmxwhy">
 /* Why We Win in place: Full comparison above the list, the chosen row lit, its explanation under the list, proofs in the boxes */
 .cmx-win button.cmx-li.cmx-all{justify-content:flex-start;gap:14px;margin:0 0 30px;padding-left:16px}
@@ -6528,7 +6557,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=f644849a"><script src="../nav/shpnav.js?v=f644849a" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=eb8ed37a"><script src="../nav/shpnav.js?v=eb8ed37a" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
