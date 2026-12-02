@@ -38,7 +38,9 @@ Vivint no longer sells solar: never show solar panels or solar products.
   back to); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
-  full width again with show + back floating top left. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
+  full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
+  Every menu (Dashboard, Pitch `#drawer`, Recruit `.dw`) is a square, top-to-bottom panel that unrolls out of the bar (clip-path
+  reveal, in the bar's black); full screen on an upright iPhone. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
   Apps fit right of the bar: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`). Phones keep the corner.

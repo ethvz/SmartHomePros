@@ -149,6 +149,8 @@
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Experience)"] { translate: calc(16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(Opportunity)"] { translate: calc(-16.6px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
   html:not(.pph):not(.tport) .board [data-name="Header"] [data-name="(FAQs)"] { translate: calc(-49.8px - var(--shpn-rx, 0px) * .5 / var(--fsc, 1)) 0; }
+  /* iPad upright, side bar hidden: the header links and Guide / Onboard step down under the floating show, Back and Vivint row */
+  html.tport.shpn-hasrail:not(.shpn-railon) .board :is(.ptop, [data-name="Header"]) { translate: 0 calc(50px / var(--fsc, 1)); }
   .board nav.frscrub a, .board nav.frscrub a > span, #phdr .ph-prog.frscrub b { transition: translate .12s cubic-bezier(.2,.8,.2,1), scale .12s cubic-bezier(.2,.8,.2,1), color .15s ease !important; }
   .board nav.frsettle a, .board nav.frsettle a > span, #phdr .ph-prog.frsettle b { transition: translate .35s cubic-bezier(.2,.8,.2,1), scale .35s cubic-bezier(.2,.8,.2,1), color .3s ease !important; }
   #phdr .ph-prog .frtip { position: absolute; top: 16px; left: 0; translate: -50% 0; padding: 7px 13px; border-radius: 15px; background: rgba(20,22,22,.92); border: 1px solid rgba(5,229,175,.45);

@@ -686,8 +686,8 @@
   }
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
-    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk');
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '')).replace(/ pressed\b/g, '');
+    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b/g, '');
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
   function railSync() {
@@ -814,8 +814,11 @@
     railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', railOpen() ? 'Hide the side bar' : 'Show the side bar'); railTg.innerHTML = RI.side;
     document.body.appendChild(railTg);
     /* with the bar hidden, back stays on the page right under the show button */
-    var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.setAttribute('aria-label', 'Back'); rbk.innerHTML = RI.back;
+    var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
     document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
+    /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
+    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', APP === 'home' ? 'Dashboard' : 'Home'); rlg.innerHTML = LOGO;
+    document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
     rail.addEventListener('click', function (e) {

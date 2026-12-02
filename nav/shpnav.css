@@ -141,7 +141,7 @@ html.shpn-recruit body .dw.shpn-dwc.shpn-dock .dw-panel { --m-o: 0 0; left: 10px
   bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important; height: auto !important; width: 440px !important; min-width: 0; }
 html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
 /* while a menu is open the side bar's floating hide/show + back step aside (they would sit on the card's header) */
-html:is(.shpn-open, :has(body.menu)) :is(.shpn-rtg, .shpn-rbk) { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease !important; }
+html:is(.shpn-open, :has(body.menu)) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease !important; }
 
 /* ---------- header: brand mark, app name, close ---------- */
 .shpn-h, html.shpn-pitch body #drawer .m2-h, html.shpn-recruit body .dw.shpn-dwc .shpn-dwb {
@@ -492,7 +492,7 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
   background: transparent; color: rgba(255, 255, 255, .82); }
 .shpn-rtg svg .rf { fill: currentColor; stroke: none; opacity: 0; transition: opacity .2s ease; }
-html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .35); }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 html.shpn-railon .shpn-rtg svg .rf { opacity: .9; }
 @media (prefers-reduced-motion: reduce) { html.shpn-hasrail .shpn-rail, html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transition: opacity .2s ease, visibility 0s; transform: none; } html.shpn-hasrail:not(.shpn-railon) .shpn-rail { opacity: 0; } }
 /* with the bar, the corner logo + hamburger (Fast Recruit) and Fast Pitch's footer logo, hamburger and back give way to it */
@@ -508,10 +508,23 @@ html.shpn-recruit.shpn-railon .dw { left: var(--shpn-rx); }   /* its menu opens 
 html.shpn-home.shpn-railon .shpn-card { left: 14px; bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); max-height: calc(100% - var(--shpn-t) - 28px); }
 /* bar hidden: the SHP page header's title steps right, clear of the show button */
 html.shpn-home.shpn-float.shpn-hasrail:not(.shpn-railon) .hero .brand { padding-left: calc(76px + env(safe-area-inset-left, 0px)) !important; }
-/* back, floating under the show button while the bar is hidden */
-html.shpn-hasrail .shpn-rbk { top: calc(var(--shpn-rt) + 54px); }
-html.shpn-railon .shpn-rbk { opacity: 0; pointer-events: none; transform: translateX(-8px); }
+/* bar hidden: a row along the top beside the show button: a Back pill, then the Vivint wordmark (the app's home / the Dashboard) */
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: var(--shpn-rt); left: calc(70px + env(safe-area-inset-left, 0px)); width: 96px !important; height: 44px; border-radius: 22px !important;
+  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px 0 0; font: 700 16px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.005em; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 19px; height: 19px; margin-left: -2px; }
+.shpn-rlg { display: none; }
+html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(176px + env(safe-area-inset-left, 0px)); height: 44px; padding: 0 8px;
+  border: 0; margin: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .55)); transition: opacity .2s ease, transform .3s var(--shpn-e); }
+.shpn-rlg svg, html body > .shpn-rlg svg.lg { display: block; position: static !important; inset: auto !important; margin: 0 !important; height: 19px !important; width: auto !important; fill: currentColor; transform: none !important; }
+.shpn-rlg svg * { fill: currentColor; }
+.shpn-rlg:active, .shpn-rlg.pressed { opacity: .6; }
+.shpn-rlg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; border-radius: 10px; }
+html.shpn-noback .shpn-rlg { transform: translateX(-106px); }   /* nowhere to go back to: the logo takes back's place */
+html.shpn-railon :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
+html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
 html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s; }
+html.shpn-home .shpn-rlg { display: none !important; }   /* (the Dashboard's header has its own brand) */
 /* back only when there is somewhere to go back to (nav/shpnav.js canBack): it fades, the bar keeps its spacing */
 .shpn-rback { transition: opacity .2s ease, transform .25s var(--shpn-e); }
 html.shpn-noback .shpn-rback, html.shpn-noback .shpn-rbk { opacity: 0 !important; pointer-events: none !important; transform: scale(.8); }
@@ -535,11 +548,10 @@ html.shpn-pitch.shpn-hasrail .hall-h .eb { padding-left: 64px; transition: paddi
 /* the early copy of the bar never animates in */
 html.shpn-rpre .shpn-pre, html.shpn-rpre .shpn-pre * { transition: none !important; animation: none !important; }
 /* the live bar waits, hidden under the early copy, until it can swap in without a flicker (nav/shpnav.js railInit) */
-html.shpn-rpre body > :is(.shpn-rail, .shpn-rtg) { visibility: hidden; }
+html.shpn-rpre body > :is(.shpn-rail, .shpn-rtg, .shpn-rlg) { visibility: hidden; }
 /* Fast Recruit, side bar hidden: its section menu lines up under the floating show + back buttons (same centre line), and its
    own collapse button sits one section-gap above the first section, one button-gap below back */
-html.shpn-recruit { --shpn-rcy: 130px; }
-html.shpn-recruit.shpn-noback { --shpn-rcy: 76px; }
+html.shpn-recruit { --shpn-rcy: 76px; }
 html.shpn-recruit .board button[data-dct-onclick="{{navToggle}}"], html.shpn-recruit .board button[data-dct-onclick="{{navToggle}}"] + nav { transition-property: opacity, transform, translate !important; transition-duration: .4s, .6s, .35s !important; transition-timing-function: ease, cubic-bezier(.2,.7,.2,1), ease !important; }
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .board button[data-dct-onclick="{{navToggle}}"] {
   translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy) - var(--sat, 0px)) * var(--isc, 1) - 108px);
@@ -562,7 +574,7 @@ html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !import
 html.shpn-hasrail .shpn-rtg { border-radius: 50% !important; width: 44px; height: 44px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
 .shpn-rail .shpn-rback { margin: 2px auto; }
 .shpn-rail .shpn-rback svg, html.shpn-hasrail .shpn-rtg svg { width: 21px; height: 21px; }
 html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
@@ -596,3 +608,58 @@ html.shpn-pinch .shpn-peek.ok { visibility: visible; }
 :is(.shpn-card, .shpn-rail, .shpn-corner, .shpn-dw) :focus:not(:focus-visible) { outline: none; }
 /* bar hidden: the floating glass bubbles keep a dark base, so their white icons read over light photos too */
 html.shpn-hasrail:not(.shpn-railon) .shpn-rtg, html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)), rgba(0, 0, 0, .38) !important; }
+
+/* ======================= the menus, as a panel of the master navigation bar =======================
+   Every menu is a square-cornered panel, top to bottom, that opens out of the bar: on an iPad with the bar it unrolls from the
+   bar's right edge in the bar's own black (the bar's hairline steps aside, so bar and menu read as one surface); elsewhere it
+   unrolls from the left edge of the screen. Upright iPhone: the whole screen. Motion: a clip-path reveal left to right (360ms
+   open / 220ms close) with the contents easing in behind it; reduced motion = a fade. */
+.shpn-dw, #drawer, .dw.shpn-dwc { --m-bg: #000; --m-pw: 420px; }
+html.lt .shpn-dw { --m-bg: #fff; }
+.shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel {
+  border-radius: 0 !important; box-shadow: 18px 0 48px rgba(0, 0, 0, .45) !important; transform: none !important; opacity: 1 !important;
+  clip-path: inset(0 100% 0 0) !important; visibility: hidden;
+  transition: clip-path .22s cubic-bezier(.4, 0, 1, 1), visibility 0s .22s !important; }
+.shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
+  clip-path: inset(0 -80px 0 0) !important; visibility: visible; transition: clip-path .36s var(--m-ease), visibility 0s !important; }
+html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { clip-path: inset(0 -80px 0 0) !important; visibility: visible; transform: translateX(var(--tx, 0px)) !important; transition: none !important; }
+html.lt .shpn-dw .shpn-card { box-shadow: 18px 0 48px rgba(16, 24, 32, .16) !important; }
+/* the contents follow the edge in */
+.shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) {
+  opacity: 0 !important; transform: translateX(-18px) !important; transition: opacity .12s ease, transform .2s ease-in !important; }
+.shpn-dw.on .shpn-card > *, html.shpn-pitch body.menu #drawer > *, html.shpn-recruit body .dw.shpn-dwc:is(.on, .drag) :is(.dw-in, .dw-head) {
+  opacity: 1 !important; transform: none !important; transition: opacity .26s ease .06s, transform .42s var(--m-ease) .02s !important; }
+/* with the bar: the menu is the bar widening; its hairline and the scrim over the bar give way */
+html.shpn-railon:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rail { box-shadow: none; }
+
+/* where: top to bottom against the left edge (or the bar) */
+.shpn-card, html.shpn-home .shpn-card, html.shpn-home.shpn-railon .shpn-card {
+  left: 0 !important; top: 0 !important; bottom: 0 !important; max-height: none !important; height: auto; width: min(var(--m-pw), 100vw) !important;
+  padding: max(16px, calc(env(safe-area-inset-top, 0px) + 10px)) 16px max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px)) calc(16px + env(safe-area-inset-left, 0px)) !important; }
+html.shpn-railon .shpn-card { padding-left: 16px !important; }
+html.shpn-pitch body #stage #drawer, html.shpn-pitch.ipp body #stage #drawer, html.shpn-pitch.shpn-hasrail body #stage #drawer {
+  left: 0 !important; right: auto !important; top: 0 !important; bottom: 0 !important; height: auto !important; max-height: none !important;
+  width: calc(420 * var(--mu)) !important; padding: calc(16 * var(--mu) + env(safe-area-inset-top, 0px)) calc(16 * var(--mu)) calc(16 * var(--mu) + env(safe-area-inset-bottom, 0px)) !important; }
+html.shpn-recruit body .dw.shpn-dwc .dw-panel, html.shpn-recruit body .dw.shpn-dwc.shpn-dock .dw-panel {
+  left: 0 !important; right: auto !important; top: 0 !important; bottom: 0 !important; height: auto !important; max-height: none !important; width: min(var(--m-pw), 100vw) !important;
+  padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 10px)) !important; padding-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px)) !important; }
+html.shpn-recruit:not(.shpn-railon) body .dw.shpn-dwc .dw-panel { padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important; }
+/* phones sideways: wide and short, still top to bottom */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shpn-dw, #drawer, .dw.shpn-dwc { --m-pw: 720px; }
+  .shpn-card, html.shpn-home .shpn-card { width: min(720px, calc(100vw - 60px)) !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+  html.shpn-pitch:not(.shpn-hasrail) body #stage #drawer { width: min(calc(720 * var(--mu)), calc(100% - 60px)) !important; padding-top: calc(12 * var(--mu)) !important; padding-bottom: calc(12 * var(--mu)) !important; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: min(720px, calc(100vw - 60px)) !important; top: 0 !important; bottom: 0 !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+}
+/* upright iPhone: the whole screen */
+@media (orientation: portrait) and (max-width: 599px) {
+  .shpn-card, html.shpn-home .shpn-card { width: 100vw !important; right: 0 !important; padding-left: 16px !important; padding-right: 16px !important; box-shadow: none !important; }
+  html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; box-shadow: none !important; }
+}
+html.shpn-pitch.pp body #stage #drawer { width: auto !important; right: 0 !important; top: 0 !important; bottom: 0 !important; max-height: none !important; z-index: 2147483000 !important; box-shadow: none !important; }
+html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; top: 0 !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel { clip-path: none !important; opacity: 0 !important; transition: opacity .15s ease, visibility 0s .15s !important; }
+  .shpn-dw.on .shpn-card, html.shpn-pitch body.menu #stage #drawer, html.shpn-recruit body .dw.shpn-dwc.on .dw-panel { opacity: 1 !important; transition: opacity .15s ease, visibility 0s !important; }
+  .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) { transform: none !important; }
+}
