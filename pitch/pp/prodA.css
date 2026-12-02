@@ -171,9 +171,9 @@ html.pp #p-hub #hbScroll>.otab.fb{height:var(--H)!important;width:600px!importan
 html.pp #p-hub #emuLayer{width:600px!important}
 html.pp #p-hub #emuLayer .st{height:var(--H)!important}
 /* Modes: a row of round buttons under the Hub */
-html.pp #p-hub #hbScroll .hbmodes.al{left:20px!important;right:20px!important;width:auto!important;top:calc(var(--H)/2 + 190px)!important;height:84px!important;flex-direction:row!important;padding:6px!important;transform:none!important}
-html.pp #p-hub #hbScroll .hbmodes.al .hbm{flex:1 1 0!important;width:auto!important;height:72px!important;border-radius:36px!important;font-size:12.5px!important;gap:6px}
-html.pp #p-hub #hbScroll .hbmodes.al .hbm .mic,html.pp #p-hub #hbScroll .hbmodes.al .hbm .lvi{width:26px!important;height:26px!important}
+html.pp #p-hub #hbScroll .hbmodes.al{left:44px!important;right:44px!important;width:auto!important;top:calc(var(--H) - 272px)!important;height:66px!important;flex-direction:row!important;padding:5px!important;transform:none!important;border-radius:33px!important}   /* smaller, low: just above the next-section arrow */
+html.pp #p-hub #hbScroll .hbmodes.al .hbm{flex:1 1 0!important;width:auto!important;height:56px!important;border-radius:28px!important;font-size:11px!important;gap:4px}
+html.pp #p-hub #hbScroll .hbmodes.al .hbm .mic,html.pp #p-hub #hbScroll .hbmodes.al .hbm .lvi{width:21px!important;height:21px!important}
 html.pp #p-hub #hbScroll .hbmodes.al>.scrubDot,html.pp #p-hub #hbScroll .hbmodes.al .scrubBg{display:none!important}
 /* Hardware | Specs: the Hub sits at the top (prodA.js tells the 3D view where), text in a grid below it */
 html.pp #p-hub #hbScroll .otab.fb>.strip{width:1200px!important;height:var(--H)!important}

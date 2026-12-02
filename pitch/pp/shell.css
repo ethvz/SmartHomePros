@@ -234,3 +234,7 @@ html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
 html.pp #allTiles .ht .cl[data-pps]::after{font-size:15px}
 /* product pages: the top 3D Home button ends on the same 584 edge as the footer, the AI orb and the Home tiles (16 stage px = 100vw*16/600) */
 html.pp #tourBack.tbTop{right:calc(100vw*16/600)}
+/* no band at the top any more (Ethan): the menu, logo and the page's top buttons float straight over the page, with a soft shadow
+   of their own so they still read over bright photos */
+html.pp #ppTopShade{display:none!important}
+html.pp .shpn-corner .shpn-burger,html.pp .shpn-corner .shpn-logo{filter:drop-shadow(0 1px 5px rgba(0,0,0,.45))}

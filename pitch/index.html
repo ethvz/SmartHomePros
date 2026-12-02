@@ -584,6 +584,12 @@ button.dbchip:active{transform:scale(.95)}
 #p-hub .hbmodes.al>.scrubDot{position:absolute!important;display:block!important;z-index:1;background:rgba(5,229,175,.24)!important;box-shadow:0 0 0 1px rgba(5,229,175,.35),0 0 24px rgba(5,229,175,.25)!important;pointer-events:none;flex:none}
 #p-hub .hbmodes.al .hbm{z-index:2}
 #p-hub .hbmodes.al .hbm{width:76px!important}
+/* Modes bar: light gray glass with dark labels (the current mode a green tint) */
+#p-hub #hbModes.hbmodes.al{background:rgba(236,237,239,.9)!important;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(20px) saturate(1.3)!important;backdrop-filter:blur(20px) saturate(1.3)!important}
+#p-hub #hbModes.al .hbm,#p-hub #hbModes.al .hbm *{color:rgba(22,24,26,.62)!important}
+#p-hub #hbModes.al .hbm.on{background:rgba(5,229,175,.24)!important}
+#p-hub #hbModes.al .hbm.on,#p-hub #hbModes.al .hbm.on *{color:#00936f!important;font-weight:600}
+#p-hub #hbModes.al .hbm.on .lvi:not(.red){color:#00936f!important}
 #p-hub .hbmodes.al>.scrubDot,#p-hub .hbmodes.al .scrubBg{display:none!important}
 #emuLayer{position:absolute;left:0;top:0;width:var(--W)!important;margin:0!important;z-index:1;pointer-events:none}
 #emuLayer .st{position:sticky;top:0;height:1032px;pointer-events:auto;background:#020203;opacity:1!important;animation:none!important}
@@ -6064,8 +6070,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 </script>
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
-<link rel="stylesheet" href="pp/shell.css?v=18"><script src="pp/shell.js?v=9" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=5"><script src="pp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=19"><script src="pp/shell.js?v=9" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=6"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=21"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=2"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=3"><script src="pp/protect.js?v=2" defer></script>
