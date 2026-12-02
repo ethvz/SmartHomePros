@@ -526,7 +526,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   function saveOrder(keys) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; o.apps = keys; try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
-  function railWanted() { return APP !== 'home' && Math.min(innerWidth, innerHeight) >= 600; }   /* (the SHP page has its own header: menu, settings, photo) */
+  function railWanted() { return APP !== 'home' && Math.min(innerWidth, innerHeight) >= 600 && Math.min(screen.width, screen.height) >= 600; }   /* (the SHP page has its own header: menu, settings, photo) */
   function railOpen() { try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
@@ -852,7 +852,10 @@
       })();
     };
     var ready = function () { appReady(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); setTimeout(go, 400); }); };   // (the timer: the cover never waits on paused frames)
-    if (document.readyState === 'complete') ready(); else { addEventListener('load', ready); setTimeout(ready, 1400); }
+    /* (the apps say when their first screen is ready, so they don't wait for every picture of every page to load) */
+    if (document.readyState === 'complete' || ((APP === 'pitch' || APP === 'recruit') && document.readyState !== 'loading')) ready();
+    else if (APP === 'pitch' || APP === 'recruit') addEventListener('DOMContentLoaded', ready);
+    else { addEventListener('load', ready); setTimeout(ready, 1400); }
   })();
 
   /* Pinch in on Fast Pitch's or Fast Recruit's home screen: the app shrinks into a card under your fingers with the real Dashboard

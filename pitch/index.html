@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=1c364a71"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600||Math.min(screen.width,screen.height)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=55d6bbf8"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -2570,7 +2570,7 @@ body.hd3 #gTitle{opacity:0!important}
     <section class="page" id="p-videos"><div class="vl2">
       <div class="vl2-h"><div class="eb">Video Library</div><h2>Watch it work.</h2><div class="vl2-chips"><b class="on" data-vlf="All">All</b><b class="" data-vlf="Products">Products</b><b class="" data-vlf="App">App</b><b class="" data-vlf="Installation">Installation</b><b class="" data-vlf="Monitoring">Monitoring</b><b class="" data-vlf="Customer stories">Customer stories</b></div></div>
       <div class="vl2-g">
-        <div class="vl2-c big" data-cat="Products" data-vid="assets/vl/imagine.mp4?v=1" data-vt="Imagine"><img src="assets/vl/imagine.webp?v=1" alt=""><video class="vl2-pv" src="assets/vl/imagine_loop.mp4?v=1" muted playsinline loop autoplay preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Commercial · 0:30</em><b>Imagine</b></div></div>
+        <div class="vl2-c big" data-cat="Products" data-vid="assets/vl/imagine.mp4?v=1" data-vt="Imagine"><img src="assets/vl/imagine.webp?v=1" alt=""><video class="vl2-pv" data-lsrc="assets/vl/imagine_loop.mp4?v=1" muted playsinline loop autoplay preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Commercial · 0:30</em><b>Imagine</b></div></div>
         <div class="vl2-c" data-cat="Installation" data-toast="Video coming soon"><img src="assets/ph/install.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Installation · Coming soon</em><b>What install day looks like</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/hubtouch.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Smart Hub Pro 2 tour</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/dusk.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Outdoor Camera Pro 3 at night</b></div></div><div class="vl2-c" data-cat="App" data-toast="Video coming soon"><img src="assets/ph/lock.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>App · Coming soon</em><b>Locks & garage from the app</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/kitchen.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Smoke, CO & water protection</b></div></div><div class="vl2-c" data-cat="Customer stories" data-toast="Video coming soon"><img src="assets/ph/delivery.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Customer stories · Coming soon</em><b>Package protection</b></div></div><div class="vl2-c" data-cat="Monitoring" data-toast="Video coming soon"><img src="assets/ph/office.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Monitoring · Coming soon</em><b>24/7 monitoring, behind the scenes</b></div></div>
       <div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/couch.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Coming soon</em><b>The Vivint Smart Home</b></div></div></div></div>
     </section>
@@ -2609,7 +2609,7 @@ body.hd3 #gTitle{opacity:0!important}
       </div>
       <div class="otab hum" data-t="spin"><div class="hum-st"><canvas id="humV" data-seq="assets/seq/oc-frames.jpg?v=217" width="1376" height="1032"></canvas></div></div>
       <div class="otab dbm ocm" data-t="feat">
-        <div class="ocm-card" id="ocmCard"></div><div class="ocm-svw" id="ocmSvw"><video class="ocm-sv" id="ocmSv" src="assets/ocm/spotv2.mp4" muted playsinline loop preload="auto"></video></div><div class="dbm-cap ocm-cap" id="ocmCap"></div><div class="ocm-bv" id="ocmBv"><video id="ocmBvV" src="assets/ocm/radar.mp4?v=1" poster="assets/ocm/radar.jpg?v=1" muted playsinline loop preload="auto"></video></div>
+        <div class="ocm-card" id="ocmCard"></div><div class="ocm-svw" id="ocmSvw"><video class="ocm-sv" id="ocmSv" data-lsrc="assets/ocm/spotv2.mp4" muted playsinline loop preload="auto"></video></div><div class="dbm-cap ocm-cap" id="ocmCap"></div><div class="ocm-bv" id="ocmBv"><video id="ocmBvV" data-lsrc="assets/ocm/radar.mp4?v=1" poster="assets/ocm/radar.jpg?v=1" muted playsinline loop preload="auto"></video></div>
         <div class="ocm-phone" id="ocmPhone"><video id="ocmPv" playsinline loop preload="auto"></video><video id="ocmPv2" playsinline loop preload="auto"></video></div>
         <div class="ocm-fade"></div>
         <div class="dbm-col ocm-col"><h2 class="dbm-h" id="ocmH"></h2><div class="dbm-list" id="ocmList"></div></div>
@@ -2650,7 +2650,7 @@ body.hd3 #gTitle{opacity:0!important}
     <!-- DOORBELL CAMERA PRO (GEN 2) — fully live build -->
     <section class="page" id="p-dbcp"><div class="lpage" id="dbScroll">
       <div class="otab db" data-t="hero">
-        <video class="dbh-vid" id="dbHv" src="assets/db/seasons.mp4?v=62" poster="assets/db/seasons.jpg?v=62" muted playsinline loop autoplay preload="auto"></video>
+        <video class="dbh-vid" id="dbHv" data-lsrc="assets/db/seasons.mp4?v=62" poster="assets/db/seasons.jpg?v=62" muted playsinline loop autoplay preload="auto"></video>
         <div class="dbh-scrim"></div>
         <div class="dbh-txt"><h1>Rain or shine.<br>Day or night.</h1><p>Built for every season, so your porch is protected in any weather, any time.</p></div>
         <button class="dbai" data-go="ai">AI</button>
@@ -2681,7 +2681,7 @@ body.hd3 #gTitle{opacity:0!important}
     <!-- SMART HUB PRO 2 — live build -->
     <section class="page" id="p-hub"><div class="lpage" id="hbScroll">
       <div class="otab hb" data-t="hero">
-        <video class="hbh-vid" id="hbHv" src="assets/hb/hero.mp4?v=73" poster="assets/hb/hero_v.jpg?v=73" muted playsinline loop autoplay preload="auto"></video>
+        <video class="hbh-vid" id="hbHv" data-lsrc="assets/hb/hero.mp4?v=73" poster="assets/hb/hero_v.jpg?v=73" muted playsinline loop autoplay preload="auto"></video>
         <div class="hbh-top"><h1>Your home’s command center.</h1><p>Security, cameras, locks and climate. One always-on screen.</p></div>
       </div>
       <div class="otab hb fb" data-t="modes">
@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v419';
+let HW=1376; window.FPV='v420';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -2887,6 +2887,7 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
 function show(p){ document.body.classList.toggle('ishome',p==='home'); if(document.body.classList.contains('wcOn')){ try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} } if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
+  $$('video[data-lsrc]',el).forEach(v=>{ v.src=v.dataset.lsrc; delete v.dataset.lsrc; });   // (videos on pages not yet opened load only when their page opens: a light, quick launch)
   el.classList.add('on'); cur=p; barFor(p);
   if(p==='playback') el.className='page on';
   if(p==='protection') cov(false);
@@ -3422,14 +3423,18 @@ $$('#p-ocp video').forEach(v=>v.preload='auto'); ocRender();
 show('home');
 </script>
 <script>
-/* extend each screen's bottom edge to the bottom of the frame (no footer band) */
-(function(){ const cv=document.createElement('canvas'); cv.width=1376; cv.height=68; const cx=cv.getContext('2d'); const done=new WeakMap();
- function ext(img){ if(!img.naturalWidth) return; const box=img.closest('.otab,.psec,.page'); if(!box) return;
-  if(img.closest('.strip')&&img!==img.closest('.strip').querySelector('img')) return;
-  try{ cx.clearRect(0,0,1376,68); cx.drawImage(img,0,img.naturalHeight-2,img.naturalWidth,2,0,0,1376,68);
+/* extend each screen's bottom edge to the bottom of the frame (no footer band): one pixel row of the picture's bottom edge,
+   stretched by the background (tiny to encode), worked through a few at a time while the app is idle, so opening stays quick */
+(function(){ const cv=document.createElement('canvas'); cv.width=688; cv.height=1; const cx=cv.getContext('2d'); const q=[]; let busy=0;
+ function ext(img){ if(!img.naturalWidth||img.__ext) return; const box=img.closest('.otab,.psec,.page'); if(!box) return;
+  if(img.closest('.strip')&&img!==img.closest('.strip').querySelector('img')) return; img.__ext=1;
+  try{ cx.clearRect(0,0,688,1); cx.drawImage(img,0,img.naturalHeight-2,img.naturalWidth,2,0,0,688,1);
    const u=cv.toDataURL('image/png'); box.style.backgroundImage=`url(${u})`; box.style.backgroundRepeat='no-repeat'; box.style.backgroundPosition='left bottom'; box.style.backgroundSize='1376px 68px'; }catch(e){} }
- document.addEventListener('load',e=>{const t=e.target; if(t.tagName==='IMG'&&(t.classList.contains('full')||t.closest('.strip'))) ext(t);},true);
- addEventListener('load',()=>document.querySelectorAll('img.full,.strip img').forEach(i=>i.complete&&ext(i)));
+ const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));
+ const run=d=>{ const t=performance.now(); while(q.length&&performance.now()-t<6) ext(q.shift()); if(q.length) idle(run); else busy=0; };
+ const add=img=>{ q.push(img); if(!busy){ busy=1; setTimeout(()=>idle(run),document.documentElement.classList.contains('booted')?0:1500); } };
+ document.addEventListener('load',e=>{const t=e.target; if(t.tagName==='IMG'&&(t.classList.contains('full')||t.closest('.strip'))) add(t);},true);
+ addEventListener('load',()=>document.querySelectorAll('img.full,.strip img').forEach(i=>i.complete&&add(i)));
 })();
 
 
@@ -6427,7 +6432,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=1c364a71"><script src="../nav/shpnav.js?v=1c364a71" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=55d6bbf8"><script src="../nav/shpnav.js?v=55d6bbf8" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
