@@ -139,6 +139,8 @@ html.pp #p-home .hpane{height:calc(var(--H) - var(--ppHomeFoot))!important}
 html.pp #homeAll .hall-h{left:244px!important;right:186px!important;top:22px!important;height:auto!important;text-align:left}   /* the eyebrow, between the top corner and Tiles | 3D Home (two lines) */
 html.pp #homeAll .hall-h .eb{white-space:normal!important;line-height:1.45!important}
 html.pp #homeAll .hall-h h1{display:none}
+/* no green eyebrow title upright on iPhone: not on the all-products page, not over the category headings */
+html.pp body #lpT,html.pp #homeAll .hall-h,html.pp .hcat .hhead .eb{display:none!important}
 html.pp #allTiles .ht .cl{font-size:16px!important;line-height:1.12;bottom:6%!important;padding:0 4px}
 html.pp #allTiles .ht .cl[data-pps]{font-size:0!important}
 html.pp #allTiles .ht .cl[data-pps]::after{content:attr(data-pps);font-size:16px}
