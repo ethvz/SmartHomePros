@@ -59,6 +59,39 @@
       set: function (k, v) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
+  /* SHPSync: your settings follow you to every device (one user_prefs row, key 'settings': { v: { key: value }, t: changed at }).
+     Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, hidden widgets, the side bar shown or
+     hidden, Fast Recruit's menu previews, calendar view and hidden events, Admin sorting and filters. NOT synced: automatic downloads
+     (shpc_autodl, per device on purpose) and what a device remembers for itself (last app, photo cache, pop-ups seen).
+     Every write to a synced key (whoever makes it) is noticed here and sent a moment later; the newer copy wins. On sign-in and
+     when the app comes back, the account's copy is read and applied, then the page is told (storage events) so it repaints. */
+  window.SHPSync = (function () {
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
+    var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
+    if (!ST || /[?&]peek\b/.test(location.search)) return noop;
+    function uid() { try { var s = JSON.parse(ST.getItem('shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
+    function stampK() { return 'shps_t_' + (uid() || ''); }
+    function snap() { var o = {}; for (var i = 0; i < ST.length; i++) { var k = ST.key(i); if (KEYS.test(k)) o[k] = ST.getItem(k); } return o; }
+    function push() { clearTimeout(t); t = setTimeout(function () { if (!uid() || !window.SHPPrefs) return; var at = +ST.getItem(stampK()) || Date.now();
+      SHPPrefs.set('settings', { v: snap(), t: at }).catch(function () {}); }, 1200); }
+    function changed(k) { if (busy || !KEYS.test(k)) return; if (uid()) oSet.call(ST, stampK(), String(Date.now())); push(); }
+    P.setItem = function (k, v) { var r = oSet.apply(this, arguments); if (this === ST) { if (KEYS.test(k)) changed(k); else if (k === 'shpd_sb' && !pullAt) setTimeout(pull, 400); } return r; };
+    P.removeItem = function (k) { var r = oDel.apply(this, arguments); if (this === ST) changed(k); return r; };
+    function apply(v) { var mine = snap(), hit = [], k; busy = 1;
+      try { for (k in v) if (KEYS.test(k) && typeof v[k] === 'string' && mine[k] !== v[k]) { oSet.call(ST, k, v[k]); hit.push(k); }
+        for (k in mine) if (!(k in v)) { oDel.call(ST, k); hit.push(k); } } catch (e) {}
+      busy = 0;
+      hit.forEach(function (k) { try { dispatchEvent(new StorageEvent('storage', { key: k, newValue: ST.getItem(k) })); } catch (e) {} });
+      if (hit.length) try { dispatchEvent(new CustomEvent('shp-sync', { detail: hit })); } catch (e) {} }
+    /* read the account's copy: newer than this device's last change -> use it; this device newer (or nothing saved yet) -> send ours */
+    function pull() { if (window.top !== window || !uid() || !window.SHPPrefs || Date.now() - pullAt < 30e3) return; pullAt = Date.now();
+      SHPPrefs.get('settings').then(function (r) { var mine = +ST.getItem(stampK()) || 0;
+        if (r && r.v && typeof r.v === 'object' && (+r.t || 0) > mine) { apply(r.v); oSet.call(ST, stampK(), String(+r.t)); }
+        else if (!r || mine > (+r.t || 0) || !mine) { if (!mine) oSet.call(ST, stampK(), String(Date.now())); push(); } }).catch(function () { pullAt = 0; }); }
+    pull();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+    return { pull: pull, push: push, keys: KEYS };
+  })();
   var APP = (window.SHPC && window.SHPC.app) || (S && S.getAttribute('data-app')) || 'home';
   H.classList.add('shpn-' + APP);
   var EMBED = /[?&]embed=/.test(location.search);   /* the SHP page inside an app, only to show Account / Settings (see embOpen) */
