@@ -1471,8 +1471,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=69d1a563">
-<script src="../nav/shpnav.js?v=69d1a563" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=483663d5">
+<script src="../nav/shpnav.js?v=483663d5" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -3014,7 +3014,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const saveMord = () => { try { localStorage.setItem(MORDK, JSON.stringify(MORD)); } catch (e) {} cloudPut(); };
   const mrank = k => { const m = mord(), f = fnOf(k), pi = m.pages.indexOf(f), si = (m.secs[f] || []).indexOf(k.slice(f.length + 1)); return (pi < 0 ? 999 : pi) * 1000 + (si < 0 ? 999 : si); };
   function groupFavs() { FAVS = FAVS.filter(k => { const o = secOf(k); return !(o && isTitle(o.fn, o.i)); }); FAVS = FAVS.map((k, i) => [k, mrank(k), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]); }
-  function addFav(k) { if (FAVS.indexOf(k) >= 0) return; FAVS.push(k); groupFavs(); }
+  function addFav(k) { if (FAVS.indexOf(k) >= 0) return; FAVS.push(k); groupFavs(); try { window.SHPTrack && SHPTrack.flow(favName(k)); } catch (e) {} }
+  // a section's readable name for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Why Vivint › Smart home"
+  const favName = k => { const fn = fnOf(k), s = secList(fn)[secIdx(fn, k.slice(fn.length + 1))]; return (pageName(fn) || fn.replace(/\.dc\.html$/, '')) + (s && s.name ? ' › ' + s.name : ''); };
   let toastT = 0;
   function toast(msg) {
     let t = document.querySelector('.ftoast'); if (!t) { t = document.createElement('div'); t.className = 'ftoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

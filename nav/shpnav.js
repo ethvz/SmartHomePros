@@ -52,8 +52,9 @@
           try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
     }
     function req(a, path, opt) { opt = opt || {}; var h = { apikey: a.c.key, Authorization: 'Bearer ' + a.t, 'Content-Type': 'application/json' }; if (opt.prefer) h.Prefer = opt.prefer;
-      return fetch(a.c.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); }); }
+      return fetch(a.c.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, keepalive: !!opt.keepalive }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); }); }
     return {
+      _tok: tok, _req: req, _cfg: function () { return ls('cfg'); },
       get: function (k) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
       set: function (k, v) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
@@ -61,6 +62,93 @@
   var APP = (window.SHPC && window.SHPC.app) || (S && S.getAttribute('data-app')) || 'home';
   H.classList.add('shpn-' + APP);
   var EMBED = /[?&]embed=/.test(location.search);   /* the SHP page inside an app, only to show Account / Settings (see embOpen) */
+
+  /* SHPTrack: how the apps are used, for the Admin page's Insights (connect/poc/shp-poc.js). Per person and day it counts active
+     time in each app (screen on and touched in the last 3 minutes, or a video playing with sound), each section's views and time,
+     Custom flow adds, sessions and the device, the hour of day, Dashboard taps and script errors. Totals wait on the device
+     (shpt_q) and go up once a minute and when the app is hidden, through rpc shp_track (connect/poc/supabase.sql); offline they
+     keep waiting. With no server (the artifact, local tests) they land in local storage (shpd_ev) for the Admin page.
+     Top window only: the Dashboard inside an app (?embed, ?peek) hands its taps to the app around it. */
+  window.SHPTrack = (function () {
+    var noop = function () {};
+    if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) {
+      return { at: noop, flow: noop, where: noop, flush: noop, hit: function (k) { try { if (window.top.SHPTrack) window.top.SHPTrack.hit(k); } catch (e) {} } };
+    }
+    var TICK = 5000, IDLE = 180e3, SESS = 30 * 60e3, Q = {}, dirty = 0, last = Date.now(), cur = '', src = null, errs = 0, sending = false, hidAt = 0;
+    try { Q = JSON.parse(localStorage.getItem('shpt_q') || '{}') || {}; } catch (e) { Q = {}; }
+    var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
+    function day() { var d = new Date(); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
+    function add(kind, k, ms, n, app) {
+      var key = day() + '\u0001' + (app || APP) + '\u0001' + kind + '\u0001' + String(k || '').replace(/\s+/g, ' ').trim().slice(0, 80), o = Q[key] || (Q[key] = [0, 0]);
+      o[0] += ms || 0; o[1] += n || 0; dirty = 1;
+    }
+    function save() { if (!dirty) return; dirty = 0; try { localStorage.setItem('shpt_q', JSON.stringify(Q)); } catch (e) {} }
+    function dev() {
+      var u = navigator.userAgent, d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      return d + ' · ' + (sa ? 'Home Screen' : 'Browser');
+    }
+    /* a session starts after 30 minutes away (moving between the apps stays one session) */
+    function session() { var t = 0; try { t = +localStorage.getItem('shpt_ls') || 0; } catch (e) {} if (Date.now() - t > SESS) add('sess', dev(), 0, 1); stamp(); }
+    function stamp() { try { localStorage.setItem('shpt_ls', String(Date.now())); } catch (e) {} }
+    function poke() { last = Date.now(); }
+    function playing() { var v = document.getElementsByTagName('video'); for (var i = 0; i < v.length; i++) if (!v[i].paused && !v[i].muted && !v[i].ended) return true; return false; }
+    /* taps inside the app's own frames (the 3D Home) count as activity too */
+    function frames() { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { var w = f[i].contentWindow; if (w && !w.__shptk) { w.__shptk = 1; ['pointerdown', 'keydown', 'wheel'].forEach(function (t) { w.addEventListener(t, poke, { capture: true, passive: true }); }); } } catch (e) {} } }
+    var WHERE = {
+      home: function () { var d = [].slice.call(document.querySelectorAll('[role="dialog"].on[aria-label]')).pop(); return d ? d.getAttribute('aria-label') : 'Home'; },
+      pitch: function () { return window.__fpWhere ? window.__fpWhere() : ''; },
+      recruit: function () { if (!window.FR || !FR.snapshot) return ''; var s = FR.snapshot(); return s.page ? s.page + (s.section && s.section !== s.page ? ' › ' + s.section : '') : 'Home'; }
+    };
+    src = WHERE[APP] || null;
+    function look() { var w = cur; try { w = src ? String(src() || '') : cur; } catch (e) {} if (w !== cur) { cur = w; if (w) add('sec', w, 0, 1); } }
+    var lt = 0; function later() { clearTimeout(lt); lt = setTimeout(look, 450); }
+    function tick() {
+      if (document.hidden) return; frames(); look();
+      if (Date.now() - last > IDLE && !playing()) return;
+      add('time', '', TICK, 0); if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); stamp(); save();
+    }
+    function flush(bye) {
+      save(); var keys = Object.keys(Q); if (!keys.length || sending) return;
+      var cfg = window.SHPPrefs && SHPPrefs._cfg(), snap = Q;
+      var rows = keys.map(function (key) { var p = key.split('\u0001'), o = Q[key]; return { day: p[0], app: p[1], kind: p[2], k: p[3], ms: Math.round(o[0]), n: o[1] }; });
+      Q = {}; dirty = 1; save();
+      if (!cfg) { local(rows); return; }
+      sending = true;
+      SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out'); return SHPPrefs._req(a, 'rpc/shp_track', { method: 'POST', body: { rows: rows }, keepalive: !!bye }); })
+        .then(function () { sending = false; }, function () { sending = false;
+          /* not sent (offline, or the database update isn't in yet): put it back, keeping the last two weeks at most */
+          Object.keys(snap).forEach(function (k) { var o = Q[k] || (Q[k] = [0, 0]); o[0] += snap[k][0]; o[1] += snap[k][1]; });
+          var old = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); Object.keys(Q).forEach(function (k) { if (k.slice(0, 10) < old) delete Q[k]; }); dirty = 1; save(); });
+    }
+    function local(rows) {
+      var u = null; try { u = (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).u; } catch (e) {} if (!u) return;
+      var ev = []; try { ev = JSON.parse(localStorage.getItem('shpd_ev') || '[]') || []; } catch (e) {}
+      var ix = {}; ev.forEach(function (e, i) { ix[[e.u, e.day, e.app, e.kind, e.k].join('\u0001')] = i; });
+      rows.forEach(function (r) { var key = [u, r.day, r.app, r.kind, r.k].join('\u0001'), i = ix[key];
+        if (i == null) { r.u = u; ix[key] = ev.length; ev.push(r); } else { ev[i].ms += r.ms; ev[i].n += r.n; } });
+      if (ev.length > 6000) ev = ev.slice(-6000);
+      try { localStorage.setItem('shpd_ev', JSON.stringify(ev)); } catch (e) {}
+    }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
+    addEventListener('pointerup', later, { capture: true, passive: true }); addEventListener('hashchange', later); addEventListener('popstate', later);
+    addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hidAt = Date.now(); flush(true); }
+      else { if (hidAt && Date.now() - hidAt > SESS) session(); hidAt = 0; poke(); later(); }
+    });
+    addEventListener('pagehide', function () { flush(true); });
+    session(); add('open', '', 0, 1); setTimeout(look, 1500);
+    setInterval(tick, TICK); setInterval(function () { flush(false); }, 60e3);
+    return {
+      /* the place the app is showing now ("Doorbell Camera Pro › Compare"), when the app knows better than WHERE */
+      where: function (fn) { src = fn; later(); },
+      at: function (k) { src = null; if (k !== cur) { cur = k || ''; if (cur) add('sec', cur, 0, 1); } },
+      flow: function (k) { if (k) add('flow', k, 0, 1); },
+      hit: function (k) { if (k) add('tap', k, 0, 1, 'home'); },
+      flush: function () { flush(false); }
+    };
+  })();
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
   var SHPW = '<span class="shpn-word"><svg viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>SHP</span>';

@@ -508,25 +508,118 @@
     var k = last === D.TODAY ? 'day' : last > D.TODAY - 7 ? 'wk' : 'old';
     return [k, p.lastSeen ? when(p.lastSeen) : last < 0 ? 'Never' : dayAgo(last)];
   }
-  var SORTS = [['active', 'Last active'], ['used', 'Most used'], ['new', 'Newest accounts'], ['old', 'Oldest accounts'], ['az', 'Name A–Z'], ['role', 'Role']];
+  var SORTS = [['active', 'Last active'], ['time', 'Most time this week'], ['used', 'Most opens'], ['new', 'Newest accounts'], ['old', 'Oldest accounts'], ['az', 'Name A–Z'], ['role', 'Role']];
   function byName(a, b) { return a.p.n.localeCompare(b.p.n); }
   var CMP = {
     active: function (a, b) { return (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || b.last - a.last || byName(a, b); },
+    time: function (a, b) { return (b.tm ? b.tm.week : -1) - (a.tm ? a.tm.week : -1) || b.week - a.week || byName(a, b); },
     used: function (a, b) { return b.week - a.week || (b.p.lastSeen || 0) - (a.p.lastSeen || 0) || byName(a, b); },
     'new': function (a, b) { return (b.p.created || 0) - (a.p.created || 0) || byName(a, b); },
     old: function (a, b) { return (a.p.created || Infinity) - (b.p.created || Infinity) || byName(a, b); },
     az: byName,
     role: function (a, b) { return D.ROLES[b.p.role].lv - D.ROLES[a.p.role].lv || byName(a, b); }
   };
+  /* time spent: 0m, 45m, 2h 05m, 312h */
+  function dur(ms) { ms = +ms || 0; if (ms > 0 && ms < 60e3) return Math.round(ms / 1e3) + 's'; var m = Math.round(ms / 60e3); if (m < 60) return m + 'm'; var h = Math.floor(m / 60); return h >= 100 ? h + 'h' : h + 'h ' + ('0' + (m % 60)).slice(-2) + 'm'; }
+  /* Dashboard taps (SHPData.track keys) in words */
+  function tapName(k) {
+    var W = { cal: 'Calendar', who: 'Who to call', fp: 'My FP+', watch: 'Watch list', team: 'Team board', ann: 'Announcements' };
+    var m = /^w:(.+)$/.exec(k); if (m) return (W[m[1]] || m[1]) + ' widget';
+    m = /^cal:(.+)$/.exec(k); if (m) return 'Calendar · ' + m[1];
+    m = /^social[:-](.+)$/.exec(k); if (m) return 'Social media · ' + ({ recruit: 'Recruiting', sell: 'Selling', share: 'Share', save: 'Save', copy: 'Copy caption' }[m[1]] || m[1]);
+    m = /^a2hs:(.+)$/.exec(k); if (m) return 'Add to Home Screen · ' + m[1];
+    return { home: 'Dashboard opened', pitch: 'Fast Pitch tile', recruit: 'Fast Recruit tile', pulse: 'Pulse tile', book: 'Conveyour tile', wn: 'What’s New', signin: 'Sign-in', signup: 'New account', post: 'Announcement posted', 'social-add': 'Social post added', perm: 'Access changed', email: 'Email changed', password: 'Password changed' }[k] || k;
+  }
+  var INSAPP = [['pitch', 'Fast Pitch'], ['recruit', 'Fast Recruit'], ['home', 'Dashboard']];
+  /* a one-measure bar list: name, bar, value (the bar is the share of the largest) */
+  function ibars(list, val, lab, sub, cls) {
+    var mx = Math.max.apply(null, list.map(val).concat([1]));
+    return '<div class="pz-ibl' + (cls ? ' ' + cls : '') + '">' + list.map(function (x, i) { return '<div class="pz-ibr" title="' + esc(lab(x) + ' · ' + sub(x)) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(lab(x)) + '</span><span class="b"><i style="--v:' + (val(x) / mx).toFixed(3) + '"></i></span><span class="v">' + sub(x) + '</span></div>'; }).join('') + '</div>';
+  }
+  function csv(rows) { return rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n'); }
+  function saveFile(name, text) {
+    var b = new Blob([text], { type: 'text/csv' }), f = null; try { f = new File([b], name, { type: 'text/csv' }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  /* the Admin page's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) */
+  function insightsView(box, st, ALL) {
+    var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), app = ls('shpc_iapp') || 'pitch', by = ls('shpc_iby') || 'n', X = null;
+    if (!R.some(function (r) { return +r[0] === days; })) days = 7;
+    box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
+    var body = $('.pz-ibody', box);
+    function load() { body.innerHTML = '<div class="pz-load"></div>'; D.insights(days).then(function (x) { X = x; draw(); }, function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
+    function card(t, html, cls) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '"><div class="pz-ih">' + t + '</div>' + html + '</div>'; }
+    function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
+    function draw() {
+      var x = X, P = x.people || [], act = P.filter(function (r) { return r.last && r.last >= dayStr(days); }).length;
+      var tot = (x.apps || []).reduce(function (a, r) { return a + (+r.ms || 0); }, 0), ss = +x.sess || 0;
+      var kp = '<div class="pz-kp pz-ikp">' + [[act, 'Active people', P.length ? 'of ' + P.length : ''], [dur(tot), 'Time in the apps', ''], [act ? dur(tot / act) : '0m', 'Per active person', ''], [ss, 'Sessions', ''], [ss ? dur(tot / ss) : '0m', 'Average session', '']]
+        .map(function (k) { return '<div><b>' + k[0] + (k[2] ? ' <i>' + k[2] + '</i>' : '') + '</b><small>' + k[1] + '</small></div>'; }).join('') + '</div>';
+      /* active people per day, last 30 days */
+      var dl = [], dm = {}; (x.daily || []).forEach(function (d) { dm[d.d] = d; }); for (var i = 29; i >= 0; i--) { var ds = dayStr(i + 1), o = dm[ds] || {}; dl.push({ d: ds, u: +o.users || 0, ms: +o.ms || 0 }); }
+      var mx = Math.max.apply(null, dl.map(function (d) { return d.u; }).concat([1]));
+      var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
+        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" data-tip="' + esc(dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + d.u + (d.u === 1 ? ' person · ' : ' people · ') + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
+        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
+      var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
+      var secs = (x.secs || []).filter(function (r) { return r.a === app; }).map(function (r) { return { k: r.k, n: +r.n || 0, ms: +r.ms || 0, u: +r.users || 0 }; })
+        .sort(function (a, b) { return by === 'ms' ? b.ms - a.ms : by === 'avg' ? b.ms / Math.max(1, b.n) - a.ms / Math.max(1, a.n) : b.n - a.n; }).slice(0, 15);
+      var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
+      var hm = Math.max.apply(null, hrs.concat([1]));
+      var devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
+      var quiet = P.filter(function (r) { return r.week === 0 && r.p.id !== ME.id; }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || a.p.n.localeCompare(b.p.n); });
+      var topP = P.filter(function (r) { return r.week > 0; }).sort(function (a, b) { return b.week - a.week; }).slice(0, 10);
+      body.innerHTML = kp +
+        card('Active people per day', daily, 'wide') +
+        card('Time by app', ibars(apps, function (a) { return a.ms; }, function (a) { return a.n; }, function (a) { return '<b>' + dur(a.ms) + '</b><small>' + a.u + (a.u === 1 ? ' person · ' : ' people · ') + a.o + (a.o === 1 ? ' open' : ' opens') + '</small>'; })) +
+        card('Most time this week', topP.length ? ibars(topP, function (r) { return r.week; }, function (r) { return r.p.n; }, function (r) { return '<b>' + dur(r.week) + '</b><small>' + esc(r.p.teamName || '') + '</small>'; }, 'ppl') : none('No time logged this week yet')) +
+        card('Top sections', '<div class="pz-isub"><div class="pz-seg" role="radiogroup" aria-label="App">' + INSAPP.map(function (a) { return '<button type="button" role="radio" data-iapp="' + a[0] + '" aria-checked="' + (a[0] === app) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="pz-seg" role="radiogroup" aria-label="Rank by">' + [['n', 'Views'], ['ms', 'Time'], ['avg', 'Avg stay']].map(function (b) { return '<button type="button" role="radio" data-iby="' + b[0] + '" aria-checked="' + (b[0] === by) + '">' + b[1] + '</button>'; }).join('') + '</div></div>' +
+          (secs.length ? ibars(secs, function (r) { return by === 'ms' ? r.ms : by === 'avg' ? r.ms / Math.max(1, r.n) : r.n; }, function (r) { return r.k; }, function (r) {
+            return '<b>' + (by === 'ms' ? dur(r.ms) : by === 'avg' ? dur(r.ms / Math.max(1, r.n)) : r.n + (r.n === 1 ? ' view' : ' views')) + '</b><small>' + (by === 'n' ? dur(r.ms) : r.n + ' views') + ' · ' + dur(r.ms / Math.max(1, r.n)) + ' avg · ' + r.u + (r.u === 1 ? ' person' : ' people') + '</small>'; }, 'secs') : none()), 'wide') +
+        card('Most added to Custom flow', (x.flow || []).length ? ibars((x.flow || []).slice(0, 12), function (r) { return +r.n; }, function (r) { return r.k; }, function (r) { return '<b>' + r.n + '</b><small>' + r.users + (+r.users === 1 ? ' person' : ' people') + '</small>'; }) : none('No sections added to a Custom flow in this range')) +
+        card('Dashboard features', (x.taps || []).length ? ibars((x.taps || []).filter(function (r) { return !/^(signin|signup|perm|email|password)$/.test(r.k); }).slice(0, 12), function (r) { return +r.n; }, function (r) { return tapName(r.k); }, function (r) { return '<b>' + r.n + '</b><small>' + r.users + (+r.users === 1 ? ' person' : ' people') + '</small>'; }) : none()) +
+        card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
+          '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>') +
+        card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none()) +
+        card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + new Date(r.last + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Never') + '</small></span>'; }).join('') + '</div>' : none('Everyone has used the apps this week')) +
+        ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide') : '') +
+        (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+    }
+    function dayStr(back) { var d = new Date(Date.now() - (back - 1) * 864e5); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rng]'); if (b) { days = +b.dataset.rng; ls('shpc_irng', String(days)); $$('[data-rng]', box).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); load(); return; }
+      b = e.target.closest('[data-iapp]'); if (b) { app = b.dataset.iapp; ls('shpc_iapp', app); draw(); return; }
+      b = e.target.closest('[data-iby]'); if (b) { by = b.dataset.iby; ls('shpc_iby', by); draw(); return; }
+      b = e.target.closest('[data-tip]'); if (b) { var t = $('.pz-itip', b.closest('.pz-icd')) || $('.pz-itip2', b.closest('.pz-icd')); $$('[data-tip].on', box).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (t) t.textContent = b.dataset.tip; return; }
+      if (e.target.closest('[data-csv]') && X) {
+        var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'All time (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'Last active']];
+        var m = function (v) { return Math.round((+v || 0) / 60e3); };
+        (X.people || []).forEach(function (r) { rows.push([r.p.n, r.p.teamName, r.p.roleName, m(r.today), m(r.week), m(r.total), m(r.apps.pitch), m(r.apps.recruit), m(r.apps.home), r.days30, r.sess30, r.last || '']); });
+        rows.push([]); rows.push(['App', 'Section', 'Views', 'Minutes', 'People']);
+        (X.secs || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, m(r.ms), r.users]); });
+        rows.push([]); rows.push(['Custom flow section', 'Adds', 'People']); (X.flow || []).forEach(function (r) { rows.push([r.k, r.n, r.users]); });
+        saveFile('SHP usage ' + R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase() + ' ' + dayStr(1) + '.csv', csv(rows));
+      }
+    });
+    load();
+  }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin' : 'Admin · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin' : 'Admin · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div>', 'wide adm');
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), insOn = false;
+    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k === 'ins'; ins.hidden = k !== 'ins'; ls('shpc_atab', k);
+      if (k === 'ins' && !insOn) { insOn = true; insightsView(ins, st, ALL); } var pn = $('.pn', s); if (pn) pn.scrollTop = 0; }
     var kp = $('.pz-akp', s), list = $('.pz-alist', s);
-    function load() { return D.usage(ALL).then(function (rows) { st.rows = rows; draw(); }); }
+    function load() { return Promise.all([D.usage(ALL), D.insights(7).then(null, function () { return null; })]).then(function (r) {
+      var tm = {}; ((r[1] && r[1].people) || []).forEach(function (x) { tm[x.p.id] = x; }); st.noTime = !r[1];
+      st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; return x; }); draw(); }); }
     function shown() {
       var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
@@ -540,9 +633,9 @@
     function draw() {
       var R = st.rows, act = R.filter(function (r) { return !r.p.disabled && r.last > D.TODAY - 7; }).length, now = R.filter(function (r) { return status(r)[0] === 'now'; }).length;
       var off = R.filter(function (r) { return r.p.disabled; }).length, idle = R.filter(function (r) { return status(r)[0] === 'old'; }).length;
-      var opens = R.reduce(function (a, r) { return a + r.week; }, 0);
-      kp.innerHTML = [['all', R.length, 'People'], ['act', act, 'Active this week' + (now ? ' · ' + now + ' now' : '')], ['open', opens, 'App opens this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
-        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === 'used') ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
+      var opens = R.reduce(function (a, r) { return a + r.week; }, 0), tw = R.reduce(function (a, r) { return a + (r.tm ? r.tm.week : 0); }, 0);
+      kp.innerHTML = [['all', R.length, 'People'], ['act', act, 'Active this week' + (now ? ' · ' + now + ' now' : '')], st.noTime ? ['open', opens, 'App opens this week'] : ['open', dur(tw), 'Time in apps this week'], ['idle', idle, 'Not active 7+ days'], ['off', off, 'Access removed']].map(function (k) {
+        return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
       $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
       $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
       var l = shown();
@@ -552,12 +645,14 @@
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
-        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+        (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['All time', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
+          (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
         '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
@@ -582,7 +677,9 @@
     s.addEventListener('click', function (e) {
       if (e.target.closest('.pz-sortb')) { sortMenu(!sw.classList.contains('on')); return; }
       var so = e.target.closest('[data-sort]'); if (so) { sortMenu(false); setSort(so.dataset.sort); return; }
-      var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { st.f = 'all'; setSort(st.sort === 'used' ? 'active' : 'used'); return; }
+      var at = e.target.closest('[data-atab]'); if (at) { tab(at.dataset.atab); return; }
+      if (e.target.closest('.pz-ains')) return;
+      var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { var su = st.noTime ? 'used' : 'time'; st.f = 'all'; setSort(st.sort === su ? 'active' : su); return; }
       if (f) { st.f = st.f === f.dataset.f ? 'all' : f.dataset.f; draw(); return; }
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
@@ -597,7 +694,7 @@
         change(uid, { disabled: true }, first(p.n) + ' can no longer sign in');
       }
     });
-    load();
+    load(); if (ls('shpc_atab') === 'ins') tab('ins');
   }
 
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */

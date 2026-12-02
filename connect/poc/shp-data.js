@@ -158,6 +158,8 @@
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     socLay: function () { return Promise.resolve(get('soclay', {})); },
     cals: function () { return Promise.resolve(get('cal', [])); },
+    /* usage insights from this device's own record (nav/shpnav.js SHPTrack keeps it in shpd_ev when there is no server) */
+    insights: function (days) { return Promise.resolve(insightsOf(get('ev', []), days)); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); }
@@ -249,6 +251,8 @@
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
+    insights: function (days) { return SB.rest('rpc/shp_insights', { method: 'POST', body: { p_days: days } }).then(null, function (e) {
+      if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
       function (e) { if (/\b(st|et)\b|column/i.test(e.message)) throw err('Event times need the latest database update: run supabase.sql in Supabase.'); if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
     calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
@@ -301,6 +305,35 @@
       for (var n = TODAY - 13; n <= TODAY; n++) spark.push(days[n] || 0);
       return { p: p, week: wk, last: last, top: top, spark: spark, activeDays: Object.keys(days).filter(function (d) { return d > TODAY - 7; }).length };
     });
+  }
+
+  /* ---------- usage insights (the same shape as the server's shp_insights) ---------- */
+  var DEN = null; try { DEN = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
+  function denDay(back) { var d = new Date(Date.now() - (back || 0) * 864e5); try { if (DEN) return DEN.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
+  function insightsOf(ev, days) {
+    var today = denDay(0), from = denDay(Math.max(1, days || 7) - 1), d30 = denDay(29), wd = new Date(today + 'T12:00:00Z').getUTCDay(), week = denDay((wd + 6) % 7);
+    var r = ev.filter(function (e) { return e.day >= from && e.day <= today; });
+    function group(list, key, f) { var m = {}; list.forEach(function (e) { var k = key(e), o = m[k] || (m[k] = { _u: {} }); f(o, e); o._u[e.u] = 1; }); return Object.keys(m).map(function (k) { var o = m[k]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
+    var users = group(ev.filter(function (e) { return e.kind === 'time'; }), function (e) { return e.u; }, function (o, e) {
+      o.u = e.u; o.today = (o.today || 0) + (e.day === today ? e.ms : 0); o.week = (o.week || 0) + (e.day >= week ? e.ms : 0); o.total = (o.total || 0) + e.ms;
+      o._d = o._d || {}; if (e.day >= d30) o._d[e.day] = 1; o.apps = o.apps || {}; o.apps[e.app] = (o.apps[e.app] || 0) + e.ms; if (!o.last || e.day > o.last) o.last = e.day; });
+    users.forEach(function (o) { o.days30 = Object.keys(o._d).length; delete o._d; delete o.users;
+      o.sess30 = ev.filter(function (e) { return e.u === o.u && e.kind === 'sess' && e.day >= d30; }).reduce(function (a, e) { return a + e.n; }, 0); });
+    function kind(k) { return r.filter(function (e) { return e.kind === k; }); }
+    function top(list, n) { return list.sort(function (a, b) { return b.n - a.n; }).slice(0, n); }
+    return {
+      users: users,
+      apps: group(r.filter(function (e) { return e.kind === 'time' || e.kind === 'open'; }), function (e) { return e.app; }, function (o, e) { o.a = e.app; o.ms = (o.ms || 0) + (e.kind === 'time' ? e.ms : 0); o.opens = (o.opens || 0) + (e.kind === 'open' ? e.n : 0); }),
+      secs: top(group(kind('sec'), function (e) { return e.app + '\u0001' + e.k; }, function (o, e) { o.a = e.app; o.k = e.k; o.n = (o.n || 0) + e.n; o.ms = (o.ms || 0) + e.ms; }), 400),
+      flow: top(group(kind('flow'), function (e) { return e.k; }, function (o, e) { o.k = e.k; o.n = (o.n || 0) + e.n; }), 60),
+      taps: top(group(kind('tap'), function (e) { return e.k; }, function (o, e) { o.k = e.k; o.n = (o.n || 0) + e.n; }), 60),
+      devs: group(kind('sess'), function (e) { return e.k; }, function (o, e) { o.k = e.k; o.n = (o.n || 0) + e.n; }),
+      hours: group(kind('hour'), function (e) { return e.k; }, function (o, e) { o.k = e.k; o.ms = (o.ms || 0) + e.ms; }),
+      daily: group(ev.filter(function (e) { return e.kind === 'time' && e.day >= d30; }), function (e) { return e.day; }, function (o, e) { o.d = e.day; o.ms = (o.ms || 0) + e.ms; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }),
+      errs: top(group(kind('err'), function (e) { return e.app + '\u0001' + e.k; }, function (o, e) { o.a = e.app; o.k = e.k; o.n = (o.n || 0) + e.n; }), 30),
+      sess: kind('sess').reduce(function (a, e) { return a + e.n; }, 0),
+      today: today
+    };
   }
 
   /* ---------- announcements ---------- */
@@ -445,7 +478,17 @@
         return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
     /* usage */
-    track: function (a) { if (!me) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); },
+    track: function (a) { if (!me) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); try { if (window.SHPTrack) SHPTrack.hit(a); } catch (e) {} },
+    /* usage insights for the last `days` days, with each person's row joined in; people with no record yet are listed with zeros */
+    insights: function (days) {
+      try { if (window.SHPTrack) SHPTrack.flush(); } catch (e) {}
+      return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(), B().insights(days)]); }).then(function (r) {
+        var lv = ROLES[me.role].lv, ps = lv >= 2 ? r[0].filter(function (p) { return !p.disabled; }) : scope(r[0]).concat([me]), x = r[1] || {};
+        var by = {}; (x.users || []).forEach(function (u) { by[u.u] = u; });
+        x.people = ps.map(function (p) { var u = by[p.id] || {}; return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: u.last || null }; });
+        x.days = days; return x;
+      });
+    },
     usage: function (everyone) {
       flush();
       return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });

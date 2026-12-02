@@ -933,6 +933,37 @@ scene.environmentIntensity = .22;
 scene.add(new THREE.HemisphereLight(0xffe0c0, 0x30261c, .75));     // warm room light on the (unbaked) products
 const sunL = new THREE.DirectionalLight(0xa9bcff, .45); sunL.position.copy(SUN).multiplyScalar(40); scene.add(sunL, sunL.target);
 const LIGHTS = {interior:[], porch:[], sun:sunL};
+/* reflections outside: a small dusk sky (deep blue zenith, a lighter horizon with a warm glow low down, the moon, the neighbours'
+   lit windows and street lamps as warm points round the horizon, and a soft warm panel overhead for the porch and soffit lights),
+   drawn once into a PMREM environment. Window glass, the cars, the doors, metal trim and the glossy parts of the outdoor products
+   reflect it; the baked walls and floors do not (they keep their own gloss() probes). Inside, glass and glossy products switch to
+   the great-room probe once roomProbes() has captured it (envTick swaps the house glass as the camera goes in and out). */
+const DUSK = (() => { const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false,
+    vertexShader:'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader:`varying vec3 vD; void main(){ float y = vD.y;
+      vec3 zen = vec3(.012, .022, .06), hor = vec3(.17, .2, .33), warm = vec3(.38, .24, .12), gnd = vec3(.010, .011, .010);
+      vec3 c = y > 0. ? mix(hor, zen, pow(clamp(y*1.6, 0., 1.), .55)) + warm*exp(-y*14.)*.55 : mix(hor*.3 + warm*.1, gnd, clamp(-y*5., 0., 1.));
+      gl_FragColor = vec4(c, 1.); }`})));
+  const lit = (c, k) => new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k), side:THREE.DoubleSide});
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 8), lit(0xdfe6ff, 3)); moon.position.copy(SUN).multiplyScalar(36); s.add(moon);
+  let r = 3; const rn = () => (r = (r*16807) % 2147483647)/2147483647;
+  for(let i = 0; i < 24; i++){ const a = rn()*6.283, d = 27 + rn()*8, m = new THREE.Mesh(new THREE.BoxGeometry(1 + rn()*1.6, .7 + rn()*.6, .2), lit(0xffc27a, 1.6 + rn()*2.6));
+    m.position.set(Math.cos(a)*d, .4 + rn()*2.4, Math.sin(a)*d); m.lookAt(0, m.position.y, 0); s.add(m); }
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), lit(0xffe2bc, 2.2)); top.position.set(0, 16, 5); top.rotation.x = Math.PI/2; s.add(top);
+  const t = pmrem.fromScene(s, .03, .1, 100).texture; s.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); return t; })();
+const ENV = { dusk:DUSK, tin:null, tout:null, glass:[] };
+function reflect(m, k){ if(!m || !m.isMeshStandardMaterial) return m; m.envMap = DUSK; m.envMapIntensity = k; m.needsUpdate = true; return m; }
+/* glass: more of it shows at grazing angles (Fresnel), so a pane reads as a reflection from the side and as see-through head on */
+function glassFresnel(m, add = .5){ m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+  '#include <opaque_fragment>\n { float fr = pow(1. - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.); gl_FragColor.a = clamp(gl_FragColor.a + fr*' + add.toFixed(2) + ', 0., 1.); }'); };
+  m.customProgramCacheKey = () => 'gfr' + add; return m; }
+reflect(M.glassDark, 2.2); glassFresnel(M.glassDark, .0);
+for(const [m, k] of [[M.door, .9], [M.blackM, 1], [M.trim, .7], [M.fascia, .6], [M.steel, 1.2], [M.garage, .7]]) reflect(m, k);
+/* inside or out: the house glass reflects the room probe from inside (once captured), the dusk sky from outside */
+let envIn = null;
+function envTick(){ if(!ENV.glass.length) return; const c = camera.position, inside = !!ENV.tin && !DH.on && c.y < FL + CH && inHouse(c.x, c.z);
+  if(inside === envIn) return; envIn = inside; for(const m of ENV.glass) m.envMap = inside ? ENV.tin : DUSK; }
 /* the lawn runs on past the modelled yard and fades into the haze */
 { const g = new THREE.CircleGeometry(260, 48); g.rotateX(-Math.PI/2); const m = new THREE.MeshBasicMaterial({color:0x0c120b});
   const o = new THREE.Mesh(g, m); o.position.y = -.13; scene.add(o); }
@@ -1083,7 +1114,7 @@ await Promise.all(['int','ext','gnd'].map(a => __PK['bake/'+a+'.json'] ? fetch(P
 const RANCH = {root:null, groups:{}, mats:new Map()};
 function rmat(name, atlas){ const key = name + '@' + atlas; if(RANCH.mats.has(key)) return RANCH.mats.get(key);
   const d = RM[name] || {c:0xcccccc}; let m;
-  if(d.glass) m = phys(0xa8b6be, {r:.03, x:{transparent:true, opacity:.16, envMapIntensity:3, depthWrite:false, side:THREE.DoubleSide}});
+  if(d.glass){ m = phys(0xa8b6be, {r:.03, x:{transparent:true, opacity:.16, depthWrite:false, side:THREE.DoubleSide}}); reflect(m, 2.4); glassFresnel(m, .45); ENV.glass.push(m); }
   else if(d.emit){ m = new THREE.MeshBasicMaterial({color:d.c}); m.color.multiplyScalar(d.emit); m.toneMapped = true; }
   else if(!atlas || !LMT[atlas].t) m = new THREE.MeshLambertMaterial({color:d.c, map:d.map||null});
   else { m = new THREE.MeshBasicMaterial({color:d.c, map:d.map||null, lightMap:LMT[atlas].t, lightMapIntensity:LMT[atlas].k*Math.PI*GRADE[atlas]*(d.lm||1)}); if(d.g) gloss(m, ...d.g, atlas); }
@@ -1105,7 +1136,7 @@ const FRONT_DOOR = new THREE.Group(); FRONT_DOOR.position.set(DOOR[0], 0, DZ); s
 /* sectional garage door: 5 hinged panels (each a group at its centre, local x across, y up, z out) riding a vertical track
    in the opening that bends into a horizontal track under the garage ceiling; exposed as __tour.house.garagePanels */
 const GDM = {door:phys(0x131415,{r:.42,m:.35}), groove:new THREE.MeshPhysicalMaterial({color:0x11181d, roughness:.1, metalness:.2, transparent:true, opacity:.8, emissive:0xffd9a8, emissiveIntensity:.03, depthWrite:false})};   // black aluminium frame, dark tinted glass (only a hint of the garage shows through)
-GDM.door.userData.o0 = 1; GDM.groove.userData.o0 = .8;
+GDM.door.userData.o0 = 1; GDM.groove.userData.o0 = .8; reflect(GDM.door, .8); reflect(GDM.groove, 2);
 const GD = RJ.garageDoor, GARAGE = {panels:[], track:{x0:GD.x[0]+.02, x1:GD.x[1]-.02, z:GD.z-.12, yBottom:.06, yTop:FL+GD.h, radius:.4, yCeil:EAVE-.12, zBack:-.9, panelH:(FL+GD.h-.06)/5, panelT:.05}};
 { const gd = new THREE.Group(); scene.add(gd); const T = GARAGE.track, w2 = (T.x1-T.x0)/2;
   for(let i=0;i<5;i++){ const h = T.panelH, yc = T.yBottom + h*(i+.5), pg = new THREE.Group();
@@ -1135,8 +1166,10 @@ function model(name, {pos, rotY=0, scale=1, fit=null, shadow=true, tweak=null}){
 }
 const CAR_TWEAK = o=>o.traverse(m=>{ const a = m.material; if(!m.isMesh || !a) return;
   if(/glass/i.test(a.name||'')){ a.transparent = true; a.opacity = .82; }
-  if(/tail|brake|rear.?light/i.test(a.name||'')){ a.emissive && a.emissive.set(0x8a0c0c); a.emissiveIntensity = 1.2; } });   // grey sedan: "Tesla 2018 Model 3" by Ameer Studio (CC BY 4.0), modified
+  if(/tail|brake|rear.?light/i.test(a.name||'')){ a.emissive && a.emissive.set(0x8a0c0c); a.emissiveIntensity = 1.2; }
+  else if(a.isMeshStandardMaterial && !a.envMap) reflect(a, /glass/i.test(a.name||'') ? 2 : /paint/i.test(a.name||'') ? 1.5 : a.metalness > .5 ? 1.1 : .45); });   // the dusk sky in the paint and the glass   // grey sedan: "Tesla 2018 Model 3" by Ameer Studio (CC BY 4.0), modified
 /* stock furniture (glTF, CC0 / CC-BY), placed by the plan; the bake has the same pieces as shadow casters */
+const FURN_G = [];   // the placed furniture (contact shadows)
 for(const F of RJ.furniture){
   const pos = V(F.x, F.y ?? (F.car ? .045 : FL), F.z), o = {pos, rotY:F.ry || 0};
   if(F.w) o.fit = {w:F.w}; else if(F.h) o.fit = {h:F.h};
@@ -1144,7 +1177,7 @@ for(const F of RJ.furniture){
   if(F.m === 'velvetsofa') o.tweak = g => g.traverse(m => { if(m.isMesh && m.material && m.material.color && /fabric|velvet/i.test(m.material.name)) m.material.color.set(0x3f5a63); });
   if(F.hang) o.tweak = (g, grp) => { const b = new THREE.Box3().setFromObject(g); grp.position.y = F.hang - (b.max.y - b.min.y); };
   if(F.car) o.tweak = CAR_TWEAK;
-  model(F.m, o);
+  FURN_G.push({F, g:model(F.m, o)});
 }
 /* foundation planting along the front beds */
 for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]])   // only along the front bed (none inside the garage, none past the corner)
@@ -1155,7 +1188,7 @@ for(const [x,r] of [[2.1,.8],[3.5,2.6],[4.9,1.4],[6.3,.2],[7.7,2.2],[9.1,1.0]]) 
    ground clearance, the wheels left as they are) and painted pearl white, so it is as real as the sedan but clearly another car */
 model('car4', {pos:V(-4.45, .05, 8.5), rotY:0, shadow:false, tweak:o => { o.traverse(m => { if(!m.isMesh || !m.material) return; const n = m.material.name || '';
   if(/^wheels|^hub_/.test(n)) return; m.scale.y = 1.14; m.position.y += .055;
-  if(/CarPaint/i.test(n)){ m.material = m.material.clone(); m.material.color.set(0xe9ebec); m.material.metalness = .3; m.material.roughness = .32; if('clearcoat' in m.material){ m.material.clearcoat = 1; m.material.clearcoatRoughness = .12; } } }); CAR_TWEAK(o); }});
+  if(/CarPaint/i.test(n)){ m.material = m.material.clone(); m.material.color.set(0xe9ebec); m.material.metalness = .3; m.material.roughness = .32; if('clearcoat' in m.material){ m.material.clearcoat = 1; m.material.clearcoatRoughness = .12; } } }); CAR_TWEAK(o); o.traverse(m => { if(m.isMesh && /CarPaint/i.test(m.material.name || '')) m.material.envMapIntensity = .5; }); }});   // in the garage: less sky
 { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64,64,10,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.7)'); gr.addColorStop(.7,'rgba(0,0,0,.35)'); gr.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0,0,128,128);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5.3), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})); m.rotation.x = -Math.PI/2; m.position.set(-4.45, .058, 8.55); m.renderOrder = 1; scene.add(m); }
 
@@ -1273,7 +1306,7 @@ model('car4', {pos:V(-4.45, .05, 8.5), rotY:0, shadow:false, tweak:o => { o.trav
     const gt = new THREE.CanvasTexture(gc), pole = new THREE.MeshBasicMaterial({color:0x1b1d1f});
     for(const ang of [-64, 50, 130, 236]){ /* clear of every driveway mouth */ const a = ang*Math.PI/180, x = CX + Math.cos(a)*(CR + SW + .5), z = CZ + Math.sin(a)*(CR + SW + .5), L = new THREE.Group(); L.position.set(x, 0, z); L.rotation.y = Math.atan2(CX - x, CZ - z); NB.add(L);
       const p = new THREE.Mesh(new THREE.CylinderGeometry(.06, .09, 4.6, 8), pole); p.position.y = 2.3; L.add(p); const arm = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, 1.5), pole); arm.position.set(0, 4.55, .7); L.add(arm);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(.28, .09, .5), new THREE.MeshBasicMaterial({color:0xffe6b8})); head.position.set(0, 4.48, 1.35); L.add(head);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(.28, .09, .5), new THREE.MeshBasicMaterial({color:0xffe6b8})); head.material.userData.bloom = .9; head.position.set(0, 4.48, 1.35); L.add(head);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:gt, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.9})); sp.scale.set(2.6, 2.6, 1); sp.position.set(0, 4.42, 1.35); L.add(sp);
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({map:gt, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.2})); pool.rotation.x = -Math.PI/2; pool.position.set(0, .07, 2.4); pool.renderOrder = 1; L.add(pool); } }
   /* a car or two in the neighbours' driveways */
@@ -1938,6 +1971,18 @@ for(const p of PRODUCTS){
   p.feats = FEATS[p.k] || [];
 }
 const byKey = Object.fromEntries(PRODUCTS.map(p=>[p.k,p]));
+/* glossy product surfaces (lenses, gloss black faces, metal, clear-coated plastic) reflect where they are: the dusk sky outside,
+   the great-room probe inside (after roomProbes). A material shared by an indoor and an outdoor product is left on the studio
+   environment; one with its own envMapIntensity keeps it. Light-giving parts are left alone. */
+function productEnv(indoor, env){ if(!env) return; const side = new Map();
+  for(const p of PRODUCTS) if(p.model) p.model.traverse(o => { if(!o.isMesh) return; for(const m of (Array.isArray(o.material) ? o.material : [o.material])) if(m) side.set(m, (side.get(m) || 0) | (p.indoor ? 1 : 2)); });
+  const lum = c => .2126*c.r + .7152*c.g + .0722*c.b;
+  for(const [m, sd] of side){ if(sd !== (indoor ? 1 : 2) || !m.isMeshStandardMaterial || m.transparent && m.opacity < .3) continue;
+    if(m.emissive && lum(m.emissive)*m.emissiveIntensity > .25) continue;
+    const glossy = m.roughness <= .35 || m.metalness >= .6 || (m.clearcoat || 0) >= .5 && (m.clearcoatRoughness ?? 1) <= .25; if(!glossy) continue;
+    if(m.userData.envK == null) m.userData.envK = m.envMapIntensity === 1 ? (indoor ? .9 : .7) : m.envMapIntensity;
+    m.envMap = env; m.envMapIntensity = m.userData.envK; m.needsUpdate = true; } }
+if(!/[?&]studio=/.test(location.search)) productEnv(false, DUSK);   // studio review renders keep the plain studio light
 Promise.all(MODEL_P).then(() => { const p = byKey.icp; if(!p) return; let top = -Infinity; const b = new THREE.Box3();
   scene.children.forEach(g => { if(!g.isGroup || !g.children.length) return; b.setFromObject(g); if(b.isEmpty()) return;
     if(Math.abs(g.position.x - p.pos.x) < .5 && Math.abs(g.position.z - p.pos.z) < 1.2 && b.max.y < FL+1.2 && b.max.y > FL+.3 && g !== p.model) top = Math.max(top, b.max.y); });
@@ -2461,53 +2506,106 @@ const POST = (() => {
             acc += q*w; ws += w; } }
         gl_FragColor = vec4(sqrt(acc/ws), c);
       }`});
-  const compM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, b:{value:null}, df:{value:null}, k:{value:0}, asp:{value:1}, seed:{value:0}},
+  const compM = new THREE.ShaderMaterial({uniforms:{s:{value:null}, b:{value:null}, w:{value:null}, bo:{value:0}, df:{value:null}, k:{value:0}, asp:{value:1}, seed:{value:0}},
     vertexShader:vs, depthTest:false, depthWrite:false, toneMapped:false,
-    fragmentShader:`uniform sampler2D s, b, df; uniform float k, asp, seed; varying vec2 vUv;
+    fragmentShader:`uniform sampler2D s, b, w, df; uniform float k, asp, seed, bo; varying vec2 vUv;
       void main(){
         vec3 sh = texture2D(s, vUv).rgb, bl = texture2D(b, vUv).rgb;
-        vec3 glow = max(bl - .78, 0.) * .5;                                   // bloom: the brightest parts (bulbs, lit shades) bleed softly
+        vec3 glow = bo > 0. ? (bl*.7 + texture2D(w, vUv).rgb*1.1) * bo                // selective bloom: only light sources (see BL below)
+                           : max(bl - .78, 0.) * .5;                                   // fallback: the brightest parts (bulbs, lit shades) bleed softly
         vec3 col = sh;
         if(k > .004){ vec4 d = texture2D(df, vUv); float m = smoothstep(.015, .16, d.a); col = mix(sh, d.rgb * mix(1., .86, m), m); }   // out of focus by depth, a touch darker
-        col += glow;
         col *= vec3(.975, 1., 1.03);                                          // white balance: take the orange cast off the walls
         float g = dot(col, vec3(.2126,.7152,.0722)); col = mix(vec3(g), col, .93);   // a touch less saturation, more natural
         col = mix(col, col*col*(3. - 2.*col), .26);                            // gentle filmic S-curve: richer shadows, softer highlights
+        col = 1. - (1. - clamp(col, 0., 1.)) * (1. - clamp(glow, 0., 1.));    // the glow screens over the graded frame: no hue shift, never past white
         vec2 q = (vUv - .5) * vec2(asp, 1.); col *= 1. - (.2 + .1*k) * smoothstep(.45, 1.25, length(q));   // lens vignette, a little deeper on a close-up
         float n = fract(sin(dot(gl_FragCoord.xy + seed, vec2(12.9898, 78.233))) * 43758.5453);
         gl_FragColor = vec4(col + (n - .5) / 255. * 2., 1.);                  // grain / dither: no banding in the soft gradients
       }`});
   const depthM = new THREE.MeshBasicMaterial({colorWrite:false});
-  let fb = null, rtA = null, rtB = null, rtD = null, rtF = null, W = 0, H = 0, k = 0, want = 0, zf = 1, band = .2, skip = [], skipN = 0, skipAt = -1e9; const v2 = new THREE.Vector2(), hid = [];
+  /* selective bloom: only what gives off light glows (lamps, LED coves and shades in the house, the porch lantern, street lamps,
+     product LEDs and rings, the hub/keypad light bar). A half-res depth pre-pass (shared with the depth of field) lets walls hide
+     what is behind them; then only those meshes draw again, each as its own emissive colour, and that glow is blurred at quarter
+     and eighth res and added in the composite. The baked house itself never blooms. If the frame time stays high (an older iPad)
+     it turns itself off for the session and the old cheap highlight glow comes back. */
+  const BL = { on:on && SS('tourNoBloom') !== '1' && !/nobloom/.test(location.search), gain:.6, str:1, list:[], glow:new Map(), auto:'', avg:0, acc:0, n:0, t0:0, last:0, warmAt:0, test:null, hold:0, cx:'' };
+  const lum = c => .2126*c.r + .7152*c.g + .0722*c.b;
+  const glowOf = m => { if(!m || m.visible === false || m.isShaderMaterial) return 0;
+    if(m.userData.bloom != null) return m.userData.bloom;
+    if(m.transparent && m.opacity < .5) return 0;
+    if(m.isMeshBasicMaterial) return /^(emit|shade|led)$/.test(m.name) ? 1 : 0;   // the house's own light sources (lamp shades, fixtures, LED coves)
+    if(m.emissive){ const e = lum(m.emissive)*m.emissiveIntensity; return e >= .4 ? (m.emissiveMap ? .4 : 1) : 0; }
+    return 0; };
+  const glowMat = (m, g) => { let q = BL.glow.get(m); if(!q){ q = new THREE.MeshBasicMaterial({fog:false, toneMapped:false, depthWrite:false}); BL.glow.set(m, q); }
+    q.side = m.side; q.polygonOffset = m.polygonOffset; q.polygonOffsetFactor = m.polygonOffsetFactor; q.polygonOffsetUnits = m.polygonOffsetUnits;
+    const map = m.isMeshBasicMaterial ? m.map : m.emissiveMap; if(q.map !== map){ q.map = map; q.needsUpdate = true; }
+    if(m.isMeshBasicMaterial) q.color.copy(m.color); else q.color.copy(m.emissive).multiplyScalar(m.emissiveIntensity);
+    q.color.multiplyScalar(g*BL.gain*(m.transparent ? m.opacity : 1)); return q; };
+  const unlist = () => { for(const o of BL.list) o.layers.disable(1); BL.list.length = 0; };
+  let fb = null, rtA = null, rtB = null, rtC = null, rtE = null, rtG = null, rtF = null, W = 0, H = 0, k = 0, want = 0, zf = 1, band = .2, skip = [], skipAt = -1e9; const v2 = new THREE.Vector2(), hid = [];
   const size = () => { renderer.getDrawingBufferSize(v2); if(v2.x === W && v2.y === H) return; W = v2.x; H = v2.y;
     if(fb) fb.dispose(); fb = new THREE.FramebufferTexture(W, H); fb.minFilter = fb.magFilter = THREE.LinearFilter;
-    const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), o = {depthBuffer:false}, w2 = Math.max(1, W >> 1), h2 = Math.max(1, H >> 1);
+    const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), o = {depthBuffer:false}, w2 = Math.max(1, W >> 1), h2 = Math.max(1, H >> 1), w3 = Math.max(1, W >> 3), h3 = Math.max(1, H >> 3);
     if(!rtA){ rtA = new THREE.WebGLRenderTarget(w, h, o); rtB = new THREE.WebGLRenderTarget(w, h, o); rtF = new THREE.WebGLRenderTarget(w2, h2, o);
-      rtD = new THREE.WebGLRenderTarget(w2, h2, {depthTexture:new THREE.DepthTexture(w2, h2)}); rtD.depthTexture.minFilter = rtD.depthTexture.magFilter = THREE.NearestFilter; }
-    else { rtA.setSize(w, h); rtB.setSize(w, h); rtF.setSize(w2, h2); rtD.setSize(w2, h2); } };
+      rtC = new THREE.WebGLRenderTarget(w3, h3, o); rtE = new THREE.WebGLRenderTarget(w3, h3, o);
+      rtG = new THREE.WebGLRenderTarget(w2, h2, {depthTexture:new THREE.DepthTexture(w2, h2)}); rtG.depthTexture.minFilter = rtG.depthTexture.magFilter = THREE.NearestFilter; }
+    else { rtA.setSize(w, h); rtB.setSize(w, h); rtF.setSize(w2, h2); rtG.setSize(w2, h2); rtC.setSize(w3, h3); rtE.setSize(w3, h3); } };
   const pass = (src, dst) => { tri.material = blurM; blurM.uniforms.t.value = src; renderer.setRenderTarget(dst); renderer.render(ps, oc); };
   /* what must not write depth: sprites, lines, glows and other see-through things (they would punch sharp holes in the blur) */
   const noDepth = o => o.isSprite || o.isLine || o.isPoints || (o.isMesh && !Array.isArray(o.material) && o.material && ((o.material.transparent && (o.material.depthWrite === false || o.material.opacity < .5)) || o.material.blending === THREE.AdditiveBlending));
-  const depthPass = now => {
-    if(now - skipAt > 700){ skipAt = now; skip = []; scene.traverse(o => { if(noDepth(o)) skip.push(o); }); }
+  const scan = now => { if(now - skipAt <= 700) return; skipAt = now; skip = []; unlist();
+    scene.traverse(o => { if(noDepth(o)){ skip.push(o); return; }
+      if(BL.on && o.isMesh && !o.userData.cshadow && !Array.isArray(o.material)){ const g = glowOf(o.material); if(g > 0){ o.userData.bg = g; o.layers.enable(1); BL.list.push(o); } } }); };
+  /* the pre-pass leaves out what hardly ever hides a light but costs most of the draw calls: the neighbourhood (~760 meshes; with
+     no depth it reads as far away, which it is) and, unless the depth of field needs them, every product but the one in focus */
+  let NBG; const depthPass = dof => {
     hid.length = 0; for(const o of skip) if(o.visible){ o.visible = false; hid.push(o); }
+    if(NBG === undefined) NBG = scene.getObjectByName('neighbourhood') || null; if(NBG && NBG.visible){ NBG.visible = false; hid.push(NBG); }
+    if(!dof) for(const p of PRODUCTS) if(p.model && p.model.visible && p !== state.focus){ p.model.visible = false; hid.push(p.model); }
     const om = scene.overrideMaterial, bg = scene.background; scene.overrideMaterial = depthM; scene.background = null;
-    renderer.setRenderTarget(rtD); renderer.clear(); try { renderer.render(scene, camera); } finally { scene.overrideMaterial = om; scene.background = bg; for(const o of hid) o.visible = true; } };
+    renderer.setRenderTarget(rtG); renderer.clear(); try { renderer.render(scene, camera); } finally { scene.overrideMaterial = om; scene.background = bg; for(const o of hid) o.visible = true; } };
+  const glowPass = () => { const L = BL.list; if(!L.length) return; const sv = [], bg = scene.background, mask = camera.layers.mask;
+    for(const o of L){ sv.push(o.material); o.material = glowMat(o.material, o.userData.bg); }
+    scene.background = null; camera.layers.mask = 2; renderer.setRenderTarget(rtG);
+    try { renderer.render(scene, camera); } finally { camera.layers.mask = mask; scene.background = bg; L.forEach((o, i) => { o.material = sv[i]; }); } };
+  /* the safety valve: average frame time over 2.5 s windows (from 3 s after the first frame). Above 28 ms (under ~36 fps) bloom
+     goes off for one window as a test: if that brings the frame time down clearly, it stays off for the session (sessionStorage
+     tourNoBloom); if not, the slowness was something else (a live screen, a flight) and bloom comes back, not re-tested for 20 s */
+  const watch = now => { const d = now - BL.last; BL.last = now;
+    const cx = state.fly || state.walk ? '~' : (state.focus ? state.focus.k : '') + (document.body.classList.contains('dmMode') ? '+' : '');   // only compare like with like: no flights, same view
+    if(cx !== BL.cx){ BL.cx = cx; if(BL.test){ BL.test = null; BL.on = true; skipAt = -1e9; } BL.acc = BL.n = 0; BL.t0 = now; return; }
+    if(cx === '~' || (!BL.on && !BL.test) || document.hidden || d > 250 || d <= 0 || now < BL.hold){ BL.acc = BL.n = 0; BL.t0 = now; return; }
+    if(!BL.warmAt) BL.warmAt = now; if(now - BL.warmAt < 3000){ BL.t0 = now; return; }
+    BL.acc += d; BL.n++; if(now - BL.t0 < 2500) return;
+    BL.avg = BL.acc/BL.n; BL.acc = BL.n = 0; BL.t0 = now;
+    if(BL.test){ const was = BL.test; BL.test = null;
+      if(was - BL.avg > Math.max(4, was*.2)){ BL.auto = 'off: ' + was.toFixed(1) + ' -> ' + BL.avg.toFixed(1) + ' ms/frame'; SS('tourNoBloom', '1'); console.info('3D Home: bloom off (' + BL.auto + ')'); }
+      else { BL.on = true; BL.hold = now + 20000; skipAt = -1e9; } }
+    else if(BL.avg > 28 && !window.__keepBloom){ BL.test = BL.avg; BL.on = false; unlist(); } };
   return {
     on,
+    fx: { info:() => ({bloom:BL.on, glowing:BL.list.length, avgMs:+BL.avg.toFixed(1), auto:BL.auto}), bloom(v){ BL.on = !!v && on; BL.test = null; if(!BL.on) unlist(); BL.warmAt = 0; skipAt = -1e9; }, BL },
     focusAt(z, b){ zf = z; band = b; },
     draw(dt){
+      envTick();
       renderer.render(scene, camera); if(!on) return;   // the frame is drawn (tone-mapped, anti-aliased) as always; the passes work on a copy of it
+      const now = performance.now(); watch(now);
       want = state.focus && document.body.classList.contains('dofon') ? 1 : 0; k += (want - k) * Math.min(1, dt * (want ? 2.2 : 5)); if(Math.abs(want - k) < .003) k = want;
       size(); renderer.copyFramebufferToTexture(fb);
       const ac = renderer.autoClear; renderer.autoClear = false;
-      const U = blurM.uniforms.d.value;
-      U.set(1.5/(W>>2), 0); pass(fb, rtA); U.set(0, 1.5/(H>>2)); pass(rtA.texture, rtB);
-      U.set(3/(W>>2), 0); pass(rtB.texture, rtA); U.set(0, 3/(H>>2)); pass(rtA.texture, rtB);
-      if(k > .004){ renderer.autoClear = true; depthPass(performance.now()); renderer.autoClear = false;
-        const du = dofM.uniforms, R = H*.021; du.s.value = fb; du.dT.value = rtD.depthTexture; du.nf.value.set(camera.near, camera.far); du.zf.value = zf; du.band.value = band; du.mr.value.set(R/W, R/H); du.k.value = k;
+      const U = blurM.uniforms.d.value, bl = BL.on, q = W >> 2, qh = H >> 2, e = Math.max(1, W >> 3), eh = Math.max(1, H >> 3);
+      if(bl || k > .004){ scan(now); depthPass(k > .004); }
+      if(bl){ glowPass();
+        U.set(1.5/q, 0); pass(rtG.texture, rtA); U.set(0, 1.5/qh); pass(rtA.texture, rtB);             // near halo (quarter res)
+        U.set(1.5/e, 0); pass(rtB.texture, rtC); U.set(0, 1.5/eh); pass(rtC.texture, rtE);            // wide halo (eighth res)
+        U.set(3/e, 0); pass(rtE.texture, rtC); U.set(0, 3/eh); pass(rtC.texture, rtE); }
+      else { U.set(1.5/q, 0); pass(fb, rtA); U.set(0, 1.5/qh); pass(rtA.texture, rtB);
+        U.set(3/q, 0); pass(rtB.texture, rtA); U.set(0, 3/qh); pass(rtA.texture, rtB); }
+      if(k > .004){
+        const du = dofM.uniforms, R = H*.021; du.s.value = fb; du.dT.value = rtG.depthTexture; du.nf.value.set(camera.near, camera.far); du.zf.value = zf; du.band.value = band; du.mr.value.set(R/W, R/H); du.k.value = k;
         tri.material = dofM; renderer.setRenderTarget(rtF); renderer.render(ps, oc); }
-      const cu = compM.uniforms; cu.s.value = fb; cu.b.value = rtB.texture; cu.df.value = rtF.texture; cu.k.value = k; cu.asp.value = W / H; cu.seed.value = (performance.now() % 997);
+      const cu = compM.uniforms; cu.s.value = fb; cu.b.value = rtB.texture; cu.w.value = rtE.texture; cu.bo.value = bl ? BL.str : 0; cu.df.value = rtF.texture; cu.k.value = k; cu.asp.value = W / H; cu.seed.value = (performance.now() % 997);
       tri.material = compM; renderer.setRenderTarget(null); renderer.render(ps, oc); renderer.autoClear = ac; }
   };
 })();
@@ -2757,6 +2855,7 @@ function roomProbes(){
   try { const n = RJ.nodes.great, y = RJ.nodes.yard;
     const tin = snap(n[0], FL + 1.15, n[1]), tout = snap(y[0], 1.5, y[1]);
     for(const m of GLOSS){ m.envMap = m.userData.atlas === 'int' ? tin : tout; m.needsUpdate = true; }
+    ENV.tin = tin; ENV.tout = tout; envIn = null; productEnv(true, tin);
     GK.int.value = 2.5; GK.ext.value = 2.2; GK.gnd.value = 2.2;
   } finally { for(const o of hide) o.visible = true; rt.dispose(); scene.environment = env; renderer.setRenderTarget(null); } }
 
@@ -2776,10 +2875,43 @@ Promise.all(MODEL_P).then(() => {
       m.position.copy(ce).addScaledVector(n, -half + .0025); m.position.y -= sz.y*.1; m.lookAt(m.position.clone().add(n)); m.scale.set(w*1.55 + .02, sz.y*1.55 + .02, 1); }
     m.renderOrder = 1; m.userData.cshadow = true; scene.add(m); p.model.attach(m); p.cshadow = m; } });
 
+/* contact shadows for the house: drawn once (no per-frame cost) into two canvases and laid as see-through dark planes, one on
+   the floors (a soft band where every wall meets the floor, a pool under each piece of furniture) and one on the ground (a band
+   round the house, garage and porch where they meet the yard, a pool under the car and the yard sign) */
+const CONTACT = [];
+function contactPlane(x0, x1, z0, z1, y, op, draw){ const PX = 44, w = x1 - x0, d = z1 - z0, cw = Math.min(2048, Math.round(w*PX)), ch = Math.min(2048, Math.round(d*PX)), sx = cw/w, sz = ch/d;
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'), OFF = cw + ch + 400;
+  /* a world rectangle, blurred r metres: drawn off the canvas so only its blurred shadow lands (shadowBlur works everywhere, ctx.filter does not) */
+  const soft = (ax, az, bx, bz, r, a) => { g.save(); g.shadowColor = `rgba(0,0,0,${a})`; g.shadowBlur = Math.max(1, r*sx); g.shadowOffsetX = OFF; g.fillStyle = '#000';
+    g.fillRect((ax - x0)*sx - OFF, (az - z0)*sz, (bx - ax)*sx, (bz - az)*sz); g.restore(); };
+  const cut = (ax, az, bx, bz) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillRect((ax - x0)*sx, (az - z0)*sz, (bx - ax)*sx, (bz - az)*sz); g.restore(); };
+  draw(soft, cut);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, maxAniso);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({color:0x000000, map:t, transparent:true, opacity:op, depthWrite:false, toneMapped:false, fog:false,
+    polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
+  m.rotation.x = -Math.PI/2; m.position.set((x0 + x1)/2, y, (z0 + z1)/2); m.renderOrder = 1; m.userData.cshadow = true; m.raycast = () => {}; m.matrixAutoUpdate = false; m.updateMatrix();
+  scene.add(m); CONTACT.push(m); return m; }
+Promise.all(MODEL_P).then(() => { try {
+  const HX = RJ.house.x, HZ = RJ.house.z, GR = RJ.rooms.garage, PO = RJ.porch, b = new THREE.Box3(), sz = new THREE.Vector3();
+  const furn = FURN_G.map(({F, g}) => { g.updateMatrixWorld(true); b.setFromObject(g); return b.isEmpty() ? null : {F, b:b.clone(), s:b.getSize(sz).clone()}; }).filter(Boolean);
+  /* floors: walls that stand on the floor, and furniture standing on it (not the hanging lamp, not rugs) */
+  contactPlane(HX[0], HX[1], HZ[0], HZ[1], FL + .003, .75, soft => {
+    for(const a of RJ.walls) if(a[1] <= FL + .05 && a[0] < HX[1] && a[3] > HX[0] && a[2] < HZ[1] && a[5] > HZ[0]) soft(a[0] - .02, a[2] - .02, a[3] + .02, a[5] + .02, .3, .7);
+    for(const {F, b, s} of furn){ if(F.car || F.hang || b.min.y > FL + .12 || s.y < .08) continue; const m = Math.min(s.x, s.z), r = .1 + m*.08, i = Math.min(.12, m*.12);
+      soft(b.min.x + i, b.min.z + i, b.max.x - i, b.max.z - i, r, .65); } });
+  /* the yard: house, garage and porch footprints; the car; the yard sign */
+  contactPlane(HX[0] - 3, HX[1] + 3, HZ[0] - 3, 19, .07, .8, (soft, cut) => {
+    for(const [x, z] of [[HX, HZ], [GR.x, GR.z], [PO.x, PO.z]]) soft(x[0], z[0], x[1], z[1], .55, .9);
+    cut(GR.x[0] + .05, GR.z[0], GR.x[1] - .05, GR.z[1] - .05);   // never on the garage floor
+    for(const {F, b} of furn) if(F.car){ soft(b.min.x + .18, b.min.z + .3, b.max.x - .18, b.max.z - .3, .3, .75); soft(b.min.x, b.min.z, b.max.x, b.max.z, .7, .3); }
+    const ys = byKey.ysign; if(ys) soft(ys.pos.x - .05, ys.pos.z - .05, ys.pos.x + .05, ys.pos.z + .05, .14, .6); });
+} catch(e){ console.warn('contact', e); } });
+
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH });   // for the live demo
+window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a
    product shot, from that angle (az 0 = straight at its face, + = from its right). Used to render review sheets. */

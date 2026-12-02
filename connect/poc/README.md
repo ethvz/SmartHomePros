@@ -15,6 +15,14 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
   Nobody changes their own access, and the founding owner can't be demoted or removed.
   Each person shows their photo and when they were last on ("Today 3:42 PM"); sort by last active, most used, newest or
   oldest account, name or role (remembered in `shpc_asort`).
+- **Admin > Insights** shows how the three apps are used (Today / 7 / 30 / 90 days): active people, total time, time per
+  person, sessions and average session, active people per day, time by app, top sections per app (views, time, average
+  stay), most added to Custom flow, Dashboard features, hour of day, devices, who hasn't used the apps this week and app
+  errors (admins and owners). People rows show each person's time this week; open one for today / this week / all time
+  and time per app. **Export** downloads a CSV. The numbers come from `SHPTrack` (`nav/shpnav.js`): active time counts
+  only while the screen is on and touched in the last 3 minutes (or a video plays with sound). They are stored per
+  person and day in `usage_daily` through `shp_track` / `shp_insights` in `supabase.sql`: **run supabase.sql again
+  once** to add them (until then the apps keep the numbers on each device and send them later, for up to two weeks).
 - After someone signs in for the first time on a device (and it isn't already the Home Screen app) a sheet explains
   how to add it to the Home Screen and why (full screen, works offline, one tap). Once per device (`shpc_a2hs`);
   the gear menu keeps an Add to Home Screen item until it's installed. On Chrome/Android it uses the browser's Install prompt.

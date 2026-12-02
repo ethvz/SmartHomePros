@@ -74,6 +74,11 @@ Vivint no longer sells solar: never show solar panels or solar products.
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
   `SHPPrefs` (nav/shpnav.js) keeps per-user settings in Supabase `user_prefs` (Fast Recruit's Custom Flow, key `fr_flow`).
+  Usage insights: `SHPTrack` (nav/shpnav.js, top window only) counts per person and day active time per app, section views + time
+  (Pitch `window.__fpWhere`, Recruit `FR.snapshot()`, Dashboard open dialog), Custom flow adds (Recruit `addFav`), sessions/device,
+  hour of day, Dashboard taps (`SHPData.track`) and script errors; queued in `shpt_q`, sent each minute to rpc `shp_track` (table
+  `usage_daily`), or kept in `shpd_ev` without a server. Admin > Insights (`insightsView` in shp-poc.js, rpc `shp_insights`) and the
+  People rows (time today / this week / all time); Export makes a CSV.
   Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.

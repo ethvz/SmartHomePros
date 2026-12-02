@@ -194,6 +194,76 @@ create or replace function public.usage_summary() returns jsonb language sql sta
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
 
+-- ---------- usage insights (2026-12-02): time, sections, Custom flow, devices (nav/shpnav.js SHPTrack) ----------
+-- one row per person, day, app, kind and key; the apps add to it once a minute through shp_track (never written directly).
+-- kind: time (active ms in the app), sec (a section's views n and time ms), flow (Custom flow adds), sess (sessions, k = device),
+-- open (app opens), hour (active ms by local hour, k = 0..23), tap (Dashboard taps), err (script errors)
+create table if not exists public.usage_daily (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  app text not null check (app in ('home','pitch','recruit')),
+  kind text not null check (kind in ('time','sec','flow','sess','open','hour','tap','err')),
+  k text not null default '' check (length(k) <= 80),
+  ms bigint not null default 0,
+  n int not null default 0,
+  primary key (user_id, day, app, kind, k)
+);
+create index if not exists usage_daily_day on public.usage_daily (day);
+alter table public.usage_daily enable row level security;   -- no policies: only the functions below read and write it
+revoke all on public.usage_daily from anon, authenticated;
+
+create or replace function public.shp_track(rows jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date;
+begin
+  if public.my_role() is null or jsonb_typeof(rows) <> 'array' or jsonb_array_length(rows) > 500 then return; end if;
+  for r in select * from jsonb_array_elements(rows) loop
+    begin d := (r->>'day')::date; exception when others then continue; end;
+    if d is null or d > today + 1 or d < today - 14 then continue; end if;
+    if coalesce(r->>'app','') not in ('home','pitch','recruit') or coalesce(r->>'kind','') not in ('time','sec','flow','sess','open','hour','tap','err') then continue; end if;
+    insert into public.usage_daily as u (user_id, day, app, kind, k, ms, n)
+    values (auth.uid(), d, r->>'app', r->>'kind', left(coalesce(r->>'k',''), 80),
+            least(greatest(coalesce((r->>'ms')::bigint, 0), 0), 6 * 3600000), least(greatest(coalesce((r->>'n')::int, 0), 0), 5000))
+    on conflict (user_id, day, app, kind, k) do update set ms = u.ms + excluded.ms, n = u.n + excluded.n;
+  end loop;
+end $$;
+revoke all on function public.shp_track(jsonb) from public, anon;
+grant execute on function public.shp_track(jsonb) to authenticated;
+
+-- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, managers their division,
+-- everyone else only themselves. Per person: time today, this week (from Monday) and all time.
+create or replace function public.shp_insights(p_days int default 7) returns jsonb language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
+  v as (select u.* from public.usage_daily u join public.profiles p on p.id = u.user_id, me
+        where me.role is not null and (me.role in ('admin','owner') or (me.role = 'manager' and p.division = me.div) or u.user_id = auth.uid())),
+  r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)))
+  select jsonb_build_object(
+    'users', (select coalesce(jsonb_agg(x), '[]') from (select v.user_id as u,
+        sum(v.ms) filter (where v.day = me.today) as today,
+        sum(v.ms) filter (where v.day >= date_trunc('week', me.today)::date) as week,
+        sum(v.ms) as total,
+        count(distinct v.day) filter (where v.day > me.today - 30) as days30,
+        (select coalesce(sum(s.n), 0) from v s where s.user_id = v.user_id and s.kind = 'sess' and s.day > me.today - 30) as sess30,
+        (select jsonb_object_agg(a.app, a.ms) from (select app, sum(ms) ms from v t where t.user_id = v.user_id and t.kind = 'time' group by app) a) as apps,
+        max(v.day) as last
+      from v, me where v.kind = 'time' group by v.user_id, me.today) x),
+    'apps', (select coalesce(jsonb_agg(x), '[]') from (select app as a, sum(ms) filter (where kind = 'time') as ms, sum(n) filter (where kind = 'open') as opens,
+        count(distinct user_id) filter (where kind = 'time') as users from r group by app) x),
+    'secs', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, sum(ms) as ms, count(distinct user_id) as users
+        from r where kind = 'sec' group by app, k order by sum(n) desc limit 400) x),
+    'flow', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'flow' group by k order by sum(n) desc limit 60) x),
+    'taps', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'tap' group by k order by sum(n) desc limit 60) x),
+    'devs', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'sess' group by k) x),
+    'hours', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(ms) as ms from r where kind = 'hour' group by k) x),
+    'daily', (select coalesce(jsonb_agg(x order by x.d), '[]') from (select day as d, sum(ms) as ms, count(distinct user_id) as users
+        from v, me where kind = 'time' and day > me.today - 30 group by day) x),
+    'errs', (select case when (select role from me) in ('admin','owner') then (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, count(distinct user_id) as users
+        from r where kind = 'err' group by app, k order by sum(n) desc limit 30) x) else '[]'::jsonb end),
+    'sess', (select coalesce(sum(n), 0) from r where kind = 'sess'),
+    'today', (select today from me)
+  ) $$;
+revoke all on function public.shp_insights(int) from public, anon;
+grant execute on function public.shp_insights(int) to authenticated;
+
 -- ---------- account settings: profile photo, email changes ----------
 alter table public.profiles add column if not exists avatar text not null default '';
 alter table public.profiles drop constraint if exists profiles_avatar_len;

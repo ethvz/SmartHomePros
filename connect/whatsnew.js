@@ -6,6 +6,8 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Usage insights', s: 'Admin > Insights shows time in each app, top sections, Custom flow favorites, devices and peak hours; People shows each person’s time today, this week and all time.', go: 'shp:admin', lv: 1 },
+  { d: '2026-12-02', t: 'Realistic 3D Home', s: 'Lights glow, windows and car paint reflect the night sky, and furniture casts soft contact shadows.', go: 'pitch:3d' },
   { d: '2026-12-01', t: 'Swipe between products', s: 'On any Fast Pitch product page, swipe in from the left or right edge for the previous or next product.', go: 'pitch:dbcp' },
   { d: '2026-12-01', t: 'Light mode', s: 'The Dashboard follows your iPhone or iPad\'s light or dark setting; pick one in Settings > Appearance.', go: 'shp:settings' },
   { d: '2026-12-01', t: 'Event times', s: 'Calendar events can have a start and end time, shown in Month, Week, Day and Coming up.', go: 'shp:cal' },
