@@ -555,11 +555,15 @@ html.shpn-rpre body > :is(.shpn-rail, .shpn-rtg, .shpn-rlg) { visibility: hidden
 html.shpn-recruit { --shpn-rcy: 76px; }
 html.shpn-recruit .board button[data-dct-onclick="{{navToggle}}"], html.shpn-recruit .board button[data-dct-onclick="{{navToggle}}"] + nav { transition-property: opacity, transform, translate !important; transition-duration: .4s, .6s, .35s !important; transition-timing-function: ease, cubic-bezier(.2,.7,.2,1), ease !important; }
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .board button[data-dct-onclick="{{navToggle}}"] {
-  translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy) - var(--sat, 0px)) * var(--isc, 1) - 108px);
+  translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy)) * var(--isc, 1) - 108px);
 }
+/* side bar shown: the collapse button and the section menu step down the same way, clear of the glass hide button (the page now
+   runs up under the clock on iPads, so the button's board spot is under it) */
+html.shpn-recruit.shpn-hasrail.shpn-railon:not(.pph) .board button[data-dct-onclick="{{navToggle}}"] { translate: 0 calc((var(--shpn-rt) + var(--shpn-rcy)) * var(--isc, 1) - 108px); }
+html.shpn-recruit.shpn-hasrail.shpn-railon:not(.pph) .board button[data-dct-onclick="{{navToggle}}"] + nav { translate: 0 calc((var(--shpn-rt) + var(--shpn-rcy)) * var(--isc, 1) - 130px); }
 /* (the first section sits 86 design px under the collapse button, the sections 64 apart: close that up) */
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .board button[data-dct-onclick="{{navToggle}}"] + nav {
-  translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy) - var(--sat, 0px)) * var(--isc, 1) - 130px);
+  translate: calc((38px + env(safe-area-inset-left, 0px)) * var(--isc, 1) - 36.5px) calc((var(--shpn-rt) + var(--shpn-rcy)) * var(--isc, 1) - 130px);
 }
 
 /* ===== the app menus on iPads: the side bar's hamburger opens the same card (see "the menus" above), beside the bar, without the

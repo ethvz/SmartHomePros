@@ -46,7 +46,7 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
   Apps fit right of the bar: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`). Phones keep the corner.
-  Pages run under the status bar (no top/bottom fades): Pitch's safeBox starts at y=0 when the short side is 500+ (`__satPx`, `--fsat`,
+  Pages run under the status bar on iPads (no top/bottom fades): Fast Recruit's fit() `edge` (content below the clock via `--edgeT`), Pitch's safeBox starts at y=0 when the short side is 500+ (`__satPx`, `--fsat`,
   `#topband` moves pages below the row, `gtPlace` puts the page name beside the wordmark). Upright iPad, bar hidden: Fast Recruit's
   `hdrRow` script fits the header links, Guide and Onboard now on the top row. Sales rules is a pill beside the star (not on upright iPhone).
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
