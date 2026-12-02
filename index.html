@@ -2162,6 +2162,8 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* no top / bottom edge fades (owner, Dec 2 2026): the header floats over the picture; text keeps its own soft shadow */
 .hscene::before, .hfeat::before, html.shp-hcmp.shpn-float body .hero .brand::before { background: none !important; }
 .hero .brand { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+/* more room between the Smart Home Pros logo and the story circles */
+.brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=eb8ed37a">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=27">
@@ -3583,7 +3585,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=1" defer></script>
-<script src="connect/search.js?v=1" defer></script>
+<script src="connect/search.js?v=2" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=26" defer></script>
 <script src="connect/poc/shp-data.js?v=20" defer></script>

@@ -23,9 +23,9 @@
   /* ---------- the pill ---------- */
   var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'srp'; pill.setAttribute('aria-label', 'Search or ask'); pill.setAttribute('aria-haspopup', 'dialog');
   pill.innerHTML = IC.find + '<span>Search or ask</span>';
-  (bell ? bell.parentNode : brand).insertBefore(pill, bell || null);
-  /* the + (new announcement, admins) is put before the bell later: keep the pill left of it */
-  new MutationObserver(function () { var p = $('.brand .annp'); if (p && p.previousElementSibling !== pill && pill.nextElementSibling !== p) p.parentNode.insertBefore(pill, p); }).observe(brand, { childList: true });
+  /* always just left of All announcements (or the admins' + before it), whichever order they are added in */
+  function place() { var t = $('.brand .annp') || $('.brand .annb') || $('.brand .gear'); if (t && pill.nextElementSibling !== t) t.parentNode.insertBefore(pill, t); else if (!t && !pill.parentNode) brand.appendChild(pill); }
+  place(); new MutationObserver(place).observe(brand, { childList: true });
 
   /* ---------- the panel ---------- */
   var ov = document.createElement('div'); ov.className = 'srch'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Search or ask');
