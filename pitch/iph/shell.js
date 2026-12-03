@@ -147,7 +147,7 @@
   /* ---------- product page tabs: labelled chips (portrait) / a labelled list (landscape) ---------- */
   const tabs = D.createElement('div'); tabs.className = 'iph-chips fp-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Sections');
   D.body.appendChild(tabs);
-  const tabKey = b => { const d = b.dataset; return d.octab || d.prtab || d.dbtab || d.hbtab || (d.mon !== undefined ? 'mon' + d.mon : '') || (d.sign !== undefined ? 'sign' + d.sign : '') || (b.id === 'amtBtn' ? 'amt' : ''); };
+  const tabKey = b => { const d = b.dataset; return d.octab || d.prtab || d.dbtab || d.hbtab || d.thtab || (d.mon !== undefined ? 'mon' + d.mon : '') || (d.sign !== undefined ? 'sign' + d.sign : '') || (b.id === 'amtBtn' ? 'amt' : ''); };
   function tabLabel(b) { const s = b.querySelector('span'); if (s && s.textContent.trim()) return s.textContent.trim(); const k = tabKey(b); try { return (NLAB && NLAB[k]) || k; } catch (e) { return k; } }
   let tabSig = '';
   function buildTabs() {
@@ -186,7 +186,7 @@
     try { fit(); } catch (e) {} dispatchEvent(new Event('resize'));
   }
   window.__iphX = {};
-  addEventListener('iph:layout', () => { tabSig = ''; buildTabs(); window.__iphX = {}; layout(); });
+  addEventListener('iph:layout', () => { tabSig = ''; buildTabs(); layout(); });   /* (layout() refits only when the room changed: no resize loop) */
 
   /* ---------- state: which slot is lit, Back, data-page ---------- */
   function sync() {
@@ -194,6 +194,10 @@
     $$('button[data-k]', bar).forEach(b => { const on = b.dataset.k === k; if ((b.getAttribute('aria-selected') === 'true') !== on) b.setAttribute('aria-selected', String(on)); });
     if (H.dataset.page !== p) H.dataset.page = p;
     H.classList.toggle('fp-d3', d3);
+    /* full-screen media (a 3D Home close-up, the video player, a proof card): the bar steps away */
+    let full = !!$('#vlp.on, #m-video.on');
+    if (d3) { try { const f = $('#tour3d iframe'), b = f && f.contentWindow && f.contentWindow.document.getElementById('back'); full = full || !!(b && !b.hidden); } catch (e) {} }
+    if (H.classList.contains('fp-full') !== full) H.classList.toggle('fp-full', full);
     let can = false; try { can = SHPNav.canBack(); } catch (e) { try { can = !!(window.fpCanBack && fpCanBack()); } catch (x) {} }
     if (H.classList.contains('fp-noback') === can) H.classList.toggle('fp-noback', !can);
   }

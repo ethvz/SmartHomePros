@@ -89,3 +89,6 @@ html.iph .fp-pcard.cur .nm{color:var(--c-accent)}
 
 /* 3D Home (portrait): the house fills the screen; its bottom carousel sits above the bar (assets/tour, ?iph=1) */
 @media (prefers-reduced-motion:reduce){html.iph .iph-chip{transition:none}html.iph .fp-gt.lift{transition:none}}
+/* full-screen media: the bar and top row step away (the media's own X closes it) */
+html.iph.fp-full .fp-bar,html.iph.fp-full .fp-top,html.iph.fp-full .fp-rback,html.iph.fp-full .fp-lwm,html.iph.fp-full .fp-tabs{opacity:0;pointer-events:none;transition:opacity var(--m-quick)}
+html.iph .fp-bar,html.iph .fp-top{transition:opacity var(--m-quick)}
