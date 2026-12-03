@@ -17,3 +17,6 @@ tools/sweep/last/
 
 # agents' work folders (committed by accident once, which broke every Pages deploy)
 .claude/worktrees/
+
+# private prompt tracker page (published as a claude.ai artifact only)
+_prompts/
