@@ -661,7 +661,30 @@ html.shpn-recruit:not(.shpn-railon) body .dw.shpn-dwc .dw-panel { padding-left: 
   .shpn-card, html.shpn-home .shpn-card { width: 100vw !important; right: 0 !important; padding-left: 16px !important; padding-right: 16px !important; box-shadow: none !important; }
   html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; box-shadow: none !important; }
 }
-html.shpn-pitch.pp body #stage #drawer { width: auto !important; right: 0 !important; top: 0 !important; bottom: 0 !important; max-height: none !important; z-index: 2147483000 !important; box-shadow: none !important; }
+/* upright iPhone, while a menu is open: the master navigation bar down the left edge (menu = X to close, Dashboard, Back, the apps,
+   your photo = Settings); it unrolls with the menu as one black panel, and the menu sits right of it. Closed menu: no bar. */
+@media (orientation: portrait) and (max-width: 599px) {
+  html:not(.shpn-hasrail) .shpn-rail { display: flex; position: fixed; top: 0; left: 0; bottom: 0; z-index: 2147483001; width: var(--shpn-pw); box-sizing: border-box;
+    flex-direction: column; align-items: center; justify-content: space-between; padding: var(--shpn-rt) 0 max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+    background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none;
+    clip-path: inset(0 100% 0 0); visibility: hidden; transition: clip-path .22s cubic-bezier(.4, 0, 1, 1), visibility 0s .22s; }
+  html:not(.shpn-hasrail):is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rail { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .3s var(--m-ease, cubic-bezier(.2, .8, .2, 1)), visibility 0s; }
+  html:not(.shpn-hasrail) .shpn-rapps { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); flex: none; gap: 4px; }
+  html:not(.shpn-hasrail) .shpn-ra { width: 56px; }
+  html:not(.shpn-hasrail) .shpn-rtop { gap: 6px; }
+  html:not(.shpn-hasrail) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); color: #fff; border-radius: 50%; width: 44px; height: 44px; }
+  /* the menu sits right of the bar; the bar has the apps, so the menu's own app row goes */
+  html:not(.shpn-hasrail) .shpn-card, html:not(.shpn-hasrail).shpn-home .shpn-card { left: var(--shpn-pw) !important; width: calc(100vw - var(--shpn-pw)) !important; }
+  html.shpn-recruit:not(.shpn-hasrail) body .dw.shpn-dwc .dw-panel.dw-panel { left: var(--shpn-pw) !important; width: calc(100vw - var(--shpn-pw)) !important; padding-left: 16px !important; }
+  html:not(.shpn-hasrail) body :is(#drawer, .dw.shpn-dwc, .shpn-dw) .shpn-apps { display: none !important; }
+  html:not(.shpn-hasrail) body :is(.shpn-dw .shpn-x, #drawer .m2-x, .dw.shpn-dwc .dw-x) { display: none !important; }   /* (the bar's X closes it) */
+}
+html { --shpn-pw: 64px; }
+/* the menu button turns into an X while a menu is open */
+.shpn-rmenu .shpn-mx { display: none; width: 19px; height: 19px; }
+html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rmenu svg:not(.shpn-mx) { display: none; }
+html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rmenu .shpn-mx { display: block; }
+html.shpn-pitch.pp body #stage #drawer { width: auto !important; left: calc(var(--shpn-pw) / var(--sc, 1)) !important; right: 0 !important; top: 0 !important; bottom: 0 !important; max-height: none !important; z-index: 2147483000 !important; box-shadow: none !important; }
 html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; top: 0 !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-panel { clip-path: none !important; opacity: 0 !important; transition: opacity .15s ease, visibility 0s .15s !important; }

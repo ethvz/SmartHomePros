@@ -46,7 +46,8 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   (`shpn_last`, Pitch `fpHere()` -> `#go=`) and arriving adds it to `shpn_trail` (sessionStorage). Every Vivint logo goes straight to the
   Dashboard. On iPads the pages' own back buttons are hidden (Pitch `#bkPill`, "Compare others", the 3D Home's `#back`); iPhones keep them.
   Every menu (Dashboard, Pitch `#drawer`, Recruit `.dw`) is a square, top-to-bottom panel that unrolls out of the bar (clip-path
-  reveal, in the bar's black); full screen on an upright iPhone. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
+  reveal, in the bar's black); full screen on an upright iPhone. There, while a menu is open, the same bar shows down the left edge (shpnav.css, phone portrait:
+  its menu button is an X that closes the menu; the menu sits right of it and loses its own X and app row). The menu button is an X on iPads too while a menu is open. Open/hidden in `shpc_rail`; the photo comes from `shpc_me` (shp-poc.js);
   an inline `shprail` script in each app page reserves the bar's space from the first frame. Account settings and the gear menu open
   right over the app: the SHP page in a see-through frame (`index.html?embed=account|settings`, `shp-embed` in index.html + shp-poc.js).
   Apps fit right of the bar: `--shpn-rx` (Pitch's safe-area probe, Recruit's fit() via `SHPNav.railW()`). Phones keep the corner.
