@@ -79,6 +79,12 @@
 .mc-h h3 svg { width: 17px; height: 17px; flex: none; fill: rgb(var(--g)); stroke: none; }
 .mc-h > svg { width: 30px; height: 30px; flex: none; padding: 6px; border-radius: 50%; background: rgba(255,255,255,.07); fill: none; stroke: rgba(255,255,255,.7); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-c.open .mc-h > svg { transform: rotate(180deg); background: rgba(var(--g), .18); stroke: rgb(var(--g)); }
+/* what to contact them for (two lines; the whole text once open) and the keys to press after dialing a shared number */
+.mc-d { margin: -6px 4px 10px; }
+.mc-d p { margin: 0; font-size: 13.5px; line-height: 1.35; color: rgba(255,255,255,.6); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.mc-c.open .mc-d p { -webkit-line-clamp: unset; }
+.mc-p { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: rgb(var(--g)); font-variant-numeric: tabular-nums; }
+.mc-p svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .mc-c:active:not(:has(a:active)) { background: rgba(255,255,255,.09); }
 /* the button row: equal widths, only the methods this team has */
 .mc-bs { display: flex; gap: 6px; }
@@ -89,6 +95,8 @@
 .mc-b.k-c { background: rgb(var(--g)); }
 .mc-b.k-t { background: rgb(var(--y)); }
 .mc-b.k-e { background: rgba(255,255,255,.9); }
+.mc-b.k-w { background: rgba(255,255,255,.9); }
+.mc-bs:has(> :nth-child(5)) .mc-b span { display: none; }   /* five buttons (Buyouts): icons only, so none gets cut off */
 .mc-b.mc-sv { color: #fff; background: rgba(255,255,255,.1); box-shadow: none; }
 .mc-b:active { transform: scale(.94); transition-duration: .08s; }
 .mc-b.mc-sv:active { background: rgba(255,255,255,.18); }
@@ -107,6 +115,7 @@
 .mc-a.k-c i { background: rgb(var(--g)); }
 .mc-a.k-t i { background: rgb(var(--y)); }
 .mc-a.k-e i { background: rgba(255,255,255,.9); }
+.mc-a.k-w i { background: rgba(255,255,255,.9); }
 .mc-a span { min-width: 0; display: flex; flex-direction: column; }
 .mc-a small { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.5); }
 .mc-a.k-t small::after { content: ' only'; }

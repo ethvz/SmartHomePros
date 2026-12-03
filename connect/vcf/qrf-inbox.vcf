@@ -4,6 +4,7 @@ PRODID:-//Smart Home Pros//Contacts//EN
 N:Vivint – QRF Inbox;;;;
 FN:Vivint – QRF Inbox
 ORG:Vivint
+NOTE:Customer equipment issues\, troubleshooting requests.
 item1.EMAIL;type=INTERNET;type=WORK:qrfinbox@vivint.com
 item1.X-ABLabel:Email
 END:VCARD

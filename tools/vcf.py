@@ -9,7 +9,8 @@ Writes
 and refreshes the data block in connect/contacts.js (between the DATA markers) so the sheet works offline and can
 fall back to an in-page Blob when the static file can't be opened (claude.ai artifact copy, offline without cache).
 
-contacts.json: "call" = call-only numbers, "text" = text-only numbers, "email" = addresses. Edit that file, then rerun.
+contacts.json: "call" = call-only numbers, "text" = text-only numbers, "email" = addresses,
+"about" = what to contact them for, "press" = keys after dialing a shared number, "web" = website. Edit that file, then rerun.
 """
 import json, os, re
 
@@ -51,10 +52,14 @@ def fold(line):  # RFC 6350/2426 folding at 75 octets, never splitting a UTF-8 s
     return '\r\n '.join(out)
 
 
-def card(name, org, entries):
+def card(name, org, entries, note='', url=''):
     """entries: list of (kind, value, label) with kind in tel/email."""
     L = ['BEGIN:VCARD', 'VERSION:3.0', 'PRODID:-//Smart Home Pros//Contacts//EN',
          'N:%s;;;;' % esc(name), 'FN:%s' % esc(name), 'ORG:%s' % esc(org)]
+    if url:
+        L.append('URL:%s' % url)
+    if note:
+        L.append('NOTE:%s' % esc(note))
     for i, (kind, val, label) in enumerate(entries, 1):
         if kind == 'tel':
             L.append('item%d.TEL;type=%s:%s' % (i, 'CELL' if 'text' in label.lower() else 'VOICE', e164(val)))
@@ -75,10 +80,18 @@ def main():
     for c in data:
         n, s = c['name'], slug(c['name'])
         call, text, mail = c.get('call', []), c.get('text', []), c.get('email', [])
-        own = [('tel', p, 'Call') for p in call] + [('tel', p, 'Text only') for p in text] + [('email', m, 'Email') for m in mail]
-        vcf[s] = card('Vivint – ' + n, 'Vivint', own)
-        every += [('tel', p, n) for p in call] + [('tel', p, n + ' (text only)') for p in text] + [('email', m, n) for m in mail]
+        press, about, web = c.get('press', ''), c.get('about', ''), c.get('web', '')
+        then = ', then ' + press if press else ''
+        own = [('tel', p, 'Call' + then) for p in call] + [('tel', p, 'Text only') for p in text] + [('email', m, 'Email') for m in mail]
+        vcf[s] = card('Vivint – ' + n, 'Vivint', own, about, web)
+        every += [('tel', p, n + then) for p in call] + [('tel', p, n + ' (text only)') for p in text] + [('email', m, n) for m in mail]
         row = {'n': n, 'f': s, 'c': [digits(p) for p in call], 't': [digits(p) for p in text], 'e': mail}
+        if about:
+            row['d'] = about
+        if press:
+            row['p'] = press
+        if web:
+            row['w'] = web
         if c.get('star'):
             row['s'] = 1
         rows.append(row)

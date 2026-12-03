@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Smart Home Pros//Contacts//EN
+N:Vivint – Sales Commissions;;;;
+FN:Vivint – Sales Commissions
+ORG:Vivint
+NOTE:Payment issues: residual\, dinner\, travel\, driver\, incentives\, wee
+ kly pay\, commissions.
+item1.EMAIL;type=INTERNET;type=WORK:reppay@vivint.com
+item1.X-ABLabel:Email
+END:VCARD

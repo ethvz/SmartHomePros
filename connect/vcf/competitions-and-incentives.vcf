@@ -1,9 +1,11 @@
 BEGIN:VCARD
 VERSION:3.0
 PRODID:-//Smart Home Pros//Contacts//EN
-N:Vivint – Incentives;;;;
-FN:Vivint – Incentives
+N:Vivint – Competitions & Incentives;;;;
+FN:Vivint – Competitions & Incentives
 ORG:Vivint
+URL:https://vivint.atlassian.net
+NOTE:Competition and incentive support.
 item1.EMAIL;type=INTERNET;type=WORK:incentives@vivint.com
 item1.X-ABLabel:Email
 END:VCARD

@@ -4,6 +4,9 @@ PRODID:-//Smart Home Pros//Contacts//EN
 N:Vivint – Assets;;;;
 FN:Vivint – Assets
 ORG:Vivint
-item1.EMAIL;type=INTERNET;type=WORK:salesassets@vivint.com
-item1.X-ABLabel:Email
+NOTE:Badge\, uniform\, check and iPad requests\, iPad networking issues.
+item1.TEL;type=VOICE:+18883245771
+item1.X-ABLabel:Call
+item2.EMAIL;type=INTERNET;type=WORK:salesassets@vivint.com
+item2.X-ABLabel:Email
 END:VCARD

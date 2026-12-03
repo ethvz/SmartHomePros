@@ -4,8 +4,10 @@ PRODID:-//Smart Home Pros//Contacts//EN
 N:Vivint – SOS;;;;
 FN:Vivint – SOS
 ORG:Vivint
-item1.TEL;type=VOICE:+18002366808
-item1.X-ABLabel:Call
+NOTE:Customer escalations\, customer billing issues\, paperwork issues (RIC
+  and PSA)\, customer loyalty questions.
+item1.TEL;type=VOICE:+18883245771
+item1.X-ABLabel:Call\, then 1\, 2
 item2.TEL;type=CELL:+18018234406
 item2.X-ABLabel:Text only
 item3.EMAIL;type=INTERNET;type=WORK:sos@vivint.com

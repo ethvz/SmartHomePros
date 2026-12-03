@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Who handles what', s: 'Contacts now says what each team is for, which keys to press for 1Stop, Account Creation and SOS, and adds Housing, Licensing, Sales Commissions and more from the Sales Support sheet.', go: 'shp:calls' },
   { d: '2026-12-02', t: 'Commercials in Marketing', s: 'Every commercial in Fast Recruit Marketing now plays right in the app, and a silent reel of their best moments runs behind the section.', go: 'recruit:marketing' },
   { d: '2026-12-02', t: 'Side bar on the Dashboard', s: 'The Dashboard has the side bar too. The bell above Settings opens announcements anywhere, and Contacts and Calendar move with your apps.', go: 'shp:ann' },
   { d: '2026-12-02', t: 'Contacts and Calendar in the bar', s: 'The side bar now has Dashboard, your apps, Contacts and Calendar, all centred. Contacts and Calendar open right over the app you are in.', go: 'shp:calls' },

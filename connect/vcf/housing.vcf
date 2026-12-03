@@ -4,6 +4,10 @@ PRODID:-//Smart Home Pros//Contacts//EN
 N:Vivint – Housing;;;;
 FN:Vivint – Housing
 ORG:Vivint
-item1.EMAIL;type=INTERNET;type=WORK:housing@vivint.com
-item1.X-ABLabel:Email
+NOTE:Rent deductions\, maintenance issues\, general housing questions\, boo
+ king hotels.
+item1.TEL;type=VOICE:+18012346360
+item1.X-ABLabel:Call
+item2.EMAIL;type=INTERNET;type=WORK:housing@vivint.com
+item2.X-ABLabel:Email
 END:VCARD

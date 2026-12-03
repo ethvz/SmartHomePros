@@ -63,7 +63,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=3">
+<link rel="stylesheet" href="connect/contacts.css?v=4">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -1285,6 +1285,9 @@ html.lt .mc-a.k-c i { background: rgb(var(--g)); }
 html.lt .mc-a.k-t i { background: rgb(var(--y)); }
 html.lt .mc-a.k-e i { background: rgba(255,255,255,.9); }
 html.lt .mc-a small { color: rgba(14,18,22,.5); }
+html.lt .mc-d p { color: rgba(14,18,22,.62); }
+html.lt .mc-p { color: rgb(0,150,118); }
+html.lt .mc-b.k-w, html.lt .mc-a.k-w i { background: rgba(255,255,255,.9); }
 html.lt .mc-no { color: rgba(14,18,22,.5); }
 html.lt .mc-ft { color: rgba(14,18,22,.38); }
 html.lt { --ink: rgb(255,255,255); }
@@ -2976,9 +2979,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 
   /* ---------- who to call (from Communication > Corporate Contacts) ---------- */
   var CALLS = [
-    { g: 'Rep support', n: '1Stop', p: 'Onboarding, system access, promised credits, funding status, commissions, city licensing, iPad, polos, badge ID, slicks.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1', tel: '8883245771', sms: '8015099080', mail: ['1stop@vivint.com', 'SalesAssets@vivint.com'] },
-    { g: 'In a home', n: 'Account Creation', p: 'Pre-install package changes and survey, contact card changes, upgrade support, new accounts, in-sale troubleshooting.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3', tel: '8883245771', sms: '4354667224', mail: ['acadvocates@vivint.com'] },
-    { g: 'Post sale', n: 'SOS', p: 'Post-install equipment changes, post-install scheduling, incomplete installs, customer documents.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2', tel: '8883245771', sms: '8018234406', mail: ['sos@vivint.com'] }
+    { g: 'Rep support', n: '1Stop', p: 'Customer service credits, onboarding, I9 and tax documents, city licensing, Genie issues, account discrepancies, Insider, Workday and Salesforce support.', h: 'Mon–Fri 7am–8pm · Sat 8am–6pm · Sun closed', opt: '1, 3, 1', tel: '8883245771', sms: '8015099080', mail: ['1stop@vivint.com', 'SalesAssets@vivint.com'] },
+    { g: 'In a home', n: 'Account Creation', p: 'Pre-install survey, customer qualification, special exceptions and approvals, scheduling work orders.', h: 'Mon–Fri 7am–11pm · Sat 7am–12am · Sun 9am–5:30pm', opt: '1, 1, 3', tel: '8883245771', sms: '4354667224', mail: ['acadvocates@vivint.com'] },
+    { g: 'Post sale', n: 'SOS', p: 'Customer escalations, customer billing issues, paperwork issues (RIC and PSA), customer loyalty questions.', h: 'Mon–Fri 7am–6pm · Sat 8:30am–4:30pm, text or email only · Sun closed', opt: '1, 2', tel: '8883245771', sms: '8018234406', mail: ['sos@vivint.com'] }
   ];
   $('.calls').innerHTML = CALLS.map(function (c) {
     return '<div class="call"><span class="grp">' + esc(c.g) + '</span><h3>' + esc(c.n) + '</h3><p>' + esc(c.p) + '</p><div class="hrs">' + esc(c.h) + '</div><div class="acts">' +
@@ -3587,10 +3590,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=1" defer></script>
+<script src="connect/contacts.js?v=2" defer></script>
 <script src="connect/search.js?v=2" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=31" defer></script>
+<script src="connect/whatsnew.js?v=32" defer></script>
 <script src="connect/poc/shp-data.js?v=20" defer></script>
 <script src="connect/poc/shp-poc.js?v=33" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->

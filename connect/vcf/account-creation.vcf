@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Smart Home Pros//Contacts//EN
+N:Vivint – Account Creation;;;;
+FN:Vivint – Account Creation
+ORG:Vivint
+NOTE:Pre-install survey\, customer qualification\, special exceptions and a
+ pprovals\, scheduling work orders.
+item1.TEL;type=VOICE:+18883245771
+item1.X-ABLabel:Call\, then 1\, 1\, 3
+item2.EMAIL;type=INTERNET;type=WORK:acadvocates@vivint.com
+item2.X-ABLabel:Email
+END:VCARD

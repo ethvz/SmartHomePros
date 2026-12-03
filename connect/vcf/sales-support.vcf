@@ -4,6 +4,7 @@ PRODID:-//Smart Home Pros//Contacts//EN
 N:Vivint – Sales Support;;;;
 FN:Vivint – Sales Support
 ORG:Vivint
+NOTE:Main line for 1Stop\, Account Creation\, SOS and Assets.
 item1.TEL;type=VOICE:+18883245771
 item1.X-ABLabel:Call
 END:VCARD
