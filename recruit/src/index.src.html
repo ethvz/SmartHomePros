@@ -137,7 +137,7 @@
   .board .rv.rv-in { opacity: 1; transform: none; }
   /* side-rail fast scroller (dock): the title nearest the finger grows; the rail itself stays put */
   .board nav.frscrub, #phdr .ph-prog.frscrub { touch-action: none; }
-  html:not(.phone) .board nav { margin-top: var(--nvc, 0px); }
+  html:not(.phone) .board nav, html:not(.phone) .board .pnavw > button { margin-top: var(--nvc, 0px); }   /* (its collapse button moves with it: one dot-gap above the first dot) */
   /* while scrubbing, the side rail holds still where the finger found it, with every title showing (a collapsed rail opens up) */
   .board nav.frscrub { opacity: 1 !important; visibility: visible !important; }
   .board nav.frscrub a > span:last-child { max-width: 420px !important; opacity: 1 !important; }
@@ -688,9 +688,9 @@
   #phdr .ph-prog { position: absolute; left: var(--pl, 64px); top: calc(var(--sat, 0px) + 64px + 19px); height: 0; width: var(--pw, 150px); pointer-events: none; transform-origin: calc(31px - var(--pl, 64px)) 0; transition: scale .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; }
   #phdr .ph-prog i { transition: width .35s cubic-bezier(.2,.8,.2,1); position: absolute; left: 0; top: -1px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.22); }
   #phdr .ph-prog i.f { background: #05E5AF; box-shadow: 0 0 8px rgba(5,229,175,.6); }
-  #phdr .ph-prog b { transition: left .35s cubic-bezier(.2,.8,.2,1); pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid transparent; background: #000; }
+  #phdr .ph-prog b { transition: left .35s cubic-bezier(.2,.8,.2,1); pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 0; background: #CDD2D0; }   /* (solid light grey; green only on the page you're on) */
   #phdr .ph-prog b::after { content: ''; position: absolute; left: -9px; top: -14px; right: -9px; bottom: -14px; }
-  #phdr .ph-prog b.f { background: #05E5AF; border-color: #05E5AF; }
+  #phdr .ph-prog b.c { background: #05E5AF; }
   #phdr .ph-prog b.c { width: 10px; height: 10px; top: -5px; margin-left: -5px; box-shadow: 0 0 10px rgba(5,229,175,.8); }
   #phdr.idle .ph-prog { opacity: 0; }
   #phdr.navopen .ph-prog { scale: 0 1; opacity: 0; transition: scale .26s cubic-bezier(.4,0,.2,1), opacity .1s ease .18s; }   /* (the line draws back into the button) */
@@ -5243,8 +5243,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const r = Math.max(0.3, Math.min(1, room / (span * s)));
     if (r > 0.995) { st.textContent = ''; return; }
     const sel = '.layer[data-fn="' + layer.dataset.fn + '"] nav[aria-label$=" sections"]';
+    const sh = (tops[1] - tops[0]) * (1 - r), oy = parseFloat((/transform-origin:\s*[\d.]+px\s+([\d.]+)px/.exec(nav.getAttribute('style') || '') || [])[1]) || 4.8;
     st.textContent = tops.map((t, i) => sel + ' > a:nth-of-type(' + (i + 1) + ') { translate: 0 ' + ((t - tops[0]) * (r - 1)).toFixed(1) + 'px; }').join('\n')
-      + '\n' + sel + ' > div:nth-of-type(1), ' + sel + ' > div:nth-of-type(2) { scale: 1 ' + r.toFixed(4) + '; transform-origin: 0 0; }';
+      + '\n' + sel + ' > div:nth-of-type(1), ' + sel + ' > div:nth-of-type(2) { scale: 1 ' + r.toFixed(4) + '; transform-origin: 0 0; }'
+      // the collapse button stays one dot-gap above the first dot (and the menu folds toward it): both move down by what the gap lost
+      + '\n' + sel + ' { transform-origin: 32.5px ' + (oy + sh).toFixed(1) + 'px !important; }'
+      + '\n.layer[data-fn="' + layer.dataset.fn + '"] .pnavw > button { translate: 0 ' + sh.toFixed(1) + 'px; }';
   }
   addEventListener('resize', () => setTimeout(() => document.querySelectorAll('.layer[data-fn]').forEach(fitSideNav), 250));
 
