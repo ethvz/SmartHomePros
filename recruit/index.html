@@ -6504,7 +6504,7 @@ html.iph .iph-rd em { font-style: normal; color: var(--c-accent); }
 html.iph .iph-rd .dim { color: var(--c-text2); }
 html.iph .r-row { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 2px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.12); }
 html.iph .r-row > :not(.r-ix) { grid-column: 2; }
-html.iph .r-row > .r-ix { grid-row: 1 / span 4; padding-top: 3px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; color: var(--c-accent); }
+html.iph .r-row > .r-ix { grid-row: 1 / span 4; padding-top: 3px; text-transform: uppercase; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; color: var(--c-accent); }
 html.iph .r-row.noix { grid-template-columns: 1fr; } html.iph .r-row.noix > * { grid-column: 1; }
 html.iph .r-row + .r-row { margin-top: 0; }
 html.iph .r-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 16px 12px; }
@@ -6718,6 +6718,93 @@ html.iph.iph-p #iphRead .r-grid2 > .r-btn img { width: 100%; height: 96px; aspec
 html.iph.iph-l.iph-nop #iphRead, html.iph.iph-l.iph-nop #iphAct { left: var(--rail-w); }
 html.iph.iph-l.iph-nop #iphRead .iph-blk { max-width: 640px; margin-left: auto; margin-right: auto; }
 html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---- fix round (QA): sentences never under 15px; landscape keeps 15px too (Recruit ruling over the shared 14px sub token) ---- */
+html.iph .r-btn small { font-size: var(--t-sub); line-height: 1.3; }
+html.iph.iph-l .iph-rd :is(.r-sub, .r-list li) { font-size: calc(15px * var(--iph-fs)); }
+html.iph .r-stats .r-sub.lg { font-size: calc(15px * var(--iph-fs)); line-height: 1.34; font-weight: 400; letter-spacing: 0; }
+/* the scrim grows with the words by scale (transform only), not by moving its top edge */
+html.iph.iph-p #iphRead::before { top: auto; height: 100vh; transform-origin: 50% 100%; transform: scaleY(var(--rd-s, .5)); transition: transform var(--m-page) var(--e-out); }
+html.iph.iph-p #iphRead.home::before { top: auto; }
+/* landscape: Next / star / Sales rules sit on their own strip under the words, so they never cover a control */
+html.iph.iph-l #iphAct { padding: 8px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 28px; background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.62) 48px, rgba(0,0,0,.8)); }
+html.iph.iph-l #iphRead { bottom: calc(52px + max(12px, env(safe-area-inset-bottom, 0px))); padding-bottom: 16px; }
+html.iph.iph-l:not(.iph-noact) #iphRead { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
+html.iph.iph-l.iph-noact #iphRead { bottom: 0; }
+html.iph.iph-l.iph-noact #iphAct { visibility: hidden; }
+/* portrait top row: the wordmark stays at the start, a little smaller beside Back */
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-wm { width: 48px; min-width: 48px; padding-left: 0; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-wm img { width: 44px; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-pill.g .lb { display: none; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; }
+html.iph .r-yrs { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--gut), #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--gut), #000 calc(100% - 32px), transparent 100%); }
+/* menu Go to: 13px names, never cut; three across on an upright phone */
+html.iph .iph-goto .g { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+html.iph .iph-goto button { height: auto; min-height: 76px; padding: 8px 4px; }
+html.iph .iph-goto button > :not(.gi) { white-space: normal; overflow: visible; text-overflow: clip; font-size: var(--t-label); line-height: 15px; letter-spacing: 0; overflow-wrap: normal; word-break: normal; }
+/* menu: the screen preview as a thumbnail on the focused row (hold a row to preview), and the Hide previews switch in the header */
+html.iph .dw.iph-dw .dw-row { position: relative; }
+html.iph .iph-pvth { display: block; flex: none; width: 96px; height: 54px; margin: 4px 10px 4px 0; border-radius: 8px; background-color: #000; background-repeat: no-repeat; cursor: pointer; animation: iphFade2 var(--m-page) var(--e-out); }
+html.iph.shpn-nopv .iph-pvth { display: none; }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh .dw-x { top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; margin: 0 !important; }
+html.iph .iph-pvsw { flex: none; height: 44px; margin: 0 4px 0 0; padding: 0 4px; border: 0; background: none; color: var(--c-text2); display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t-label) 'Vivint Sans', Helvetica, Arial, sans-serif; cursor: pointer; }
+html.iph .iph-pvsw i { position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--c-surface2); transition: background-color var(--m-quick) var(--e-out); }
+html.iph .iph-pvsw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform var(--m-quick) var(--e-out); }
+html.iph .iph-pvsw[aria-checked="true"] i { background: var(--c-accent); }
+html.iph .iph-pvsw[aria-checked="true"] i::after { transform: translateX(16px); }
+/* Recruiting guide, sideways: the step list shows it scrolls (fade at the end) and clears the home indicator */
+html.iph.iph-l .g-sheet .g-chips { box-sizing: border-box; max-height: calc(100vh - 80px); padding-bottom: calc(12px + max(21px, env(safe-area-inset-bottom, 0px))); }
+html.iph.iph-l .g-sheet .g-chips.fd { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
+
+/* History: the level timeline as year targets (44px) and the year's events */
+html.iph .r-yrs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); pointer-events: auto; }
+html.iph .r-yrs::-webkit-scrollbar { display: none; }
+html.iph .r-yrs button { flex: none; scroll-snap-align: center; min-width: 64px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--c-text2); font: 700 var(--t-head) 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; cursor: pointer; text-shadow: none; transition: background-color var(--m-quick) var(--e-out), color var(--m-quick) var(--e-out); }
+html.iph .r-yrs button.on { background: var(--c-accent); color: #000; }
+html.iph .r-yev > * + * { margin-top: 8px; }
+html.iph .r-yev .r-ev + .r-ev { padding-top: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+html.iph .r-yev .r-ev .r-caps { margin-bottom: 4px; }
+/* Guests / Incentive Trips: a snap row of cards (next one peeking), n / N and Prev / Next */
+html.iph .r-ctrack { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); scroll-padding: 0 var(--gut); pointer-events: auto; }
+html.iph .r-ctrack::-webkit-scrollbar { display: none; }
+html.iph .r-ccard { flex: 0 0 86%; scroll-snap-align: start; box-sizing: border-box; min-height: 112px; padding: 12px; border-radius: var(--r-card); background: rgba(28,31,31,.86); display: flex; gap: 12px; align-items: center; text-shadow: none; }
+html.iph.iph-l .r-ccard { flex-basis: 86%; }
+html.iph .r-ccard img { flex: none; width: 88px; height: 88px; border-radius: var(--r-thumb, 10px); object-fit: cover; background: #000; }
+html.iph .r-ccard > div { min-width: 0; flex: 1; }
+html.iph .r-ccard > div > * + * { margin-top: 4px; }
+html.iph .r-ccard .r-title2 { font-size: calc(20px * var(--iph-fs)); }
+html.iph .r-cnav { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+html.iph .r-cnav .r-cn { flex: 1; font-size: var(--t-label); font-weight: 600; letter-spacing: .02em; color: var(--c-text2); font-variant-numeric: tabular-nums; }
+html.iph .r-cnav button { width: 44px; height: 44px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; }
+html.iph .r-cnav button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .r-cnav button:disabled { opacity: .35; }
+/* 3 Year Plan: one year at a time (segmented), label / value rows */
+html.iph .r-pyrs { display: flex; gap: 8px; align-items: center; }
+html.iph .r-pyrs .r-seg { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+html.iph .r-pyrs .r-seg .r-btn { flex: 1 0 auto; padding: 0 12px; }
+html.iph .r-pyrs > .r-btn { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; justify-content: center; font-size: 22px; }
+html.iph .r-plan { display: flex; flex-direction: column; }
+html.iph .r-pr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.1); }
+html.iph .r-pr > .l { flex: 1; min-width: 0; font-size: var(--t-sub); line-height: 1.3; color: var(--c-text2); }
+html.iph .r-pr > .v { flex: none; max-width: 60%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: var(--t-head); font-weight: 600; color: #fff; }
+html.iph .r-pr > .v small { font-size: var(--t-sub); font-weight: 400; color: var(--c-text3, rgba(255,255,255,.5)); }
+html.iph .r-pr.tot > .l { color: #fff; font-weight: 600; }
+html.iph .r-pr.tot > .v { font-size: var(--t-title2); color: var(--c-accent); }
+html.iph .r-pr label.v { flex-direction: row; align-items: center; gap: 6px; pointer-events: auto; }
+html.iph .r-pr label.v > i { font-style: normal; font-size: var(--t-sub); font-weight: 400; color: var(--c-text2); }
+html.iph .r-pr input, html.iph .r-pr select, html.iph .r-in.pre input { box-sizing: border-box; height: 44px; border: 0; border-radius: 10px; background: var(--c-surface2); color: #fff; font: 600 17px/1 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-appearance: none; appearance: none; }
+html.iph .r-pr input { width: 96px; padding: 0 10px; text-align: right; -webkit-user-select: text; user-select: text; }
+html.iph .r-pr select { max-width: 200px; padding: 0 12px; text-align: right; text-align-last: right; pointer-events: auto; }
+html.iph .r-in.pre > div { display: flex; align-items: center; gap: 8px; }
+html.iph .r-in.pre > div > i { font-style: normal; font-size: var(--t-head); color: var(--c-text2); }
+/* US Salaries by Age: one 44px bar row per age, tap to highlight */
+html.iph .r-bars { display: flex; flex-direction: column; }
+html.iph .r-bar { width: 100%; min-height: 44px; border: 0; margin: 0; padding: 0 8px; border-radius: 10px; background: none; color: var(--c-text2); display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; font: 400 var(--t-sub) 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; text-shadow: none; pointer-events: auto; }
+html.iph .r-bar .t { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+html.iph .r-bar .t i { position: absolute; inset: 0; border-radius: 4px; background: rgba(255,255,255,.45); transform-origin: 0 50%; transition: transform var(--m-page) var(--e-out); }
+html.iph .r-bar .v { min-width: 84px; text-align: right; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.iph .r-bar.on { background: rgba(5,229,175,.14); color: #fff; }
+html.iph .r-bar.on .t i { background: var(--c-accent); }
 </style>
 <script id="iphjs">
 /* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
@@ -6841,7 +6928,9 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     return false;
   }
   const blockOf = (t, sec) => { let e = t.parentElement; while (e && e !== sec && e.parentElement && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== sec) e = e.parentElement; return e; };
-  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); if (d && o && !/\s$/.test(o) && !/^\s/.test(inner)) o += ' '; o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
+  const isInl = n => { const d = getComputedStyle(n).display; return d.startsWith('inline') || d === 'contents'; };
+  const unesc = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; if (!(ncs.display.startsWith('inline') || ncs.display === 'contents') && n.tagName !== 'BR') return;   /* (a block inside is read as its own line, never twice) */ const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); if (d && o && !/\s$/.test(o) && !/^\s/.test(inner)) o += ' '; o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
   const roleOf = (fs, fw, a, txt, caps) => {
     const numeric = /^[\s$€£+~<>≈%.,0-9∞×x/-]+[kKmM%+]?$/.test(txt) && /[0-9∞]/.test(txt);
     if (numeric && fs >= 36) return 'stat';
@@ -6859,27 +6948,28 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     const walk = el => {
       for (const n of el.children) {
         if (n.matches(SKIP)) continue;
-        if (n.matches(CTL)) { if (!seenC.has(n) && !hiddenIn(n, sec, memo, noOp)) { seenC.add(n); items.push(ctl(n)); } continue; }
+        if (n.matches(CTL)) { if (!seenC.has(n) && !hiddenIn(n, sec, memo, noOp)) { seenC.add(n); const c = ctl(n); if (c) items.push(c); } continue; }
         const t = [...n.childNodes].find(c => c.nodeType === 3 && c.textContent.trim());
         if (t) {
           const b = blockOf(t, sec) || n;
           if (!seenB.has(b) && !hiddenIn(b, sec, memo, noOp)) { seenB.add(b); const it = txt(b); if (it) items.push(it); }
-          if (b === n || b.contains(n)) continue;
+          if (b === n || b.contains(n)) { const bk = [...n.children].filter(c => !isInl(c)); if (bk.length) walk({ children: bk }); continue; }   // (its own lines below it: read once each)
         }
         walk(n);
       }
     };
     const txt = b => {
-      const cs = getComputedStyle(b), fs = parseFloat(cs.fontSize) || 16, fw = parseFloat(cs.fontWeight) || 400, a = alpha(cs.color) * (parseFloat(cs.opacity) || 1), text = b.textContent.replace(/\s+/g, ' ').trim();
+      const cs = getComputedStyle(b), fs = parseFloat(cs.fontSize) || 16, fw = parseFloat(cs.fontWeight) || 400, a = alpha(cs.color) * (parseFloat(cs.opacity) || 1), html = inlineHtml(b, cs.color), text = unesc(html);
       if (!text || a < 0.15) return null;
       if (lum(cs.color) < 0.3 && alpha(cs.color) > 0.3) { const dg = b.closest('[data-name]'); if (dg && dg !== sec && sec.contains(dg) && dg.textContent.length < 400) darkG.add(dg); return null; }   // dark type on a light card: a drawn graphic (boarding pass, ticket), not reading copy
       const caps = cs.textTransform === 'uppercase' || (parseFloat(cs.letterSpacing) || 0) > fs * 0.06;
-      const g = b.closest('[data-name]'); return { k: g && /eyebrow|kicker|overline/i.test(g.dataset.name) ? 'caps' : roleOf(fs, fw, a, text, caps), g: g && sec.contains(g) ? g : null, html: inlineHtml(b, cs.color), text, green: isGreen(cs.color), src: b };
+      const g = b.closest('[data-name]'); return { k: g && /eyebrow|kicker|overline/i.test(g.dataset.name) ? 'caps' : roleOf(fs, fw, a, text, caps), g: g && sec.contains(g) ? g : null, html, text, green: isGreen(cs.color), src: b };
     };
     const ctl = n => {
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) { const lab = n.getAttribute('aria-label') || n.placeholder || ''; return { k: 'in', el: n, label: lab, g: n.closest('[data-name]') }; }
       const al = n.getAttribute('aria-label') || '', cells = [...n.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('svg')).map(e => e.textContent.trim());
       const label = n.textContent.replace(/\s+/g, ' ').trim(); const img = n.querySelector('img');
+      if (/^scroll to\b/i.test(label || al)) return null;   // (the landing's "Scroll to …" pill: the snap and Next do that on iPhone)
       const c = getComputedStyle(n).color; const on = n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-selected') === 'true' || (lum(c) < 0.3 && alpha(c) > 0.5) || /\bon\b|active|sel/.test(n.className && n.className.baseVal == null ? n.className : '');
       return { k: 'btn', el: n, label: label || al, al, cells, on, img: img ? ((/^data:/.test(img.currentSrc || img.getAttribute('src') || '') ? img.dataset.vsrc : '') || img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '') : '', g: n.closest('[data-name]') };
     };
@@ -6908,7 +6998,7 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
       if (g && texts.length >= 2 && texts.every(x => x.k === 'stat' || x.k === 'caps' || x.k === 'sub' || x.k === 'body' || x.k === 'head') && texts.some(x => x.k === 'stat')) {   // stat + label
         const stats = []; let k = j; let gr = [run];
         while (k < items.length && items[k].g && gname(items[k]) === nm) { let e = k + 1; while (e < items.length && items[e].g === items[k].g) e++; gr.push(items.slice(k, e)); k = e; }
-        out.push({ h: '<div class="r-stats">' + gr.map(r => '<div>' + r.filter(x => x.k !== 'btn' && x.k !== 'in').map(x => x.k === 'stat' ? '<p class="r-stat">' + x.html + '</p>' : '<p class="r-sub">' + x.html + '</p>').join('') + '</div>').join('') + '</div>' });
+        out.push({ h: '<div class="r-stats">' + gr.map(r => '<div>' + r.filter(x => x.k !== 'btn' && x.k !== 'in').map(x => x.k === 'stat' ? '<p class="r-stat">' + x.html + '</p>' : '<p class="r-sub' + (x.text.length > 24 ? ' lg' : '') + '">' + x.html + '</p>').join('') + '</div>').join('') + '</div>' });
         i = k; continue;
       }
       if (g && run.length >= 2 && texts.length === run.length && /card|list|panel|box/i.test(nm)) {   // a card with a heading and a list
@@ -6955,6 +7045,14 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
   document.addEventListener('click', e => { const p = e.target.closest && e.target.closest('#iphRead [data-p], .iph-sheet [data-p]'); if (!p || p.tagName === 'INPUT') return; const o = PX.get(p.dataset.p); if (!o || !o.isConnected) return; e.preventDefault(); o.click(); kick(); }, true);
   document.addEventListener('input', e => { const p = e.target; if (!p.matches || !p.matches('#iphRead input[data-p], .iph-sheet input[data-p]')) return; const o = PX.get(p.dataset.p); if (!o) return;
     const v = p.value.replace(/[^0-9.\-]/g, ''); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(o, v); o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); kick(); }, true);
+  document.addEventListener('change', e => { const p = e.target; if (!p.matches || !p.matches('#iphRead select[data-p], .iph-sheet select[data-p]')) return; const o = PX.get(p.dataset.p); if (!o) return;
+    o.value = p.value; o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); kick(); }, true);
+  const sel = (o, lab) => '<select data-p="' + reg(o) + '" aria-label="' + esc(lab || o.getAttribute('aria-label') || '') + '">' + [...o.options].map(op => '<option value="' + esc(op.value) + '"' + (op.selected ? ' selected' : '') + '>' + esc(op.textContent.trim()) + '</option>').join('') + '</select>';
+  const imgSrc = img => !img ? '' : ((/^data:/.test(img.currentSrc || img.getAttribute('src') || '') ? img.dataset.vsrc : '') || img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '');
+  const ST = {};   // what a hand-built block shows (year, plan year, salary measure): kept while the board re-reads
+  const CHEV = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
+  const outside = (its, ...els) => its.filter(it => { const e = it.src || it.el; return e && !els.some(x => x && x.contains(e)); });
+  const htmlOf = its => { const t = document.createElement('div'); render(its, t); return t.innerHTML; };
 
   // special sections (PHR): a hand-built block instead of the generic reader
   const PHR = {
@@ -6967,8 +7065,122 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
         box.querySelectorAll('.r-faq.on').forEach(o => { o.classList.remove('on'); o.firstElementChild.setAttribute('aria-expanded', 'false'); });
         if (on) { it.classList.add('on'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 100) it.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }); } }));
       return 'full';
+    },
+    // History (R6): the level timeline as year targets; a tap shows that year's events (two in a year share one target)
+    history(sec, box) {
+      const w = sec.querySelector('[data-name="History wheel"]'), its = phRead(sec);
+      const wi = w ? [...w.querySelectorAll('[data-name="Wheel"] > *')] : [], ds = w ? [...w.querySelectorAll(':scope > p[data-name$=" description"]')] : [];
+      if (!wi.length) { render(its, box); return ''; }
+      const ev = []; wi.forEach((c, i) => { const y = ((c.querySelector('[data-name="Year"]') || {}).textContent || '').trim(); if (!y) return;
+        const mk = [...c.querySelectorAll('[data-name="Logo"] p')].map(p => p.textContent.trim()).filter(Boolean).join(' ');
+        const d = ds.find(p => p.dataset.name === y + ' description' && !ev.some(e => e.dsrc === p)) || ds[i];
+        ev.push({ y, mk, d: d ? d.textContent.replace(/\s+/g, ' ').trim() : '', dsrc: d }); });
+      const yrs = [...new Set(ev.map(e => e.y))]; HIST = ev;
+      if (!yrs.includes(ST.hy)) ST.hy = yrs[0];
+      box.innerHTML = htmlOf(outside(its, w)) + '<div class="r-yrs" role="tablist" aria-label="Years">' + yrs.map(y => '<button type="button" role="tab" class="iph-press' + (y === ST.hy ? ' on' : '') + '" aria-selected="' + (y === ST.hy) + '" data-hy="' + esc(y) + '">' + esc(y) + '</button>').join('') + '</div>'
+        + '<div class="r-yev" aria-live="polite">' + histCard(ST.hy) + '</div>';
+      return '';
+    },
+    guests(sec, box) { return carousel(sec, box); },
+    'incentive-trips'(sec, box) { return carousel(sec, box, '[data-name="Destination readout"]'); },
+    // 3 Year Plan (R5): one year at a time, label / value rows (fields proxy the board's own inputs and pickers)
+    'three-year-plan'(sec, box) { return plan(sec, box); },
+    // US Salaries by Age (R5): one 44px bar row per labelled age, Median / Average / Top 1% as a toggle, then every age as rows
+    'us-annual-salaries'(sec, box) {
+      const its = phRead(sec), lg = sec.querySelector('[data-name="Chart legend"]'), ch = sec.querySelector('[data-name="Income chart"]'), ls = sec.querySelector('[data-name="Income list"]');
+      const rows = ls ? [...ls.querySelectorAll('[data-name="Income rows"] button')].map(b => ({ b, c: [...b.querySelectorAll('span')].map(s => s.textContent.trim()) })).filter(r => r.c.length >= 4) : [];
+      if (!ch || !rows.length) { render(its, box); return ''; }
+      const hd = ls.querySelector(':scope > :not([data-name="Income rows"])'), heads = hd ? [...hd.querySelectorAll('span')].map(s => s.textContent.trim()) : ['Age', 'Median', 'Average', 'Top 1%'];
+      const ms = (lg ? [...lg.querySelectorAll('span')].map(s => s.textContent.trim()).filter(Boolean) : []).slice(0, 3); while (ms.length < 3) ms.push(heads[ms.length + 1] || '');
+      const ages = [...ch.querySelectorAll('div')].filter(d => !d.children.length && /^\d{2}$/.test(d.textContent.trim())).map(d => d.textContent.trim());
+      const shown = rows.filter(r => ages.includes(r.c[0])); const list = shown.length >= 4 ? shown : rows.filter((r, i) => i % 5 === 0);
+      const insight = [...ch.querySelectorAll('div')].filter(d => !d.children.length && d.textContent.trim().length > 20 && !/tap an age/i.test(d.textContent)).map(d => d.textContent.replace(/\s+/g, ' ').trim())[0] || '';
+      const m = Math.max(0, Math.min(2, ST.sm | 0)), num = t => parseFloat(String(t).replace(/[^0-9.]/g, '')) || 0, max = Math.max(1, ...list.map(r => num(r.c[m + 1])));
+      if (!list.some(r => r.c[0] === ST.sa)) ST.sa = (list.find(r => r.c[0] === '25') || list[0]).c[0];
+      box.innerHTML = htmlOf(outside(its, lg, ch, ls))
+        + '<div class="r-seg" role="group" aria-label="Measure">' + ms.map((t, i) => '<button type="button" class="r-btn iph-press' + (i === m ? ' on' : '') + '" aria-pressed="' + (i === m) + '" data-sm="' + i + '">' + esc(t) + '</button>').join('') + '</div>'
+        + (insight ? '<p class="r-body" data-v="1">' + esc(insight) + '</p>' : '')
+        + '<div class="r-bars" role="list">' + list.map(r => { const v = r.c[m + 1]; return '<button type="button" role="listitem" class="r-bar iph-press' + (r.c[0] === ST.sa ? ' on' : '') + '" data-sa="' + esc(r.c[0]) + '" aria-label="Age ' + esc(r.c[0]) + ', ' + esc(ms[m]) + ' ' + esc(v) + '"' + (r.c[0] === ST.sa ? ' aria-current="true"' : '') + '><span class="a">' + esc(r.c[0]) + '</span><span class="t"><i style="transform:scaleX(' + (num(v) / max).toFixed(3) + ')"></i></span><span class="v">' + esc(v) + '</span></button>'; }).join('') + '</div>'
+        + '<p class="r-caps r-gap">Every age</p><div class="r-tbl">' + '<div class="r-cells" aria-hidden="true">' + heads.slice(0, 4).map(c => '<span>' + esc(c) + '</span>').join('') + '</div>'
+        + rows.map(r => '<button type="button" class="r-cells' + (r.c[0] === ST.sa ? ' on' : '') + '" data-p="' + reg(r.b) + '" aria-label="' + esc(r.b.getAttribute('aria-label') || ('Age ' + r.c[0])) + '">' + r.c.slice(0, 4).map(c => '<span>' + esc(c) + '</span>').join('') + '</button>').join('') + '</div>';
+      SAL = { ch };
+      return '';
     }
   };
+  const LIVE = new Set(['three-year-plan', 'us-annual-salaries']);   // hand-built blocks that follow the board as it changes
+  let HIST = [], SAL = null;
+  const histCard = y => HIST.filter(e => e.y === y).map(e => '<div class="r-ev">' + (e.mk ? '<p class="r-caps">' + esc(e.mk) + '</p>' : '') + '<p class="r-body">' + esc(e.d) + '</p></div>').join('');
+  // Guests / Incentive Trips (R6): every card in one snap row, the next one peeking, n / N with Prev / Next
+  function carousel(sec, box, skip) {
+    const car = sec.querySelector('[data-name="Carousel entrance"]'), its = phRead(sec);
+    let track = null; if (car) for (const e of car.querySelectorAll('*')) { if (e.children.length >= 5 && [...e.children].filter(c => c.textContent.trim()).length >= 5) { track = e; break; } }
+    if (!track) { render(its, box); return ''; }
+    const cards = [...track.children].filter(c => c.textContent.trim()).map(c => {
+      const ws = phRead(c, 1).filter(x => x.text); if (!ws.length) return '';
+      const big = ws.reduce((a, x) => (parseFloat(getComputedStyle(x.src).fontSize) > parseFloat(getComputedStyle(a.src).fontSize) ? x : a), ws[0]);
+      const src = imgSrc(c.querySelector('img'));
+      return '<div class="r-ccard" role="group">' + (src ? '<img loading="lazy" decoding="async" alt="" src="' + esc(src) + '">' : '') + '<div>'
+        + ws.map(x => x === big ? '<p class="r-title2">' + x.html + '</p>' : x.text.length <= 4 ? '<p class="r-caps">' + x.html + '</p>' : '<p class="r-sub">' + x.html + '</p>').join('') + '</div></div>';
+    }).filter(Boolean);
+    const sk = skip ? [...sec.querySelectorAll(skip)] : [];
+    box.innerHTML = htmlOf(outside(its, car, ...sk)) + '<div class="r-car"><div class="r-ctrack" aria-label="' + cards.length + ' cards">' + cards.join('') + '</div>'
+      + '<div class="r-cnav"><span class="r-cn" aria-live="polite">1 / ' + cards.length + '</span><button type="button" class="iph-press" data-cd="-1" aria-label="Previous" disabled>' + CHEV(-1) + '</button><button type="button" class="iph-press" data-cd="1" aria-label="Next">' + CHEV(1) + '</button></div></div>';
+    return '';
+  }
+  const carAt = t => { const cs = [...t.children]; if (!cs.length) return 0; const w = cs[0].offsetWidth + 10; return Math.max(0, Math.min(cs.length - 1, Math.round(t.scrollLeft / Math.max(1, w)))); };
+  const carSync = t => { const c = t.closest('.r-car'); if (!c) return; const i = carAt(t), n = t.children.length; const l = c.querySelector('.r-cn'); if (l) l.textContent = (i + 1) + ' / ' + n;
+    const [p, x] = c.querySelectorAll('[data-cd]'); if (p) p.disabled = i <= 0; if (x) x.disabled = i >= n - 1; };
+  document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('r-ctrack')) carSync(t); }, { capture: true, passive: true });
+  function plan(sec, box) {
+    const card = sec.querySelector('[data-name="Glass card"]'), its = phRead(sec), pr = sec.querySelector('[data-name="Plan PRMR"]');
+    const rl = card && card.querySelector('[data-name="Row labels"]'), yrs = card ? [...card.querySelectorAll('[data-name="Plan year"]')].filter(y => getComputedStyle(y).display !== 'none') : [];
+    if (!rl || !yrs.length) { render(its, box); return ''; }
+    const labs = [...rl.querySelectorAll('div')].filter(d => !d.children.length && d.textContent.trim()).map(d => d.textContent.trim()), clr = rl.querySelector('button');
+    const units = y => { const u = []; let pre = '';
+      y.querySelectorAll('*').forEach(e => { if (e.closest('option') || e.tagName === 'OPTION' || e.tagName === 'BUTTON' || e.closest('button')) return;
+        if (e.tagName === 'SELECT') { u.push({ k: 'sel', el: e }); return; }
+        if (e.tagName === 'INPUT') { u.push({ k: 'in', el: e, pre }); pre = ''; return; }
+        if (e.children.length || getComputedStyle(e).display === 'none') return; const t = e.textContent.replace(/\s+/g, ' ').trim(); if (!t || /^year\s*\d+$/i.test(t)) return;
+        if (/^[−+-]?\$$/.test(t)) { pre = t; return; }
+        if (/^(FP\+|accts|reps)$/i.test(t)) { const l = u[u.length - 1]; if (l && l.k === 'in') l.suf = t; return; }
+        if ((parseFloat(getComputedStyle(e).fontSize) || 16) <= 11) { const l = u[u.length - 1]; if (l && l.k === 'val') l.note = t; return; }
+        u.push({ k: 'val', t }); });
+      return u; };
+    const yi = Math.max(0, Math.min(yrs.length - 1, ST.py | 0)); ST.py = yi;
+    const y = yrs[yi], u = units(y);
+    if (u.length !== labs.length) { render(its, box); return ''; }
+    const yl = y => ((y.querySelector('div') && [...y.querySelectorAll('div')].find(d => /^year\s*\d+$/i.test(d.textContent.trim()))) || {}).textContent || '';
+    const add = card.querySelector('button[aria-label="Add a year"]'), rm = [...y.querySelectorAll('button[aria-label^="Remove year"]')].find(b => getComputedStyle(b).display !== 'none');
+    const pin = pr && pr.querySelector('input');
+    const rowsH = u.map((x, i) => { const l = labs[i], tot = i === u.length - 1;
+      if (x.k === 'sel') return '<div class="r-pr"><span class="l">' + esc(l) + '</span>' + sel(x.el) + '</div>';
+      if (x.k === 'in') return '<div class="r-pr"><span class="l">' + esc(l) + '</span><label class="v">' + (x.pre ? '<i>' + esc(x.pre) + '</i>' : '') + '<input type="text" inputmode="decimal" data-p="' + reg(x.el) + '" value="' + esc(x.el.value) + '" aria-label="' + esc(x.el.getAttribute('aria-label') || l) + '">' + (x.suf ? '<i>' + esc(x.suf) + '</i>' : '') + '</label></div>';
+      return '<div class="r-pr' + (tot ? ' tot' : '') + '"><span class="l">' + esc(l) + '</span><span class="v"><b data-v="1">' + esc(x.t) + '</b>' + (x.note ? '<small data-v="1">' + esc(x.note) + '</small>' : '') + '</span></div>'; }).join('');
+    const sp = c => { const p = c.compareDocumentPosition(card); return !!(p & Node.DOCUMENT_POSITION_FOLLOWING); };   // (before the table)
+    const out = outside(its, card, pr), pre = out.filter(it => sp(it.src || it.el)), post = out.filter(it => !sp(it.src || it.el));
+    box.innerHTML = htmlOf(pre)
+      + (pin ? '<label class="r-in pre"><span>Avg PRMR per deal</span><div><i>$</i><input type="text" inputmode="decimal" data-p="' + reg(pin) + '" value="' + esc(pin.value) + '" aria-label="' + esc(pin.getAttribute('aria-label') || 'Average PRMR per deal') + '"></div></label>' : '')
+      + '<div class="r-pyrs"><div class="r-seg" role="group" aria-label="Plan year">' + yrs.map((v, i) => '<button type="button" class="r-btn iph-press' + (i === yi ? ' on' : '') + '" aria-pressed="' + (i === yi) + '" data-py="' + i + '">' + esc((yl(v) || 'Year ' + (i + 1)).replace(/^year/i, 'Year')) + '</button>').join('') + '</div>'
+      + (add && getComputedStyle(add).display !== 'none' ? '<button type="button" class="r-btn iph-press" data-p="' + reg(add) + '" aria-label="Add a year">+</button>' : '') + '</div>'
+      + '<div class="r-plan">' + rowsH + '</div>'
+      + '<div class="r-btns">' + (rm ? pbtn({ el: rm, label: rm.getAttribute('aria-label'), al: '', cells: [] }) : '') + (clr ? pbtn({ el: clr, label: 'Clear the plan', al: '', cells: [] }) : '') + '</div>'
+      + htmlOf(post);
+    return '';
+  }
+  const blkOf = n => { const e = [...blocks.values()].find(b => b.el.contains(n)); return e || blocks.get(curKey()); };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-hy], [data-cd], [data-py], [data-sm], [data-sa]'); if (!t || !t.closest('#iphRead, .iph-sheet')) return;
+    e.preventDefault();
+    if (t.dataset.hy != null) { ST.hy = t.dataset.hy; const r = t.closest('.iph-rd') || document; r.querySelectorAll('[data-hy]').forEach(b => { const on = b.dataset.hy === ST.hy; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      const c = r.querySelector('.r-yev'); if (c) c.innerHTML = histCard(ST.hy); const row = t.parentElement; row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' });
+      const ent = blocks.get(curKey()); if (ent && ent.el !== r && r !== document) { const o = ent.el.querySelector('.r-yev'); if (o) o.innerHTML = c.innerHTML; } requestAnimationFrame(fitBlock); return; }
+    if (t.dataset.cd != null) { const tr = t.closest('.r-car').querySelector('.r-ctrack'), cs = [...tr.children]; const i = Math.max(0, Math.min(cs.length - 1, carAt(tr) + (+t.dataset.cd)));
+      tr.scrollTo({ left: cs[i].offsetLeft - tr.firstElementChild.offsetLeft, behavior: RM() ? 'auto' : 'smooth' }); setTimeout(() => carSync(tr), RM() ? 0 : 400); return; }
+    if (t.dataset.py != null) ST.py = +t.dataset.py;
+    else if (t.dataset.sm != null) ST.sm = +t.dataset.sm;
+    else if (t.dataset.sa != null) { ST.sa = t.dataset.sa; const ch = SAL && SAL.ch, b = ch && ch.querySelector('button[aria-label="Age ' + CSS.escape(ST.sa) + '"]'); if (b) b.click(); }
+    const ent = blkOf(t); if (ent) refresh(ent, true);
+  }, true);
   function faqRows(a) {   // leaves in reading order; short ones sharing a parent (a drawn table row) stay together
     const ls = [...a.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim()), out = [];
     for (let i = 0; i < ls.length;) { let j = i + 1; while (j < ls.length && ls[j].parentElement === ls[i].parentElement) j++;
@@ -6989,16 +7201,16 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
   let blkFor = null;
   function build(sid, sec) {
     const el = document.createElement('div'); el.className = 'iph-blk iph-rd'; el.dataset.sid = sid;
-    const ent = { el, sec, mode: '' };
+    const ent = { el, sec, mode: '', sid0: sid };
+    ent.draw = box => { const ov = PHR[sid]; if (ov) return ov(sec, box) || ''; render(phRead(sec), box); return ''; };
     const fill = () => {
       if (sid === '__home') { homeBlock(el); ent.mode = 'home'; return; }
-      const ov = PHR[sid]; if (ov) { ent.mode = ov(sec, el) || ''; return; }
-      render(phRead(sec), el);
+      ent.mode = ent.draw(el);
     };
     fill(); ent.fill = fill;
     read.appendChild(el); blocks.set(sid, ent);
     // live: calculators and toggles change the board; the block follows (text only, never while you type)
-    if (sec && !PHR[sid] && sec.querySelector('input, button:not(.fav)')) {
+    if (sec && (!PHR[sid] || LIVE.has(sid)) && sec.querySelector('input, button:not(.fav)')) {
       let t = 0; ent.mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => refresh(ent), 180); });
       ent.mo.observe(sec.querySelector('.pcont') || sec, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'aria-pressed', 'aria-expanded', 'value'] });
     }
@@ -7007,14 +7219,18 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
   function refresh(ent) {
     if (!ent.el.isConnected) return;
     const a = document.activeElement; if (a && a.tagName === 'INPUT' && ent.el.contains(a)) { ent.el.querySelectorAll('input[data-p]').forEach(i => { if (i !== a) { const o = PX.get(i.dataset.p); if (o) i.value = o.value; } }); syncText(ent); return; }
-    const tmp = document.createElement('div'); render(phRead(ent.sec), tmp);
-    if (tmp.innerHTML !== ent.el.innerHTML) { ent.el.innerHTML = tmp.innerHTML; if (ent.el.classList.contains('on')) fitBlock(); }
+    const tmp = document.createElement('div'); ent.draw(tmp);
+    if (tmp.innerHTML !== ent.el.innerHTML) { const sc = [...ent.el.querySelectorAll('.r-ctrack, .r-yrs, .r-pyrs .r-seg')].map(x => x.scrollLeft); ent.el.innerHTML = tmp.innerHTML; ent.el.querySelectorAll('.r-ctrack, .r-yrs, .r-pyrs .r-seg').forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; }); if (ent.el.classList.contains('on')) fitBlock(); }
     if (moreSheet && moreSheet.sid === ent.sid0) moreSheet.upd();
   }
-  function syncText(ent) {   // while typing: only the numbers change
-    const tmp = document.createElement('div'); render(phRead(ent.sec), tmp);
-    const a = [...tmp.querySelectorAll('p,h2,h3,h4,li')], b = [...ent.el.querySelectorAll('p,h2,h3,h4,li')];
+  const TXT = 'p,h2,h3,h4,li,[data-v]';
+  const patch = (dst, src) => { const a = [...src.querySelectorAll(TXT)], b = [...dst.querySelectorAll(TXT)];   // only words and numbers change (a field keeps its focus)
     if (a.length === b.length) a.forEach((x, i) => { if (b[i].innerHTML !== x.innerHTML) b[i].innerHTML = x.innerHTML; });
+    const ai = [...src.querySelectorAll('input[data-p], select[data-p]')], bi = [...dst.querySelectorAll('input[data-p], select[data-p]')];
+    if (ai.length === bi.length) ai.forEach((x, i) => { if (bi[i] !== document.activeElement && bi[i].value !== x.value) bi[i].value = x.value; }); };
+  function syncText(ent) {   // while typing: only the numbers change
+    const tmp = document.createElement('div'); ent.draw(tmp); patch(ent.el, tmp);
+    if (moreSheet && moreSheet.sid === ent.sid0) moreSheet.upd();
   }
   const kick = () => { const e = blocks.get(curKey()); if (e && e.mo) setTimeout(() => refresh(e), 60); };
   const drop = sid => { const e = blocks.get(sid); if (!e) return; if (e.mo) e.mo.disconnect(); e.el.remove(); blocks.delete(sid); };
@@ -7032,6 +7248,12 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
       read.style.setProperty('--rd-h', Math.round(Math.min(max, y)) + 'px');
     }
     moreBtn.hidden = !over;
+    scrim();
+  }
+  function scrim() {   // portrait scrim: its height as a scale of a full-screen layer (transform only)
+    if (!H.classList.contains('iph-p') || read.classList.contains('faq')) return;
+    const rh = parseFloat(read.style.getPropertyValue('--rd-h')) || 0, h = read.offsetHeight + (read.classList.contains('home') ? 120 : rh + 48);
+    read.style.setProperty('--rd-s', Math.max(0.05, Math.min(1, h / Math.max(1, innerHeight))).toFixed(4));
   }
   const topH = () => { const r = top.getBoundingClientRect(); return r.height || 0; };
   const barH = () => { const r = bar.getBoundingClientRect(); return H.classList.contains('iph-l') ? 0 : r.height || 0; };
@@ -7080,7 +7302,9 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     document.querySelectorAll('.iph-title').forEach(t => { t.querySelector('.t').textContent = name; t.hidden = !name; t.setAttribute('aria-label', name ? name + (ci >= 0 ? ', section ' + (ci + 1) + ' of ' + s.length : '') + '. All sections' : 'All sections'); });
     const pg = top.querySelector('.iph-prog'); pg.hidden = home || ci < 0; if (ci >= 0) pg.style.setProperty('--p', ((ci + 1) / s.length).toFixed(3));
     const cb = canBack(); document.querySelectorAll('.iph-back').forEach(b => { b.hidden = !cb; }); bar.querySelector('.iph-rback').hidden = !cb;
-    document.querySelectorAll('.iph-wm').forEach(w => { w.hidden = cb && H.classList.contains('iph-p') && !home; });
+    { const w = top.querySelector('.iph-wm'), t = top.querySelector('.iph-title .t'); w.hidden = false;   // (spec 2.3: the wordmark starts the top row, a little smaller beside Back; it steps aside only when the section name would not fit whole)
+      if (cb && H.classList.contains('iph-p') && !home && name && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1)) w.hidden = true; }
+    read.querySelectorAll('.iph-wm').forEach(w => { w.hidden = false; });
     const g = !!boardBtn('Open the recruiting guide'), o = !!boardBtn('Open the onboarding tool');
     document.querySelectorAll('.iph-pill.g').forEach(b => { b.hidden = !g; }); document.querySelectorAll('.iph-pill.o').forEach(b => { b.hidden = !o; });
     // section actions
@@ -7089,13 +7313,16 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     rulesBtn.hidden = !fp;
     nxBtn.hidden = home || !nextAid() || curKey() === 'faqs';
     act.hidden = false;
+    H.classList.toggle('iph-noact', nxBtn.hidden && starBtn.hidden && rulesBtn.hidden);
   }
   const nextAid = () => { const fn = pageFn(), s = secsOf(fn), ci = s.findIndex(x => x.sid === curSid); if (ci >= 0 && s[ci + 1]) return s[ci + 1].aid; const pi = PAGES.findIndex(p => p[0] === fn); if (pi >= 0 && PAGES[pi + 1]) { const n = secsOf(PAGES[pi + 1][0]); return n[0] && n[0].aid; } return null; };
   let moreSheet = null;
   function openMore() {
     const e = blocks.get(curKey()); if (!e) return;
     const d = document.createElement('div'); d.className = 'iph-rd';
-    const upd = () => { d.innerHTML = e.el.innerHTML; d.querySelectorAll('.ov').forEach(x => x.classList.remove('ov')); };
+    const upd = () => { const tmp = document.createElement('div'); tmp.innerHTML = e.el.innerHTML; tmp.querySelectorAll('.ov').forEach(x => x.classList.remove('ov'));
+      const a = document.activeElement; if (a && d.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && d.childElementCount) { patch(d, tmp); return; }   // (typing in the sheet: keep the field)
+      const sc = [...d.querySelectorAll('.r-ctrack, .r-yrs')].map(x => x.scrollLeft); d.innerHTML = tmp.innerHTML; d.querySelectorAll('.r-ctrack, .r-yrs').forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; }); };
     upd(); moreSheet = { sid: curKey(), upd };
     sheet(secName(pageFn(), curSid) || 'More', d, 'large', () => { moreSheet = null; });
   }
@@ -7121,10 +7348,14 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
   addEventListener('iph:layout', () => { requestAnimationFrame(() => { show(); fitBlock(); }); });
   addEventListener('hashchange', () => setTimeout(chrome, 50));
   // edge swipe from the left 20px: Back (never a horizontal swipe zone there)
+  // (the gesture is ours from the first move: the board's page swipe never sees it, so it can't turn into "previous page")
   { let es = null;
-    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.clientX > 20 || document.querySelector('.iph-sheet, .dw')) return; es = { x: e.clientX, y: e.clientY, id: e.pointerId }; }, { capture: true, passive: true });
-    addEventListener('pointermove', e => { if (!es || e.pointerId !== es.id) return; const dx = e.clientX - es.x, dy = e.clientY - es.y; if (Math.abs(dy) > 30 && Math.abs(dy) > dx) { es = null; return; } if (dx > 70) { es = null; if (canBack()) doBack(); } }, { capture: true, passive: true });
-    addEventListener('pointerup', () => { es = null; }, { capture: true, passive: true }); }
+    const open = () => !!document.querySelector('.iph-sheet, .dw.on, .dw.iph-dw');
+    addEventListener('pointerdown', e => { es = null; if (e.pointerType === 'mouse' || e.clientX > 24 || open()) return; es = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false, own: !(e.target && e.target.closest && e.target.closest('.iph-ui')) }; }, { capture: true, passive: true });
+    addEventListener('pointermove', e => { if (!es || e.pointerId !== es.id) return; if (es.own) e.stopPropagation(); if (es.done) return; const dx = e.clientX - es.x, dy = e.clientY - es.y; if (Math.abs(dx) > 6) es.mv = true;
+      if (Math.abs(dy) > 30 && Math.abs(dy) > dx) { es = null; return; } if (dx > 70) { es.done = true; if (canBack()) { try { B().haptic('select'); } catch (x) {} doBack(); } } }, { capture: true, passive: true });
+    const end = e => { if (es && e.pointerId === es.id) { if (es.own && es.mv) e.stopPropagation(); es = null; } };
+    addEventListener('pointerup', end, { capture: true, passive: true }); addEventListener('pointercancel', end, { capture: true, passive: true }); }
 
   // ---------- the menu (.dw) as a sheet: a header, Go to (the iPad side bar), then the app's own menu ----------
   function goItems() {
@@ -7149,6 +7380,31 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     if (grab) pn.insertBefore(grab, pn.firstChild);
     pn.insertBefore(hd, grab ? grab.nextSibling : pn.firstChild);
     hd.after(go); go.after(lab);
+    // the screen preview (spec 2.3): a 96px thumbnail at the start of the focused row; hold any row to preview it there. The switch in the header hides them (shpc_dwpv, as on iPad)
+    const pvOn = () => !H.classList.contains('shpn-nopv');
+    try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'iph-pvsw'; sw.setAttribute('role', 'switch'); sw.innerHTML = '<span>Previews</span><i aria-hidden="true"></i>';
+    const swSet = () => sw.setAttribute('aria-checked', String(pvOn())); swSet();
+    sw.addEventListener('click', e => { e.stopPropagation(); const off = pvOn(); H.classList.toggle('shpn-nopv', off); try { localStorage.setItem('shpc_dwpv', off ? '0' : '1'); } catch (x) {} swSet(); if (!off) thumb(focusRow()); });
+    hd.insertBefore(sw, X && X.parentElement === hd ? X : null);
+    const PB = B().P().boards || {};
+    const thumb = row => { pn.querySelectorAll('.iph-pvth').forEach(t => t.remove()); if (!row || !pvOn()) return;
+      const s = row.querySelector('.dw-s'), g = row.closest('.dw-grp'); if (!s || !g) return; const fn = g.dataset.fn, bd = PB[fn], ss = bd && bd.sections; if (!ss || !ss.length) return;
+      const ni = ss.findIndex(x => x.aid === s.dataset.aid), n = ss.length; if (ni < 0) return;
+      const t = document.createElement('span'); t.className = 'iph-pvth'; t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'Open ' + (s.textContent || '').trim()); t.dataset.aid = s.dataset.aid;
+      t.style.backgroundImage = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")'; t.style.backgroundSize = '100% ' + (n * 100) + '%'; t.style.backgroundPosition = '0 ' + (n > 1 ? (ni / (n - 1) * 100) : 0) + '%';
+      row.insertBefore(t, s); };
+    const focusRow = () => { const c = pn.querySelector('.dw-s.cur'); return c ? c.closest('.dw-row') : null; };
+    const pvFiles = new Set(['Why-Vivint.dc.html', 'Experience.dc.html', 'Opportunity.dc.html']);   // (pages with a picture strip)
+    const thumbIf = row => { const g = row && row.closest('.dw-grp'); if (g && pvFiles.has(g.dataset.fn)) thumb(row); };
+    requestAnimationFrame(() => thumbIf(focusRow()));
+    new MutationObserver(() => { if (!pn.querySelector('.iph-pvth')) thumbIf(focusRow()); }).observe(pn.querySelector('.dw-list') || pn, { childList: true });
+    { let ht = 0, hx = null; const clear = () => { clearTimeout(ht); ht = 0; hx = null; };
+      pn.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('.dw-s'); if (!s || m.classList.contains('edit')) return; hx = { x: e.clientX, y: e.clientY }; ht = setTimeout(() => { ht = 0; const row = s.closest('.dw-row'); thumbIf(row); if (row && row.querySelector('.iph-pvth')) { try { B().haptic('select'); } catch (x) {} s.__pv = performance.now(); } }, 420); });
+      pn.addEventListener('pointermove', e => { if (hx && Math.hypot(e.clientX - hx.x, e.clientY - hx.y) > 10) clear(); });
+      pn.addEventListener('pointerup', clear); pn.addEventListener('pointercancel', clear);
+      pn.addEventListener('click', e => { const s = e.target.closest && e.target.closest('.dw-s'); if (s && s.__pv && performance.now() - s.__pv < 900) { s.__pv = 0; e.preventDefault(); e.stopPropagation(); return; }   // (a hold previews; it doesn't also open)
+        const t = e.target.closest && e.target.closest('.iph-pvth'); if (t) { e.preventDefault(); e.stopPropagation(); B().closeMenu(true); setTimeout(() => B().go(t.dataset.aid), 30); } }, true); }
     // drag down on the header closes it (follows the finger; a flick closes)
     let d = null;
     const dn = e => { d = { y: e.clientY, t: performance.now(), id: e.pointerId }; m.classList.add('drag'); };
@@ -7176,7 +7432,7 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
     const body = w.querySelector('.g-body'), chips = [...w.querySelectorAll('.g-chips button')], pv = w.querySelector('.pv'), nx = w.querySelector('.nx');
     let cur = -1;
     const set = i => { i = Math.max(0, Math.min(steps.length - 1, i)); if (i === cur) return; cur = i;
-      const its = phRead(steps[i], 1); if (its.length && /^step\b/i.test(its[0].text || '')) its.shift();
+      const its = phRead(steps[i], 1); if (its.length && /^step\b/i.test(its[0].text || '')) its.shift(); if (its.length && (its[0].text || '').trim().toLowerCase() === labs[i].trim().toLowerCase()) its.shift();   /* (its eyebrow repeats the step name shown above) */
       render(its, body); body.insertAdjacentHTML('afterbegin', '<p class="r-caps">Step ' + (i + 1) + ' of ' + steps.length + '</p><h3 class="r-title2">' + esc(labs[i]) + '</h3>');
       body.classList.remove('iph-blk'); [...body.children].forEach(c => c.style.animation = RM() ? '' : 'iphIn var(--m-page) var(--e-out) both');
       chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-selected', String(k === i)); });
@@ -7185,7 +7441,10 @@ html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minm
       const sc = w.closest('.iph-sbody'); if (sc) sc.scrollTop = 0; };
     w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) set(+b.dataset.i); else if (b === pv) set(cur - 1); else if (b === nx) set(cur + 1); });
     gs = sheet('Recruiting guide', w, 'large', () => { if (gs) { gs = null; close(); } else close(); }, 'g-sheet');
-    const s0 = gs; gs = s0; set(0); return true;
+    const s0 = gs; gs = s0; set(0);
+    { const cr = w.querySelector('.g-chips'), fd = () => cr.classList.toggle('fd', H.classList.contains('iph-l') && cr.scrollHeight - cr.clientHeight - cr.scrollTop > 4);   // (sideways: a fade says the steps go on below)
+      cr.addEventListener('scroll', fd, { passive: true }); requestAnimationFrame(fd); setTimeout(fd, 400); }
+    return true;
   };
 
   // ---------- boot ----------
