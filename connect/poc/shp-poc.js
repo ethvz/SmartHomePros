@@ -354,6 +354,29 @@
     return { s: s, e: e, txt: txt };
   }
   window.__annDates = annDates;
+  /* a date written in text (read off a picture): the first one annDates understands, e.g. 'DECEMBER 5TH - 7TH', 'Sat, Dec 5', '12/5/26' */
+  function findDate(txt) {
+    var t = String(txt || '').replace(/[|_]/g, ' ').replace(/\s+/g, ' '), M = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?', D = '\\d{1,2}(?:st|nd|rd|th)?', Y = '(?:,?\\s*\\d{4})?', R = '\\s*(?:-|–|—|to|through|thru)\\s*';
+    var res = [new RegExp('\\b' + M + '\\s+' + D + Y + '(?:' + R + '(?:' + M + '\\s+)?' + D + Y + ')?', 'gi'), /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:\s*(?:-|–|to)\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)?/g];
+    for (var i = 0; i < res.length; i++) { var m, re = res[i]; while ((m = re.exec(t))) {
+      var c = m[0].replace(/\b(january|february|march|april|june|july|august|september|sept|october|november|december)\b/gi, function (w) { return w.slice(0, 3); }).replace(/\.(?=\s)/g, '');
+      var r = annDates(c); if (r) return { raw: m[0].trim(), r: r };
+      var one = c.split(new RegExp(R, 'i'))[0]; r = one !== c ? annDates(one) : null; if (r) return { raw: one.trim(), r: r }; } }
+    return null;
+  }
+  window.__findDate = findDate; window.__ocrText = function (f) { return ocrText(f); };
+  /* reads the text in a picture on this device (Tesseract.js in connect/ocr, loaded the first time it's needed; nothing leaves the device) */
+  var OCR = null;
+  function ocrText(file) {
+    if (!OCR) OCR = new Promise(function (res, rej) { if (window.Tesseract) return res(); var sc = document.createElement('script'); sc.src = 'connect/ocr/tesseract.min.js'; sc.onload = res; sc.onerror = function () { OCR = null; rej(new Error('ocr')); }; document.head.appendChild(sc); })
+      .then(function () { var b = new URL('connect/ocr/', location.href).href; return Tesseract.createWorker('eng', 1, { workerPath: b + 'worker.min.js', corePath: b, langPath: b.replace(/\/$/, ''), workerBlobURL: false, gzip: true }); })
+      .catch(function (e) { OCR = null; throw e; });
+    return OCR.then(function (w) {
+      /* a smaller copy (about 1600 px wide) reads faster and as well */
+      return createImageBitmap(file).then(function (bm) { var k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+        c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close(); return w.recognize(c); }).then(function (r) { return (r && r.data && r.data.text) || ''; });
+    });
+  }
   function newAnn(ed) {
     if (lv() < (ed ? 2 : 1)) return;
     var aud = D.audiences(), picked = [];
@@ -379,7 +402,8 @@
       [].forEach.call(inp.files || [], function (x) {
         if (x.size > 25 * 1048576) { fail(x.name + ' is over 25 MB'); return; }
         if (picked.length >= 10) { fail('Up to 10 attachments'); return; }
-        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' }); });
+        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' });
+        if (/^image\/(?!gif)/.test(x.type)) autoDate(x); });
       inp.value = ''; paintFiles(); }); });
     s.addEventListener('click', function (e) {
       var a = e.target.closest('[data-add]'); if (a) { $('[data-in="' + a.dataset.add + '"]', s).click(); return; }
@@ -391,9 +415,23 @@
     var wIn = f.elements.when, dh = $('.pz-dh', s);
     function whenTxt() { var v = wIn ? wIn.value.trim() : '', r = v ? annDates(v) : null;
       if (dh) { dh.textContent = !v ? '' : r ? 'Goes on the calendar: ' + r.txt : 'Try a date like Dec 5, 12/5 or Dec 5 \u2013 12'; dh.classList.toggle('bad', !!v && !r); } return r; }
-    s.addEventListener('input', function () { er.classList.remove('on'); whenTxt(); });
+    /* a picture with a date on it fills the Date box (so the announcement goes on the calendar); only while the box is empty or was
+       filled this way, never over what someone typed. They can change or clear it before posting. */
+    var autoSet = false, reading = 0, rdP = Promise.resolve();
+    function autoDate(file) {
+      if (!wIn || (wIn.value.trim() && !autoSet)) return;
+      reading++; if (dh && !wIn.value.trim()) { dh.textContent = 'Looking for a date in the picture…'; dh.classList.remove('bad'); }
+      rdP = ocrText(file).then(function (txt) { var d = findDate(txt); if (!s.isConnected || !d || (wIn.value.trim() && !autoSet)) return;
+        wIn.value = d.raw; autoSet = true; whenTxt(); if (dh) dh.textContent = 'From the picture: ' + d.r.txt + '. Goes on the calendar.';
+        try { wIn.animate([{ boxShadow: '0 0 0 3px rgba(5,229,175,.55)' }, { boxShadow: '0 0 0 0 rgba(5,229,175,0)' }], { duration: 900, easing: 'ease-out' }); } catch (e) {} })
+        .catch(function () {}).then(function () { if (--reading === 0 && dh && s.isConnected && !wIn.value.trim()) dh.textContent = ''; });
+      var mine = rdP; rdP = Promise.race([mine, new Promise(function (r) { setTimeout(r, 20000); })]);
+    }
+    s.addEventListener('input', function (e) { if (e.target === wIn) autoSet = false; er.classList.remove('on'); whenTxt(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      /* still reading a picture's date: post once it's done (at most 20 s), so the date isn't missed */
+      if (reading > 0 && !ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Reading the date…'; rdP.then(function () { go.removeAttribute('aria-busy'); go.textContent = 'Post announcement'; reading = 0; if (s.isConnected) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); }); return; }
       var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = whenTxt();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
       if (!m && !(ed && ed.stat)) { fail('Write a description'); f.elements.body.focus(); return; }

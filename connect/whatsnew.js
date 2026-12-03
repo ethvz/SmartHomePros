@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-03', t: 'Dates read from pictures', s: 'Add a flyer with a date on it to a new announcement and the date fills in by itself, so it goes on the calendar too. Change or clear it before posting.', go: 'shp:newann', lv: 1 },
   { d: '2026-12-03', t: 'Dashboard on or off per person', s: 'Admin > People: the Dashboard has its own switch beside the apps. Turned off, that rep goes straight to Fast Pitch (or Fast Recruit) and never sees the Dashboard.', go: 'shp:admin', lv: 3 },
   { d: '2026-12-03', t: 'Your name and phone', s: 'Account settings now lets you change the name you go by and your phone number.', go: 'shp:account' },
   { d: '2026-12-02', t: 'History timeline on iPhone', s: 'On an upright iPhone, Fast Recruit History now has the sideways timeline from smarthomepros.com: swipe or tap a year to move through 25 years.', go: 'recruit:history' },
