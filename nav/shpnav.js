@@ -911,6 +911,12 @@
   /* the Dashboard, Contacts and Calendar: the same look as the apps, fixed in place (only the four apps reorder) */
   function fixBtn(cls, n, label, ic, ra) { return '<button type="button" class="shpn-ra shpn-rfix ' + cls + '"' + (ra ? ' data-ra="' + ra + '"' : '') + ' aria-label="' + label + '"><span class="shpn-ri">' + ic + '</span><span class="shpn-rn">' + n + '</span></button>'; }
   function makeRail() {
+    /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
+    if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
+        var pn = document.querySelector('.dw.shpn-dwc.drag .dw-panel'), v = pn ? pn.style.getPropertyValue('--tx') : '';
+        if (v) rail.style.setProperty('--shpn-tx', v.trim()); else rail.style.removeProperty('--shpn-tx'); };
+      var txKick = function () { if (!txQ) txQ = requestAnimationFrame(txSync); };
+      ['pointermove', 'touchmove', 'pointerup', 'touchend', 'pointercancel', 'touchcancel'].forEach(function (t) { addEventListener(t, txKick, { capture: true, passive: true }); }); }
     rail = document.createElement('nav'); rail.className = 'shpn-rail'; rail.setAttribute('aria-label', 'Smart Home Pros');
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
