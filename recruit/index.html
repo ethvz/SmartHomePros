@@ -686,11 +686,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #pfoot button.cur svg .f { fill: currentColor; }
   #pfoot button.cur svg .k { stroke: #f2f2f2; }
   #pfoot button.cur svg .kd { fill: #f2f2f2; stroke: none; }
-  /* portrait: the History wheel stands upright (a vertical timeline you swipe up and down); its text stays level */
-  html.pph .board .tlw { touch-action: none !important; }
+  /* upright iPhone: the History wheel stays level, like smarthomepros.com's on a phone. Only its middle shows (640 of its 1466px:
+     the current year big, its neighbours fading off the sides), so it is laid out large enough to read; swipe it sideways */
   html.pph .board [data-name="Swipe hint"] { display: none !important; }
-  html.pph .board .tlw [data-name="Year"], html.pph .board .tlw [data-name="Logo"] > div { rotate: -90deg; }
-  html.pph .board .tlw p[data-name$="description"] { rotate: -90deg; left: 638px !important; top: 326px !important; width: 440px !important; font-size: 20px !important; line-height: 26px !important; }
+  html.pph .board .tlw { left: 413px !important; top: 350px !important; width: 640px !important; height: 600px !important; }   /* (top: clear of the heading, so the two are laid out one under the other) */
+  html.pph .board .tlw > [data-name="Wheel"] { left: -1380px !important; }
+  html.pph .board .tlw > [data-name="Center tick"] { left: 318.5px !important; }
+  html.pph .board .tlw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; }
+  html.pph .board .tlw > p[data-name$="description"] { left: 80px !important; width: 480px !important; }   /* (inside the faded ends) */
   #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 20px + var(--shpn-hit, 44px)); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
   /* iPhone upright: the section's Sales rules / star buttons sit in the header's dots row as real-size buttons (sharp text and
@@ -2382,7 +2385,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (c.offsetParent === wrap && c.offsetWidth != null) { x = c.offsetLeft; y = c.offsetTop; w = c.offsetWidth; h = c.offsetHeight; }
       else { x = (b.left - r0.left) / k0; y = (b.top - r0.top) / k0; w = b.width / k0; h = b.height / k0; }
       if ((w < 2 && !c.matches('[data-name="Ladder"]')) || h < 2) return;
-      const rot = PHONE && c.classList.contains('tlw'), w0 = w, h0 = h; const X0 = x, Y0 = y; if (rot) { w = h0; h = Math.max(1100, w0 - 60); x += (w0 - w) / 2; y += 30; }   /* (nearly its full length: its faded ends and last year label stay above the tab bar) */   // (laid out a little shorter than it is: its ends fade out anyway)   // History wheel: stands upright in portrait
+      const rot = false, w0 = w, h0 = h; const X0 = x, Y0 = y; if (rot) { w = h0; h = Math.max(1100, w0 - 60); x += (w0 - w) / 2; y += 30; }   // (the History wheel once stood upright on phones; it now stays level, cropped by CSS: html.pph .tlw)
       { const g = getComputedStyle(c);   // a plain holder of several boxes (a grid of cards): its boxes are laid out one by one
         if (!rot && h >= 240 && c.children.length >= 2 && c.children.length <= 30 && g.visibility !== 'hidden' && g.overflowX === 'visible' && g.backgroundImage === 'none' && /rgba\(0, 0, 0, 0\)|transparent/.test(g.backgroundColor) && parseFloat(g.borderTopWidth) === 0
           && (PSPLIT[sec.id] && c.tagName === 'DIV' && !c.dataset.name || c.children.length <= 16 && [...c.children].every(k => { const kb = k.getBoundingClientRect(); return kb.width / k0 >= 120 && kb.height / k0 >= 60; }))) { take(c); return; } }
@@ -2565,7 +2568,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (GT) { const at = G.findIndex(g => g.row >= gridAt), gg = { grid: true, row: -1, full: false, its: [], w: CW, h: GRID ? GRID.total : 0, y0: GT[0].y0, y1: GT[GT.length - 1].y1 };
         if (at < 0) G.push(gg); else G.splice(at, 0, gg); }
       const ks = G.filter(g => !g.full && !g.pic && !g.lab && !g.grid).map(g => CW / Math.max(1, g.w)).sort((a, b) => a - b), kRef = ks.length ? ks[Math.floor(ks.length / 2)] : Math.max(1.2, 0.7 / KS);
-      G.forEach(g => { g.k = PHONE && sec.id === 'sec-positions' && !g.full && g.h > 400 && g.w < 400 ? Math.min(CW / g.w, Math.max(0.33 * availR, availR - 40 - 556 * CW / 674) / g.h) :   // (iPhones, Path to progression: the levels list takes at most 40% of the screen)
+      G.forEach(g => { g.bleed = PHONE && !g.full && !g.grid && g.its.some(o => o.it.el && o.it.el.classList.contains('tlw'));
+        g.k = PHONE && sec.id === 'sec-positions' && !g.full && g.h > 400 && g.w < 400 ? Math.min(CW / g.w, Math.max(0.33 * availR, availR - 40 - 556 * CW / 674) / g.h) :   // (iPhones, Path to progression: the levels list takes at most 40% of the screen)
+        g.bleed ? 1466 / g.w :   // (iPhones, History: the level wheel runs edge to edge, its ends fading off the screen like smarthomepros.com's)
         g.full || g.grid ? 1 : g.pic ? Math.min(1.8, CW / g.w) : g.lab ? Math.min(CW / g.w, kRef) : CW / Math.max(1, g.w); });
       let t = 0; G.forEach((g, n) => { g.gap = n ? (G[n - 1].row === g.row ? 28 : Math.max(16, Math.min(90, g.y0 - G[n - 1].y1))) * Math.min(g.k, 1.6) : 0; t += g.gap + g.h * g.k; });
       return { G, total: t }; };
@@ -2595,7 +2600,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // phones, one-screen sections taken apart (Travel): leftover height goes into the gaps, so the body runs to the footer
     if (PHONE && PSPLIT[sec.id] && fitB === 1 && total < availR && L.G.length > 1) { const gs = L.G.slice(1).reduce((a, g) => a + g.gap, 0) || 1, ex = Math.min(availR - total, gs * 1.5);
       L.G.forEach((g, gi) => { if (gi) g.gap += ex * g.gap / gs; }); y = minTop; }
-    L.G.forEach((g, gi) => { const k = g.k * (g.full ? 1 : fitB); y += g.gap * fitB;
+    L.G.forEach((g, gi) => { const k = g.k * (g.full || g.bleed ? 1 : fitB); y += g.gap * fitB;
       if (g.grid) {   // re-cut tiles: own width and height, text kept at a readable scale
         const G2 = GRID, kk = G2.k, X0 = (1466 - CW * fitB) / 2; let yy = y;
         G2.rows.forEach(r => { let xx = X0; r.tiles.forEach(o => { const it = o.it;
@@ -2605,7 +2610,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
           xx += (o.w + G2.gp) * fitB; }); yy += (r.h + G2.gp) * fitB; });
         G2.fl.forEach(it => { rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:0 0 !important;translate:' + (X0 - it.x).toFixed(1) + 'px ' + (y - it.y).toFixed(1) + 'px !important;scale:' + kk.toFixed(4) + ' !important;width:' + (CW * fitB / kk).toFixed(1) + 'px !important;height:' + (g.h * fitB / kk).toFixed(1) + 'px !important;}\n'; });
         y += g.h * fitB; return; }
-      const X = g.full ? 0 : !PHONE ? PADX : g.lab || g.pic ? (1466 - CW * fitB) / 2 : PADX;   // (body lines up with the title)   // (iPads: body lines up with the title)
+      const X = g.full || g.bleed ? 0 : !PHONE ? PADX : g.lab || g.pic ? (1466 - CW * fitB) / 2 : PADX;   // (body lines up with the title)   // (iPads: body lines up with the title)
       g.its.forEach(o => put(o.it, g.full ? o.it.x : X + o.rx * k, y + o.ry * k, k)); y += g.h * k; });
     // iPhones, Path to progression: the levels run down the left, the info tile fills the rest of the screen beside them
     if (PHONE && sec.id === 'sec-positions') { const all = S.rows.flatMap(r => r.cols.flatMap(c => c.items)), tile = all.find(i => i.el && i.el.matches('[data-name="Position detail"]')),
