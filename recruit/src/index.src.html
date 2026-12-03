@@ -533,6 +533,8 @@
   /* ... and the commercial player is left out entirely while closed: an invisible <video> over the section made Safari
      draw everything in front of it as separate low-resolution layers (blurry photos and text once you scrolled) */
   html.pph #sec-marketing [data-name="Commercial player"][style*="visibility: hidden"] { display: none !important; }
+  /* (the iPad layout's thin divider rules stay where the iPad cards were, so upright on a phone they cut across the restacked cards) */
+  html.pph #sec-marketing [style*="height: 1px; background: rgba(255,255,255,0.18)"] { display: none !important; }
   /* ... but its copy on the fixed photo layer (screen-sized, never redrawn by scrolling) still shows the silent hero reel */
   html.pph .pinbg .pbsec[data-sid="sec-marketing"] > [data-name^="Background (stays"] { display: block !important; }
   /* upright, card carousels (Trips, Guests): only the cards near the front are drawn, without their heavy shadows;
@@ -4860,6 +4862,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     creels.forEach((cv, i) => { const ov = reels[i]; cv.muted = true; cv.defaultMuted = true; cv.playsInline = true; cv.loop = true; cv.removeAttribute('ref');
       if (ov) { try { ov.pause(); } catch (e) {} ov.play = () => { cv.muted = true; return cv.play(); }; ov.pause = () => cv.pause(); } });
     cl.querySelectorAll('img').forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); im.removeAttribute('data-vsrc'); im.removeAttribute('loading'); im.removeAttribute('src');
+      im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src');   // (the claude.ai copy's image loader notes the original path there; the copy starts empty)
       if (u && u !== BLANK) im.dataset.psrc = u; im.decoding = 'async'; });
     const slot = document.createElement('section'); slot.className = 'pbsec'; slot.dataset.sid = sec.id; slot.appendChild(cl);
     P.box.appendChild(slot); P.slots.set(sec, slot); sec.classList.add('pinned'); return slot;
@@ -4874,7 +4877,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     ['frband-t', 'frband-b'].forEach(c => { const d = document.createElement('div'); d.className = 'frband ' + c; d.setAttribute('aria-hidden', 'true'); sc.after(d); });
     const P = layer.__pin = { box, slots: new Map(), cur: undefined, next: null, want: null, t: 0, ft: 0, raf: 0, seq: 0 };
     layer.classList.add('pinon');
-    const imgs = (x, on) => { if (x) x.querySelectorAll('img[data-psrc]').forEach(im => { if (on) { if (im.getAttribute('src') !== im.dataset.psrc) im.setAttribute('src', im.dataset.psrc); } else if (im.hasAttribute('src')) im.removeAttribute('src'); }); };
+    // (whether a photo is set is kept on the element itself: in the claude.ai copy reading src back gives the file's path even
+    //  after the photo was let go, so a background that had been let go once never came back)
+    const imgs = (x, on) => { if (x) x.querySelectorAll('img[data-psrc]').forEach(im => { if (on) { if (!im.__pon) { im.__pon = true; im.setAttribute('src', im.dataset.psrc); } } else if (im.__pon) { im.__pon = false; im.removeAttribute('src'); im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src'); } }); };
     const ready = x => Promise.race([Promise.all([...x.querySelectorAll('img[data-psrc]')].map(im => im.decode ? im.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 450))]);
     // let go of every photo except the one on screen, the one fading out and the next one down
     const trim = () => P.slots.forEach(x => { if (x && x !== P.cur && x !== P.next && !x.classList.contains('was')) imgs(x, false); });
