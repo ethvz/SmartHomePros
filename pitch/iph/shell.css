@@ -82,8 +82,8 @@ html.iph .fp-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 html.iph.iph-l .fp-pgrid{grid-template-columns:repeat(4,1fr)}
 html.iph .fp-pcard{display:flex;flex-direction:column;align-items:stretch;background:var(--c-surface2);border:0;border-radius:var(--r-card);padding:0;color:var(--c-text);cursor:pointer;overflow:hidden;text-align:left}
 html.iph .fp-pcard[hidden]{display:none}
-html.iph .fp-pcard .im{height:120px;display:grid;place-items:center;padding:12px}
-html.iph .fp-pcard .im img{max-width:100%;max-height:100%;object-fit:contain}
+html.iph .fp-pcard .im{flex:none;height:120px;box-sizing:border-box;padding:12px;overflow:hidden}
+html.iph .fp-pcard .im img{display:block;width:100%;height:100%;object-fit:contain}   /* (the picture stays inside its box: a grid cell let tall pictures run over the name) */
 html.iph .fp-pcard .nm{padding:0 12px 14px;font:600 var(--t-sub)/1.25 'Vivint Sans',Helvetica,Arial,sans-serif}
 html.iph .fp-pcard.cur .nm{color:var(--c-accent)}
 
