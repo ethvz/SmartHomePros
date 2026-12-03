@@ -1,6 +1,0 @@
-<!doctype html><meta name="viewport" content="width=device-width"><style>button,a{display:block;font-size:22px;margin:16px;padding:12px}</style>
-<a href="old.vcf">old file (before today)</a><a href="new.vcf">new file (today)</a><button id=s>share new file</button><pre id=o></pre>
-<script>
-fetch('new.vcf').then(r=>r.text()).then(t=>{ const f=new File([t],'Vivint - 1Stop.vcf',{type:'text/vcard'});
- s.onclick=()=>navigator.share({files:[f]}).then(()=>o.textContent+='shared\n',e=>o.textContent+='share err '+e+'\n'); });
-</script>

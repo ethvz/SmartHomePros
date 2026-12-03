@@ -23,7 +23,6 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (d) { return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); };
-  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   /* real vCards only where the files are served as text/vcard: GitHub Pages (Safari + Home Screen app) and local testing */
   var realHost = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$|^\[::1\]$|\.localhost$|\.test$/.test(location.hostname) && !/[?&]vcf=0/.test(location.search); /* ?vcf=0 previews the artifact (Copy) mode */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,7 +49,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       '<div class="mc-bs">' +
         (d.c.length ? btn('c', d.c, tel, 'Call', d.n) : '') + (d.t.length ? btn('t', d.t, sms, 'Text', d.n) : '') + (d.e.length ? btn('e', d.e, ml, 'Email', d.n) : '') +
         (d.w ? '<a class="mc-b k-w" href="' + esc(d.w) + '" target="_blank" rel="noopener" aria-label="' + esc('Website for ' + d.n) + '">' + svg('web') + '<span>Site</span></a>' : '') +
-        '<a class="mc-b mc-sv" href="connect/vcf/' + d.f + '.vcf" data-f="' + d.f + '" data-n="' + esc(d.n) + '"' + (standalone ? ' target="_blank"' : '') + ' aria-label="Save ' + esc(d.n) + ' to Contacts">' + svg('add') + '<span>Save</span></a>' +
+        '<a class="mc-b mc-sv" href="connect/vcf/' + d.f + '.vcf" data-f="' + d.f + '" data-n="' + esc(d.n) + '" aria-label="Save ' + esc(d.n) + ' to Contacts">' + svg('add') + '<span>Save</span></a>' +
       '</div>' +
       '<div class="mc-dw"><div class="mc-as">' +
       d.c.map(function (p) { return act('c', tel(p), d.p ? 'Call, then ' + d.p : 'Call', fmt(p), 'Call ' + d.n + ' ' + fmt(p) + (d.p ? ', then press ' + d.p : '')); }).join('') +
@@ -64,7 +63,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   el.innerHTML = '<div class="mc-scrim"></div><div class="mc-pn">' +
     '<div class="mc-hd"><i class="mc-grab" aria-hidden="true"></i>' +
       '<div class="mc-top"><h2 id="mcT">Contacts<small>' + DEPTS.length + ' teams</small></h2>' +
-      '<a class="mc-all" href="connect/vcf/' + ALL + '.vcf" data-f="' + ALL + '" data-n="Vivint Sales Contacts"' + (standalone ? ' target="_blank"' : '') + ' aria-label="Save all ' + total + ' numbers and emails to Contacts as one contact">' + svg('add') + '<span>Save all</span></a>' +
+      '<a class="mc-all" href="connect/vcf/' + ALL + '.vcf" data-f="' + ALL + '" data-n="Vivint Sales Contacts" aria-label="Save all ' + total + ' numbers and emails to Contacts as one contact">' + svg('add') + '<span>Save all</span></a>' +
       '<button class="mc-x" type="button" aria-label="Close">' + svg('x') + '</button></div>' +
       '<div class="mc-bar"><label class="mc-q">' + svg('srch') + '<input type="search" placeholder="Search teams, numbers, emails" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search contacts"><button class="mc-clr" type="button" aria-label="Clear search">' + svg('x') + '</button></label></div>' +
       '<div class="mc-f" role="tablist" aria-label="Show"><i class="mc-th"></i>' +
@@ -163,8 +162,9 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* ---- Save / Save all: hand iOS the .vcf (it shows Create New Contact / Add to Existing) ----
      GitHub Pages / Home Screen app / localhost: the static file connect/vcf/<f>.vcf (served as text/vcard), opened in
-     place in Safari and in the in-app browser from the Home Screen app (target=_blank there, so the app never gets stuck
-     on the card with no back button). Offline with no cached copy: share or download the same card as a Blob.
+     place, in Safari and in the Home Screen app alike: iOS lays its own contact sheet (with Done) over the page. Never
+     target=_blank: from the Home Screen app that opens an in-app browser that stays blank and never shows the card.
+     Offline with no cached copy: share or download the same card as a Blob.
      The claude.ai artifact copy can't hand over a vCard (no text/vcard, no downloads), so there Save becomes Copy. */
   function blob(f, name) {
     var txt = VCF[f]; if (!txt) return false;
