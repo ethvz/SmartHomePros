@@ -54,7 +54,7 @@
   /* free-swiping card strips (Incentive Trips, Guests): native horizontal scroll, no page swipe */
   /* side nav: a section starred for Custom flow shows a star instead of its dot */
   :root { --navstar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2305E5AF' stroke='%2305E5AF' stroke-width='1.6' stroke-linejoin='round' d='M12%203.3l2.65%205.45%206%20.85-4.35%204.2%201.05%205.95L12%2016.9l-5.35%202.85%201.05-5.95-4.35-4.2%206-.85z'/%3E%3C/svg%3E"); }
-  :root { --navstar-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='rgba(11,15,14,0.85)' stroke='rgba(255,255,255,0.55)' stroke-width='1.6' stroke-linejoin='round' d='M12%203.3l2.65%205.45%206%20.85-4.35%204.2%201.05%205.95L12%2016.9l-5.35%202.85%201.05-5.95-4.35-4.2%206-.85z'/%3E%3C/svg%3E"); }
+  :root { --navstar-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23CDD2D0' stroke='%23CDD2D0' stroke-width='1.6' stroke-linejoin='round' d='M12%203.3l2.65%205.45%206%20.85-4.35%204.2%201.05%205.95L12%2016.9l-5.35%202.85%201.05-5.95-4.35-4.2%206-.85z'/%3E%3C/svg%3E"); }
   html.still .board *, html.still .board *::before, html.still .board *::after { animation-play-state: paused !important; }
   /* page arrows (bottom pills) are brand green */
   .board svg[data-name="Group 6502"] path { fill: #05E5AF; }
@@ -3253,9 +3253,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // starred sections also swap their side-nav dot for a star
   const syncNavStars = () => { let st = document.getElementById('navfav-css'); if (!st) { st = document.createElement('style'); st.id = 'navfav-css'; document.head.appendChild(st); }
     const sel = FAVS.map(k => { const h = k.indexOf('#'); return '.layer[data-fn="' + k.slice(0, h) + '"]:not([data-flow]) nav a[href="#sec-' + k.slice(h + 1) + '"]'; });
-    const ON = ' > span:first-child:has(> span:not([style*="11,15,14"]):not([style*="11, 15, 14"]))::after', ACT = ' > span:first-child:has(> span[style*="scale(1.15)"])::after';
+    const ON = ' > span:first-child:has(> span:is([style*="05E5AF" i], [style*="5, 229, 175"]))::after', ACT = ' > span:first-child:has(> span[style*="scale(1.15)"])::after';
     st.textContent = sel.length ? sel.map(x => x + ' > span:first-child > span').join(',') + '{opacity:0!important}'
-      + sel.map(x => x + ' > span:first-child::after').join(',') + '{content:"";position:absolute;left:3.3px;top:2.8px;width:22px;height:22px;background:var(--navstar-off) center/contain no-repeat;pointer-events:none;transition:transform .35s ease}'   // not reached yet: grey outline, like the hollow dots
+      + sel.map(x => x + ' > span:first-child::after').join(',') + '{content:"";position:absolute;left:3.3px;top:2.8px;width:22px;height:22px;background:var(--navstar-off) center/contain no-repeat;pointer-events:none;transition:transform .35s ease}'   // not reached yet: solid light grey, like the dots
       + sel.map(x => x + ON).join(',') + '{background-image:var(--navstar);filter:drop-shadow(0 0 4px rgba(5,229,175,.45))}'   // scrolled past: filled green
       + sel.map(x => x + ACT).join(',') + '{transform:scale(1.15);filter:drop-shadow(0 0 10px rgba(5,229,175,.75))}' : ''; };
   const syncStars = () => { document.querySelectorAll('.fstar').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); try { syncNavStars(); } catch (e) {} };
@@ -3542,8 +3542,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const col = 'rgb(' + r + ',' + g + ',' + b + ')', L = '.layer[data-fxn="' + id0 + '"] nav a[href="#';
     let css = '';
     items.forEach((o, i) => { const sel = L + o.el.id + '"]', st = i === ai ? 'on' : i < ai ? 'done' : 'off';
-      css += sel + ' > span:first-child > span{' + (st === 'off' ? 'background:rgba(11,15,14,0.85)!important;border:2px solid rgba(255,255,255,0.5)!important;box-shadow:none!important;transform:none!important'
-        : 'background:' + col + '!important;border:2px solid ' + col + '!important;' + (st === 'on' ? 'box-shadow:0 0 0 6px rgba(' + r + ',' + g + ',' + b + ',0.18),0 0 22px rgba(' + r + ',' + g + ',' + b + ',0.6)!important;transform:scale(1.15)!important' : 'box-shadow:none!important;transform:none!important')) + '}';
+      css += sel + ' > span:first-child > span{' + (st === 'off' ? 'background:#CDD2D0!important;border:0!important;box-shadow:none!important;transform:scale(0.75)!important'   // (the same dots as every section menu: grey until reached, green once passed)
+        : 'background:' + col + '!important;border:0!important;' + (st === 'on' ? 'box-shadow:0 0 18px rgba(' + r + ',' + g + ',' + b + ',0.6)!important;transform:scale(1.15)!important' : 'box-shadow:none!important;transform:scale(0.75)!important')) + '}';
       css += sel + ' > span:nth-child(2){' + (st === 'on' ? 'font-size:20px!important;line-height:24px!important;font-weight:600!important' : 'font-size:16px!important;line-height:20px!important;font-weight:400!important') + '}';
     });
     let tag = layer.querySelector('style[data-fx]'); if (!tag) { tag = document.createElement('style'); tag.dataset.fx = '1'; layer.appendChild(tag); }
