@@ -13,6 +13,7 @@ html.iph.iph-l{--t-display:clamp(24px,8vh,30px);--t-title:clamp(22px,7vh,28px);-
  --t-body:clamp(15px,3.9vh,17px);--t-sub:14px;--t-stat:40px;--gut:max(16px,env(safe-area-inset-right))}
 
 /* shared iPhone components (spec appendix A): sheet, bar / rail, press feedback. Every rule is gated on html.iph. */
+html.iph,html.iph body{-webkit-font-smoothing:antialiased}
 html.iph .iph-scrim{position:fixed;inset:0;background:var(--c-scrim);z-index:9000}
 html.iph .iph-sheet{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);bottom:0;background:var(--c-surface);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.5);z-index:9001;display:flex;flex-direction:column;color:var(--c-text);font-family:'Vivint Sans',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transform:translateY(100vh)}
 html.iph.iph-l .iph-sheet{left:var(--rail-w);right:env(safe-area-inset-right)}

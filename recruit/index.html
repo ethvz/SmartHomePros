@@ -16,8 +16,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}  .dw-foot .dw-dl { display: none !important; } .dw-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* Smart Home Pros: download is in Connect Settings */
-  .dw-foot .dw-app { grid-column: 1 / -1; } .dw.short .dw-foot .dw-app span { display: inline; }   /* Smart Home Pros */
-  .dw:not(.short) .dw-foot .dw-vid, .dw:not(.short) .dw-foot:has(.dw-vid) .dw-app { grid-column: auto; } .dw.short .dw-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* Video Library beside Switch app */
 </style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
@@ -45,6 +43,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="fonts.css">
+<script id="iphload">/* iPhone redesign: the shared phone primitives load on phones only (short side < 500); iPads never get them */if(Math.min(screen.width||0,screen.height||0)<500)document.write('<link rel="stylesheet" href="../nav/iph.css"><script src="../nav/iph.js"><\/script>');</script>
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark only; }   /* (the same in iOS light and dark mode) */
@@ -712,7 +711,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-fav button svg { width: 15px; height: 15px; display: block; overflow: visible; flex: none; }
   #phdr .ph-fav button.ffp svg { width: 16px; height: 16px; }
   #phdr .ph-fav button svg path { fill: none; stroke: #fff; stroke-width: 1.7; }
-  #phdr .ph-fav button.on { border-color: rgba(var(--acr, 5,229,175),.8); background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
+  #phdr .ph-fav button.on { border-color: transparent; background: rgba(var(--acr, 5,229,175),.2); color: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button.on svg path { fill: rgb(var(--acr, 5,229,175)); stroke: rgb(var(--acr, 5,229,175)); }
   #phdr .ph-fav button:active { transform: scale(.9); }
   html.pph .layer .board .favw { visibility: hidden !important; }
@@ -1669,6 +1668,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   { let st = 0; document.addEventListener('scroll', () => { if (!st) st = setTimeout(() => { st = 0; savePos(); }, 600); }, { capture: true, passive: true }); }
   setTimeout(() => { if (!booted) hardReload(); }, 30000);   // stuck on the loading screen
   // phones: the header, section menu and arrow buttons are drawn bigger (CS) so they're readable at phone size
+  const IPH = !!window.IPH;   // iPhone redesign (nav/iph.js, html.iph): every new phone branch keys on this; iPads never set it
   const PHONE = SIM ? SIM.phone : (() => { try { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return a < 600 && b / a > 1.6; } catch (e) { return false; } })();   // (a squarish screen — iPhone Duo's outer one — gets the iPad layout, like its inner screen)
   // Portrait layout v2: sections reflow into one column — boxes that sat side by side are stacked and each block is sized
   // to the screen width, sections grow taller when their content needs it. On for everyone (approved by Ethan 2026-11-21);
@@ -3289,7 +3289,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // starred sections also swap their side-nav dot for a star
   const syncNavStars = () => { let st = document.getElementById('navfav-css'); if (!st) { st = document.createElement('style'); st.id = 'navfav-css'; document.head.appendChild(st); }
-    const sel = FAVS.map(k => { const h = k.indexOf('#'); return '.layer[data-fn="' + k.slice(0, h) + '"]:not([data-flow]) nav a[href="#sec-' + k.slice(h + 1) + '"]'; });
+    const sel = FAVS.map(k => { const h = k.indexOf('#'); return 'html:not(.iph) .layer[data-fn="' + k.slice(0, h) + '"]:not([data-flow]) nav a[href="#sec-' + k.slice(h + 1) + '"]'; });
     const ON = ' > span:first-child:has(> span:is([style*="05E5AF" i], [style*="5, 229, 175"]))::after', ACT = ' > span:first-child:has(> span[style*="scale(1.15)"])::after';
     st.textContent = sel.length ? sel.map(x => x + ' > span:first-child > span').join(',') + '{opacity:0!important}'
       + sel.map(x => x + ' > span:first-child::after').join(',') + '{content:"";position:absolute;left:3.3px;top:2.8px;width:22px;height:22px;background:var(--navstar-off) center/contain no-repeat;pointer-events:none;transition:transform .35s ease}'   // not reached yet: solid light grey, like the dots
@@ -3848,6 +3848,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.addEventListener('click', ev => { ev.stopPropagation(); e.click(); box.__k = ''; setTimeout(phdrSync, 30); setTimeout(phdrSync, 300); }); box.appendChild(b); });
   }
   function phdrSync() {
+    if (IPH) { const k = (fit.sab || 0) + '|' + (fit.sat || 0); if (phdrSync.__sa !== k) { phdrSync.__sa = k; document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px'); document.documentElement.style.setProperty('--sat', (fit.sat || 0) + 'px'); } return; }   // (iPhone: the bar, top row and reading layer replace #phdr / #pfoot)
     const L = current && current.layer, on = pphOn() && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]');
     if (!phdr) {
       phdr = document.createElement('div'); phdr.id = 'phdr';
@@ -3922,8 +3923,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // iPhone portrait: the recruiting guide as a screen-size drawer built from the guide board's own steps
   let pguideEl = null;
-  function closePGuide(instant) { const g = pguideEl; if (!g) return; pguideEl = null; if (instant) g.remove(); else { g.classList.add('out'); setTimeout(() => g.remove(), 240); } }
+  function closePGuide(instant) { if (IPH && window.__iphGuideClose) window.__iphGuideClose(instant); const g = pguideEl; if (!g) return; pguideEl = null; if (instant) g.remove(); else { g.classList.add('out'); setTimeout(() => g.remove(), 240); } }
   function openPGuide(layer) {
+    if (IPH && window.__iphGuide) return window.__iphGuide(layer, () => closeOverlay());
     closePGuide(true);
     const steps = [...layer.querySelectorAll('[data-name="Guide step"]')]; if (!steps.length) return false;
     const labs = steps.map((st, i) => { const e = st.firstElementChild; return ((e && e.textContent.trim()) || ('Step ' + (i + 1))).replace(/^step\s*\d+\s*[·:\-–—]\s*/i, ''); });
@@ -4041,6 +4043,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     // size and place: a slim card down the left, a little shorter than the page; the list scrolls, the preview sits under it
     const lay = () => {
+      if (IPH) { m.classList.add('port', 'sm', 'iph-dw'); requestAnimationFrame(rails); return; }
       const Lr = current && current.layer ? current.layer.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight, right: innerWidth, bottom: innerHeight };
       const left0 = Math.max(0, Lr.left), top0 = Math.max(0, Lr.top), W = Math.min(innerWidth, Lr.right) - left0, H = Math.min(innerHeight, Lr.bottom) - top0;
       const g = Math.round(Math.max(8, Math.min(18, H * 0.018))), small = W < 600 || H < 500;
@@ -4161,7 +4164,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // swipe in from the left edge of the screen to pull the drawer open (it follows the finger)
   { let es = null;
     addEventListener('pointerdown', e => {
-      if (menuEl || !e.isPrimary || e.pointerType === 'mouse' || !P || !current || (typeof overlay !== 'undefined' && overlay) || uiTop() !== 'none') return;
+      if (IPH || menuEl || !e.isPrimary || e.pointerType === 'mouse' || !P || !current || (typeof overlay !== 'undefined' && overlay) || uiTop() !== 'none') return;
       if (e.target.closest && e.target.closest('.shpn-rail, .shpn-rtg')) return;   // the Smart Home Pros side bar (its apps can be dragged) is not the page edge
       const sl = Math.max(0, current.layer.getBoundingClientRect().left);
       if (e.clientX > sl + 22 || e.clientX < 0) return;
@@ -5505,6 +5508,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   FR.provide('section', () => { const a = currentAid(), ab = a && P && P.artboards[a]; return ab ? (secList(ab.board)[ab.section || 0] || {}).name || '' : ''; });
   FR.provide('seg', () => FLOW ? SEG : null);
   FR.provide('zoom', () => Math.round(zoom.z * 100) / 100);
+  if (IPH) window.__frIph = { P: () => P, cur: () => current, flow: () => FLOW, aid: () => currentAid(), go: (a, tr) => go(a, tr || 'dissolve', 0.3, 'ease-out'), menu: () => openMenu(), closeMenu: i => closeMenu(i), menuEl: () => menuEl,
+    pageName: fn => pageName(fn), secs: fn => secList(fn), isFav: (fn, s) => isFav(fn, s), firstAid: fn => firstAid(fn), scroller: l => scrollerOf(l), overlay: () => overlay, closeOverlay: i => closeOverlay(i), startFlow: () => startFlow(), exitFlow: () => exitFlowHere(),
+    favs: () => validFavs().length, offl: () => OFFL, fb: () => FB, vl: () => VL, haptic: k => haptic(k), busy: () => busy };   // (the iPhone shell drives the app through these: no logic is copied)
   FR.provide('device', () => [...document.documentElement.classList].filter(c => /^(lite|safe|pland|stack|phone|fill|port)$/.test(c)).join(' '));
   const NOZOOMTAP = '.hsc, button, a, input, select, textarea, label, .hot, [role="button"], [onclick], [data-name="Header"], nav, .pdown, .navmenu, .zoomout';
   let lastTap = null;
@@ -6400,6 +6406,1051 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   new MutationObserver(soon).observe(R, { attributes: true, attributeFilter: ['class'] });
   setInterval(function () { if (!document.hidden) run(); }, 1500);   /* (a new section page brings its own header) */
   setTimeout(soon, 400);
+})();
+</script>
+<style id="iphcss">
+/* ---------------- iPhone redesign (spec sections 2.3 / 4). Every rule is gated on html.iph: iPads never match. ---------------- */
+html.iph { --iph-top: calc(env(safe-area-inset-top, 0px) + 44px); --iph-act: 44px; }
+html.iph.iph-l { --iph-top: 0px; }
+/* the old phone chrome is replaced by the bar, the top row and the reading layer */
+html.iph :is(#phdr, #pfoot, #pband, .shpn-corner, .shpn-rtg, .secdn) { display: none !important; }
+html.iph .board :is([data-name="Header"], nav, .ptop, .home-logo) { opacity: 0 !important; pointer-events: none !important; }
+html.iph .layer > .home-logo { display: none !important; }
+html.iph .board section[id^="sec-"] > :not(.lbg, [data-name^="Background"]) { opacity: 0 !important; pointer-events: none !important; }
+html.iph .layer[data-fn="Main.dc.html"] .board :is(.pmid > *, .pdown) { opacity: 0 !important; pointer-events: none !important; }
+html.iph .board .pdown { opacity: 0 !important; pointer-events: none !important; }
+html.iph .board [data-name*="flow" i], html.iph .board [aria-label*="custom flow" i] { opacity: 0 !important; pointer-events: none !important; }
+html.iph #stage { touch-action: pan-x pan-y; }
+
+/* shared look */
+html.iph .iph-ui { font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: var(--c-text); -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+html.iph .iph-ui button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+html.iph .iph-ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* bottom bar (portrait) / leading rail (landscape) */
+html.iph #iphBar { font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
+html.iph #iphBar > button { position: relative; }
+html.iph #iphBar > button.iph-rback { display: none; }
+html.iph.iph-l #iphBar > button.iph-rback { display: flex; position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: calc(env(safe-area-inset-left, 0px) + 10px); width: 44px; height: 44px; }
+html.iph.iph-l #iphBar > button.iph-rback[hidden] { display: none; }
+html.iph #iphBar > button[aria-selected="true"]::before { content: ''; position: absolute; top: 5px; left: 50%; width: 32px; height: 32px; margin-left: -16px; border-radius: 10px; background: rgba(5,229,175,.12); }
+html.iph #iphBar > button > * { position: relative; }
+
+/* portrait top row */
+html.iph #iphTop { position: fixed; left: 0; right: 0; top: 0; z-index: 7990; height: var(--iph-top); padding: env(safe-area-inset-top, 0px) calc(var(--gut) - 6px) 0; box-sizing: border-box; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+html.iph #iphTop::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--iph-top) + 76px); background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; z-index: -1; }
+html.iph.iph-l #iphTop { display: none; }
+html.iph .iph-top > * { pointer-events: auto; }
+html.iph .iph-tb { flex: none; min-width: 44px; height: 44px; border: 0; padding: 0; margin: 0; background: none; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html.iph .iph-tb[hidden] { display: none; }
+html.iph .iph-wm { width: 72px; justify-content: flex-start; padding-left: 4px; }
+html.iph .iph-wm img { width: 62px; height: auto; display: block; }
+html.iph .iph-title { flex: 1; min-width: 0; height: 44px; border: 0; margin: 0; padding: 0 4px; background: none; color: #fff; display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+html.iph .iph-title .t { min-width: 0; font-size: calc(15px * var(--iph-fs)); line-height: 17px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+html.iph .iph-title svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+html.iph .iph-title[hidden] { visibility: hidden; display: flex; }
+html.iph .iph-pill { flex: none; height: 44px; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; }
+html.iph .iph-pill > span { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font-size: var(--t-label); font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+html.iph .iph-pill.g > span { background: rgba(255,255,255,.14); color: #fff; -webkit-backdrop-filter: none; }
+html.iph .iph-pill.o > span { background: var(--c-lime); color: #000; }
+html.iph .iph-pill.g svg { width: 18px; height: 18px; }
+html.iph .iph-pill.g .lb { display: inline; }
+@media (max-width: 389px) { html.iph .iph-pill.g .lb { display: none; } html.iph .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; } }
+html.iph.iph-l .iph-lhd .iph-pill.g .lb { display: none; } html.iph.iph-l .iph-lhd .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; }
+html.iph .iph-prog { position: absolute; left: var(--gut); right: var(--gut); bottom: -2px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.18); overflow: hidden; pointer-events: none; }
+html.iph .iph-prog i { position: absolute; inset: 0; background: var(--c-accent); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform var(--m-page) var(--e-out); }
+html.iph .iph-prog[hidden] { display: none; }
+
+/* reading layer: portrait = a column at the bottom over a scrim; landscape = the right pane, scrolling on its own */
+html.iph #iphRead { position: fixed; z-index: 7900; left: 0; right: 0; bottom: 0; pointer-events: none; }
+html.iph.iph-p #iphRead { padding: 0 var(--gut) calc(var(--bar-h) + var(--iph-act) + 20px); }
+html.iph.iph-p #iphRead::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--rd-h, 0px) * -1 - 48px); background: linear-gradient(to top, rgba(0,0,0,.80) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,0) 100%); pointer-events: none; transition: top var(--m-page) var(--e-out); }
+html.iph.iph-p #iphRead.home::before { top: -120px; }
+html.iph.iph-l #iphRead { top: 0; left: calc(var(--rail-w) + (100vw - var(--rail-w)) * .45); pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) 28px; box-sizing: border-box;
+  background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.62) 48px, rgba(0,0,0,.8)); scrollbar-width: none; }
+html.iph.iph-l #iphRead::-webkit-scrollbar { display: none; }
+html.iph .iph-lhd { display: none; }
+html.iph.iph-l .iph-lhd { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; margin: 0 -4px; padding: max(6px, env(safe-area-inset-top, 0px)) 0 6px; background: linear-gradient(to bottom, rgba(0,0,0,.82) 70%, rgba(0,0,0,0)); }
+html.iph.iph-l .iph-lhd .iph-title { padding-left: 2px; }
+html.iph .iph-blk { display: none; max-width: 40ch; }
+html.iph.iph-l .iph-blk { max-width: 34ch; padding: 4px 0 20px; }
+html.iph .iph-blk.on { display: block; }
+html.iph .iph-blk > * { pointer-events: none; }
+html.iph .iph-blk > .ov { display: none; }
+html.iph.iph-l .iph-blk > .ov { display: block; }
+html.iph .iph-blk :is(button, input, a, label, .r-tap) { pointer-events: auto; }
+html.iph .iph-blk.in > * { animation: iphIn var(--m-page) var(--e-out) both; }
+html.iph .iph-blk.in > :nth-child(2) { animation-delay: 30ms; } html.iph .iph-blk.in > :nth-child(3) { animation-delay: 60ms; } html.iph .iph-blk.in > :nth-child(4) { animation-delay: 90ms; }
+html.iph .iph-blk.in > :nth-child(5) { animation-delay: 120ms; } html.iph .iph-blk.in > :nth-child(n+6) { animation-delay: 150ms; }
+@keyframes iphIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.iph .iph-blk.in > * { animation: iphFade 150ms linear both !important; } @keyframes iphFade { from { opacity: 0; } to { opacity: 1; } } }
+
+/* reading roles (real CSS pixels) */
+html.iph .iph-rd { color: var(--c-text); text-shadow: 0 1px 12px rgba(0,0,0,.45); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
+html.iph :where(.iph-rd) :where(p, h2, h3, h4) { margin: 0; }
+html.iph .iph-rd > * + * { margin-top: 12px; }
+html.iph .iph-rd .r-caps + *, html.iph .iph-rd .r-display + .r-display, html.iph .iph-rd .r-title + .r-title { margin-top: 6px; }
+html.iph .iph-rd > .r-gap { margin-top: 24px; }
+html.iph .r-caps { font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-accent); }
+html.iph .r-display { font-size: var(--t-display); line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+html.iph .r-title { font-size: var(--t-title); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+html.iph .r-title2 { font-size: var(--t-title2); line-height: 1.22; font-weight: 600; letter-spacing: -.005em; }
+html.iph .r-head { font-size: var(--t-head); line-height: 1.3; font-weight: 600; }
+html.iph .r-body { font-size: var(--t-body); line-height: 1.42; font-weight: 400; }
+html.iph .r-sub { font-size: var(--t-sub); line-height: 1.34; font-weight: 400; color: var(--c-text2); }
+html.iph .r-stat { font-size: var(--t-stat); line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--c-accent); }
+html.iph .iph-rd em { font-style: normal; color: var(--c-accent); }
+html.iph .iph-rd .dim { color: var(--c-text2); }
+html.iph .r-row { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 2px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.12); }
+html.iph .r-row > :not(.r-ix) { grid-column: 2; }
+html.iph .r-row > .r-ix { grid-row: 1 / span 4; padding-top: 3px; text-transform: uppercase; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; color: var(--c-accent); }
+html.iph .r-row.noix { grid-template-columns: 1fr; } html.iph .r-row.noix > * { grid-column: 1; }
+html.iph .r-row + .r-row { margin-top: 0; }
+html.iph .r-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 16px 12px; }
+html.iph .r-stats > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+html.iph .r-stats .r-sub { font-size: var(--t-label); line-height: 16px; font-weight: 600; letter-spacing: .01em; }
+html.iph .r-card { padding: 16px; border-radius: var(--r-card); background: rgba(28,31,31,.86); text-shadow: none; }
+html.iph .r-card > * + * { margin-top: 8px; }
+html.iph .r-list { margin: 0; padding: 0; list-style: none; }
+html.iph .r-list li { position: relative; padding-left: 16px; font-size: var(--t-sub); line-height: 1.4; }
+html.iph .r-list li::before { content: ''; position: absolute; left: 2px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent); }
+html.iph .r-list li.dim::before { background: rgba(255,255,255,.35); }
+html.iph .r-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+html.iph .r-btn { min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--r-btn); background: rgba(255,255,255,.12); color: #fff; font-size: var(--t-sub); font-weight: 600; line-height: 1.2; display: inline-flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; text-shadow: none; }
+html.iph .r-btn.on { background: var(--c-accent); color: var(--c-on-accent); }
+html.iph .r-btn .pl { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--c-accent); display: inline-flex; align-items: center; justify-content: center; }
+html.iph .r-btn .pl svg { width: 12px; height: 12px; fill: #000; margin-left: 2px; }
+html.iph .r-btn small { display: block; font-size: var(--t-label); font-weight: 400; color: var(--c-text2); margin-top: 2px; }
+html.iph .r-btn.on small { color: rgba(0,0,0,.7); }
+html.iph .r-btn.wide { width: 100%; min-height: 52px; }
+html.iph .r-btn img { flex: none; width: 48px; height: 48px; border-radius: var(--r-thumb); object-fit: cover; background: #000; }
+html.iph .r-seg { display: flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--c-surface2); }
+html.iph .r-seg .r-btn { flex: 1; justify-content: center; min-height: 36px; border-radius: 999px; background: none; color: var(--c-text2); font-size: var(--t-label); position: relative; text-align: center; transition: background-color var(--m-quick) var(--e-out), color var(--m-quick) var(--e-out); }
+html.iph .r-seg .r-btn::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+html.iph .r-seg .r-btn.on { background: var(--c-accent); color: #000; }
+html.iph .r-cells { width: 100%; min-height: 44px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: center; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--c-text2); font-size: var(--t-sub); text-align: left; text-shadow: none; }
+html.iph .r-cells.on { background: rgba(5,229,175,.16); color: #fff; }
+html.iph .r-cells > span:last-child { text-align: right; color: #fff; }
+html.iph .r-tbl { display: flex; flex-direction: column; gap: 2px; }
+html.iph .r-in { display: flex; flex-direction: column; gap: 6px; }
+html.iph .r-in span { font-size: var(--t-label); font-weight: 600; color: var(--c-text2); }
+html.iph .r-in input { box-sizing: border-box; width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: var(--r-btn); background: var(--c-surface2); color: #fff; font: 600 17px/1 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: text; user-select: text; }
+html.iph .r-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.iph .r-grid2 > .r-btn { flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 12px; min-height: 52px; gap: 8px; }
+html.iph .r-grid2 > .r-btn img { width: 100%; height: auto; aspect-ratio: 1; }
+html.iph .r-more { margin-top: 16px; }
+
+/* home: the landing list */
+html.iph .r-home { display: flex; flex-direction: column; }
+html.iph .r-home button { height: 56px; border: 0; padding: 0; background: none; color: #fff; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-title2); font-weight: 600; letter-spacing: -.005em; text-transform: none; border-top: 1px solid rgba(255,255,255,.14); cursor: pointer; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+html.iph .r-home button:last-child { border-bottom: 1px solid rgba(255,255,255,.14); }
+html.iph .r-home button svg { width: 18px; height: 18px; fill: none; stroke: var(--c-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .r-mem { font-size: var(--t-sub); color: var(--c-text2); }
+
+/* FAQs: one native accordion that scrolls on its own */
+html.iph.iph-p #iphRead.faq { top: var(--iph-top); padding-bottom: 0; pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: #000; }
+html.iph.iph-p #iphRead.faq::before { display: none; }
+html.iph #iphRead.faq .iph-blk { max-width: none; padding: 16px 0 calc(var(--bar-h) + 24px); }
+html.iph .r-faq { border-top: 1px solid rgba(255,255,255,.14); }
+html.iph .r-faq > button { width: 100%; min-height: 52px; padding: 12px 0; border: 0; margin: 0; background: none; color: #fff; display: flex; align-items: center; gap: 12px; text-align: left; font-size: var(--t-head); line-height: 1.3; font-weight: 600; cursor: pointer; text-shadow: none; }
+html.iph .r-faq > button span { flex: 1; }
+html.iph .r-faq > button i { flex: none; width: 44px; height: 44px; margin-right: -10px; display: inline-flex; align-items: center; justify-content: center; transition: transform var(--m-quick) var(--e-out); }
+html.iph .r-faq > button i svg { width: 16px; height: 16px; stroke: var(--c-accent); stroke-width: 2.2; stroke-linecap: round; }
+html.iph .r-faq.on > button i { transform: rotate(45deg); }
+html.iph .r-faq > div { display: none; padding: 0 0 16px; font-size: var(--t-body); line-height: 1.45; color: var(--c-text2); }
+html.iph .r-faq.on > div { display: block; animation: iphFade2 var(--m-page) var(--e-out); }
+html.iph .r-faq > div p { margin: 0 0 10px; }
+@keyframes iphFade2 { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* portrait bottom row: More, next section, star + Sales rules */
+html.iph #iphAct { position: fixed; z-index: 7950; left: var(--gut); right: var(--gut); bottom: calc(var(--bar-h) + 12px); height: var(--iph-act); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+html.iph.iph-l #iphAct { left: calc(var(--rail-w) + (100vw - var(--rail-w)) * .45); right: 0; bottom: 0; height: auto; justify-content: flex-end; padding: 28px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 28px; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.86) 40%); pointer-events: none; }
+html.iph.iph-l #iphRead { padding-bottom: 96px; }
+html.iph.iph-l .iph-bar > button { letter-spacing: 0; }
+/* landscape: the section's photo fills the left pane (an <img>, object-fit: cover) */
+html.iph #iphPh { display: none; }
+html.iph.iph-l #iphPh { display: block; position: fixed; z-index: 7890; left: var(--rail-w); top: 0; bottom: 0; width: calc((100vw - var(--rail-w)) * .45 + 48px); height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity var(--m-page) var(--e-out); }
+html.iph.iph-l #iphPh.on { opacity: 1; }
+html.iph #iphAct > * { pointer-events: auto; }
+html.iph #iphAct [hidden] { display: none !important; }
+html.iph #iphAct .sp { flex: 1; pointer-events: none; }
+html.iph .iph-chip { flex: none; height: 44px; border: 0; padding: 0 16px; border-radius: 999px; background: rgba(18,20,20,.88); color: #fff; display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-label); font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+html.iph .iph-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .iph-chip.ic { width: 44px; padding: 0; justify-content: center; }
+html.iph .iph-chip.star[aria-pressed="true"] { background: var(--c-accent); color: #000; }
+html.iph .iph-chip.star[aria-pressed="true"] svg { fill: #000; stroke: #000; }
+html.iph.iph-l #iphAct .sp, html.iph.iph-l #iphAct .more { display: none; }
+
+/* sheets built by the iPhone shell */
+html.iph .iph-sheet .iph-ui { color: var(--c-text); }
+html.iph .s-meta { margin: 0 0 12px; font-size: var(--t-sub); color: var(--c-text2); }
+html.iph .s-grp + .s-grp { margin-top: 20px; }
+html.iph .s-gh { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
+html.iph .s-row { width: 100%; min-height: 52px; padding: 0 4px; border: 0; margin: 0; background: none; color: #fff; display: flex; align-items: center; gap: 12px; text-align: left; font-size: calc(17px * var(--iph-fs)); line-height: 1.25; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+html.iph .s-row .d { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
+html.iph .s-row.done .d { background: rgba(5,229,175,.55); }
+html.iph .s-row.cur { color: var(--c-accent); font-weight: 700; }
+html.iph .s-row.cur .d { background: var(--c-accent); box-shadow: 0 0 0 4px rgba(5,229,175,.22); }
+html.iph .s-row .n { flex: 1; min-width: 0; }
+html.iph .s-row .tag { flex: none; font-size: var(--t-caps); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
+html.iph .s-row.ft { border-bottom: 0; margin-top: 12px; border-radius: var(--r-btn); background: var(--c-surface2); padding: 0 16px; font-weight: 600; }
+html.iph .s-row svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--c-accent); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .iph-sheet .iph-rd { text-shadow: none; padding-top: 4px; }
+html.iph .iph-sheet .iph-rd .r-card { background: var(--c-surface2); }
+
+/* menu (.dw) as a bottom sheet: everything in one scrolling column */
+html.iph:not(#iph_) .dw.iph-dw { touch-action: pan-y; }
+html.iph:not(#iph_) .dw.iph-dw .dw-scrim { background: var(--c-scrim); }
+html.iph:not(#iph_) .dw.iph-dw .dw-panel { position: fixed !important; left: 0 !important; right: 0 !important; top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: 0 !important; width: auto !important; height: auto !important;
+  border-radius: 24px 24px 0 0; background: var(--c-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 -8px 40px rgba(0,0,0,.5);
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: block; padding: 0 var(--gut) calc(24px + env(safe-area-inset-bottom, 0px));
+  clip-path: none !important; transform: translateY(100%) !important; transition: transform 260ms var(--e-in) !important; scrollbar-width: none; }
+html.iph.iph-l:not(#iph_) .dw.iph-dw .dw-panel { left: var(--rail-w) !important; right: env(safe-area-inset-right, 0px) !important; }
+html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { transform: none !important; transition: transform var(--m-sheet) var(--e-sheet) !important; }
+html.iph:not(#iph_) .dw.iph-dw.drag .dw-panel { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { html.iph:not(#iph_) .dw.iph-dw .dw-panel, html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { transform: none !important; opacity: 0; transition: opacity 150ms linear !important; } html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { opacity: 1; } }
+html.iph:not(#iph_) .dw.iph-dw .dw-grab { position: sticky !important; display: block; top: 0; right: auto; left: auto; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,.3); }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; height: 52px; margin: 0 calc(var(--gut) * -1) 4px; padding: 0 8px 0 var(--gut); background: var(--c-surface); touch-action: none; }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh h2 { flex: 1; margin: 0; font-size: var(--t-title2); font-weight: 600; letter-spacing: -.005em; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { position: static !important; width: 44px !important; height: 44px !important; flex: none; background: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x::before { content: ''; position: absolute; left: 7px; top: 7px; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { position: relative !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x i { width: 14px; margin-left: -7px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-head, html.iph:not(#iph_) .dw.iph-dw .dw-in { position: static !important; inset: auto !important; width: auto !important; height: auto !important; padding: 0 !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-head { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 20px 0 12px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill.on { background: rgba(5,229,175,.18); border-color: transparent; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill.dw-flow { background: var(--c-surface2); padding: 0 14px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-tools { gap: 8px; margin: 0 0 8px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg { padding: 4px; border-radius: 999px; background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button { height: 36px; min-width: 52px; border-radius: 999px; font-size: var(--t-label); position: relative; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button.on { background: var(--c-accent); color: #000; box-shadow: none; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button.on svg { fill: #000; }
+html.iph:not(#iph_) .dw.iph-dw :is(.dw-ed, .dw-reset) { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-ed { background: var(--c-accent); color: #000; }
+html.iph:not(#iph_) .dw.iph-dw .dw-all { height: 36px; padding: 0 14px; font-size: var(--t-label); border-radius: 999px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-main { display: block; margin: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-list { overflow: visible; -webkit-mask-image: none; mask-image: none; margin: 0; padding: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pt { min-height: 52px; font-size: var(--t-title2) !important; font-weight: 600; padding: 4px 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-s { min-height: 52px; font-size: calc(17px * var(--iph-fs)); font-weight: 500; }
+html.iph:not(#iph_) .dw.iph-dw .dw-s.soon::after { font-size: 11px; padding: 4px 8px; border: 0; background: rgba(5,229,175,.14); }
+html.iph:not(#iph_) .dw.iph-dw .dw-st { width: 44px; height: 44px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-st svg { width: 20px; height: 20px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-grip { height: 44px; }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-grip { width: 44px; margin-right: 0; }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-rail { padding-left: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot { display: flex !important; flex-direction: column; gap: 0; margin-top: 20px; padding-top: 8px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-u { display: flex !important; width: 100%; height: 48px; justify-content: flex-start; padding: 0 4px; border-radius: 0; background: none; gap: 14px; font-size: var(--t-head); font-weight: 500; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-u svg { width: 22px; height: 22px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-app { display: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pv { display: none !important; }
+/* Go to: the iPad side bar's items, in its order */
+html.iph .iph-goto { margin: 4px 0 8px; }
+html.iph .iph-goto h3, html.iph .iph-dwlab { margin: 16px 0 8px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
+html.iph .iph-goto .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html.iph .iph-goto button { position: relative; height: 72px; min-width: 0; border: 0; padding: 0 2px; border-radius: 16px; background: var(--c-surface2); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: var(--t-label); line-height: 15px; font-weight: 600; cursor: pointer; touch-action: none; }
+html.iph .iph-goto button.on { background: rgba(5,229,175,.16); color: var(--c-accent); }
+html.iph .iph-goto button .gi { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+html.iph .iph-goto button .gi svg { width: 28px; height: 28px; }
+html.iph .iph-goto button .gi img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+html.iph .iph-goto button .gi .ini { width: 32px; height: 32px; border-radius: 50%; background: var(--c-accent); color: #000; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+html.iph .iph-goto button .gn { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+html.iph .iph-goto button .bd { position: absolute; top: 6px; right: calc(50% - 26px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--c-accent); color: #000; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+html.iph .iph-goto button.drag { z-index: 3; opacity: .9; transform: scale(1.06); box-shadow: 0 10px 24px rgba(0,0,0,.5); }
+
+/* Recruiting guide sheet */
+html.iph .g-chips { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; touch-action: pan-x; overscroll-behavior-x: contain; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut) 12px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+html.iph .g-chips::-webkit-scrollbar { display: none; }
+html.iph .g-chips button { flex: none; scroll-snap-align: center; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--c-surface2); color: var(--c-text2); font-size: var(--t-label); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--m-quick) var(--e-out), color var(--m-quick) var(--e-out); }
+html.iph .g-chips button.on { background: var(--c-accent); color: #000; }
+html.iph .g-chips button b { font-weight: 700; margin-right: 6px; opacity: .7; }
+html.iph .g-wrap { display: flex; flex-direction: column; min-height: 100%; }
+html.iph .g-body { flex: 1; }
+html.iph .g-body .iph-rd { text-shadow: none; }
+html.iph .g-nav { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; margin: 16px calc(var(--gut) * -1) calc(-24px - env(safe-area-inset-bottom, 0px)); padding: 12px var(--gut) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--c-surface); }
+html.iph .g-nav button { height: 52px; border: 0; border-radius: var(--r-btn); font-size: var(--t-head); font-weight: 600; cursor: pointer; }
+html.iph .g-nav .pv { flex: none; width: 52px; background: var(--c-surface2); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+html.iph .g-nav .pv svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .g-nav .nx { flex: 1; min-width: 0; background: var(--c-accent); color: #000; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.iph .g-nav button:disabled { opacity: .4; }
+html.iph.iph-l .iph-sheet.g-sheet { left: auto; width: 60vw; top: 0; border-radius: 24px 0 0 24px; }
+html.iph.iph-l .g-sheet .g-wrap { display: grid; grid-template-columns: 180px 1fr; grid-template-rows: 1fr auto; column-gap: 20px; }
+html.iph.iph-l .g-sheet .g-chips { grid-row: 1 / span 2; flex-direction: column; overflow-x: hidden; overflow-y: auto; margin: 0; padding: 0 0 12px; -webkit-mask-image: none; mask-image: none; touch-action: pan-y; position: sticky; top: 0; max-height: calc(100vh - 90px); }
+html.iph.iph-l .g-sheet .g-chips button { height: 44px; border-radius: 12px; text-align: left; white-space: normal; line-height: 1.15; }
+html.iph.iph-l .g-sheet .g-nav { grid-column: 2; margin-left: 0; margin-right: calc(var(--gut) * -1); }
+html.iph.iph-l .g-sheet .g-nav button { height: 48px; }
+
+html.iph .iph-lhd .iph-back { display: none !important; }
+html.iph.frplay :is(#iphBar, #iphTop, #iphAct, #iphRead) { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s ease; }
+/* house rule: never a fill and a ring together (old star column, kept for any view that still shows it) */
+html.iph #phdr .ph-fav button.on { border-color: transparent; }
+/* shpnav's phone menu rules (side bar beside the menu, fixed widths) stand down on iPhone: the menu is a full sheet */
+html.iph:not(#iph_) .shpn-rail { visibility: hidden !important; transform: translateX(-200vw) !important; transition: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-panel { padding: 0 var(--gut) calc(env(safe-area-inset-bottom, 0px) + 24px) !important; border-radius: 16px 16px 0 0 !important; box-shadow: 0 -8px 40px rgba(0,0,0,.5) !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-in { display: block !important; flex: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-main { flex: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot { position: static !important; margin-top: 16px; }
+html.iph .iph-go span, html.iph .iph-go b { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+html.iph .iph-goto button > :not(.gi) { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; letter-spacing: -.01em; }
+html.iph .r-faq .r-frow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 8px 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); font-size: calc(15px * var(--iph-fs)); line-height: 20px; color: var(--c-text2); }
+html.iph .r-faq .r-frow span:first-child { color: #fff; font-weight: 500; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { display: flex !important; align-items: center; justify-content: center; }
+html.iph:not(#iph_) .dw.iph-dw .shpn-dwb > :not(.shpn-pvt) { display: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .shpn-dwb:not(:has(.shpn-pvt)) { display: none !important; }
+html.iph .r-faq .r-frow span:first-child { grid-column: span 2; }
+html.iph .r-faq .r-frow span { overflow-wrap: anywhere; }
+html.iph .iph-goto .gi svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .iph-goto .gi svg .f { fill: currentColor; stroke: none; }
+/* landscape FAQs: no photo, so the answers take the whole width (centred column) */
+html.iph.iph-l #iphRead.faq { left: var(--rail-w); }
+html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
+html.iph #iphTop.tl .iph-pill.g .lb { display: none; }
+html.iph #iphTop.tl .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; }
+html.iph #iphTop.tl .iph-title .t { font-size: calc(14px * var(--iph-fs)); }
+/* upright: product tiles are a sideways strip (swipe), so they fit beside the words instead of going to More */
+html.iph.iph-p #iphRead .r-grid2 { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); scroll-padding: 0 var(--gut); pointer-events: auto; touch-action: pan-x; }
+html.iph.iph-p #iphRead .r-grid2::-webkit-scrollbar { display: none; }
+html.iph.iph-p #iphRead .r-grid2 > .r-btn { flex: 0 0 136px; scroll-snap-align: start; }
+html.iph.iph-p #iphRead .r-grid2 > .r-btn img { width: 100%; height: 96px; aspect-ratio: auto; object-fit: contain; }
+html.iph.iph-l.iph-nop #iphRead, html.iph.iph-l.iph-nop #iphAct { left: var(--rail-w); }
+html.iph.iph-l.iph-nop #iphRead .iph-blk { max-width: 640px; margin-left: auto; margin-right: auto; }
+html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---- fix round (QA): sentences never under 15px; landscape keeps 15px too (Recruit ruling over the shared 14px sub token) ---- */
+html.iph .r-btn small { font-size: var(--t-sub); line-height: 1.3; }
+html.iph.iph-l .iph-rd :is(.r-sub, .r-list li) { font-size: calc(15px * var(--iph-fs)); }
+html.iph .r-stats .r-sub.lg { font-size: calc(15px * var(--iph-fs)); line-height: 1.34; font-weight: 400; letter-spacing: 0; }
+/* the scrim grows with the words by scale (transform only), not by moving its top edge */
+html.iph.iph-p #iphRead::before { top: auto; height: 100vh; transform-origin: 50% 100%; transform: scaleY(var(--rd-s, .5)); transition: transform var(--m-page) var(--e-out); }
+html.iph.iph-p #iphRead.home::before { top: auto; }
+/* landscape: Next / star / Sales rules sit on their own strip under the words, so they never cover a control */
+html.iph.iph-l #iphAct { padding: 8px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 28px; background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.62) 48px, rgba(0,0,0,.8)); }
+html.iph.iph-l #iphRead { bottom: calc(52px + max(12px, env(safe-area-inset-bottom, 0px))); padding-bottom: 16px; }
+html.iph.iph-l:not(.iph-noact) #iphRead { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
+html.iph.iph-l.iph-noact #iphRead { bottom: 0; }
+html.iph.iph-l.iph-noact #iphAct { visibility: hidden; }
+/* portrait top row: the wordmark stays at the start, a little smaller beside Back */
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-wm { width: 48px; min-width: 48px; padding-left: 0; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-wm img { width: 44px; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-pill.g .lb { display: none; }
+html.iph.iph-p #iphTop .iph-back:not([hidden]) ~ .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; }
+html.iph .r-yrs { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--gut), #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--gut), #000 calc(100% - 32px), transparent 100%); }
+/* menu Go to: 13px names, never cut; three across on an upright phone */
+html.iph .iph-goto .g { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+html.iph .iph-goto button { height: auto; min-height: 76px; padding: 8px 4px; }
+html.iph .iph-goto button > :not(.gi) { white-space: normal; overflow: visible; text-overflow: clip; font-size: var(--t-label); line-height: 15px; letter-spacing: 0; overflow-wrap: normal; word-break: normal; }
+/* menu: the screen preview as a thumbnail on the focused row (hold a row to preview), and the Hide previews switch in the header */
+html.iph .dw.iph-dw .dw-row { position: relative; }
+html.iph .iph-pvth { display: block; flex: none; width: 96px; height: 54px; margin: 4px 10px 4px 0; border-radius: 8px; background-color: #000; background-repeat: no-repeat; cursor: pointer; animation: iphFade2 var(--m-page) var(--e-out); }
+html.iph.shpn-nopv .iph-pvth { display: none; }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh .dw-x { top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; margin: 0 !important; }
+html.iph .iph-pvsw { flex: none; height: 44px; margin: 0 4px 0 0; padding: 0 4px; border: 0; background: none; color: var(--c-text2); display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t-label) 'Vivint Sans', Helvetica, Arial, sans-serif; cursor: pointer; }
+html.iph .iph-pvsw i { position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--c-surface2); transition: background-color var(--m-quick) var(--e-out); }
+html.iph .iph-pvsw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform var(--m-quick) var(--e-out); }
+html.iph .iph-pvsw[aria-checked="true"] i { background: var(--c-accent); }
+html.iph .iph-pvsw[aria-checked="true"] i::after { transform: translateX(16px); }
+/* Recruiting guide, sideways: the step list shows it scrolls (fade at the end) and clears the home indicator */
+html.iph.iph-l .g-sheet .g-chips { box-sizing: border-box; max-height: calc(100vh - 80px); padding-bottom: calc(12px + max(21px, env(safe-area-inset-bottom, 0px))); }
+html.iph.iph-l .g-sheet .g-chips.fd { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
+
+/* History: the level timeline as year targets (44px) and the year's events */
+html.iph .r-yrs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); pointer-events: auto; }
+html.iph .r-yrs::-webkit-scrollbar { display: none; }
+html.iph .r-yrs button { flex: none; scroll-snap-align: center; min-width: 64px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--c-text2); font: 700 var(--t-head) 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; cursor: pointer; text-shadow: none; transition: background-color var(--m-quick) var(--e-out), color var(--m-quick) var(--e-out); }
+html.iph .r-yrs button.on { background: var(--c-accent); color: #000; }
+html.iph .r-yev > * + * { margin-top: 8px; }
+html.iph .r-yev .r-ev + .r-ev { padding-top: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+html.iph .r-yev .r-ev .r-caps { margin-bottom: 4px; }
+/* Guests / Incentive Trips: a snap row of cards (next one peeking), n / N and Prev / Next */
+html.iph .r-ctrack { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); scroll-padding: 0 var(--gut); pointer-events: auto; }
+html.iph .r-ctrack::-webkit-scrollbar { display: none; }
+html.iph .r-ccard { flex: 0 0 86%; scroll-snap-align: start; box-sizing: border-box; min-height: 112px; padding: 12px; border-radius: var(--r-card); background: rgba(28,31,31,.86); display: flex; gap: 12px; align-items: center; text-shadow: none; }
+html.iph.iph-l .r-ccard { flex-basis: 86%; }
+html.iph .r-ccard img { flex: none; width: 88px; height: 88px; border-radius: var(--r-thumb, 10px); object-fit: cover; background: #000; }
+html.iph .r-ccard > div { min-width: 0; flex: 1; }
+html.iph .r-ccard > div > * + * { margin-top: 4px; }
+html.iph .r-ccard .r-title2 { font-size: calc(20px * var(--iph-fs)); }
+html.iph .r-cnav { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+html.iph .r-cnav .r-cn { flex: 1; font-size: var(--t-label); font-weight: 600; letter-spacing: .02em; color: var(--c-text2); font-variant-numeric: tabular-nums; }
+html.iph .r-cnav button { width: 44px; height: 44px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; }
+html.iph .r-cnav button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .r-cnav button:disabled { opacity: .35; }
+/* 3 Year Plan: one year at a time (segmented), label / value rows */
+html.iph .r-pyrs { display: flex; gap: 8px; align-items: center; }
+html.iph .r-pyrs .r-seg { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+html.iph .r-pyrs .r-seg .r-btn { flex: 1 0 auto; padding: 0 12px; }
+html.iph .r-pyrs > .r-btn { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; justify-content: center; font-size: 22px; }
+html.iph .r-plan { display: flex; flex-direction: column; }
+html.iph .r-pr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.1); }
+html.iph .r-pr > .l { flex: 1; min-width: 0; font-size: var(--t-sub); line-height: 1.3; color: var(--c-text2); }
+html.iph .r-pr > .v { flex: none; max-width: 60%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: var(--t-head); font-weight: 600; color: #fff; }
+html.iph .r-pr > .v small { font-size: var(--t-sub); font-weight: 400; color: var(--c-text3, rgba(255,255,255,.5)); }
+html.iph .r-pr.tot > .l { color: #fff; font-weight: 600; }
+html.iph .r-pr.tot > .v { font-size: var(--t-title2); color: var(--c-accent); }
+html.iph .r-pr label.v { flex-direction: row; align-items: center; gap: 6px; pointer-events: auto; }
+html.iph .r-pr label.v > i { font-style: normal; font-size: var(--t-sub); font-weight: 400; color: var(--c-text2); }
+html.iph .r-pr input, html.iph .r-pr select, html.iph .r-in.pre input { box-sizing: border-box; height: 44px; border: 0; border-radius: 10px; background: var(--c-surface2); color: #fff; font: 600 17px/1 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-appearance: none; appearance: none; }
+html.iph .r-pr input { width: 96px; padding: 0 10px; text-align: right; -webkit-user-select: text; user-select: text; }
+html.iph .r-pr select { max-width: 200px; padding: 0 12px; text-align: right; text-align-last: right; pointer-events: auto; }
+html.iph .r-in.pre > div { display: flex; align-items: center; gap: 8px; }
+html.iph .r-in.pre > div > i { font-style: normal; font-size: var(--t-head); color: var(--c-text2); }
+/* US Salaries by Age: one 44px bar row per age, tap to highlight */
+html.iph .r-bars { display: flex; flex-direction: column; }
+html.iph .r-bar { width: 100%; min-height: 44px; border: 0; margin: 0; padding: 0 8px; border-radius: 10px; background: none; color: var(--c-text2); display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; font: 400 var(--t-sub) 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; text-shadow: none; pointer-events: auto; }
+html.iph .r-bar .t { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+html.iph .r-bar .t i { position: absolute; inset: 0; border-radius: 4px; background: rgba(255,255,255,.45); transform-origin: 0 50%; transition: transform var(--m-page) var(--e-out); }
+html.iph .r-bar .v { min-width: 84px; text-align: right; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.iph .r-bar.on { background: rgba(5,229,175,.14); color: #fff; }
+html.iph .r-bar.on .t i { background: var(--c-accent); }
+</style>
+<script id="iphjs">
+/* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
+   Only runs when nav/iph.js set window.IPH (short side < 500). It drives the app through window.__frIph (no logic copied):
+   the board keeps drawing the photos; its text is read into .iph-read blocks at real CSS pixels; taps on proxies click the originals. */
+(() => {
+  'use strict';
+  if (!window.IPH) return;
+  const H = document.documentElement, RM = () => (window.IPH_RM ? window.IPH_RM() : false);
+  const B = () => window.__frIph;
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const PAGES = [['Why-Vivint.dc.html', 'Why Vivint'], ['Experience.dc.html', 'Experience'], ['Opportunity.dc.html', 'Opportunity'], ['FAQs.dc.html', 'FAQs']];
+  const IC = {
+    why: '<svg class="iph-ico" viewBox="0 0 24 24"><path d="M4 11 12 4.5l8 6.5V20h-5v-5.5h-6V20H4z"/></svg>',
+    exp: '<svg class="iph-ico" viewBox="0 0 24 24"><circle cx="13" cy="4.6" r="1.9"/><path d="M8.5 21l2.4-6.2 2.9 2.4V21M10.9 14.8l1-5.3-3 1.3-1.6 3.2M11.9 9.5l2.6 2.5 2.9.9"/></svg>',
+    opp: '<svg class="iph-ico" viewBox="0 0 24 24"><path d="M4 20h16M6.5 20v-6M11 20V9M15.5 20v-8M20 20V5"/></svg>',
+    faq: '<svg class="iph-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1 1-1.1 1.7v.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg>',
+    menu: '<svg class="iph-ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    back: '<svg class="iph-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    chev: '<svg viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>',
+    guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.3l2.65 5.45 6 .85-4.35 4.2 1.05 5.95L12 16.9l-5.35 2.85 1.05-5.95-4.35-4.2 6-.85z"/></svg>',
+    rules: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    more: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    play: '<svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg>',
+    plus: '<svg viewBox="0 0 20 20" fill="none"><path d="M10 3v14M3 10h14"/></svg>',
+    flow: '<svg viewBox="0 0 24 24"><path d="M12 3.3l2.65 5.45 6 .85-4.35 4.2 1.05 5.95L12 16.9l-5.35 2.85 1.05-5.95-4.35-4.2 6-.85z"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  };
+  const PIC = { 'Why-Vivint.dc.html': IC.why, 'Experience.dc.html': IC.exp, 'Opportunity.dc.html': IC.opp, 'FAQs.dc.html': IC.faq };
+  const LOGO = 'a_559acad5ae1afbaa1a07ab562568c842.png';
+  const STD = () => H.classList.contains('std');   // (coming-soon sections show to admins and up only)
+
+  // ---------- app facts ----------
+  const layer = () => { const c = B() && B().cur(); return c && c.layer && c.layer.isConnected ? c.layer : null; };
+  const pageFn = () => { const c = B() && B().cur(); return c ? c.board : ''; };
+  const secsOf = fn => (B() ? B().secs(fn) : []).filter(x => !(x.ph && STD()));
+  const secName = (fn, sid) => ((B().secs(fn).find(x => x.sid === sid)) || {}).name || '';
+  let curSid = null;   // section on screen (IntersectionObserver)
+  const curSec = () => { const L = layer(); return L && curSid ? L.querySelector('#sec-' + CSS.escape(curSid)) : null; };
+
+  // ---------- chrome ----------
+  const ui = document.createElement('div');
+  const top = document.createElement('div'); top.id = 'iphTop'; top.className = 'iph-top iph-ui';
+  const head = () => '<button type="button" class="iph-tb iph-back iph-press" aria-label="Back" hidden>' + IC.back + '</button>'
+    + '<button type="button" class="iph-tb iph-wm iph-press" aria-label="Fast Recruit home"><img src="' + LOGO + '" alt=""></button>'
+    + '<button type="button" class="iph-title iph-press" aria-haspopup="dialog"><span class="t"></span>' + IC.chev + '</button>'
+    + '<button type="button" class="iph-pill g iph-press" aria-label="Recruiting guide"><span>' + IC.guide + '<b class="lb">Guide</b></span></button>'
+    + '<button type="button" class="iph-pill o iph-press" aria-label="Onboard now"><span>Onboard now</span></button>';
+  top.innerHTML = head() + '<i class="iph-prog" aria-hidden="true"><i></i></i>';
+  const bar = document.createElement('nav'); bar.id = 'iphBar'; bar.className = 'iph-bar iph-ui'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Fast Recruit');
+  bar.innerHTML = '<button type="button" class="iph-rback" aria-label="Back" hidden>' + IC.back + '</button>'
+    + PAGES.map(([fn, t]) => '<button type="button" role="tab" aria-selected="false" data-fn="' + fn + '">' + PIC[fn] + '<span>' + t + '</span></button>').join('')
+    + '<button type="button" role="tab" aria-selected="false" data-k="menu" aria-haspopup="dialog">' + IC.menu + '<span>Menu</span></button>';
+  const read = document.createElement('div'); read.id = 'iphRead'; read.className = 'iph-ui'; read.setAttribute('aria-live', 'polite');
+  read.innerHTML = '<div class="iph-lhd">' + head() + '</div>';
+  const ph = document.createElement('img'); ph.id = 'iphPh'; ph.alt = ''; ph.decoding = 'async'; ph.setAttribute('aria-hidden', 'true');
+  ph.addEventListener('load', () => ph.classList.add('on'));
+  const photo = sec => { H.classList.remove('iph-nop'); if (!H.classList.contains('iph-l')) { if (ph.getAttribute('src')) { ph.removeAttribute('src'); ph.classList.remove('on'); } return; }
+    const im = sec && sec.querySelector(':scope > :is(.lbg, [data-name^="Background"]) img'), src = im ? (im.dataset.vsrc || (/^data:/.test(im.currentSrc || '') ? '' : im.currentSrc || im.getAttribute('src'))) : '';
+    if (!src || /^data:/.test(src)) { ph.classList.remove('on'); ph.removeAttribute('src'); H.classList.add('iph-nop'); return; }   // (no photo: the words take the whole width)
+    if (ph.getAttribute('src') !== src) { ph.classList.remove('on'); ph.style.objectPosition = im.style.objectPosition || '50% 30%'; ph.src = src; } };
+  const act = document.createElement('div'); act.id = 'iphAct'; act.className = 'iph-ui';
+  act.innerHTML = '<button type="button" class="iph-chip more iph-press" hidden><span>More</span>' + IC.more.replace('<svg ', '<svg class="iph-ico" ') + '</button><i class="sp"></i>'
+    + '<button type="button" class="iph-chip ic nx iph-press" aria-label="Next section" hidden>' + IC.down + '</button>'
+    + '<button type="button" class="iph-chip ic star iph-press" aria-label="Add to Custom flow" aria-pressed="false" hidden>' + IC.star + '</button>'
+    + '<button type="button" class="iph-chip rules iph-press" hidden>' + IC.rules + '<span>Sales rules</span></button>';
+  const mount = () => { if (!top.isConnected) document.body.append(ph, read, act, top, bar); };
+
+  // ---------- proxies to the board / shared nav ----------
+  const boardBtn = lab => { const L = layer(); return L && L.querySelector('.board [aria-label="' + lab + '"]'); };
+  const clickGuide = () => { const b = boardBtn('Open the recruiting guide'); if (b) b.click(); };
+  const clickOnboard = () => { const b = boardBtn('Open the onboarding tool'); if (b) b.click(); };
+  const trail = () => { try { return (JSON.parse(sessionStorage.getItem('shpn_trail') || '[]') || []).length; } catch (e) { return 0; } };
+  const canBack = () => { try { if (window.SHPNav && SHPNav.canBack) return !!SHPNav.canBack(); } catch (e) {} return !!(document.querySelector('.dw') || (window.FRNAV && FRNAV.can()) || trail()); };
+  const doBack = () => { try { if (window.SHPNav && SHPNav.back) return SHPNav.back(); } catch (e) {} const b = document.querySelector('.shpn-rail .shpn-rback'); if (b) b.click(); else if (window.FRNAV && FRNAV.can()) FRNAV.back(); };
+  const goHome = () => { const l = document.querySelector('.shpn-rlg'); if (l) { l.click(); return; } const a = B().firstAid('Main.dc.html'); if (a) B().go(a); };
+  const goAid = a => { if (!a) return; closeSheets(); B().go(a); };
+  const goPage = fn => { const s = secsOf(fn); const a = (s[0] && s[0].aid) || B().firstAid(fn); goAid(a); };
+
+  // ---------- sheets ----------
+  let sh = null;
+  const closeSheets = () => { if (sh) { const s = sh; sh = null; s.close(); } };
+  const sheet = (title, body, detent, onClose, cls) => { closeSheets(); const s = IPHSheet.open({ title, body, detent: detent || 'large', onClose: () => { if (sh === s) sh = null; if (onClose) onClose(); } }); sh = s;
+    const all = document.querySelectorAll('.iph-sheet'), el = all[all.length - 1]; if (el) { el.classList.add('iph-ui'); if (cls) el.classList.add(cls); } return s; };
+  const rowsFor = (fn, opt) => { const s = secsOf(fn), ca = B().aid(), ci = s.findIndex(x => x.aid === ca);
+    return s.map((x, i) => '<button type="button" class="s-row iph-press' + (x.aid === ca ? ' cur' : '') + (ci >= 0 && i < ci ? ' done' : '') + '" data-aid="' + x.aid + '"' + (x.aid === ca ? ' aria-current="true"' : '') + '><i class="d"></i><span class="n">' + esc(x.name) + '</span>' + (x.ph ? '<span class="tag">Soon</span>' : '') + '</button>').join(''); };
+  const wireRows = d => d.addEventListener('click', e => { const r = e.target.closest('[data-aid]'); if (r) goAid(r.dataset.aid); });
+  // one page's sections (bar: tap the open page again)
+  function pageSheet(fn) {
+    const d = document.createElement('div'); const s = secsOf(fn), ci = s.findIndex(x => x.aid === B().aid());
+    d.innerHTML = '<p class="s-meta">' + (ci >= 0 ? (ci + 1) + ' of ' + s.length : s.length + ' sections') + '</p>' + rowsFor(fn); wireRows(d);
+    sheet(B().pageName(fn) || 'Sections', d, 'large');
+  }
+  // every section of every page (the title in the top row / content header)
+  function sectionsSheet() {
+    const d = document.createElement('div'), fn = pageFn(), s = secsOf(fn), ci = s.findIndex(x => x.aid === B().aid());
+    d.innerHTML = (ci >= 0 ? '<p class="s-meta">' + esc(B().pageName(fn)) + ' · ' + (ci + 1) + ' of ' + s.length + '</p>' : '')
+      + PAGES.map(([pf, t]) => '<div class="s-grp"><h3 class="s-gh">' + esc(t) + '</h3>' + rowsFor(pf) + '</div>').join('')
+      + '<button type="button" class="s-row ft iph-press" data-k="flow">' + IC.flow + '<span class="n">' + (B().flow() ? 'All sections' : B().favs() ? 'Custom flow' : 'Create Custom flow') + '</span></button>';
+    wireRows(d);
+    d.querySelector('[data-k="flow"]').addEventListener('click', () => { closeSheets(); if (B().flow()) B().exitFlow(); else if (B().favs()) B().startFlow(); else setTimeout(() => { const m = B().menu(); if (m) { const c = m.querySelector('.dw-create'); if (c) c.click(); } }, 300); });
+    sheet('Sections', d, 'large');
+    requestAnimationFrame(() => { const c = d.querySelector('.s-row.cur'); if (c) c.scrollIntoView({ block: 'center' }); });
+  }
+
+  // ---------- the reading layer (phRead) ----------
+  const alpha = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
+  const lum = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(/[ ,/]+/).map(parseFloat); return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255; };
+  const isGreen = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return false; const p = m[1].split(/[ ,/]+/).map(parseFloat); return p[1] > 150 && p[1] > p[0] * 1.6 && p[1] > p[2] * 1.05; };
+  const SKIP = 'script,style,svg,.lbg,[data-name^="Background"],.favpin,[data-name="Header"],nav,[aria-hidden="true"],[data-name="Year mark"],[data-name*="marquee" i]';
+  const CTL = 'button,a[href],a[aria-label],[role="button"],input,select,textarea';
+  function hiddenIn(el, sec, memo, noOp) {   // display:none / opacity 0 / visibility hidden between here and the section's content root
+    for (let n = el; n && n !== sec; n = n.parentElement) {
+      if (memo.has(n)) { if (memo.get(n)) return true; continue; }
+      const cs = getComputedStyle(n), top = n.parentElement === sec;   // (the section's own children are faded out by the iPhone layer itself: only display / visibility count there)
+      const h = cs.display === 'none' || (!noOp && (cs.visibility === 'hidden' || (!top && parseFloat(cs.opacity) < 0.05)));   // (noOp: a guide step reads its hidden reveal states too)
+      memo.set(n, h); if (h) return true;
+    }
+    return false;
+  }
+  const blockOf = (t, sec) => { let e = t.parentElement; while (e && e !== sec && e.parentElement && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== sec) e = e.parentElement; return e; };
+  const isInl = n => { const d = getComputedStyle(n).display; return d.startsWith('inline') || d === 'contents'; };
+  const unesc = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; if (!(ncs.display.startsWith('inline') || ncs.display === 'contents') && n.tagName !== 'BR') return;   /* (a block inside is read as its own line, never twice) */ const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); if (d && o && !/\s$/.test(o) && !/^\s/.test(inner)) o += ' '; o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
+  const roleOf = (fs, fw, a, txt, caps) => {
+    const numeric = /^[\s$€£+~<>≈%.,0-9∞×x/-]+[kKmM%+]?$/.test(txt) && /[0-9∞]/.test(txt);
+    if (numeric && fs >= 36) return 'stat';
+    if (fs >= 64) return 'display';
+    if (fs >= 36) return 'title';
+    if (fs >= 24) return 'title2';
+    if (caps && fs <= 16 && txt.length < 48) return 'caps';
+    if (fw >= 500 && fs >= 17 && txt.length < 60) return 'head';
+    return a < 0.8 ? 'sub' : 'body';
+  };
+  // read a section into items: [{k: role|'btn'|'in', g: group element, html, ...}] in DOM order
+  function phRead(sec, noOp) {
+    const items = [], memo = new Map(), seenB = new Set(), seenC = new Set(), darkG = new Set();
+    const root = sec.querySelector('.pcont') ? sec : sec;
+    const walk = el => {
+      for (const n of el.children) {
+        if (n.matches(SKIP)) continue;
+        if (n.matches(CTL)) { if (!seenC.has(n) && !hiddenIn(n, sec, memo, noOp)) { seenC.add(n); const c = ctl(n); if (c) items.push(c); } continue; }
+        const t = [...n.childNodes].find(c => c.nodeType === 3 && c.textContent.trim());
+        if (t) {
+          const b = blockOf(t, sec) || n;
+          if (!seenB.has(b) && !hiddenIn(b, sec, memo, noOp)) { seenB.add(b); const it = txt(b); if (it) items.push(it); }
+          if (b === n || b.contains(n)) { const bk = [...n.children].filter(c => !isInl(c)); if (bk.length) walk({ children: bk }); continue; }   // (its own lines below it: read once each)
+        }
+        walk(n);
+      }
+    };
+    const txt = b => {
+      const cs = getComputedStyle(b), fs = parseFloat(cs.fontSize) || 16, fw = parseFloat(cs.fontWeight) || 400, a = alpha(cs.color) * (parseFloat(cs.opacity) || 1), html = inlineHtml(b, cs.color), text = unesc(html);
+      if (!text || a < 0.15) return null;
+      if (lum(cs.color) < 0.3 && alpha(cs.color) > 0.3) { const dg = b.closest('[data-name]'); if (dg && dg !== sec && sec.contains(dg) && dg.textContent.length < 400) darkG.add(dg); return null; }   // dark type on a light card: a drawn graphic (boarding pass, ticket), not reading copy
+      const caps = cs.textTransform === 'uppercase' || (parseFloat(cs.letterSpacing) || 0) > fs * 0.06;
+      const g = b.closest('[data-name]'); return { k: g && /eyebrow|kicker|overline/i.test(g.dataset.name) ? 'caps' : roleOf(fs, fw, a, text, caps), g: g && sec.contains(g) ? g : null, html, text, green: isGreen(cs.color), src: b };
+    };
+    const ctl = n => {
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) { const lab = n.getAttribute('aria-label') || n.placeholder || ''; return { k: 'in', el: n, label: lab, g: n.closest('[data-name]') }; }
+      const al = n.getAttribute('aria-label') || '', cells = [...n.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('svg')).map(e => e.textContent.trim());
+      const label = n.textContent.replace(/\s+/g, ' ').trim(); const img = n.querySelector('img');
+      if (/^scroll to\b/i.test(label || al)) return null;   // (the landing's "Scroll to …" pill: the snap and Next do that on iPhone)
+      const c = getComputedStyle(n).color; const on = n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-selected') === 'true' || (lum(c) < 0.3 && alpha(c) > 0.5) || /\bon\b|active|sel/.test(n.className && n.className.baseVal == null ? n.className : '');
+      return { k: 'btn', el: n, label: label || al, al, cells, on, img: img ? ((/^data:/.test(img.currentSrc || img.getAttribute('src') || '') ? img.dataset.vsrc : '') || img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '') : '', g: n.closest('[data-name]') };
+    };
+    walk(root);
+    if (darkG.size) { const ds = [...darkG]; return items.filter(it => { const e = it.src || it.el; return !ds.some(d => d.contains(e)); }); }   // (a drawn card with dark type: none of its words, light ones included)
+    return items;
+  }
+  // items -> real-pixel HTML (groups become rows, stat grids, cards, segmented toggles, tables)
+  function render(items, box) {
+    const out = []; let i = 0;
+    const gname = it => (it.g && it.g.dataset.name) || '';
+    while (i < items.length) {
+      const it = items[i], g = it.g;
+      // a run of items in one named group
+      let j = i + 1; while (j < items.length && items[j].g === g && g) j++;
+      const run = g ? items.slice(i, j) : [it];
+      if (!g) j = i + 1;
+      const nm = gname(it);
+      const btns = run.filter(x => x.k === 'btn'), ins = run.filter(x => x.k === 'in'), texts = run.filter(x => x.k !== 'btn' && x.k !== 'in');
+      if (btns.length >= 2 && btns.length === run.length && btns.length <= 4 && btns.every(b => b.cells.length <= 1) && /toggle|tab|switch/i.test(nm)) {   // a segmented toggle
+        out.push({ h: '<div class="r-seg" role="group">' + btns.map(b => pbtn(b, '')).join('') + '</div>' }); i = j; continue;
+      }
+      if (btns.length >= 4 && btns.every(b => b.cells.length >= 3)) {   // a table of tappable rows
+        out.push({ h: '<div class="r-tbl">' + btns.map(b => '<button type="button" class="r-cells' + (b.on ? ' on' : '') + '" data-p="' + reg(b.el) + '" aria-label="' + esc(b.al || b.label) + '">' + b.cells.slice(0, 4).map(c => '<span>' + esc(c) + '</span>').join('') + '</button>').join('') + '</div>' }); i = j; continue;
+      }
+      if (g && texts.length >= 2 && texts.every(x => x.k === 'stat' || x.k === 'caps' || x.k === 'sub' || x.k === 'body' || x.k === 'head') && texts.some(x => x.k === 'stat')) {   // stat + label
+        const stats = []; let k = j; let gr = [run];
+        while (k < items.length && items[k].g && gname(items[k]) === nm) { let e = k + 1; while (e < items.length && items[e].g === items[k].g) e++; gr.push(items.slice(k, e)); k = e; }
+        out.push({ h: '<div class="r-stats">' + gr.map(r => '<div>' + r.filter(x => x.k !== 'btn' && x.k !== 'in').map(x => x.k === 'stat' ? '<p class="r-stat">' + x.html + '</p>' : '<p class="r-sub' + (x.text.length > 24 ? ' lg' : '') + '">' + x.html + '</p>').join('') + '</div>').join('') + '</div>' });
+        i = k; continue;
+      }
+      if (g && run.length >= 2 && texts.length === run.length && /card|list|panel|box/i.test(nm)) {   // a card with a heading and a list
+        out.push({ h: '<div class="r-card">' + cardHtml(texts) + '</div>' }); i = j; continue;
+      }
+      if (g && run.length >= 2 && texts.length === run.length && !texts.some(x => x.k === 'display' || x.k === 'title')) {   // a row: optional index, title, description
+        const parts = []; [...g.children].forEach(c => { const p = texts.filter(x => c.contains(x.src)); if (p.length) parts.push(p); });
+        if (parts.length >= 2 && parts.every(p => p.length >= 2) && parts.reduce((a, p) => a + p.length, 0) === texts.length) { parts.forEach(p => out.push({ h: rowHtml(p) })); i = j; continue; }   // (several rows drawn in one group)
+        out.push({ h: rowHtml(texts) }); i = j; continue;
+      }
+      // single items
+      const inLab = ins.map(x => (x.label || '').toLowerCase()).join(' | ');
+      for (const x of run) {
+        if (x.text && inLab && x.text.length < 24 && inLab.indexOf(x.text.toLowerCase()) >= 0) continue;   // (a field's own caption and unit: the field says it)
+        if (x.k === 'btn') { const prev = out[out.length - 1]; const h = pbtn(x, 'r-btn' + (x.img ? '' : '')); if (prev && prev.btns && !x.img) { prev.h = prev.h.replace(/<\/div>$/, h + '</div>'); } else out.push({ h: '<div class="r-btns' + (x.img ? ' r-grid2' : '') + '">' + h + '</div>', btns: !x.img, grid: !!x.img }); continue; }
+        if (x.k === 'in') { out.push({ h: '<label class="r-in"><span>' + esc(x.label) + '</span><input type="text" inputmode="decimal" data-p="' + reg(x.el) + '" value="' + esc(x.el.value) + '" aria-label="' + esc(x.label) + '"></label>' }); continue; }
+        const prev = out[out.length - 1];
+        if (prev && prev.k === x.k && (x.k === 'display' || x.k === 'title') && prev.lines < 3) { prev.h = prev.h.replace(/<\/(h2|h3)>$/, '<br>' + (x.text && alpha0(x) ? '<span class="dim">' + x.html + '</span>' : x.html) + '</$1>'); prev.lines++; continue; }
+        const tag = x.k === 'display' ? 'h2' : x.k === 'title' ? 'h3' : x.k === 'title2' ? 'h4' : 'p';
+        out.push({ h: '<' + tag + ' class="' + cls(x) + '">' + x.html + '</' + tag + '>', k: x.k, lines: 1 });
+      }
+      i = j;
+    }
+    // product tiles (buttons with pictures) collect into one 2-column grid
+    const merged = []; out.forEach(o => { const p = merged[merged.length - 1]; if (o.grid && p && p.grid) p.h = p.h.replace(/<\/div>$/, o.h.replace(/^<div class="r-btns r-grid2">/, '')); else merged.push(o); });
+    box.innerHTML = merged.map(o => o.h).join('');
+    return merged.length;
+  }
+  const rowHtml = texts => { const ix = texts[0].text.length <= 3 && (texts[0].k === 'caps' || texts[0].green) ? texts[0] : null; const rest = ix ? texts.slice(1) : texts;
+    return '<div class="r-row' + (ix ? '' : ' noix') + '">' + (ix ? '<span class="r-ix">' + ix.html + '</span>' : '') + rest.map((x, n) => '<p class="' + (n === 0 && rest.length > 1 && x.k !== 'caps' ? 'r-head' : cls(x)) + '">' + x.html + '</p>').join('') + '</div>'; };
+  const alpha0 = x => { try { return alpha(getComputedStyle(x.src).color) < 0.9; } catch (e) { return false; } };
+  const cls = x => 'r-' + (x.k === 'stat' ? 'stat' : x.k);
+  const cardHtml = texts => { let h = '', list = []; const flush = () => { if (list.length) { h += '<ul class="r-list">' + list.join('') + '</ul>'; list = []; } };
+    texts.forEach(x => { if (x.k === 'caps') { flush(); h += '<p class="r-caps">' + x.html + '</p>'; } else if (x.text.length < 70 && x.k !== 'title2') list.push('<li' + (alpha0(x) ? ' class="dim"' : '') + '>' + x.html + '</li>'); else { flush(); h += '<p class="' + cls(x) + '">' + x.html + '</p>'; } }); flush(); return h; };
+  // proxies: every original control gets an id; the proxy clicks / writes it
+  let PX = new Map(), pxN = 0;
+  const reg = el => { if (!el.__iphp) { el.__iphp = 'p' + (++pxN); } PX.set(el.__iphp, el); return el.__iphp; };
+  const pbtn = (b, c) => { const play = /watch|play|reel|video/i.test(b.label + ' ' + b.al);
+    const sub = b.al && b.al.indexOf(':') > 0 && b.al.toLowerCase().indexOf(b.label.toLowerCase()) === 0 ? b.al.slice(b.al.indexOf(':') + 1).trim() : '';
+    let lab = b.label, small = ''; if (b.img && b.cells.length >= 2) { lab = b.cells[0]; small = b.cells.slice(1).join(' '); } else if (sub) small = sub;
+    return '<button type="button" class="' + (c || 'r-btn') + (b.on ? ' on' : '') + ' iph-press" data-p="' + reg(b.el) + '"' + (b.on ? ' aria-pressed="true"' : '') + (b.al && b.al !== lab ? ' aria-label="' + esc(b.al) + '"' : '') + '>'
+      + (b.img ? '<img loading="lazy" decoding="async" alt="" src="' + esc(b.img) + '">' : play ? '<i class="pl">' + IC.play + '</i>' : '')
+      + '<span>' + esc(lab || b.al) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>'; };
+  document.addEventListener('click', e => { const p = e.target.closest && e.target.closest('#iphRead [data-p], .iph-sheet [data-p]'); if (!p || p.tagName === 'INPUT') return; const o = PX.get(p.dataset.p); if (!o || !o.isConnected) return; e.preventDefault(); o.click(); kick(); }, true);
+  document.addEventListener('input', e => { const p = e.target; if (!p.matches || !p.matches('#iphRead input[data-p], .iph-sheet input[data-p]')) return; const o = PX.get(p.dataset.p); if (!o) return;
+    const v = p.value.replace(/[^0-9.\-]/g, ''); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(o, v); o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); kick(); }, true);
+  document.addEventListener('change', e => { const p = e.target; if (!p.matches || !p.matches('#iphRead select[data-p], .iph-sheet select[data-p]')) return; const o = PX.get(p.dataset.p); if (!o) return;
+    o.value = p.value; o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); kick(); }, true);
+  const sel = (o, lab) => '<select data-p="' + reg(o) + '" aria-label="' + esc(lab || o.getAttribute('aria-label') || '') + '">' + [...o.options].map(op => '<option value="' + esc(op.value) + '"' + (op.selected ? ' selected' : '') + '>' + esc(op.textContent.trim()) + '</option>').join('') + '</select>';
+  const imgSrc = img => !img ? '' : ((/^data:/.test(img.currentSrc || img.getAttribute('src') || '') ? img.dataset.vsrc : '') || img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '');
+  const ST = {};   // what a hand-built block shows (year, plan year, salary measure): kept while the board re-reads
+  const CHEV = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
+  const outside = (its, ...els) => its.filter(it => { const e = it.src || it.el; return e && !els.some(x => x && x.contains(e)); });
+  const htmlOf = its => { const t = document.createElement('div'); render(its, t); return t.innerHTML; };
+
+  // special sections (PHR): a hand-built block instead of the generic reader
+  const PHR = {
+    faqs(sec, box) {
+      const qs = [...sec.querySelectorAll('button[aria-expanded]')].map(b => { const a = b.nextElementSibling; return { q: (b.querySelector('span') || b).textContent.trim(), a: a ? faqRows(a) : [] }; }).filter(x => x.q);
+      const hd = [...sec.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('button') && !e.closest('.favpin')).slice(0, 2).map(e => e.textContent.trim());
+      box.innerHTML = '<p class="r-caps">' + esc(hd[0] || 'FAQs') + '</p><h2 class="r-display">' + esc(hd[1] || 'We’ve got answers.') + '</h2><div class="r-gap">'
+        + qs.map((x, i) => '<div class="r-faq"><button type="button" aria-expanded="false" aria-controls="iphfa' + i + '"><span>' + esc(x.q) + '</span><i>' + IC.plus.replace('<svg ', '<svg aria-hidden="true" ') + '</i></button><div id="iphfa' + i + '" role="region">' + x.a.map(r => typeof r === 'string' ? '<p>' + esc(r) + '</p>' : '<div class="r-frow">' + r.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>').join('') + '</div></div>').join('') + '</div>';
+      box.querySelectorAll('.r-faq > button').forEach(b => b.addEventListener('click', () => { const it = b.parentElement, on = !it.classList.contains('on');
+        box.querySelectorAll('.r-faq.on').forEach(o => { o.classList.remove('on'); o.firstElementChild.setAttribute('aria-expanded', 'false'); });
+        if (on) { it.classList.add('on'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 100) it.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }); } }));
+      return 'full';
+    },
+    // History (R6): the level timeline as year targets; a tap shows that year's events (two in a year share one target)
+    history(sec, box) {
+      const w = sec.querySelector('[data-name="History wheel"]'), its = phRead(sec);
+      const wi = w ? [...w.querySelectorAll('[data-name="Wheel"] > *')] : [], ds = w ? [...w.querySelectorAll(':scope > p[data-name$=" description"]')] : [];
+      if (!wi.length) { render(its, box); return ''; }
+      const ev = []; wi.forEach((c, i) => { const y = ((c.querySelector('[data-name="Year"]') || {}).textContent || '').trim(); if (!y) return;
+        const mk = [...c.querySelectorAll('[data-name="Logo"] p')].map(p => p.textContent.trim()).filter(Boolean).join(' ');
+        const d = ds.find(p => p.dataset.name === y + ' description' && !ev.some(e => e.dsrc === p)) || ds[i];
+        ev.push({ y, mk, d: d ? d.textContent.replace(/\s+/g, ' ').trim() : '', dsrc: d }); });
+      const yrs = [...new Set(ev.map(e => e.y))]; HIST = ev;
+      if (!yrs.includes(ST.hy)) ST.hy = yrs[0];
+      box.innerHTML = htmlOf(outside(its, w)) + '<div class="r-yrs" role="tablist" aria-label="Years">' + yrs.map(y => '<button type="button" role="tab" class="iph-press' + (y === ST.hy ? ' on' : '') + '" aria-selected="' + (y === ST.hy) + '" data-hy="' + esc(y) + '">' + esc(y) + '</button>').join('') + '</div>'
+        + '<div class="r-yev" aria-live="polite">' + histCard(ST.hy) + '</div>';
+      return '';
+    },
+    guests(sec, box) { return carousel(sec, box); },
+    'incentive-trips'(sec, box) { return carousel(sec, box, '[data-name="Destination readout"]'); },
+    // 3 Year Plan (R5): one year at a time, label / value rows (fields proxy the board's own inputs and pickers)
+    'three-year-plan'(sec, box) { return plan(sec, box); },
+    // US Salaries by Age (R5): one 44px bar row per labelled age, Median / Average / Top 1% as a toggle, then every age as rows
+    'us-annual-salaries'(sec, box) {
+      const its = phRead(sec), lg = sec.querySelector('[data-name="Chart legend"]'), ch = sec.querySelector('[data-name="Income chart"]'), ls = sec.querySelector('[data-name="Income list"]');
+      const rows = ls ? [...ls.querySelectorAll('[data-name="Income rows"] button')].map(b => ({ b, c: [...b.querySelectorAll('span')].map(s => s.textContent.trim()) })).filter(r => r.c.length >= 4) : [];
+      if (!ch || !rows.length) { render(its, box); return ''; }
+      const hd = ls.querySelector(':scope > :not([data-name="Income rows"])'), heads = hd ? [...hd.querySelectorAll('span')].map(s => s.textContent.trim()) : ['Age', 'Median', 'Average', 'Top 1%'];
+      const ms = (lg ? [...lg.querySelectorAll('span')].map(s => s.textContent.trim()).filter(Boolean) : []).slice(0, 3); while (ms.length < 3) ms.push(heads[ms.length + 1] || '');
+      const ages = [...ch.querySelectorAll('div')].filter(d => !d.children.length && /^\d{2}$/.test(d.textContent.trim())).map(d => d.textContent.trim());
+      const shown = rows.filter(r => ages.includes(r.c[0])); const list = shown.length >= 4 ? shown : rows.filter((r, i) => i % 5 === 0);
+      const insight = [...ch.querySelectorAll('div')].filter(d => !d.children.length && d.textContent.trim().length > 20 && !/tap an age/i.test(d.textContent)).map(d => d.textContent.replace(/\s+/g, ' ').trim())[0] || '';
+      const m = Math.max(0, Math.min(2, ST.sm | 0)), num = t => parseFloat(String(t).replace(/[^0-9.]/g, '')) || 0, max = Math.max(1, ...list.map(r => num(r.c[m + 1])));
+      if (!list.some(r => r.c[0] === ST.sa)) ST.sa = (list.find(r => r.c[0] === '25') || list[0]).c[0];
+      box.innerHTML = htmlOf(outside(its, lg, ch, ls))
+        + '<div class="r-seg" role="group" aria-label="Measure">' + ms.map((t, i) => '<button type="button" class="r-btn iph-press' + (i === m ? ' on' : '') + '" aria-pressed="' + (i === m) + '" data-sm="' + i + '">' + esc(t) + '</button>').join('') + '</div>'
+        + (insight ? '<p class="r-body" data-v="1">' + esc(insight) + '</p>' : '')
+        + '<div class="r-bars" role="list">' + list.map(r => { const v = r.c[m + 1]; return '<button type="button" role="listitem" class="r-bar iph-press' + (r.c[0] === ST.sa ? ' on' : '') + '" data-sa="' + esc(r.c[0]) + '" aria-label="Age ' + esc(r.c[0]) + ', ' + esc(ms[m]) + ' ' + esc(v) + '"' + (r.c[0] === ST.sa ? ' aria-current="true"' : '') + '><span class="a">' + esc(r.c[0]) + '</span><span class="t"><i style="transform:scaleX(' + (num(v) / max).toFixed(3) + ')"></i></span><span class="v">' + esc(v) + '</span></button>'; }).join('') + '</div>'
+        + '<p class="r-caps r-gap">Every age</p><div class="r-tbl">' + '<div class="r-cells" aria-hidden="true">' + heads.slice(0, 4).map(c => '<span>' + esc(c) + '</span>').join('') + '</div>'
+        + rows.map(r => '<button type="button" class="r-cells' + (r.c[0] === ST.sa ? ' on' : '') + '" data-p="' + reg(r.b) + '" aria-label="' + esc(r.b.getAttribute('aria-label') || ('Age ' + r.c[0])) + '">' + r.c.slice(0, 4).map(c => '<span>' + esc(c) + '</span>').join('') + '</button>').join('') + '</div>';
+      SAL = { ch };
+      return '';
+    }
+  };
+  const LIVE = new Set(['three-year-plan', 'us-annual-salaries']);   // hand-built blocks that follow the board as it changes
+  let HIST = [], SAL = null;
+  const histCard = y => HIST.filter(e => e.y === y).map(e => '<div class="r-ev">' + (e.mk ? '<p class="r-caps">' + esc(e.mk) + '</p>' : '') + '<p class="r-body">' + esc(e.d) + '</p></div>').join('');
+  // Guests / Incentive Trips (R6): every card in one snap row, the next one peeking, n / N with Prev / Next
+  function carousel(sec, box, skip) {
+    const car = sec.querySelector('[data-name="Carousel entrance"]'), its = phRead(sec);
+    let track = null; if (car) for (const e of car.querySelectorAll('*')) { if (e.children.length >= 5 && [...e.children].filter(c => c.textContent.trim()).length >= 5) { track = e; break; } }
+    if (!track) { render(its, box); return ''; }
+    const cards = [...track.children].filter(c => c.textContent.trim()).map(c => {
+      const ws = phRead(c, 1).filter(x => x.text); if (!ws.length) return '';
+      const big = ws.reduce((a, x) => (parseFloat(getComputedStyle(x.src).fontSize) > parseFloat(getComputedStyle(a.src).fontSize) ? x : a), ws[0]);
+      const src = imgSrc(c.querySelector('img'));
+      return '<div class="r-ccard" role="group">' + (src ? '<img loading="lazy" decoding="async" alt="" src="' + esc(src) + '">' : '') + '<div>'
+        + ws.map(x => x === big ? '<p class="r-title2">' + x.html + '</p>' : x.text.length <= 4 ? '<p class="r-caps">' + x.html + '</p>' : '<p class="r-sub">' + x.html + '</p>').join('') + '</div></div>';
+    }).filter(Boolean);
+    const sk = skip ? [...sec.querySelectorAll(skip)] : [];
+    box.innerHTML = htmlOf(outside(its, car, ...sk)) + '<div class="r-car"><div class="r-ctrack" aria-label="' + cards.length + ' cards">' + cards.join('') + '</div>'
+      + '<div class="r-cnav"><span class="r-cn" aria-live="polite">1 / ' + cards.length + '</span><button type="button" class="iph-press" data-cd="-1" aria-label="Previous" disabled>' + CHEV(-1) + '</button><button type="button" class="iph-press" data-cd="1" aria-label="Next">' + CHEV(1) + '</button></div></div>';
+    return '';
+  }
+  const carAt = t => { const cs = [...t.children]; if (!cs.length) return 0; const w = cs[0].offsetWidth + 10; return Math.max(0, Math.min(cs.length - 1, Math.round(t.scrollLeft / Math.max(1, w)))); };
+  const carSync = t => { const c = t.closest('.r-car'); if (!c) return; const i = carAt(t), n = t.children.length; const l = c.querySelector('.r-cn'); if (l) l.textContent = (i + 1) + ' / ' + n;
+    const [p, x] = c.querySelectorAll('[data-cd]'); if (p) p.disabled = i <= 0; if (x) x.disabled = i >= n - 1; };
+  document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('r-ctrack')) carSync(t); }, { capture: true, passive: true });
+  function plan(sec, box) {
+    const card = sec.querySelector('[data-name="Glass card"]'), its = phRead(sec), pr = sec.querySelector('[data-name="Plan PRMR"]');
+    const rl = card && card.querySelector('[data-name="Row labels"]'), yrs = card ? [...card.querySelectorAll('[data-name="Plan year"]')].filter(y => getComputedStyle(y).display !== 'none') : [];
+    if (!rl || !yrs.length) { render(its, box); return ''; }
+    const labs = [...rl.querySelectorAll('div')].filter(d => !d.children.length && d.textContent.trim()).map(d => d.textContent.trim()), clr = rl.querySelector('button');
+    const units = y => { const u = []; let pre = '';
+      y.querySelectorAll('*').forEach(e => { if (e.closest('option') || e.tagName === 'OPTION' || e.tagName === 'BUTTON' || e.closest('button')) return;
+        if (e.tagName === 'SELECT') { u.push({ k: 'sel', el: e }); return; }
+        if (e.tagName === 'INPUT') { u.push({ k: 'in', el: e, pre }); pre = ''; return; }
+        if (e.children.length || getComputedStyle(e).display === 'none') return; const t = e.textContent.replace(/\s+/g, ' ').trim(); if (!t || /^year\s*\d+$/i.test(t)) return;
+        if (/^[−+-]?\$$/.test(t)) { pre = t; return; }
+        if (/^(FP\+|accts|reps)$/i.test(t)) { const l = u[u.length - 1]; if (l && l.k === 'in') l.suf = t; return; }
+        if ((parseFloat(getComputedStyle(e).fontSize) || 16) <= 11) { const l = u[u.length - 1]; if (l && l.k === 'val') l.note = t; return; }
+        u.push({ k: 'val', t }); });
+      return u; };
+    const yi = Math.max(0, Math.min(yrs.length - 1, ST.py | 0)); ST.py = yi;
+    const y = yrs[yi], u = units(y);
+    if (u.length !== labs.length) { render(its, box); return ''; }
+    const yl = y => ((y.querySelector('div') && [...y.querySelectorAll('div')].find(d => /^year\s*\d+$/i.test(d.textContent.trim()))) || {}).textContent || '';
+    const add = card.querySelector('button[aria-label="Add a year"]'), rm = [...y.querySelectorAll('button[aria-label^="Remove year"]')].find(b => getComputedStyle(b).display !== 'none');
+    const pin = pr && pr.querySelector('input');
+    const rowsH = u.map((x, i) => { const l = labs[i], tot = i === u.length - 1;
+      if (x.k === 'sel') return '<div class="r-pr"><span class="l">' + esc(l) + '</span>' + sel(x.el) + '</div>';
+      if (x.k === 'in') return '<div class="r-pr"><span class="l">' + esc(l) + '</span><label class="v">' + (x.pre ? '<i>' + esc(x.pre) + '</i>' : '') + '<input type="text" inputmode="decimal" data-p="' + reg(x.el) + '" value="' + esc(x.el.value) + '" aria-label="' + esc(x.el.getAttribute('aria-label') || l) + '">' + (x.suf ? '<i>' + esc(x.suf) + '</i>' : '') + '</label></div>';
+      return '<div class="r-pr' + (tot ? ' tot' : '') + '"><span class="l">' + esc(l) + '</span><span class="v"><b data-v="1">' + esc(x.t) + '</b>' + (x.note ? '<small data-v="1">' + esc(x.note) + '</small>' : '') + '</span></div>'; }).join('');
+    const sp = c => { const p = c.compareDocumentPosition(card); return !!(p & Node.DOCUMENT_POSITION_FOLLOWING); };   // (before the table)
+    const out = outside(its, card, pr), pre = out.filter(it => sp(it.src || it.el)), post = out.filter(it => !sp(it.src || it.el));
+    box.innerHTML = htmlOf(pre)
+      + (pin ? '<label class="r-in pre"><span>Avg PRMR per deal</span><div><i>$</i><input type="text" inputmode="decimal" data-p="' + reg(pin) + '" value="' + esc(pin.value) + '" aria-label="' + esc(pin.getAttribute('aria-label') || 'Average PRMR per deal') + '"></div></label>' : '')
+      + '<div class="r-pyrs"><div class="r-seg" role="group" aria-label="Plan year">' + yrs.map((v, i) => '<button type="button" class="r-btn iph-press' + (i === yi ? ' on' : '') + '" aria-pressed="' + (i === yi) + '" data-py="' + i + '">' + esc((yl(v) || 'Year ' + (i + 1)).replace(/^year/i, 'Year')) + '</button>').join('') + '</div>'
+      + (add && getComputedStyle(add).display !== 'none' ? '<button type="button" class="r-btn iph-press" data-p="' + reg(add) + '" aria-label="Add a year">+</button>' : '') + '</div>'
+      + '<div class="r-plan">' + rowsH + '</div>'
+      + '<div class="r-btns">' + (rm ? pbtn({ el: rm, label: rm.getAttribute('aria-label'), al: '', cells: [] }) : '') + (clr ? pbtn({ el: clr, label: 'Clear the plan', al: '', cells: [] }) : '') + '</div>'
+      + htmlOf(post);
+    return '';
+  }
+  const blkOf = n => { const e = [...blocks.values()].find(b => b.el.contains(n)); return e || blocks.get(curKey()); };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-hy], [data-cd], [data-py], [data-sm], [data-sa]'); if (!t || !t.closest('#iphRead, .iph-sheet')) return;
+    e.preventDefault();
+    if (t.dataset.hy != null) { ST.hy = t.dataset.hy; const r = t.closest('.iph-rd') || document; r.querySelectorAll('[data-hy]').forEach(b => { const on = b.dataset.hy === ST.hy; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      const c = r.querySelector('.r-yev'); if (c) c.innerHTML = histCard(ST.hy); const row = t.parentElement; row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' });
+      const ent = blocks.get(curKey()); if (ent && ent.el !== r && r !== document) { const o = ent.el.querySelector('.r-yev'); if (o) o.innerHTML = c.innerHTML; } requestAnimationFrame(fitBlock); return; }
+    if (t.dataset.cd != null) { const tr = t.closest('.r-car').querySelector('.r-ctrack'), cs = [...tr.children]; const i = Math.max(0, Math.min(cs.length - 1, carAt(tr) + (+t.dataset.cd)));
+      tr.scrollTo({ left: cs[i].offsetLeft - tr.firstElementChild.offsetLeft, behavior: RM() ? 'auto' : 'smooth' }); setTimeout(() => carSync(tr), RM() ? 0 : 400); return; }
+    if (t.dataset.py != null) ST.py = +t.dataset.py;
+    else if (t.dataset.sm != null) ST.sm = +t.dataset.sm;
+    else if (t.dataset.sa != null) { ST.sa = t.dataset.sa; const ch = SAL && SAL.ch, b = ch && ch.querySelector('button[aria-label="Age ' + CSS.escape(ST.sa) + '"]'); if (b) b.click(); }
+    const ent = blkOf(t); if (ent) refresh(ent, true);
+  }, true);
+  function faqRows(a) {   // leaves in reading order; short ones sharing a parent (a drawn table row) stay together
+    const ls = [...a.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim()), out = [];
+    for (let i = 0; i < ls.length;) { let j = i + 1; while (j < ls.length && ls[j].parentElement === ls[i].parentElement) j++;
+      const g = ls.slice(i, j).map(e => e.textContent.replace(/\s+/g, ' ').trim());
+      if (g.length >= 2 && g.length <= 4 && g.every(t => t.length < 40)) out.push(g); else g.forEach(t => out.push(t)); i = j; }
+    return out;
+  }
+  function homeBlock(box) {
+    const L = layer(), mem = L && L.querySelector('.board [data-name="In memory"]'), mt = mem ? mem.textContent.replace(/\s+/g, ' ').trim() : '';
+    const memo = mt && mt.length < 60 ? mt : 'In loving memory of Eli Randall';
+    box.innerHTML = '<h2 class="r-display r-nlu">Not like us.</h2><div class="r-home r-gap">' + PAGES.map(([fn, t]) => '<button type="button" class="iph-press" data-fn="' + fn + '"><span>' + esc(t) + '</span>' + IC.home + '</button>').join('') + '</div>'
+      + '<p class="r-mem r-gap">' + esc(memo.charAt(0).toUpperCase() + memo.slice(1).toLowerCase().replace(/eli randall/i, 'Eli Randall')) + '</p>';
+    box.querySelectorAll('.r-home button').forEach(b => b.addEventListener('click', () => goPage(b.dataset.fn)));
+  }
+
+  // ---------- blocks per section (built for the section on screen and its neighbours, torn down beyond) ----------
+  const blocks = new Map();   // sid -> {el, sec, mo}
+  let blkFor = null;
+  function build(sid, sec) {
+    const el = document.createElement('div'); el.className = 'iph-blk iph-rd'; el.dataset.sid = sid;
+    const ent = { el, sec, mode: '', sid0: sid };
+    ent.draw = box => { const ov = PHR[sid]; if (ov) return ov(sec, box) || ''; render(phRead(sec), box); return ''; };
+    const fill = () => {
+      if (sid === '__home') { homeBlock(el); ent.mode = 'home'; return; }
+      ent.mode = ent.draw(el);
+    };
+    fill(); ent.fill = fill;
+    read.appendChild(el); blocks.set(sid, ent);
+    // live: calculators and toggles change the board; the block follows (text only, never while you type)
+    if (sec && (!PHR[sid] || LIVE.has(sid)) && sec.querySelector('input, button:not(.fav)')) {
+      let t = 0; ent.mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => refresh(ent), 180); });
+      ent.mo.observe(sec.querySelector('.pcont') || sec, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'aria-pressed', 'aria-expanded', 'value'] });
+    }
+    return ent;
+  }
+  function refresh(ent) {
+    if (!ent.el.isConnected) return;
+    const a = document.activeElement; if (a && a.tagName === 'INPUT' && ent.el.contains(a)) { ent.el.querySelectorAll('input[data-p]').forEach(i => { if (i !== a) { const o = PX.get(i.dataset.p); if (o) i.value = o.value; } }); syncText(ent); return; }
+    const tmp = document.createElement('div'); ent.draw(tmp);
+    if (tmp.innerHTML !== ent.el.innerHTML) { const sc = [...ent.el.querySelectorAll('.r-ctrack, .r-yrs, .r-pyrs .r-seg')].map(x => x.scrollLeft); ent.el.innerHTML = tmp.innerHTML; ent.el.querySelectorAll('.r-ctrack, .r-yrs, .r-pyrs .r-seg').forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; }); if (ent.el.classList.contains('on')) fitBlock(); }
+    if (moreSheet && moreSheet.sid === ent.sid0) moreSheet.upd();
+  }
+  const TXT = 'p,h2,h3,h4,li,[data-v]';
+  const patch = (dst, src) => { const a = [...src.querySelectorAll(TXT)], b = [...dst.querySelectorAll(TXT)];   // only words and numbers change (a field keeps its focus)
+    if (a.length === b.length) a.forEach((x, i) => { if (b[i].innerHTML !== x.innerHTML) b[i].innerHTML = x.innerHTML; });
+    const ai = [...src.querySelectorAll('input[data-p], select[data-p]')], bi = [...dst.querySelectorAll('input[data-p], select[data-p]')];
+    if (ai.length === bi.length) ai.forEach((x, i) => { if (bi[i] !== document.activeElement && bi[i].value !== x.value) bi[i].value = x.value; }); };
+  function syncText(ent) {   // while typing: only the numbers change
+    const tmp = document.createElement('div'); ent.draw(tmp); patch(ent.el, tmp);
+    if (moreSheet && moreSheet.sid === ent.sid0) moreSheet.upd();
+  }
+  const kick = () => { const e = blocks.get(curKey()); if (e && e.mo) setTimeout(() => refresh(e), 60); };
+  const drop = sid => { const e = blocks.get(sid); if (!e) return; if (e.mo) e.mo.disconnect(); e.el.remove(); blocks.delete(sid); };
+  const curKey = () => pageFn() === 'Main.dc.html' ? '__home' : curSid;
+
+  // portrait: only what fits shows; the rest goes into the Read more sheet (no scrolling inside a snapped section)
+  function fitBlock() {
+    const e = blocks.get(curKey()); if (!e) return;
+    const kids = [...e.el.children]; kids.forEach(k => k.classList.remove('ov'));
+    let over = false;
+    if (H.classList.contains('iph-p') && e.mode !== 'full' && e.mode !== 'home') {
+      const photo = !!(e.sec && e.sec.querySelector(':scope > :is(.lbg, [data-name^="Background"]) :is(img, video)'));   // (no photo: the words may use the whole screen)
+      const max = Math.max(160, photo ? innerHeight * 0.6 - topH() - barH() - 64 : innerHeight - topH() - barH() - 132);
+      let y = 0; kids.forEach((k, n) => { const r = k.getBoundingClientRect(); const h = r.height + (n ? 12 : 0); if (over || (y + h > max && n >= 1)) { k.classList.add('ov'); over = true; } else y += h; });
+      read.style.setProperty('--rd-h', Math.round(Math.min(max, y)) + 'px');
+    }
+    moreBtn.hidden = !over;
+    scrim();
+  }
+  function scrim() {   // portrait scrim: its height as a scale of a full-screen layer (transform only)
+    if (!H.classList.contains('iph-p') || read.classList.contains('faq')) return;
+    const rh = parseFloat(read.style.getPropertyValue('--rd-h')) || 0, h = read.offsetHeight + (read.classList.contains('home') ? 120 : rh + 48);
+    read.style.setProperty('--rd-s', Math.max(0.05, Math.min(1, h / Math.max(1, innerHeight))).toFixed(4));
+  }
+  const topH = () => { const r = top.getBoundingClientRect(); return r.height || 0; };
+  const barH = () => { const r = bar.getBoundingClientRect(); return H.classList.contains('iph-l') ? 0 : r.height || 0; };
+
+  // ---------- current section: one IntersectionObserver per page (the middle line of the screen) ----------
+  let io = null, ioL = null;
+  function observe() {
+    const L = layer(); if (L === ioL) return; ioL = L; if (io) io.disconnect(); io = null; PX = new Map();
+    [...blocks.keys()].forEach(drop); curSid = null;
+    if (!L) return;
+    L.querySelectorAll('.board').forEach(b => b.setAttribute('aria-hidden', 'true'));
+    const secs = [...L.querySelectorAll('section[id^="sec-"]')];
+    if (!secs.length) { show(); return; }
+    io = new IntersectionObserver(es => { let best = null; es.forEach(x => { if (x.isIntersecting) best = x.target; }); if (best) { const sid = best.id.slice(4); if (sid !== curSid) { curSid = sid; show(); } } }, { root: null, rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+    secs.forEach(s => io.observe(s));
+  }
+  let shownKey = null;
+  function show() {
+    const L = layer(); if (!L) return;
+    const key = curKey(); H.dataset.sec = key || '';
+    read.classList.toggle('home', key === '__home'); read.classList.toggle('faq', key === 'faqs');
+    // ±1 window
+    const secs = [...L.querySelectorAll('section[id^="sec-"]')], ix = secs.findIndex(s => s.id === 'sec-' + key), keep = new Set([key]);
+    if (ix >= 0) { if (secs[ix - 1]) keep.add(secs[ix - 1].id.slice(4)); if (secs[ix + 1]) keep.add(secs[ix + 1].id.slice(4)); }
+    [...blocks.keys()].forEach(k => { if (!keep.has(k)) drop(k); });
+    if (key && !blocks.has(key)) build(key, key === '__home' ? null : secs[ix]);
+    { const e = blocks.get(key); if (e && e.fill && !e.el.childElementCount) { try { e.fill(); } catch (er) {} } }   // (built while its section was not drawn yet: read it again now)
+    blocks.forEach((e, k) => { const on = k === key; if (e.el.classList.contains('on') !== on) { e.el.classList.toggle('on', on); if (on) { e.el.classList.remove('in'); void e.el.offsetWidth; e.el.classList.add('in'); } } });
+    const ent = blocks.get(key); if (ent) ent.sid0 = key;
+    if (shownKey !== key) { shownKey = key; if (H.classList.contains('iph-l')) read.scrollTop = 0; if (read.classList.contains('faq')) read.scrollTop = 0; }
+    requestAnimationFrame(fitBlock); photo(key === '__home' ? null : secs[ix]);
+    // neighbours, when idle
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+    idle(() => { keep.forEach(k => { if (!blocks.has(k)) { const s = L.querySelector('#sec-' + CSS.escape(k)); if (s) build(k, s); } }); });
+    chrome();
+  }
+
+  // ---------- chrome state ----------
+  const moreBtn = act.querySelector('.more'), nxBtn = act.querySelector('.nx'), starBtn = act.querySelector('.star'), rulesBtn = act.querySelector('.rules');
+  function chrome() {
+    const fn = pageFn(), L = layer(), home = fn === 'Main.dc.html';
+    bar.querySelectorAll('[data-fn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.fn === fn)));
+    const s = secsOf(fn), ci = s.findIndex(x => x.sid === curSid);
+    const name = home ? '' : (curSid ? secName(fn, curSid) : B().pageName(fn)) || B().pageName(fn) || '';
+    { const tp = document.getElementById('iphTop'); if (tp) tp.classList.toggle('tl', !!name && (name.length > 13 || name.split(' ').some(w => w.length > 9))); }   // (a long section name: the Guide pill gives up its word)
+    document.querySelectorAll('.iph-title').forEach(t => { t.querySelector('.t').textContent = name; t.hidden = !name; t.setAttribute('aria-label', name ? name + (ci >= 0 ? ', section ' + (ci + 1) + ' of ' + s.length : '') + '. All sections' : 'All sections'); });
+    const pg = top.querySelector('.iph-prog'); pg.hidden = home || ci < 0; if (ci >= 0) pg.style.setProperty('--p', ((ci + 1) / s.length).toFixed(3));
+    const cb = canBack(); document.querySelectorAll('.iph-back').forEach(b => { b.hidden = !cb; }); bar.querySelector('.iph-rback').hidden = !cb;
+    { const w = top.querySelector('.iph-wm'), t = top.querySelector('.iph-title .t'); w.hidden = false;   // (spec 2.3: the wordmark starts the top row, a little smaller beside Back; it steps aside only when the section name would not fit whole)
+      if (cb && H.classList.contains('iph-p') && !home && name && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1)) w.hidden = true; }
+    read.querySelectorAll('.iph-wm').forEach(w => { w.hidden = false; });
+    const g = !!boardBtn('Open the recruiting guide'), o = !!boardBtn('Open the onboarding tool');
+    document.querySelectorAll('.iph-pill.g').forEach(b => { b.hidden = !g; }); document.querySelectorAll('.iph-pill.o').forEach(b => { b.hidden = !o; });
+    // section actions
+    const sec = curSec(), fs = sec && sec.querySelector('.favw .fstar'), fp = sec && sec.querySelector('.favw .ffp');
+    starBtn.hidden = !fs; if (fs) { const on = fs.classList.contains('on') || fs.getAttribute('aria-pressed') === 'true'; starBtn.setAttribute('aria-pressed', String(on)); starBtn.setAttribute('aria-label', on ? 'In your Custom flow' : 'Add to Custom flow'); }
+    rulesBtn.hidden = !fp;
+    nxBtn.hidden = home || !nextAid() || curKey() === 'faqs';
+    act.hidden = false;
+    H.classList.toggle('iph-noact', nxBtn.hidden && starBtn.hidden && rulesBtn.hidden);
+  }
+  const nextAid = () => { const fn = pageFn(), s = secsOf(fn), ci = s.findIndex(x => x.sid === curSid); if (ci >= 0 && s[ci + 1]) return s[ci + 1].aid; const pi = PAGES.findIndex(p => p[0] === fn); if (pi >= 0 && PAGES[pi + 1]) { const n = secsOf(PAGES[pi + 1][0]); return n[0] && n[0].aid; } return null; };
+  let moreSheet = null;
+  function openMore() {
+    const e = blocks.get(curKey()); if (!e) return;
+    const d = document.createElement('div'); d.className = 'iph-rd';
+    const upd = () => { const tmp = document.createElement('div'); tmp.innerHTML = e.el.innerHTML; tmp.querySelectorAll('.ov').forEach(x => x.classList.remove('ov'));
+      const a = document.activeElement; if (a && d.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && d.childElementCount) { patch(d, tmp); return; }   // (typing in the sheet: keep the field)
+      const sc = [...d.querySelectorAll('.r-ctrack, .r-yrs')].map(x => x.scrollLeft); d.innerHTML = tmp.innerHTML; d.querySelectorAll('.r-ctrack, .r-yrs').forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; }); };
+    upd(); moreSheet = { sid: curKey(), upd };
+    sheet(secName(pageFn(), curSid) || 'More', d, 'large', () => { moreSheet = null; });
+  }
+
+  // ---------- events ----------
+  const on = (sel, f) => document.addEventListener('click', e => { const t = e.target.closest && e.target.closest(sel); if (t) { e.preventDefault(); f(t, e); } });
+  on('.iph-back', () => { closeSheets(); doBack(); });
+  on('#iphBar .iph-rback', () => { closeSheets(); doBack(); });
+  on('.iph-wm', () => { closeSheets(); goHome(); });
+  on('.iph-title', () => sectionsSheet());
+  on('.iph-pill.g', () => { closeSheets(); clickGuide(); });
+  on('.iph-pill.o', () => clickOnboard());
+  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.classList.contains('iph-rback')) return;
+    try { B().haptic('select'); } catch (x) {}
+    if (b.dataset.k === 'menu') { closeSheets(); B().menu(); return; }
+    const fn = b.dataset.fn; if (fn === pageFn()) { if (fn === 'FAQs.dc.html') { read.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); return; } pageSheet(fn); } else goPage(fn); });
+  moreBtn.addEventListener('click', openMore);
+  nxBtn.addEventListener('click', () => goAid(nextAid()));
+  starBtn.addEventListener('click', () => { const s = curSec(), b = s && s.querySelector('.favw .fstar'); if (b) b.click(); setTimeout(chrome, 60); });
+  rulesBtn.addEventListener('click', () => { const s = curSec(), b = s && s.querySelector('.favw .ffp'); if (b) b.click(); });
+  // keep in step with the app: page changes, overlays, the menu
+  addEventListener('fr:state', e => { const d = e.detail || {}; if (d.machine === 'nav' && d.to === 'idle') { observe(); show(); } if (d.machine === 'ui') { chrome(); if (d.to === 'menu') setTimeout(menuSheet, 0); } if (d.machine === 'flow') setTimeout(() => { ioL = null; observe(); show(); }, 400); });
+  addEventListener('iph:layout', () => { requestAnimationFrame(() => { show(); fitBlock(); }); });
+  addEventListener('hashchange', () => setTimeout(chrome, 50));
+  // edge swipe from the left 20px: Back (never a horizontal swipe zone there)
+  // (the gesture is ours from the first move: the board's page swipe never sees it, so it can't turn into "previous page")
+  { let es = null;
+    const open = () => !!document.querySelector('.iph-sheet, .dw.on, .dw.iph-dw');
+    addEventListener('pointerdown', e => { es = null; if (e.pointerType === 'mouse' || e.clientX > 24 || open()) return; es = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false, own: !(e.target && e.target.closest && e.target.closest('.iph-ui')) }; }, { capture: true, passive: true });
+    addEventListener('pointermove', e => { if (!es || e.pointerId !== es.id) return; if (es.own) e.stopPropagation(); if (es.done) return; const dx = e.clientX - es.x, dy = e.clientY - es.y; if (Math.abs(dx) > 6) es.mv = true;
+      if (Math.abs(dy) > 30 && Math.abs(dy) > dx) { es = null; return; } if (dx > 70) { es.done = true; if (canBack()) { try { B().haptic('select'); } catch (x) {} doBack(); } } }, { capture: true, passive: true });
+    const end = e => { if (es && e.pointerId === es.id) { if (es.own && es.mv) e.stopPropagation(); es = null; } };
+    addEventListener('pointerup', end, { capture: true, passive: true }); addEventListener('pointercancel', end, { capture: true, passive: true }); }
+
+  // ---------- the menu (.dw) as a sheet: a header, Go to (the iPad side bar), then the app's own menu ----------
+  function goItems() {
+    try { if (window.SHPNav && SHPNav.iphItems) return SHPNav.iphItems(); } catch (e) {}
+    const r = document.querySelector('.shpn-rail'); if (!r) return [];
+    const its = [...r.querySelectorAll('.shpn-rapps > .shpn-ra')].map(b => ({ label: (b.querySelector('.shpn-rn') || b).textContent.trim(), icon: (b.querySelector('.shpn-ri') || {}).innerHTML || '', active: b.classList.contains('shpn-ron'), badge: 0, run: () => b.click() }));
+    const an = r.querySelector('.shpn-rann'); if (an) { const bd = an.querySelector('.shpn-rbdg'); const ic = an.cloneNode(true); const x = ic.querySelector('.shpn-rbdg'); if (x) x.remove(); its.push({ label: 'Announcements', icon: ic.innerHTML, badge: bd ? bd.textContent.trim() : '', run: () => an.click() }); }
+    const me = r.querySelector('.shpn-rme'); if (me) { const im = me.querySelector('img'); its.push({ label: 'Settings', icon: im ? '<img alt="" src="' + esc(im.getAttribute('src')) + '">' : '<span class="ini">' + esc(me.textContent.trim().slice(0, 1) || '•') + '</span>', run: () => me.click() }); }
+    return its;
+  }
+  function menuSheet() {
+    const m = B().menuEl(); if (!m || m.__iph) return; m.__iph = 1;
+    const pn = m.querySelector('.dw-panel'); if (!pn) return;
+    m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'iphMenuT');
+    const X = pn.querySelector('.dw-x'), grab = pn.querySelector('.dw-grab');
+    const hd = document.createElement('div'); hd.className = 'iph-dwh'; hd.innerHTML = '<h2 id="iphMenuT" tabindex="-1">Menu</h2>'; if (X) hd.appendChild(X);
+    const go = document.createElement('div'); go.className = 'iph-goto';
+    const its = goItems();
+    go.innerHTML = '<h3>Go to</h3><div class="g">' + its.map((it, i) => '<button type="button" class="iph-press' + (it.active ? ' on' : '') + '" data-i="' + i + '"' + (it.badge ? ' aria-label="' + esc(it.label + ', ' + it.badge + ' new') + '"' : '') + '><span class="gi">' + (typeof it.icon === 'string' ? it.icon : '') + '</span><span class="gn">' + esc(it.label) + '</span>' + (it.badge ? '<i class="bd">' + esc(it.badge) + '</i>' : '') + '</button>').join('') + '</div>';
+    go.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || b.__dragged) return; e.stopPropagation(); const it = its[+b.dataset.i]; B().closeMenu(true); setTimeout(() => it.run(), 30); });
+    const lab = document.createElement('h3'); lab.className = 'iph-dwlab'; lab.textContent = 'Fast Recruit';
+    if (grab) pn.insertBefore(grab, pn.firstChild);
+    pn.insertBefore(hd, grab ? grab.nextSibling : pn.firstChild);
+    hd.after(go); go.after(lab);
+    // the screen preview (spec 2.3): a 96px thumbnail at the start of the focused row; hold any row to preview it there. The switch in the header hides them (shpc_dwpv, as on iPad)
+    const pvOn = () => !H.classList.contains('shpn-nopv');
+    try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'iph-pvsw'; sw.setAttribute('role', 'switch'); sw.innerHTML = '<span>Previews</span><i aria-hidden="true"></i>';
+    const swSet = () => sw.setAttribute('aria-checked', String(pvOn())); swSet();
+    sw.addEventListener('click', e => { e.stopPropagation(); const off = pvOn(); H.classList.toggle('shpn-nopv', off); try { localStorage.setItem('shpc_dwpv', off ? '0' : '1'); } catch (x) {} swSet(); if (!off) thumb(focusRow()); });
+    hd.insertBefore(sw, X && X.parentElement === hd ? X : null);
+    const PB = B().P().boards || {};
+    const thumb = row => { pn.querySelectorAll('.iph-pvth').forEach(t => t.remove()); if (!row || !pvOn()) return;
+      const s = row.querySelector('.dw-s'), g = row.closest('.dw-grp'); if (!s || !g) return; const fn = g.dataset.fn, bd = PB[fn], ss = bd && bd.sections; if (!ss || !ss.length) return;
+      const ni = ss.findIndex(x => x.aid === s.dataset.aid), n = ss.length; if (ni < 0) return;
+      const t = document.createElement('span'); t.className = 'iph-pvth'; t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'Open ' + (s.textContent || '').trim()); t.dataset.aid = s.dataset.aid;
+      t.style.backgroundImage = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")'; t.style.backgroundSize = '100% ' + (n * 100) + '%'; t.style.backgroundPosition = '0 ' + (n > 1 ? (ni / (n - 1) * 100) : 0) + '%';
+      row.insertBefore(t, s); };
+    const focusRow = () => { const c = pn.querySelector('.dw-s.cur'); return c ? c.closest('.dw-row') : null; };
+    const pvFiles = new Set(['Why-Vivint.dc.html', 'Experience.dc.html', 'Opportunity.dc.html']);   // (pages with a picture strip)
+    const thumbIf = row => { const g = row && row.closest('.dw-grp'); if (g && pvFiles.has(g.dataset.fn)) thumb(row); };
+    requestAnimationFrame(() => thumbIf(focusRow()));
+    new MutationObserver(() => { if (!pn.querySelector('.iph-pvth')) thumbIf(focusRow()); }).observe(pn.querySelector('.dw-list') || pn, { childList: true });
+    { let ht = 0, hx = null; const clear = () => { clearTimeout(ht); ht = 0; hx = null; };
+      pn.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('.dw-s'); if (!s || m.classList.contains('edit')) return; hx = { x: e.clientX, y: e.clientY }; ht = setTimeout(() => { ht = 0; const row = s.closest('.dw-row'); thumbIf(row); if (row && row.querySelector('.iph-pvth')) { try { B().haptic('select'); } catch (x) {} s.__pv = performance.now(); } }, 420); });
+      pn.addEventListener('pointermove', e => { if (hx && Math.hypot(e.clientX - hx.x, e.clientY - hx.y) > 10) clear(); });
+      pn.addEventListener('pointerup', clear); pn.addEventListener('pointercancel', clear);
+      pn.addEventListener('click', e => { const s = e.target.closest && e.target.closest('.dw-s'); if (s && s.__pv && performance.now() - s.__pv < 900) { s.__pv = 0; e.preventDefault(); e.stopPropagation(); return; }   // (a hold previews; it doesn't also open)
+        const t = e.target.closest && e.target.closest('.iph-pvth'); if (t) { e.preventDefault(); e.stopPropagation(); B().closeMenu(true); setTimeout(() => B().go(t.dataset.aid), 30); } }, true); }
+    // drag down on the header closes it (follows the finger; a flick closes)
+    let d = null;
+    const dn = e => { d = { y: e.clientY, t: performance.now(), id: e.pointerId }; m.classList.add('drag'); };
+    const mv = e => { if (!d || e.pointerId !== d.id) return; const dy = Math.max(0, e.clientY - d.y); pn.style.setProperty('transform', 'translateY(' + dy + 'px)', 'important'); d.dy = dy; };
+    const up = e => { if (!d) return; const v = (d.dy || 0) / Math.max(1, performance.now() - d.t); m.classList.remove('drag'); pn.style.removeProperty('transform'); if ((d.dy || 0) > 120 || v > 0.5) B().closeMenu(); d = null; };
+    [hd, grab].filter(Boolean).forEach(n => { n.addEventListener('pointerdown', dn); n.addEventListener('pointermove', mv); n.addEventListener('pointerup', up); n.addEventListener('pointercancel', up); });
+    // hold and drag a Go to tile to reorder (the shared nav saves the order when it can)
+    if (window.SHPNav && SHPNav.iphReorder) {
+      let hold = null; go.addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (!b) return; hold = setTimeout(() => { b.classList.add('drag'); hold = { b }; }, 420); }, true);
+      go.addEventListener('pointerup', () => { if (hold && hold.b) { const ks = [...go.querySelectorAll('[data-i]')].map(x => its[+x.dataset.i].key).filter(Boolean); try { SHPNav.iphReorder(ks); } catch (e) {} hold.b.classList.remove('drag'); hold.b.__dragged = 1; setTimeout(() => { hold = null; }, 0); } else clearTimeout(hold); });
+      go.addEventListener('pointermove', e => { if (!hold || !hold.b) return; const t = document.elementFromPoint(e.clientX, e.clientY), o = t && t.closest('[data-i]'); if (o && o !== hold.b && o.parentElement === hold.b.parentElement) { const r = o.getBoundingClientRect(); o.parentElement.insertBefore(hold.b, e.clientX > r.left + r.width / 2 ? o.nextSibling : o); } });
+    }
+    requestAnimationFrame(() => { const h = hd.querySelector('h2'); if (h) h.focus({ preventScroll: true }); });
+  }
+
+  // ---------- Recruiting guide (R2): a sheet built from the guide board's own steps ----------
+  let gs = null;
+  window.__iphGuideClose = () => { if (gs) { const s = gs; gs = null; try { s.close(); } catch (e) {} } };
+  window.__iphGuide = (L, close) => {
+    const steps = [...L.querySelectorAll('[data-name="Guide step"]')]; if (!steps.length) return false;
+    const labs = steps.map((st, i) => { const e = st.firstElementChild; return ((e && e.textContent.trim()) || ('Step ' + (i + 1))).replace(/^step\s*\d+\s*[·:\-–—]\s*/i, ''); });
+    const w = document.createElement('div'); w.className = 'g-wrap';
+    w.innerHTML = '<div class="g-chips" role="tablist" aria-label="Guide steps">' + labs.map((l, i) => '<button type="button" role="tab" aria-selected="false" data-i="' + i + '"><b>' + (i + 1) + '</b>' + esc(l) + '</button>').join('') + '</div>'
+      + '<div class="g-body iph-rd" role="tabpanel" aria-live="polite"></div><div class="g-nav"><button type="button" class="pv iph-press" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="nx iph-press"></button></div>';
+    const body = w.querySelector('.g-body'), chips = [...w.querySelectorAll('.g-chips button')], pv = w.querySelector('.pv'), nx = w.querySelector('.nx');
+    let cur = -1;
+    const set = i => { i = Math.max(0, Math.min(steps.length - 1, i)); if (i === cur) return; cur = i;
+      const its = phRead(steps[i], 1); if (its.length && /^step\b/i.test(its[0].text || '')) its.shift(); if (its.length && (its[0].text || '').trim().toLowerCase() === labs[i].trim().toLowerCase()) its.shift();   /* (its eyebrow repeats the step name shown above) */
+      render(its, body); body.insertAdjacentHTML('afterbegin', '<p class="r-caps">Step ' + (i + 1) + ' of ' + steps.length + '</p><h3 class="r-title2">' + esc(labs[i]) + '</h3>');
+      body.classList.remove('iph-blk'); [...body.children].forEach(c => c.style.animation = RM() ? '' : 'iphIn var(--m-page) var(--e-out) both');
+      chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-selected', String(k === i)); });
+      const c = chips[i]; const row = c.parentElement; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' }); else c.scrollIntoView({ block: 'nearest' });
+      pv.disabled = i === 0; nx.disabled = i === steps.length - 1; nx.textContent = i < steps.length - 1 ? 'Next: ' + labs[i + 1] : 'Last step';
+      const sc = w.closest('.iph-sbody'); if (sc) sc.scrollTop = 0; };
+    w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) set(+b.dataset.i); else if (b === pv) set(cur - 1); else if (b === nx) set(cur + 1); });
+    gs = sheet('Recruiting guide', w, 'large', () => { if (gs) { gs = null; close(); } else close(); }, 'g-sheet');
+    const s0 = gs; gs = s0; set(0);
+    { const cr = w.querySelector('.g-chips'), fd = () => cr.classList.toggle('fd', H.classList.contains('iph-l') && cr.scrollHeight - cr.clientHeight - cr.scrollTop > 4);   // (sideways: a fade says the steps go on below)
+      cr.addEventListener('scroll', fd, { passive: true }); requestAnimationFrame(fd); setTimeout(fd, 400); }
+    return true;
+  };
+
+  // ---------- boot ----------
+  const start = () => { if (!B()) { setTimeout(start, 120); return; } mount(); observe(); show(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  setInterval(() => { if (document.visibilityState !== 'visible' || !B()) return; if (layer() !== ioL) { observe(); show(); } else chrome(); }, 1500);   // (a safety net; the events above do the work)
 })();
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const up = () => { try { const u = r.update(); u && u.catch && u.catch(() => {}); } catch (_) {} }; up(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') up(); }); }).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); });</script>
