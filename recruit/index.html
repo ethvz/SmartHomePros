@@ -6584,7 +6584,7 @@ html.iph.iph-l #iphAct .sp, html.iph.iph-l #iphAct .more { display: none; }
 
 /* sheets built by the iPhone shell */
 html.iph .iph-sheet .iph-ui { color: var(--c-text); }
-html.iph .s-meta { margin: -6px 0 12px; font-size: var(--t-sub); color: var(--c-text2); }
+html.iph .s-meta { margin: 0 0 12px; font-size: var(--t-sub); color: var(--c-text2); }
 html.iph .s-grp + .s-grp { margin-top: 20px; }
 html.iph .s-gh { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
 html.iph .s-row { width: 100%; min-height: 52px; padding: 0 4px; border: 0; margin: 0; background: none; color: #fff; display: flex; align-items: center; gap: 12px; text-align: left; font-size: calc(17px * var(--iph-fs)); line-height: 1.25; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,.08); cursor: pointer; }
@@ -6600,52 +6600,52 @@ html.iph .iph-sheet .iph-rd { text-shadow: none; padding-top: 4px; }
 html.iph .iph-sheet .iph-rd .r-card { background: var(--c-surface2); }
 
 /* menu (.dw) as a bottom sheet: everything in one scrolling column */
-html.iph .dw.iph-dw { touch-action: pan-y; }
-html.iph .dw.iph-dw .dw-scrim { background: var(--c-scrim); }
-html.iph .dw.iph-dw .dw-panel { position: fixed !important; left: 0 !important; right: 0 !important; top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: 0 !important; width: auto !important; height: auto !important;
+html.iph:not(#iph_) .dw.iph-dw { touch-action: pan-y; }
+html.iph:not(#iph_) .dw.iph-dw .dw-scrim { background: var(--c-scrim); }
+html.iph:not(#iph_) .dw.iph-dw .dw-panel { position: fixed !important; left: 0 !important; right: 0 !important; top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: 0 !important; width: auto !important; height: auto !important;
   border-radius: 24px 24px 0 0; background: var(--c-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 -8px 40px rgba(0,0,0,.5);
   overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: block; padding: 0 var(--gut) calc(24px + env(safe-area-inset-bottom, 0px));
   clip-path: none !important; transform: translateY(100%) !important; transition: transform 260ms var(--e-in) !important; scrollbar-width: none; }
-html.iph.iph-l .dw.iph-dw .dw-panel { left: var(--rail-w) !important; right: env(safe-area-inset-right, 0px) !important; }
-html.iph .dw.iph-dw.on .dw-panel { transform: none !important; transition: transform var(--m-sheet) var(--e-sheet) !important; }
-html.iph .dw.iph-dw.drag .dw-panel { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { html.iph .dw.iph-dw .dw-panel, html.iph .dw.iph-dw.on .dw-panel { transform: none !important; opacity: 0; transition: opacity 150ms linear !important; } html.iph .dw.iph-dw.on .dw-panel { opacity: 1; } }
-html.iph .dw.iph-dw .dw-grab { position: sticky !important; display: block; top: 0; right: auto; left: auto; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,.3); }
-html.iph .dw.iph-dw .iph-dwh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; height: 52px; margin: 0 calc(var(--gut) * -1) 4px; padding: 0 8px 0 var(--gut); background: var(--c-surface); touch-action: none; }
-html.iph .dw.iph-dw .iph-dwh h2 { flex: 1; margin: 0; font-size: var(--t-title2); font-weight: 600; letter-spacing: -.005em; }
-html.iph .dw.iph-dw .dw-x { position: static !important; width: 44px !important; height: 44px !important; flex: none; background: none !important; }
-html.iph .dw.iph-dw .dw-x::before { content: ''; position: absolute; left: 7px; top: 7px; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface2); }
-html.iph .dw.iph-dw .dw-x { position: relative !important; }
-html.iph .dw.iph-dw .dw-x i { width: 14px; margin-left: -7px; }
-html.iph .dw.iph-dw .dw-head, html.iph .dw.iph-dw .dw-in { position: static !important; inset: auto !important; width: auto !important; height: auto !important; padding: 0 !important; }
-html.iph .dw.iph-dw .dw-head { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 20px 0 12px; }
-html.iph .dw.iph-dw .dw-pill { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
-html.iph .dw.iph-dw .dw-pill.on { background: rgba(5,229,175,.18); border-color: transparent; }
-html.iph .dw.iph-dw .dw-pill.dw-flow { background: var(--c-surface2); padding: 0 14px; }
-html.iph .dw.iph-dw .dw-tools { gap: 8px; margin: 0 0 8px; }
-html.iph .dw.iph-dw .dw-seg { padding: 4px; border-radius: 999px; background: var(--c-surface2); }
-html.iph .dw.iph-dw .dw-seg button { height: 36px; min-width: 52px; border-radius: 999px; font-size: var(--t-label); position: relative; }
-html.iph .dw.iph-dw .dw-seg button::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
-html.iph .dw.iph-dw .dw-seg button.on { background: var(--c-accent); color: #000; box-shadow: none; }
-html.iph .dw.iph-dw .dw-seg button.on svg { fill: #000; }
-html.iph .dw.iph-dw :is(.dw-ed, .dw-reset) { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
-html.iph .dw.iph-dw.edit .dw-ed { background: var(--c-accent); color: #000; }
-html.iph .dw.iph-dw .dw-all { height: 36px; padding: 0 14px; font-size: var(--t-label); border-radius: 999px; }
-html.iph .dw.iph-dw .dw-main { display: block; margin: 0; }
-html.iph .dw.iph-dw .dw-list { overflow: visible; -webkit-mask-image: none; mask-image: none; margin: 0; padding: 0; }
-html.iph .dw.iph-dw .dw-pt { min-height: 52px; font-size: var(--t-title2) !important; font-weight: 600; padding: 4px 0; }
-html.iph .dw.iph-dw .dw-s { min-height: 52px; font-size: calc(17px * var(--iph-fs)); font-weight: 500; }
-html.iph .dw.iph-dw .dw-s.soon::after { font-size: 11px; padding: 4px 8px; border: 0; background: rgba(5,229,175,.14); }
-html.iph .dw.iph-dw .dw-st { width: 44px; height: 44px; }
-html.iph .dw.iph-dw .dw-st svg { width: 20px; height: 20px; }
-html.iph .dw.iph-dw .dw-grip { height: 44px; }
-html.iph .dw.iph-dw.edit .dw-grip { width: 44px; margin-right: 0; }
-html.iph .dw.iph-dw.edit .dw-rail { padding-left: 0; }
-html.iph .dw.iph-dw .dw-foot { display: flex !important; flex-direction: column; gap: 0; margin-top: 20px; padding-top: 8px; }
-html.iph .dw.iph-dw .dw-foot .dw-u { display: flex !important; width: 100%; height: 48px; justify-content: flex-start; padding: 0 4px; border-radius: 0; background: none; gap: 14px; font-size: var(--t-head); font-weight: 500; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
-html.iph .dw.iph-dw .dw-foot .dw-u svg { width: 22px; height: 22px; }
-html.iph .dw.iph-dw .dw-foot .dw-app { display: none !important; }
-html.iph .dw.iph-dw .dw-pv { display: none !important; }
+html.iph.iph-l:not(#iph_) .dw.iph-dw .dw-panel { left: var(--rail-w) !important; right: env(safe-area-inset-right, 0px) !important; }
+html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { transform: none !important; transition: transform var(--m-sheet) var(--e-sheet) !important; }
+html.iph:not(#iph_) .dw.iph-dw.drag .dw-panel { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { html.iph:not(#iph_) .dw.iph-dw .dw-panel, html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { transform: none !important; opacity: 0; transition: opacity 150ms linear !important; } html.iph:not(#iph_) .dw.iph-dw.on .dw-panel { opacity: 1; } }
+html.iph:not(#iph_) .dw.iph-dw .dw-grab { position: sticky !important; display: block; top: 0; right: auto; left: auto; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,.3); }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; height: 52px; margin: 0 calc(var(--gut) * -1) 4px; padding: 0 8px 0 var(--gut); background: var(--c-surface); touch-action: none; }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh h2 { flex: 1; margin: 0; font-size: var(--t-title2); font-weight: 600; letter-spacing: -.005em; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { position: static !important; width: 44px !important; height: 44px !important; flex: none; background: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x::before { content: ''; position: absolute; left: 7px; top: 7px; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { position: relative !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x i { width: 14px; margin-left: -7px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-head, html.iph:not(#iph_) .dw.iph-dw .dw-in { position: static !important; inset: auto !important; width: auto !important; height: auto !important; padding: 0 !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-head { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 20px 0 12px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill.on { background: rgba(5,229,175,.18); border-color: transparent; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pill.dw-flow { background: var(--c-surface2); padding: 0 14px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-tools { gap: 8px; margin: 0 0 8px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg { padding: 4px; border-radius: 999px; background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button { height: 36px; min-width: 52px; border-radius: 999px; font-size: var(--t-label); position: relative; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button.on { background: var(--c-accent); color: #000; box-shadow: none; }
+html.iph:not(#iph_) .dw.iph-dw .dw-seg button.on svg { fill: #000; }
+html.iph:not(#iph_) .dw.iph-dw :is(.dw-ed, .dw-reset) { height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--t-label); background: var(--c-surface2); }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-ed { background: var(--c-accent); color: #000; }
+html.iph:not(#iph_) .dw.iph-dw .dw-all { height: 36px; padding: 0 14px; font-size: var(--t-label); border-radius: 999px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-main { display: block; margin: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-list { overflow: visible; -webkit-mask-image: none; mask-image: none; margin: 0; padding: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pt { min-height: 52px; font-size: var(--t-title2) !important; font-weight: 600; padding: 4px 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-s { min-height: 52px; font-size: calc(17px * var(--iph-fs)); font-weight: 500; }
+html.iph:not(#iph_) .dw.iph-dw .dw-s.soon::after { font-size: 11px; padding: 4px 8px; border: 0; background: rgba(5,229,175,.14); }
+html.iph:not(#iph_) .dw.iph-dw .dw-st { width: 44px; height: 44px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-st svg { width: 20px; height: 20px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-grip { height: 44px; }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-grip { width: 44px; margin-right: 0; }
+html.iph:not(#iph_) .dw.iph-dw.edit .dw-rail { padding-left: 0; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot { display: flex !important; flex-direction: column; gap: 0; margin-top: 20px; padding-top: 8px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-u { display: flex !important; width: 100%; height: 48px; justify-content: flex-start; padding: 0 4px; border-radius: 0; background: none; gap: 14px; font-size: var(--t-head); font-weight: 500; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-u svg { width: 22px; height: 22px; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-app { display: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-pv { display: none !important; }
 /* Go to: the iPad side bar's items, in its order */
 html.iph .iph-goto { margin: 4px 0 8px; }
 html.iph .iph-goto h3, html.iph .iph-dwlab { margin: 16px 0 8px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
@@ -6687,6 +6687,26 @@ html.iph .iph-lhd .iph-back { display: none !important; }
 html.iph.frplay :is(#iphBar, #iphTop, #iphAct, #iphRead) { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s ease; }
 /* house rule: never a fill and a ring together (old star column, kept for any view that still shows it) */
 html.iph #phdr .ph-fav button.on { border-color: transparent; }
+/* shpnav's phone menu rules (side bar beside the menu, fixed widths) stand down on iPhone: the menu is a full sheet */
+html.iph:not(#iph_) .shpn-rail { visibility: hidden !important; transform: translateX(-200vw) !important; transition: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-panel { padding: 0 var(--gut) calc(env(safe-area-inset-bottom, 0px) + 24px) !important; border-radius: 16px 16px 0 0 !important; box-shadow: 0 -8px 40px rgba(0,0,0,.5) !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-in { display: block !important; flex: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-main { flex: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .dw-foot { position: static !important; margin-top: 16px; }
+html.iph .iph-go span, html.iph .iph-go b { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+html.iph .iph-goto button > :not(.gi) { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; letter-spacing: -.01em; }
+html.iph .r-faq .r-frow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 8px 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); font-size: calc(15px * var(--iph-fs)); line-height: 20px; color: var(--c-text2); }
+html.iph .r-faq .r-frow span:first-child { color: #fff; font-weight: 500; }
+html.iph:not(#iph_) .dw.iph-dw .dw-x { display: flex !important; align-items: center; justify-content: center; }
+html.iph:not(#iph_) .dw.iph-dw .shpn-dwb > :not(.shpn-pvt) { display: none !important; }
+html.iph:not(#iph_) .dw.iph-dw .shpn-dwb:not(:has(.shpn-pvt)) { display: none !important; }
+html.iph .r-faq .r-frow span:first-child { grid-column: span 2; }
+html.iph .r-faq .r-frow span { overflow-wrap: anywhere; }
+html.iph .iph-goto .gi svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.iph .iph-goto .gi svg .f { fill: currentColor; stroke: none; }
+/* landscape FAQs: no photo, so the answers take the whole width (centred column) */
+html.iph.iph-l #iphRead.faq { left: var(--rail-w); }
+html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
 </style>
 <script id="iphjs">
 /* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
@@ -6800,17 +6820,17 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
   const isGreen = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return false; const p = m[1].split(/[ ,/]+/).map(parseFloat); return p[1] > 150 && p[1] > p[0] * 1.6 && p[1] > p[2] * 1.05; };
   const SKIP = 'script,style,svg,.lbg,.favpin,[data-name="Header"],nav,[aria-hidden="true"],[data-name="Year mark"],[data-name*="marquee" i]';
   const CTL = 'button,a[href],a[aria-label],[role="button"],input,select,textarea';
-  function hiddenIn(el, sec, memo) {   // display:none / opacity 0 / visibility hidden between here and the section's content root
+  function hiddenIn(el, sec, memo, noOp) {   // display:none / opacity 0 / visibility hidden between here and the section's content root
     for (let n = el; n && n !== sec; n = n.parentElement) {
       if (memo.has(n)) { if (memo.get(n)) return true; continue; }
       const cs = getComputedStyle(n), top = n.parentElement === sec;   // (the section's own children are faded out by the iPhone layer itself: only display / visibility count there)
-      const h = cs.display === 'none' || cs.visibility === 'hidden' || (!top && parseFloat(cs.opacity) < 0.05);
+      const h = cs.display === 'none' || (!noOp && (cs.visibility === 'hidden' || (!top && parseFloat(cs.opacity) < 0.05)));   // (noOp: a guide step reads its hidden reveal states too)
       memo.set(n, h); if (h) return true;
     }
     return false;
   }
   const blockOf = (t, sec) => { let e = t.parentElement; while (e && e !== sec && e.parentElement && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== sec) e = e.parentElement; return e; };
-  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const c = getComputedStyle(n).color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
+  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
   const roleOf = (fs, fw, a, txt, caps) => {
     const numeric = /^[\s$€£+~<>≈%.,0-9∞×x/-]+[kKmM%+]?$/.test(txt) && /[0-9∞]/.test(txt);
     if (numeric && fs >= 36) return 'stat';
@@ -6822,17 +6842,17 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
     return a < 0.8 ? 'sub' : 'body';
   };
   // read a section into items: [{k: role|'btn'|'in', g: group element, html, ...}] in DOM order
-  function phRead(sec) {
-    const items = [], memo = new Map(), seenB = new Set(), seenC = new Set();
+  function phRead(sec, noOp) {
+    const items = [], memo = new Map(), seenB = new Set(), seenC = new Set(), darkG = new Set();
     const root = sec.querySelector('.pcont') ? sec : sec;
     const walk = el => {
       for (const n of el.children) {
         if (n.matches(SKIP)) continue;
-        if (n.matches(CTL)) { if (!seenC.has(n) && !hiddenIn(n, sec, memo)) { seenC.add(n); items.push(ctl(n)); } continue; }
+        if (n.matches(CTL)) { if (!seenC.has(n) && !hiddenIn(n, sec, memo, noOp)) { seenC.add(n); items.push(ctl(n)); } continue; }
         const t = [...n.childNodes].find(c => c.nodeType === 3 && c.textContent.trim());
         if (t) {
           const b = blockOf(t, sec) || n;
-          if (!seenB.has(b) && !hiddenIn(b, sec, memo)) { seenB.add(b); const it = txt(b); if (it) items.push(it); }
+          if (!seenB.has(b) && !hiddenIn(b, sec, memo, noOp)) { seenB.add(b); const it = txt(b); if (it) items.push(it); }
           if (b === n || b.contains(n)) continue;
         }
         walk(n);
@@ -6841,7 +6861,7 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
     const txt = b => {
       const cs = getComputedStyle(b), fs = parseFloat(cs.fontSize) || 16, fw = parseFloat(cs.fontWeight) || 400, a = alpha(cs.color) * (parseFloat(cs.opacity) || 1), text = b.textContent.replace(/\s+/g, ' ').trim();
       if (!text || a < 0.15) return null;
-      if (lum(cs.color) < 0.3 && alpha(cs.color) > 0.3) return null;   // dark type on a light card: a drawn graphic (boarding pass, ticket), not reading copy
+      if (lum(cs.color) < 0.3 && alpha(cs.color) > 0.3) { const dg = b.closest('[data-name]'); if (dg && dg !== sec && sec.contains(dg) && dg.textContent.length < 400) darkG.add(dg); return null; }   // dark type on a light card: a drawn graphic (boarding pass, ticket), not reading copy
       const caps = cs.textTransform === 'uppercase' || (parseFloat(cs.letterSpacing) || 0) > fs * 0.06;
       const g = b.closest('[data-name]'); return { k: g && /eyebrow|kicker|overline/i.test(g.dataset.name) ? 'caps' : roleOf(fs, fw, a, text, caps), g: g && sec.contains(g) ? g : null, html: inlineHtml(b, cs.color), text, green: isGreen(cs.color), src: b };
     };
@@ -6853,6 +6873,7 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
       return { k: 'btn', el: n, label: label || al, al, cells, on, img: img ? (img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '') : '', g: n.closest('[data-name]') };
     };
     walk(root);
+    if (darkG.size) { const ds = [...darkG]; return items.filter(it => { const e = it.src || it.el; return !ds.some(d => d.contains(e)); }); }   // (a drawn card with dark type: none of its words, light ones included)
     return items;
   }
   // items -> real-pixel HTML (groups become rows, stat grids, cards, segmented toggles, tables)
@@ -6927,16 +6948,23 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
   // special sections (PHR): a hand-built block instead of the generic reader
   const PHR = {
     faqs(sec, box) {
-      const qs = [...sec.querySelectorAll('button[aria-expanded]')].map(b => { const a = b.nextElementSibling; return { q: (b.querySelector('span') || b).textContent.trim(), a: a ? [...a.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim()).map(e => e.textContent.trim()) : [] }; }).filter(x => x.q);
+      const qs = [...sec.querySelectorAll('button[aria-expanded]')].map(b => { const a = b.nextElementSibling; return { q: (b.querySelector('span') || b).textContent.trim(), a: a ? faqRows(a) : [] }; }).filter(x => x.q);
       const hd = [...sec.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('button') && !e.closest('.favpin')).slice(0, 2).map(e => e.textContent.trim());
       box.innerHTML = '<p class="r-caps">' + esc(hd[0] || 'FAQs') + '</p><h2 class="r-display">' + esc(hd[1] || 'We’ve got answers.') + '</h2><div class="r-gap">'
-        + qs.map((x, i) => '<div class="r-faq"><button type="button" aria-expanded="false" aria-controls="iphfa' + i + '"><span>' + esc(x.q) + '</span><i>' + IC.plus.replace('<svg ', '<svg aria-hidden="true" ') + '</i></button><div id="iphfa' + i + '" role="region">' + x.a.map(t => '<p>' + esc(t) + '</p>').join('') + '</div></div>').join('') + '</div>';
+        + qs.map((x, i) => '<div class="r-faq"><button type="button" aria-expanded="false" aria-controls="iphfa' + i + '"><span>' + esc(x.q) + '</span><i>' + IC.plus.replace('<svg ', '<svg aria-hidden="true" ') + '</i></button><div id="iphfa' + i + '" role="region">' + x.a.map(r => typeof r === 'string' ? '<p>' + esc(r) + '</p>' : '<div class="r-frow">' + r.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>').join('') + '</div></div>').join('') + '</div>';
       box.querySelectorAll('.r-faq > button').forEach(b => b.addEventListener('click', () => { const it = b.parentElement, on = !it.classList.contains('on');
         box.querySelectorAll('.r-faq.on').forEach(o => { o.classList.remove('on'); o.firstElementChild.setAttribute('aria-expanded', 'false'); });
         if (on) { it.classList.add('on'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => { const r = it.getBoundingClientRect(); if (r.bottom > innerHeight - 100) it.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }); } }));
       return 'full';
     }
   };
+  function faqRows(a) {   // leaves in reading order; short ones sharing a parent (a drawn table row) stay together
+    const ls = [...a.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim()), out = [];
+    for (let i = 0; i < ls.length;) { let j = i + 1; while (j < ls.length && ls[j].parentElement === ls[i].parentElement) j++;
+      const g = ls.slice(i, j).map(e => e.textContent.replace(/\s+/g, ' ').trim());
+      if (g.length >= 2 && g.length <= 4 && g.every(t => t.length < 40)) out.push(g); else g.forEach(t => out.push(t)); i = j; }
+    return out;
+  }
   function homeBlock(box) {
     const L = layer(), mem = L && L.querySelector('.board [data-name="In memory"]'), mt = mem ? mem.textContent.replace(/\s+/g, ' ').trim() : '';
     const memo = mt && mt.length < 60 ? mt : 'In loving memory of Eli Randall';
@@ -7134,7 +7162,7 @@ html.iph #phdr .ph-fav button.on { border-color: transparent; }
     const body = w.querySelector('.g-body'), chips = [...w.querySelectorAll('.g-chips button')], pv = w.querySelector('.pv'), nx = w.querySelector('.nx');
     let cur = -1;
     const set = i => { i = Math.max(0, Math.min(steps.length - 1, i)); if (i === cur) return; cur = i;
-      const its = phRead(steps[i]); if (its.length && /^step\b/i.test(its[0].text || '')) its.shift();
+      const its = phRead(steps[i], 1); if (its.length && /^step\b/i.test(its[0].text || '')) its.shift();
       render(its, body); body.insertAdjacentHTML('afterbegin', '<p class="r-caps">Step ' + (i + 1) + ' of ' + steps.length + '</p><h3 class="r-title2">' + esc(labs[i]) + '</h3>');
       body.classList.remove('iph-blk'); [...body.children].forEach(c => c.style.animation = RM() ? '' : 'iphIn var(--m-page) var(--e-out) both');
       chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-selected', String(k === i)); });
