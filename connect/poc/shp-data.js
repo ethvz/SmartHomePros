@@ -483,7 +483,13 @@
       return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(), B().insights(days)]); }).then(function (r) {
         var lv = ROLES[me.role].lv, ps = lv >= 2 ? r[0].filter(function (p) { return !p.disabled; }) : scope(r[0]).concat([me]), x = r[1] || {};
         var by = {}; (x.users || []).forEach(function (u) { by[u.u] = u; });
-        x.people = ps.map(function (p) { var u = by[p.id] || {}; return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: u.last || null }; });
+        /* "last" is the later of the last day with logged time and the last sign-on (last_seen): time is only logged since Dec 2 and
+           only by up-to-date apps, so someone who clearly used the app must not show as "Never" */
+        var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
+        function dstr(t) { var d = new Date(t); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
+        x.people = ps.map(function (p) { var u = by[p.id] || {}, last = u.last || null, sd = p.lastSeen ? dstr(p.lastSeen) : null; if (sd && (!last || sd > last)) last = sd;
+          return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: last }; });
+        x.wk0 = dstr(fromDay(WK0).getTime() + 12 * 36e5);   /* this week's Monday */
         x.days = days; return x;
       });
     },

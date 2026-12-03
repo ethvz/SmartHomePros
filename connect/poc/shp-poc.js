@@ -622,7 +622,7 @@
       var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
       var hm = Math.max.apply(null, hrs.concat([1]));
       var devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
-      var quiet = P.filter(function (r) { return r.week === 0 && r.p.id !== ME.id; }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || a.p.n.localeCompare(b.p.n); });
+      var quiet = P.filter(function (r) { return r.week === 0 && !(r.last && x.wk0 && r.last >= x.wk0) && r.p.id !== ME.id; }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || a.p.n.localeCompare(b.p.n); });
       var topP = P.filter(function (r) { return r.week > 0; }).sort(function (a, b) { return b.week - a.week; }).slice(0, 10);
       body.innerHTML = kp +
         card('Active people per day', daily, 'wide') +
