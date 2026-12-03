@@ -486,6 +486,10 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 .shpn-ra .shpn-rn { font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
 .shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
 .shpn-ra.shpn-roff { opacity: .4; }
+.shpn-ra.shpn-rgap { margin-top: 8px; }   /* (a little air between the apps and Contacts / Calendar) */
+.shpn-ra.shpn-rhome { margin-bottom: 8px; }
+html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
+html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */

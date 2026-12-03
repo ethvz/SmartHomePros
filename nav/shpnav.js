@@ -718,6 +718,9 @@
     side: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M14.5 4.5v15"/><path class="rf" d="M14.5 4.5h2.5a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-2.5z"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+    dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/><rect x="13" y="10.5" width="7.5" height="10" rx="2"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
+    con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -760,7 +763,7 @@
   }
   /* Account settings and the gear menu open right over the app: the SHP page in a see-through frame (index.html?embed),
      kept loaded after the first use so it opens at once. The frame says when it's done (embed-close). */
-  var emb = null, embReady = false, embQ = null;
+  var emb = null, embReady = false, embQ = null, embK = '';
   function embOn() { return !!(emb && emb.classList.contains('on')); }
   function embGy() { var g = rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
   function embMake(k, gy, t) {
@@ -768,11 +771,12 @@
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
   function embOpen(k, t) {
-    if (embOn()) { embClose(); if (k !== 'social') return; }
+    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls')) return; }
+    embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
     else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
-    emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); backSync();
+    emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); H.setAttribute('data-shpn-emb', k); backSync();
   }
   function embClose(quiet) {
     if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
@@ -889,17 +893,19 @@
     if (railSync()) { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); }
   }
   function railGate() { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return G; }
+  /* the Dashboard, Contacts and Calendar: the same look as the apps, fixed in place (only the four apps reorder) */
+  function fixBtn(cls, n, label, ic) { return '<button type="button" class="shpn-ra shpn-rfix ' + cls + '" aria-label="' + label + '"><span class="shpn-ri">' + ic + '</span><span class="shpn-rn">' + n + '</span></button>'; }
   function makeRail() {
     rail = document.createElement('nav'); rail.className = 'shpn-rail'; rail.setAttribute('aria-label', 'Smart Home Pros');
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
-      + btn('shpn-rhome', APP === 'home' ? 'Top of the page' : 'Dashboard', RI.house) + btn('shpn-rback', 'Back', RI.back) + '</div>'
-      + '<div class="shpn-rapps">' + appOrder().map(function (a) {
+      + btn('shpn-rback', 'Back', RI.back) + '</div>'
+      + '<div class="shpn-rapps">' + fixBtn('shpn-rhome', 'Dashboard', 'Dashboard', RI.dash) + appOrder().map(function (a) {
           var on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
           return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
             + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
-        }).join('') + '</div>'
+        }).join('') + fixBtn('shpn-rcon shpn-rgap', 'Contacts', 'Who to call', RI.con) + fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal) + '</div>'
       + '<div class="shpn-rbot"><button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
@@ -917,6 +923,8 @@
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
+      var dk = t.classList.contains('shpn-rcal') ? 'cal' : t.classList.contains('shpn-rcon') ? 'calls' : '';
+      if (dk) { e.preventDefault(); embOpen(dk); return; }   /* Contacts / Calendar open over the app (the Dashboard's own pages); tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
@@ -939,17 +947,17 @@
   }
   /* put the app buttons in the saved order (another tab or the Dashboard changed it) */
   function railReorder() { var box = rail && rail.querySelector('.shpn-rapps'); if (!box) return;
-    appOrder().forEach(function (a) { var el = box.querySelector('[data-ra="' + a.k + '"]'); if (el) box.appendChild(el); }); railCache(); }
+    var end = box.querySelector('.shpn-rcon'); appOrder().forEach(function (a) { var el = box.querySelector('[data-ra="' + a.k + '"]'); if (el) box.insertBefore(el, end); }); railCache(); }
   /* drag an app up or down the bar to reorder it (a tap still opens it); the Dashboard's tiles follow the same order */
   function railDrag() {
     var box = rail.querySelector('.shpn-rapps'), d = null, ate = 0;
-    function sibs() { return [].slice.call(box.querySelectorAll('.shpn-ra')); }
+    function sibs() { return [].slice.call(box.querySelectorAll('.shpn-ra[data-ra]')); }
     function flip(fn) { var b = sibs().filter(function (x) { return x !== d.el; }), r0 = b.map(function (x) { return x.getBoundingClientRect().top; }); fn();
       b.forEach(function (x, i) { var dy = r0[i] - x.getBoundingClientRect().top; if (!dy) return; x.style.transition = 'none'; x.style.transform = 'translateY(' + dy + 'px)';
         x.getBoundingClientRect(); x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; }); }
     function place() { var r = d.el.getBoundingClientRect(); d.el.style.transform = ''; var base = d.el.getBoundingClientRect().top; d.el.style.transform = 'translateY(' + (d.y - d.oy - base) + 'px) scale(1.08)'; void r; }
     box.addEventListener('pointerdown', function (e) {
-      var el = e.target.closest('.shpn-ra'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      var el = e.target.closest('.shpn-ra[data-ra]'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
       var r = el.getBoundingClientRect(); d = { el: el, id: e.pointerId, y0: e.clientY, y: e.clientY, oy: e.clientY - r.top, on: false,
         t: setTimeout(function () { if (d && !d.on) start(); }, 380) };   /* hold, or start moving, to pick it up */
     });

@@ -36,8 +36,10 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
   The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
-  the left edge. Top to bottom: hamburger (this page's menu), Vivint house (the Dashboard), back (only when there is somewhere to go
-  back to: the exact last place, see below); the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag to reorder); your photo
+  the left edge. Top: hamburger (this page's menu), back (only when there is somewhere to go back to: the exact last place, see
+  below). Centred: Dashboard, then the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag
+  to reorder), then Contacts and Calendar (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
+  app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
   full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
@@ -91,6 +93,9 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   hour of day, Dashboard taps (`SHPData.track`) and script errors; queued in `shpt_q`, sent each minute to rpc `shp_track` (table
   `usage_daily`), or kept in `shpd_ev` without a server. Admin > Insights (`insightsView` in shp-poc.js, rpc `shp_insights`) and the
   People rows (time today / this week / all time); Export makes a CSV.
+  Fast Recruit on iPads: every section photo fills the screen with no black fades; the only shade is a soft one behind the section
+  menu while it is open (the Background's ::after). Page changes keep the outgoing page's header on screen (a "ghost",
+  `destroyLayer(old, true)`) until the next page shows, and `__hdrRow` lines the new header up first, so the header never blinks.
   Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
   Feedback: every menu's Feedback link (`SHPNav.feedback`, the Dashboard's bar) opens one form (`feedbackSheet` in shp-poc.js, over
   the apps through the embed frame). `SHPFeedback` (nav/shpnav.js) adds the place, device model, screen, orientation, version and

@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-02', t: 'Contacts and Calendar in the bar', s: 'The side bar now has Dashboard, your apps, Contacts and Calendar, all centred. Contacts and Calendar open right over the app you are in.', go: 'shp:calls' },
   { d: '2026-12-02', t: 'Menu bar on iPhone', s: 'Upright iPhone menus show the side bar: X to close, Dashboard, Back, apps, Settings.', go: 'shp:settings' },
   { d: '2026-12-02', t: 'Back goes exactly back', s: 'Back returns to the exact page, tab or close-up you just left, even across apps and the Dashboard. The Vivint logo always takes you to the Dashboard.', go: 'pitch:home' },
   { d: '2026-12-02', t: 'Edge to edge', s: 'Pages run all the way to the top of the screen with no fades. On an upright iPad the header fits one row, and Sales rules sits beside the star in Fast Recruit.', go: 'recruit:job-description' },

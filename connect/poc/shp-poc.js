@@ -1349,18 +1349,22 @@
   var EMB = /[?&]embed=/.test(location.search);
   function embed() {
     var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
-    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v'); };
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .evp.on'); };
     function open(k, gy, t) {
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
       else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
       else if (k === 'feedback') { if (!$('.pz-sh.on.fbs')) { if ($('.gmenu.on')) window.shpcGear(); feedbackSheet(); } }
       else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
+      else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: the Dashboard's own full pages */
+        if ($('.gmenu.on')) window.shpcGear();
+        var tries = 0, go = function () { if (window.shpcPage && (k !== 'calls' || window.shpcContacts)) shpcPage.open(k); else if (++tries < 40) setTimeout(go, 75); }; go(); }
       seen = false; idle = 0;
     }
     function hideAll() {
       if ($('.gmenu.on')) window.shpcGear();
-      [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x'), function (x) { x.click(); });
+      [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x, .evp.on .scrim'), function (x) { x.click(); });
+      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); } catch (e) {}
     }
     setInterval(function () {
       if (anyOn()) { seen = true; idle = 0; return; }
