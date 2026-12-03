@@ -6715,6 +6715,9 @@ html.iph.iph-p #iphRead .r-grid2 { display: flex; flex-wrap: nowrap; overflow-x:
 html.iph.iph-p #iphRead .r-grid2::-webkit-scrollbar { display: none; }
 html.iph.iph-p #iphRead .r-grid2 > .r-btn { flex: 0 0 136px; scroll-snap-align: start; }
 html.iph.iph-p #iphRead .r-grid2 > .r-btn img { width: 100%; height: 96px; aspect-ratio: auto; object-fit: contain; }
+html.iph.iph-l.iph-nop #iphRead, html.iph.iph-l.iph-nop #iphAct { left: var(--rail-w); }
+html.iph.iph-l.iph-nop #iphRead .iph-blk { max-width: 640px; margin-left: auto; margin-right: auto; }
+html.iph.iph-l.iph-nop #iphRead .r-grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 </style>
 <script id="iphjs">
 /* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
@@ -6774,9 +6777,9 @@ html.iph.iph-p #iphRead .r-grid2 > .r-btn img { width: 100%; height: 96px; aspec
   read.innerHTML = '<div class="iph-lhd">' + head() + '</div>';
   const ph = document.createElement('img'); ph.id = 'iphPh'; ph.alt = ''; ph.decoding = 'async'; ph.setAttribute('aria-hidden', 'true');
   ph.addEventListener('load', () => ph.classList.add('on'));
-  const photo = sec => { if (!H.classList.contains('iph-l')) { if (ph.getAttribute('src')) { ph.removeAttribute('src'); ph.classList.remove('on'); } return; }
+  const photo = sec => { H.classList.remove('iph-nop'); if (!H.classList.contains('iph-l')) { if (ph.getAttribute('src')) { ph.removeAttribute('src'); ph.classList.remove('on'); } return; }
     const im = sec && sec.querySelector(':scope > :is(.lbg, [data-name^="Background"]) img'), src = im ? (im.dataset.vsrc || (/^data:/.test(im.currentSrc || '') ? '' : im.currentSrc || im.getAttribute('src'))) : '';
-    if (!src || /^data:/.test(src)) { ph.classList.remove('on'); ph.removeAttribute('src'); return; }
+    if (!src || /^data:/.test(src)) { ph.classList.remove('on'); ph.removeAttribute('src'); H.classList.add('iph-nop'); return; }   // (no photo: the words take the whole width)
     if (ph.getAttribute('src') !== src) { ph.classList.remove('on'); ph.style.objectPosition = im.style.objectPosition || '50% 30%'; ph.src = src; } };
   const act = document.createElement('div'); act.id = 'iphAct'; act.className = 'iph-ui';
   act.innerHTML = '<button type="button" class="iph-chip more iph-press" hidden><span>More</span>' + IC.more.replace('<svg ', '<svg class="iph-ico" ') + '</button><i class="sp"></i>'
