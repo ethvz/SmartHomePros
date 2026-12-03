@@ -786,7 +786,7 @@
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
-        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
@@ -1443,6 +1443,9 @@
     locks(); menu(); cacheMe();
     wnSetup();
     if (EMB) { embed(); return; }
+    /* just signed in and the Dashboard is off for this person: on to their app */
+    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
+      if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);

@@ -23,8 +23,8 @@
   var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
-  var APPS = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };
-  var ALL_APPS = { pitch: true, recruit: true, pulse: true, book: true };
+  var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -71,6 +71,7 @@
     /* the founding owner can look at the app as a rep, manager or admin (this device only; the server still knows them as owner) */
     var real = role, founder = real === 'owner' && !r.promoted, canView = founder || (ART && real === 'owner'), va = canView ? get('viewas', null) : null;   /* (the artifact's own owner is Ethan too) */
     if (va && ROLES[va] && va !== real) role = va;
+    if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
     return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: r.division || '', teamName: DIVS[r.division] || '',
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
