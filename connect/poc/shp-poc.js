@@ -1354,6 +1354,7 @@
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
       else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
+      else if (k === 'prefs') { if ($('.gmenu.on')) window.shpcGear(); if (window.shpcSettings && !$('.sheet.on')) window.shpcSettings(); }   /* iPhone (SHPNav.iphItems): the Settings sheet itself, not the iPad's gear pop-over */
       else if (k === 'feedback') { if (!$('.pz-sh.on.fbs')) { if ($('.gmenu.on')) window.shpcGear(); feedbackSheet(); } }
       else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
       else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: the Dashboard's own full pages */

@@ -24,7 +24,7 @@ html.iph.iph-l .fp-sub,html.iph.iph-l .fp-lead{max-width:34ch}
 
 /* ---------- segmented control ---------- */
 html.iph .iph-seg{position:relative;display:flex;height:44px;padding:4px;border-radius:var(--r-chip);background:var(--c-surface2);isolation:isolate}
-html.iph .iph-seg .th{position:absolute;left:0;top:4px;bottom:4px;border-radius:var(--r-chip);background:var(--c-accent);z-index:-1;transition:transform var(--m-quick) var(--e-out),width var(--m-quick) var(--e-out)}
+html.iph .iph-seg .th{position:absolute;left:0;top:4px;bottom:4px;border-radius:var(--r-chip);background:var(--c-accent);z-index:-1;transition:transform var(--m-quick) var(--e-out)}
 html.iph .iph-seg.nt .th{transition:none}
 html.iph .iph-seg button{flex:1 1 auto;min-width:0;height:36px;padding:0 12px;border:0;background:none;border-radius:var(--r-chip);color:var(--c-text2);font:600 var(--t-label)/16px 'Vivint Sans',Helvetica,Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:color var(--m-quick)}
 html.iph .iph-seg button[aria-checked="true"]{color:var(--c-on-accent)}
@@ -75,3 +75,17 @@ html.iph #screen :is(#p-sign .bbtn,#p-sign button) span{font-size:max(1em,calc(1
 
 @media (prefers-reduced-motion:reduce){html.iph .iph-seg .th{transition:opacity 150ms}}
 html.iph .iph-seg button{position:relative}html.iph .iph-seg button::before{content:'';position:absolute;inset:-4px 0}
+
+/* Outdoor Camera Pro > History, upright: the grid keeps its size (no shrink to fit) and the section grows and scrolls; 44px controls */
+html.iph.pp #ocScroll>.otab[data-t=hist]{height:auto!important;min-height:1032px}
+html.iph.pp #ocHist.hx{position:relative;inset:auto;padding-bottom:120px}
+html.iph.pp #ocHist .htog{height:68px!important}
+html.iph.pp #ocHist .cpill{height:68px;font-size:20px}
+
+/* two-way switches on the canvas (Deter, Spotlight, Hardware / Specs, Features / Footage): the lifted labels set the width (equal halves,
+   none overlaps the other) and every half answers a 44px touch, whatever the canvas scale (--iph-sc, set by fit()) */
+html.iph #stage .fsp{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content!important}
+html.iph #stage .fsp>button{padding:0 .7em;white-space:nowrap}
+html.iph #stage .fsp>button::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px / var(--iph-sc,1))) min(0px,calc(50% - 22px / var(--iph-sc,1)))}
+/* the next-section arrow: a 44px circle on screen at any scale */
+html.iph #stage .nxa::after{content:"";position:absolute;left:50%;top:50%;width:calc(56px / var(--iph-sc,1));height:calc(56px / var(--iph-sc,1));translate:-50% -50%;border-radius:50%}

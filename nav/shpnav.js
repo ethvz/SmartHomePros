@@ -1280,7 +1280,7 @@
     out.push({ key: 'ann', label: 'Announcements', icon: RI.ann, badge: n, active: hit === 'ann' || ek === 'ann', run: dk('ann') });
     var ph = m && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av || '') ? m.av : '';
     out.push({ key: 'me', label: 'Settings', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>', photo: ph,
-      initials: m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '', badge: 0, active: ek === 'settings' || ek === 'account', run: function () { railGear(); } });
+      initials: m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '', badge: 0, active: ek === 'settings' || ek === 'prefs' || ek === 'account', run: function () { if (APP === 'home') railGear(); else { close(); embOpen('prefs'); } } });
     return out;
   }
   function iphReorder(keys) {

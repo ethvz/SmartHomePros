@@ -160,7 +160,7 @@
       tabs.innerHTML = show ? items.map(b => `<button type="button" role="tab" class="iph-chip iph-press" data-tk="${esc(tabKey(b))}" aria-selected="${b.classList.contains('on')}">${esc(tabLabel(b))}</button>`).join('') : '';
     } else $$('[data-tk]', tabs).forEach((c, i) => c.setAttribute('aria-selected', String(!!(items[i] && items[i].classList.contains('on')))));
     if (H.classList.contains('fp-hastabs') !== show) { H.classList.toggle('fp-hastabs', show); layout(); }
-    H.dataset.prtab = (items.find(b => b.classList.contains('on')) && tabKey(items.find(b => b.classList.contains('on')))) || '';
+    H.dataset.fptab = (items.find(b => b.classList.contains('on')) && tabKey(items.find(b => b.classList.contains('on')))) || '';
     requestAnimationFrame(() => chipCentre(tabs));
   }
   tabs.addEventListener('click', e => { const c = e.target.closest('[data-tk]'); if (!c) return; const b = [...$$('#barRight .bbtn')].find(x => tabKey(x) === c.dataset.tk); if (b) b.click(); });
@@ -214,13 +214,22 @@
     if (ok && !H.classList.contains('fp-noback')) back(); }, { passive: true, capture: true });
 
   /* ---------- videos (section 5): no preloading, never on a TV, released once off screen ---------- */
-  function vprep(v) { if (v.__iph) return; v.__iph = 1; v.preload = 'none'; v.setAttribute('preload', 'none'); v.setAttribute('playsinline', ''); v.playsInline = true; try { v.disableRemotePlayback = true; } catch (e) {} v.setAttribute('disableremoteplayback', ''); vio && vio.observe(v); }
+  function vprep(v) { if (v.__iph) return; v.__iph = 1; v.preload = 'none'; v.setAttribute('preload', 'none'); v.setAttribute('playsinline', ''); v.playsInline = true; try { v.disableRemotePlayback = true; } catch (e) {} v.setAttribute('disableremoteplayback', ''); vio && vio.observe(v);
+    v.addEventListener('play', () => { if (!v.getAttribute('src') && v.dataset.lsrc && v.__rls) { v.__rls = 0; v.src = v.dataset.lsrc; delete v.dataset.lsrc; v.play().catch(() => {}); } }); }
   const vio = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(en => { const v = en.target;
     clearTimeout(v.__rel);
     if (en.isIntersecting && !H.classList.contains('fp-nat')) { if (!v.getAttribute('src') && v.dataset.lsrc && v.closest('.page.on')) { v.src = v.dataset.lsrc; delete v.dataset.lsrc; if (v.loop && v.muted && v.__wasPlaying) v.play().catch(() => {}); } return; }
     v.__rel = setTimeout(() => vrel(v), en.isIntersecting ? 0 : 1500); }), { rootMargin: '0px' }) : null;
   /* off screen (or under a native page): pause, let go of the src (FPV v443's release, extended to every video) */
-  function vrel(v) { if (!v.isConnected || !v.getAttribute('src')) return; v.__wasPlaying = !v.paused; v.pause(); v.dataset.lsrc = v.getAttribute('src'); v.removeAttribute('src'); try { v.load(); } catch (e) {} }
+  function vrel(v) { if (!v.isConnected || !v.getAttribute('src')) return; v.__wasPlaying = !v.paused; v.__rls = 1; v.pause(); v.dataset.lsrc = v.getAttribute('src'); v.removeAttribute('src'); try { v.load(); } catch (e) {} }
+  /* the budget (2 decoders at most): a paused clip that is not really showing (a faded slide, a closed card) lets go too, and past 2 the
+     paused ones with a poster go first. A released clip that is asked to play takes its source back. */
+  const shown = v => { const r = v.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+    for (let e = v; e && e !== D.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; } return true; };
+  function vbudget() { if (D.hidden) return; let live = $$('#stage video').filter(v => v.getAttribute('src') && v.__iph);
+    live.forEach(v => { if (v.paused && !shown(v)) vrel(v); });
+    live = live.filter(v => v.getAttribute('src')); if (live.length > 2) live.filter(v => v.paused && v.poster).slice(0, live.length - 2).forEach(vrel); }
+  setInterval(vbudget, 1500);
   window.fpVidRelease = () => $$('#stage video').forEach(v => { clearTimeout(v.__rel); vrel(v); });
   window.fpVidRecheck = () => { if (!vio) return; $$('video').forEach(v => { if (v.__iph) { vio.unobserve(v); vio.observe(v); } }); };
   $$('video').forEach(vprep);

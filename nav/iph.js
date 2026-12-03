@@ -21,7 +21,9 @@
     var from=document.activeElement, H0=innerHeight, det=o.detent||'medium';
     function y(d){ return d==='large'?0:Math.round(H0*0.48); }
     var cur=H0, anim=null;
-    function go(to,dur,cb){ var fromY=cur; cur=to; if(anim) anim.cancel();
+    /* the sheet keeps its full height and slides down: pad its body by that offset so the last rows can scroll on screen */
+    var sb=el.querySelector('.iph-sbody');
+    function go(to,dur,cb){ var fromY=cur; cur=to; if(anim) anim.cancel(); if(to<H0) sb.style.setProperty('--iph-off',to+'px');
       if(RM.matches){ el.style.transform='translateY('+to+'px)'; el.animate([{opacity:to>=H0?1:0},{opacity:to>=H0?0:1}],{duration:150}); cb&&setTimeout(cb,150); return; }
       anim=el.animate([{transform:'translateY('+fromY+'px)'},{transform:'translateY('+to+'px)'}],{duration:dur,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
       anim.onfinish=function(){ el.style.transform='translateY('+to+'px)'; cb&&cb(); }; }

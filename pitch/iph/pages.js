@@ -160,6 +160,10 @@
       H.classList.toggle('fp-nat', on);
       /* the canvas underneath stops moving: its videos pause while the native page is up */
       if (on) { if (window.fpVidRelease) fpVidRelease(); } else if (window.fpVidRecheck) setTimeout(fpVidRecheck, 50);
+      /* WebKit drops a smooth scroll when the stage is hidden or shown under it (its first frame back is a long one):
+         the canvas was out of sight, so land on the chosen tab at once */
+      { const pg = pgEl(); if (pg) $$('[id$="Scroll"]', pg).forEach(bx => { const x = bx.__jt && [...bx.children].find(c => c.dataset.t === bx.__jt && !c.hidden);
+        if (x) bx.scrollTo({ top: x.offsetTop - (parseFloat(getComputedStyle(x).scrollMarginTop) || 0), behavior: 'instant' }); }); }
     }
     if (!on || (s === sig && !force)) { if (!on) sig = ''; return; }
     sig = s;
