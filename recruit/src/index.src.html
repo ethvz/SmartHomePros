@@ -513,7 +513,7 @@
   html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span { font-size: 21px !important; }
   html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span > span { font-size: inherit !important; padding: 3px 6px !important; }
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] > span > div { font-size: 13px !important; letter-spacing: .1em !important; line-height: 16px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"]:has(> [style*="color: #05E5AF"]) > div:first-child { font-size: 16px !important; }
+  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > div:first-child[style*="color: #05E5AF"] { font-size: 16px !important; }   /* (the green label is always the row's first child; a :has() on a style attribute here restyled the whole page on every scroll frame) */
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style="margin-top: 6px"] { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   /* iPhones upright: no forced layers or live background blurs inside sections (each costs graphics memory; Marketing alone
      had 22 forced layers and 14 blurred pills, and iPhones closed the page) */
@@ -671,6 +671,7 @@
   html.pph .board .tlw > [data-name="Wheel"] { left: -1380px !important; }
   html.pph .board .tlw > [data-name="Center tick"] { left: 318.5px !important; }
   html.pph .board .tlw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) !important; }
+  html.pph .board .tlw { touch-action: none !important; }   /* (it decides the direction itself: sideways turns the years, up/down moves the page by hand. With pan-y iOS took a thumb's slightly slanted swipe as a page scroll and the section snap sprang it back) */
   html.pph .board .tlw > p[data-name$="description"] { left: 80px !important; width: 480px !important; }   /* (inside the faded ends) */
   #phdr .ph-sec { position: absolute; left: 12px; top: calc(var(--phs, var(--sat, 0px)) + 20px + var(--shpn-hit, 44px)); width: 38px; height: 38px; border-radius: 19px; border: 1px solid transparent; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .25s ease; }
   #phdr.navopen .ph-sec { background: rgba(5,229,175,.25); }
@@ -3839,8 +3840,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let pband = document.getElementById('pband'); if (!pband) { pband = document.createElement('div'); pband.id = 'pband'; pband.setAttribute('aria-hidden', 'true'); document.body.insertBefore(pband, pfoot); }
     phdr.classList.toggle('on', !!on); pfoot.classList.toggle('on', !!on); pband.classList.toggle('on', !!on); if (!on) return;
     // the header sits below the status bar / Dynamic Island, the footer above the home indicator (the real safe areas)
-    document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px');
-    phdr.style.setProperty('--sat', (fit.sat || 0) + 'px'); document.documentElement.style.setProperty('--sat', (fit.sat || 0) + 'px');
+    { const k = (fit.sab || 0) + '|' + (fit.sat || 0); if (phdr.__sa !== k) { phdr.__sa = k;   // (only when they change: rewriting them on the page root every scroll frame restyled the whole page)
+      document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px');
+      phdr.style.setProperty('--sat', (fit.sat || 0) + 'px'); document.documentElement.style.setProperty('--sat', (fit.sat || 0) + 'px'); } }
     phdr.classList.toggle('idle', L.classList.contains('fav-idle')); phdr.classList.toggle('navopen', L.classList.contains('pnav-open')); phdr.querySelector('.ph-sec').hidden = !L.querySelector('.board nav');
     const logo = L.querySelector('.board img[data-name="Vivint Logo"]'); if (logo) { const im = phdr.querySelector('.ph-logo'), src = logo.getAttribute('src') || logo.dataset.vsrc;   // (an unloaded page keeps its picture's address in data-vsrc)
       if (src && im.getAttribute('src') !== src) im.setAttribute('src', src); }
@@ -3850,9 +3852,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const keepA = a => !L._keep || L._keep.has((a.getAttribute('href') || '').slice(5));
     { const pg = phdr.querySelector('.ph-prog'), nav = L.querySelector('.board nav'), as = nav ? [...nav.querySelectorAll('a')].filter(keepA).sort((p, q) => (parseFloat(p.style.top) || 0) - (parseFloat(q.style.top) || 0)) : [];   // (top to bottom as drawn: a reordered flow keeps the page's order in the markup)
       pg.hidden = !as.length;
-      const src = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140 && e.getBoundingClientRect().width > 0; });
+      // (which section's star buttons show: measuring them forces a layout, and this runs on every scroll frame, so at most 4 times a second plus once when scrolling stops: iPhones stuttered)
+      const now = performance.now(); let src;
+      if (L.__favSrc && now - (L.__favT || 0) < 250) { src = L.__favSrc.filter(e => e.isConnected); clearTimeout(L.__favTo); L.__favTo = setTimeout(() => { L.__favT = 0; phdrSync(); }, 260); }
+      else { src = [...L.querySelectorAll('.favw button, .favw a')].filter(e => { const q = e.closest('section'), r = q && q.getBoundingClientRect(); return r && r.top <= 140 && r.bottom > 140 && e.getBoundingClientRect().width > 0; }); L.__favSrc = src; L.__favT = now; }
       phFav(src);
-      const fl = src.length ? [...phdr.querySelectorAll('.ph-fav button')].map(b => b.getBoundingClientRect().left) : [];
+      const fl = src.length ? [innerWidth - 50] : [];   // (the buttons are one 38px column at the right edge: no need to measure them every frame)
       if (as.length) {
         const st = as.map(a => { const d = a.querySelector('span > span'), ds = d ? d.getAttribute('style') || '' : ''; return { f: /background: #05E5AF/i.test(ds), y: parseFloat(a.style.top) + 22 }; });
         const W = innerWidth, inset = 64, w = Math.max(60, (fl.length ? Math.min(...fl) : W - 50) - 14 - inset)   /* (the buttons are one 38px column: always W - 50) */, n = st.length, step = n > 1 ? w / (n - 1) : 0;
@@ -5064,7 +5069,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const K = 300, C = 32; // stiffness / damping: quick, settles with no visible bounce
       const step = now => {
         const dt = Math.min(0.032, (now - t0) / 1000); t0 = now;
-        const a = -K * x - C * v; v += a * dt; x += v * dt;
+        const a = -K * x - C * v; v += a * dt; const x0 = x; x += v * dt;
+        if (x0 !== 0 && Math.sign(x) !== Math.sign(x0)) { x = 0; v = 0; }   // (never past the section edge: a flick's carry-over used to swing the page past it and back)
         sc.scrollTop = to + x;
         if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; landed = to; landT = performance.now(); return; }
         anim = requestAnimationFrame(step);
@@ -5099,22 +5105,23 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // wheel / trackpad / momentum settle: snap shortly after the scroll comes to rest
       idleT = setTimeout(() => { if (touching || springing) return; if (landed != null && Math.abs(sc.scrollTop - landed) <= tol() * 2) return; const to = decide(sc.scrollTop, 0); if (to != null && Math.abs(to - sc.scrollTop) > tol()) spring(to, 0); }, 110);
     }, { passive: true });
-    const VSC = '[data-vscroll], [data-name="Income rows"]';   // inner lists that scroll on their own: the page doesn't snap around them
+    const VSC = '[data-vscroll], [data-name="Income rows"]', TLW = () => document.documentElement.classList.contains('pph') ? ', .tlw' : '';   // (upright iPhone: the History timeline too, see touch-action on .tlw)   // inner lists that scroll on their own: the page doesn't snap around them
     let inner = false;
     // a data-vchain list keeps the swipe while it can scroll that way; at its top or bottom the swipe moves (and snaps) the page instead
-    let innerEl = null, tsY = 0, decided = false;
+    let innerEl = null, tsY = 0, tsX = 0, decided = false;
     let drive = null;   // the page follows the finger by hand: the browser keeps the gesture latched to the list
     const pageGrab = y => { inner = false; touching = true; stopSpring(); sc.style.overflowY = ''; clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() };
-      drive = { y, top: sc.scrollTop, el: innerEl }; innerEl.style.overflowY = 'hidden'; };
-    const unDrive = () => { if (drive) { drive.el.style.overflowY = ''; drive = null; } };
+      drive = { y, top: sc.scrollTop, el: innerEl }; if (!innerEl.matches('.tlw')) innerEl.style.overflowY = 'hidden'; };   // (the timeline doesn't scroll and keeps its own overflow)
+    const unDrive = () => { if (drive) { if (!drive.el.matches('.tlw')) drive.el.style.overflowY = ''; drive = null; } };
     sc.addEventListener('touchmove', e => {
       if (drive && e.touches[0]) { sc.scrollTop = drive.top - (e.touches[0].clientY - drive.y); return; }
-      if (!inner || decided || !innerEl || !(innerEl.hasAttribute('data-vchain') || innerEl.matches('[data-name="Income rows"]')) || !e.touches[0]) return;
-      const dy = e.touches[0].clientY - tsY; if (Math.abs(dy) < 6) return; decided = true;
+      if (!inner || decided || !innerEl || !(innerEl.hasAttribute('data-vchain') || innerEl.matches('[data-name="Income rows"], .tlw')) || !e.touches[0]) return;
+      const dy = e.touches[0].clientY - tsY, dx = e.touches[0].clientX - tsX; if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return; decided = true;
+      if (innerEl.matches('.tlw')) { if (Math.abs(dy) > Math.abs(dx)) pageGrab(e.touches[0].clientY); return; }   // (the timeline: mostly sideways turns the years, mostly up/down moves the page)
       const atTop = innerEl.scrollTop <= 1, atBot = innerEl.scrollTop + innerEl.clientHeight >= innerEl.scrollHeight - 1;
       if ((dy > 0 && atTop) || (dy < 0 && atBot)) pageGrab(e.touches[0].clientY);
     }, { passive: true });
-    sc.addEventListener('touchstart', e => { innerEl = e.target.closest ? e.target.closest(VSC) : null; inner = !!innerEl; decided = false; tsY = e.touches[0] ? e.touches[0].clientY : 0; if (inner) return; touching = true; stopSpring(); sc.style.overflowY = ''; clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() }; }, { passive: true });
+    sc.addEventListener('touchstart', e => { innerEl = e.target.closest ? e.target.closest(VSC + TLW()) : null; inner = !!innerEl; decided = false; tsY = e.touches[0] ? e.touches[0].clientY : 0; tsX = e.touches[0] ? e.touches[0].clientX : 0; if (inner) return; touching = true; stopSpring(); sc.style.overflowY = ''; clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() }; }, { passive: true });
     const release = () => {
       unDrive();
       if (inner) { inner = false; return; }

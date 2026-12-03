@@ -204,6 +204,7 @@ html.shpn-recruit body .dw.shpn-dwc .dw-s { padding-left: calc(8 * var(--mu)) !i
 html.shpn-recruit body .dw.shpn-dwc .dw-s.hl:not(.cur) { background: var(--m-tile); color: var(--m-tx) !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-s.soon { color: var(--m-tx3) !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-s i { background: var(--m-bg); }
+html.shpn-recruit body .dw.shpn-dwc .dw-s:not(.done) i { border-color: rgba(255, 255, 255, .32); }   /* sections still ahead: a grey ring on the line (it had no ring, so the line showed gaps) */
 html.shpn-recruit body .dw.shpn-dwc .dw-st { width: calc(36 * var(--mu)); height: calc(36 * var(--mu)); }
 /* each page's name over its sections: a section label (still a button: it opens the page) */
 html.shpn-recruit body .dw.shpn-dwc .dw-pt { min-height: calc(36 * var(--mu)); padding: calc(10 * var(--mu)) calc(4 * var(--mu)) calc(4 * var(--mu)) !important; gap: calc(8 * var(--mu)) !important;
