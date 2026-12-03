@@ -66,7 +66,7 @@
      Every write to a synced key (whoever makes it) is noticed here and sent a moment later; the newer copy wins. On sign-in and
      when the app comes back, the account's copy is read and applied, then the page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
+    var KEYS = /^shpc_(theme|launch|textsize|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(ST.getItem('shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -1076,7 +1076,8 @@
       pitchReserve();
     } else if (APP === 'recruit') {
       /* (the logo drawn in the same frame as Fast Pitch's logo image, pitch/assets/logo.svg, so the two match exactly) */
-      makeCorner(frMenu, function () { leave(PICK); }, 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
+      /* (iPhone, html.iph: Fast Recruit's own bar and Menu sheet replace the corner) */
+      if (!H.classList.contains('iph')) makeCorner(frMenu, function () { leave(PICK); }, 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
       /* iPad / sideways: the bottom corner steps aside while a page scrolls down, back on the way up or at either end */
       var fq = 0, fe = null, fscr = function () { fq = 0; var el = fe; if (!el || H.classList.contains('shpn-top')) return;
         var y = el.scrollTop, ly = el.__shpnY || 0, max = el.scrollHeight - el.clientHeight, away = H.classList.contains('shpn-away');
@@ -1266,7 +1267,43 @@
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
+  /* iPhone (html.iph, nav/iph.js): the apps' own bar + Menu sheet take the side bar's place. iphItems() is the side bar's list in
+     its exact order (Dashboard, the apps and Contacts / Calendar in shpc_order.rail, then the bell and your photo = Settings), each
+     with the same icon and a run() that does what the side bar's button does. iphReorder(keys) saves an order like the bar's drag. */
+  function iphItems() {
+    var G = railGate(), n = 0, m = null, hit = homeNow(), ek = embOn() ? embK : '';
+    try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
+    try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
+    var dk = function (k) { return function () { close(); if (APP === 'home' && !EMBED) homePg(k); else embOpen(k); }; };
+    var out = [{ key: 'dash', label: 'Dashboard', icon: RI.dash, badge: 0, active: APP === 'home', run: function () { embClose(true); close(); railHome(); } }];
+    railKeys().forEach(function (k) {
+      if (k === 'con') { out.push({ key: 'calls', label: 'Contacts', icon: RI.con, badge: 0, active: hit === 'calls' || ek === 'calls', run: dk('calls') }); return; }
+      if (k === 'cal') { out.push({ key: 'cal', label: 'Calendar', icon: RI.cal, badge: 0, active: hit === 'cal' || ek === 'cal', run: dk('cal') }); return; }
+      var a = RAPPS.filter(function (x) { return x.k === k; })[0]; if (!a) return;
+      var off = !!(G && G.apps && G.apps[a.k] === false);
+      out.push({ key: a.k === 'book' ? 'conveyour' : a.k, label: a.full, icon: a.ic, badge: 0, active: a.k === APP, ext: !!a.ext, url: a.url, off: off, run: function () {
+        embClose(true);
+        if (a.ext) { try { window.open(a.url, '_blank', 'noopener'); } catch (e) {} return; }
+        if (a.k === APP) { appHome(); return; }
+        if (off) { toast(a.full + ' is off for you. Ask your manager.'); return; }
+        try { localStorage.setItem('shpc_last', a.k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
+        close(); leave(landing(a)); } });
+    });
+    out.push({ key: 'ann', label: 'Announcements', icon: RI.ann, badge: n, active: hit === 'ann' || ek === 'ann', run: dk('ann') });
+    var ph = m && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av || '') ? m.av : '';
+    out.push({ key: 'me', label: 'Settings', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>', photo: ph,
+      initials: m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '', badge: 0, active: ek === 'settings' || ek === 'prefs' || ek === 'account', run: function () { if (APP === 'home') railGear(); else { close(); embOpen('prefs'); } } });
+    return out;
+  }
+  function iphReorder(keys) {
+    var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
+    (keys || []).forEach(function (k) { k = k === 'conveyour' ? 'book' : k === 'calls' ? 'con' : k; if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
+    if (!r.length) return; all.forEach(function (k) { if (r.indexOf(k) < 0) r.push(k); });
+    saveOrder(r); railReorder();
+  }
+
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+    iphItems: iphItems, iphReorder: iphReorder, back: function () { railBack(); }, canBack: function () { return canBack(); },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();

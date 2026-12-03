@@ -15,7 +15,8 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 
 <style id="fbInset">/* ?fb=N: Fast Pitch's footer floats over the bottom N px; the rail, hint, card and credits sit above it */
 :root{--fb:0px}#rail,#hint,#credits{translate:0 calc(-1 * var(--fb))}#card{margin-bottom:var(--fb)}</style>
-<script>{ const fb = +new URLSearchParams(location.search).get('fb'); if (fb > 0) document.documentElement.style.setProperty('--fb', fb + 'px'); }</script>
+<script>window.TIPH = /[?&]iph=1\b/.test(location.search); if (window.TIPH) document.documentElement.classList.add('tiph');   /* Fast Pitch on iPhone (section 5.8 memory rules) */
+{ const fb = +new URLSearchParams(location.search).get('fb'); if (fb > 0) document.documentElement.style.setProperty('--fb', fb + 'px'); }</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: full-bleed 3D stage; floating glass controls on top (brand + mode switch), product rail at the bottom, detail card on the right (bottom sheet when narrow). Single dark look to match Fast Pitch. */
@@ -676,7 +677,9 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got[i] += value.length; window.__ld && __ld.p(0, (got[0]+got[1])/(tot[0]+tot[1])); }
     const u8 = new Uint8Array(got[i]); let o = 0; for(const p of parts){ u8.set(p,o); o += p.length; } const buf = u8.buffer, n = new DataView(buf).getUint32(0,true);
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
-    for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
+    for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); (window.__tourBlobs = window.__tourBlobs || []).push(m[k]); }
+    if(window.TIPH){ parts.length = 0; }   /* (the Blobs hold their own copies: the download buffers can go) */
+    return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
   const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=10', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
@@ -768,7 +771,12 @@ const canvas = document.getElementById('scene');
 const SS = (k, v) => { try{ if(v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); }catch(e){ return null; } };
 const LITE = SS('tourLite') === '1', TOUCH = navigator.maxTouchPoints > 1;
 /* After 3 losses this session, stop reloading (an endless reload loop was seen on iPad) and offer one manual retry instead. */
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const n = +(SS('tourLost') || 0) + 1; SS('tourLost', String(n)); if(n >= 2) SS('tourLite', '1');
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window.__tourGone) return;
+  if(window.TIPH && !document.getElementById('lostBox')){ const b = document.createElement('div'); b.id = 'lostBox';
+    b.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d1014 url(poster.webp) center/cover no-repeat;color:#fff;font:600 17px/1.3 "Vivint Sans",system-ui,sans-serif;text-align:center;padding:24px';
+    b.innerHTML = '<button type="button" style="font:inherit;min-height:48px;padding:12px 26px;border:0;border-radius:999px;background:rgb(5,229,175);color:#000;cursor:pointer">Tap to reload</button>';
+    b.querySelector('button').onclick = function(){ this.textContent = 'Loading…'; location.reload(); }; document.body.appendChild(b); return; }
+  const n = +(SS('tourLost') || 0) + 1; SS('tourLost', String(n)); if(n >= 2) SS('tourLite', '1');
   document.documentElement.style.background = '#0d1014';
   if(n < 3){ setTimeout(() => location.reload(), 350); return; }
   if(document.getElementById('lostBox')) return;
@@ -779,7 +787,7 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const n =
   document.body.appendChild(b); }, false);
 const SMALL = TOUCH && Math.min(screen.width, screen.height) < 500;   // phone: no MSAA buffers (its screen is already dense)
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!LITE && !SMALL, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, /still/.test(location.search) || LITE ? 1 : TOUCH ? 1.4 : 1.6));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, /still/.test(location.search) || LITE ? 1 : window.TIPH ? 1.25 : TOUCH ? 1.4 : 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -798,7 +806,7 @@ const bump = () => { window.__ld && __ld.p(1, loadDone/Math.max(1,loadN)); };   
 loadMgr.onStart = (u,a,t) => { loadN = t; bump(); };
 loadMgr.onProgress = (u,a,t) => { loadDone = a; loadN = t; bump(); };
 const assetsReady = new Promise(res => { loadMgr.onLoad = res; loadMgr.onError = () => {}; setTimeout(res, 20000); });
-const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const maxAniso = Math.min(window.TIPH ? 4 : Infinity, renderer.capabilities.getMaxAnisotropy());
 const texLoader = new THREE.TextureLoader(loadMgr);
 /* tex(name, metres per tile, isColour) */
 function tex(name, size=1, color=false){
@@ -2788,10 +2796,16 @@ $('#card').addEventListener('click', () => fxStop(), true);   // the product bar
 /* ------------------------------------------------------------------ loop */
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = state.walk ? walkFov() : baseFov(); camera.updateProjectionMatrix(); }
 let refitT = 0;
-addEventListener('resize', () => { resize(); clearTimeout(refitT);   /* turning the iPad: frame the same thing again for the new shape */
+let rzT = 0; addEventListener('resize', () => { if(window.TIPH){ clearTimeout(rzT); rzT = setTimeout(() => { resize(); dispatchEvent(new Event('tour:refit')); }, 200); return; } resize(); dispatchEvent(new Event('tour:refit')); });
+addEventListener('tour:refit', () => { clearTimeout(refitT);   /* turning the iPad: frame the same thing again for the new shape */
   refitT = setTimeout(() => { if(state.fly || state.walk || !controls.enabled) return; const p = state.focus;
     if(p){ const pose = focusPose(p); p.outAt = pose.lim.outAt; flyTo(pose, {lim:pose.lim, dur:.5, noBump:true}); } }, 260); }); resize();
 
+window.__tourDispose = () => { window.__tourGone = 1;
+  try { scene.traverse(o => { if(o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    ms.forEach(m => { for(const k in m){ const v = m[k]; if(v && v.isTexture) v.dispose(); } m.dispose(); }); });
+    if(scene.environment) scene.environment.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); } catch(e){}
+  canvas.width = canvas.height = 0; (window.__tourBlobs || []).forEach(u => URL.revokeObjectURL(u)); window.__tourBlobs = []; };
 const intro = poseFor({...HOME, r:44, phi:1.12}, HOME.theta+.55);
 camera.position.copy(intro.pos); controls.target.copy(intro.target); camera.lookAt(intro.target);
 let last = performance.now();
