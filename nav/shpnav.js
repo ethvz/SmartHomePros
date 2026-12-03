@@ -331,7 +331,8 @@
     }
     function onRej(e) {
       var r = e && e.reason, m = r && (r.message || (typeof r === 'string' ? r : '')); if (!m || NOISE.test(m) || (r && r.name === 'AbortError')) return;
-      var st = String((r && r.stack) || ''), at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
+      var st = String((r && r.stack) || ''); if (/(?:chrome|safari|moz|webkit)-extension:|MetaMask/i.test(st + ' ' + m)) return;   /* a browser extension's own failure, not the app's */
+      var at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
       crash('Unhandled: ' + m, at, { stack: st.slice(0, 4000), name: (r && r.name) || '' });
     }
     function hook(w) { try { if (!w || w.__shpfh) return; w.__shpfh = 1; w.addEventListener('error', onErr); w.addEventListener('unhandledrejection', onRej);

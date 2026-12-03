@@ -1552,8 +1552,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=01ba4494">
-<script src="../nav/shpnav.js?v=01ba4494" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=1efa4f54">
+<script src="../nav/shpnav.js?v=1efa4f54" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -6395,6 +6395,6 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   setTimeout(soon, 400);
 })();
 </script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update(); }); }); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); });</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const up = () => { try { const u = r.update(); u && u.catch && u.catch(() => {}); } catch (_) {} }; up(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') up(); }); }).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); });</script>
 </body>
 </html>
