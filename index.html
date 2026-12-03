@@ -2168,7 +2168,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=c407ac3c">
+<link rel="stylesheet" href="nav/shpnav.css?v=c0e03baa">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=27">
 </head>
 <body>
@@ -2343,6 +2343,15 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       <button class="opt" role="radio" data-th="auto"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" style="fill:#000"/></svg></span><span class="ot"><b>Match system</b><small>Follows your iPhone or iPad</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-th="light"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span><span class="ot"><b>Light</b><small>Bright and clear</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
     </div>
+    <div id="stTs" hidden>
+    <div class="lb">Text size</div>
+    <div class="grp" role="radiogroup" aria-label="Text size">
+      <button class="opt" role="radio" data-ts="1"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M6 18l4.5-12h1L16 18M7.8 13.5h6.4"/></svg></span><span class="ot"><b>Default</b><small>As designed</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="opt" role="radio" data-ts="2"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M4.5 19l5.2-14h1.6l5.2 14M6.6 14h8.8"/></svg></span><span class="ot"><b>Large</b><small>A little bigger</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="opt" role="radio" data-ts="3"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M3 20.5l6-17h2l6 17M5.3 14.5h9.4M18 9v6M15 12h6"/></svg></span><span class="ot"><b>Larger</b><small>Easiest to read</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    </div>
+    <p class="note">Fast Pitch and Fast Recruit on iPhone.</p>
+    </div>
     <div class="lb">Offline downloads</div>
     <div class="grp">
       <div class="dlrow" data-k="pitch"><span class="oi"><img src="pitch/assets/icon-192.png" alt=""></span><span class="ot"><b>Fast Pitch</b><span class="st">Checking…</span></span><span class="pct"></span><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bar"><i></i></span></div>
@@ -2397,6 +2406,12 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function paintTh() { var t = window.shpcTheme ? shpcTheme() : 'dark'; sh.querySelectorAll('.opt[data-th]').forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.th === t)); }); }
   sh.querySelectorAll('.opt[data-th]').forEach(function (o) { o.addEventListener('click', function () { if (window.shpcTheme) shpcTheme(o.dataset.th); paintTh(); }); });
   paintTh();
+  /* Text size (iPhone only: the apps' iPhone layouts read it, nav/iph.js): shpc_textsize '1' Default | '2' Large | '3' Larger, synced */
+  (function () { var box = sh.querySelector('#stTs'); if (!box || Math.min(screen.width || 0, screen.height || 0) >= 500) return; box.hidden = false;
+    var cur = function () { var v = '1'; try { v = localStorage.getItem('shpc_textsize') || '1'; } catch (e) {} return /^[123]$/.test(v) ? v : '1'; };
+    var paintTs = function () { var v = cur(); box.querySelectorAll('.opt[data-ts]').forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.ts === v)); }); };
+    box.querySelectorAll('.opt[data-ts]').forEach(function (o) { o.addEventListener('click', function () { try { localStorage.setItem('shpc_textsize', o.dataset.ts); } catch (e) {} paintTs(); }); });
+    paintTs(); addEventListener('storage', function (e) { if (e.key === 'shpc_textsize') paintTs(); }); })();
   /* offline downloads: the apps' own offline helpers (pitch/sw.js, recruit/sw.js), driven from here */
   /* only in the Home Screen app: a copy saved from a Safari tab is not the one the Home Screen app uses */
   var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
@@ -3597,7 +3612,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/poc/shp-data.js?v=20" defer></script>
 <script src="connect/poc/shp-poc.js?v=33" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=c407ac3c" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=c0e03baa" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

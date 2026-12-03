@@ -719,3 +719,9 @@ html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { width: 100vw !important
 /* Fast Pitch, side bar hidden on an iPad: the product page title steps down under the show / Back / Vivint row instead of running under it */
 html.shpn-pitch.shpn-hasrail #gTitle { transition: opacity .2s, translate .35s var(--shpn-e); }   /* (side bar hidden: Fast Pitch puts it in the floating row, gtPlace) */
 html.shpn-pitch.shpn-railon:not(.pp) #gTitle { translate: 0 var(--fsat, 0px); }
+
+/* iPhone (html.iph, nav/iph.js): the apps' own bottom bar / rail and Menu sheet hold the side bar's items; the side bar, its
+   hide/show bubble, the floating Back + wordmark row and the phone corner never show in the apps */
+html.iph.shpn-pitch .shpn-rail, html.iph.shpn-pitch .shpn-rtg, html.iph.shpn-pitch .shpn-rbk, html.iph.shpn-pitch .shpn-rlg,
+html.iph.shpn-recruit .shpn-rail, html.iph.shpn-recruit .shpn-rtg, html.iph.shpn-recruit .shpn-rbk, html.iph.shpn-recruit .shpn-rlg,
+html.iph.shpn-pitch .shpn-corner, html.iph.shpn-recruit .shpn-corner { display: none !important; }
