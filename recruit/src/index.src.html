@@ -4849,7 +4849,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!bg) { P.slots.set(sec, null); return null; }
     try { landSec(sec); } catch (e) {}
     const cl = bg.cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-    cl.querySelectorAll('video, script').forEach(v => v.remove());
+    // a silent background reel (Marketing) plays in the copy: the section's own one stays hidden and hands its play/pause to it
+    const reels = [...bg.querySelectorAll('video[data-name="Hero reel"]')], creels = [...cl.querySelectorAll('video[data-name="Hero reel"]')];
+    cl.querySelectorAll('video, script').forEach(v => { if (!creels.includes(v)) v.remove(); });
+    creels.forEach((cv, i) => { const ov = reels[i]; cv.muted = true; cv.defaultMuted = true; cv.playsInline = true; cv.loop = true; cv.removeAttribute('ref');
+      if (ov) { try { ov.pause(); } catch (e) {} ov.play = () => { cv.muted = true; return cv.play(); }; ov.pause = () => cv.pause(); } });
     cl.querySelectorAll('img').forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); im.removeAttribute('data-vsrc'); im.removeAttribute('loading'); im.removeAttribute('src');
       if (u && u !== BLANK) im.dataset.psrc = u; im.decoding = 'async'; });
     const slot = document.createElement('section'); slot.className = 'pbsec'; slot.dataset.sid = sec.id; slot.appendChild(cl);

@@ -30,11 +30,19 @@ def files_under(d):
 
 # one artifact version holds at most 256 MiB, so the heaviest videos stay on GitHub Pages only: in the artifact the outdoor
 # comparison clips show their still frames (poster) and the recruiting site's product film is left out
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|connect/site/media/product\.mp4)$')
+# a version also holds at most 512 files: Fast Recruit's social posts (recruit/social_*) are byte-for-byte copies of the
+# Dashboard's (connect/social/fr_*), so the artifact's recruit/social.html reads those instead; Marketing's full commercials
+# stay on GitHub Pages too (in the artifact their buttons show the YouTube link)
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4)$')
 def copy(rel):
-    if ART_SKIP.match(rel.replace(os.sep, '/')): return
+    r = rel.replace(os.sep, '/')
+    if ART_SKIP.match(r): return
     s, t = os.path.join(ROOT, rel), os.path.join(OUT, rel)
-    os.makedirs(os.path.dirname(t), exist_ok=True); shutil.copy2(s, t)
+    os.makedirs(os.path.dirname(t), exist_ok=True)
+    if r == 'recruit/social.html':
+        h = open(s, encoding='utf-8').read(); assert "DIR = 'social_'" in h
+        open(t, 'w', encoding='utf-8').write(h.replace("DIR = 'social_'", "DIR = '../connect/social/fr_'")); return
+    shutil.copy2(s, t)
 
 
 def split(groups, base):

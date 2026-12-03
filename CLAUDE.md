@@ -98,6 +98,10 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   Fast Recruit on iPads: every section photo fills the screen with no black fades; the only shade is a soft one behind the section
   menu while it is open (the Background's ::after). Page changes keep the outgoing page's header on screen (a "ghost",
   `destroyLayer(old, true)`) until the next page shows, and `__hdrRow` lines the new header up first, so the header never blinks.
+  Fast Recruit Marketing (boards_Why-Vivint.json): the commercials play in the app (`INAPP` -> `vid_<hash>.mp4`, from iCloud
+  "Smart Home Pros App"; Undercover Boss stays a YouTube link) and a silent hero reel (`vid_2900f87e…`, "Hero reel") loops behind
+  the section; on iPads it plays in the pinned background copy (`pinSlot` hands play/pause to it). The artifact leaves the four
+  big commercials out (256 MiB cap; their buttons fall back to the YouTube link) and `recruit/social_*` (512-file cap).
   Fast Recruit's coming-soon sections show to admins and up only. Feedback is a thin bar at the bottom, not a widget.
   Feedback: every menu's Feedback link (`SHPNav.feedback`, the Dashboard's bar) opens one form (`feedbackSheet` in shp-poc.js, over
   the apps through the embed frame). `SHPFeedback` (nav/shpnav.js) adds the place, device model, screen, orientation, version and
