@@ -41,7 +41,7 @@
   /* ---------- dates (local, weeks start Monday) ---------- */
   function dayNum(d) { d = d || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function fromDay(n) { var u = new Date(n * 864e5); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
-  var TODAY = dayNum();
+  var TODAY = dayNum(), WK0 = TODAY - (new Date().getDay() + 6) % 7;   /* this week's Monday */
 
   /* ---------- sample FP+ numbers: the same person on the same day always gets the same number ---------- */
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -299,11 +299,12 @@
     var by = {}; ev.forEach(function (e) { (by[e.u] = by[e.u] || []).push(e); });
     return people.map(function (p) {
       var days = {}, apps = {}, wk = 0, last = -1;
-      (by[p.id] || []).forEach(function (e) { days[e.d] = (days[e.d] || 0) + e.n; if (e.d > TODAY - 7) { wk += e.n; if (/^(pitch|recruit|pulse|book|home)$/.test(e.a)) apps[e.a] = (apps[e.a] || 0) + e.n; } if (e.d > last) last = e.d; });
+      /* "this week" is the calendar week from Monday, the same as the time totals (it was the last 7 days, so it dropped as old days fell off) */
+      (by[p.id] || []).forEach(function (e) { days[e.d] = (days[e.d] || 0) + e.n; if (e.d >= WK0) { wk += e.n; if (/^(pitch|recruit|pulse|book|home)$/.test(e.a)) apps[e.a] = (apps[e.a] || 0) + e.n; } if (e.d > last) last = e.d; });
       if (p.lastSeen) last = Math.max(last, dayNum(new Date(p.lastSeen)));
       var top = Object.keys(apps).sort(function (a, b) { return apps[b] - apps[a]; })[0], spark = [];
       for (var n = TODAY - 13; n <= TODAY; n++) spark.push(days[n] || 0);
-      return { p: p, week: wk, last: last, top: top, spark: spark, activeDays: Object.keys(days).filter(function (d) { return d > TODAY - 7; }).length };
+      return { p: p, week: wk, last: last, top: top, spark: spark, activeDays: Object.keys(days).filter(function (d) { return d >= WK0; }).length };
     });
   }
 

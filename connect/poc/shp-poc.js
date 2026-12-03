@@ -726,7 +726,7 @@
       b = e.target.closest('[data-ilby]'); if (b) { lby = b.dataset.ilby; ls('shpc_ilby', lby); draw(); return; }
       b = e.target.closest('[data-tip]'); if (b) { var t = $('.pz-itip', b.closest('.pz-icd')) || $('.pz-itip2', b.closest('.pz-icd')); $$('[data-tip].on', box).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (t) t.textContent = b.dataset.tip; return; }
       if (e.target.closest('[data-csv]') && X) {
-        var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'All time (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'Last active']];
+        var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'Since Dec 2 (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'Last active']];
         var m = function (v) { return Math.round((+v || 0) / 60e3); };
         (X.people || []).forEach(function (r) { rows.push([r.p.n, r.p.teamName, r.p.roleName, m(r.today), m(r.week), m(r.total), m(r.apps.pitch), m(r.apps.recruit), m(r.apps.home), r.days30, r.sess30, r.last || '']); });
         rows.push([]); rows.push(['App', 'Section', 'Views', 'Minutes', 'People']);
@@ -792,7 +792,7 @@
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
-        (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['All time', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
+        (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :

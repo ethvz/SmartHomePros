@@ -216,10 +216,20 @@ alter table public.usage_daily add constraint usage_daily_kind_check check (kind
 alter table public.usage_daily enable row level security;   -- no policies: only the functions below read and write it
 revoke all on public.usage_daily from anon, authenticated;
 
-create or replace function public.shp_track(rows jsonb) returns void language plpgsql security definer set search_path = public as $$
-declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date;
+-- each send carries a batch id: a send the device resends (it never heard back, e.g. the app closed mid-send) is counted once
+create table if not exists public.usage_batches (user_id uuid not null references public.profiles(id) on delete cascade, id text not null, at timestamptz not null default now(), primary key (user_id, id));
+alter table public.usage_batches enable row level security;
+revoke all on public.usage_batches from anon, authenticated;
+drop function if exists public.shp_track(jsonb);
+create or replace function public.shp_track(rows jsonb, batch text default null) returns void language plpgsql security definer set search_path = public as $$
+declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date; nb int;
 begin
   if public.my_role() is null or jsonb_typeof(rows) <> 'array' or jsonb_array_length(rows) > 500 then return; end if;
+  if batch is not null and length(batch) between 8 and 40 then
+    insert into public.usage_batches (user_id, id) values (auth.uid(), batch) on conflict do nothing;
+    get diagnostics nb = row_count; if nb = 0 then return; end if;
+    delete from public.usage_batches where user_id = auth.uid() and at < now() - interval '30 days';
+  end if;
   for r in select * from jsonb_array_elements(rows) loop
     begin d := (r->>'day')::date; exception when others then continue; end;
     if d is null or d > today + 1 or d < today - 14 then continue; end if;
@@ -230,8 +240,8 @@ begin
     on conflict (user_id, day, app, kind, k) do update set ms = u.ms + excluded.ms, n = u.n + excluded.n;
   end loop;
 end $$;
-revoke all on function public.shp_track(jsonb) from public, anon;
-grant execute on function public.shp_track(jsonb) to authenticated;
+revoke all on function public.shp_track(jsonb, text) from public, anon;
+grant execute on function public.shp_track(jsonb, text) to authenticated;
 
 -- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, managers their division,
 -- everyone else only themselves. Per person: time today, this week (from Monday) and all time.

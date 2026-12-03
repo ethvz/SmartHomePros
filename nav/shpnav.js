@@ -107,8 +107,13 @@
     if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) {
       return { at: noop, flow: noop, where: noop, flush: noop, crash: noop, scr: function () { return ''; }, ver: function () { return ''; }, hit: function (k) { try { if (window.top.SHPTrack) window.top.SHPTrack.hit(k); } catch (e) {} } };
     }
-    var TICK = 5000, IDLE = 180e3, SESS = 30 * 60e3, Q = {}, dirty = 0, last = Date.now(), cur = '', src = null, errs = 0, sending = false, hidAt = 0;
+    var TICK = 5000, IDLE = 600e3, SESS = 30 * 60e3, Q = {}, dirty = 0, last = Date.now(), cur = '', src = null, errs = 0, sending = false, hidAt = 0;
     try { Q = JSON.parse(localStorage.getItem('shpt_q') || '{}') || {}; } catch (e) { Q = {}; }
+    /* sends not yet confirmed by the server, each with its batch id; they are resent until confirmed and the server counts each id once
+       (before, a send cut off by the app closing or switching apps was lost) */
+    var FLY = []; try { FLY = JSON.parse(localStorage.getItem('shpt_fly') || '[]') || []; } catch (e) { FLY = []; }
+    function flySave() { try { localStorage.setItem('shpt_fly', JSON.stringify(FLY)); } catch (e) {} }
+    function rid() { var a = ''; for (var i = 0; i < 4; i++) a += Math.random().toString(36).slice(2, 8); return Date.now().toString(36) + a.slice(0, 16); }
     var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
     function day() { var d = new Date(); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
     function add(kind, k, ms, n, app) {
@@ -158,17 +163,24 @@
       add('time', '', TICK, 0); if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); add('scr', scrK(), TICK, 0); if (VER) add('ver', VER, TICK, 0); stamp(); save();
     }
     function flush(bye) {
-      save(); var keys = Object.keys(Q); if (!keys.length || sending) return;
-      var cfg = window.SHPPrefs && SHPPrefs._cfg(), snap = Q;
-      var rows = keys.map(function (key) { var p = key.split('\u0001'), o = Q[key]; return { day: p[0], app: p[1], kind: p[2], k: p[3], ms: Math.round(o[0]), n: o[1] }; });
-      Q = {}; dirty = 1; save();
-      if (!cfg) { local(rows); return; }
+      save(); if (sending) return;
+      var keys = Object.keys(Q);
+      if (keys.length) {
+        FLY.push({ id: rid(), rows: keys.map(function (key) { var p = key.split('\u0001'), o = Q[key]; return { day: p[0], app: p[1], kind: p[2], k: p[3], ms: Math.round(o[0]), n: o[1] }; }) });
+        Q = {}; dirty = 1; save();
+      }
+      /* the server keeps the last two weeks only */
+      var old = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+      FLY = FLY.filter(function (f) { f.rows = (f.rows || []).filter(function (r) { return r.day >= old; }); return f.rows.length; }).slice(-200); flySave();
+      if (!FLY.length) return;
+      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      if (!cfg) { FLY.forEach(function (f) { local(f.rows); }); FLY = []; flySave(); return; }
+      var go = FLY.slice(0, bye ? 2 : 6), ids = go.map(function (f) { return f.id; });
       sending = true;
-      SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out'); return SHPPrefs._req(a, 'rpc/shp_track', { method: 'POST', body: { rows: rows }, keepalive: !!bye }); })
-        .then(function () { sending = false; }, function () { sending = false;
-          /* not sent (offline, or the database update isn't in yet): put it back, keeping the last two weeks at most */
-          Object.keys(snap).forEach(function (k) { var o = Q[k] || (Q[k] = [0, 0]); o[0] += snap[k][0]; o[1] += snap[k][1]; });
-          var old = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); Object.keys(Q).forEach(function (k) { if (k.slice(0, 10) < old) delete Q[k]; }); dirty = 1; save(); });
+      SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out');
+        return Promise.all(go.map(function (f) { return SHPPrefs._req(a, 'rpc/shp_track', { method: 'POST', body: { rows: f.rows, batch: f.id }, keepalive: !!bye }); })); })
+        .then(function () { sending = false; FLY = FLY.filter(function (f) { return ids.indexOf(f.id) < 0; }); flySave(); },
+          function () { sending = false; /* not sent (offline): they wait in shpt_fly and go next time */ });
     }
     function local(rows) {
       var u = null; try { u = (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).u; } catch (e) {} if (!u) return;
