@@ -710,7 +710,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #phdr .ph-prog { position: absolute; left: var(--pl, 64px); top: calc(var(--sat, 0px) + 64px + 19px); height: 0; width: var(--pw, 150px); pointer-events: none; transform-origin: calc(31px - var(--pl, 64px)) 0; transition: scale .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; }
   #phdr .ph-prog i { transition: width .35s cubic-bezier(.2,.8,.2,1); position: absolute; left: 0; top: -1px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.22); }
   #phdr .ph-prog i.f { background: #05E5AF; box-shadow: 0 0 8px rgba(5,229,175,.6); }
-  #phdr .ph-prog b { transition: left .35s cubic-bezier(.2,.8,.2,1); pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 0; background: #CDD2D0; }   /* (solid light grey; green only on the page you're on) */
+  #phdr .ph-prog b { transition: left .35s cubic-bezier(.2,.8,.2,1); pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 0; background: #CDD2D0; }   /* (solid light grey until you reach it; green once passed) */
+  #phdr .ph-prog b.f { background: #05E5AF; }
   #phdr .ph-prog b::after { content: ''; position: absolute; left: -9px; top: -14px; right: -9px; bottom: -14px; }
   #phdr .ph-prog b.c { background: #05E5AF; }
   #phdr .ph-prog b.c { width: 10px; height: 10px; top: -5px; margin-left: -5px; box-shadow: 0 0 10px rgba(5,229,175,.8); }
@@ -1329,7 +1330,12 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPads: every section's photo fills the whole screen with no black fades (no bottom / top / side fades, scrims or blends). The only
      shade left is a soft one along the left, behind the section menu, and only while that menu is open (it fades away when it folds
      up). It is the Background's own ::after, so it sits behind the section's words and cards. Phones keep their own layouts. */
-  html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is(.lbg-ov, .pfade, .lbg-fade, [data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"], [data-name="Sky shade"], [data-name="Photo fade"], [data-name="Seam"]) { display: none !important; }
+  html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is(.lbg-ov, .pfade, .lbg-fade, [data-name="Scrim"], [data-name="Fade to black"], [data-name="Sky shade"], [data-name="Photo fade"], [data-name="Seam"]) { display: none !important; }
+  /* the sections that dim their photo with a see-through black layer (Blend to black, Scrim; History's wheel backdrop) keep it, as one
+     even shade from edge to edge: no darker top, bottom or side */
+  html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
+  html:not(.phone) .board section[id^="sec-"] > [data-name="Wheel backdrop"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > div[style*="linear-gradient"]:not([data-name]) { display: none !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > [data-name="Destination backdrop"] { opacity: .7; }   /* (its bright photos sit under the title: a flat dim, not a fade) */
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is(.lbg-ph, .lbg-half, .pbx) { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -1536,8 +1542,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=47304f5d">
-<script src="../nav/shpnav.js?v=47304f5d" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=c2f23ba8">
+<script src="../nav/shpnav.js?v=c2f23ba8" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>

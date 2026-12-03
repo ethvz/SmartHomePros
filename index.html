@@ -10,7 +10,7 @@ input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contente
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}</style>
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
-html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,.annx,.story,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
+html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
 html.shp-embed .gmenu [data-m="rearrange"]{display:none!important}
 html.shp-peek,html.shp-peek *{pointer-events:none!important}html.shp-peek :is(.upd,.toast,.pz-sh){display:none!important}html.shp-peek *{animation-iteration-count:1!important}</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
@@ -2165,7 +2165,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=47304f5d">
+<link rel="stylesheet" href="nav/shpnav.css?v=c2f23ba8">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=27">
 </head>
 <body>
@@ -2639,9 +2639,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">All announcements</span><i></i>';
-  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : '')); }
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : ''));
+    { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   allBtn.addEventListener('click', function () { openGrid(allBtn); });
+  window.shpcAnn = function () { openGrid(document.querySelector('.shpn-rail .shpn-rann') || null); };   /* (the side bar's bell; in the apps through the embed frame) */
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
   /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
@@ -3319,7 +3321,8 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function items(box) { return $$(':scope > [data-k]', box); }
   function keys(box) { return items(box).map(function (x) { return x.dataset.k; }); }
   function sizes() { var o = {}; items(grid).forEach(function (w) { o[w.dataset.k] = w.dataset.sz; }); return o; }
-  function save() { try { localStorage.setItem('shpc_order', JSON.stringify({ apps: keys(cards), secs: keys(grid) })); localStorage.setItem('shpc_wsz', JSON.stringify(sizes())); } catch (e) {} }
+  function save() { try { var o0 = JSON.parse(localStorage.getItem('shpc_order') || 'null'); localStorage.setItem('shpc_order', JSON.stringify({ apps: keys(cards), secs: keys(grid), rail: o0 && o0.rail })); localStorage.setItem('shpc_wsz', JSON.stringify(sizes())); } catch (e) {}
+    if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); }   /* (the side bar keeps Contacts and Calendar where you put them) */
   function vib() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
   /* square grid units: the row height is the column width */
   function measure() {
@@ -3497,7 +3500,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     if (!PAGES[k] && el.dataset.sz === 'xl') { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   /* already full size: just go to it */
     var wx = $(':scope > .wx', el); if (!wx) return;
     cur = { el: el, wx: wx, from: document.activeElement };
-    wov.setAttribute('aria-label', el.dataset.n || k); wb.appendChild(wx); wb.scrollTop = 0;
+    wov.setAttribute('aria-label', el.dataset.n || k); wov.dataset.k = k; wb.appendChild(wx); wb.scrollTop = 0;
     wov.classList.add('on'); sheet(true);
     if (k === 'cal' && window.shpcCal) shpcCal();
     var a = el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.2,.85,.2,1)';
@@ -3509,7 +3512,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function closeOv(now) {
     if (!cur) return; var c = cur; cur = null;
     var fin = function () { c.el.appendChild(c.wx); c.el.style.visibility = ''; SHPW.render(c.el); if (c.from && c.from.isConnected) c.from.focus({ preventScroll: true }); };
-    wov.classList.remove('on'); sheet(false);
+    wov.classList.remove('on'); wov.dataset.k = ''; sheet(false);
     if (now === true) { fin(); return; }
     var a = c.el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.4,0,.2,1)';
     wb.animate([{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).onfinish = function () { this.cancel(); };
@@ -3587,11 +3590,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=1" defer></script>
 <script src="connect/search.js?v=2" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=29" defer></script>
+<script src="connect/whatsnew.js?v=30" defer></script>
 <script src="connect/poc/shp-data.js?v=20" defer></script>
-<script src="connect/poc/shp-poc.js?v=32" defer></script>
+<script src="connect/poc/shp-poc.js?v=33" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=47304f5d" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=c2f23ba8" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

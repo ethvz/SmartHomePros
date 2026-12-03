@@ -35,12 +35,14 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
   The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
-- `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch and Fast Recruit only: a black side bar down
+- `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
   the left edge. Top: hamburger (this page's menu), back (only when there is somewhere to go back to: the exact last place, see
-  below). Centred: Dashboard, then the four apps in the Dashboard's tile order (`shpc_order.apps`, shared both ways; hold one and drag
-  to reorder), then Contacts and Calendar (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
-  app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: your photo
-  = Settings (one button: the account row at the top of Settings opens Account settings). Hide/show is a glass bubble just outside the
+  below). Centred: Dashboard, then the four apps, Contacts and Calendar in one order (`shpc_order.rail`; the apps keep the Dashboard tiles' order
+  `shpc_order.apps` among their spots, shared both ways; hold one and drag to reorder) (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
+  app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the announcements bell
+  (count of new ones from `shpc_annn`; opens All announcements, `embed=ann` / `shpcAnn`), then your photo
+  = Settings (one button: the account row at the top of Settings opens Account settings). On the Dashboard the bar replaces the header's
+  menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
   full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
   Back steps through the exact places you were: in the app first (Pitch `fpCanBack`/`fpBack`: Products card, 3D close-up, Why We Win proof,
@@ -58,7 +60,7 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   `hdrRow` script fits the header links, Guide and Onboard now on the top row. Sales rules is a pill beside the star (not on upright iPhone).
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
-  The SHP page has no side bar: its header is menu (hamburger), title, stories, All announcements, settings, your photo.
+  On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, All announcements, settings, your photo.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).
