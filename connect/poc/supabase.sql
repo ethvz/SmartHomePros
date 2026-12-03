@@ -32,7 +32,8 @@ $$ select role from public.profiles where id = auth.uid() and not disabled $$;
 create or replace function public.my_division() returns text language sql stable security definer set search_path = public as
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
--- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep
+-- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep;
+-- Corporate sign-ups start with Fast Pitch only
 -- Vivint badge ID: asked at sign-up (accounts from before badge IDs add it once); not asked at sign-in
 alter table public.profiles add column if not exists badge text not null default '';
 alter table public.profiles drop constraint if exists profiles_badge_fmt;
@@ -42,13 +43,18 @@ alter table public.profiles drop constraint if exists profiles_division_check;
 alter table public.profiles add constraint profiles_division_check check (division in ('evolution','puma','coalition','triumph','corporate'));
 create or replace function public.shp_on_signup() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name, phone, badge, division, role)
+  insert into public.profiles (id, email, name, phone, badge, division, role, apps)
   values (new.id, lower(new.email),
     left(coalesce(new.raw_user_meta_data->>'name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'phone', ''), 30),
     case when upper(coalesce(new.raw_user_meta_data->>'badge', '')) ~ '^[A-Z0-9-]{3,20}$' then upper(new.raw_user_meta_data->>'badge') else '' end,
     case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph','corporate') then new.raw_user_meta_data->>'division' else 'evolution' end,
-    case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end)
+    case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end,
+    -- Corporate (2026-12-03): Fast Pitch only to start (no Dashboard, Fast Recruit, Pulse or Conveyour); an owner turns more on in Admin
+    case when new.raw_user_meta_data->>'division' = 'corporate'
+          and encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') <> '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388'
+      then '{"home":false,"pitch":true,"recruit":false,"pulse":false,"book":false}'::jsonb
+      else '{"home":true,"pitch":true,"recruit":true,"pulse":true,"book":true}'::jsonb end)
   on conflict (id) do nothing;
   return new;
 end $$;

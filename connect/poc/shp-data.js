@@ -114,7 +114,8 @@
       return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
         var h = x[0]; u = LOCAL.users();
         u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division, role: x[1] ? 'owner' : 'rep',
-          apps: Object.assign({}, ALL_APPS), disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
+          apps: f.division === 'corporate' && !x[1] ? { home: false, pitch: true, recruit: false, pulse: false, book: false } : Object.assign({}, ALL_APPS),   /* (Corporate: Fast Pitch only to start, as supabase.sql) */
+          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
     },
