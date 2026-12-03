@@ -337,7 +337,7 @@
   .stk-in { position: relative; width: 1466px; display: flex; flex-direction: column; flex: none; }
   html:not(.pph) .stk-in::before, html:not(.pph) .stk-in::after { display: none !important; }
   html.pph .stk-sz { display: block; position: relative; width: calc(1466px * var(--fsc, 1)); height: calc(var(--inh, 0px) * var(--fsc, 1)); overflow: hidden; }
-  html.pph .stk-in { transform: scale(var(--fsc, 1)); transform-origin: 0 0; }
+  html.pph .stk-in { transform: scale(var(--fsc, 1)); transform-origin: 0 0; will-change: transform; }   /* (will-change: its own layer from the start, drawn at full sharpness. Without it Safari gave it a layer only once something inside needed one, mid-scroll in Marketing, and drew that layer about 3x too coarse: soft text and photos) */
   /* Neighbouring sections are dimmed by a plain shade painted inside them (no extra full-screen layer), and keep their
      photo hidden (only the middle section shows its background): far less for Safari to hold in memory while scrolling. */
   /* inside each section the "screen" is still one design screen tall (backgrounds, entrance wrappers), not the tall phone screen */
@@ -533,12 +533,6 @@
   /* ... and the commercial player is left out entirely while closed: an invisible <video> over the section made Safari
      draw everything in front of it as separate low-resolution layers (blurry photos and text once you scrolled) */
   html.pph #sec-marketing [data-name="Commercial player"][style*="visibility: hidden"] { display: none !important; }
-  html.dbg-a #sec-marketing { overflow: visible !important; overflow-clip-margin: 0px !important; }
-  html.dbg-b #sec-marketing img { display: none !important; }
-  html.dbg-c #sec-marketing { height: 1024px !important; }
-  html.dbg-d .favpin { position: absolute !important; top: 0 !important; }
-  html.dbg-e .pinbg { display: none !important; }
-  html.dbg-f .stk-in > section::after { display: none !important; } html.dbg-f .stk-in > section { contain: paint; }
   /* ... but its copy on the fixed photo layer (screen-sized, never redrawn by scrolling) still shows the silent hero reel */
   html.pph .pinbg .pbsec[data-sid="sec-marketing"] > [data-name^="Background (stays"] { display: block !important; }
   /* upright, card carousels (Trips, Guests): only the cards near the front are drawn, without their heavy shadows;
@@ -1715,7 +1709,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     document.documentElement.classList.toggle('port', H !== 1024 && !stk);
     document.documentElement.classList.toggle('fill', (H !== 1024 && !stk) || FW !== W);
     document.documentElement.classList.toggle('stack', stk); document.documentElement.classList.toggle('phone', PHONE);
-    document.documentElement.classList.toggle('pstack', pstackOn()); document.documentElement.classList.toggle('pph', pphOn()); { const _d = /[?&]dbg=(\w+)/.exec(location.search); if (_d) document.documentElement.classList.add('dbg-' + _d[1]); } document.documentElement.classList.toggle('tport', pstackOn() && !PHONE); document.documentElement.classList.toggle('noreveal', portrait && H !== 1024 && !stk);   // upright: what's on screen is simply shown (no scroll-in animations) try { if (typeof phdrSync === 'function') phdrSync(); } catch (e) {}
+    document.documentElement.classList.toggle('pstack', pstackOn()); document.documentElement.classList.toggle('pph', pphOn()); document.documentElement.classList.toggle('tport', pstackOn() && !PHONE); document.documentElement.classList.toggle('noreveal', portrait && H !== 1024 && !stk);   // upright: what's on screen is simply shown (no scroll-in animations) try { if (typeof phdrSync === 'function') phdrSync(); } catch (e) {}
     // phone held sideways: photos on the right three quarters; header, menu and arrows kept clear of the screen edges and notch
     const pland = PHONE && !portrait && FW > W; document.documentElement.classList.toggle('pland', pland);
     { const k = 1 / scale, f = frame.style; f.setProperty('--MXL', pland ? Math.round((safeL + 16) * k) + 'px' : '0px'); f.setProperty('--MXR', pland ? Math.round((safeR + 16) * k) + 'px' : '0px'); f.setProperty('--MY', pland ? Math.round(3 * k) + 'px' : '0px'); fit.sal = safeL; fit.sar = safeR; }   // (sideways phone: the header hugs the top edge)
