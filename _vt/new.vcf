@@ -1,0 +1,16 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Smart Home Pros//Contacts//EN
+N:Vivint – 1Stop;;;;
+FN:Vivint – 1Stop
+ORG:Vivint
+NOTE:Customer service credits\, onboarding\, I9 and tax documents\, city li
+ censing\, Genie issues\, account discrepancies\, Insider\, Workday and Sal
+ esforce support.
+item1.TEL;type=VOICE:+18883245771
+item1.X-ABLabel:Call\, then 1\, 3\, 1
+item2.TEL;type=CELL:+18015099080
+item2.X-ABLabel:Text only
+item3.EMAIL;type=INTERNET;type=WORK:1stop@vivint.com
+item3.X-ABLabel:Email
+END:VCARD
