@@ -237,7 +237,7 @@
     return r; };
 
   /* pages whose upright layout needs the full 600px canvas (they overflow a narrower one): the rest run at about 0.8 scale (PPW 520) */
-  ['pricing', 'playback', 'comparisons', 'compat', 'buyouts', 'psa', 'nrg', 'whatsnew', 'patents'].forEach(k => { const p = $('#p-' + k); if (p) p.dataset.ppw = '600'; });
+  ['pricing', 'playback', 'comparisons', 'compat', 'buyouts', 'psa', 'nrg', 'whatsnew', 'patents', 'packages', 'ocp', 'dbcp'].forEach(k => { const p = $('#p-' + k); if (p) p.dataset.ppw = '600'; });
 
   /* ---------- will-change: only while something animates (section 5.6) ---------- */
   sync(); buildTabs(); layout();
