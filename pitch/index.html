@@ -2821,7 +2821,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
     st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
-    st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4)); requestAnimationFrame(()=>window.gtPlace&&gtPlace()); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil((window.IPH?16:sb.x)/sc)+'px':'0px'); if(window.IPH) st.style.setProperty('--iph-sc',sc.toFixed(5)); if(window.lpFloor) lpFloor(lps);
+    st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4)); requestAnimationFrame(()=>window.gtPlace&&gtPlace()); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil((window.IPH?16:sb.x)/sc)+'px':'0px'); if(window.IPH) st.style.setProperty('--iph-sc',sc.toFixed(5)); if(window.lpFloor) lpFloor(window.IPH?(lps||phl||pp):lps);
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`; }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit);setTimeout(fit,300);fit();
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);
@@ -5653,7 +5653,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 /* iPhone landscape sales pages (#stage.lps): no text under 19 canvas px (11pt on the phone). Lifts the page's small text in place and
    puts it back when the page or the orientation changes; lp/lp.css re-flows the pages where the bigger text needs room. */
 { let done=[], T=0, D=0, MIN=20;
-  const lift=()=>{ const pg=$('.page.on'); if(!pg||!$('#stage.lps')) return; MIN=Math.max(20,Math.ceil(11.2/((window.LYB||{}).sc||.59)));   /* 11pt on the phone at any width */ const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; const seen=new Set();
+  const LON=()=>!!$('#stage.lps')||(window.IPH&&!!$('#stage.phl, html.pp #stage'));   /* (iPhone: every canvas page, 13px on screen) */
+  const lift=()=>{ const pg=$('.page.on'); if(!pg||!LON()) return; MIN=window.IPH?Math.ceil(13/((window.LYB||{}).sc||.59)):Math.max(20,Math.ceil(11.2/((window.LYB||{}).sc||.59)));   /* 11pt on the phone at any width */ const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; const seen=new Set();
     while(n=w.nextNode()){ if(n.textContent.trim().length<1) continue; const e=n.parentElement; if(!e||seen.has(e)||e.closest('.lpk')) continue; seen.add(e); const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize); if(!(fs<MIN)) continue;
       const S=e.style; done.push([e,S.getPropertyValue('font-size'),S.getPropertyPriority('font-size'),S.getPropertyValue('line-height'),S.getPropertyPriority('line-height')]); const lh=parseFloat(cs.lineHeight); S.setProperty('font-size',MIN+'px','important'); if(lh&&lh<MIN*1.22) S.setProperty('line-height','1.25','important'); }
     const st=$('#stage'), pr=pg.getBoundingClientRect(), H=pg.offsetHeight, k=pr.height/(H||1); let mb=0; if(!(k>0)) return;   /* text pushed past the page's end: the page grows (and scrolls) to fit it */
@@ -5662,8 +5663,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
       mb=Math.max(mb,b); });
     const H2=mb>H+2?Math.ceil(mb+24):H; if(H2>H) st.style.setProperty('--lpH',H2+'px'); st.style.setProperty('--lpS',Math.max(0,Math.ceil(mb+90-H2))+'px'); };   /* the end scrolls clear of the bar, no empty band when it already is */
   window.lpFloor=on=>{ clearTimeout(T); $('#stage').style.removeProperty('--lpH'); $('#stage').style.removeProperty('--lpS'); done.reverse().forEach(([e,f,fp,l,lp])=>{ e.style.setProperty('font-size',f,fp); e.style.setProperty('line-height',l,lp); }); done=[]; if(on){ lift(); T=setTimeout(()=>{ lift(); T=setTimeout(lift,1500); },400); } };
-  document.addEventListener('click',()=>{ if($('#stage.lps')) setTimeout(lift,350); },true);   /* tabs and accordions build more text */
-  if(window.MutationObserver) new MutationObserver(()=>{ if(!$('#stage.lps')) return; clearTimeout(D); D=setTimeout(lift,250); }).observe($('#screen'),{childList:true,subtree:true}); }
+  document.addEventListener('click',()=>{ if(LON()) setTimeout(lift,350); },true);   /* tabs and accordions build more text */
+  if(window.MutationObserver) new MutationObserver(()=>{ if(!LON()) return; clearTimeout(D); D=setTimeout(lift,250); }).observe($('#screen'),{childList:true,subtree:true}); }
 
 /* product pages: section rail on the LEFT edge; page content shifts right just enough to clear it */
 { const PRODP=['prod','ocp','dbcp','hub','therm'], st=$('#stage');

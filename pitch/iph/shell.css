@@ -20,7 +20,7 @@ html.iph .fp-wm img,html.iph .fp-lwm img{height:22px;width:auto;filter:brightnes
 html.iph .fp-act{grid-column:3;justify-self:end;display:flex;align-items:center}
 html.iph.iph-l .fp-top{display:none}
 html.iph .fp-lwm{display:none}
-html.iph.iph-l .fp-lwm{display:grid;position:fixed;z-index:7000;left:calc(var(--rail-w) + var(--fp-tl,0px) + 4px);top:max(0px,env(safe-area-inset-top));height:40px;min-width:0;padding:0 12px}
+html.iph.iph-l .fp-lwm{display:grid;position:fixed;z-index:7000;left:calc(var(--rail-w) + var(--fp-tl,0px) + 4px);top:max(0px,env(safe-area-inset-top));height:44px;min-width:0;padding:0 12px}
 html.iph.iph-l .fp-lwm img{height:18px}
 /* 3D Home: the house's own controls run along the top; the row keeps only Back and the wordmark */
 html.iph.fp-d3 .fp-top::before{opacity:.6}

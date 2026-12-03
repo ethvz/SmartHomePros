@@ -74,3 +74,4 @@ html.iph #screen #allTiles .cl,html.iph #screen .ht .cl{font-size:max(1em,calc(1
 html.iph #screen :is(#p-sign .bbtn,#p-sign button) span{font-size:max(1em,calc(13px / var(--sc,1)))!important}
 
 @media (prefers-reduced-motion:reduce){html.iph .iph-seg .th{transition:opacity 150ms}}
+html.iph .iph-seg button{position:relative}html.iph .iph-seg button::before{content:'';position:absolute;inset:-4px 0}

@@ -217,8 +217,12 @@
   function vprep(v) { if (v.__iph) return; v.__iph = 1; v.preload = 'none'; v.setAttribute('preload', 'none'); v.setAttribute('playsinline', ''); v.playsInline = true; try { v.disableRemotePlayback = true; } catch (e) {} v.setAttribute('disableremoteplayback', ''); vio && vio.observe(v); }
   const vio = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(en => { const v = en.target;
     clearTimeout(v.__rel);
-    if (en.isIntersecting) { if (!v.getAttribute('src') && v.dataset.lsrc && v.closest('.page.on')) { v.src = v.dataset.lsrc; delete v.dataset.lsrc; } return; }
-    v.__rel = setTimeout(() => { if (v.isConnected && v.getAttribute('src') && (v.paused || !v.closest('.page.on'))) { v.pause(); v.dataset.lsrc = v.getAttribute('src'); v.removeAttribute('src'); try { v.load(); } catch (e) {} } }, 1500); }), { rootMargin: '50% 50%' }) : null;
+    if (en.isIntersecting && !H.classList.contains('fp-nat')) { if (!v.getAttribute('src') && v.dataset.lsrc && v.closest('.page.on')) { v.src = v.dataset.lsrc; delete v.dataset.lsrc; if (v.loop && v.muted && v.__wasPlaying) v.play().catch(() => {}); } return; }
+    v.__rel = setTimeout(() => vrel(v), en.isIntersecting ? 0 : 1500); }), { rootMargin: '0px' }) : null;
+  /* off screen (or under a native page): pause, let go of the src (FPV v443's release, extended to every video) */
+  function vrel(v) { if (!v.isConnected || !v.getAttribute('src')) return; v.__wasPlaying = !v.paused; v.pause(); v.dataset.lsrc = v.getAttribute('src'); v.removeAttribute('src'); try { v.load(); } catch (e) {} }
+  window.fpVidRelease = () => $$('#stage video').forEach(v => { clearTimeout(v.__rel); vrel(v); });
+  window.fpVidRecheck = () => { if (!vio) return; $$('video').forEach(v => { if (v.__iph) { vio.unobserve(v); vio.observe(v); } }); };
   $$('video').forEach(vprep);
   new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === 'VIDEO') vprep(n); else if (n.querySelectorAll) n.querySelectorAll('video').forEach(vprep); }))).observe(D.body, { childList: true, subtree: true });
 

@@ -159,7 +159,7 @@
     if (H.classList.contains('fp-nat') !== on) {
       H.classList.toggle('fp-nat', on);
       /* the canvas underneath stops moving: its videos pause while the native page is up */
-      if (on) $$('#stage .page.on video').forEach(v => { try { v.pause(); } catch (e) {} });
+      if (on) { if (window.fpVidRelease) fpVidRelease(); } else if (window.fpVidRecheck) setTimeout(fpVidRecheck, 50);
     }
     if (!on || (s === sig && !force)) { if (!on) sig = ''; return; }
     sig = s;
