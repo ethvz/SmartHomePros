@@ -552,6 +552,15 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-marketing [style*="opacity: 0"] { opacity: 1 !important; }
   /* ... and its pinned (sticky) backdrop — a near-black glow re-pinned on every scroll frame — is dropped; the section is black anyway */
   html.pph #sec-marketing > [data-name^="Background"], html.pph #sec-marketing .pcont > [data-name^="Background"], html.pph #sec-marketing [data-name="Background (stays put while this section scrolls)"] { display: none !important; }
+  /* ... and the commercial player is left out entirely while closed: an invisible <video> over the section made Safari
+     draw everything in front of it as separate low-resolution layers (blurry photos and text once you scrolled) */
+  html.pph #sec-marketing [data-name="Commercial player"][style*="visibility: hidden"] { display: none !important; }
+  html.dbg-a #sec-marketing { overflow: visible !important; overflow-clip-margin: 0px !important; }
+  html.dbg-b #sec-marketing img { display: none !important; }
+  html.dbg-c #sec-marketing { height: 1024px !important; }
+  html.dbg-d .favpin { position: absolute !important; top: 0 !important; }
+  html.dbg-e .pinbg { display: none !important; }
+  html.dbg-f .stk-in > section::after { display: none !important; } html.dbg-f .stk-in > section { contain: paint; }
   /* ... but its copy on the fixed photo layer (screen-sized, never redrawn by scrolling) still shows the silent hero reel */
   html.pph .pinbg .pbsec[data-sid="sec-marketing"] > [data-name^="Background (stays"] { display: block !important; }
   /* upright, card carousels (Trips, Guests): only the cards near the front are drawn, without their heavy shadows;
@@ -1730,7 +1739,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     document.documentElement.classList.toggle('port', H !== 1024 && !stk);
     document.documentElement.classList.toggle('fill', (H !== 1024 && !stk) || FW !== W);
     document.documentElement.classList.toggle('stack', stk); document.documentElement.classList.toggle('phone', PHONE);
-    document.documentElement.classList.toggle('pstack', pstackOn()); document.documentElement.classList.toggle('pph', pphOn()); document.documentElement.classList.toggle('tport', pstackOn() && !PHONE); document.documentElement.classList.toggle('noreveal', portrait && H !== 1024 && !stk);   // upright: what's on screen is simply shown (no scroll-in animations) try { if (typeof phdrSync === 'function') phdrSync(); } catch (e) {}
+    document.documentElement.classList.toggle('pstack', pstackOn()); document.documentElement.classList.toggle('pph', pphOn()); { const _d = /[?&]dbg=(\w+)/.exec(location.search); if (_d) document.documentElement.classList.add('dbg-' + _d[1]); } document.documentElement.classList.toggle('tport', pstackOn() && !PHONE); document.documentElement.classList.toggle('noreveal', portrait && H !== 1024 && !stk);   // upright: what's on screen is simply shown (no scroll-in animations) try { if (typeof phdrSync === 'function') phdrSync(); } catch (e) {}
     // phone held sideways: photos on the right three quarters; header, menu and arrows kept clear of the screen edges and notch
     const pland = PHONE && !portrait && FW > W; document.documentElement.classList.toggle('pland', pland);
     { const k = 1 / scale, f = frame.style; f.setProperty('--MXL', pland ? Math.round((safeL + 16) * k) + 'px' : '0px'); f.setProperty('--MXR', pland ? Math.round((safeR + 16) * k) + 'px' : '0px'); f.setProperty('--MY', pland ? Math.round(3 * k) + 'px' : '0px'); fit.sal = safeL; fit.sar = safeR; }   // (sideways phone: the header hugs the top edge)
