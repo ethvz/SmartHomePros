@@ -193,7 +193,10 @@
     }
     ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
     addEventListener('pointerup', later, { capture: true, passive: true }); addEventListener('hashchange', later); addEventListener('popstate', later);
-    addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
+    /* (not counted: noise with nothing to fix - "Script error." from scripts the browser hides, ResizeObserver notes, wallet / extension
+       scripts that in-app browsers inject - and errors from files that aren't the app's own) */
+    var ENOISE = /^Script error\.?$|ResizeObserver loop|ethereum|web3|chrome-extension|safari-extension|webkit-masked-url/i;
+    addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message || ENOISE.test(e.message)) return; var fn = String(e.filename || ''); if (fn && fn.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(fn)) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hidAt = Date.now(); flush(true); }
       else { if (hidAt && Date.now() - hidAt > SESS) session(); hidAt = 0; poke(); later(); }
@@ -335,7 +338,7 @@
       if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
       send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: pl });
     }
-    var NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
+    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
     function onErr(e) {
       var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
       var f = String(e.filename || ''); if (f && f.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(f)) return;
@@ -355,9 +358,12 @@
       setInterval(function () { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { if (f[i].contentWindow && f[i].contentWindow.location.origin === location.origin) hook(f[i].contentWindow); } catch (e) {} } }, 4000);
       /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
       var A = 'shpf_alive', prev = lsg(A);
-      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3)
-        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr }); }, 3000);
-      var alive = function (ok) { lss(A, { app: APP, t: Date.now(), ok: ok, p: place(), tr: trail.slice(-6) }); };
+      var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3 && (prev.sa == null || prev.sa === SA))
+        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null }); }, 3000);
+      var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
+        for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
+      var alive = function (ok) { var m = null; try { m = held(); } catch (e) {} lss(A, { app: APP, t: Date.now(), ok: ok, sa: SA, p: place(), tr: trail.slice(-6), m: m }); };
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
       var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', function () { alive(document.hidden); });

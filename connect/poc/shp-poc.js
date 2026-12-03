@@ -966,6 +966,8 @@
       '<form class="pz-arf" novalidate>' + form + '<p class="pz-err" role="alert"></p></form></div>'; };
     var s = sheet('Account settings', '<div class="pz-acct"><div class="pz-ap"><button type="button" class="pz-aph" aria-label="Change profile photo"></button><b class="nm"></b><small></small><div class="pz-apb"></div>' +
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
+      row('name', 'users', 'Name', '', field('name', 'The name you go by', 'text', 'name', ' maxlength="60"') + '<button type="submit" class="pz-go2">Save name</button>') +
+      row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
       row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
@@ -979,7 +981,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
+      $('[data-r="name"] .gt b', s).textContent = ME.n; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -989,7 +991,7 @@
     }
     function toggle(r, on) {
       $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
-        var f = $('.pz-arf', x); if (o) { f.reset(); $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
+        var f = $('.pz-arf', x); if (o) { f.reset(); if (f.elements.name && x.dataset.r === 'name') f.elements.name.value = ME.n; if (f.elements.phone && x.dataset.r === 'phone') f.elements.phone.value = ME.phone || ''; $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
     }
     s.addEventListener('click', function (e) {
       if (e.target.closest('.pz-aph, [data-ph="pick"]')) { fi.value = ''; fi.click(); return; }
@@ -1007,6 +1009,7 @@
       if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
         if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
         ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      else if (r === 'name' || r === 'phone') D.setNamePhone(r, v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
       else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
       else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });

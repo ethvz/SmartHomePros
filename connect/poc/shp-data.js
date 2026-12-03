@@ -365,6 +365,10 @@
       }).then(function (r) { setMe(r); D.track('signin'); return me; });
     },
     /* someone signed in before badge IDs: they add theirs once */
+    /* Account settings: the name you go by and your phone (people may change their own; supabase.sql shp_guard) */
+    setNamePhone: function (k, v) { v = String(v || '').trim().replace(/\s+/g, ' ');
+      if (k === 'name') { if (v.length < 2) return Promise.reject(err('Enter your name')); return D.updateMe({ name: v.slice(0, 60) }); }
+      if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
     resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
     newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
