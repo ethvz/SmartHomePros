@@ -530,6 +530,8 @@
   html.pph #sec-marketing [style*="opacity: 0"] { opacity: 1 !important; }
   /* ... and its pinned (sticky) backdrop — a near-black glow re-pinned on every scroll frame — is dropped; the section is black anyway */
   html.pph #sec-marketing > [data-name^="Background"], html.pph #sec-marketing .pcont > [data-name^="Background"], html.pph #sec-marketing [data-name="Background (stays put while this section scrolls)"] { display: none !important; }
+  /* ... but its copy on the fixed photo layer (screen-sized, never redrawn by scrolling) still shows the silent hero reel */
+  html.pph .pinbg .pbsec[data-sid="sec-marketing"] > [data-name^="Background (stays"] { display: block !important; }
   /* upright, card carousels (Trips, Guests): only the cards near the front are drawn, without their heavy shadows;
      the blurred backdrop photo is left out on iPhones (iPhones ran out of memory with all of it) */
   html.pstack :is(#sec-guests, #sec-incentive-trips) [data-cf] { box-shadow: none !important; }
