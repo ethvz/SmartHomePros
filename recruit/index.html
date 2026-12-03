@@ -6416,7 +6416,7 @@ html.iph.iph-l { --iph-top: 0px; }
 html.iph :is(#phdr, #pfoot, #pband, .shpn-corner, .shpn-rtg, .secdn) { display: none !important; }
 html.iph .board :is([data-name="Header"], nav, .ptop, .home-logo) { opacity: 0 !important; pointer-events: none !important; }
 html.iph .layer > .home-logo { display: none !important; }
-html.iph .board section[id^="sec-"] > :not(.lbg) { opacity: 0 !important; pointer-events: none !important; }
+html.iph .board section[id^="sec-"] > :not(.lbg, [data-name^="Background"]) { opacity: 0 !important; pointer-events: none !important; }
 html.iph .layer[data-fn="Main.dc.html"] .board :is(.pmid > *, .pdown) { opacity: 0 !important; pointer-events: none !important; }
 html.iph .board .pdown { opacity: 0 !important; pointer-events: none !important; }
 html.iph .board [data-name*="flow" i], html.iph .board [aria-label*="custom flow" i] { opacity: 0 !important; pointer-events: none !important; }
@@ -6707,6 +6707,14 @@ html.iph .iph-goto .gi svg .f { fill: currentColor; stroke: none; }
 /* landscape FAQs: no photo, so the answers take the whole width (centred column) */
 html.iph.iph-l #iphRead.faq { left: var(--rail-w); }
 html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
+html.iph #iphTop.tl .iph-pill.g .lb { display: none; }
+html.iph #iphTop.tl .iph-pill.g > span { width: 44px; height: 44px; padding: 0; justify-content: center; }
+html.iph #iphTop.tl .iph-title .t { font-size: calc(14px * var(--iph-fs)); }
+/* upright: product tiles are a sideways strip (swipe), so they fit beside the words instead of going to More */
+html.iph.iph-p #iphRead .r-grid2 { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); scroll-padding: 0 var(--gut); pointer-events: auto; touch-action: pan-x; }
+html.iph.iph-p #iphRead .r-grid2::-webkit-scrollbar { display: none; }
+html.iph.iph-p #iphRead .r-grid2 > .r-btn { flex: 0 0 136px; scroll-snap-align: start; }
+html.iph.iph-p #iphRead .r-grid2 > .r-btn img { width: 100%; height: 96px; aspect-ratio: auto; object-fit: contain; }
 </style>
 <script id="iphjs">
 /* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
@@ -6767,7 +6775,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
   const ph = document.createElement('img'); ph.id = 'iphPh'; ph.alt = ''; ph.decoding = 'async'; ph.setAttribute('aria-hidden', 'true');
   ph.addEventListener('load', () => ph.classList.add('on'));
   const photo = sec => { if (!H.classList.contains('iph-l')) { if (ph.getAttribute('src')) { ph.removeAttribute('src'); ph.classList.remove('on'); } return; }
-    const im = sec && sec.querySelector('.lbg img'), src = im ? (im.dataset.vsrc || (/^data:/.test(im.currentSrc || '') ? '' : im.currentSrc || im.getAttribute('src'))) : '';
+    const im = sec && sec.querySelector(':scope > :is(.lbg, [data-name^="Background"]) img'), src = im ? (im.dataset.vsrc || (/^data:/.test(im.currentSrc || '') ? '' : im.currentSrc || im.getAttribute('src'))) : '';
     if (!src || /^data:/.test(src)) { ph.classList.remove('on'); ph.removeAttribute('src'); return; }
     if (ph.getAttribute('src') !== src) { ph.classList.remove('on'); ph.style.objectPosition = im.style.objectPosition || '50% 30%'; ph.src = src; } };
   const act = document.createElement('div'); act.id = 'iphAct'; act.className = 'iph-ui';
@@ -6818,7 +6826,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
   const alpha = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
   const lum = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(/[ ,/]+/).map(parseFloat); return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255; };
   const isGreen = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return false; const p = m[1].split(/[ ,/]+/).map(parseFloat); return p[1] > 150 && p[1] > p[0] * 1.6 && p[1] > p[2] * 1.05; };
-  const SKIP = 'script,style,svg,.lbg,.favpin,[data-name="Header"],nav,[aria-hidden="true"],[data-name="Year mark"],[data-name*="marquee" i]';
+  const SKIP = 'script,style,svg,.lbg,[data-name^="Background"],.favpin,[data-name="Header"],nav,[aria-hidden="true"],[data-name="Year mark"],[data-name*="marquee" i]';
   const CTL = 'button,a[href],a[aria-label],[role="button"],input,select,textarea';
   function hiddenIn(el, sec, memo, noOp) {   // display:none / opacity 0 / visibility hidden between here and the section's content root
     for (let n = el; n && n !== sec; n = n.parentElement) {
@@ -6830,7 +6838,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
     return false;
   }
   const blockOf = (t, sec) => { let e = t.parentElement; while (e && e !== sec && e.parentElement && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== sec) e = e.parentElement; return e; };
-  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
+  const inlineHtml = (el, base) => { let o = ''; el.childNodes.forEach(n => { if (n.nodeType === 3) o += esc(n.textContent); else if (n.nodeType === 1 && !n.matches('svg,script,style')) { const ncs = getComputedStyle(n); if (ncs.display === 'none' || parseFloat(ncs.opacity) < 0.05) return; const c = ncs.color; const g = isGreen(c) && !isGreen(base); const d = !g && alpha(c) < alpha(base) - .2; const inner = inlineHtml(n, base); if (d && o && !/\s$/.test(o) && !/^\s/.test(inner)) o += ' '; o += g ? '<em>' + inner + '</em>' : d ? '<span class="dim">' + inner + '</span>' : n.tagName === 'BR' ? '<br>' : inner; } }); return o.replace(/\s+/g, ' '); };
   const roleOf = (fs, fw, a, txt, caps) => {
     const numeric = /^[\s$€£+~<>≈%.,0-9∞×x/-]+[kKmM%+]?$/.test(txt) && /[0-9∞]/.test(txt);
     if (numeric && fs >= 36) return 'stat';
@@ -6870,7 +6878,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
       const al = n.getAttribute('aria-label') || '', cells = [...n.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('svg')).map(e => e.textContent.trim());
       const label = n.textContent.replace(/\s+/g, ' ').trim(); const img = n.querySelector('img');
       const c = getComputedStyle(n).color; const on = n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-selected') === 'true' || (lum(c) < 0.3 && alpha(c) > 0.5) || /\bon\b|active|sel/.test(n.className && n.className.baseVal == null ? n.className : '');
-      return { k: 'btn', el: n, label: label || al, al, cells, on, img: img ? (img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '') : '', g: n.closest('[data-name]') };
+      return { k: 'btn', el: n, label: label || al, al, cells, on, img: img ? ((/^data:/.test(img.currentSrc || img.getAttribute('src') || '') ? img.dataset.vsrc : '') || img.currentSrc || img.getAttribute('src') || img.dataset.vsrc || '') : '', g: n.closest('[data-name]') };
     };
     walk(root);
     if (darkG.size) { const ds = [...darkG]; return items.filter(it => { const e = it.src || it.el; return !ds.some(d => d.contains(e)); }); }   // (a drawn card with dark type: none of its words, light ones included)
@@ -7015,7 +7023,8 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
     const kids = [...e.el.children]; kids.forEach(k => k.classList.remove('ov'));
     let over = false;
     if (H.classList.contains('iph-p') && e.mode !== 'full' && e.mode !== 'home') {
-      const max = Math.max(160, innerHeight * 0.6 - topH() - barH() - 64);
+      const photo = !!(e.sec && e.sec.querySelector(':scope > :is(.lbg, [data-name^="Background"]) :is(img, video)'));   // (no photo: the words may use the whole screen)
+      const max = Math.max(160, photo ? innerHeight * 0.6 - topH() - barH() - 64 : innerHeight - topH() - barH() - 132);
       let y = 0; kids.forEach((k, n) => { const r = k.getBoundingClientRect(); const h = r.height + (n ? 12 : 0); if (over || (y + h > max && n >= 1)) { k.classList.add('ov'); over = true; } else y += h; });
       read.style.setProperty('--rd-h', Math.round(Math.min(max, y)) + 'px');
     }
@@ -7046,6 +7055,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
     if (ix >= 0) { if (secs[ix - 1]) keep.add(secs[ix - 1].id.slice(4)); if (secs[ix + 1]) keep.add(secs[ix + 1].id.slice(4)); }
     [...blocks.keys()].forEach(k => { if (!keep.has(k)) drop(k); });
     if (key && !blocks.has(key)) build(key, key === '__home' ? null : secs[ix]);
+    { const e = blocks.get(key); if (e && e.fill && !e.el.childElementCount) { try { e.fill(); } catch (er) {} } }   // (built while its section was not drawn yet: read it again now)
     blocks.forEach((e, k) => { const on = k === key; if (e.el.classList.contains('on') !== on) { e.el.classList.toggle('on', on); if (on) { e.el.classList.remove('in'); void e.el.offsetWidth; e.el.classList.add('in'); } } });
     const ent = blocks.get(key); if (ent) ent.sid0 = key;
     if (shownKey !== key) { shownKey = key; if (H.classList.contains('iph-l')) read.scrollTop = 0; if (read.classList.contains('faq')) read.scrollTop = 0; }
@@ -7063,6 +7073,7 @@ html.iph.iph-l #iphRead.faq .iph-blk { max-width: 640px; margin: 0 auto; }
     bar.querySelectorAll('[data-fn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.fn === fn)));
     const s = secsOf(fn), ci = s.findIndex(x => x.sid === curSid);
     const name = home ? '' : (curSid ? secName(fn, curSid) : B().pageName(fn)) || B().pageName(fn) || '';
+    { const tp = document.getElementById('iphTop'); if (tp) tp.classList.toggle('tl', !!name && (name.length > 13 || name.split(' ').some(w => w.length > 9))); }   // (a long section name: the Guide pill gives up its word)
     document.querySelectorAll('.iph-title').forEach(t => { t.querySelector('.t').textContent = name; t.hidden = !name; t.setAttribute('aria-label', name ? name + (ci >= 0 ? ', section ' + (ci + 1) + ' of ' + s.length : '') + '. All sections' : 'All sections'); });
     const pg = top.querySelector('.iph-prog'); pg.hidden = home || ci < 0; if (ci >= 0) pg.style.setProperty('--p', ((ci + 1) / s.length).toFixed(3));
     const cb = canBack(); document.querySelectorAll('.iph-back').forEach(b => { b.hidden = !cb; }); bar.querySelector('.iph-rback').hidden = !cb;
