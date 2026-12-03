@@ -1,0 +1,41 @@
+html.iph{--iph-fs:1;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;--s9:48px;
+ --gut:16px;--r-chip:999px;--r-btn:14px;--r-card:20px;--r-sheet:24px;--r-thumb:12px;--tap:44px;
+ --c-bg:#000;--c-surface:#121414;--c-surface2:#1c1f1f;--c-text:#fff;--c-text2:rgba(255,255,255,.72);--c-text3:#9a9a9a;
+ --c-accent:rgb(5,229,175);--c-lime:rgb(223,255,26);--c-on-accent:#000;--c-scrim:rgba(0,0,0,.4);
+ --m-press:90ms;--m-quick:180ms;--m-page:260ms;--m-sheet:340ms;
+ --e-out:cubic-bezier(.23,1,.32,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-in:cubic-bezier(.4,0,1,1);
+ --bar-h:calc(49px + env(safe-area-inset-bottom));--rail-w:calc(64px + env(safe-area-inset-left));
+ --t-display:calc(34px*var(--iph-fs));--t-title:calc(28px*var(--iph-fs));--t-title2:calc(22px*var(--iph-fs));
+ --t-head:calc(17px*var(--iph-fs));--t-body:calc(17px*var(--iph-fs));--t-sub:calc(15px*var(--iph-fs));
+ --t-label:calc(13px*var(--iph-fs));--t-tab:11px;--t-caps:12px;--t-stat:min(56px,calc(48px*var(--iph-fs)));--iph-min:13px}
+@media (min-width:400px){html.iph{--gut:20px}}
+html.iph.iph-l{--t-display:clamp(24px,8vh,30px);--t-title:clamp(22px,7vh,28px);--t-title2:20px;--t-head:16px;
+ --t-body:clamp(15px,3.9vh,17px);--t-sub:14px;--t-stat:40px;--gut:max(16px,env(safe-area-inset-right))}
+
+/* Shared iPhone components (spec appendix A). Every rule is gated on html.iph. */
+html.iph,html.iph body{-webkit-font-smoothing:antialiased}
+html.iph :focus-visible{outline:2px solid var(--c-accent);outline-offset:3px}
+html.iph .iph-scrim{position:fixed;inset:0;background:var(--c-scrim);z-index:9000}
+html.iph .iph-sheet{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);bottom:0;z-index:9001;display:flex;flex-direction:column;
+ background:var(--c-surface);color:var(--c-text);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.5);transform:translateY(100%)}
+html.iph.iph-l .iph-sheet{left:var(--rail-w);right:env(safe-area-inset-right)}
+html.iph .iph-grab{position:relative;flex:none;width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:8px auto;touch-action:none}
+html.iph .iph-grab::before{content:"";position:absolute;left:-20px;right:-20px;top:-20px;bottom:-20px}
+html.iph .iph-sheet>header{flex:none;height:52px;display:flex;align-items:center;gap:12px;padding:0 8px 0 var(--gut);touch-action:none}
+html.iph .iph-sheet>header h2{flex:1;min-width:0;margin:0;font-size:var(--t-title2);line-height:1.2;font-weight:600;letter-spacing:-.005em;color:var(--c-text);outline:none}
+html.iph .iph-x{position:relative;flex:none;width:44px;height:44px;border:0;padding:0;margin:0;background:none;color:var(--c-text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.iph .iph-x::before{content:"";position:absolute;left:7px;top:7px;width:30px;height:30px;border-radius:50%;background:var(--c-surface2)}
+html.iph .iph-x::after{content:"";position:absolute;left:16px;top:16px;width:12px;height:12px;
+ background:linear-gradient(45deg,transparent 44%,currentColor 44%,currentColor 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44%,currentColor 56%,transparent 56%)}
+html.iph .iph-sbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 var(--gut) calc(24px + env(safe-area-inset-bottom))}
+html.iph .iph-bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar-h);padding:0 0 env(safe-area-inset-bottom);box-sizing:border-box;z-index:8000;display:flex;
+ background:rgba(18,20,20,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html.iph .iph-bar>button{flex:1 1 0;min-width:0;height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;margin:0;padding:0;
+ background:none;color:var(--c-text2);font-family:inherit;font-size:var(--t-tab);line-height:13px;font-weight:600;letter-spacing:.02em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+html.iph .iph-bar>button svg{width:24px;height:24px;flex:none}
+html.iph .iph-bar>button[aria-selected="true"]{color:var(--c-accent)}
+html.iph.iph-l .iph-bar{right:auto;top:0;bottom:0;width:var(--rail-w);height:auto;padding:0 0 0 env(safe-area-inset-left);flex-direction:column;justify-content:center}
+html.iph.iph-l .iph-bar>button{flex:none;width:64px;height:52px}
+html.iph .iph-press{transition:transform 200ms var(--e-out),opacity 200ms var(--e-out)}
+html.iph .iph-press:active{transform:scale(.97);opacity:.85;transition:transform var(--m-press),opacity var(--m-press)}
+@media (prefers-reduced-motion:reduce){html.iph .iph-press,html.iph .iph-press:active{transform:none;transition:opacity 150ms}}
