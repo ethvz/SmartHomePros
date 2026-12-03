@@ -6591,6 +6591,8 @@ html.iph:not(#iph_) .dw.iph-dw.drag .dw-panel { transition: none !important; }
 html.iph:not(#iph_) .dw.iph-dw .dw-grab { position: sticky !important; display: block; top: 0; right: auto; left: auto; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,.3); }
 html.iph:not(#iph_) .dw.iph-dw .iph-dwh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; height: 52px; margin: 0 calc(var(--gut) * -1) 4px; padding: 0 8px 0 var(--gut); background: var(--c-surface); touch-action: none; }
 html.iph:not(#iph_) .dw.iph-dw .iph-dwh h2 { flex: 1; margin: 0; font-size: var(--t-title2); font-weight: 600; letter-spacing: -.005em; }
+html.iph:not(#iph_) .dw.iph-dw .iph-dwh h2:focus { outline: none; }   /* (focus lands on the title when the menu opens; it is not a control, so no ring) */
+html.iph:not(#iph_) .dw.iph-dw .shpn-apps { display: none !important; }   /* (the Go to grid already has every app; shpnav's app row showed again sideways) */
 html.iph:not(#iph_) .dw.iph-dw .dw-x { position: static !important; width: 44px !important; height: 44px !important; flex: none; background: none !important; }
 html.iph:not(#iph_) .dw.iph-dw .dw-x::before { content: ''; position: absolute; left: 7px; top: 7px; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface2); }
 html.iph:not(#iph_) .dw.iph-dw .dw-x { position: relative !important; }
