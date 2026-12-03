@@ -43,7 +43,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="fonts.css">
-<script id="iphload">/* iPhone redesign: the shared phone primitives load on phones only (short side < 500); iPads never get them */if(Math.min(screen.width||0,screen.height||0)<500)document.write('<link rel="stylesheet" href="../nav/iph.css"><script src="../nav/iph.js"><\/script>');</script>
+<script id="iphload">/* iPhone redesign: the shared phone primitives load on phones only (short side < 500); iPads never get them */if(Math.min(screen.width||0,screen.height||0)<500)document.write('<link rel="stylesheet" href="../nav/iph.css?v=3"><script src="../nav/iph.js?v=3"><\/script>');</script>
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark only; }   /* (the same in iOS light and dark mode) */
@@ -1552,8 +1552,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=c407ac3c">
-<script src="../nav/shpnav.js?v=c407ac3c" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=c744b1a8">
+<script src="../nav/shpnav.js?v=c744b1a8" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
