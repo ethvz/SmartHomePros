@@ -2975,4 +2975,30 @@ html body #dmHud{gap:4px}
 html body #dmHud .dmPill svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 html body #dmHud .dmPill.on{color:#05E5AF!important;background:none!important;box-shadow:none!important}
 </style>
+<style id="rdTour">
+/* Redesign (design/DESIGN.md tokens, copied here: this page does not load nav/shpnav.css). On-screen controls only: black glass,
+   no fill + ring on one shape, radii 12 / 20 / 28 / pill, green = selected, labels sentence case, press = scale .97 / opacity .85. */
+:root{--rd-glass:rgba(18,20,20,.72);--rd-s2:#1c1f1f;--rd-text2:rgba(255,255,255,.72);--rd-text3:rgba(255,255,255,.52);--rd-green:rgb(5,229,175);--rd-wash:rgba(5,229,175,.14);
+  --rd-e-out:cubic-bezier(.23,1,.32,1);--rd-shadow:0 8px 24px rgba(0,0,0,.35)}
+html body :is(.glass,.dmPill,#card,#railIn .pi,#dmScenes,#hint,#back):not(#dmHud *){box-shadow:var(--rd-shadow)!important;border:0!important}
+html body :is(#cFeats .feat,#cFeats.orb .feat){box-shadow:none!important;border:0!important}
+html body :is(#railIn .pi,#hint,#back,#dmScenes){background:var(--rd-glass)!important}
+html:not(.wk) body :is(#railIn .pi,#hint,#back,#dmScenes){-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important}
+html body #railIn .pi{border-radius:20px!important;color:var(--rd-text2)!important;transition:transform 200ms var(--rd-e-out),opacity 200ms var(--rd-e-out),background-color 180ms var(--rd-e-out)!important}
+html body #railIn .pi[aria-current="true"]{background:linear-gradient(var(--rd-wash),var(--rd-wash)),var(--rd-glass)!important;color:var(--rd-green)!important}
+html body #railIn .pi:active,html body :is(#back,#dmScenes button,#card #prev,#card #next,#card #cX,#card #dmAct button,#cOpen,#dmHud .dmPill,#dmArm,#ldRetry):active{transform:scale(.97);opacity:.85;transition-duration:90ms!important}
+html body #railIn .grp>span{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:13px!important;color:var(--rd-text2)!important}
+html.rl body #railIn .grp>span{font-size:12px!important}
+html body #cFeats .feat,html body #cFeats.orb .feat{border-radius:20px!important}
+html body #cFeats .feat::before{display:none!important}
+html body #card :is(#prev,#next,#cX){background:var(--rd-s2)!important;box-shadow:none!important}
+html body #back,html body #hint{border-radius:999px!important}
+html body .hs .lbl{background:var(--rd-glass)!important;box-shadow:var(--rd-shadow)!important;border-radius:12px!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12px!important}
+html body :is(.c-where,#cHead,#brand .eb){text-transform:none!important;letter-spacing:0!important}
+html body .c-where{color:var(--rd-text3)!important;font-weight:500!important}
+html body #next small{text-transform:none!important;letter-spacing:0!important}
+html body #next b{text-transform:none!important;letter-spacing:0!important}
+#ldRetry{background:var(--rd-s2)!important;border:0!important;border-radius:999px!important}
+@media (prefers-reduced-motion:reduce){ html body :is(#railIn .pi,#back,#card button):active{transform:none!important} }
+</style>
 </body></html>

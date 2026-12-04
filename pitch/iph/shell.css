@@ -54,7 +54,7 @@ html.iph.fp-d3 .fp-tabs{display:none!important}
 
 /* ---------- sheets: Menu, Products, Pricing ---------- */
 html.iph .fp-ms,html.iph .fp-ps{padding-top:4px}
-html.iph .fp-lb{margin:20px 0 8px;font:700 var(--t-caps)/14px 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c-text3)}
+html.iph .fp-lb{margin:20px 0 8px;font:500 var(--t-label)/16px 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--c-text3)}
 html.iph .fp-ms>.fp-lb:first-child{margin-top:4px}
 html.iph .fp-goto{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 html.iph .fp-gt{position:relative;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--c-surface2);border:0;border-radius:var(--r-btn);color:var(--c-text);padding:0 2px;cursor:pointer;touch-action:manipulation}
@@ -63,14 +63,14 @@ html.iph .fp-gt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-
 html.iph .fp-gt svg .f{fill:currentColor;stroke:none}
 html.iph .fp-gt .gi img{width:32px;height:32px;border-radius:50%;object-fit:cover}
 html.iph .fp-gt .ini{width:32px;height:32px;border-radius:50%;background:var(--c-accent);color:var(--c-on-accent);display:grid;place-items:center;font:700 13px/1 'Vivint Sans',Helvetica,Arial,sans-serif}
-html.iph .fp-gt .gl{font:600 var(--t-label)/16px 'Vivint Sans',Helvetica,Arial,sans-serif;white-space:nowrap;letter-spacing:0}
+html.iph .fp-gt .gl{font:500 var(--t-label)/16px 'Vivint Sans',Helvetica,Arial,sans-serif;white-space:nowrap;letter-spacing:0}
 html.iph .fp-gt.on{color:var(--c-accent)}
 html.iph .fp-gt.off{opacity:.45}
 html.iph .fp-gt .bdg{position:absolute;right:-10px;top:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c-accent);color:var(--c-on-accent);font:700 11px/18px 'Vivint Sans',Helvetica,Arial,sans-serif;font-style:normal;text-align:center}
 html.iph .fp-gt.lift{transform:scale(1.08);z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.6);transition:transform var(--m-quick) var(--e-out)}
 html.iph .fp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html.iph .fp-list{display:grid;grid-template-columns:1fr;gap:4px}
-html.iph .fp-row{min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--c-surface2);border:0;border-radius:var(--r-btn);color:var(--c-text);text-align:left;font:600 var(--t-sub)/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer}
+html.iph .fp-row{min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--c-surface2);border:0;border-radius:var(--r-btn);color:var(--c-text);text-align:left;font:500 var(--t-sub)/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;cursor:pointer}
 html.iph .fp-list .fp-row{min-height:48px;background:none;padding:8px 4px;border-radius:0;font-weight:500;font-size:var(--t-head)}
 html.iph .fp-row svg{flex:none;width:22px;height:22px;color:var(--c-text2);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 html.iph .fp-row span{min-width:0;overflow-wrap:anywhere}

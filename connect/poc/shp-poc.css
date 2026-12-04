@@ -1061,3 +1061,19 @@ html:root body .pz-site.out { transform: scale(1.01); }
   html:root body .pz-skl > *, html:root body .pz-cmp { animation: none; }
 }
 html:root body .pz-akp button.live.zero b { color: var(--pz-tx); }
+
+/* edit mode: the remove badge is one round badge in both themes (no square behind it, no ring on it) */
+html:root body .pz-rm { border: 0; border-radius: var(--shp-r-pill); background: transparent !important; box-shadow: none !important; outline: none; -webkit-appearance: none; appearance: none; }
+html:root body .pz-rm::before { width: 28px; height: 28px; border-radius: var(--shp-r-pill); background: var(--shp-s3); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+html:root body .pz-rm svg { stroke: #fff; }
+html.lt:root body .pz-rm::before { background: #fff; box-shadow: 0 2px 10px rgba(10,14,18,.22); }
+html.lt:root body .pz-rm svg { stroke: rgb(14,18,22); }
+html:root body.wedit .pz-rm:active::before, html:root body .pz-sh.soc-ed .soc-i .pz-rm:active::before { background: rgb(225,60,50); }
+html:root body.wedit .pz-rm:active svg { stroke: #fff; }
+/* What's new on phones: the date sits above the title, so the text gets the whole row */
+@media (max-width: 600px) {
+  html:root body .wng .wnr:not(.wnall) { display: grid; grid-template-columns: minmax(0, 1fr) 18px; column-gap: var(--shp-3); row-gap: 2px; align-items: center; padding: var(--shp-3) var(--shp-4); }
+  html:root body .wng .wnr .wnd { width: auto; grid-column: 1; grid-row: 1; font-size: var(--shp-t-label); }
+  html:root body .wng .wnr .ot { grid-column: 1; grid-row: 2; }
+  html:root body .wng .wnr:not(.wnall) > svg { grid-column: 2; grid-row: 1 / span 2; }
+}
