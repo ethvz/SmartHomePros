@@ -42,6 +42,8 @@
   function dayAgo(d) { var n = D.TODAY - d; return d < 0 ? 'Never' : n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; }
   function first(n) { return String(n).split(' ')[0]; }
   var demoTag = function () { return D.isDemo() ? '<em class="pz-dm">Sample</em>' : ''; };
+  /* loading: content-shaped placeholders (rows, or Insights' tiles and cards) instead of a spinner; keeps the .pz-load hook */
+  function skel(k) { return '<div class="pz-load pz-skl k-' + k + '" role="status" aria-label="Loading">' + (k === 'ins' ? '<b></b><b></b><b></b><b></b><i></i><i></i>' : '<i></i><i></i><i></i><i></i><i></i><i></i>') + '</div>'; }
   function wt(i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span>' + demoTag() + '</div>'; }
   var APPN = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour', home: 'Dashboard', signin: 'Sign-in', post: 'Announcement' };
 
@@ -650,9 +652,9 @@
     var ALLX = {}, SOP = {};
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
+      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody">' + skel('ins') + '</div>';
     var body = $('.pz-ibody', box);
-    function load() { body.innerHTML = '<div class="pz-load"></div>';
+    function load() { body.innerHTML = skel('ins');
       Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; })]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; fresh = true; draw(); },
         function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
     var CI = 0;
@@ -871,7 +873,7 @@
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div></div>', 'wide adm');
+      '<div class="pz-acl pz-alist">' + skel('rows') + '</div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div></div>', 'wide adm');
     var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), insOn = false;
     function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k === 'ins'; ins.hidden = k !== 'ins'; ls('shpc_atab', k);
       if (k === 'ins' && !insOn) { insOn = true; insightsView(ins, st, ALL); } var pn = $('.pn', s); if (pn) pn.scrollTop = 0; }
@@ -1001,7 +1003,7 @@
     var st = { f: ls('shpc_fbf') || 'open', k: 'all', open: null, rows: [] }, OWNR = D.isOwner();
     var s = sheet('Feedback', '<div class="pz-fbp"><div class="pz-fbt"><div class="pz-seg pz-fbkf" role="radiogroup" aria-label="Type"></div>' +
       '<div class="pz-seg pz-fbsf" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-sf="open">Open</button><button type="button" role="radio" data-sf="closed">Closed</button></div></div>' +
-      '<div class="pz-fbl2"><div class="pz-load"></div></div>' + (window.SHPPrefs && SHPPrefs._cfg() ? '' : '<p class="pz-note">Preview: this shows feedback sent from this device. Once the team server is connected it shows everyone’s.</p>') + '</div>', 'wide fbp');
+      '<div class="pz-fbl2">' + skel('rows') + '</div>' + (window.SHPPrefs && SHPPrefs._cfg() ? '' : '<p class="pz-note">Preview: this shows feedback sent from this device. Once the team server is connected it shows everyone’s.</p>') + '</div>', 'wide fbp');
     var list = $('.pz-fbl2', s), kf = $('.pz-fbkf', s);
     var OPEN = { 'new': 1, working: 1, ready: 1, approved: 1 };
     function kindOf(r) { return r.kind === 'crash' ? ['crash', 'Crash', 'alert'] : (FBK.filter(function (k) { return k[0] === r.kind; })[0] || FBK[3]); }

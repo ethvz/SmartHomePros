@@ -738,8 +738,326 @@ html body .hero .cards .card { box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .95) 
 html body .more .wg.sec { box-shadow: 0 14px 34px -16px rgba(0, 0, 0, .7) !important; }
 html body .gmenu { box-shadow: 0 24px 60px rgba(0, 0, 0, .55) !important; }
 html body .pz-sh .pn { box-shadow: 0 40px 90px rgba(0, 0, 0, .6) !important; }
-/* fields: focus brightens the fill instead of drawing a ring */
-html body .pz-fl :is(input, textarea, select):focus { box-shadow: none !important; background: rgba(255, 255, 255, .15) !important; }
-html.lt body .pz-fl :is(input, textarea, select):focus { background: rgba(14, 18, 22, .1) !important; }
-/* the social library's add tile: an outline only (its faint fill goes) */
-html body .soc-g .soc-add { background: transparent !important; }
+
+/* =====================================================================================================================
+   Redesign (design/DESIGN.md; tokens --shp-* at the top of nav/shpnav.css). Sign-in, sheets, Account settings, Admin,
+   announcements, social library, feedback, widgets, toasts. Same markup hooks, flow and features.
+   - One theme layer: --pz-* below (dark), redefined for the light Dashboard (html.lt). The sign-in screen is always dark.
+   - Every rule here starts with "html:root body" so it ties with (and, loading later, wins over) the older light-theme
+     rules in index.html: one rule serves both themes.
+   - Surfaces: sheet = --pz-pn (s1), things on it = --pz-c1 (s2), pressed = --pz-c2 (s3). Radii 12 / 20 / 28 / pill only.
+   - Filled shapes never get a border or ring. A focused field drops its fill and shows only the green ring.
+   - Motion: transform / opacity (and colour) only. Sheets arrive with the panel curve, leave with one 180ms fade.
+   ===================================================================================================================== */
+:root { --pz-pn: var(--shp-s1); --pz-c1: var(--shp-s2); --pz-c2: var(--shp-s3); --pz-pop: var(--shp-s3);
+  --pz-tx: var(--shp-text); --pz-tx2: var(--shp-text2); --pz-tx3: var(--shp-text3); --pz-line: var(--shp-line);
+  --pz-acc: var(--shp-green); --pz-wash: var(--shp-green-wash); --pz-limetx: var(--shp-lime); --pz-limewash: rgba(223,255,26,.1);
+  --pz-red: rgb(255,120,110); --pz-redwash: rgba(255,80,60,.14); --pz-scrim: rgba(0,0,0,.6); --pz-sh: var(--shp-shadow);
+  --pz-sk: rgba(255,255,255,.06); --pz-sk2: rgba(255,255,255,.11); }
+html.lt { --pz-pn: #fff; --pz-c1: rgba(14,18,22,.055); --pz-c2: rgba(14,18,22,.1); --pz-pop: #fff;
+  --pz-tx: rgb(14,18,22); --pz-tx2: rgba(14,18,22,.72); --pz-tx3: rgba(14,18,22,.55); --pz-line: rgba(14,18,22,.08);
+  --pz-acc: rgb(0,150,118); --pz-wash: rgba(5,229,175,.16); --pz-limetx: rgb(110,130,0); --pz-limewash: rgba(150,170,0,.12);
+  --pz-red: rgb(205,40,40); --pz-redwash: rgba(226,60,50,.1); --pz-scrim: rgba(10,14,18,.35); --pz-sh: 0 30px 70px -20px rgba(10,14,18,.3);
+  --pz-sk: rgba(14,18,22,.05); --pz-sk2: rgba(14,18,22,.09); }
+
+/* ---------- press: every control answers the finger (scale .97 + opacity .85 in 90ms, back in 200ms) ---------- */
+html:root body :is(.pz-sh, .pz-in, .soc-v, .wg, .gmenu) :is(button, a):not(.soc-i, .pz-rm, .pz-sortm button, .pz-idc button, .pz-ihr button, .pz-okta button) {
+  -webkit-tap-highlight-color: transparent; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out), background-color var(--shp-m-quick) ease, color var(--shp-m-quick) ease; }
+html:root body :is(.pz-sh, .pz-in, .soc-v, .wg, .gmenu) :is(button, a):not(.soc-i, .pz-rm, .pz-sortm button, .pz-idc button, .pz-ihr button, .pz-okta button, :disabled):active {
+  transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+/* wide rows press less far (a full-width row at .97 looks like it jumps) */
+html:root body :is(.pz-ah, .pz-arh, .pz-fbh, .pz-ish, .pz-gal button):active { transform: scale(.985); }
+
+/* ---------- sheets: header row (title left, one action, one close), panel motion ---------- */
+html:root body .pz-sh { padding: calc(env(safe-area-inset-top) + var(--shp-5)) var(--shp-5) calc(env(safe-area-inset-bottom) + var(--shp-5)); transition: visibility 0s var(--shp-m-quick); }
+html:root body .pz-sh.on { transition: none; }
+html:root body .pz-sh .scrim { background: var(--pz-scrim); -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity var(--shp-m-quick) var(--shp-e-in); }
+html:root body .pz-sh.on .scrim { transition: opacity var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .pz-sh .pn { border-radius: var(--shp-r-l); color: var(--pz-tx); background: var(--pz-pn); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--pz-sh) !important;
+  opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); transition: opacity var(--shp-m-quick) var(--shp-e-in), transform 0s var(--shp-m-quick); }
+html:root body .pz-sh.on .pn { opacity: 1; transform: none; transition: opacity var(--shp-m-panel) var(--shp-e-panel), transform var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .pz-sh .hd { min-height: var(--shp-tap); gap: var(--shp-3); padding: var(--shp-5) var(--shp-5) var(--shp-4) var(--shp-6); }
+html:root body .pz-sh h2 { flex: 1; min-width: 0; font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--pz-tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body .pz-sh .x, html:root body .soc-v .x { flex: none; width: var(--shp-tap); height: var(--shp-tap); margin-left: 0; border-radius: var(--shp-r-pill); background: var(--pz-c1); }
+html:root body .pz-sh .x svg, html:root body .soc-v .x svg { width: 14px; height: 14px; stroke: var(--pz-tx); stroke-width: 2.4; }
+html:root body .pz-sh .bd { padding: 0 var(--shp-6) var(--shp-6); }
+@media (max-width: 600px) {
+  /* iPhone upright: a bottom sheet that rises with the panel curve and fades away */
+  html:root body .pz-sh { padding: calc(env(safe-area-inset-top) + var(--shp-3)) 0 0; }
+  html:root body .pz-sh .pn { border-radius: var(--shp-r-l) var(--shp-r-l) 0 0; transform: translate3d(0, 100%, 0); }
+  html:root body .pz-sh.on .pn { transform: none; }
+  html:root body .pz-sh .hd { padding: var(--shp-4) var(--shp-4) var(--shp-3) var(--shp-5); }
+  html:root body .pz-sh .bd { padding: 0 var(--shp-4) calc(var(--shp-5) + env(safe-area-inset-bottom)); }
+  html:root body .pz-sh .pn { padding-bottom: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html:root body .pz-sh { padding: calc(env(safe-area-inset-top) + var(--shp-2)) calc(env(safe-area-inset-right) + var(--shp-4)) calc(env(safe-area-inset-bottom) + var(--shp-2)) calc(env(safe-area-inset-left) + var(--shp-4)); }
+  html:root body .pz-sh .hd { padding: var(--shp-3) var(--shp-4) var(--shp-2) var(--shp-5); }
+  html:root body .pz-sh .bd { padding: 0 var(--shp-5) var(--shp-4); }
+  html:root body .pz-sh h2 { font-size: var(--shp-t-head); }
+}
+
+/* ---------- type: labels are sentence case, 13px, weight 500, the quiet colour ---------- */
+html:root body :is(.pz-lb, .pz-pgh, .pz-chl, .pz-th span, .pz-uh span, .pz-wh small, .pz-kp small, .pz-st small, .pz-a3t > span small, .pz-inv small, .pz-ivl, .pz-fbn, .pz-fl > span, .pz-nf > .pz-lb, .pz-th button) {
+  font-size: var(--shp-t-label); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--pz-tx3); }
+html:root body .pz-fl > span, html:root body .pz-nf > .pz-lb { padding-left: var(--shp-1); color: var(--pz-tx2); }
+html:root body .pz-th button.on { color: var(--pz-acc); }
+html:root body :is(.pz-note, .soc-hint, .pz-inone, .pz-isum, .pz-itip2) { font-size: var(--shp-t-label); color: var(--pz-tx3); }
+html:root body :is(.pz-ah .nm small, .pz-arh small, .pz-gal small, .pz-a2b small, .pz-ap small, .pz-who small, .pz-fbh .nm small, .pz-ur .nm small, .pz-trw .nm small, .pz-msg header small, .pz-ar small, .pz-ish .tx > small, .pz-isw small) { color: var(--pz-tx3); }
+html:root body :is(.pz-ah .nm b, .pz-arh b, .pz-gal b, .pz-a2b b, .pz-fbh .nm b) { font-weight: 500; color: var(--pz-tx); }
+html:root body .pz-arh b { font-size: var(--shp-t-head); }
+
+/* ---------- fields: --shp-s2 fill, 12px corners; focus = the fill goes, a green ring stays (outline only) ---------- */
+html:root body :is(.pz-fl input, .pz-fl textarea, .pz-srch input, .pz-cmp input, .pz-cmp textarea) {
+  border: 0; border-radius: var(--shp-r-s); color: var(--pz-tx); background-color: var(--pz-c1); box-shadow: none; outline: none;
+  transition: background-color var(--shp-m-quick) ease, box-shadow var(--shp-m-quick) ease; }
+html:root body .pz-fl input { height: 52px; padding: 0 var(--shp-4); font-size: var(--shp-t-body); }
+html:root body .pz-fl textarea { padding: 14px var(--shp-4); font-size: var(--shp-t-body); }
+html:root body .pz-srch input { height: var(--shp-tap); }
+html:root body :is(.pz-fl input, .pz-fl textarea, .pz-srch input, .pz-cmp input, .pz-cmp textarea)::placeholder { color: var(--pz-tx3); }
+html:root body :is(.pz-fl input, .pz-fl textarea, .pz-srch input, .pz-cmp input, .pz-cmp textarea):focus { background-color: transparent; box-shadow: inset 0 0 0 2px var(--shp-green); }
+html:root body .pz-fl input.pz-code { height: 64px; font-size: 30px; font-weight: 500; }
+html:root body .pz-fl input[type="password"], html:root body .pz-fl input[name="password"] { padding-right: 56px; }
+html:root body .pz-eye { right: 4px; bottom: 4px; border-radius: var(--shp-r-s); }
+html:root body .pz-eye svg { stroke: var(--pz-tx3); } html:root body .pz-eye.on svg { stroke: var(--pz-acc); }
+html:root body .pz-srch svg { stroke: var(--pz-tx3); }
+html:root body .pz-dh { color: var(--pz-acc); } html:root body .pz-dh.bad { color: var(--pz-tx3); }
+
+/* ---------- buttons: primary = the one filled green; secondary = s2; destructive = red ---------- */
+html:root body :is(.pz-go2, .pz-go, .soc-done, .pz-hb) { border: 0; border-radius: var(--shp-r-pill); color: var(--shp-on-accent); background: var(--shp-green); box-shadow: none; font-weight: 700; }
+html:root body .pz-go2 { height: 52px; font-size: var(--shp-t-head); }
+html:root body .pz-go, html:root body .soc-done, html:root body .pz-hb { min-height: var(--shp-tap); font-size: var(--shp-t-sub); }
+html:root body .pz-go2[aria-busy="true"]::before { border-color: rgba(0,0,0,.2); border-top-color: #000; }
+html:root body :is(.pz-alt, .pz-chip, .pz-sortb, .pz-rst, .pz-imore, .pz-sub-b, .pz-iord) {
+  border: 0; color: var(--pz-tx); background: var(--pz-c1); box-shadow: none; font-weight: 500; }
+html:root body .pz-alt { height: 52px; border-radius: var(--shp-r-pill); font-size: var(--shp-t-head); }
+html:root body :is(.pz-chip, .pz-rst, .pz-sub-b, .pz-iord) { min-height: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-pill); font-size: var(--shp-t-sub); }
+html:root body .pz-sortb { height: var(--shp-tap); border-radius: var(--shp-r-pill); }
+html:root body .pz-imore { height: var(--shp-tap); border-radius: var(--shp-r-pill); color: var(--pz-tx2); }
+html:root body :is(.pz-alt, .pz-chip, .pz-sortb, .pz-rst, .pz-imore, .pz-sub-b, .pz-iord):active, html:root body .pz-sortw.on .pz-sortb { background: var(--pz-c2); }
+html:root body :is(.pz-sub-b, .pz-sortb) svg:first-child { stroke: var(--pz-acc); }
+html:root body .pz-iord { color: var(--pz-acc); } html:root body .pz-iord.asc { color: var(--pz-limetx); background: var(--pz-c1); }
+html:root body .pz-lnk { min-height: var(--shp-tap); font-weight: 500; color: var(--pz-acc); background: none; }
+html:root body .pz-mustout { min-height: var(--shp-tap); font-weight: 500; color: var(--pz-tx3); }
+html:root body :is(.pz-chip[data-ph="rm"], .soc-act .soc-rm) { color: var(--pz-red); }
+html:root body .pz-kill { height: var(--shp-tap); border-radius: var(--shp-r-pill); font-weight: 700; color: var(--pz-red); background: var(--pz-redwash); }
+html:root body .pz-kill.sure { color: #fff; background: rgb(214,52,44); }
+html:root body .pz-kill.undo { color: var(--pz-tx); background: var(--pz-c1); }
+
+/* segmented controls and choice chips: selected = the green wash with green text (never a second filled green) */
+html:root body .pz-seg { padding: 3px; gap: 2px; border-radius: var(--shp-r-pill); background: var(--pz-c1); }
+html:root body .pz-seg button { min-height: 38px; border-radius: var(--shp-r-pill); font-weight: 500; color: var(--pz-tx2); background: none; }
+html:root body :is(.pz-seg button[aria-checked="true"], .soc-tabs button[aria-selected="true"]) { color: var(--pz-acc); background: var(--pz-wash); }
+html:root body .pz-atb .pz-seg, html:root body .pz-atab { height: var(--shp-tap); } html:root body .pz-atb .pz-seg button, html:root body .pz-atab button { height: 38px; }
+html:root body .pz-div button { height: 48px; border-radius: var(--shp-r-s); font-weight: 500; color: var(--pz-tx2); background: var(--pz-c1); }
+html:root body .pz-div button[aria-checked="true"], html:root body .pz-cdv button[aria-pressed="true"] { color: var(--pz-acc); background: var(--pz-wash); }
+html:root body .pz-urg { height: var(--shp-tap); border-radius: var(--shp-r-pill); font-weight: 500; color: var(--pz-tx2); background: var(--pz-c1); }
+html:root body .pz-urg[aria-checked="true"] { color: var(--pz-limetx); background: var(--pz-limewash); }
+html:root body .pz-ck button { height: var(--shp-tap); border-radius: var(--shp-r-pill); font-weight: 500; color: var(--pz-tx2); background: var(--pz-c1); }
+html:root body .pz-ck button[aria-checked="true"] { color: var(--pz-tx); background: rgba(var(--c), .22); }
+/* switches */
+html:root body :is(.pz-tg i, .pz-sw i) { background: var(--pz-c2); transition: background-color var(--shp-m-quick) ease; }
+html:root body :is(.pz-tg[aria-checked="true"] i, .pz-sw[aria-checked="true"] i) { background: var(--shp-green); }
+html:root body :is(.pz-tg i, .pz-sw i)::after { transition: transform var(--shp-m-page) var(--shp-e-out); }
+html:root body .pz-sw { min-height: var(--shp-tap); border-radius: var(--shp-r-s); color: var(--pz-tx); background: var(--pz-c1); }
+html:root body .pz-tg { color: var(--pz-tx); } html:root body .pz-tg small { color: var(--pz-tx3); }
+
+/* ---------- cards and rows on a sheet: s2, 20px; small things 12px; icon wells in the green wash ---------- */
+html:root body :is(.pz-ac, .pz-arow, .pz-gal button, .pz-a2b > div, .pz-fbc, .pz-kp div, .pz-akp button, .pz-isr, .pz-ins2 > div, .pz-fbm, .pz-icd, .pz-a3t > span:not(.ap)) {
+  border-radius: var(--shp-r-m); background: var(--pz-c1); box-shadow: none; }
+html:root body :is(.pz-ac.on, .pz-fbc.on, .pz-isr.op) { background: var(--pz-c2); }
+html:root body .pz-akp button.on { background: var(--pz-wash); }
+html:root body .pz-arh { border-radius: var(--shp-r-m); color: var(--pz-tx); }
+html:root body .pz-arh:active { background: var(--pz-c2); }
+html:root body .pz-ah, html:root body .pz-fbh { min-height: 60px; color: var(--pz-tx); }
+html:root body :is(.pz-fi, .pz-drop, .pz-ati, .pz-atf, .pz-fbpre, .pz-pgl button, .pz-a2k, .pz-iq > span) { border-radius: var(--shp-r-s); background-color: var(--pz-c1); }
+html:root body .pz-drop { border: 0; background: none; padding: 0; }
+html:root body .pz-fi > img, html:root body .pz-fi > svg { border-radius: 8px; }
+html:root body :is(.pz-gal .gi, .pz-arh .gi, .pz-a2b .gi, .pz-ihi, .pz-it .ico) { border-radius: var(--shp-r-s); background: var(--pz-wash); }
+html:root body :is(.pz-gal .gi, .pz-arh .gi, .pz-a2b .gi) svg { stroke: var(--pz-acc); }
+html:root body .pz-ihi { color: var(--pz-acc); }
+html:root body .pz-fbi { border-radius: var(--shp-r-pill); background: var(--pz-wash); color: var(--pz-acc); }
+html:root body .pz-gal .ga { background: var(--pz-wash); } html:root body .pz-gal .ga svg { stroke: var(--pz-acc); }
+html:root body :is(.pz-arl, .pz-fbs, .pz-you, .pz-dm, .wng .wnn, .soc-more, .pz-fbdot) { border-radius: var(--shp-r-pill); font-weight: 500; letter-spacing: 0; text-transform: none; }
+html:root body .pz-arl { color: var(--pz-tx2); background: var(--pz-c1); }
+html:root body .pz-arl.r-admin { color: var(--pz-acc); background: var(--pz-wash); }
+html:root body .pz-arl.r-owner, html:root body .pz-you { color: var(--pz-limetx); background: var(--pz-limewash); }
+html:root body .pz-fbs.s-new { color: var(--pz-acc); background: var(--pz-wash); }
+html:root body .pz-fbs.s-ready { color: var(--pz-limetx); background: var(--pz-limewash); }
+html:root body .pz-it { border-radius: var(--shp-r-m); }
+html:root body .pz-it .ico { width: 36px; height: 36px; }
+html:root body .pz-ih { font-size: var(--shp-t-head); font-weight: 500; color: var(--pz-tx); }
+html:root body .pz-isec { font-size: var(--shp-t-title2); font-weight: 700; color: var(--pz-tx); }
+html:root body :is(.pz-ur + .pz-ur, .pz-trw + .pz-trw, .pz-ar + .pz-ar, .pz-ier) { border-top-color: var(--pz-line); }
+html:root body .pz-ah > svg, html:root body .pz-fbh > svg { stroke: var(--pz-tx3); transition: transform var(--shp-m-page) var(--shp-e-out); }
+html:root body :is(.pz-who, .pz-arh, .pz-ish) .cv svg, html:root body .pz-ish > svg { stroke: var(--pz-tx3); }
+/* sort menu: a small pop-up on the panel's raised surface */
+html:root body .pz-sortm { padding: var(--shp-1); border-radius: var(--shp-r-m); background: var(--pz-pop); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--pz-sh);
+  transition: opacity var(--shp-m-quick) var(--shp-e-in), transform 0s var(--shp-m-quick); }
+html:root body .pz-sortw.on .pz-sortm { transition: opacity var(--shp-m-page) var(--shp-e-out), transform var(--shp-m-page) var(--shp-e-out); }
+html:root body .pz-sortm button { height: var(--shp-tap); border-radius: var(--shp-r-s); color: var(--pz-tx); }
+html:root body .pz-sortm button:active { background: var(--pz-c1); }
+html:root body .pz-sortm svg { stroke: var(--pz-acc); }
+
+/* ---------- loading: content-shaped placeholders that breathe (opacity only) ---------- */
+html:root body .pz-skl { height: auto; display: flex; flex-direction: column; gap: var(--shp-2); place-items: stretch; }
+html:root body .pz-skl::after { display: none; }
+html:root body .pz-skl > * { display: block; border-radius: var(--shp-r-m); background: var(--pz-sk); animation: pzSk 1.2s ease-in-out infinite alternate; }
+html:root body .pz-skl.k-rows > i { height: 60px; } html:root body .pz-skl.k-rows > i:nth-child(2n) { animation-delay: .15s; } html:root body .pz-skl.k-rows > i:nth-child(3n) { animation-delay: .3s; }
+html:root body .pz-skl.k-ins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--shp-3); }
+html:root body .pz-skl.k-ins > b { height: 118px; } html:root body .pz-skl.k-ins > i { grid-column: span 2; height: 260px; animation-delay: .2s; }
+@media (max-width: 760px) { html:root body .pz-skl.k-ins { grid-template-columns: 1fr 1fr; } html:root body .pz-skl.k-ins > i { grid-column: 1 / -1; height: 200px; } }
+@keyframes pzSk { from { opacity: .55; } to { opacity: 1; } }
+html:root body .pz-load:not(.pz-skl)::after { border-color: var(--pz-c2); border-top-color: var(--pz-acc); }
+
+/* ---------- sign in / create account / email code / password reset (always dark) ---------- */
+html:root body .pz-in { padding: calc(env(safe-area-inset-top) + var(--shp-7)) var(--shp-5) calc(env(safe-area-inset-bottom) + var(--shp-7));
+  background: radial-gradient(110% 70% at 50% 0%, rgba(5,229,175,.12), transparent 60%), var(--shp-ink); -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: opacity var(--shp-m-quick) var(--shp-e-in); }
+html:root body .pz-in.on { transition: opacity var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .pz-ic { width: min(440px, 100%); transform: translate3d(0, 24px, 0); transition: transform var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .pz-in.on .pz-ic { transform: none; }
+html:root body .pz-ic img { width: 72px; height: 72px; border-radius: var(--shp-r-m); }
+html:root body .pz-ic h1 { margin: var(--shp-5) 0 var(--shp-2); font-size: var(--shp-t-title); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; color: var(--shp-text); }
+html:root body .pz-ic p.pz-tag { margin: 0 0 var(--shp-6); font-size: var(--shp-t-sub); line-height: 1.4; color: var(--shp-text2); }
+html:root body .pz-in .pz-f { gap: var(--shp-3); }
+html:root body .pz-in :is(.pz-fl input, .pz-div button, .pz-alt) { background-color: var(--shp-s2); color: var(--shp-text); }
+html:root body .pz-in .pz-fl input:focus { background-color: transparent; }
+html:root body .pz-in .pz-fl > span { color: var(--shp-text2); }
+html:root body .pz-in .pz-div button { color: var(--shp-text2); }
+html:root body .pz-in .pz-div button[aria-checked="true"] { color: var(--shp-green); background: var(--shp-green-wash); }
+html:root body .pz-in .pz-lnk, html:root body .pz-in .pz-okta button { color: var(--shp-green); }
+html:root body .pz-okta { margin: 0 0 var(--shp-4); padding: var(--shp-3) var(--shp-4); border: 0; border-radius: var(--shp-r-s); background: rgba(223,255,26,.08); }
+html:root body .pz-okta svg { stroke: var(--shp-lime); } html:root body .pz-okta p { color: var(--shp-text2); } html:root body .pz-okta b { color: var(--shp-text); font-weight: 700; }
+html:root body .pz-okta button { min-height: 0; font-weight: 500; }
+html:root body .pz-err { padding: var(--shp-3) var(--shp-4); border-radius: var(--shp-r-s); font-size: var(--shp-t-sub); color: var(--pz-red); background: var(--pz-redwash); }
+html:root body .pz-in .pz-err { color: rgb(255,150,140); background: rgba(255,80,60,.14); }
+html:root body .pz-or { margin-top: var(--shp-2); font-size: var(--shp-t-label); color: var(--shp-text3); }
+html:root body .pz-or::before, html:root body .pz-or::after { background: var(--shp-line); }
+html:root body .pz-msg2 { padding: var(--shp-4) var(--shp-2) var(--shp-2); }
+html:root body .pz-msg2 b { font-size: var(--shp-t-title2); font-weight: 700; color: var(--pz-tx); }
+html:root body .pz-msg2 span { font-size: var(--shp-t-sub); color: var(--pz-tx2); }
+html:root body .pz-msg2 svg { stroke: var(--pz-acc); }
+html:root body .pz-lnk[data-resend]:disabled { color: var(--shp-text3); opacity: 1; font-variant-numeric: tabular-nums; }
+html:root body .pz-loc { margin-top: var(--shp-6) !important; font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  html:root body .pz-in { padding-top: calc(env(safe-area-inset-top) + var(--shp-4)); }
+  html:root body .pz-ic img { width: 56px; height: 56px; border-radius: var(--shp-r-s); }
+  html:root body .pz-ic h1 { margin-top: var(--shp-3); font-size: var(--shp-t-title2); }
+  html:root body .pz-ic p.pz-tag { margin-bottom: var(--shp-4); }
+}
+
+/* ---------- Account settings ---------- */
+html:root body .pz-acct { gap: var(--shp-5); }
+html:root body .pz-arows { gap: var(--shp-2); }
+html:root body .pz-arh { min-height: 64px; padding: var(--shp-3) var(--shp-4) var(--shp-3) var(--shp-3); }
+html:root body .pz-arh .gi { width: 44px; height: 44px; }
+html:root body .pz-arf { gap: var(--shp-3); padding: var(--shp-1) var(--shp-4) var(--shp-4); }
+html:root body .pz-arf .pz-go2 { height: 52px; font-size: var(--shp-t-head); }
+html:root body .pz-aph .pz-av.xl { box-shadow: var(--shp-shadow) !important; }
+html:root body .pz-aph > i { background: var(--shp-green); box-shadow: none; }   /* a filled badge on the photo: no ring */
+html:root body .pz-ap .nm { margin-top: var(--shp-3); font-size: var(--shp-t-title2); font-weight: 700; color: var(--pz-tx); }
+html:root body .pz-apb { gap: var(--shp-2); margin-top: var(--shp-4); }
+html:root body .pz-vas { margin-top: var(--shp-2); }
+html:root body .pz-vas .pz-lb { margin: 0 var(--shp-1) var(--shp-2); }
+html:root body .pz-vas .pz-note { margin: var(--shp-2) var(--shp-1) 0; }
+html:root body .pz-who b { color: var(--pz-tx); font-weight: 500; }
+
+/* ---------- Add to Home Screen ---------- */
+html:root body .pz-a2i { border-radius: var(--shp-r-m); box-shadow: var(--shp-shadow); }
+html:root body .pz-a2b > div { padding: var(--shp-3); }
+html:root body .pz-a2s li { color: var(--pz-tx2); }
+html:root body .pz-a2s li::before { color: var(--pz-acc); background: var(--pz-wash); font-weight: 700; }
+html:root body .pz-a2k { color: var(--pz-tx); }
+
+/* ---------- announcements: composer, widget rows ---------- */
+html:root body .pz-nf { gap: var(--shp-4); }
+html:root body .pz-nf > .pz-lb { margin: 0 var(--shp-1) calc(-1 * var(--shp-2)); }
+html:root body .pz-fi { min-height: var(--shp-tap); }
+html:root body .pz-fi button { width: var(--shp-tap); height: var(--shp-tap); color: var(--pz-tx3); }
+html:root body .pz-msg { border-radius: var(--shp-r-m); background: var(--pz-c1); box-shadow: none; }
+html:root body .pz-msg.un { background: var(--pz-wash); box-shadow: none; }   /* new: the wash, not a ring */
+html:root body .pz-msg.ur { background: var(--pz-limewash); }
+html:root body .pz-msg header em { border-radius: var(--shp-r-pill); letter-spacing: 0; text-transform: none; font-weight: 700; }
+html:root body .pz-msg h3 { font-size: var(--shp-t-head); font-weight: 700; color: var(--pz-tx); }
+html:root body .pz-msg p { font-size: var(--shp-t-sub); color: var(--pz-tx2); }
+html:root body .pz-cmp { border-radius: var(--shp-r-m); background: var(--pz-c1); animation: pzIn var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .pz-st { border-radius: var(--shp-r-s); background: var(--pz-c1); }
+html:root body .pz-pgl button[aria-checked="true"] { background: var(--pz-wash); }
+
+/* ---------- widgets on the Dashboard (.wg is s1, so things on it are s2) ---------- */
+html:root body .pz-plus { border-radius: var(--shp-r-m); color: var(--pz-tx2); background: none; box-shadow: inset 0 0 0 1.5px var(--pz-c2); }   /* outline only */
+html:root body .pz-plus i { box-shadow: none; }
+html:root body .pz-plus span { font-weight: 500; }
+
+/* ---------- social media library ---------- */
+html:root body .soc-tabs button { min-width: 120px; height: 38px; }
+html:root body .soc-hint { margin: var(--shp-3) var(--shp-1) var(--shp-4); }
+html:root body .soc-g { gap: var(--shp-3); }
+html:root body :is(.soc-i, .soc-add) { border-radius: var(--shp-r-m); }
+html:root body .soc-i { background: var(--pz-c1); }
+html:root body .soc-g .soc-add { color: var(--pz-acc); background: transparent; box-shadow: inset 0 0 0 1.5px var(--pz-wash); font-weight: 500; }   /* outline only */
+html:root body .soc-more { color: #fff; background: rgba(0,0,0,.6); }
+html:root body .soc-v { opacity: 1; transition: none; }
+html:root body .soc-v .scrim { background: var(--pz-scrim); opacity: 0; transition: opacity var(--shp-m-quick) var(--shp-e-in); }
+html:root body .soc-v.on .scrim { opacity: 1; transition: opacity var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .soc-vc { border-radius: var(--shp-r-l); color: var(--pz-tx); background: var(--pz-pn); box-shadow: var(--pz-sh);
+  opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); transition: opacity var(--shp-m-quick) var(--shp-e-in), transform 0s var(--shp-m-quick); }
+html:root body .soc-v.on .soc-vc { opacity: 1; transform: none; transition: opacity var(--shp-m-panel) var(--shp-e-panel), transform var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .soc-vm { background: #000; }
+html:root body .soc-v .x { right: var(--shp-3); top: var(--shp-3); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); }
+html:root body .soc-v .x svg { stroke: #fff; }
+html:root body .soc-vb { padding: var(--shp-4) var(--shp-5) var(--shp-5); }
+html:root body .soc-cap { font-size: var(--shp-t-sub); color: var(--pz-tx2); }
+html:root body .soc-act { gap: var(--shp-2); }
+html:root body .soc-act .pz-go2 { height: var(--shp-tap); font-size: var(--shp-t-sub); }
+html:root body .soc-act .pz-chip { height: var(--shp-tap); }
+@media (max-width: 600px) { html:root body :is(.soc-i, .soc-add) { border-radius: var(--shp-r-s); } html:root body .soc-g { gap: 6px; } html:root body .soc-vc { border-radius: var(--shp-r-m); } }
+
+/* the post viewer opens beside the iPad side bar, like the sheets (it used to sit under the bar's left edge) */
+html.shpn-home.shpn-railon body > .soc-v { left: var(--shpn-rx) !important; }
+@media (hover: none) and (pointer: coarse) { html:root body .gmenu button.pz-who:focus-visible, html:root body .soc-v .x:focus-visible { outline: none; box-shadow: none; } }
+
+/* ---------- feedback ---------- */
+html:root body .pz-fbl { color: var(--pz-tx2); font-size: var(--shp-t-sub); }
+html:root body .pz-fbk .pz-seg, html:root body .pz-fbk { gap: 2px; }
+html:root body .pz-fbm dt { color: var(--pz-tx3); } html:root body .pz-fbm dd { color: var(--pz-tx); }
+html:root body .pz-fbb { color: var(--pz-tx2); }
+html:root body .pz-fbcl { border-radius: var(--shp-r-s); background: var(--pz-wash); color: var(--pz-tx); }
+html:root body .pz-fbcl b, html:root body .pz-fbcl svg { color: var(--pz-acc); }
+html:root body .pz-fba .pz-go2 { height: var(--shp-tap); font-size: var(--shp-t-sub); }
+
+/* ---------- Admin: tiles, live dot, insight bars use the tokens ---------- */
+html:root body .pz-akp button { min-height: 88px; }
+html:root body .pz-akp small, html:root body .pz-it small { font-size: var(--shp-t-label); font-weight: 500; color: var(--pz-tx3); }
+html:root body .pz-ast { color: var(--pz-tx3); }
+html:root body .pz-ainfo { color: var(--pz-tx2); } html:root body .pz-ainfo a, html:root body .pz-ainfo > span { min-height: var(--shp-tap); color: var(--pz-tx); }
+
+/* ---------- toasts (index.html draws them; the look lives here with the other surfaces) ---------- */
+html:root body .toast { border-radius: var(--shp-r-m); padding: var(--shp-3) var(--shp-5); font-size: var(--shp-t-sub); font-weight: 500; color: var(--shp-text);
+  background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); box-shadow: var(--shp-shadow);
+  transition: opacity var(--shp-m-quick) var(--shp-e-in), translate var(--shp-m-quick) var(--shp-e-in); }
+html:root body .toast.on { transition: opacity var(--shp-m-panel) var(--shp-e-panel), translate var(--shp-m-panel) var(--shp-e-panel); }
+html:root body .toast.act { padding: var(--shp-1) var(--shp-1) var(--shp-1) var(--shp-5); }
+html:root body .toast .tu { height: var(--shp-tap); border-radius: var(--shp-r-pill); font-weight: 700; color: var(--shp-green); background: rgba(255,255,255,.1); }
+html.lt:root body .toast { color: rgb(14,18,22); background: rgba(255,255,255,.92); box-shadow: 0 12px 40px rgba(10,14,18,.18); }
+html.lt:root body .toast .tu { color: rgb(0,150,118); background: rgba(14,18,22,.06); }
+
+/* ---------- What's new (Settings) ---------- */
+html:root body .wng .wnr { min-height: 60px; color: var(--pz-tx); }
+html:root body .wng .wnd, html:root body .wng .wnall .ot b { color: var(--pz-acc); }
+html:root body .wng .ot small { color: var(--pz-tx3); }
+html:root body .wng .wnn { color: var(--pz-acc); background: var(--pz-wash); }
+
+/* ---------- public site hand-off: fades away (180ms) ---------- */
+html:root body .pz-site { transition: opacity var(--shp-m-quick) var(--shp-e-in), transform var(--shp-m-quick) var(--shp-e-in); }
+html:root body .pz-site.out { transform: scale(1.01); }
+
+/* ---------- reduced motion: every arrival and exit is a 150ms fade; nothing moves or scales ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html:root body :is(.pz-sh .pn, .pz-sh.on .pn, .soc-vc, .soc-v.on .soc-vc, .pz-ic, .pz-in.on .pz-ic, .pz-sortm, .pz-sortw.on .pz-sortm) { transform: none !important; }
+  html:root body :is(.pz-sh .pn, .pz-sh.on .pn, .pz-sh .scrim, .pz-sh.on .scrim, .soc-vc, .soc-v.on .soc-vc, .pz-in, .pz-in.on, .pz-sortm, .toast, .toast.on, .pz-site) { transition: opacity 150ms ease !important; }
+  html:root body :is(.pz-sh, .pz-in, .soc-v, .wg, .gmenu) :is(button, a):active { transform: none !important; }
+  html:root body .pz-skl > *, html:root body .pz-cmp { animation: none; }
+}
+html:root body .pz-akp button.live.zero b { color: var(--pz-tx); }

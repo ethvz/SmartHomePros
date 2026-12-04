@@ -1,13 +1,16 @@
-html.iph{--iph-fs:1;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;--s9:48px;
- --gut:16px;--r-chip:999px;--r-btn:14px;--r-card:20px;--r-sheet:24px;--r-thumb:12px;--tap:44px;
- --c-bg:#000;--c-surface:#121414;--c-surface2:#1c1f1f;--c-text:#fff;--c-text2:rgba(255,255,255,.72);--c-text3:#9a9a9a;
- --c-accent:rgb(5,229,175);--c-lime:rgb(223,255,26);--c-on-accent:#000;--c-scrim:rgba(0,0,0,.4);
- --m-press:90ms;--m-quick:180ms;--m-page:260ms;--m-sheet:340ms;
- --e-out:cubic-bezier(.23,1,.32,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-in:cubic-bezier(.4,0,1,1);
+/* iPhone tokens (html.iph, nav/iph.js). One source: these are aliases of the --shp-* tokens at the top of nav/shpnav.css
+   (design/DESIGN.md); the literal after each comma is the same value, used only until shpnav.css has loaded. Phone-only sizes
+   (bar, rail, the type scale that follows the Text size setting) stay here. */
+html.iph{--iph-fs:1;--s1:var(--shp-1,4px);--s2:var(--shp-2,8px);--s3:var(--shp-3,12px);--s4:var(--shp-4,16px);--s5:var(--shp-5,20px);--s6:var(--shp-6,24px);--s7:var(--shp-7,32px);--s8:var(--shp-8,40px);--s9:var(--shp-9,48px);
+ --gut:16px;--r-chip:var(--shp-r-pill,999px);--r-btn:14px;--r-card:var(--shp-r-m,20px);--r-sheet:var(--shp-r-l,28px);--r-thumb:var(--shp-r-s,12px);--tap:var(--shp-tap,44px);
+ --c-bg:var(--shp-ink,#000);--c-surface:var(--shp-s1,#121414);--c-surface2:var(--shp-s2,#1c1f1f);--c-text:var(--shp-text,#fff);--c-text2:var(--shp-text2,rgba(255,255,255,.72));--c-text3:var(--shp-text3,rgba(255,255,255,.52));
+ --c-accent:var(--shp-green,rgb(5,229,175));--c-lime:var(--shp-lime,rgb(223,255,26));--c-on-accent:var(--shp-on-accent,#000);--c-scrim:var(--shp-scrim,rgba(0,0,0,.5));
+ --m-press:var(--shp-m-press,90ms);--m-quick:var(--shp-m-quick,180ms);--m-page:var(--shp-m-page,260ms);--m-sheet:var(--shp-m-panel,340ms);
+ --e-out:var(--shp-e-out,cubic-bezier(.23,1,.32,1));--e-sheet:var(--shp-e-panel,cubic-bezier(.32,.72,0,1));--e-in:var(--shp-e-in,cubic-bezier(.4,0,1,1));
  --bar-h:calc(49px + env(safe-area-inset-bottom));--rail-w:calc(64px + env(safe-area-inset-left));
  --t-display:calc(34px*var(--iph-fs));--t-title:calc(28px*var(--iph-fs));--t-title2:calc(22px*var(--iph-fs));
  --t-head:calc(17px*var(--iph-fs));--t-body:calc(17px*var(--iph-fs));--t-sub:calc(15px*var(--iph-fs));
- --t-label:calc(13px*var(--iph-fs));--t-tab:11px;--t-caps:12px;--t-stat:min(56px,calc(48px*var(--iph-fs)));--iph-min:13px}
+ --t-label:calc(var(--shp-t-label,13px)*var(--iph-fs));--t-tab:var(--shp-t-tab,11px);--t-caps:12px;--t-stat:min(56px,calc(48px*var(--iph-fs)));--iph-min:13px}
 @media (min-width:400px){html.iph{--gut:20px}}
 html.iph.iph-l{--t-display:clamp(24px,8vh,30px);--t-title:clamp(22px,7vh,28px);--t-title2:20px;--t-head:16px;
  --t-body:clamp(15px,3.9vh,17px);--t-sub:14px;--t-stat:40px;--gut:max(16px,env(safe-area-inset-right))}
@@ -26,11 +29,28 @@ html.iph .iph-x::before{content:'';grid-area:1/1;width:30px;height:30px;border-r
 html.iph .iph-x::after{content:'';grid-area:1/1;width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1l10 10M11 1L1 11' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1l10 10M11 1L1 11' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 html.iph .iph-sbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 var(--gut) calc(24px + env(safe-area-inset-bottom) + var(--iph-off,0px))}
 html.iph .iph-bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar-h);padding:0 0 env(safe-area-inset-bottom);margin:0;display:flex;z-index:8000;background:rgba(18,20,20,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-family:'Vivint Sans',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-html.iph .iph-bar>button,html.iph .iph-bar>a{position:relative;flex:1;min-width:0;height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:0;color:var(--c-text2);font:600 var(--t-tab)/13px 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:color var(--m-quick)}
+html.iph .iph-bar>button,html.iph .iph-bar>a{position:relative;flex:1;min-width:0;height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:0;color:var(--c-text2);font:500 var(--t-tab)/13px 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:0;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color var(--m-quick)}
+html.iph .iph-bar>button>*,html.iph .iph-bar>a>*{position:relative}
+html.iph .iph-bar>[aria-selected="true"]::before{content:'';position:absolute;top:5px;left:50%;width:32px;height:32px;margin-left:-16px;border-radius:10px;background:var(--shp-green-wash,rgba(5,229,175,.14))}
 html.iph .iph-bar>button svg,html.iph .iph-bar>a svg{width:24px;height:24px;flex:none}
 html.iph .iph-bar>[aria-selected="true"]{color:var(--c-accent)}
 html.iph.iph-l .iph-bar{top:0;bottom:0;right:auto;width:var(--rail-w);height:auto;padding:0 0 0 env(safe-area-inset-left);flex-direction:column;justify-content:center}
 html.iph.iph-l .iph-bar>button,html.iph.iph-l .iph-bar>a{flex:none;height:52px;width:100%}
+/* sheet contents every Menu sheet shares: section label (sentence case, never tracked capitals), two-column tiles, plain rows */
+html.iph .iph-lb,html.iph .iph-sheet .fp-lb,html.iph .iph-dw .iph-goto h3,html.iph .iph-dw .iph-dwlab{margin:20px 0 8px;font:500 var(--t-label)/1.3 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--c-text3)}
+html.iph .iph-ms{padding-top:4px}
+html.iph .iph-ms>.iph-lb:first-child{margin-top:4px}
+html.iph .iph-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.iph .iph-list{display:grid;grid-template-columns:1fr;gap:4px}
+html.iph .iph-row{position:relative;min-width:0;min-height:52px;box-sizing:border-box;display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px;background:var(--c-surface2);border:0;border-radius:var(--r-btn);color:var(--c-text);text-align:left;text-decoration:none;font:500 var(--t-sub)/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;letter-spacing:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.iph .iph-list .iph-row{min-height:48px;background:none;padding:8px 4px;border-radius:0;font-size:var(--t-head)}
+html.iph .iph-row svg{flex:none;width:22px;height:22px;color:var(--c-text2);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+html.iph .iph-row svg .f{fill:currentColor;stroke:none}
+html.iph .iph-row>span{flex:1;min-width:0;overflow-wrap:break-word}
+html.iph .iph-grid2 .iph-row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.iph .iph-row .iph-ext{width:14px;height:14px;color:var(--c-text3);stroke-width:1.4}
+html.iph .iph-row .iph-bdg{position:absolute;right:calc(100% - 40px);top:6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--c-accent);color:var(--c-on-accent);font:700 10px/16px 'Vivint Sans',Helvetica,Arial,sans-serif;font-style:normal;text-align:center}
+html.iph.iph-l .iph-grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.iph .iph-press{transition:transform 200ms var(--e-out),opacity 200ms var(--e-out)}
 html.iph .iph-press:active{transform:scale(.97);opacity:.85;transition:transform var(--m-press),opacity var(--m-press)}
 html.iph :focus-visible{outline:2px solid var(--c-accent);outline-offset:3px}
