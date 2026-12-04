@@ -2172,8 +2172,141 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 .hero .brand { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
+
+/* ===== Redesign pilot (design/DESIGN.md, tokens --shp-* in nav/shpnav.css): the header is a calm black band, the announcements are a
+   contained billboard under it that shows each picture whole, then the four apps, then the widgets. Same flow, content and hooks.
+   Motion: transform / opacity only; one arrival (the tiles settle once); reduced motion = fades. ===== */
+.app { --pad: var(--shp-gut); --gap: var(--shp-4); }
+@media (max-width: 599px), (max-height: 500px) { .app { --gap: var(--shp-3); } }
+
+/* -- header band -- */
+.hero { background: var(--shp-ink); --peek: var(--shp-9); padding-bottom: var(--gap); }
+.brand { opacity: 1; transform: none; animation: none; }
+html.shpn-home.shpn-float body .hero .brand { background-color: var(--shp-ink); gap: var(--shp-3); text-shadow: none; transition: background-color var(--shp-m-quick) ease;
+  padding: calc(var(--sat, 0px) + var(--shp-4)) calc(var(--sar, 0px) + var(--pad)) var(--shp-3) calc(var(--sal, 0px) + var(--pad)); }
+html.shpn-home.shpn-float.shpn-railon body .hero .brand { padding-left: var(--pad) !important; }   /* the title starts on the page gutter, in line with the billboard */
+html.shpn-home.shpn-float body .hero .shpn-hdrsp { margin-bottom: 0 !important; }
+html.shp-hcmp.shpn-float body .hero .brand { background-color: rgba(0,0,0,.86) !important; -webkit-backdrop-filter: var(--shp-blur) saturate(1.4) !important; backdrop-filter: var(--shp-blur) saturate(1.4) !important; box-shadow: none !important; }
+.hero .brand .t { gap: var(--shp-3); margin-right: var(--shp-2); }
+.hero .brand .t b, .hero .brand .t .ts { font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; text-shadow: none; }
+.hero .brand .t .mk.shpm { height: 32px !important; filter: none; }
+html body .hero .brand :is(.gear, .annb, .srp) { background-color: var(--shp-s2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero .brand :is(.gear, .annb, .meb, .srp, .hbm) { height: var(--shp-tap); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.hero .brand :is(.gear, .annb, .meb, .hbm) { width: var(--shp-tap); }
+.hero .brand :is(.gear, .annb, .meb, .srp, .hbm):active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+.hero .brand .meb { box-shadow: none; }
+.hero .brand .hbm svg { filter: none; }
+.hero .brand .srp { font-size: var(--shp-t-sub); color: var(--shp-text2); }
+@media (min-width: 1000px) and (min-height: 501px) { .hero .brand .srp { padding: 0 var(--shp-5) 0 var(--shp-4); } }
+@media (max-width: 999px) and (orientation: portrait), (max-width: 700px), (orientation: landscape) and (max-height: 500px) { .hero .brand .srp { width: var(--shp-tap); } }
+/* stories: rings kept; the row snaps so the first circle is never cut, and its far end is a long soft fade */
+.hero .brand .news { gap: var(--shp-2); padding: 3px var(--shp-8) 3px var(--shp-1); margin: 0; scroll-snap-type: x mandatory; scroll-padding: 0 var(--shp-8) 0 var(--shp-1);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.hero .brand .sc { width: 48px; scroll-snap-align: start; transition: opacity var(--shp-m-quick) ease, transform 200ms var(--shp-e-out); }
+.hero .brand .sc:active .ring { transform: scale(.94); }
+.sc .ring { transition: transform 200ms var(--shp-e-out); }
+
+/* -- billboard: the newest announcements, each picture whole (never cropped) over a soft blurred copy of itself -- */
+.hero > .shpn-hdrsp { order: 0; } .hero > .hfeat { order: 1; } .hero > .spacer { order: 2; flex: none; min-height: 0; height: var(--gap); } .hero > .cards { order: 3; }
+.hero .hfeat { position: relative; z-index: 0; left: auto; right: auto; top: auto; flex: none; width: 100%; max-width: 1240px; height: auto; margin: 0 auto; padding-bottom: 28px;
+  border-radius: var(--shp-r-l); background: var(--shp-s1); isolation: isolate; }
+html body .hero .hfeat, html body .hero .hfeat .fs { background-color: var(--shp-s1) !important; }   /* dark in the light theme too, like the rest of the hero */
+html.lt body .fbar { background: #fff; box-shadow: var(--lt-card); }
+.hero .hfeat::after { display: none; }
+.hero .hfeat::before { display: block; position: static; height: 0; padding-top: 56.25%; background: none; }   /* upright: the picture area is exactly 16:9, the dots strip sits under it */
+.hero .hfeat .fs { background: var(--shp-s1); transition: opacity var(--shp-m-page) var(--shp-e-out), visibility 0s var(--shp-m-page), transform var(--shp-m-quick) var(--shp-e-out); }
+.hero .hfeat .fs.on { transition: opacity var(--shp-m-page) var(--shp-e-out), visibility 0s, transform var(--shp-m-quick) var(--shp-e-out); }
+.hero .hfeat .fs .fb { display: block; position: absolute; inset: -14%; background: var(--shp-s1) center / cover no-repeat; filter: blur(34px) saturate(1.3) brightness(.45); }
+.hero .hfeat .fsl { inset: 0 0 28px; overflow: hidden; }   /* the dots get their own strip under the picture: never on its words */
+.hero .hfeat .fs img, .hero .hfeat .fs.pt img, .hero .hfeat .fs.on img { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; translate: none; object-fit: contain; transform: none; animation: none; border-radius: 0; box-shadow: none;
+  clip-path: inset(0 0 .8% 0); }   /* whole picture, centred; the sliver trims the light bottom row some slides were exported with */
+.hero .hfeat .fdots, .hero .hfeat.tight .fdots { display: flex; top: auto; bottom: 0; height: 28px; }
+.hero .hfeat .fdots:empty { display: none; }
+.hero .hfeat .fdots button { padding: 10px 3px; }
+.hero .hfeat .fdots b { background: #fff !important; }
+.hero .hfeat .fdots i, .hero .hfeat .fdots .on i { box-shadow: none; background: rgba(255,255,255,.26) !important; transition: background-color var(--shp-m-quick) ease; }
+
+/* -- the four apps -- */
+.cards { height: auto; flex: 1 1 auto; }
+.card { border-radius: var(--shp-r-m); background: var(--shp-s1); box-shadow: none; opacity: 1; transform: none;
+  animation: shpSettle var(--shp-m-hero) var(--shp-e-out) backwards; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.card:nth-child(1) { animation-delay: 60ms; } .card:nth-child(2) { animation-delay: 100ms; } .card:nth-child(3) { animation-delay: 140ms; } .card:nth-child(4) { animation-delay: 180ms; }
+@keyframes shpSettle { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+@keyframes shpFade { from { opacity: 0; } }
+.card:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+@media (hover: hover) { .card:hover { transform: none; box-shadow: none; } .card:hover .ph { transform: scale(1.04); } .card:hover:active { transform: scale(.97); } }
+.card .ph { transition: none; }
+.card.mini { background: var(--shp-s1); }
+.card .bd { padding: var(--shp-5); gap: var(--shp-3); }
+.card .ey { font-size: var(--shp-t-label); font-weight: 700; line-height: 1.3; }
+.card .nm { font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
+.card .ln { font-size: var(--shp-t-sub); line-height: 1.4; color: var(--shp-text2); margin-top: var(--shp-1); height: auto; }
+.card .go { width: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); transition: background-color var(--shp-m-quick) ease; }
+.card .go svg { width: 18px; height: 18px; stroke-width: 2.2; transition: stroke var(--shp-m-quick) ease; }
+.card .last, .card .tag { top: var(--shp-4); right: var(--shp-4); height: 28px; padding: 0 var(--shp-3); border-radius: var(--shp-r-pill); font-size: var(--shp-t-label); font-weight: 500; color: var(--shp-text); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); }
+.pl-line { stroke-dashoffset: 0; animation: none; }
+.zoom { border-radius: var(--shp-r-m); }
+
+/* iPad sideways: four across; the billboard takes the height that is left */
+@media (orientation: landscape) and (min-height: 501px) {
+  .hero { height: calc(100svh - var(--peek)); min-height: 600px; }
+  .hero .hfeat { flex: 1 1 0; min-height: 200px; padding-bottom: 0; } .hero .hfeat::before { display: none; }
+  .cards { flex: none; height: clamp(230px, 31vh, 300px); }
+}
+/* iPad upright: the billboard at its own 16:9, the apps two by two */
+@media (orientation: portrait) and (min-width: 700px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: auto; min-height: 480px; }
+  .card .nm { font-size: var(--shp-t-title2); } .card .ln { font-size: var(--shp-t-sub); height: auto; -webkit-line-clamp: 2; } .card .tag { display: inline-flex; }
+}
+/* iPhone upright: billboard, then the apps two by two filling the screen */
+@media (orientation: portrait) and (max-width: 699px) {
+  .cards { height: auto; min-height: 300px; }
+  .card .bd { padding: var(--shp-4); }
+  .hero .hfeat { border-radius: var(--shp-r-m); }
+}
+/* iPhone sideways: the billboard stands left of the apps (two by two), all on one short screen */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero { height: 100svh; min-height: 0; padding-bottom: max(var(--shp-3), var(--sab)); }
+  html.shpn-home.shpn-float body .hero .brand { padding-top: calc(var(--sat, 0px) + var(--shp-2)); padding-bottom: var(--shp-2); }
+  .hero .hfeat::before { display: none; }
+  .hero .hfeat { position: absolute; padding-bottom: 0; margin: 0; left: calc(var(--sal) + var(--pad)); top: var(--hb, 60px); bottom: max(var(--shp-3), var(--sab)); width: calc((100% - var(--sal) - var(--sar) - 2 * var(--pad) - var(--gap)) * .54); border-radius: var(--shp-r-m); }
+  .hero > .spacer { height: 0; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; height: auto; min-height: 0; width: calc((100% - var(--gap)) * .46); margin: 0 0 0 auto; }
+  .card { border-radius: var(--shp-r-m); } .card .bd { padding: var(--shp-3) var(--shp-4); }
+  .card .ey { font-size: var(--shp-t-label); } .card .nm { font-size: var(--shp-t-head); } .card .ln { display: none; }
+  .card .last { top: var(--shp-3); right: var(--shp-3); } .card .tag { display: none; }
+}
+
+/* -- widgets: one card surface, one radius, one header row (icon + title left, one action right) -- */
+.more { padding-top: 0; opacity: 1; transform: none; animation: shpFade var(--shp-m-page) var(--shp-e-out) 120ms backwards; }
+.app .more .in { --wgap: var(--gap); padding-top: 0; transition: none; }
+.wg { border-radius: var(--shp-r-m); background: var(--shp-s1); box-shadow: none; }
+.wf { padding: var(--shp-4); }
+.wt { height: 28px; gap: var(--shp-2); margin-right: 40px; font-size: var(--shp-t-label); font-weight: 500; color: var(--shp-text2); }
+.wt svg, .wmore svg { width: 16px; height: 16px; }
+.cg { margin-top: var(--shp-1); } .wmore { margin-top: 6px; }
+@container (max-height: 220px) { .wf { padding: var(--shp-3); } .wt { height: 26px; } .wg .wbig { top: 3px; right: 3px; } .cc b { font-size: 15px; } }   /* short tiles: the two-line names still fit */
+.wbig { top: 8px; right: 8px; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.wbig i { background: var(--shp-s2); transition: none; }
+.wbig:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); } .wbig:active i { background: var(--shp-s3); }
+.wq, .cc, .crw { background: var(--shp-s2); border-radius: var(--shp-r-s); }
+.wmore { height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--shp-s2); font-size: var(--shp-t-sub); }
+.wmore.sm { height: var(--shp-tap); }
+.cb { background: var(--shp-s3); }
+.wq, .wmore, .cb, .lk, .ca { transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.wq:active, .wmore:active, .cb:active, .lk:active, .ca:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+.wq:active, .wmore:active { background: var(--shp-s3); }
+.fbar { height: 56px; margin-top: var(--gap); padding: 0 var(--shp-4); gap: var(--shp-3); border-radius: var(--shp-r-m); background: var(--shp-s1); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.fbar:active { transform: scale(.97); opacity: .85; filter: none; transition-duration: var(--shp-m-press); }
+.fbar b { font-size: var(--shp-t-sub); font-weight: 700; } .fbar span { font-size: var(--shp-t-sub); color: var(--shp-text3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .more { animation: shpFade 150ms ease backwards; animation-delay: 0s !important; }
+  .card:active, .fbar:active, .wbig:active, .wq:active, .wmore:active, .cb:active, .lk:active, .ca:active, .hero .brand :is(.gear, .annb, .meb, .srp, .hbm):active, .hero .brand .sc:active .ring { transform: none; }
+  .hero .hfeat .fs, .hero .hfeat .fs.on { transition: opacity 150ms ease, visibility 0s; }
+}
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=da43e8ac">
+<link rel="stylesheet" href="nav/shpnav.css?v=55fd15e8">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=29">
 </head>
 <body>
@@ -3617,7 +3750,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/poc/shp-data.js?v=27" defer></script>
 <script src="connect/poc/shp-poc.js?v=40" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=da43e8ac" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=55fd15e8" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
@@ -3639,7 +3772,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     if (y <= lim || ly - y > 6) hide = false; else if (y - ly > 6) hide = true;
     if (Math.abs(y - ly) > 6 || y <= lim) ly = y;
     var hf = document.querySelector('.hfeat'), br = document.querySelector('.hero .brand'), past = false;
-    if (hf && br) past = hf.getBoundingClientRect().bottom - 170 < br.getBoundingClientRect().bottom;   /* the photo is gone from behind the header: page colour behind it now */
+    if (hf && br) past = hf.parentNode.getBoundingClientRect().bottom - 8 < br.getBoundingClientRect().bottom;   /* the dark hero (billboard + app tiles) has left from behind the header: page colour behind it now */
     set('shp-hcmp', y > 8); set('shp-hpast', past); set('shp-hhide', false); }   /* the header stays pinned the whole way (never slides away) */
   app.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(run); }, { passive: true }); run();
 })();

@@ -85,10 +85,10 @@ html.shpn-open .shpn-corner { z-index: 99999; }
    reduced motion = a plain fade. Every control presses (scale .97) on touch-down. */
 :root { --mu: 1px; }
 .shpn-dw, #drawer, .dw.shpn-dwc {
-  --m-bg: #141416; --m-line: rgba(255, 255, 255, .08); --m-tile: rgba(255, 255, 255, .06); --m-tilep: rgba(255, 255, 255, .12);
-  --m-chip: rgba(255, 255, 255, .08); --m-tx: #f5f5f7; --m-tx2: rgba(235, 235, 245, .78); --m-tx3: rgba(235, 235, 245, .46);
-  --m-on: rgba(5, 229, 175, .13); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: rgb(5, 229, 175);
-  --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
+  --m-bg: var(--shp-ink); --m-line: var(--shp-line); --m-tile: var(--shp-s1); --m-tilep: var(--shp-s2);
+  --m-chip: var(--shp-s2); --m-tx: var(--shp-text); --m-tx2: var(--shp-text2); --m-tx3: var(--shp-text3);
+  --m-on: var(--shp-green-wash); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: var(--shp-green);
+  --m-sh: var(--shp-shadow); --m-scrim: var(--shp-scrim); --m-ease: cubic-bezier(.2, .8, .2, 1);
   --m-f: 'Vivint Sans', Helvetica, Arial, sans-serif; }
 html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba(14, 18, 22, .045); --m-tilep: rgba(14, 18, 22, .09);
   --m-chip: rgba(14, 18, 22, .06); --m-tx: rgb(14, 18, 22); --m-tx2: rgba(14, 18, 22, .74); --m-tx3: rgba(14, 18, 22, .46);
@@ -97,7 +97,7 @@ html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba
 
 /* ---------- app selector ---------- */
 .shpn-apps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(2 * var(--mu)); padding: calc(4 * var(--mu)); margin: 0;
-  border-radius: calc(20 * var(--mu)); background: var(--m-tile, rgba(255, 255, 255, .06)); flex: none; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
+  border-radius: calc(20 * var(--mu)); background: var(--m-tile, #121414); flex: none; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
   -webkit-user-select: none; user-select: none; }
 .shpn-app { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5 * var(--mu));
   min-width: 0; height: calc(58 * var(--mu)); padding: 0 calc(2 * var(--mu)); margin: 0; border: 0; border-radius: calc(16 * var(--mu)); background: transparent;
@@ -108,7 +108,7 @@ html.lt .shpn-dw { --m-bg: #fff; --m-line: rgba(16, 24, 32, .08); --m-tile: rgba
 .shpn-app svg .f { fill: currentColor; stroke: none; }
 .shpn-app span { font-size: calc(11 * var(--mu)); font-weight: 500; line-height: 1.1; letter-spacing: 0; text-align: center; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .shpn-app.on { background: var(--m-on); color: var(--m-ont); box-shadow: none; }
-.shpn-app.on span { font-weight: 600; }
+.shpn-app.on span { font-weight: 500; }   /* (600 is Medium in Fast Pitch but Bold in the other two: colour marks the selection) */
 .shpn-app:active, .shpn-app.pressed { transform: scale(.94); background-color: var(--m-tilep); }
 .shpn-app.on:active, .shpn-app.on.pressed { background-color: var(--m-onc); }
 .shpn-app.soon { opacity: .55; }
@@ -192,19 +192,19 @@ html.shpn-pitch body #drawer .m2-wn { height: calc(36 * var(--mu)); padding: 0 c
 /* ---------- section labels ---------- */
 .shpn-lb, html.shpn-pitch body #drawer .m2-l {
   margin: calc(18 * var(--mu)) calc(4 * var(--mu)) calc(8 * var(--mu)) !important; padding: 0 !important; flex: none;
-  font: 600 calc(11 * var(--mu))/1.2 var(--m-f) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--m-tx3) !important; }
+  font: 500 calc(13 * var(--mu))/1.3 var(--m-f) !important; letter-spacing: 0 !important; text-transform: none; color: var(--m-tx3) !important; }
 
 /* ---------- tiles (the main places) ---------- */
 .shpn-g, html.shpn-pitch body #drawer .m2-g { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--mu)) !important; flex: none; }
 .shpn-t, html.shpn-pitch body #drawer .m2-t, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill {
   height: calc(52 * var(--mu)) !important; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start; gap: calc(11 * var(--mu)) !important;
-  padding: 0 calc(12 * var(--mu)) 0 calc(10 * var(--mu)) !important; margin: 0; border: 0 !important; border-radius: calc(15 * var(--mu)) !important;
+  padding: 0 calc(12 * var(--mu)) 0 calc(10 * var(--mu)) !important; margin: 0; border: 0 !important; border-radius: calc(20 * var(--mu)) !important;
   background: var(--m-tile) !important; box-shadow: none; color: var(--m-tx) !important; cursor: pointer; text-align: left; text-decoration: none; white-space: nowrap;
   font: 500 calc(15 * var(--mu))/1.15 var(--m-f) !important; letter-spacing: -.01em !important; -webkit-tap-highlight-color: transparent;
   transition: transform var(--shpn-press) ease-out, background-color .15s ease, box-shadow .15s ease !important; }
 .shpn-t span, html.shpn-pitch body #drawer .m2-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .shpn-t > svg, html.shpn-pitch body #drawer .m2-t .ic, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill > svg:first-child:not(.dw-plus):not(.dw-chev) {
-  box-sizing: content-box; flex: none; width: calc(18 * var(--mu)) !important; height: calc(18 * var(--mu)) !important; padding: calc(6 * var(--mu)); border-radius: calc(10 * var(--mu));
+  box-sizing: content-box; flex: none; width: calc(18 * var(--mu)) !important; height: calc(18 * var(--mu)) !important; padding: calc(6 * var(--mu)); border-radius: calc(12 * var(--mu));
   background: var(--m-chip); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: none !important; }
 .shpn-t:active, .shpn-t.pressed, html.shpn-pitch body #drawer .m2-t:active, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill:active { transform: scale(.97); background: var(--m-tilep) !important; }
 html.shpn-pitch body #drawer .m2-t.on, html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.on { background: var(--m-on) !important; box-shadow: none !important; }
@@ -230,7 +230,7 @@ html.shpn-recruit body .dw.shpn-dwc .dw-s:not(.done) i { border-color: rgba(255,
 html.shpn-recruit body .dw.shpn-dwc .dw-st { width: calc(36 * var(--mu)); height: calc(36 * var(--mu)); }
 /* each page's name over its sections: a section label (still a button: it opens the page) */
 html.shpn-recruit body .dw.shpn-dwc .dw-pt { min-height: calc(36 * var(--mu)); padding: calc(10 * var(--mu)) calc(4 * var(--mu)) calc(4 * var(--mu)) !important; gap: calc(8 * var(--mu)) !important;
-  font: 600 calc(11 * var(--mu))/1.2 var(--m-f) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--m-tx3) !important; }
+  font: 500 calc(13 * var(--mu))/1.3 var(--m-f) !important; letter-spacing: 0 !important; text-transform: none; color: var(--m-tx3) !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-pt > :is(svg, .vh) { width: calc(15 * var(--mu)); height: calc(15 * var(--mu)); transform: none; color: var(--m-tx3); }
 html.shpn-recruit body .dw.shpn-dwc .dw-grp.here .dw-pt { color: var(--m-tx2) !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-grp.here .dw-pt > :is(svg, .vh) { color: var(--m-ont); }
@@ -245,14 +245,14 @@ html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-chev { margin-left: au
 html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill { white-space: normal !important; line-height: 1.1 !important; }   /* ("Create Custom Flow" may take two lines on a phone) */
 /* (Create Custom Flow: its plus becomes the tile's icon chip) */
 html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-plus { order: -1; box-sizing: content-box; flex: none; margin: 0 !important; width: calc(14 * var(--mu)) !important; height: calc(14 * var(--mu)) !important;
-  padding: calc(8 * var(--mu)); border-radius: calc(10 * var(--mu)); background: var(--m-onc); color: var(--m-ont); stroke: currentColor; }
+  padding: calc(8 * var(--mu)); border-radius: calc(12 * var(--mu)); background: var(--m-onc); color: var(--m-ont); stroke: currentColor; }
 html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill .dw-plus path { stroke: currentColor !important; fill: none !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.dw-flow svg path { fill: none !important; }
 html.shpn-recruit body .dw.shpn-dwc .dw-head .dw-pill.dw-flow > svg:first-child path { fill: rgb(var(--acr)) !important; stroke: none; }
 html.shpn-recruit body .dw.shpn-dwc .dw-tools { margin: 0 0 calc(4 * var(--mu)); gap: calc(8 * var(--mu)); }
 html.shpn-recruit body .dw.shpn-dwc :is(.dw-seg, .dw-ed, .dw-reset) { border: 0; box-shadow: none; }
-html.shpn-recruit body .dw.shpn-dwc .dw-seg { padding: calc(3 * var(--mu)); border-radius: calc(16 * var(--mu)); background: var(--m-tile); }
-html.shpn-recruit body .dw.shpn-dwc .dw-seg button { height: calc(28 * var(--mu)); border-radius: calc(13 * var(--mu)); font: 600 calc(12 * var(--mu))/1 var(--m-f); color: var(--m-tx2); }
+html.shpn-recruit body .dw.shpn-dwc .dw-seg { padding: calc(4 * var(--mu)); border-radius: 999px; background: var(--m-tile); }
+html.shpn-recruit body .dw.shpn-dwc .dw-seg button { height: calc(28 * var(--mu)); border-radius: 999px; font: 600 calc(12 * var(--mu))/1 var(--m-f); color: var(--m-tx2); }
 html.shpn-recruit body .dw.shpn-dwc .dw-seg button.on { background: var(--m-tilep); color: var(--m-tx); box-shadow: none; }
 html.shpn-recruit body .dw.shpn-dwc :is(.dw-ed, .dw-reset) { height: calc(34 * var(--mu)); padding: 0 calc(14 * var(--mu)); border-radius: calc(17 * var(--mu)); background: var(--m-tile); color: var(--m-tx);
   font: 600 calc(12.5 * var(--mu))/1 var(--m-f); letter-spacing: 0; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
@@ -260,7 +260,7 @@ html.shpn-recruit body .dw.shpn-dwc :is(.dw-ed, .dw-reset, .dw-seg button):activ
 html.shpn-recruit body .dw.shpn-dwc.edit .dw-ed { background: var(--m-ont); color: #000; }
 html.shpn-recruit body .dw.shpn-dwc .dw-reset.arm { background: #ff5a4f; color: #fff; }
 html.shpn-recruit body .dw.shpn-dwc .dw-main { margin-top: calc(2 * var(--mu)); }
-html.shpn-recruit body .dw.shpn-dwc .dw-pv { border: 0; border-radius: calc(16 * var(--mu)); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+html.shpn-recruit body .dw.shpn-dwc .dw-pv { border: 0; border-radius: calc(20 * var(--mu)); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 html.shpn-nopv .dw.shpn-dwc .dw-pv { display: none !important; }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: calc(7 * var(--mu)); height: calc(34 * var(--mu)); padding: 0 calc(13 * var(--mu));
   border: 0; border-radius: calc(17 * var(--mu)); background: var(--m-tile); color: var(--m-tx2); font: 500 calc(13 * var(--mu))/1 var(--m-f); cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -517,15 +517,8 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
   font: 700 10.5px/17px 'Vivint Sans', Helvetica, Arial, sans-serif; font-style: normal; text-align: center; pointer-events: none; }
 .shpn-rann .shpn-rbdg:empty { display: none; }
-html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
-/* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
-html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
-  background: transparent; color: rgba(255, 255, 255, .82); }
-.shpn-rtg svg .rf { fill: currentColor; stroke: none; opacity: 0; transition: opacity .2s ease; }
-html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
-html.shpn-railon .shpn-rtg svg .rf { opacity: .9; }
 @media (prefers-reduced-motion: reduce) { html.shpn-hasrail .shpn-rail, html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transition: opacity .2s ease, visibility 0s; transform: none; } html.shpn-hasrail:not(.shpn-railon) .shpn-rail { opacity: 0; } }
 /* with the bar, the corner logo + hamburger (Fast Recruit) and Fast Pitch's footer logo, hamburger and back give way to it */
 html.shpn-hasrail .shpn-corner { visibility: hidden !important; pointer-events: none !important; }
@@ -533,8 +526,7 @@ html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hi
 /* the SHP page and its full-screen layers sit left of the bar; its header gear is the bar's gear now */
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
 html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .drawer) { left: var(--shpn-rx) !important; }   /* (its full pages open beside the bar, as in the apps) */
-html.shpn-home:has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
-html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
+html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); }
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb, .annb) { display: none !important; }   /* (menu, announcements and your photo = Settings are in the bar) */
 /* Fast Recruit: its stage ends at the bar (fit() measures the room left) */
 html.shpn-recruit.shpn-railon #stage { width: auto; left: var(--shpn-rx); right: 0; }
@@ -542,9 +534,10 @@ html.shpn-recruit.shpn-railon .dw { left: var(--shpn-rx); }   /* its menu opens 
 html.shpn-home.shpn-railon .shpn-card { left: 14px; bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); max-height: calc(100% - var(--shpn-t) - 28px); }
 /* bar hidden: the SHP page header's title steps right, clear of the show button */
 html.shpn-home.shpn-float.shpn-hasrail:not(.shpn-railon) .hero .brand { padding-left: calc(76px + env(safe-area-inset-left, 0px)) !important; }
+html.shpn-home.shpn-float.shpn-hasrail:not(.shpn-railon):not(.shpn-noback) .hero .brand { padding-left: calc(180px + env(safe-area-inset-left, 0px)) !important; }   /* (and of the Back pill while it shows) */
 /* bar hidden: a row along the top beside the show button: a Back pill, then the Vivint wordmark (the app's home / the Dashboard) */
-html.shpn-hasrail .shpn-rtg.shpn-rbk { top: var(--shpn-rt); left: calc(70px + env(safe-area-inset-left, 0px)); width: 96px !important; height: 44px; border-radius: 22px !important;
-  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px 0 0; font: 700 16px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: -.005em; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: var(--shpn-rt); left: calc(68px + env(safe-area-inset-left, 0px)); width: 96px !important; height: 44px; border-radius: 22px !important;
+  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px 0 0; font: 500 15px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: 0; }
 html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 19px; height: 19px; margin-left: -2px; }
 .shpn-rlg { display: none; }
 html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(176px + env(safe-area-inset-left, 0px)); height: 44px; padding: 0 8px;
@@ -555,7 +548,7 @@ html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixe
 .shpn-rlg svg, .shpn-rlg svg::before { background: none !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; }   /* the wordmark alone, nothing behind it */
 .shpn-rlg:active, .shpn-rlg.pressed { opacity: .6; }
 .shpn-rlg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; border-radius: 10px; }
-html.shpn-noback .shpn-rlg { transform: translateX(-106px); }   /* nowhere to go back to: the logo takes back's place */
+html.shpn-noback .shpn-rlg { transform: translateX(-108px); }   /* nowhere to go back to: the logo takes back's place */
 html.shpn-railon :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
 html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
 html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s; }
@@ -564,7 +557,7 @@ html.shpn-home .shpn-rlg { display: none !important; }   /* (the Dashboard's hea
 .shpn-rback { transition: opacity .2s ease, transform .25s var(--shpn-e); }
 html.shpn-noback .shpn-rback, html.shpn-noback .shpn-rbk { opacity: 0 !important; pointer-events: none !important; transform: scale(.8); }
 /* from the first frame on an iPad (the inline shprail script in each app page): the bar's space and a black strip until it is built */
-html.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { content: ''; position: fixed; top: 0; left: 0; bottom: 0; z-index: 99990; width: calc(76px + env(safe-area-inset-left, 0px)); background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
+html.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { content: ''; position: fixed; top: 0; left: 0; bottom: 0; z-index: 99990; width: calc(76px + env(safe-area-inset-left, 0px)); background: #000; }
 /* switching apps: the page fades, the bar stays */
 html.shpn-railon .shpn-leave { left: var(--shpn-rx); }
 html.shpn-going .shpn-rtg { z-index: 2147483001; }
@@ -579,7 +572,7 @@ html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top:
   width: min(440px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
 .shpn-t[hidden] { display: none; }
 /* bar hidden: the app is full width again; Fast Pitch's home title steps right of the floating show button */
-html.shpn-pitch.shpn-hasrail .hall-h .eb { padding-left: 64px; transition: padding .3s var(--shpn-e); }
+html.shpn-pitch.shpn-hasrail:not(.shpn-railon) .hall-h .eb { padding-left: 64px; }
 /* the early copy of the bar never animates in */
 html.shpn-rpre .shpn-pre, html.shpn-rpre .shpn-pre * { transition: none !important; animation: none !important; }
 /* the live bar waits, hidden under the early copy, until it can swap in without a flicker (nav/shpnav.js railInit) */
@@ -605,27 +598,6 @@ html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .board button[data-dc
 html.shpn-hasrail .shpn-rmenu { transition: background-color .2s ease, color .2s ease, transform .12s ease-out; }
 html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmenu { background-color: rgba(255, 255, 255, .14); }
 
-/* show/hide and back: round; transparent liquid-glass circles only while the bar is hidden (floating over the app).
-   With the bar open they sit plain on the black bar like its other buttons. */
-html.shpn-hasrail .shpn-rtg, .shpn-rail .shpn-rback { border-radius: 50% !important; width: 44px; height: 44px; color: #fff;
-  transition: background-color .25s ease, box-shadow .25s ease, opacity .2s ease, transform .3s var(--shpn-e); }
-.shpn-rail .shpn-rback { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html.shpn-hasrail .shpn-rtg { border-radius: 50% !important; width: 44px; height: 44px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
-.shpn-rail .shpn-rback { margin: 2px auto; }
-.shpn-rail .shpn-rback svg, html.shpn-hasrail .shpn-rtg svg { width: 21px; height: 21px; }
-html.shpn-hasrail .shpn-rtg:active, .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
-html.shpn-hasrail .shpn-rtg:active { background: rgba(255, 255, 255, .24) !important; }
-/* the four apps sit at the exact middle of the bar (top and bottom groups hold the ends) */
-html.shpn-hasrail .shpn-rail { justify-content: space-between; }
-html.shpn-hasrail .shpn-rapps { position: absolute; left: env(safe-area-inset-left, 0px); right: 0; top: 50%; transform: translateY(-50%); flex: none; }
-
-/* hide/show: a liquid-glass bubble just outside the bar's top right (level with the menu button); hidden, it slides to the top left */
-html.shpn-railon .shpn-rtg:not(.shpn-rbk) { left: calc(76px + env(safe-area-inset-left, 0px) + 10px); top: calc(var(--shpn-rt) + 4px); width: 40px !important; height: 40px !important; }
-html.shpn-railon .shpn-rtg:not(.shpn-rbk) svg { width: 19px !important; height: 19px !important; }
-html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e), top .38s var(--shpn-e), width .38s var(--shpn-e), height .38s var(--shpn-e), background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
 /* drag an app up or down the bar to reorder it */
 .shpn-rapps { touch-action: none; }
 .shpn-ra { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
@@ -645,9 +617,6 @@ html.shpn-pinch .shpn-peek.ok { visibility: visible; }
 .shpn-pdim { position: fixed; inset: 0; z-index: 0; background: #000; pointer-events: none; }
 /* focus rings only for keyboards (the menu focuses its first item when it opens) */
 :is(.shpn-card, .shpn-rail, .shpn-corner, .shpn-dw) :focus:not(:focus-visible) { outline: none; }
-/* bar hidden: the floating glass bubbles keep a dark base, so their white icons read over light photos too */
-html.shpn-hasrail:not(.shpn-railon) .shpn-rtg, html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)), rgba(0, 0, 0, .38) !important; }
-
 /* ======================= the menus, as a panel of the master navigation bar =======================
    Every menu is a square-cornered panel, top to bottom, that opens out of the bar: on an iPad with the bar it unrolls from the
    bar's right edge in the bar's own black (the bar's hairline steps aside, so bar and menu read as one surface); elsewhere it
@@ -747,3 +716,120 @@ html.shpn-pitch.shpn-railon:not(.pp) #gTitle { translate: 0 var(--fsat, 0px); }
 html.iph.shpn-pitch .shpn-rail, html.iph.shpn-pitch .shpn-rtg, html.iph.shpn-pitch .shpn-rbk, html.iph.shpn-pitch .shpn-rlg,
 html.iph.shpn-recruit .shpn-rail, html.iph.shpn-recruit .shpn-rtg, html.iph.shpn-recruit .shpn-rbk, html.iph.shpn-recruit .shpn-rlg,
 html.iph.shpn-pitch .shpn-corner, html.iph.shpn-recruit .shpn-corner { display: none !important; }
+
+/* ======================= Redesign (design/DESIGN.md): the side bar and the menus on iPads =======================
+   Bar: three groups. Top: menu, back, hide (hide lives in the bar; the floating button only shows the bar again). Middle: the
+   Dashboard, apps, Contacts, Calendar, exactly centred while the top and bottom groups fit their halves. Bottom: bell, you.
+   56px targets, 4px grid, one green wash (.shpn-rsel) that slides between items, press = scale .97 / opacity .85 in 90ms.
+   Labels are weight 500: Vivint Sans Medium is the one face all three apps load the same (600 is Medium in Fast Pitch but
+   Bold in Fast Recruit and the Dashboard, which is why the labels looked heavier there). */
+.shpn-rhide, .shpn-rsel { display: none; }
+html:not(.shpn-hasrail) .shpn-rail .shpn-rback { width: 44px; height: 44px; border-radius: 50%; margin: 2px auto; }
+html:not(.shpn-hasrail) .shpn-rail .shpn-rback svg { width: 21px; height: 21px; }
+html.shpn-hasrail .shpn-rail { justify-content: space-between; padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px)); background: var(--shp-ink); box-shadow: none;
+  -webkit-font-smoothing: antialiased; font-synthesis: none; font-weight: 500;
+  transition: transform var(--shp-m-panel) var(--shp-e-panel), visibility 0s; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transition: transform var(--shp-m-page) var(--shp-e-in), visibility 0s var(--shp-m-page); }
+html.shpn-hasrail :is(.shpn-rtop, .shpn-rbot) { flex: 1 1 0; min-height: min-content; gap: var(--shp-1); }
+html.shpn-hasrail .shpn-rbot { justify-content: flex-end; }
+html.shpn-hasrail .shpn-rapps { position: relative; flex: none; width: 100%; gap: var(--shp-1); justify-content: flex-start; }
+/* every bar button: the same press, the same shape */
+html.shpn-hasrail :is(.shpn-rb, .shpn-ra, .shpn-rme) { transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out), color var(--shp-m-quick) ease, background-color var(--shp-m-quick) ease; }
+html.shpn-hasrail :is(.shpn-rb, .shpn-ra, .shpn-rme):is(:active, .pressed) { transform: scale(.97); opacity: .85; background-color: transparent; transition-duration: var(--shp-m-press); }
+html.shpn-hasrail .shpn-rb { display: grid; width: 56px; height: 56px; border-radius: var(--shp-r-m); color: var(--shp-text2); }
+html.shpn-hasrail .shpn-rb svg { width: 24px; height: 24px; }
+html.shpn-hasrail .shpn-rmenu .shpn-mx { width: 20px; height: 20px; }
+html.shpn-hasrail:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rmenu { background-color: var(--shp-s2); color: var(--shp-text); }
+html.shpn-hasrail .shpn-rhide svg { transform: scaleX(-1); }   /* (the bar is on the left) */
+html.shpn-hasrail .shpn-rhide svg .rf { fill: currentColor; stroke: none; opacity: .9; }
+/* nowhere to go back to: back fades and hide takes its place, so the group never has a hole */
+html.shpn-hasrail .shpn-rhide { transition: transform var(--shp-m-page) var(--shp-e-out), opacity 200ms var(--shp-e-out), color var(--shp-m-quick) ease; }
+html.shpn-hasrail.shpn-noback .shpn-rhide { transform: translateY(-60px); }
+html.shpn-hasrail.shpn-noback .shpn-rhide:is(:active, .pressed) { transform: translateY(-60px) scale(.97); }
+html.shpn-hasrail .shpn-ra { width: 64px; height: 56px; padding: 0; justify-content: center; gap: var(--shp-1); border-radius: var(--shp-r-m); color: var(--shp-text2); }
+html.shpn-hasrail .shpn-ra .shpn-ri { width: 24px; height: 24px; }
+html.shpn-hasrail .shpn-ra .shpn-rn { font-size: var(--shp-t-tab); font-weight: 500; line-height: 1.2; letter-spacing: 0; }
+html.shpn-hasrail .shpn-ra.shpn-rhome { margin-bottom: var(--shp-2); }
+html.shpn-hasrail .shpn-ra.shpn-ron { color: var(--shp-green); background: var(--shp-green-wash); }
+/* the selected marker (shpnav.js railSel): once placed, it carries the wash and the items go clear */
+html.shpn-hasrail .shpn-rselon .shpn-rsel { display: block; position: absolute; left: 50%; top: 0; width: 64px; height: 56px; margin-left: -32px; border-radius: var(--shp-r-m);
+  background: var(--shp-green-wash); pointer-events: none; will-change: transform; }
+html.shpn-hasrail .shpn-rselgo .shpn-rsel { transition: transform var(--shp-m-page) var(--shp-e-out), opacity var(--shp-m-quick) ease; }
+html.shpn-hasrail.shpn-rdrag .shpn-rsel { opacity: 0; }
+html.shpn-hasrail .shpn-rail.shpn-rselon .shpn-rapps .shpn-ra { background-color: transparent; }
+html.shpn-hasrail .shpn-rail.shpn-rselon .shpn-rapps .shpn-ra:is(.shpn-ron, .shpn-rlit, .shpn-rcal, .shpn-rcon):not(.shpn-rcur) { color: var(--shp-text2); }
+html.shpn-hasrail .shpn-rail.shpn-rselon .shpn-rapps .shpn-ra.shpn-rcur { color: var(--shp-green); }
+html.shpn-hasrail.shpn-rdrag .shpn-rail .shpn-rapps .shpn-ra.shpn-ron { background-color: var(--shp-green-wash); color: var(--shp-green); }
+html.shpn-hasrail .shpn-rail .shpn-rapps .shpn-ra.shpn-rlift { background-color: var(--shp-s2); box-shadow: var(--shp-shadow); opacity: 1; }
+html.shpn-hasrail .shpn-rann .shpn-rbdg { top: 8px; right: 6px; border-radius: var(--shp-r-pill); color: var(--shp-on-accent); }
+html.shpn-hasrail .shpn-rme { position: relative; width: 44px; height: 44px; margin: 6px 0; overflow: visible; }   /* 44 to look at, 56 to hit */
+html.shpn-hasrail .shpn-rme::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+html.shpn-hasrail .shpn-rme img { border-radius: 50%; }
+@media (hover: hover) { html.shpn-hasrail :is(.shpn-rb, .shpn-ra:not(.shpn-ron)):hover { background-color: var(--shp-s1); } }
+/* short iPads sideways (mini): a tighter bar so the three groups never touch */
+@media (max-height: 790px) {
+  html.shpn-hasrail .shpn-rb { height: 48px; }
+  html.shpn-hasrail.shpn-noback .shpn-rhide { transform: translateY(-52px); }
+  html.shpn-hasrail.shpn-noback .shpn-rhide:is(:active, .pressed) { transform: translateY(-52px) scale(.97); }
+  html.shpn-hasrail .shpn-ra, html.shpn-hasrail .shpn-rselon .shpn-rsel { height: 52px; }
+  html.shpn-hasrail .shpn-ra.shpn-rhome { margin-bottom: var(--shp-1); }
+  html.shpn-hasrail .shpn-rme { margin: 2px 0; }
+}
+
+/* bar hidden: one row top left of the page: show, Back, the Vivint wordmark. Glass (it floats over photos), no outline. */
+html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px;
+  border-radius: var(--shp-r-pill) !important; background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); color: var(--shp-text); box-shadow: none;
+  transition: opacity var(--shp-m-quick) ease, transform 200ms var(--shp-e-out); }
+html.shpn-hasrail .shpn-rtg svg { width: 22px; height: 22px; }
+html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) svg { transform: scaleX(-1); }
+html.shpn-hasrail .shpn-rtg svg .rf { fill: currentColor; stroke: none; opacity: 0; }
+html.shpn-hasrail .shpn-rtg:is(:active, .pressed) { transform: scale(.97); opacity: .85; background: var(--shp-glass); transition-duration: var(--shp-m-press); }
+html.shpn-railon .shpn-rtg { opacity: 0 !important; pointer-events: none !important; transform: translateX(-8px); transition: none; }
+/* bar open: nothing of the hidden-bar row is painted, composited or hit-testable (an opacity-0 glass layer is still a backdrop layer in WebKit) */
+html.shpn-railon :is(.shpn-rtg, .shpn-rbk, .shpn-rlg) { visibility: hidden !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { transition: opacity var(--shp-m-quick) ease .12s, transform var(--shp-m-page) var(--shp-e-out) .12s; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg:is(:active, .pressed) { transition: transform var(--shp-m-press), opacity var(--shp-m-press); }
+html.shpn-hasrail.shpn-noback .shpn-rbk { transform: scale(.97); }
+
+/* ---------- menus on iPads: one close, and the panel motion ---------- */
+/* one way to close: the bar's menu button is an X while a menu is open, so the panel's own X goes (bar hidden: it stays) */
+html.shpn-railon body :is(.shpn-dw .shpn-x, #drawer .m2-x, .dw.shpn-dwc .dw-x) { display: none !important; }
+html.shpn-railon.shpn-recruit body .dw.shpn-dwc .shpn-dwb { padding-right: 0 !important; }
+html.shpn-railon body .shpn-dw .shpn-apps { display: none !important; }   /* (the bar has the apps, as in Fast Pitch and Fast Recruit) */
+html.shpn-railon .shpn-dw { overflow: hidden; }   /* (the panel comes from the bar's edge, never over the bar) */
+/* the panel slides 24px out from the bar and fades in (340ms); leaving is one 180ms fade. transform + opacity only. */
+html.shpn-hasrail .shpn-dw .shpn-card, html.shpn-hasrail.shpn-pitch body #stage #drawer, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc .dw-panel {
+  clip-path: none !important; opacity: 0 !important; transform: translate3d(-24px, 0, 0) !important;
+  transition: opacity var(--shp-m-quick) var(--shp-e-in), transform 0s linear var(--shp-m-quick), visibility 0s linear var(--shp-m-quick) !important; }
+html.shpn-hasrail .shpn-dw.on .shpn-card, html.shpn-hasrail.shpn-pitch body.menu #stage #drawer, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
+  opacity: 1 !important; transform: none !important;
+  transition: opacity var(--shp-m-panel) var(--shp-e-panel), transform var(--shp-m-panel) var(--shp-e-panel), visibility 0s !important; }
+html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { opacity: 1 !important; visibility: visible; transform: translateX(var(--tx, 0px)) !important; transition: none !important; }
+/* its rows follow 20ms apart, the first eight only (opacity + translate; they reset unseen once the panel has faded) */
+html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc .dw-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+html.shpn-hasrail .shpn-dw .shpn-card > *, html.shpn-hasrail.shpn-pitch body #drawer > *, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc .dw-in > * {
+  opacity: 0 !important; transform: none !important; translate: -12px 0; transition: opacity 0s linear var(--shp-m-quick), translate 0s linear var(--shp-m-quick) !important; }
+html.shpn-hasrail .shpn-dw.on .shpn-card > *, html.shpn-hasrail.shpn-pitch body.menu #drawer > *, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc:is(.on, .drag) .dw-in > * {
+  opacity: 1 !important; translate: none; --d: 160ms;
+  transition: opacity var(--shp-m-panel) var(--shp-e-out) var(--d), translate var(--shp-m-panel) var(--shp-e-panel) var(--d) !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(1) { --d: 20ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(2) { --d: 40ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(3) { --d: 60ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(4) { --d: 80ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(5) { --d: 100ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(6) { --d: 120ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(7) { --d: 140ms !important; }
+html.shpn-hasrail :is(.shpn-card, #drawer, .dw.shpn-dwc .dw-in) > :nth-child(8) { --d: 160ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.shpn-hasrail .shpn-rail, html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: none; transition: opacity 150ms ease, visibility 0s; }
+  html.shpn-hasrail :is(.shpn-rb, .shpn-ra, .shpn-rme, .shpn-rtg):is(:active, .pressed) { transform: none; }
+  html.shpn-hasrail.shpn-noback .shpn-rhide, html.shpn-hasrail.shpn-noback .shpn-rhide:is(:active, .pressed) { transition: opacity 150ms ease; }
+  html.shpn-hasrail .shpn-rselgo .shpn-rsel { transition: opacity 150ms ease; }
+  html.shpn-railon .shpn-rtg, html.shpn-hasrail.shpn-noback .shpn-rbk { transform: none; }
+  html.shpn-hasrail .shpn-dw .shpn-card, html.shpn-hasrail.shpn-pitch body #stage #drawer, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc .dw-panel {
+    transform: none !important; transition: opacity 150ms ease, visibility 0s linear 150ms !important; }
+  html.shpn-hasrail .shpn-dw.on .shpn-card, html.shpn-hasrail.shpn-pitch body.menu #stage #drawer, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc.on .dw-panel {
+    transition: opacity 150ms ease, visibility 0s !important; }
+  html.shpn-hasrail .shpn-dw .shpn-card > *, html.shpn-hasrail.shpn-pitch body #drawer > *, html.shpn-hasrail.shpn-recruit body .dw.shpn-dwc .dw-in > * {
+    opacity: 1 !important; translate: none; transition: none !important; }
+}

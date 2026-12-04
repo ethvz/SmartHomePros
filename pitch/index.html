@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600||Math.min(screen.width,screen.height)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=da43e8ac"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';if(!a||Math.min(innerWidth,innerHeight)<600||Math.min(screen.width,screen.height)<600)return;h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx','76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=55fd15e8"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -5704,7 +5704,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const l=lg&&lg.getBoundingClientRect(), left=p.left-b.left<b.width/2;   /* the view pill: bottom left (iPad), bottom right (phone) */
     const lo=left?(p.right-b.left)*k+12:(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=left?bar.offsetWidth-12:(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
     if(!document.documentElement.classList.contains('pp')){   /* iPad: the format menu sits just left of the centred category pill (the pair shifts right if it would leave the screen) */
-      const pw=pill.offsetWidth, G=10, X0=$('#stage.phl')?(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*.72+220:20.6;   /* phone landscape: clear of the menu + logo pill (lp/lp.css) */ let cx=mid; if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
+      const ph=!!$('#stage.phl'), pw=pill.offsetWidth, G=ph?10:0, X0=ph?(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*.72+220:20.6;   /* phone landscape: clear of the menu + logo pill (lp/lp.css) */ let cx=ph?mid:mid+pw/2;   /* iPads: the two touch, one glass group centred as a whole */ if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
       if(Math.abs(cx-mid)<.5) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx',cx+'px');
       pill.style.left=(cx-cw/2-G-pw).toFixed(1)+'px'; uline(); return; }
     pill.style.left=''; uline(); bar.style.setProperty('--hmw',pill.offsetWidth+'px');
@@ -6622,7 +6622,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=da43e8ac"><script src="../nav/shpnav.js?v=da43e8ac" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=55fd15e8"><script src="../nav/shpnav.js?v=55fd15e8" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -6798,5 +6798,130 @@ html.pp #tourBack.fm button span{font-size:13px}
 </style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=7">
+<style id="rdPilot">
+/* ===== Redesign pilot (design/DESIGN.md, tokens --shp-* in nav/shpnav.css): Fast Pitch home + product tab rail, iPads only.
+   iPhones keep theirs (html.pp upright, #stage.phl sideways, html.iph). The stage is scaled (real px = stage px x --sc), so token
+   sizes are divided by --sc to land at their real size. Motion: transform / opacity only. ===== */
+/* Home header: the page title top left, on the tiles' left edge (sentence case = no capitals transform; the words are content) */
+html:not(.pp):not(.iph) #stage:not(.phl) #lpT .lpl{left:0!important;right:auto!important;text-align:left!important;font-size:calc(var(--shp-t-title2) / var(--sc,1));top:calc(var(--hmT,68px) / 2 - .62em)!important;filter:none!important;
+  transition:opacity var(--shp-m-page) var(--shp-e-out),transform var(--shp-m-page) var(--shp-e-out)!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #lpT .lpl .eb{font-size:1em!important;line-height:1.24!important;letter-spacing:-.01em!important;text-transform:none!important;font-weight:600!important;color:var(--shp-text2)!important;transition:none!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #lpT .lpl:not(.on){transform:translateY(8px)!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #lpT .lpl.up:not(.on){transform:translateY(-8px)!important}
+/* Home tiles: one surface, one radius, every name on the same bottom line in --shp-text2 */
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht{border-radius:calc(var(--shp-r-m) / var(--sc,1))}
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht>.lg{background:var(--shp-s1)!important;border-radius:calc(var(--shp-r-m) / var(--sc,1))!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht>.cl:not(.ppalt),html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht[data-k=shp2]::after{top:auto!important;bottom:calc(14px / var(--sc,1))!important;
+  font-size:calc(var(--shp-t-label) / var(--sc,1))!important;line-height:1.25!important;font-weight:500!important;letter-spacing:0!important;color:var(--shp-text2)!important;z-index:3;padding:0 8px;white-space:normal!important}
+/* the small sensor tiles: a long name takes two lines (bottom-aligned), so the product steps up and in a touch to keep clear of it */
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht:is([data-k=motion],[data-k=glass],[data-k=window],[data-k=water],[data-k=smokeco],[data-k=fire],[data-k=pendant],[data-k=fob],[data-k=chime])>img.cp:not(.ppalt){transform:translate(-50%,-50%) translateY(-11%) scale(.84)!important}
+/* Keypad and Vivint App: their pictures carry the old name on top; that strip is masked off and the live name sits at the bottom like the rest */
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht:is([data-k=keypad],[data-k=app])>.cl.ppcl{display:block!important;position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht:is([data-k=keypad],[data-k=app])>img:not(.ppalt){translate:0 -8.5%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 10.6%,#000 13%,#000 60%,transparent 84%);mask-image:linear-gradient(to bottom,transparent 0,transparent 10.6%,#000 13%,#000 60%,transparent 84%)}
+html body #homeTrack.rdAll .hcat .ht[data-k]>img.cp.hcp{filter:none!important}   /* (see the WebKit note in the script below) */
+/* Outdoor Camera Pro 3: its picture fills the tile, so its lower edge fades into the tile and the name gets the same clear band as the rest */
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht[data-k=ocp]>img:not(.ppalt){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 104px),transparent calc(100% - 48px));mask-image:linear-gradient(to bottom,#000 calc(100% - 104px),transparent calc(100% - 48px))}
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht[data-k=ocp]>.cl:not(.ppalt){translate:none!important;text-shadow:none!important}
+/* tile press: answers the finger at once */
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht{transition:transform 200ms var(--shp-e-out),opacity 200ms var(--shp-e-out)}
+html:not(.pp):not(.iph) #stage:not(.phl) #allTiles>.ht:active{transform:scale(.97);opacity:.85;transition-duration:var(--shp-m-press)}
+/* the one arrival moment: tiles settle in once on launch (JS adds #stage.rdIn for ~1.4 s, --rdi = place in a top-left sweep) */
+html:not(.pp):not(.iph) #stage.rdIn:not(.phl) #allTiles>.ht{animation:rdTileIn var(--shp-m-hero) var(--shp-e-out) backwards;animation-delay:calc(var(--rdi,0) * 22ms + 80ms)}
+@keyframes rdTileIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+/* Home bottom: Tiles | 3D Home and the categories read as one glass pill at bottom centre (place() butts them together, centred) */
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #hmode,html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #barRight.pnav{
+  background:var(--shp-glass)!important;-webkit-backdrop-filter:var(--shp-blur)!important;backdrop-filter:var(--shp-blur)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important;border:0!important;
+  height:48px!important;box-sizing:border-box!important;padding:4px!important;gap:0!important;bottom:12px!important;isolation:isolate}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #hmode{border-radius:var(--shp-r-pill) 0 0 var(--shp-r-pill)!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #barRight.pnav{border-radius:0 var(--shp-r-pill) var(--shp-r-pill) 0!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #hmode::after{content:"";position:absolute;right:0;top:14px;bottom:14px;width:1px;background:rgba(255,255,255,.14);pointer-events:none}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home :is(#hmode button,#barRight.pnav .bbtn){position:relative;z-index:1;height:40px!important;border-radius:var(--shp-r-pill)!important;padding:0 12px!important;
+  background:none!important;text-shadow:none!important;color:var(--shp-text2)!important;justify-content:center!important;
+  transition:transform 200ms var(--shp-e-out),opacity 200ms var(--shp-e-out),color var(--shp-m-quick) var(--shp-e-out)!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #hmode button{width:104px!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #barRight.pnav .bbtn{width:112px!important;min-width:0!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home :is(#hmode button,#barRight.pnav .bbtn) span{font-size:calc(var(--shp-t-label) / var(--sc,1))!important;font-weight:500!important;letter-spacing:0!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home #hmode button svg{width:18px!important;height:18px!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home :is(#hmode button,#barRight.pnav .bbtn).on{color:var(--shp-green)!important}
+html:not(.pp):not(.iph) body:not(.hd3) #stage:not(.phl) #bar.home :is(#hmode button,#barRight.pnav .bbtn):active{transform:scale(.97);opacity:.85;transition-duration:var(--shp-m-press)!important}
+/* Product pages (Doorbell, Outdoor Camera, Hub, Thermostat, other products: one shared rail, #barRight.pnav). It stays a vertical strip:
+   bottom centre is taken on several tabs (pager dots, Hardware | Specs switch, scroll hints). Restyled in place to the tokens. */
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav{background:var(--shp-glass)!important;-webkit-backdrop-filter:var(--shp-blur)!important;backdrop-filter:var(--shp-blur)!important;
+  box-shadow:var(--shp-shadow)!important;border:0!important;border-radius:var(--shp-r-pill)!important;width:88px!important;padding:6px!important;gap:2px!important;isolation:isolate}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav .bbtn{position:relative;z-index:1;width:76px!important;height:66px!important;border-radius:var(--shp-r-pill)!important;gap:5px!important;
+  background:none!important;color:var(--shp-text2)!important;transition:transform 200ms var(--shp-e-out),opacity 200ms var(--shp-e-out),color var(--shp-m-quick) var(--shp-e-out)!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav .bbtn span{font-size:calc(var(--shp-t-tab) / var(--sc,1))!important;font-weight:600!important;letter-spacing:0!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav .bbtn .ic{width:24px!important;height:24px!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav .bbtn.on{color:var(--shp-green)!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav:not(.scrub) .bbtn:active{transform:scale(.97);opacity:.85;transition-duration:var(--shp-m-press)!important}
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav .rdiv{width:36px!important}
+/* the sliding green wash (one element per control, moved with transform by the script below) */
+.rdw{display:none}
+html:not(.pp):not(.iph) #stage:not(.phl) :is(#bar.home #hmode,#bar #barRight.pnav)>.rdw{display:block;position:absolute;left:0;top:0;z-index:0;border-radius:var(--shp-r-pill);background:var(--shp-green-wash);pointer-events:none;
+  transition:transform var(--shp-m-page) var(--shp-e-out),opacity var(--shp-m-quick) var(--shp-e-out)}
+html:not(.pp):not(.iph) body.hd3 #stage:not(.phl) #bar.home #hmode>.rdw,#barRight.pnav.scrub>.rdw{opacity:0!important}
+/* Product page name (top left): the page title style, sentence case by CSS only */
+html:not(.pp):not(.iph) #stage:not(.phl) #screen:has(#p-dbcp.on,#p-ocp.on,#p-hub.on,#p-therm.on,#p-prod.on) #gTitle span{font-size:calc(var(--shp-t-title2) / var(--sc,1))!important;line-height:1.24;
+  letter-spacing:-.01em!important;text-transform:none!important;font-weight:600!important;color:var(--shp-text)!important;translate:var(--rdTx,0px) 0}   /* white: it often sits on a bright photo */
+html:not(.pp):not(.iph) #stage:not(.phl) #screen:has(#p-dbcp.on,#p-ocp.on,#p-hub.on,#p-therm.on,#p-prod.on) #gTitle{overflow:visible}
+/* the product rail stays fully lit (no idle dimming: nothing on screen changes by itself) */
+html:not(.pp):not(.iph) #stage:not(.phl) #bar:not(.home) #barRight.pnav.idle{opacity:1!important}
+@media (prefers-reduced-motion:reduce){
+  html:not(.pp):not(.iph) #stage #allTiles>.ht:active,html:not(.pp):not(.iph) #stage #bar :is(#hmode button,#barRight.pnav .bbtn):active{transform:none!important}
+  html:not(.pp):not(.iph) #stage.rdIn:not(.phl) #allTiles>.ht{animation:rdFade 150ms linear backwards;animation-delay:0s}
+  html:not(.pp):not(.iph) #stage .rdw,html:not(.pp):not(.iph) #stage #lpT .lpl{transition:opacity 150ms linear!important}
+  html:not(.pp):not(.iph) #stage #lpT .lpl:not(.on){transform:none!important}
+}
+@keyframes rdFade{from{opacity:0}to{opacity:1}}
+</style>
+<script>
+/* Redesign pilot: the sliding green wash, the home arrival and the tab-change fade (iPads; the CSS above gates the looks). */
+(function(){ const R=document.documentElement, st=document.getElementById('stage'), bar=document.getElementById('bar'); if(!st||!bar) return;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)'), ipad=()=>!R.classList.contains('pp')&&!R.classList.contains('iph')&&!st.classList.contains('phl');
+  /* one green wash per control, moved to the picked item with a transform (same-size items, so it only ever slides) */
+  const wash=(box,sel)=>{ if(!box) return; let w=box.querySelector(':scope>.rdw'); const on=box.querySelector(sel);
+    if(!on||!on.offsetWidth){ if(w) w.style.opacity='0'; return; }
+    if(!w){ w=document.createElement('span'); w.className='rdw'; w.setAttribute('aria-hidden','true'); box.appendChild(w); w.__n=1; }
+    const ww=on.offsetWidth, hh=on.offsetHeight, snap=w.__n||w.__w!==ww||w.__h!==hh||w.style.opacity==='0'; w.__n=0; w.__w=ww; w.__h=hh;
+    if(snap) w.style.transition='none';
+    w.style.width=ww+'px'; w.style.height=hh+'px'; w.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`; w.style.opacity='';
+    if(snap){ void w.offsetWidth; w.style.transition=''; } };
+  let q=0; const sync=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; wash(document.getElementById('barRight'),':scope>.bbtn.on'); wash(document.getElementById('hmode'),':scope>button.on'); gtAlign(); }); };
+  /* product pages: the page name starts on the same left edge as the tab rail below it (the page's left gutter, as on the home) */
+  const PRODS=['dbcp','ocp','hub','therm','prod'], gtAlign=()=>{ const sp=document.querySelector('#gTitle span'), rail=document.getElementById('barRight'); if(!sp||!rail) return; let c=''; try{ c=cur; }catch(e){}
+    const own=ipad()&&PRODS.includes(c)&&!bar.classList.contains('home')&&(R.classList.contains('shpn-railon')||!R.classList.contains('shpn-hasrail'));
+    const rr=rail.getBoundingClientRect(); if(!own||!rail.classList.contains('pnav')||!rr.width||rr.height<rr.width){ sp.style.removeProperty('--rdTx'); return; }
+    const sc=parseFloat(getComputedStyle(st).getPropertyValue('--sc'))||1, v=parseFloat(sp.style.getPropertyValue('--rdTx'))||0, l0=sp.getBoundingClientRect().left-v*sc;
+    sp.style.setProperty('--rdTx',((rr.left-l0)/sc).toFixed(1)+'px'); };
+  ['barRight','hmode'].forEach(id=>{ const e=document.getElementById(id); if(!e) return; new MutationObserver(sync).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); new ResizeObserver(sync).observe(e); });
+  new MutationObserver(sync).observe(bar,{attributes:true,attributeFilter:['class']}); new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']}); new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['class']}); addEventListener('resize',sync); sync();
+  /* home: the tiles settle in once, on launch (a small top-left sweep) */
+  const arrive=()=>{ let c='home'; try{ c=cur; }catch(e){} if(c!=='home'||!ipad()) return;
+    const ts=[...document.querySelectorAll('#allTiles>.ht')], k=t=>t.offsetTop+t.offsetLeft*.6; ts.slice().sort((a,b)=>k(a)-k(b)).forEach((t,i)=>t.style.setProperty('--rdi',i));
+    st.classList.add('rdIn'); setTimeout(()=>st.classList.remove('rdIn'),1500); };
+  if(R.classList.contains('booted')) arrive(); else { const mo=new MutationObserver(()=>{ if(R.classList.contains('booted')){ mo.disconnect(); arrive(); } }); mo.observe(R,{attributes:true,attributeFilter:['class']}); }
+  /* WebKit: while the home shows All, the drop-shadow filters on the off-screen category panes' pictures make WebKit repaint a
+     ~48x57 box at the stage's top left wrong (the title's first word drawn full white, the first tile's corner blacked out;
+     Chromium is clean). The shadows are only needed once a category pane is on screen, so they are off while you sit on All. */
+  { const tr=document.getElementById('homeTrack'); if(tr&&typeof trackSet==='function'){ let t=0; const _ts=trackSet;
+      const flag=p=>{ clearTimeout(t); const all=Math.abs(p)<.001; if(!all) tr.classList.remove('rdAll'); else t=setTimeout(()=>tr.classList.add('rdAll'),650); };
+      trackSet=function(p,a){ _ts.apply(this,arguments); flag(p); }; try{ if(hcat==='all') tr.classList.add('rdAll'); }catch(e){} } }
+  /* product tabs: a tap on the rail fades the old section out (120 ms) and the new one in, settling from .985 (260 ms), instead of
+     scrolling through everything in between. Swipes and scrolling between sections are unchanged. */
+  const BOX=['dbScroll','ocScroll','hbScroll','thScroll','prScroll']; let tapT=-1e9;
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#barRight.pnav .bbtn'); if(b&&!bar.classList.contains('home')) tapT=performance.now(); },true);
+  if(typeof jump!=='function') return; const _jump=jump;
+  jump=function(box,t){ if(!box||!BOX.includes(box.id)||!ipad()||performance.now()-tapT>80||!box.animate) return _jump.apply(this,arguments); tapT=-1e9;
+    const x=[...box.children].find(c=>c.dataset.t===t&&!c.hidden); if(!x) return _jump.apply(this,arguments);
+    if(Math.abs(box.scrollTop-(x.offsetTop-(parseFloat(getComputedStyle(x).scrollMarginTop)||0)))<4) return _jump.apply(this,arguments);
+    const now=()=>{ box.scrollTo=o=>Element.prototype.scrollTo.call(box,Object.assign({},o,{behavior:'instant'})); try{ _jump(box,t); } finally{ delete box.scrollTo; } };
+    if(box.__rdA) box.__rdA.cancel();
+    if(RM.matches){ now(); box.__rdA=box.animate([{opacity:0},{opacity:1}],{duration:150,easing:'linear'}); return; }
+    const out=box.animate([{opacity:1},{opacity:0}],{duration:120,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}); box.__rdA=out;
+    out.onfinish=()=>{ if(box.__rdA!==out) return; now(); const tf=getComputedStyle(box).transform;
+      box.__rdA=box.animate(tf==='none'?[{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'}); out.cancel(); }; };
+})();
+</script>
 <!-- iPhone (html.iph, nav/iph.js): the bottom bar / rail, sheets and native pages, outside the stage at real pixels -->
 <script>if(window.IPH)document.write('<link rel="stylesheet" href="iph/shell.css?v=2"><link rel="stylesheet" href="iph/pages.css?v=2"><script src="iph/shell.js?v=2" defer><\/script><script src="iph/pages.js?v=2" defer><\/script>');</script>
