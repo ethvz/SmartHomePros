@@ -6,6 +6,10 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-04', t: 'Admin dashboard', s: 'Admin is now the Admin dashboard: live tiles, every page and section in one list you can flip from most to least used, who shares which social posts, divisions side by side and new accounts.', go: 'shp:insights', lv: 1 },
+  { d: '2026-12-03', t: 'Dates read from pictures', s: 'Add a flyer with a date on it to a new announcement and the date fills in by itself, so it goes on the calendar too. Change or clear it before posting.', go: 'shp:newann', lv: 1 },
+  { d: '2026-12-03', t: 'Dashboard on or off per person', s: 'Admin > People: the Dashboard has its own switch beside the apps. Turned off, that rep goes straight to Fast Pitch (or Fast Recruit) and never sees the Dashboard.', go: 'shp:admin', lv: 3 },
+  { d: '2026-12-03', t: 'Your name and phone', s: 'Account settings now lets you change the name you go by and your phone number.', go: 'shp:account' },
   { d: '2026-12-03', t: 'Redesigned for iPhone', s: 'Fast Pitch and Fast Recruit on iPhone have a bottom bar (a side rail when sideways), one Menu with everything from the iPad, bigger text and easier taps, and Settings > Text size.', go: 'pitch:home' },
   { d: '2026-12-02', t: 'History timeline on iPhone', s: 'On an upright iPhone, Fast Recruit History now has the sideways timeline from smarthomepros.com: swipe or tap a year to move through 25 years.', go: 'recruit:history' },
   { d: '2026-12-02', t: 'Who handles what', s: 'Contacts now says what each team is for, which keys to press for 1Stop, Account Creation and SOS, and adds Housing, Licensing, Sales Commissions and more from the Sales Support sheet.', go: 'shp:calls' },

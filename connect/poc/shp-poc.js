@@ -16,6 +16,7 @@
   var ON = true;   /* sign-in is on for everyone (was an opt-in preview) */
   /* ---------- little pieces ---------- */
   var IC = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', rep: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
     bolt: '<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', up: '<path d="M7 14l5-5 5 5"/>', down: '<path d="M7 10l5 5 5-5"/>',
@@ -165,13 +166,15 @@
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
       forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      code: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><label class="pz-fl"><span>Code from the email</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" class="pz-code"></label>' +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Confirm email</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
       badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>'],
       newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
     };
     function show(v, note) {
       mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
-      if (note) { var e = $('.pz-err', f); if (e) { e.textContent = note; e.classList.add('on'); } var s = $('.pz-msg2 span', f); if (s) s.textContent = note; }
+      if (note) { var s = $('.pz-msg2 span', f), e = $('.pz-err', f); if (s) s.textContent = note; else if (e) { e.textContent = note; e.classList.add('on'); } }
       var em = $('[name=email]', f); if (em && email) em.value = email;
       f.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
@@ -182,21 +185,26 @@
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-pub]')) { publicSite(); return; }
+        var rs = e.target.closest('[data-resend]'); if (rs) { if (rs.disabled) return; rs.disabled = true; rs.textContent = 'Sending…';
+          D.resendCode(email).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
+            function (x) { rs.disabled = false; rs.textContent = 'Send a new code'; fail(x.message); }); return; }
         var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
         var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
       });
-      f.addEventListener('input', function (e) { if (e.target.name === 'phone') e.target.value = fmtPhone(e.target.value); var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+      f.addEventListener('input', function (e) { if (e.target.name === 'phone') e.target.value = fmtPhone(e.target.value);
+        if (e.target.name === 'code') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); if (e.target.value.length === 6 && !$('.pz-go2[aria-busy]', f)) setTimeout(function () { if (e.target.value.length === 6) f.requestSubmit ? f.requestSubmit() : $('.pz-go2', f).click(); }, 150); } var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else if (/Confirm your email first/.test(x.message)) { email = val('email'); show('code', 'Your email isn’t confirmed yet. Enter the code we sent to ' + email.trim() + ', or send a new one.'); } else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
           var form = { name: val('name'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
-          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else show('sent', 'We sent a link to ' + form.email.trim() + '. Tap it to finish, then sign in.'); }, function (x) { busy(false); fail(x.message); });
+          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish.'); } }, function (x) { busy(false); fail(x.message); });
         }
+        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code')).then(function (me) { toast('Email confirmed'); finish(me); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'badge') { busy(true, 'Saving…'); D.setBadge(val('badge')).then(finish, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }
@@ -354,6 +362,29 @@
     return { s: s, e: e, txt: txt };
   }
   window.__annDates = annDates;
+  /* a date written in text (read off a picture): the first one annDates understands, e.g. 'DECEMBER 5TH - 7TH', 'Sat, Dec 5', '12/5/26' */
+  function findDate(txt) {
+    var t = String(txt || '').replace(/[|_]/g, ' ').replace(/\s+/g, ' '), M = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?', D = '\\d{1,2}(?:st|nd|rd|th)?', Y = '(?:,?\\s*\\d{4})?', R = '\\s*(?:-|–|—|to|through|thru)\\s*';
+    var res = [new RegExp('\\b' + M + '\\s+' + D + Y + '(?:' + R + '(?:' + M + '\\s+)?' + D + Y + ')?', 'gi'), /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:\s*(?:-|–|to)\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)?/g];
+    for (var i = 0; i < res.length; i++) { var m, re = res[i]; while ((m = re.exec(t))) {
+      var c = m[0].replace(/\b(january|february|march|april|june|july|august|september|sept|october|november|december)\b/gi, function (w) { return w.slice(0, 3); }).replace(/\.(?=\s)/g, '');
+      var r = annDates(c); if (r) return { raw: m[0].trim(), r: r };
+      var one = c.split(new RegExp(R, 'i'))[0]; r = one !== c ? annDates(one) : null; if (r) return { raw: one.trim(), r: r }; } }
+    return null;
+  }
+  window.__findDate = findDate; window.__ocrText = function (f) { return ocrText(f); };
+  /* reads the text in a picture on this device (Tesseract.js in connect/ocr, loaded the first time it's needed; nothing leaves the device) */
+  var OCR = null;
+  function ocrText(file) {
+    if (!OCR) OCR = new Promise(function (res, rej) { if (window.Tesseract) return res(); var sc = document.createElement('script'); sc.src = 'connect/ocr/tesseract.min.js'; sc.onload = res; sc.onerror = function () { OCR = null; rej(new Error('ocr')); }; document.head.appendChild(sc); })
+      .then(function () { var b = new URL('connect/ocr/', location.href).href; return Tesseract.createWorker('eng', 1, { workerPath: b + 'worker.min.js', corePath: b, langPath: b.replace(/\/$/, ''), workerBlobURL: false, gzip: true }); })
+      .catch(function (e) { OCR = null; throw e; });
+    return OCR.then(function (w) {
+      /* a smaller copy (about 1600 px wide) reads faster and as well */
+      return createImageBitmap(file).then(function (bm) { var k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+        c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close(); return w.recognize(c); }).then(function (r) { return (r && r.data && r.data.text) || ''; });
+    });
+  }
   function newAnn(ed) {
     if (lv() < (ed ? 2 : 1)) return;
     var aud = D.audiences(), picked = [];
@@ -379,7 +410,8 @@
       [].forEach.call(inp.files || [], function (x) {
         if (x.size > 25 * 1048576) { fail(x.name + ' is over 25 MB'); return; }
         if (picked.length >= 10) { fail('Up to 10 attachments'); return; }
-        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' }); });
+        picked.push({ f: x, th: /^image\//.test(x.type) ? URL.createObjectURL(x) : '' });
+        if (/^image\/(?!gif)/.test(x.type)) autoDate(x); });
       inp.value = ''; paintFiles(); }); });
     s.addEventListener('click', function (e) {
       var a = e.target.closest('[data-add]'); if (a) { $('[data-in="' + a.dataset.add + '"]', s).click(); return; }
@@ -391,9 +423,23 @@
     var wIn = f.elements.when, dh = $('.pz-dh', s);
     function whenTxt() { var v = wIn ? wIn.value.trim() : '', r = v ? annDates(v) : null;
       if (dh) { dh.textContent = !v ? '' : r ? 'Goes on the calendar: ' + r.txt : 'Try a date like Dec 5, 12/5 or Dec 5 \u2013 12'; dh.classList.toggle('bad', !!v && !r); } return r; }
-    s.addEventListener('input', function () { er.classList.remove('on'); whenTxt(); });
+    /* a picture with a date on it fills the Date box (so the announcement goes on the calendar); only while the box is empty or was
+       filled this way, never over what someone typed. They can change or clear it before posting. */
+    var autoSet = false, reading = 0, rdP = Promise.resolve();
+    function autoDate(file) {
+      if (!wIn || (wIn.value.trim() && !autoSet)) return;
+      reading++; if (dh && !wIn.value.trim()) { dh.textContent = 'Looking for a date in the picture…'; dh.classList.remove('bad'); }
+      rdP = ocrText(file).then(function (txt) { var d = findDate(txt); if (!s.isConnected || !d || (wIn.value.trim() && !autoSet)) return;
+        wIn.value = d.raw; autoSet = true; whenTxt(); if (dh) dh.textContent = 'From the picture: ' + d.r.txt + '. Goes on the calendar.';
+        try { wIn.animate([{ boxShadow: '0 0 0 3px rgba(5,229,175,.55)' }, { boxShadow: '0 0 0 0 rgba(5,229,175,0)' }], { duration: 900, easing: 'ease-out' }); } catch (e) {} })
+        .catch(function () {}).then(function () { if (--reading === 0 && dh && s.isConnected && !wIn.value.trim()) dh.textContent = ''; });
+      var mine = rdP; rdP = Promise.race([mine, new Promise(function (r) { setTimeout(r, 20000); })]);
+    }
+    s.addEventListener('input', function (e) { if (e.target === wIn) autoSet = false; er.classList.remove('on'); whenTxt(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (go.getAttribute('aria-busy')) return;
+      /* still reading a picture's date: post once it's done (at most 20 s), so the date isn't missed */
+      if (reading > 0 && !ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Reading the date…'; rdP.then(function () { go.removeAttribute('aria-busy'); go.textContent = 'Post announcement'; reading = 0; if (s.isConnected) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); }); return; }
       var t = f.elements.title.value.trim(), m = f.elements.body.value.trim(), wd = whenTxt();
       if (!t) { fail('Add a title'); f.elements.title.focus(); return; }
       if (!m && !(ed && ed.stat)) { fail('Write a description'); f.elements.body.focus(); return; }
@@ -594,95 +640,159 @@
   var FEAT = ['pitch', 'recruit', 'pulse', 'book', 'w:cal', 'w:who', 'cal:*', 'social:recruit', 'social:sell', 'social-share', 'social-save', 'social-copy', 'wn'];
   function rate(n, ms) { return ms > 0 ? n / (ms / 36e6) : 0; }   /* per 10 hours in the app */
   function rtxt(v) { return v >= 10 ? Math.round(v) + '' : v >= 1 ? v.toFixed(1) : v > 0 ? v.toFixed(2) : '0'; }
-  /* the Admin page's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) */
+  /* the Admin dashboard's Insights: how the three apps are used (nav/shpnav.js SHPTrack -> supabase.sql shp_insights) and which
+     social posts get shared (shp_social_stats). Every list shows every page, section, feature or post, zero use included, with a
+     Most first / Least first switch, instead of separate "top" and "least" cards */
   function insightsView(box, st, ALL) {
-    var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), app = ls('shpc_iapp') || 'pitch', by = ls('shpc_iby') || 'n', X = null;
-    var lapp = ls('shpc_ilapp') === 'recruit' ? 'recruit' : 'pitch', lby = /^(n|ms|avg)$/.test(ls('shpc_ilby') || '') ? ls('shpc_ilby') : 'n', KN = null;
+    var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), X = null, KN = null, S = [], fresh = false;
+    var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
+    var IO = {}; try { IO = JSON.parse(ls('shpc_iord') || '{}') || {}; } catch (e) {}
+    var ALLX = {}, SOP = {};
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
     var body = $('.pz-ibody', box);
-    function load() { body.innerHTML = '<div class="pz-load"></div>'; Promise.all([D.insights(days), frKnown()]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; draw(); }, function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
-    function card(t, html, cls) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '"><div class="pz-ih">' + t + '</div>' + html + '</div>'; }
+    function load() { body.innerHTML = '<div class="pz-load"></div>';
+      Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; })]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; fresh = true; draw(); },
+        function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
+    var CI = 0;
+    function card(t, html, cls, ico) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '" style="--i:' + (CI++) + '"><div class="pz-ih">' + (ico ? '<span class="pz-ihi">' + ic(ico) + '</span>' : '') + '<span>' + t + '</span></div>' + html + '</div>'; }
     function none(t) { return '<p class="pz-inone">' + (t || 'Nothing yet for this range') + '</p>'; }
-    function draw() {
-      var x = X, P = x.people || [], act = P.filter(function (r) { return r.last && r.last >= dayStr(days); }).length;
-      var tot = (x.apps || []).reduce(function (a, r) { return a + (+r.ms || 0); }, 0), ss = +x.sess || 0;
-      var kp = '<div class="pz-kp pz-ikp">' + [[act, 'Active people', P.length ? 'of ' + P.length : ''], [dur(tot), 'Time in the apps', ''], [act ? dur(tot / act) : '0m', 'Per active person', ''], [ss, 'Sessions', ''], [ss ? dur(tot / ss) : '0m', 'Average session', '']]
-        .map(function (k) { return '<div><b>' + k[0] + (k[2] ? ' <i>' + k[2] + '</i>' : '') + '</b><small>' + k[1] + '</small></div>'; }).join('') + '</div>';
-      /* active people per day, last 30 days */
-      var dl = [], dm = {}; (x.daily || []).forEach(function (d) { dm[d.d] = d; }); for (var i = 29; i >= 0; i--) { var ds = dayStr(i + 1), o = dm[ds] || {}; dl.push({ d: ds, u: +o.users || 0, ms: +o.ms || 0 }); }
-      var mx = Math.max.apply(null, dl.map(function (d) { return d.u; }).concat([1]));
-      var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
-        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" data-tip="' + esc(dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + d.u + (d.u === 1 ? ' person · ' : ' people · ') + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
-        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
-      var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
-      var secs = (x.secs || []).filter(function (r) { return r.a === app; }).map(function (r) { return { k: r.k, n: +r.n || 0, ms: +r.ms || 0, u: +r.users || 0 }; })
-        .sort(function (a, b) { return by === 'ms' ? b.ms - a.ms : by === 'avg' ? b.ms / Math.max(1, b.n) - a.ms / Math.max(1, a.n) : b.n - a.n; }).slice(0, 15);
-      var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
-      var hm = Math.max.apply(null, hrs.concat([1]));
-      var devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
-      var quiet = P.filter(function (r) { return r.week === 0 && !(r.last && x.wk0 && r.last >= x.wk0) && r.p.id !== ME.id; }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || a.p.n.localeCompare(b.p.n); });
-      var topP = P.filter(function (r) { return r.week > 0; }).sort(function (a, b) { return b.week - a.week; }).slice(0, 10);
-      body.innerHTML = kp +
-        card('Active people per day', daily, 'wide') +
-        card('Time by app', ibars(apps, function (a) { return a.ms; }, function (a) { return a.n; }, function (a) { return '<b>' + dur(a.ms) + '</b><small>' + a.u + (a.u === 1 ? ' person · ' : ' people · ') + a.o + (a.o === 1 ? ' open' : ' opens') + '</small>'; })) +
-        card('Most time this week', topP.length ? ibars(topP, function (r) { return r.week; }, function (r) { return r.p.n; }, function (r) { return '<b>' + dur(r.week) + '</b><small>' + esc(r.p.teamName || '') + '</small>'; }, 'ppl') : none('No time logged this week yet')) +
-        card('Top sections', '<div class="pz-isub"><div class="pz-seg" role="radiogroup" aria-label="App">' + INSAPP.map(function (a) { return '<button type="button" role="radio" data-iapp="' + a[0] + '" aria-checked="' + (a[0] === app) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-          '<div class="pz-seg" role="radiogroup" aria-label="Rank by">' + [['n', 'Views'], ['ms', 'Time'], ['avg', 'Avg stay']].map(function (b) { return '<button type="button" role="radio" data-iby="' + b[0] + '" aria-checked="' + (b[0] === by) + '">' + b[1] + '</button>'; }).join('') + '</div></div>' +
-          (secs.length ? ibars(secs, function (r) { return by === 'ms' ? r.ms : by === 'avg' ? r.ms / Math.max(1, r.n) : r.n; }, function (r) { return r.k; }, function (r) {
-            return '<b>' + (by === 'ms' ? dur(r.ms) : by === 'avg' ? dur(r.ms / Math.max(1, r.n)) : r.n + (r.n === 1 ? ' view' : ' views')) + '</b><small>' + (by === 'n' ? dur(r.ms) : r.n + ' views') + ' · ' + dur(r.ms / Math.max(1, r.n)) + ' avg · ' + r.u + (r.u === 1 ? ' person' : ' people') + '</small>'; }, 'secs') : none()), 'wide') +
-        card('Most added to Custom flow', (x.flow || []).length ? ibars((x.flow || []).slice(0, 12), function (r) { return +r.n; }, function (r) { return r.k; }, function (r) { return '<b>' + r.n + '</b><small>' + r.users + (+r.users === 1 ? ' person' : ' people') + '</small>'; }) : none('No sections added to a Custom flow in this range')) +
-        card('Dashboard features', (x.taps || []).length ? ibars((x.taps || []).filter(function (r) { return !/^(signin|signup|perm|email|password)$/.test(r.k); }).slice(0, 12), function (r) { return +r.n; }, function (r) { return tapName(r.k); }, function (r) { return '<b>' + r.n + '</b><small>' + r.users + (+r.users === 1 ? ' person' : ' people') + '</small>'; }) : none()) +
-        card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
-          '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>') +
-        card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none()) +
-        card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + new Date(r.last + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Never') + '</small></span>'; }).join('') + '</div>' : none('Everyone has used the apps this week')) +
-        works(x, tot, ss) +
-        ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide') : '') +
-        (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+    function seg(attr, list, on, lab) { return '<div class="pz-seg" role="radiogroup" aria-label="' + lab + '">' + list.map(function (b) { return '<button type="button" role="radio" data-' + attr + '="' + b[0] + '" aria-checked="' + (b[0] === on) + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
+    function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+    function fmtv(v, f) { return f === 'dur' ? dur(v) : Math.round(+v || 0) + ''; }
+    /* Most first / Least first, kept per list */
+    function ord(id) { return IO[id] === 'asc' ? 'asc' : 'desc'; }
+    function ordBtn(id) { var a = ord(id) === 'asc'; return '<button type="button" class="pz-iord' + (a ? ' asc' : '') + '" data-iord="' + id + '" aria-label="' + (a ? 'Showing least used first. Tap for most used first' : 'Showing most used first. Tap for least used first') + '">' + ic('down') + '<span>' + (a ? 'Least first' : 'Most first') + '</span></button>'; }
+    /* a full ranked list: every row, zero use included (marked "Never"), 12 at a time */
+    function rlist(id, rows, val, lab, sub, zlab, cls) {
+      var a = ord(id) === 'asc';
+      rows = rows.slice().sort(function (p, q) { var d = val(p) - val(q); if (!d) d = (p.n || 0) - (q.n || 0); if (!d) d = (p.ms || 0) - (q.ms || 0); return (a ? d : -d) || String(lab(p)).localeCompare(String(lab(q))); });
+      var mx = Math.max.apply(null, rows.map(val).concat([1])), all = ALLX[id] || rows.length <= 14, show = all ? rows : rows.slice(0, 12);
+      return '<div class="pz-ibl pz-ifl' + (cls ? ' ' + cls : '') + '">' + show.map(function (x, i) { var z = !x.n && !x.ms;
+        return '<div class="pz-ibr' + (z ? ' zero' : '') + '" style="--d:' + Math.min(i, 20) + '" title="' + esc(lab(x)) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(lab(x)) + '</span><span class="b"><i style="--v:' + Math.min(1, val(x) / mx).toFixed(3) + '"></i></span><span class="v">' +
+          (z ? '<b>Never</b><small>' + (zlab || 'opened') + '</small>' : sub(x)) + '</span></div>'; }).join('') + '</div>' +
+        (rows.length > 14 ? '<button type="button" class="pz-imore" data-iall="' + id + '">' + (all ? 'Show fewer' : 'Show all ' + rows.length) + ic(all ? 'up' : 'down') + '</button>' : '');
     }
-    /* the least used places of one app, zero use included: Fast Pitch by page (its tabs added up), Fast Recruit by section */
-    function leastRows(x, a) {
-      var m = {}, kn = a === 'pitch' ? FP_PAGES : (KN && KN.secs) || [];
-      kn.forEach(function (k) { m[k] = { k: k, n: 0, ms: 0, u: 0 }; });
-      (x.secs || []).forEach(function (r) { if (r.a !== a || !r.k) return; var k = a === 'pitch' ? String(r.k).split(' › ')[0] : r.k, o = m[k] || (m[k] = { k: k, n: 0, ms: 0, u: 0 });
+    /* every Fast Pitch page (its tabs added up) or page › tab, every Fast Recruit page or section (recruit/proto.json), every Dashboard place */
+    function placeRows(x, a, lvl) {
+      var m = {}, kn = a === 'pitch' ? FP_PAGES : a === 'recruit' ? ((KN && KN.secs) || []) : [];
+      kn.forEach(function (k) { var kk = lvl === 'pg' ? String(k).split(' › ')[0] : k; if (!m[kk]) m[kk] = { k: kk, n: 0, ms: 0, u: 0 }; });
+      (x.secs || []).forEach(function (r) { if (r.a !== a || !r.k) return; var k = lvl === 'pg' ? String(r.k).split(' › ')[0] : r.k, o = m[k] || (m[k] = { k: k, n: 0, ms: 0, u: 0 });
         o.n += +r.n || 0; o.ms += +r.ms || 0; o.u = Math.max(o.u, +r.users || 0); });
       return Object.keys(m).map(function (k) { return m[k]; });
     }
-    function seg(attr, list, on, lab) { return '<div class="pz-seg" role="radiogroup" aria-label="' + lab + '">' + list.map(function (b) { return '<button type="button" role="radio" data-' + attr + '="' + b[0] + '" aria-checked="' + (b[0] === on) + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
+    var PGV = { n: function (r) { return r.n; }, ms: function (r) { return r.ms; }, avg: function (r) { return r.n ? r.ms / r.n : 0; }, u: function (r) { return r.u; } };
+    function flab(r) { return r.k.replace(/^(.+) › \1$/, '$1'); }
+    function flowRows(x) { var fm = {}; ((KN && KN.flow) || []).forEach(function (k) { fm[k] = { k: k, n: 0, u: 0 }; });
+      (x.flow || []).forEach(function (r) { var o = fm[r.k] || (fm[r.k] = { k: r.k, n: 0, u: 0 }); o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); }); return Object.keys(fm).map(function (k) { return fm[k]; }); }
+    function featRows(x) { var tm = {}; FEAT.forEach(function (k) { tm[k] = { k: k, n: 0, u: 0 }; });
+      (x.taps || []).forEach(function (r) { if (/^(signin|signup|perm|email|password|home|post|social-add)$/.test(r.k) || /^a2hs:/.test(r.k)) return; var k = /^cal:/.test(r.k) ? 'cal:*' : r.k, o = tm[k] || (tm[k] = { k: k, n: 0, u: 0 }); o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); });
+      return Object.keys(tm).map(function (k) { return tm[k]; }); }
+    function tlab(r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }
+    function dts(t) { var d = new Date(t); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
+    function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+    function ago(t) { var m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : md(t); }
+    function rngName() { return R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase(); }
+    function draw() {
+      CI = 0;
+      /* errors with nothing to fix ("Script error." the browser hides, wallet / extension scripts, ResizeObserver notes) left out; older app copies still sent them */
+      if (X && X.errs) X.errs = X.errs.filter(function (r) { return !/^Script error\.?( · :0)?$|ResizeObserver loop|ethereum|web3|extension:|webkit-masked-url/i.test(String(r.k || '')); });
+      var x = X, P = x.people || [], from = dayStr(days), act = P.filter(function (r) { return r.last && r.last >= from; }).length;
+      var tot = (x.apps || []).reduce(function (a, r) { return a + (+r.ms || 0); }, 0), ss = +x.sess || 0;
+      var now = P.filter(function (r) { return r.p.lastSeen && Date.now() - r.p.lastSeen < 10 * 60e3; }).length;
+      var ret = P.filter(function (r) { return r.rdays >= 2; }).length, shares = S.reduce(function (a, s) { return a + (+s.shares || 0); }, 0);
+      /* active people per day, last 30 days */
+      var dl = [], dm = {}; (x.daily || []).forEach(function (d) { dm[d.d] = d; }); for (var i = 29; i >= 0; i--) { var ds = dayStr(i + 1), o = dm[ds] || {}; dl.push({ d: ds, u: +o.users || 0, ms: +o.ms || 0 }); }
+      var mx = Math.max.apply(null, dl.map(function (d) { return d.u; }).concat([1]));
+      var spark = '<svg class="pz-spk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="' + dl.map(function (d, i) { return (i ? 'L' : 'M') + (i * 100 / 29).toFixed(1) + ' ' + (26 - 24 * d.u / mx).toFixed(1); }).join('') + '"/></svg>';
+      var T = [
+        { v: now, f: 'n', lab: 'Active now', ic: 'bolt', cls: 'live' + (now ? '' : ' idle') },
+        { v: act, f: 'n', lab: 'Active people', sub: P.length ? 'of ' + P.length : '', ic: 'users', cls: 'hero', x: spark },
+        { v: tot, f: 'dur', lab: 'Time in the apps', ic: 'clock' },
+        { v: act ? tot / act : 0, f: 'dur', lab: 'Per active person', ic: 'eye' },
+        { v: ss, f: 'n', lab: 'Sessions', ic: 'play' },
+        { v: ss ? tot / ss : 0, f: 'dur', lab: 'Average session', ic: 'chart' },
+        { v: ret, f: 'n', lab: days > 1 ? 'Came back 2+ days' : 'Came back', sub: act ? 'of ' + act : '', ic: 'rep' },
+        { v: shares, f: 'n', lab: 'Social shares', ic: 'send', cls: 'y' }];
+      var kp = '<div class="pz-its">' + T.map(function (k, i) { return '<div class="pz-it ' + (k.cls || '') + '" style="--i:' + i + '"><span class="ico">' + ic(k.ic) + '</span>' +
+        '<b><span data-cu="' + (+k.v || 0) + '" data-fmt="' + k.f + '">' + fmtv(k.v, k.f) + '</span>' + (k.sub ? ' <i>' + k.sub + '</i>' : '') + '</b><small>' + k.lab + '</small>' + (k.x || '') + '</div>'; }).join('') + '</div>';
+      var daily = '<div class="pz-idc" role="img" aria-label="Active people per day, last 30 days">' + dl.map(function (d, i) { var dt = new Date(d.d + 'T12:00:00');
+        return '<button type="button" class="' + (i >= 30 - days ? 'in' : '') + '" style="--d:' + i + '" data-tip="' + esc(dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + pl(d.u, 'person', 'people') + ' · ' + dur(d.ms)) + '"><i style="--v:' + (d.u / mx).toFixed(3) + '"></i></button>'; }).join('') +
+        '</div><div class="pz-idx"><span>' + new Date(dl[0].d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><b class="pz-itip">Tap a day</b><span>Today</span></div>';
+      var apps = INSAPP.map(function (a) { var r = (x.apps || []).filter(function (y) { return y.a === a[0]; })[0] || {}; return { n: a[1], ms: +r.ms || 0, o: +r.opens || 0, u: +r.users || 0 }; });
+      var hrs = []; for (var h = 0; h < 24; h++) hrs.push(0); (x.hours || []).forEach(function (r) { hrs[+r.k] = +r.ms || 0; });
+      var hm = Math.max.apply(null, hrs.concat([1])), devT = (x.devs || []).reduce(function (a, r) { return a + (+r.n || 0); }, 0);
+      var quiet = P.filter(function (r) { return r.week === 0 && !(r.last && x.wk0 && r.last >= x.wk0) && r.p.id !== ME.id; }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || a.p.n.localeCompare(b.p.n); });
+      var rngOf = function (r) { return r.rng || (days <= 7 ? r.week : 0); };
+      var topP = P.filter(function (r) { return rngOf(r) > 0; }).sort(function (a, b) { return rngOf(b) - rngOf(a); }).slice(0, 10);
+      /* every page or section */
+      var PR = placeRows(x, pga, pga === 'home' ? 'sec' : pgl), pz = PR.filter(function (r) { return !r.n && !r.ms; }).length;
+      var pages = card('Every ' + (pga === 'home' ? 'Dashboard place' : pgl === 'pg' ? 'page' : 'section') + (pz ? ' · <em class="pz-iz">' + pz + ' never opened</em>' : ''),
+        '<div class="pz-isub">' + seg('pga', INSAPP, pga, 'App') + (pga === 'home' ? '' : seg('pgl', [['pg', 'Pages'], ['sec', 'Sections']], pgl, 'Show')) + '</div>' +
+        '<div class="pz-isub">' + seg('pgb', [['n', 'Views'], ['ms', 'Time'], ['avg', 'Avg stay'], ['u', 'People']], pgb, 'Rank by') + ordBtn('pg') + '</div>' +
+        (PR.length ? rlist('pg', PR, PGV[pgb], function (r) { return r.k; }, function (r) {
+          return '<b>' + (pgb === 'ms' ? dur(r.ms) : pgb === 'avg' ? dur(PGV.avg(r)) + ' avg' : pgb === 'u' ? pl(r.u, 'person', 'people') : pl(r.n, 'view', 'views')) + '</b><small>' +
+            [pgb === 'n' ? '' : pl(r.n, 'view', 'views'), pgb === 'ms' ? '' : dur(r.ms), pgb === 'u' ? '' : pl(r.u, 'person', 'people')].filter(Boolean).join(' · ') + '</small>'; }, 'opened', 'secs') : none()), 'wide', 'doc');
+      /* social media shares: each post, how often it was shared, saved or its caption copied, and by whom */
+      var who = {}; P.forEach(function (r) { who[r.p.id] = r.p; });
+      var SL = S.slice().sort(function (a, b) { var d = (+a.shares || 0) - (+b.shares || 0) || (+a.total || 0) - (+b.total || 0); return ord('so') === 'asc' ? d : -d; });
+      var soc = card('Social media shares' + (shares ? ' · ' + shares : ''), (SL.length ? '<div class="pz-isub"><span class="pz-isum">' + pl(SL.length, 'post', 'posts') + ' · ' + pl(S.reduce(function (a, s) { return a + (+s.total || 0); }, 0), 'action', 'actions') + '</span>' + ordBtn('so') + '</div>' +
+        '<div class="pz-iso">' + SL.slice(0, ALLX.so ? 100 : 8).map(function (s, i) { var W = s.who || [], op = !!SOP[s.k], th = safeUrl(s.th || '') || (/^connect\/social\/[\w.-]+$/.test(s.th || '') ? s.th : '');
+          return '<div class="pz-isr' + (op ? ' op' : '') + '" style="--d:' + i + '"><button type="button" class="pz-ish" data-isoc="' + esc(s.k) + '" aria-expanded="' + op + '">' +
+            '<span class="th">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" draggable="false">' : ic('img')) + '</span>' +
+            '<span class="tx"><b>' + esc(s.cap || 'Post') + '</b><small>' + (s.lib === 'sell' ? 'Selling' : 'Recruiting') + ' · last ' + ago(s.last) + '</small>' +
+            '<span class="wh">' + W.slice(0, 5).map(function (w) { var p = who[w.u]; return p ? av(p) : '<span class="pz-av">' + esc(String(w.name || '?').charAt(0)) + '</span>'; }).join('') + (W.length > 5 ? '<em>+' + (W.length - 5) + '</em>' : '') + '</span></span>' +
+            '<span class="ct"><span class="sh"><b>' + (+s.shares || 0) + '</b><small>' + ((+s.shares || 0) === 1 ? 'share' : 'shares') + '</small></span><span class="mn">' + (+s.saves || 0) + ' saved · ' + (+s.copies || 0) + ' copied</span></span>' + ic('down') + '</button>' +
+            (op ? '<div class="pz-isw">' + W.map(function (w) { var p = who[w.u];
+              return '<div>' + (p ? av(p) : '<span class="pz-av">' + esc(String(w.name || '?').charAt(0)) + '</span>') + '<b>' + esc((p && p.n) || w.name || 'Someone') + '</b><small>' + (p && p.teamName ? esc(p.teamName) + ' · ' : '') + ago(w.last) + '</small>' +
+                '<span>' + (+w.sh ? pl(+w.sh, 'share', 'shares') : '') + (+w.n > +w.sh ? (+w.sh ? ' · ' : '') + ((+w.n) - (+w.sh)) + ' saved / copied' : '') + '</span></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' +
+        (SL.length > 8 ? '<button type="button" class="pz-imore" data-iall="so">' + (ALLX.so ? 'Show fewer' : 'Show all ' + SL.length) + ic(ALLX.so ? 'up' : 'down') + '</button>' : '')
+        : none(D.server() || D.art ? 'No posts shared from the Social media library in this range' : 'Shares show here once people share from the Social media library')), 'wide', 'send');
+      /* divisions side by side */
+      var DV = ALL ? D.TEAMS.map(function (t) { var ps = P.filter(function (r) { return r.p.team === t.id; }), a = ps.filter(function (r) { return r.last && r.last >= from; });
+        return { n: t.n, ms: ps.reduce(function (s, r) { return s + rngOf(r); }, 0), a: a.length, t: ps.length }; }).filter(function (d) { return d.t; }) : [];
+      var divs = DV.length > 1 ? card('Divisions', ibars(DV.sort(function (a, b) { return b.ms - a.ms; }), function (d) { return d.ms; }, function (d) { return d.n; }, function (d) {
+        return '<b>' + dur(d.ms) + '</b><small>' + d.a + ' of ' + d.t + ' active · ' + (d.a ? dur(d.ms / d.a) : '0m') + ' each</small>'; }), '', 'trophy') : '';
+      /* new accounts and who hasn't started yet */
+      var NW = P.filter(function (r) { return r.p.created && dts(r.p.created) >= from; }).sort(function (a, b) { return b.p.created - a.p.created; });
+      var NV = P.filter(function (r) { return !r.total && r.p.id !== ME.id; });
+      var newc = card('New accounts', '<div class="pz-ins2"><div><b>' + NW.length + '</b><small>joined ' + (days === 1 ? 'today' : 'in ' + rngName()) + '</small></div><div class="' + (NV.length ? 'warn' : 'ok') + '"><b>' + NV.length + '</b><small>never used an app</small></div></div>' +
+        (NW.length ? '<div class="pz-iq">' + NW.slice(0, 16).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + md(dts(r.p.created)) + ' · ' + (r.total ? dur(r.total) + ' so far' : 'not started') + '</small></span>'; }).join('') + '</div>' : '') +
+        (NV.length ? '<small class="pz-ivl pz-ivg">Signed up, never used an app</small><div class="pz-iq">' + NV.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + esc(r.p.teamName || '') + '</small></span>'; }).join('') + (NV.length > 24 ? '<span class="more">+' + (NV.length - 24) + '</span>' : '') + '</div>' : ''), '', 'users');
+      /* who keeps coming back */
+      var RD = P.filter(function (r) { return r.rdays > 0; }).sort(function (a, b) { return b.rdays - a.rdays || rngOf(b) - rngOf(a); }).slice(0, 10);
+      var back = days > 1 ? card('Most days active', RD.length ? ibars(RD, function (r) { return r.rdays; }, function (r) { return r.p.n; }, function (r) { return '<b>' + pl(r.rdays, 'day', 'days') + '</b><small>' + dur(rngOf(r)) + '</small>'; }, 'ppl', null, Math.min(days, 30)) : none(), '', 'cal') : '';
+      var FR = flowRows(x), FT = featRows(x);
+      body.innerHTML = kp +
+        card('Active people per day', daily, 'wide', 'users') +
+        card('Time by app', ibars(apps, function (a) { return a.ms; }, function (a) { return a.n; }, function (a) { return '<b>' + dur(a.ms) + '</b><small>' + pl(a.u, 'person', 'people') + ' · ' + pl(a.o, 'open', 'opens') + '</small>'; }), '', 'clock') +
+        card('Most time · ' + rngName(), topP.length ? ibars(topP, rngOf, function (r) { return r.p.n; }, function (r) { return '<b>' + dur(rngOf(r)) + '</b><small>' + esc(r.p.teamName || '') + '</small>'; }, 'ppl') : none('No time logged in this range yet'), '', 'trophy') +
+        pages + soc + divs + back + newc +
+        card('Custom flow' + (FR.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FR.filter(function (r) { return !r.n; }).length + ' never added</em>' : ''),
+          FR.length ? '<div class="pz-isub"><span class="pz-isum">Fast Recruit sections added to a Custom flow</span>' + ordBtn('fl') + '</div>' + rlist('fl', FR, function (r) { return r.n; }, flab, function (r) { return '<b>' + pl(r.n, 'add', 'adds') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'added', 'secs') : none(), '', 'plus') +
+        card('Dashboard features' + (FT.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FT.filter(function (r) { return !r.n; }).length + ' never tapped</em>' : ''),
+          '<div class="pz-isub"><span class="pz-isum">Taps on the Dashboard</span>' + ordBtn('ft') + '</div>' + rlist('ft', FT, function (r) { return r.n; }, tlab, function (r) { return '<b>' + pl(r.n, 'tap', 'taps') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'tapped'), '', 'bolt') +
+        card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
+          '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>', '', 'clock') +
+        card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none(), '', 'phone') +
+        card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + md(r.last) : 'Never') + '</small></span>'; }).join('') + (quiet.length > 24 ? '<span class="more">+' + (quiet.length - 24) + '</span>' : '') + '</div>' : none('Everyone has used the apps this week'), 'wide', 'alert') +
+        works(x, tot, ss) +
+        ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide', 'bug') : '') +
+        (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+      if (fresh) { fresh = false; body.classList.remove('anim'); void body.offsetWidth; body.classList.add('anim'); countUp(body); clearTimeout(body._at); body._at = setTimeout(function () { body.classList.remove('anim'); }, 1600); }
+    }
+    /* numbers count up from 0 when the dashboard opens or the range changes (not with reduced motion) */
+    function countUp(root) {
+      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (rm) return;
+      $$('[data-cu]', root).forEach(function (el) { var to = +el.dataset.cu || 0, f = el.dataset.fmt, t0 = 0; if (!to) return;
+        function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - p, 3); el.textContent = fmtv(f === 'dur' ? Math.round(to * e / 60e3) * 60e3 : to * e, f); if (p < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = fmtv(to, f); }
+        el.textContent = fmtv(0, f); requestAnimationFrame(step); });
+    }
     function never(r) { return r.n ? '' : 'zero'; }
-    /* the ones nobody used, as a compact set of chips above the bars of the least used ones that were */
-    function zchips(list, lab, t) { return list.length ? '<div class="pz-inv"><small>' + t + '</small><div>' + list.map(function (r) { return '<span>' + esc(lab(r)) + '</span>'; }).join('') + '</div></div>' : ''; }
-    /* What works, what doesn't: least used, least added to a Custom flow, Dashboard features nobody taps, and crashes by section,
-       screen size + orientation and version, each against the time spent there (per 10 hours active) */
+    /* crashes: by section, screen size + orientation and version, each against the time spent there (per 10 hours active) */
     function works(x, tot, ss) {
       var NEW = D.server() && !D.art && !('scr' in x), upd = none('Starts once the latest database update is in (supabase.sql)');
-      /* least used */
-      var L = leastRows(x, lapp), z = L.filter(function (r) { return !r.n; }).length;
-      L = lby === 'avg' ? L.filter(function (r) { return r.n >= 2; }).sort(function (a, b) { return a.ms / a.n - b.ms / b.n; })
-        : L.sort(function (a, b) { return lby === 'ms' ? a.ms - b.ms || a.n - b.n : a.n - b.n || a.ms - b.ms; });
-      var lv = function (r) { return lby === 'ms' ? r.ms : lby === 'avg' ? r.ms / Math.max(1, r.n) : r.n; }, lmx = Math.max.apply(null, L.map(lv).concat([1]));
-      var least = card('Used least' + (z ? ' · <em class="pz-iz">' + z + ' never opened</em>' : ''), '<div class="pz-isub">' + seg('ilapp', [['pitch', 'Fast Pitch'], ['recruit', 'Fast Recruit']], lapp, 'App') +
-          seg('ilby', [['n', 'Views'], ['ms', 'Time'], ['avg', 'Left fastest']], lby, 'Rank by') + '</div>' +
-        (lby === 'avg' ? '' : zchips(L.filter(function (r) { return !r.n; }), function (r) { return r.k; }, 'Never opened')) +
-        (L.filter(function (r) { return r.n; }).length ? (lby === 'avg' ? '' : '<small class="pz-ivl">Opened least</small>') + ibars(L.filter(function (r) { return r.n; }).slice(0, 12), lv, function (r) { return r.k; }, function (r) {
-          return '<b>' + (lby === 'ms' ? dur(r.ms) : lby === 'avg' ? dur(r.ms / r.n) + ' avg' : r.n + (r.n === 1 ? ' view' : ' views')) + '</b><small>' + (lby === 'n' ? dur(r.ms) : r.n + ' views') + ' · ' + r.u + (r.u === 1 ? ' person' : ' people') + '</small>'; }, 'secs low', null, lmx)
-          : lby === 'avg' ? none('Nothing opened twice yet in this range') : ''), 'wide');
-      /* least added to a Custom flow (Fast Recruit) */
-      var fm = {}; ((KN && KN.flow) || []).forEach(function (k) { fm[k] = { k: k, n: 0, users: 0 }; });
-      (x.flow || []).forEach(function (r) { var o = fm[r.k] || (fm[r.k] = { k: r.k, n: 0, users: 0 }); o.n += +r.n || 0; o.users = Math.max(o.users, +r.users || 0); });
-      var FL = Object.keys(fm).map(function (k) { return fm[k]; }).sort(function (a, b) { return a.n - b.n || a.k.localeCompare(b.k); }), fz = FL.filter(function (r) { return !r.n; }).length;
-      var flab = function (r) { return r.k.replace(/^(.+) › \1$/, '$1'); }, FN = FL.filter(function (r) { return r.n; });
-      var flow = card('Least added to Custom flow' + (fz ? ' · <em class="pz-iz">' + fz + ' never</em>' : ''), FL.length ? zchips(FL.filter(function (r) { return !r.n; }), flab, 'Never added') + (FN.length ? '<small class="pz-ivl">Added least</small>' + ibars(FN.slice(0, 10), function (r) { return r.n; }, flab,
-        function (r) { return '<b>' + r.n + '</b><small>' + r.users + (r.users === 1 ? ' person' : ' people') + '</small>'; }, 'secs low', null, Math.max.apply(null, FL.map(function (r) { return r.n; }).concat([1]))) : '') : none());
-      /* Dashboard features nobody taps */
-      var tm = {}; FEAT.forEach(function (k) { tm[k] = { k: k, n: 0, users: 0 }; });
-      (x.taps || []).forEach(function (r) { if (/^(signin|signup|perm|email|password|home|post|social-add)$/.test(r.k) || /^a2hs:/.test(r.k)) return; var k = /^cal:/.test(r.k) ? 'cal:*' : r.k, o = tm[k] || (tm[k] = { k: k, n: 0, users: 0 }); o.n += +r.n || 0; o.users = Math.max(o.users, +r.users || 0); });
-      var TF = Object.keys(tm).map(function (k) { return tm[k]; }).sort(function (a, b) { return a.n - b.n; }), tz = TF.filter(function (r) { return !r.n; }).length;
-      var tlab = function (r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }, TN = TF.filter(function (r) { return r.n; });
-      var feats = card('Dashboard features used least' + (tz ? ' · <em class="pz-iz">' + tz + ' never</em>' : ''), zchips(TF.filter(function (r) { return !r.n; }), tlab, 'Never tapped') + (TN.length ? '<small class="pz-ivl">Tapped least</small>' + ibars(TN.slice(0, 8), function (r) { return r.n; }, tlab,
-        function (r) { return '<b>' + r.n + '</b><small>' + r.users + (r.users === 1 ? ' person' : ' people') + '</small>'; }, 'low', null, Math.max.apply(null, TF.map(function (r) { return r.n; }).concat([1]))) : ''));
       /* crashes */
       var CR = (x.crash || []).map(function (r) { return { a: r.a, k: r.k, n: +r.n || 0, u: +r.users || 0 }; }), fromFb = false;
       if (!CR.length && (x.fbc || []).length) { fromFb = true; CR = x.fbc.map(function (r) { return { a: r.a, k: r.k || 'Unknown', n: +r.n || 0, u: +r.users || 0 }; }); }
@@ -695,7 +805,7 @@
         .map(function (k) { return '<div class="' + k[2] + '"><b>' + k[0] + '</b><small>' + k[1] + '</small></div>'; }).join('') + '</div>';
       var bySec = card('Crashes by section', CR.length ? ibars(CR.slice(0, 12), function (r) { return r.n; }, function (r) { var an = APPN[r.a] || r.a || ''; return r.k && r.k !== an ? an + ' › ' + r.k : an; }, function (r) {
           return '<b>' + r.n + (r.n === 1 ? ' crash' : ' crashes') + '</b><small>' + r.u + (r.u === 1 ? ' person' : ' people') + (r.ms ? ' · ' + rtxt(r.rt) + ' per hour there' : '') + '</small>'; }, 'secs bad') +
-          (fromFb ? '<p class="pz-itip2">From crash reports (Settings › Feedback)</p>' : '') : NEW && !(x.fbc || []).length ? upd : '<p class="pz-inone pz-iok">' + ic('check') + 'No crashes in this range</p>', 'wide');
+          (fromFb ? '<p class="pz-itip2">From crash reports (Settings › Feedback)</p>' : '') : NEW && !(x.fbc || []).length ? upd : '<p class="pz-inone pz-iok">' + ic('check') + 'No crashes in this range</p>', 'wide', 'alert');
       /* by screen size + orientation, normalised by time on that screen */
       var sm = {}; (x.scr || []).forEach(function (r) { sm[r.k] = { k: r.k, ms: +r.ms || 0, s: +r.n || 0, n: 0 }; });
       (x.cscr || []).forEach(function (r) { var o = sm[r.k] || (sm[r.k] = { k: r.k, ms: 0, s: 0, n: 0 }); o.n += +r.n || 0; });
@@ -708,32 +818,41 @@
           '<p class="pz-itip2">Crashes per 10 hours used on each screen' + (worst || best ? ' · <i class="pz-dot bad"></i>worst <i class="pz-dot ok"></i>best' : '') + '</p>'
         : (x.fbs || []).length ? ibars(x.fbs.slice(0, 10), function (r) { return +r.n; }, function (r) { var nm = scrName(r.scr); return r.scr ? nm.n + ' · ' + nm.d : (r.model || 'Unknown') + ' · ' + (r.o || ''); }, function (r) { return '<b>' + r.n + '</b><small>crash reports</small>'; }, 'secs bad')
         : NEW ? upd : none('No screen data yet for this range');
-      var byScr = card('Crashes by screen', scrHtml);
+      var byScr = card('Crashes by screen', scrHtml, '', 'phone');
       /* by version */
       var vm = {}; (x.ver || []).forEach(function (r) { var k = r.a + '\u0001' + r.k; vm[k] = { a: r.a, k: r.k, ms: +r.ms || 0, n: 0 }; });
       (x.cver || []).forEach(function (r) { var k = r.a + '\u0001' + r.k, o = vm[k] || (vm[k] = { a: r.a, k: r.k, ms: 0, n: 0 }); o.n += +r.n || 0; });
       var VL = Object.keys(vm).map(function (k) { var o = vm[k]; o.rt = rate(o.n, o.ms); return o; }).filter(function (o) { return o.ms >= 60e3 || o.n; }).sort(function (a, b) { return b.rt - a.rt || b.ms - a.ms; });
       var byVer = card('Crashes by version', VL.length ? ibars(VL.slice(0, 10), function (r) { return r.rt; }, function (r) { return (APPN[r.a] || r.a) + ' ' + r.k; }, function (r) {
           return '<b>' + (!r.n ? 'No crashes' : r.ms >= 60e3 ? rtxt(r.rt) + ' / 10 h' : r.n + (r.n === 1 ? ' crash' : ' crashes')) + '</b><small>' + r.n + (r.n === 1 ? ' crash · ' : ' crashes · ') + dur(r.ms) + '</small>'; }, 'secs bad', never) : NEW ? upd : none('No version data yet for this range'));
-      return '<h3 class="pz-isec">What works, what doesn’t</h3>' + least + flow + feats + skp + bySec + byScr + byVer;
+      return '<h3 class="pz-isec">Stability</h3>' + skp + bySec + byScr + byVer;
     }
     function dayStr(back) { var d = new Date(Date.now() - (back - 1) * 864e5); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
+    /* a post's picture that is gone (removed post): the placeholder icon instead */
+    box.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList.contains('th')) t.outerHTML = ic('img'); }, true);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rng]'); if (b) { days = +b.dataset.rng; ls('shpc_irng', String(days)); $$('[data-rng]', box).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); load(); return; }
-      b = e.target.closest('[data-iapp]'); if (b) { app = b.dataset.iapp; ls('shpc_iapp', app); draw(); return; }
-      b = e.target.closest('[data-iby]'); if (b) { by = b.dataset.iby; ls('shpc_iby', by); draw(); return; }
-      b = e.target.closest('[data-ilapp]'); if (b) { lapp = b.dataset.ilapp; ls('shpc_ilapp', lapp); draw(); return; }
-      b = e.target.closest('[data-ilby]'); if (b) { lby = b.dataset.ilby; ls('shpc_ilby', lby); draw(); return; }
+      b = e.target.closest('[data-pga]'); if (b) { pga = b.dataset.pga; ls('shpc_pga', pga); ALLX.pg = false; draw(); return; }
+      b = e.target.closest('[data-pgl]'); if (b) { pgl = b.dataset.pgl; ls('shpc_pgl', pgl); ALLX.pg = false; draw(); return; }
+      b = e.target.closest('[data-pgb]'); if (b) { pgb = b.dataset.pgb; ls('shpc_pgb', pgb); draw(); return; }
+      b = e.target.closest('[data-iord]'); if (b) { var k = b.dataset.iord; IO[k] = ord(k) === 'asc' ? 'desc' : 'asc'; ls('shpc_iord', JSON.stringify(IO)); draw(); return; }
+      b = e.target.closest('[data-iall]'); if (b) { ALLX[b.dataset.iall] = !ALLX[b.dataset.iall]; draw(); return; }
+      b = e.target.closest('[data-isoc]'); if (b) { SOP[b.dataset.isoc] = !SOP[b.dataset.isoc]; draw(); return; }
       b = e.target.closest('[data-tip]'); if (b) { var t = $('.pz-itip', b.closest('.pz-icd')) || $('.pz-itip2', b.closest('.pz-icd')); $$('[data-tip].on', box).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (t) t.textContent = b.dataset.tip; return; }
       if (e.target.closest('[data-csv]') && X) {
-        var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'Since Dec 2 (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'Last active']];
+        var rows = [['Name', 'Division', 'Role', 'Today (min)', 'This week (min)', 'In range (min)', 'Days active in range', 'Since Dec 2 (min)', 'Fast Pitch (min)', 'Fast Recruit (min)', 'Dashboard (min)', 'Active days (30)', 'Sessions (30)', 'First day', 'Last active', 'Joined']];
         var m = function (v) { return Math.round((+v || 0) / 60e3); };
-        (X.people || []).forEach(function (r) { rows.push([r.p.n, r.p.teamName, r.p.roleName, m(r.today), m(r.week), m(r.total), m(r.apps.pitch), m(r.apps.recruit), m(r.apps.home), r.days30, r.sess30, r.last || '']); });
+        (X.people || []).forEach(function (r) { rows.push([r.p.n, r.p.teamName, r.p.roleName, m(r.today), m(r.week), m(r.rng), r.rdays, m(r.total), m(r.apps.pitch), m(r.apps.recruit), m(r.apps.home), r.days30, r.sess30, r.first || '', r.last || '', r.p.created ? dts(r.p.created) : '']); });
         rows.push([]); rows.push(['App', 'Section', 'Views', 'Minutes', 'People']);
         (X.secs || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, m(r.ms), r.users]); });
-        rows.push([]); rows.push(['Custom flow section', 'Adds', 'People']); (X.flow || []).forEach(function (r) { rows.push([r.k, r.n, r.users]); });
-        rows.push([]); rows.push(['Used least: app', 'Page or section', 'Views', 'Minutes']);
-        ['pitch', 'recruit'].forEach(function (a) { leastRows(X, a).sort(function (p, q) { return p.n - q.n; }).forEach(function (r) { rows.push([APPN[a], r.k, r.n, m(r.ms)]); }); });
+        rows.push([]); rows.push(['Custom flow section', 'Adds', 'People']); flowRows(X).sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([flab(r), r.n, r.u]); });
+        rows.push([]); rows.push(['Every page: app', 'Page', 'Views', 'Minutes', 'People']);
+        ['pitch', 'recruit', 'home'].forEach(function (a) { placeRows(X, a, a === 'home' ? 'sec' : 'pg').sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([APPN[a], r.k, r.n, m(r.ms), r.u]); }); });
+        rows.push([]); rows.push(['Every section: app', 'Section', 'Views', 'Minutes', 'People']);
+        ['pitch', 'recruit'].forEach(function (a) { placeRows(X, a, 'sec').sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([APPN[a], r.k, r.n, m(r.ms), r.u]); }); });
+        rows.push([]); rows.push(['Dashboard feature', 'Taps', 'People']); featRows(X).sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([tlab(r), r.n, r.u]); });
+        rows.push([]); rows.push(['Social post', 'Library', 'Shares', 'Saves', 'Caption copies', 'Who']);
+        S.forEach(function (s) { rows.push([s.cap || s.k, s.lib === 'sell' ? 'Selling' : 'Recruiting', +s.shares || 0, +s.saves || 0, +s.copies || 0, (s.who || []).map(function (w) { return (w.name || '') + ' (' + w.n + ')'; }).join('; ')]); });
         rows.push([]); rows.push(['Crashes: app', 'Section', 'Crashes', 'People']); (X.crash || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, r.users]); });
         rows.push([]); rows.push(['Screen', 'Device', 'Minutes', 'Crashes', 'Crashes per 10 h']);
         var sm = {}; (X.scr || []).forEach(function (r) { sm[r.k] = [+r.ms || 0, 0]; }); (X.cscr || []).forEach(function (r) { (sm[r.k] = sm[r.k] || [0, 0])[1] += +r.n || 0; });
@@ -741,14 +860,14 @@
         rows.push([]); rows.push(['Version: app', 'Version', 'Minutes', 'Crashes']);
         var vm = {}; (X.ver || []).forEach(function (r) { vm[r.a + '\u0001' + r.k] = [r.a, r.k, +r.ms || 0, 0]; }); (X.cver || []).forEach(function (r) { (vm[r.a + '\u0001' + r.k] = vm[r.a + '\u0001' + r.k] || [r.a, r.k, 0, 0])[3] += +r.n || 0; });
         Object.keys(vm).forEach(function (k) { var v = vm[k]; rows.push([APPN[v[0]] || v[0], v[1], m(v[2]), v[3]]); });
-        saveFile('SHP usage ' + R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase() + ' ' + dayStr(1) + '.csv', csv(rows));
+        saveFile('SHP usage ' + rngName() + ' ' + dayStr(1) + '.csv', csv(rows));
       }
     });
     load();
   }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin' : 'Admin · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
@@ -786,7 +905,7 @@
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
-        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < 4 && !p.disabled ? '<span class="pz-apn">' + apps + '/4 apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
@@ -966,6 +1085,8 @@
       '<form class="pz-arf" novalidate>' + form + '<p class="pz-err" role="alert"></p></form></div>'; };
     var s = sheet('Account settings', '<div class="pz-acct"><div class="pz-ap"><button type="button" class="pz-aph" aria-label="Change profile photo"></button><b class="nm"></b><small></small><div class="pz-apb"></div>' +
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
+      row('name', 'users', 'Name', '', field('name', 'The name you go by', 'text', 'name', ' maxlength="60"') + '<button type="submit" class="pz-go2">Save name</button>') +
+      row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
       row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
@@ -979,7 +1100,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
+      $('[data-r="name"] .gt b', s).textContent = ME.n; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -989,7 +1110,7 @@
     }
     function toggle(r, on) {
       $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
-        var f = $('.pz-arf', x); if (o) { f.reset(); $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
+        var f = $('.pz-arf', x); if (o) { f.reset(); if (f.elements.name && x.dataset.r === 'name') f.elements.name.value = ME.n; if (f.elements.phone && x.dataset.r === 'phone') f.elements.phone.value = ME.phone || ''; $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
     }
     s.addEventListener('click', function (e) {
       if (e.target.closest('.pz-aph, [data-ph="pick"]')) { fi.value = ''; fi.click(); return; }
@@ -1007,6 +1128,7 @@
       if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
         if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
         ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      else if (r === 'name' || r === 'phone') D.setNamePhone(r, v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
       else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
       else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });
@@ -1061,7 +1183,7 @@
     var who = document.createElement('button'); who.type = 'button'; who.className = 'pz-who'; who.setAttribute('role', 'menuitem'); who.dataset.pm = 'acct'; who.setAttribute('aria-label', 'Account settings'); paintWho(who);
     gm.insertBefore(who, gm.firstChild);
     var items = [];
-    if (ME.access.caps.usage) items.push(['admin', 'users', 'Admin']);
+    if (ME.access.caps.usage) items.push(['admin', 'chart', 'Admin dashboard']);
     if (lv() >= 2) items.push(['fb', 'chat', 'Feedback']);
     if (!INSTALLED) items.push(['a2hs', 'plus', 'Add to Home Screen']);
     items.push(['out', 'out', 'Sign out']);
@@ -1211,13 +1333,13 @@
       if (editing && !e.target.closest('[data-lib],[data-sadd],.soc-done,.x')) { if (!e.target.closest('.soc-i')) edit(false); return; }
       var t = e.target.closest('[data-lib]'); if (t) { edit(false); lib = t.dataset.lib; $$('[data-lib]', s).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); }); paint(); g.scrollTop = 0; D.track('social:' + lib); return; }
       if (e.target.closest('[data-sadd]')) { socAdd(lib, function () { D.social().then(function (l) { added = l; paint(); }); }); return; }
-      var i = e.target.closest('[data-si]'); if (i) socView(g._l[+i.dataset.si], function () { D.social().then(function (l) { added = l; paint(); }); });
+      var i = e.target.closest('[data-si]'); if (i) socView(g._l[+i.dataset.si], lib, function () { D.social().then(function (l) { added = l; paint(); }); });
     });
     D.track('social:' + lib);
     return s;
   }
   window.shpcSocial = function (lib) { if (ME) socialLib(lib); };
-  function socView(x, changed) {
+  function socView(x, lib, changed) {
     var blob = null, v = document.createElement('div'); v.className = 'soc-v'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Post');
     v.innerHTML = '<div class="scrim"></div><div class="soc-vc"><button type="button" class="x" aria-label="Close">' + ic('x') + '</button>' +
       '<div class="soc-vm">' + (x.vid ? '<video src="' + esc(x.u) + '"' + (x.th !== x.u ? ' poster="' + esc(x.th) + '"' : '') + ' controls playsinline autoplay muted loop></video>' : '<img src="' + esc(x.u) + '" alt="" draggable="false">') + '</div>' +
@@ -1235,17 +1357,19 @@
       if (e.target.closest('.x') || e.target.classList.contains('scrim')) return close();
       var a = e.target.closest('[data-sa]'); if (!a) return;
       var k = a.dataset.sa; D.track('social-' + k);
-      if (k === 'copy') return copy();
-      if (k === 'save') return;   /* the link downloads it */
+      /* shares, saves and caption copies are logged per post with who did it (Admin dashboard > Social media shares) */
+      function logged(act) { try { D.socialShare(act, x, lib); } catch (er) {} }
+      if (k === 'copy') { logged('copy'); return copy(); }
+      if (k === 'save') { logged('save'); return; }   /* the link downloads it */
       if (k === 'rm') { a.setAttribute('aria-busy', 'true'); D.socialDel(x.id).then(function () { close(); toast('Removed from the library'); changed(); }, function (er) { a.removeAttribute('aria-busy'); toast(er.message || 'Couldn’t remove it. Try again.'); }); return; }
       if (k === 'share') {
         var file = blob ? new File([blob], x.n, { type: blob.type || 'image/jpeg' }) : null;
         if (!file && blob === null && x.vid) { toast('Still loading the video. Try again in a moment'); return; }
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           copy(true);   /* most apps drop the text when a photo is shared: the caption is on the clipboard to paste */
-          navigator.share({ files: [file] }).then(function () { if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
-        } else if (navigator.share) navigator.share({ title: 'Smart Home Pros', text: x.cap || '', url: new URL(x.u, location.href).href }).catch(function () {});
-        else { copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
+          navigator.share({ files: [file] }).then(function () { logged('share'); if (x.cap) toast('Caption copied. Paste it in your post'); }, function () {});
+        } else if (navigator.share) navigator.share({ title: 'Smart Home Pros', text: x.cap || '', url: new URL(x.u, location.href).href }).then(function () { logged('share'); }, function () {});
+        else { logged('save'); copy(true); toast('Saved. Caption copied'); var l = $('[data-sa="save"]', v); if (l) l.click(); }
       }
     });
   }
@@ -1441,6 +1565,9 @@
     locks(); menu(); cacheMe();
     wnSetup();
     if (EMB) { embed(); return; }
+    /* just signed in and the Dashboard is off for this person: on to their app */
+    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
+      if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);

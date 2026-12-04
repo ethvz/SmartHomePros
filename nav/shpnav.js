@@ -191,9 +191,13 @@
       if (ev.length > 6000) ev = ev.slice(-6000);
       try { localStorage.setItem('shpd_ev', JSON.stringify(ev)); } catch (e) {}
     }
-    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
+    /* real input only: a 'scroll' event also fires when the app scrolls itself (story rows, carousels), which kept the clock running */
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
     addEventListener('pointerup', later, { capture: true, passive: true }); addEventListener('hashchange', later); addEventListener('popstate', later);
-    addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
+    /* (not counted: noise with nothing to fix - "Script error." from scripts the browser hides, ResizeObserver notes, wallet / extension
+       scripts that in-app browsers inject - and errors from files that aren't the app's own) */
+    var ENOISE = /^Script error\.?$|ResizeObserver loop|ethereum|web3|chrome-extension|safari-extension|webkit-masked-url/i;
+    addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message || ENOISE.test(e.message)) return; var fn = String(e.filename || ''); if (fn && fn.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(fn)) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hidAt = Date.now(); flush(true); }
       else { if (hidAt && Date.now() - hidAt > SESS) session(); hidAt = 0; poke(); later(); }
@@ -335,7 +339,7 @@
       if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
       send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: pl });
     }
-    var NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
+    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
     function onErr(e) {
       var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
       var f = String(e.filename || ''); if (f && f.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(f)) return;
@@ -355,9 +359,12 @@
       setInterval(function () { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { if (f[i].contentWindow && f[i].contentWindow.location.origin === location.origin) hook(f[i].contentWindow); } catch (e) {} } }, 4000);
       /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
       var A = 'shpf_alive', prev = lsg(A);
-      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3)
-        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr }); }, 3000);
-      var alive = function (ok) { lss(A, { app: APP, t: Date.now(), ok: ok, p: place(), tr: trail.slice(-6) }); };
+      var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3 && (prev.sa == null || prev.sa === SA))
+        setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null }); }, 3000);
+      var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
+        for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
+      var alive = function (ok) { var m = null; try { m = held(); } catch (e) {} lss(A, { app: APP, t: Date.now(), ok: ok, sa: SA, p: place(), tr: trail.slice(-6), m: m }); };
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
       var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', function () { alive(document.hidden); });
@@ -389,6 +396,9 @@
     try { var G = JSON.parse(localStorage.getItem('shp_gate') || 'null');
       if (!G || !G.u || G.off || G.bad || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
   }
+  /* the Dashboard turned off for this person (Admin > People > Apps): no way to it from the apps; their app's own home instead */
+  var NODASH = false; try { var G1 = JSON.parse(localStorage.getItem('shp_gate') || 'null'); NODASH = !!(G1 && G1.u && G1.apps && G1.apps.home === false && APP !== 'home'); } catch (e) {}
+  if (NODASH) document.documentElement.classList.add('shpn-nodash');
   var APPS = [
     { k: 'home', n: 'Dashboard', url: APP === 'home' ? null : PICK },
     { k: 'pitch', n: 'Fast Pitch', url: ROOT + 'pitch/index.html' },
@@ -396,6 +406,7 @@
     { k: 'pulse', n: 'Pulse', url: 'https://pulse.vivint.com', ext: 1 },
     { k: 'book', n: 'Conveyour', url: 'https://dthvivinttraining.conveyour.com/ui/portal/', ext: 1 }
   ];
+  if (NODASH) APPS.shift();
 
   /* ---------- small helpers ---------- */
   function toTop() { var el = document.querySelector('.app'); try { (el && el.scrollHeight > el.clientHeight ? el : window).scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { if (el) el.scrollTop = 0; scrollTo(0, 0); } }
@@ -872,7 +883,7 @@
   function canBack() { return embOn() || appCan() || (TOPWIN && trail().length > 0); }
   function trailBack() {
     var t = trail(), u = t.pop();
-    if (!u) { if (APP !== 'home') leave(PICK); return; }
+    if (!u) { if (APP !== 'home' && !NODASH) leave(PICK); return; }
     trailSet(t); ssSet('shpn_viaback', '1');
     var same = false; try { same = new URL(u, location.href).pathname === location.pathname; } catch (e) {}
     if (same) { leaving = true; location.href = u; setTimeout(function () { location.reload(); }, 60); return; }   /* (same page, other place: a hash alone would not reload it) */
@@ -902,6 +913,7 @@
   function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
   function railHome() {
     /* the Vivint logo: straight to the Dashboard, from anywhere (Back returns to the exact place you left) */
+    if (NODASH) { embClose(true); close(); if (APP === 'pitch' && document.body.classList.contains('ishome')) return; appHome(); return; }   /* (no Dashboard for this person: the app's own home) */
     if (APP !== 'home') { noteHere(); leave(PICK); return; }
     shpClose(); toTop();
   }
@@ -935,7 +947,7 @@
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
-      + '<div class="shpn-rapps">' + fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash) + railKeys().map(function (k) {
+      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + railKeys().map(function (k) {
           if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
           if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
           var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
@@ -1068,6 +1080,7 @@
     /* (Fast Pitch turns a footer tap into a scripted click on pointer-up: a real tap is a quick press that ends on the logo) */
     addEventListener('pointerup', function (e) { if (t0 && Date.now() - t0 < 800 && e.target.closest && e.target.closest(LG)) tap = Date.now(); }, true);
     addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest(LG) || !(e.isTrusted || Date.now() - tap < 400)) return; if (t0 && Date.now() - t0 > 800) return;
+      if (NODASH) { if (APP === 'pitch' && document.body.classList.contains('ishome')) { e.preventDefault(); e.stopImmediatePropagation(); } return; }   /* (no Dashboard: the app's own logo stays in the app) */
       tap = 0; e.preventDefault(); e.stopImmediatePropagation(); close(); leave(PICK); }, true);
   })();
   function init() {
@@ -1077,7 +1090,7 @@
     } else if (APP === 'recruit') {
       /* (the logo drawn in the same frame as Fast Pitch's logo image, pitch/assets/logo.svg, so the two match exactly) */
       /* (iPhone, html.iph: Fast Recruit's own bar and Menu sheet replace the corner) */
-      if (!H.classList.contains('iph')) makeCorner(frMenu, function () { leave(PICK); }, 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
+      if (!H.classList.contains('iph')) makeCorner(frMenu, function () { if (NODASH) frHome(); else leave(PICK); }, NODASH ? 'Fast Recruit home' : 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
       /* iPad / sideways: the bottom corner steps aside while a page scrolls down, back on the way up or at either end */
       var fq = 0, fe = null, fscr = function () { fq = 0; var el = fe; if (!el || H.classList.contains('shpn-top')) return;
         var y = el.scrollTop, ly = el.__shpnY || 0, max = el.scrollHeight - el.clientHeight, away = H.classList.contains('shpn-away');
@@ -1184,7 +1197,7 @@
      pinch) opens the Dashboard, otherwise it springs back. The app's own outer box (#stage) moves with `scale` + `translate`,
      so its own fit (`transform`) is untouched. */
   (function pinchHome() {
-    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || !window.TouchEvent) return;
+    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH || !window.TouchEvent) return;
     var box = function () { return document.getElementById('stage'); };   /* both apps: the whole screen box (Recruit's #viewport inside it paints its black) */
     var atHome = function () {
       if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;

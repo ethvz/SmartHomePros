@@ -23,8 +23,8 @@
   var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
-  var APPS = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };
-  var ALL_APPS = { pitch: true, recruit: true, pulse: true, book: true };
+  var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -71,6 +71,7 @@
     /* the founding owner can look at the app as a rep, manager or admin (this device only; the server still knows them as owner) */
     var real = role, founder = real === 'owner' && !r.promoted, canView = founder || (ART && real === 'owner'), va = canView ? get('viewas', null) : null;   /* (the artifact's own owner is Ethan too) */
     if (va && ROLES[va] && va !== real) role = va;
+    if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
     return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: r.division || '', teamName: DIVS[r.division] || '',
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
@@ -113,7 +114,8 @@
       return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
         var h = x[0]; u = LOCAL.users();
         u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division, role: x[1] ? 'owner' : 'rep',
-          apps: Object.assign({}, ALL_APPS), disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
+          apps: f.division === 'corporate' && !x[1] ? { home: false, pitch: true, recruit: false, pulse: false, book: false } : Object.assign({}, ALL_APPS),   /* (Corporate: Fast Pitch only to start, as supabase.sql) */
+          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
     },
@@ -141,6 +143,8 @@
     signOut: function () { put('sess', null); return Promise.resolve(); },
     reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
     newPassword: function () { return Promise.reject(err('Not available yet')); },
+    verify: function () { return Promise.reject(err('Not available yet')); },
+    resend: function () { return Promise.reject(err('Not available yet')); },
     checkPw: function (id, pw) { var u = LOCAL.users()[id]; if (!u) return Promise.reject(err('Signed out')); return pbkdf2(pw, u.salt).then(function (h) { if (h !== u.pw) throw err('Your current password is wrong'); }); },
     setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
     setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
@@ -160,6 +164,9 @@
     cals: function () { return Promise.resolve(get('cal', [])); },
     /* usage insights from this device's own record (nav/shpnav.js SHPTrack keeps it in shpd_ev when there is no server) */
     insights: function (days) { return Promise.resolve(insightsOf(get('ev', []), days)); },
+    /* social shares on this device (shpd_soshare) */
+    socShare: function (a) { var l = get('soshare', []); a.u = me ? me.id : ''; a.name = me ? me.name : ''; a.at = new Date().toISOString(); l.push(a); put('soshare', l.slice(-500)); return Promise.resolve(); },
+    socStats: function (days) { var from = Date.now() - (days || 30) * 864e5; return Promise.resolve(socStatsOf(get('soshare', []).filter(function (x) { return Date.parse(x.at) >= from; }))); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); }
@@ -179,7 +186,9 @@
       if (/database error saving new user|shp_work_email/i.test(m)) return WORK_MSG;
       if (/error sending|email address .* is invalid/i.test(m)) return 'Couldn’t send the confirmation email. Try again later, or ask the owner.';
       if (/already registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
-      if (/not confirmed/i.test(m)) return 'Confirm your email first: tap the link we sent you.';
+      if (/not confirmed/i.test(m)) return 'Confirm your email first: enter the code we sent you.';
+      if (/token.*(expired|invalid)|otp.*(expired|invalid)/i.test(m)) return 'That code is wrong or expired. Check the newest email, or send a new code.';
+      var wt = /only request this after (\d+)/i.exec(m); if (wt) return 'Wait ' + wt[1] + ' seconds, then send a new code.';
       if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
       if (/same.*password|password.*different/i.test(m)) return 'Pick a password you haven’t used here before.';
     if (/shp_work_email/i.test(m)) return WORK_MSG;
@@ -229,6 +238,12 @@
       return SB.me();
     },
     signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
+    verify: function (email, code) {
+      var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
+      return b('email').catch(function (e) { if (/wrong or expired/.test(e.message)) return b('signup'); throw e; }).then(function (j) { SB.keep(j); return SB.me(); });
+    },
+    resend: function (email) { return SB.auth('resend?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { type: 'signup', email: cleanEmail(email) }); },
     reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
     checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
     setEmail: function (id, email, pw) { return SB.rest('rpc/shp_change_email', { method: 'POST', body: { new_email: email, current_password: pw } }).then(function () { return SB.me(); }); },
@@ -251,6 +266,9 @@
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
+    /* every share, save and caption copy in the social library (social_shares), and the per-post totals with who (shp_social_stats) */
+    socShare: function (a) { return SB.rest('social_shares', { method: 'POST', body: a, prefer: 'return=minimal' }).then(null, function () {}); },
+    socStats: function (days) { return SB.rest('rpc/shp_social_stats', { method: 'POST', body: { p_days: days || 30 } }).then(function (r) { return r || []; }, function () { return []; }); },
     insights: function (days) { return SB.rest('rpc/shp_insights', { method: 'POST', body: { p_days: days } }).then(null, function (e) {
       if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
@@ -292,11 +310,11 @@
   var Q = [];
   function flush() { if (!me || !Q.length) return; var q = Q; Q = []; B().events(q.map(function (e) { return { u: me.id, a: e.a, t: e.t }; })).catch(function () { Q = q.concat(Q); }); }
   setInterval(flush, 20000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
-  var lastSeen = 0;
-  /* "last active" (last_seen) needs real use: a tap, key, scroll or wheel in the last 10 minutes, the same rule as the time totals
-     (nav/shpnav.js SHPTrack). Before, a Dashboard left open on a computer kept someone at the top of "Last active" all day. */
-  var lastIn = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, function () { lastIn = Date.now(); }, { capture: true, passive: true }); });
-  function seen() { if (!me || Date.now() - lastSeen < 4 * 60e3 || Date.now() - lastIn > 600e3) return; lastSeen = Date.now(); B().update(me.id, { last_seen: new Date().toISOString() }).catch(function () {}); }
+  /* "last active" (last_seen) is set by the server from real use: time the apps log (shp_track) and Dashboard taps (usage).
+     The server ignores it from the app, because an old copy left open on a computer kept writing it and showed that person
+     as "Active now" all day. Without a server (preview), the app keeps it here. */
+  var lastSeen = 0, lastIn = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { lastIn = Date.now(); }, { capture: true, passive: true }); });
+  function seen() { if (!me || SERVER() || Date.now() - lastSeen < 4 * 60e3 || Date.now() - lastIn > 600e3) return; lastSeen = Date.now(); B().update(me.id, { last_seen: new Date().toISOString() }).catch(function () {}); }
   setInterval(function () { if (!document.hidden) seen(); }, 60e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) seen(); });
   function summarize(people, ev) {
     var by = {}; ev.forEach(function (e) { (by[e.u] = by[e.u] || []).push(e); });
@@ -320,8 +338,9 @@
     function group(list, key, f) { var m = {}; list.forEach(function (e) { var k = key(e), o = m[k] || (m[k] = { _u: {} }); f(o, e); o._u[e.u] = 1; }); return Object.keys(m).map(function (k) { var o = m[k]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
     var users = group(ev.filter(function (e) { return e.kind === 'time'; }), function (e) { return e.u; }, function (o, e) {
       o.u = e.u; o.today = (o.today || 0) + (e.day === today ? e.ms : 0); o.week = (o.week || 0) + (e.day >= week ? e.ms : 0); o.total = (o.total || 0) + e.ms;
-      o._d = o._d || {}; if (e.day >= d30) o._d[e.day] = 1; o.apps = o.apps || {}; o.apps[e.app] = (o.apps[e.app] || 0) + e.ms; if (!o.last || e.day > o.last) o.last = e.day; });
-    users.forEach(function (o) { o.days30 = Object.keys(o._d).length; delete o._d; delete o.users;
+      o._d = o._d || {}; if (e.day >= d30) o._d[e.day] = 1; o.apps = o.apps || {}; o.apps[e.app] = (o.apps[e.app] || 0) + e.ms; if (!o.last || e.day > o.last) o.last = e.day;
+      if (!o.first || e.day < o.first) o.first = e.day; o._r = o._r || {}; if (e.day >= from && e.ms > 0) { o.rng = (o.rng || 0) + e.ms; o._r[e.day] = 1; } });
+    users.forEach(function (o) { o.days30 = Object.keys(o._d).length; o.rdays = Object.keys(o._r).length; delete o._d; delete o._r; delete o.users;
       o.sess30 = ev.filter(function (e) { return e.u === o.u && e.kind === 'sess' && e.day >= d30; }).reduce(function (a, e) { return a + e.n; }, 0); });
     function kind(k) { return r.filter(function (e) { return e.kind === k; }); }
     function top(list, n) { return list.sort(function (a, b) { return b.n - a.n; }).slice(0, n); }
@@ -338,6 +357,16 @@
       sess: kind('sess').reduce(function (a, e) { return a + e.n; }, 0),
       today: today
     };
+  }
+
+  /* per-post share totals, the same shape as the server's shp_social_stats */
+  function socStatsOf(l) {
+    var m = {};
+    l.forEach(function (x) { var o = m[x.k] || (m[x.k] = { k: x.k, lib: x.lib, th: x.th, cap: x.cap, shares: 0, saves: 0, copies: 0, total: 0, last: x.at, _w: {} });
+      o[x.act === 'share' ? 'shares' : x.act === 'save' ? 'saves' : 'copies']++; o.total++; if (x.at > o.last) o.last = x.at;
+      var w = o._w[x.u] || (o._w[x.u] = { u: x.u, name: x.name, sh: 0, n: 0, last: x.at }); w.n++; if (x.act === 'share') w.sh++; if (x.at > w.last) w.last = x.at; });
+    return Object.keys(m).map(function (k) { var o = m[k]; o.who = Object.keys(o._w).map(function (u) { return o._w[u]; }).sort(function (a, b) { return b.n - a.n; }); delete o._w; return o; })
+      .sort(function (a, b) { return b.shares - a.shares || b.total - a.total; });
   }
 
   /* ---------- announcements ---------- */
@@ -365,8 +394,14 @@
       }).then(function (r) { setMe(r); D.track('signin'); return me; });
     },
     /* someone signed in before badge IDs: they add theirs once */
+    /* Account settings: the name you go by and your phone (people may change their own; supabase.sql shp_guard) */
+    setNamePhone: function (k, v) { v = String(v || '').trim().replace(/\s+/g, ' ');
+      if (k === 'name') { if (v.length < 2) return Promise.reject(err('Enter your name')); return D.updateMe({ name: v.slice(0, 60) }); }
+      if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
     resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
+    verifyEmail: function (email, code) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email')); return B().verify(email, code).then(function (r) { if (r) { setMe(r); D.track('signup'); } return r; }); },
+    resendCode: function (email) { return B().resend(email); },
     newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
     session: function () {
       return B().restore().then(function (r) {
@@ -491,11 +526,15 @@
         var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
         function dstr(t) { var d = new Date(t); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
         x.people = ps.map(function (p) { var u = by[p.id] || {}, last = u.last || null, sd = p.lastSeen ? dstr(p.lastSeen) : null; if (sd && (!last || sd > last)) last = sd;
-          return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: last }; });
+          return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, rng: +u.rng || 0, rdays: +u.rdays || 0, first: u.first || null, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: last }; });
         x.wk0 = dstr(fromDay(WK0).getTime() + 12 * 36e5);   /* this week's Monday */
         x.days = days; return x;
       });
     },
+    /* social library: log a share / save / caption copy (k: the post, th: its picture, cap: the start of its caption), and the totals for admins */
+    socialShare: function (act, x, lib) { if (!me || !x || !x.k) return; var a = { act: act, lib: String(lib || '').slice(0, 20), k: String(x.k).slice(0, 300),
+      th: String(x.th || x.u || '').slice(0, 500), cap: String(x.cap || '').replace(/\s+/g, ' ').slice(0, 140) }; try { B().socShare(a); } catch (e) {} },
+    socialStats: function (days) { return B().socStats(days); },
     usage: function (everyone) {
       flush();
       return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });

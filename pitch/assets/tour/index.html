@@ -787,6 +787,7 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window
   document.body.appendChild(b); }, false);
 const SMALL = TOUCH && Math.min(screen.width, screen.height) < 500;   // phone: no MSAA buffers (its screen is already dense)
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!LITE && !SMALL, powerPreference:'high-performance'});
+renderer.debug.checkShaderErrors = false;   // a lost context returns a null shader log and that check threw (crash reports #10, #11)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, /still/.test(location.search) || LITE ? 1 : window.TIPH ? 1.25 : TOUCH ? 1.4 : 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

@@ -32,7 +32,8 @@ $$ select role from public.profiles where id = auth.uid() and not disabled $$;
 create or replace function public.my_division() returns text language sql stable security definer set search_path = public as
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
--- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep
+-- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep;
+-- Corporate sign-ups start with Fast Pitch only
 -- Vivint badge ID: asked at sign-up (accounts from before badge IDs add it once); not asked at sign-in
 alter table public.profiles add column if not exists badge text not null default '';
 alter table public.profiles drop constraint if exists profiles_badge_fmt;
@@ -42,13 +43,18 @@ alter table public.profiles drop constraint if exists profiles_division_check;
 alter table public.profiles add constraint profiles_division_check check (division in ('evolution','puma','coalition','triumph','corporate'));
 create or replace function public.shp_on_signup() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name, phone, badge, division, role)
+  insert into public.profiles (id, email, name, phone, badge, division, role, apps)
   values (new.id, lower(new.email),
     left(coalesce(new.raw_user_meta_data->>'name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'phone', ''), 30),
     case when upper(coalesce(new.raw_user_meta_data->>'badge', '')) ~ '^[A-Z0-9-]{3,20}$' then upper(new.raw_user_meta_data->>'badge') else '' end,
     case when new.raw_user_meta_data->>'division' in ('evolution','puma','coalition','triumph','corporate') then new.raw_user_meta_data->>'division' else 'evolution' end,
-    case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end)
+    case when encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') = '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388' then 'owner' else 'rep' end,
+    -- Corporate (2026-12-03): Fast Pitch only to start (no Dashboard, Fast Recruit, Pulse or Conveyour); an owner turns more on in Admin
+    case when new.raw_user_meta_data->>'division' = 'corporate'
+          and encode(sha256(convert_to(lower(new.email), 'UTF8')), 'hex') <> '09648ebf18df10eea0f01624ed81ab5574b720680ddfd3777d90d800c610f388'
+      then '{"home":false,"pitch":true,"recruit":false,"pulse":false,"book":false}'::jsonb
+      else '{"home":true,"pitch":true,"recruit":true,"pulse":true,"book":true}'::jsonb end)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -81,6 +87,9 @@ begin
   if old.badge <> '' and coalesce(public.my_role(), '') <> 'owner' then new.badge := old.badge; end if;
   if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
   new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
+  -- "last active" is set only by the server, from real use (shp_track time, usage taps): an old copy of the app left open
+  -- on a computer kept writing it every few minutes and showed that person as "Active now" all day
+  if new.last_seen is distinct from old.last_seen and coalesce(current_setting('shp.seen', true), '') <> '1' then new.last_seen := old.last_seen; end if;
   return new;
 end $$;
 drop trigger if exists shp_guard on public.profiles;
@@ -182,6 +191,15 @@ create index if not exists usage_user_t on public.usage (user_id, t);
 alter table public.usage enable row level security;
 drop policy if exists "log usage" on public.usage;
 create policy "log usage" on public.usage for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
+-- a Dashboard tap, sign-in or app open also sets "last active" (shp_guard keeps the app from writing it directly)
+create or replace function public.shp_usage_seen() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform set_config('shp.seen', '1', true);
+  update public.profiles set last_seen = least(new.t, now()) where id = new.user_id and (last_seen is null or last_seen < least(new.t, now()));
+  return new;
+end $$;
+drop trigger if exists shp_usage_seen on public.usage;
+create trigger shp_usage_seen after insert on public.usage for each row execute function public.shp_usage_seen();
 
 -- last 30 days, counted per person, day and app: admins and the owner see everyone, managers their division, others themselves
 create or replace function public.usage_summary() returns jsonb language sql stable security definer set search_path = public as $$
@@ -222,7 +240,7 @@ alter table public.usage_batches enable row level security;
 revoke all on public.usage_batches from anon, authenticated;
 drop function if exists public.shp_track(jsonb);
 create or replace function public.shp_track(rows jsonb, batch text default null) returns void language plpgsql security definer set search_path = public as $$
-declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date; nb int;
+declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date; nb int; used boolean := false;
 begin
   if public.my_role() is null or jsonb_typeof(rows) <> 'array' or jsonb_array_length(rows) > 500 then return; end if;
   if batch is not null and length(batch) between 8 and 40 then
@@ -238,7 +256,10 @@ begin
     values (auth.uid(), d, r->>'app', r->>'kind', left(coalesce(r->>'k',''), 80),
             least(greatest(coalesce((r->>'ms')::bigint, 0), 0), 6 * 3600000), least(greatest(coalesce((r->>'n')::int, 0), 0), 5000))
     on conflict (user_id, day, app, kind, k) do update set ms = u.ms + excluded.ms, n = u.n + excluded.n;
+    if r->>'kind' = 'time' and coalesce((r->>'ms')::bigint, 0) > 0 and d >= today - 1 then used := true; end if;
   end loop;
+  -- time counts only while someone is using the app (a tap, key or scroll in the last 10 minutes), so it also sets "last active"
+  if used then perform set_config('shp.seen', '1', true); update public.profiles set last_seen = now() where id = auth.uid(); end if;
 end $$;
 revoke all on function public.shp_track(jsonb, text) from public, anon;
 grant execute on function public.shp_track(jsonb, text) to authenticated;
@@ -255,6 +276,9 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
         sum(v.ms) filter (where v.day = me.today) as today,
         sum(v.ms) filter (where v.day >= date_trunc('week', me.today)::date) as week,
         sum(v.ms) as total,
+        sum(v.ms) filter (where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365))) as rng,
+        count(distinct v.day) filter (where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)) and v.ms > 0) as rdays,
+        min(v.day) as first,
         count(distinct v.day) filter (where v.day > me.today - 30) as days30,
         (select coalesce(sum(s.n), 0) from v s where s.user_id = v.user_id and s.kind = 'sess' and s.day > me.today - 30) as sess30,
         (select jsonb_object_agg(a.app, a.ms) from (select app, sum(ms) ms from v t where t.user_id = v.user_id and t.kind = 'time' group by app) a) as apps,
@@ -288,6 +312,39 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
   ) $$;
 revoke all on function public.shp_insights(int) from public, anon;
 grant execute on function public.shp_insights(int) to authenticated;
+
+-- ---------- social media library: every share, save and caption copy, with who did it (2026-12-04) ----------
+-- k: the post (its file path, or social_posts id), th: its picture, cap: the start of its caption, so a removed post still shows
+create table if not exists public.social_shares (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  lib text not null default '' check (length(lib) <= 20),
+  k text not null check (length(k) between 1 and 300),
+  th text not null default '' check (length(th) <= 500),
+  cap text not null default '' check (length(cap) <= 140),
+  act text not null check (act in ('share', 'save', 'copy')),
+  at timestamptz not null default now()
+);
+create index if not exists social_shares_at on public.social_shares (at);
+alter table public.social_shares enable row level security;
+revoke all on public.social_shares from anon;
+drop policy if exists "log shares" on public.social_shares;
+create policy "log shares" on public.social_shares for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
+grant insert on public.social_shares to authenticated;
+-- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, managers: their division)
+create or replace function public.shp_social_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div),
+  s as (select x.*, p.name from public.social_shares x join public.profiles p on p.id = x.user_id, me
+        where me.role in ('manager','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
+          and x.at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))))
+  select coalesce(jsonb_agg(y order by y.shares desc, y.total desc), '[]'::jsonb) from (
+    select s.k, max(s.lib) as lib, max(s.th) as th, max(s.cap) as cap, count(*) filter (where act = 'share') as shares,
+      count(*) filter (where act = 'save') as saves, count(*) filter (where act = 'copy') as copies, count(*) as total, max(s.at) as last,
+      (select jsonb_agg(z order by z.n desc, z.last desc) from (select t.user_id as u, max(t.name) as name, count(*) filter (where t.act = 'share') as sh,
+         count(*) as n, max(t.at) as last from s t where t.k = s.k group by t.user_id) z) as who
+    from s group by s.k) y $$;
+revoke all on function public.shp_social_stats(int) from public, anon;
+grant execute on function public.shp_social_stats(int) to authenticated;
 
 -- ---------- account settings: profile photo, email changes ----------
 alter table public.profiles add column if not exists avatar text not null default '';
