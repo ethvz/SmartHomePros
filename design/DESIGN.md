@@ -157,3 +157,21 @@ Rules:
 - `tools/sweep/look.py after` at all six sizes, compared with `before`.
 - No fill + border on one shape; no solar; no overlap; app lock intact; listeners removed on close.
 - Text contrast 4.5:1, focus ring visible, reduced motion honoured.
+
+## Decisions from Ethan (4 Dec 2026)
+
+- Direction approved: roll out to the whole app.
+- Dashboard announcement banner (the promo carousel): keep the ORIGINAL full-bleed look (picture behind the header, as on main)
+  on iPad sideways, iPad upright and iPhone upright. The contained billboard stays on iPhone sideways only.
+- Fast Pitch product tabs stay on the left strip (restyled). Do not move them to bottom centre.
+- The Dashboard gets the iPhone bottom bar (left rail when sideways), like Fast Pitch and Fast Recruit.
+- Hide button in the bar and one close button per menu: shown in the pilot, approved with the direction.
+
+## Rollout notes for everyone working on this branch
+
+- Pilot code to copy patterns from: Dashboard block at the end of index.html's main `<style>`; Fast Pitch `<style id="rdPilot">`;
+  side bar and menus in nav/shpnav.css.
+- Weight 600 resolves to Medium in Fast Pitch but Bold in Fast Recruit and the Dashboard (different font files registered).
+  Use 500 for UI labels and 700 only where bold is meant, so all three apps match.
+- Several agents share this Mac: a 20s page-load timeout in playwright usually means another browser run is going. Retry once,
+  shoot only the sizes and screens you need, and leave the full sweep to the lead.
