@@ -43,7 +43,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="fonts.css">
-<script id="iphload">/* iPhone redesign: the shared phone primitives load on phones only (short side < 500); iPads never get them */if(Math.min(screen.width||0,screen.height||0)<500)document.write('<link rel="stylesheet" href="../nav/iph.css?v=3"><script src="../nav/iph.js?v=3"><\/script>');</script>
+<script id="iphload">/* iPhone redesign: the shared phone primitives load on phones only (short side < 500); iPads never get them */if(Math.min(screen.width||0,screen.height||0)<500)document.write('<link rel="stylesheet" href="../nav/iph.css?v=4"><script src="../nav/iph.js?v=4"><\/script>');</script>
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark only; }   /* (the same in iOS light and dark mode) */
@@ -718,9 +718,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPhone upright, section menu closed: its progress line lies sideways next to the button (a dot per section, filled up to
      where you are); opening swings it down 90° around the button into the full menu with its names */
   #phdr .ph-prog { position: absolute; left: var(--pl, 64px); top: calc(var(--sat, 0px) + 64px + 19px); height: 0; width: var(--pw, 150px); pointer-events: none; transform-origin: calc(31px - var(--pl, 64px)) 0; transition: scale .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; }
-  #phdr .ph-prog i { transition: width .35s cubic-bezier(.2,.8,.2,1); position: absolute; left: 0; top: -1px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.22); }
+  #phdr .ph-prog i { position: absolute; left: 0; top: -1px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.22); }
   #phdr .ph-prog i.f { background: #05E5AF; box-shadow: 0 0 8px rgba(5,229,175,.6); }
-  #phdr .ph-prog b { transition: left .35s cubic-bezier(.2,.8,.2,1); pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 0; background: #CDD2D0; }   /* (solid light grey until you reach it; green once passed) */
+  #phdr .ph-prog b { pointer-events: auto; cursor: pointer; position: absolute; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; box-sizing: border-box; border-radius: 50%; border: 0; background: #CDD2D0; }   /* (solid light grey until you reach it; green once passed) */
   #phdr .ph-prog b.f { background: #05E5AF; }
   #phdr .ph-prog b::after { content: ''; position: absolute; left: -9px; top: -14px; right: -9px; bottom: -14px; }
   #phdr .ph-prog b.c { background: #05E5AF; }
@@ -822,9 +822,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board p.hot.pm-open .hchev { opacity: 1; transform: rotate(180deg); }
   .pmenu { position: fixed; z-index: 410; display: flex; gap: 14px; padding: 14px; box-sizing: border-box; border-radius: 22px; background: rgba(10,14,13,.94); border: 1px solid transparent;
     box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff;
-    clip-path: inset(0 calc(50% - var(--ax, 50%) + 50% - 40px) 100% calc(var(--ax, 50%) - 40px) round 18px); opacity: 0;
-    transition: clip-path .42s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
-  .pmenu.on { clip-path: inset(0 0 0 0 round 22px); opacity: 1; }
+    opacity: 0; transform: translateY(-8px) scale(.985); transform-origin: var(--ax, 50%) 0;
+    transition: transform var(--shp-m-page, 260ms) var(--shp-e-out, cubic-bezier(.23,1,.32,1)), opacity var(--shp-m-quick, 180ms) ease; }
+  .pmenu.on { opacity: 1; transform: none; }
   .pmenu::before { content: ''; position: absolute; left: var(--ax, 50%); top: -6px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: rgba(10,14,13,.94); border-left: 1px solid rgba(255,255,255,.12); border-top: 1px solid rgba(255,255,255,.12); }
   .pmenu .pm-list { flex: none; width: 236px; max-height: 100%; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 1px; }
   .pmenu .pm-list::-webkit-scrollbar { display: none; }
@@ -865,8 +865,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pmenu .pm-pv .pm-fr { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; transform: scale(1.06); transition: opacity .6s ease, transform 3.2s ease-out; }
   .pmenu .pm-pv .pm-fr.on { opacity: 1; transform: scale(1); }
   .pmenu .pm-pv .pm-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; font-size: 12px; font-weight: 600; letter-spacing: .02em; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.75)); }
-  .pmenu .pm-pv .pm-bar { position: absolute; left: 0; top: 0; height: 2px; background: rgb(var(--acr)); width: 0; }
-  .pmenu .pm-pv .pm-bar.run { width: 100%; transition: width var(--pd, 2.4s) linear; }
+  .pmenu .pm-pv .pm-bar { position: absolute; left: 0; top: 0; height: 2px; background: rgb(var(--acr)); width: 100%; transform: scaleX(0); transform-origin: 0 50%; }
+  .pmenu .pm-pv .pm-bar.run { transform: scaleX(1); transition: transform var(--pd, 2.4s) linear; }
   @media (max-width: 700px), (max-height: 430px) { .pmenu .pm-pv { width: 260px; } }
   @media (max-width: 560px) { .pmenu .pm-pv { display: none; } }
   .board button[data-soon] { opacity: .45; }   /* (Path to Progression levels still to be written) */
@@ -923,7 +923,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .dw-pt em svg { width: 12px; height: 12px; }
   .dw-rail { position: relative; display: flex; flex-direction: column; padding-bottom: 10px; }
   .dw-rail .ln, .dw-rail .fl { position: absolute; left: 6px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,.18); }
-  .dw-rail .fl { background: rgb(var(--acr)); box-shadow: 0 0 10px rgba(var(--acr),.6); transition: height .4s ease; }
+  .dw-rail .fl { background: rgb(var(--acr)); box-shadow: 0 0 10px rgba(var(--acr),.6); }
   .dw-s { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; padding: 0 12px 0 0; box-sizing: border-box; border: 0; border-radius: 12px; background: none; color: rgba(255,255,255,.8); cursor: pointer; text-align: left; font: 500 14px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; transition: background .2s ease, color .2s ease; }
   .dw-s i { position: relative; z-index: 1; flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid transparent; background: #0b0f0e; transition: transform .25s ease, box-shadow .25s ease; }
   .dw-s.done i { background: rgb(var(--acr)); border-color: rgb(var(--acr)); }
@@ -1003,10 +1003,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .dw-row { display: flex; align-items: center; }
   .dw-row .dw-s { flex: 1; min-width: 0; }
   /* six dots: only while editing */
-  .dw-grip { flex: none; width: 0; height: 30px; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; transition: width .25s ease, opacity .2s ease; }
+  .dw-grip { flex: none; width: 0; height: 30px; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; transition: opacity .2s ease; }
   .dw.edit .dw-grip { width: 24px; opacity: 1; margin-right: 4px; }
   .dw-grip svg { width: 16px; height: 16px; flex: none; }
-  .dw-rail .ln, .dw-rail .fl { transition: left .25s ease, height .4s ease; }
   /* room on the left for the current section's glowing dot (the list clips at its edges) */
   .dw-list { padding-left: 10px; margin-left: -10px; padding-right: 4px; margin-right: -4px; }
   /* editing: sections sit further in than their page's title */
@@ -1051,8 +1050,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .dw-pv .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; display: flex; align-items: center; gap: 8px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.82)); font: 700 15px/1.15 'Vivint Sans', Helvetica, Arial, sans-serif; }
   .dw-pv .cap span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dw-pv .cap b { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 12px; background: rgba(255,255,255,.9); color: #000; font: 700 10px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  .dw-pv .bar { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: rgb(var(--acr)); box-shadow: 0 0 8px rgba(var(--acr),.7); z-index: 2; }
-  .dw-pv .bar.run { width: 100%; transition: width 2.4s linear; }
+  .dw-pv .bar { position: absolute; left: 0; top: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: rgb(var(--acr)); box-shadow: 0 0 8px rgba(var(--acr),.7); z-index: 2; }
+  .dw-pv .bar.run { transform: scaleX(1); transition: transform 2.4s linear; }
   /* the extras along the bottom */
   .dw-foot { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
   .dw-u { min-width: 0; height: 40px; border: 0; border-radius: 14px; background: rgba(255,255,255,.05); color: rgba(255,255,255,.85); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; font: 600 12px/1.1 'Vivint Sans', Helvetica, Arial, sans-serif; transition: background .2s ease, transform .15s ease; }
@@ -1107,7 +1106,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .fq-q i { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; display: flex; align-items: center; justify-content: center; transition: transform .35s ease, background .3s ease, border-color .3s ease; }
   .fq-i.on .fq-q span { color: #05E5AF; }
   .fq-i.on .fq-q i { transform: rotate(45deg); background: #05E5AF; border-color: #05E5AF; }
-  .fq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1); }
+  .fq-a { display: grid; grid-template-rows: 0fr; }
+  .fq-i.on .fq-a > * { animation: rdSettle var(--shp-m-page, 260ms) var(--shp-e-out, ease) both; }
+  @keyframes rdSettle { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
   .fq-i.on .fq-a { grid-template-rows: 1fr; }
   .fq-a > div { overflow: hidden; min-height: 0; }
   .fq-a > div > div { zoom: .64; padding: 0 0 22px; }
@@ -1185,7 +1186,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pg-steps button.on { border-color: #05E5AF; background: rgba(5,229,175,0.14); color: #fff; font-weight: 600; }
   .pg-steps button.on i { color: #05E5AF; }
   .pg-bar { height: 2px; border-radius: 1px; background: rgba(255,255,255,0.12); flex: none; }
-  .pg-bar b { display: block; height: 100%; border-radius: 1px; background: #05E5AF; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+  .pg-bar b { display: block; height: 100%; border-radius: 1px; background: #05E5AF; }
   .pg-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 -18px; padding: 16px 18px 8px; }
   .pg-step { zoom: 0.74; animation: nmFade .3s ease; }
   @media (min-width: 600px) {
@@ -1203,7 +1204,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pg-rail { position: relative; flex: none; width: 200px; overflow-y: auto; scrollbar-width: none; padding: 2px 0; }
   .pg-rail::-webkit-scrollbar { display: none; }
   .pg-rail .pg-ln, .pg-rail .pg-fl { position: absolute; left: 13px; width: 2px; border-radius: 1px; background: rgba(255,255,255,.18); }
-  .pg-rail .pg-fl { background: #05E5AF; box-shadow: 0 0 10px rgba(5,229,175,.65); height: 0; transition: height .12s linear; }
+  .pg-rail .pg-fl { background: #05E5AF; box-shadow: 0 0 10px rgba(5,229,175,.65); height: 0; }
   .pg-rail a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; color: #fff; text-decoration: none; font: 400 13px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
   .pg-rail a b { flex: none; width: 14px; height: 14px; margin-left: 7px; box-sizing: border-box; border-radius: 50%; background: rgba(11,15,14,.95); border: 2px solid transparent; transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s ease; }
   .pg-rail a span { opacity: .75; transition: opacity .3s ease; }
@@ -1221,7 +1222,6 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     .pg-rail a b { margin-left: 0; }
     .pg-rail a.on span { font-size: 12px; }
     .pg-rail .pg-ln, .pg-rail .pg-fl { left: auto; top: 15px !important; height: 2px !important; width: 0; }
-    .pg-rail .pg-fl { transition: width .12s linear; }
   }
   .pg-nav { display: flex; gap: 8px; padding-top: 12px; flex: none; }
   .pg-nav button { height: 42px; border-radius: 21px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; }
@@ -1552,8 +1552,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=55fd15e8">
-<script src="../nav/shpnav.js?v=55fd15e8" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=5223c116">
+<script src="../nav/shpnav.js?v=5223c116" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1875,6 +1875,27 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer.textContent = '';
     layer._inst = null; layer._ia = null; layer._rv = null; layer._vupdate = null;
   }
+  // Redesign (design/DESIGN.md): the section pages come from design files as inline styles, so their shapes are brought onto the
+  // system here, once per page load. Corners: one of three radii (design px; on an iPad sideways about 12 / 20 / 28 on screen);
+  // pills, circles, bars and ticks (radius at least half the box, or under 6) are left alone. Filled cards lose their 1px inset
+  // highlight ring (house rule: never a fill and a ring on one shape); soft outer shadows stay.
+  function rdNorm(mk) {
+    const snap = r => r < 6 ? r : r < 18 ? 16 : r < 33 ? 27 : 37;
+    return mk.replace(/style="([^"]*)"/g, (m, st) => {
+      if (st.indexOf('border-radius') < 0 && st.indexOf('inset') < 0) return m;
+      let o = st.replace(/border-radius:\s*([\d.]+)px(?=\s*(?:;|$))/, (q, v) => {
+        const r = parseFloat(v), h = /(?:^|;\s*)height:\s*([\d.]+)px/.exec(st), w = /(?:^|;\s*)width:\s*([\d.]+)px/.exec(st);
+        const mn = Math.min(h ? parseFloat(h[1]) : 1e9, w ? parseFloat(w[1]) : 1e9);
+        if (r >= 99 || (mn < 1e9 && r >= mn / 2 - 1)) return q;
+        const n = snap(r); return n === r ? q : 'border-radius: ' + n + 'px';
+      });
+      if (o.indexOf('inset') >= 0) o = o.replace(/box-shadow:\s*([^;]+)/, (q, v) => {
+        const keep = v.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => !/^inset\s+-?[\d.]+(px)?\s+-?[\d.]+(px)?\s+0(px)?\s+rgba\(255,\s*255,\s*255/.test(x));
+        return 'box-shadow: ' + (keep.length ? keep.join(', ') : 'none');
+      });
+      return o === st ? m : 'style="' + o + '"';
+    });
+  }
   function instantiate(j) {
     const C = new Function('DCLogic', j.script.split('e.currentTarget.scrollTop').join('window.__vs(e.currentTarget)').split('el.scrollTo({ top: this.sections[i].top').join('el.scrollTo({ top: window.__rs(el, this.sections[i].top)').split('const nx = this.sections[i + 1];').join('const nx = this.__vnext ? this.__vnext(i) : this.sections[i + 1];').split('if (s >= sec.top) active = i;').join('if (s >= sec.top && sec.top >= this.sections[active].top) active = i;') + '\nreturn Component;')(DCLogic);
     const owner = { __ivs: [], __dead: false };
@@ -1882,6 +1903,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     inst.__ivs = owner.__ivs; Object.defineProperty(inst, '__dead', { get: () => owner.__dead, set: v => { owner.__dead = v; } });
     // full-screen pieces whose style is data-driven (overlays) take the live canvas height
     let mk = j.markup.replace(/style="([^"]*\{\{[^"]*)"/g, (m, st) => 'style="' + st.replace('width: 1466px; height: 1024px', 'width: 1466px; height: var(--H, 1024px)') + '"');
+    mk = rdNorm(mk).replace(/>GUIDE<\/div>/g, '>Guide</div>').replace(/>ONBOARD NOW<\/a>/g, '>Onboard now</a>');   // (redesign: the sections' corners on the system's three radii, no thin highlight rings on filled cards)
     // phones: big photos come from smaller copies (a phone screen never shows them that large; saves a lot of memory)
     // upright iPad (touch tablet held upright): the landscape design is shown at ~70% size, so it needs even fewer pixels per
     // photo than a phone held sideways. Use the same smaller copies there; full-size photos on several loaded sections at once
@@ -2594,7 +2616,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const total = L.total * fitB;
     const hr = Math.round(one && !grow ? HP : Math.max(HP, TOP + tH + (nT ? GAP : 0) + total + BOT));
     const minTop = TOP + tH + (nT ? GAP : 0);
-    let y = one && !grow ? Math.max(minTop, Math.min((HP - total) / 2, HP - BOT - total)) : minTop;
+    // (redesign, iPads upright: the body sits in the middle of the room between the headline and the bottom row, so the spare
+    //  height is shared above and below it and not left as one empty band at the bottom; phones keep the page centre)
+    let y = one && !grow ? Math.max(minTop, Math.min(PHONE ? (HP - total) / 2 : minTop + (HP - BOT * .6 - minTop - total) / 2, HP - BOT - total)) : minTop;
     // iPads, Environment: the team photo keeps the top of the screen; the words run the full width underneath it
     if (!PHONE && sec.id === 'sec-environment') { const bw = Math.max(...L.G.filter(g => !g.full).map(g => g.w)), k0 = CW / Math.max(1, bw);
       L.G.forEach(g => { if (!g.full) g.k = k0; }); y = Math.max(y, 1024 + 40); }
@@ -2995,11 +3019,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const bodyOf = layer => { const c = chromeOf(layer); if (!c) return [layer]; return [...c.parentElement.children].filter(x => x !== c && x.tagName !== 'STYLE'); };
   // page changes, one motion everywhere (as in Fast Pitch): transform + opacity only, an ease-out glide of a few dozen pixels
   // from the side the page comes from (Back mirrors it); reduced motion: a plain crossfade
-  const PT_EASE = 'cubic-bezier(.22,1,.36,1)';
+  const PT_EASE = 'cubic-bezier(.23,1,.32,1)';   // (--shp-e-out)
   const stillMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   // the page being left fades off (its header stays: every page has the same one) before it is cleared
   function fadeOff(old, dir) {
-    const els = bodyOf(old), m = stillMotion(), o = { duration: 200, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' };
+    const els = bodyOf(old), m = stillMotion(), o = { duration: 120, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' };   // (design system: the old page leaves in 120ms)
     const a = els.map(b => b.animate([{ opacity: 1 }, { opacity: 0 }], o));
     if (!m) els.forEach(b => a.push(b.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + (-dir * 18) + 'px,0,0)' }], Object.assign({ composite: 'add' }, o))));
     return Promise.all(a.map(x => x.finished.catch(() => {})));
@@ -3025,7 +3049,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function animate(layer, old, tr, ms, ease, dir) {
     const T = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
     const o = { duration: ms, easing: ease, fill: 'both' }; const a = [];
-    if (tr === 'dissolve' && dir) { o.duration = stillMotion() ? 220 : 380; o.easing = PT_EASE; }
+    if (tr === 'dissolve' && dir) { o.duration = stillMotion() ? 150 : 260; o.easing = PT_EASE; }   // (--shp-m-page; reduced motion: a 150ms fade)
     switch (tr) {
       case 'slide-left': a.push(layer.animate([{ transform: T(FW, 0) }, { transform: T(0, 0) }], o)); break;
       case 'slide-right': a.push(layer.animate([{ transform: T(-FW, 0) }, { transform: T(0, 0) }], o)); break;
@@ -3038,7 +3062,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       case 'none': return Promise.resolve();
       default: { const c = chromeOf(layer), mv = dir && !stillMotion();
         // the glide is added on top of whatever the page's own layout transform is (composite: add), so nothing snaps when it ends
-        const fade = el => { a.push(el.animate([{ opacity: 0 }, { opacity: 1 }], o)); if (mv) a.push(el.animate([{ transform: 'translate3d(' + (dir * 28) + 'px,0,0)' }, { transform: 'translate3d(0,0,0)' }], Object.assign({ composite: 'add' }, o))); };
+        const fade = el => { a.push(el.animate([{ opacity: 0 }, { opacity: 1 }], o)); if (mv) a.push(el.animate([{ transform: 'translate3d(' + (dir * 16) + 'px,0,0)' }, { transform: 'translate3d(0,0,0)' }], Object.assign({ composite: 'add' }, o))); };
         if (c && old == null) { bodyOf(layer).forEach(fade); const pd = c.querySelector('.pdown'); if (pd) a.push(pd.animate([{ opacity: 0 }, { opacity: 1 }], o)); }
         else { fade(layer); if (old && dir) a.push(old.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({}, o, { duration: Math.round(o.duration * .7) }))); } }
     }
@@ -5953,7 +5977,7 @@ body.ly-has #lyBox{display:block}
 #lyModal button{height:44px;padding:0 20px;border-radius:22px;border:0;font:500 15px 'Vivint Sans',system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
 #lyModal button.go{background:#05E5AF;color:#000}
 #lyModal button.go.warn{background:#ff453a;color:#fff}
-#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),left .35s,right .35s}
+#lyInsp{position:fixed;right:12px;top:72px;bottom:12px;width:286px;z-index:9001;display:flex;flex-direction:column;background:rgba(36,36,38,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ed;font:13px/1.25 'Vivint Sans',Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1)}
 #lyInsp.left{right:auto;left:12px;transform:translateX(-20px)}
 body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{opacity:1;pointer-events:auto;transform:none}
 #lyInsp *{box-sizing:border-box}
@@ -6058,7 +6082,7 @@ body.ly-crop #lyInsp{opacity:.98}
   .lyBar .lyseg button{height:34px;padding:0 11px}
   #lyBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
   #lyToast{top:calc(env(safe-area-inset-top,0px) + 62px);max-width:88vw;white-space:normal;text-align:center}
-  #lyInsp,#lyInsp.left{left:0!important;right:0!important;top:auto;bottom:0;width:auto;height:min(52vh,460px);border-radius:20px 20px 0 0;border-width:1px 0 0;transform:translateY(105%);padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .4s cubic-bezier(.22,1,.36,1),height .35s cubic-bezier(.22,1,.36,1),opacity .25s}
+  #lyInsp,#lyInsp.left{left:0!important;right:0!important;top:auto;bottom:0;width:auto;height:min(52vh,460px);border-radius:20px 20px 0 0;border-width:1px 0 0;transform:translateY(105%);padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .25s}
   body.ly-on.ly-has:not(.ly-noinsp) #lyInsp{transform:none}
   #lyInsp.peek{height:96px}
   #lyInsp.peek .kpane,#lyInsp.peek .kall{display:none}
@@ -6434,7 +6458,6 @@ html.iph #iphBar > button { position: relative; }
 html.iph #iphBar > button.iph-rback { display: none; }
 html.iph.iph-l #iphBar > button.iph-rback { display: flex; position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: calc(env(safe-area-inset-left, 0px) + 10px); width: 44px; height: 44px; }
 html.iph.iph-l #iphBar > button.iph-rback[hidden] { display: none; }
-html.iph #iphBar > button[aria-selected="true"]::before { content: ''; position: absolute; top: 5px; left: 50%; width: 32px; height: 32px; margin-left: -16px; border-radius: 10px; background: rgba(5,229,175,.12); }
 html.iph #iphBar > button > * { position: relative; }
 
 /* portrait top row */
@@ -6465,7 +6488,7 @@ html.iph .iph-prog[hidden] { display: none; }
 /* reading layer: portrait = a column at the bottom over a scrim; landscape = the right pane, scrolling on its own */
 html.iph #iphRead { position: fixed; z-index: 7900; left: 0; right: 0; bottom: 0; pointer-events: none; }
 html.iph.iph-p #iphRead { padding: 0 var(--gut) calc(var(--bar-h) + var(--iph-act) + 20px); }
-html.iph.iph-p #iphRead::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--rd-h, 0px) * -1 - 48px); background: linear-gradient(to top, rgba(0,0,0,.80) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,0) 100%); pointer-events: none; transition: top var(--m-page) var(--e-out); }
+html.iph.iph-p #iphRead::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--rd-h, 0px) * -1 - 48px); background: linear-gradient(to top, rgba(0,0,0,.80) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,0) 100%); pointer-events: none; }
 html.iph.iph-p #iphRead.home::before { top: -120px; }
 html.iph.iph-l #iphRead { top: 0; left: calc(var(--rail-w) + (100vw - var(--rail-w)) * .45); pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) 28px; box-sizing: border-box;
@@ -6568,7 +6591,6 @@ html.iph .r-faq > div p { margin: 0 0 10px; }
 html.iph #iphAct { position: fixed; z-index: 7950; left: var(--gut); right: var(--gut); bottom: calc(var(--bar-h) + 12px); height: var(--iph-act); display: flex; align-items: center; gap: 8px; pointer-events: none; }
 html.iph.iph-l #iphAct { left: calc(var(--rail-w) + (100vw - var(--rail-w)) * .45); right: 0; bottom: 0; height: auto; justify-content: flex-end; padding: 28px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 28px; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.86) 40%); pointer-events: none; }
 html.iph.iph-l #iphRead { padding-bottom: 96px; }
-html.iph.iph-l .iph-bar > button { letter-spacing: 0; }
 /* landscape: the section's photo fills the left pane (an <img>, object-fit: cover) */
 html.iph #iphPh { display: none; }
 html.iph.iph-l #iphPh { display: block; position: fixed; z-index: 7890; left: var(--rail-w); top: 0; bottom: 0; width: calc((100vw - var(--rail-w)) * .45 + 48px); height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity var(--m-page) var(--e-out); }
@@ -6651,9 +6673,9 @@ html.iph:not(#iph_) .dw.iph-dw .dw-foot .dw-app { display: none !important; }
 html.iph:not(#iph_) .dw.iph-dw .dw-pv { display: none !important; }
 /* Go to: the iPad side bar's items, in its order */
 html.iph .iph-goto { margin: 4px 0 8px; }
-html.iph .iph-goto h3, html.iph .iph-dwlab { margin: 16px 0 8px; font-size: var(--t-caps); line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text3); }
+html.iph .iph-goto h3, html.iph .iph-dwlab { margin: 16px 0 8px; font-size: var(--shp-t-label, 13px); line-height: 17px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--c-text3); }   /* (section labels: sentence case, like .iph-lb) */
 html.iph .iph-goto .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-html.iph .iph-goto button { position: relative; height: 72px; min-width: 0; border: 0; padding: 0 2px; border-radius: 16px; background: var(--c-surface2); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: var(--t-label); line-height: 15px; font-weight: 600; cursor: pointer; touch-action: none; }
+html.iph .iph-goto button { position: relative; height: 72px; min-width: 0; border: 0; padding: 0 2px; border-radius: 16px; background: var(--c-surface2); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: var(--t-label); line-height: 15px; font-weight: 500; cursor: pointer; touch-action: none; }
 html.iph .iph-goto button.on { background: rgba(5,229,175,.16); color: var(--c-accent); }
 html.iph .iph-goto button .gi { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 html.iph .iph-goto button .gi svg { width: 28px; height: 28px; }
@@ -6809,6 +6831,179 @@ html.iph .r-bar .v { min-width: 84px; text-align: right; color: #fff; font-weigh
 html.iph .r-bar.on { background: rgba(5,229,175,.14); color: #fff; }
 html.iph .r-bar.on .t i { background: var(--c-accent); }
 </style>
+<style id="rdRecruit">
+/* ===== Redesign rollout (design/DESIGN.md; tokens --shp-* at the top of nav/shpnav.css): Fast Recruit's own chrome and components.
+   The poster content (headlines, photos, lime / green words) is untouched. Inside .board sizes are design px (the page is drawn
+   1466 wide and shrunk by --fsc; --isc = 1 / --fsc), so a real-size token is multiplied by --isc there. Menus, sheets and pop-ups
+   are real px. Motion: transform / opacity only. House rule: never a fill and a border or ring on one shape. ===== */
+
+/* ---- header pills: Onboard now = the one filled lime primary; Guide (and FAQs where it is a pill) = glass secondary ---- */
+.board [data-x="Onboard button"], .layer[data-fn="Main.dc.html"] .board [data-x="Onboard button"] { background: var(--shp-lime) !important; border-color: transparent !important; color: var(--shp-on-accent) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+.board :is([data-x="Guide button"], [data-x="FAQs button"]) { background: var(--shp-glass) !important; border-color: transparent !important; color: var(--shp-text) !important;
+  -webkit-backdrop-filter: var(--shp-blur) !important; backdrop-filter: var(--shp-blur) !important; box-shadow: none !important; }
+.board :is([data-x="Guide button"], [data-x="Onboard button"]) { font-size: min(calc(var(--shp-t-label) * var(--isc, 1.33)), 19px) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-indent: 0 !important; text-transform: none !important;
+  transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out) !important; }
+.board :is([data-x="Guide button"], [data-x="FAQs button"]):hover { background: var(--shp-glass) !important; }
+.board :is([data-x="Guide button"], [data-x="FAQs button"], [data-x="Onboard button"]):active { transform: scale(.97) !important; opacity: .85; transition-duration: var(--shp-m-press) !important; }
+/* 44px taps: the pills are about 27px tall on an iPad, so their touch area reaches past them (the row has the room) */
+.board :is([data-x="Guide button"], [data-x="Onboard button"])::after { content: ''; position: absolute; left: -4px; right: -4px; top: -11px; bottom: -11px; }
+/* the old phone header's pills (kept where a phone still shows them) */
+#phdr .ph-p { background: var(--shp-glass) !important; border-color: transparent !important; color: var(--shp-text) !important; }
+#phdr .ph-p.g { background: var(--shp-lime) !important; border-color: transparent !important; color: var(--shp-on-accent) !important; }
+.navmenu .nm-guide.nm-faq, .navmenu .nm-guide.nm-gd { background: var(--shp-s2); border-color: transparent; color: var(--shp-text); }
+
+/* ---- section buttons (star, Sales rules, Custom flow edit / exit): glass, no ring; the star in your flow = green wash ---- */
+.fav { background: var(--shp-glass) !important; border-color: transparent !important; -webkit-backdrop-filter: var(--shp-blur) !important; backdrop-filter: var(--shp-blur) !important; box-shadow: none !important;
+  transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out), background-color var(--shp-m-quick) var(--shp-e-out) !important; }
+.fav:active { transform: scale(.94); opacity: .85; transition-duration: var(--shp-m-press) !important; }
+.fav.on { background: rgba(5,229,175,.22) !important; color: var(--shp-green) !important; }
+html:not(.pph) .fav.ffp { font-weight: 500 !important; letter-spacing: 0 !important; font-size: min(calc(var(--shp-t-label) * var(--isc, 1.33)), 17.5px) !important; padding: 0 15px 0 12px !important; }
+html.lite .fav, html.safe .fav { background: var(--shp-s2) !important; }
+
+/* ---- Create Custom Flow / Custom Flow / All Sections (bottom right): a label, not capitals ---- */
+.board .pgflow { text-transform: none !important; font-weight: 500 !important; letter-spacing: 0 !important; font-size: min(calc(var(--shp-t-sub) * var(--isc, 1.33)), 20px) !important;
+  transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); transform-origin: 100% 50%; }
+html.tport .layer:not([data-fn="Main.dc.html"]) .board .pgflow { font-size: 15.5px !important; }   /* (iPad upright: the row is drawn larger there, --pk) */
+.board .pgflow:active { transform: scale(.97); opacity: .85 !important; transition-duration: var(--shp-m-press); }
+.board .pgflow:is([data-m="flow"], [data-m="all"])::before { background-color: var(--shp-glass) !important; }
+
+/* ---- section rail (left of every section, and Home's list): one dot, one line, labels never dimmer than --shp-text2 ---- */
+.board nav[aria-label$=" sections"] > a { -webkit-tap-highlight-color: transparent; }
+.board nav[aria-label$=" sections"] > a:active > span:last-child { opacity: .7; }
+/* Coming soon (admins and up only): a small sentence-case tag in lime */
+.board nav a > span:last-child::before { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: 11.5px !important; line-height: 13px !important; color: var(--shp-lime) !important; }
+.nm-sec::after { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: 11px !important; border: 0 !important; padding: 0 !important; color: var(--shp-lime) !important; }
+
+/* ---- the scroll hint ---- */
+.board .secdn, .secdn { -webkit-tap-highlight-color: transparent; }
+
+/* ---- header dropdown (a page's sections): one surface, no ring, no arrow nub ---- */
+.pmenu { background: var(--shp-s1) !important; border: 0 !important; border-radius: var(--shp-r-m) !important; box-shadow: var(--shp-shadow) !important; clip-path: none !important; }
+.pmenu::before { display: none !important; }
+.pmenu .pm-list button { min-height: 44px !important; border-radius: var(--shp-r-s) !important; color: var(--shp-text2) !important; font-weight: 500 !important; font-size: 15px !important; }
+.pmenu .pm-list button:active { background: var(--shp-s2) !important; }
+.pmenu .pm-pv { border-radius: var(--shp-r-s) !important; border: 0 !important; }
+.pmenu .pm-h { font-size: var(--shp-t-label) !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 500; color: var(--shp-text3) !important; }
+.pmenu .pm-h > :first-child:not(button):not(div) { text-transform: capitalize; }
+.pmenu .pm-list button.soon { opacity: 1 !important; color: var(--shp-text3) !important; }
+.pmenu .pm-list button.soon::after { border: 0 !important; padding: 0 !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-lime) !important; }
+
+/* ---- menu (.dw, inside the shared frame from nav/shpnav.css): surfaces, labels, tags ---- */
+html:not(.iph) .dw .dw-pill { border: 0 !important; background: var(--shp-s2); font-weight: 500 !important; letter-spacing: 0 !important; min-height: 44px; border-radius: var(--shp-r-pill) !important; }
+html:not(.iph) .dw .dw-seg { border: 0 !important; background: var(--shp-s1) !important; border-radius: var(--shp-r-pill) !important; padding: 4px !important; }
+html:not(.iph) .dw .dw-seg button { min-height: 36px; min-width: 48px; border-radius: var(--shp-r-pill) !important; font-weight: 500 !important; letter-spacing: 0 !important; font-size: var(--shp-t-label) !important; color: var(--shp-text2) !important; }
+html:not(.iph) .dw .dw-seg button.on { background: var(--shp-s3) !important; color: var(--shp-text) !important; box-shadow: none !important; }
+html:not(.iph) .dw .dw-ed, html:not(.iph) .dw .dw-all, html:not(.iph) .dw .dw-reset { border: 0 !important; background: var(--shp-s1); font-weight: 500 !important; letter-spacing: 0 !important; font-size: var(--shp-t-label) !important; min-height: 44px; border-radius: var(--shp-r-pill) !important; padding: 0 16px !important; }
+html:not(.iph) .dw.edit .dw-ed { background: var(--shp-green) !important; color: var(--shp-on-accent) !important; }
+html:not(.iph) .dw .dw-all.on { background: var(--shp-green-wash) !important; color: var(--shp-green) !important; }
+html:not(.iph) .dw .dw-reset.arm { background: #ff5a4f !important; color: #fff !important; }
+html:not(.iph) .dw .dw-s { color: var(--shp-text2); min-height: 44px; border-radius: var(--shp-r-s); font-weight: 500; }
+html:not(.iph) .dw.sm .dw-s, html:not(.iph) .dw.short .dw-s { min-height: 40px; }
+html:not(.iph) .dw .dw-s.cur { color: var(--shp-text); font-weight: 500; }
+html:not(.iph) .dw .dw-s.cur span { color: var(--shp-green); }
+html:not(.iph) .dw .dw-s.hl { background: var(--shp-s1); }
+html:not(.iph) .dw .dw-s.soon { color: var(--shp-text3); }
+html:not(.iph) .dw .dw-s.soon::after { content: 'Soon'; border: 0 !important; padding: 0 !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-lime) !important; }
+html:not(.iph) .dw .dw-st { width: 44px; height: 44px; border-radius: var(--shp-r-pill); }
+html:not(.iph) .dw .dw-st:active svg { transform: scale(.85); }
+html:not(.iph) .dw .dw-pt em { background: var(--shp-green-wash) !important; color: var(--shp-green) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; font-size: var(--shp-t-label) !important; border-radius: var(--shp-r-pill) !important; }
+html:not(.iph) .dw .dw-pv { border: 0 !important; border-radius: var(--shp-r-m) !important; }
+html:not(.iph) .dw .dw-pv .cap b { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; height: 28px !important; padding: 0 12px !important; border-radius: var(--shp-r-pill) !important; }
+html:not(.iph) .dw .dw-u { background: var(--shp-s1); border-radius: var(--shp-r-pill); min-height: 44px; font-weight: 500; font-size: var(--shp-t-label); color: var(--shp-text); }
+html:not(.iph) .dw .dw-u:active, html:not(.iph) .dw .dw-pill:active, html:not(.iph) .dw .dw-ed:active { transform: scale(.97); opacity: .85; }
+html:not(.iph) .dw .dw-empty button { border: 0 !important; background: var(--shp-s2) !important; font-weight: 500 !important; min-height: 44px; border-radius: var(--shp-r-pill) !important; }
+html:not(.iph) .dw-row.drag, html:not(.iph) .dw-grp.drag { background: var(--shp-s3) !important; border-radius: var(--shp-r-s) !important; }
+.arr-ghost { border: 0 !important; background: var(--shp-s3) !important; border-radius: var(--shp-r-s) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+
+/* ---- sheets and pop-ups (Sales rules, edit flow, add sections, What's New, questions): surface --shp-s1, 28px corners, panel motion ---- */
+.fsheet .fs-scrim { background: var(--shp-scrim) !important; transition: opacity var(--shp-m-quick) ease !important; }
+.fsheet .fs-card { background: var(--shp-s1) !important; border: 0 !important; border-radius: var(--shp-r-l) !important; box-shadow: var(--shp-shadow) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.fsheet:not(.vl) .fs-card { transition: opacity var(--shp-m-quick) ease, transform var(--shp-m-panel) var(--shp-e-panel), translate var(--shp-m-panel) var(--shp-e-panel), scale var(--shp-m-panel) var(--shp-e-panel) !important; }
+.fs-h { border-bottom-color: var(--shp-line) !important; }
+/* iPhones: a sheet (Sales rules, edit flow, What's New) opens above the phone page, not under its words (was z-index 95, under #iphRead) */
+html.iph .fsheet { z-index: 7995; }
+.fs-eye { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+.fs-x, .fsheet.wn .fs-x { width: 44px !important; height: 44px !important; border-radius: var(--shp-r-pill) !important; border: 0 !important; background: var(--shp-s2) !important; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.fs-x:active { transform: scale(.94); opacity: .85; }
+.fs-it { border: 0 !important; background: var(--shp-s2) !important; border-radius: var(--shp-r-s) !important; }
+.fs-it.drag { background: var(--shp-s3) !important; }
+.fs-foot { border-top-color: var(--shp-line) !important; }
+.fs-foot button { border: 0 !important; background: var(--shp-s2) !important; border-radius: var(--shp-r-pill) !important; font-weight: 500 !important; letter-spacing: 0 !important; font-size: var(--shp-t-sub) !important; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.fs-foot button:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+.fs-foot .fs-done, .fs-foot button.fb-send { background: var(--shp-green) !important; color: var(--shp-on-accent) !important; }
+.fp-b { background: var(--shp-s2) !important; border-radius: var(--shp-r-s) !important; }
+.fp-h { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+.fp-b li, .fp-b table { font-size: var(--shp-t-label) !important; color: var(--shp-text2) !important; }
+.fp-b th { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+.fp-b td { border-top-color: var(--shp-line) !important; color: var(--shp-text) !important; }
+.fp-n, .fp-src { font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+/* the long-press quick menu */
+.cfm { background: var(--shp-s1) !important; border-radius: var(--shp-r-m) !important; box-shadow: var(--shp-shadow) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.cfm button { border-radius: var(--shp-r-s) !important; font-weight: 500 !important; }
+.cfm button:active { background: var(--shp-s2) !important; }
+.cfm small { font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+
+/* ---- Recruiting Guide / Onboard steps and the FAQ list (pop-up form) ---- */
+.pguide .pg-panel { border: 0 !important; border-radius: var(--shp-r-l) !important; box-shadow: var(--shp-shadow) !important; }
+.pguide .nm-x { border: 0 !important; background: var(--shp-s2) !important; min-width: 44px; min-height: 44px; border-radius: var(--shp-r-pill) !important; }
+.pguide .nm-eye { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; color: var(--shp-text3) !important; }
+.pg-steps button { border: 0 !important; background: var(--shp-s2) !important; min-height: 44px; border-radius: var(--shp-r-pill) !important; color: var(--shp-text2) !important; font-weight: 500 !important; }
+.pg-steps button i { font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+.pg-steps button.on { background: var(--shp-green-wash) !important; color: var(--shp-green) !important; }
+.pg-steps button.on i, .pg-steps button.done i { color: var(--shp-green) !important; }
+.pg-rail a { text-transform: none !important; letter-spacing: 0 !important; font-size: var(--shp-t-sub) !important; min-height: 44px !important; color: var(--shp-text2) !important; }
+.pg-rail a.on, .pg-rail a.cur { color: var(--shp-text) !important; }
+.pg-nav button { min-height: 48px; border-radius: var(--shp-r-pill) !important; font-weight: 500 !important; font-size: var(--shp-t-sub) !important; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
+.pg-nav button:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
+.pg-nav .pg-prev { border: 0 !important; background: var(--shp-s2) !important; }
+.pg-nav .pg-next { background: var(--shp-green) !important; color: var(--shp-on-accent) !important; }
+.pg-step .sg { background: var(--shp-s2) !important; border: 0 !important; }
+.fq-i { border-top-color: var(--shp-line) !important; } .fq-i:last-child { border-bottom-color: var(--shp-line) !important; }
+.fq-q { min-height: 56px; }
+.fq-q i { border: 0 !important; background: var(--shp-s2) !important; width: 44px !important; height: 44px !important; }
+.fq-i.on .fq-q i { background: var(--shp-green) !important; }
+.fq-q:active span { opacity: .7; }
+
+/* ---- Video Library and players ---- */
+.vl-tag { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; background: var(--shp-green-wash) !important; color: var(--shp-green) !important; border-radius: var(--shp-r-pill) !important; }
+.vl-go { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-body) !important; background: var(--shp-green) !important; color: var(--shp-on-accent) !important; box-shadow: none !important; border-radius: var(--shp-r-pill) !important; }
+.vl-sub { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: var(--shp-t-label) !important; color: var(--shp-text3) !important; }
+.vl-pic { border-radius: var(--shp-r-m) !important; } .vl-c .vl-pic { border-radius: var(--shp-r-m) !important; }
+.vl-len { font-weight: 500 !important; font-size: var(--shp-t-label) !important; border-radius: var(--shp-r-pill) !important; }
+.vl-play { background: var(--shp-glass) !important; -webkit-backdrop-filter: var(--shp-blur) !important; backdrop-filter: var(--shp-blur) !important; }
+.vl-c:active, .vl-hero:active { opacity: .85; }
+.vl-pl .vl-px { background: var(--shp-glass) !important; border: 0 !important; -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); }
+
+/* ---- section components drawn by the pages (inline styles): only what CSS can reach safely ---- */
+/* buttons inside sections: an answer to the finger */
+.board section[id^="sec-"] :is(button, a[href], [role="button"]) { -webkit-tap-highlight-color: transparent; }
+.board section[id^="sec-"] :is(button, [role="button"]):not(.fav):active { opacity: .8; }
+/* ---- the one arrival moment: Home's list and headline settle in once, on the first open (html.rdSeen after that) ---- */
+html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board :is([data-name="Landing menu"], p[data-name="Not"], p[data-name="Like"], p[data-name="Us"]) { animation: rdHomeIn var(--shp-m-hero) var(--shp-e-out) backwards; }
+html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board p[data-name="Not"] { animation-delay: 120ms; }
+html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board p[data-name="Like"] { animation-delay: 190ms; }
+html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board p[data-name="Us"] { animation-delay: 260ms; }
+html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board [data-name="Landing menu"] { animation-delay: 60ms; }
+@keyframes rdHomeIn { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+html:is(.safe, .lite) .layer[data-fn="Main.dc.html"] .board :is([data-name="Landing menu"], p[data-name="Not"], p[data-name="Like"], p[data-name="Us"]) { animation: none !important; }
+/* Save pay scales / Save plan: glass secondary (was a tinted fill with tracked capitals) */
+.board [data-x="Save pay scale"] { background: var(--shp-glass) !important; border-color: transparent !important; -webkit-backdrop-filter: var(--shp-blur) !important; backdrop-filter: var(--shp-blur) !important; }
+
+/* ---- reduced motion: every pattern is a 150ms fade ---- */
+@media (prefers-reduced-motion: reduce) {
+  .pmenu, .pmenu.on { transform: none !important; transition: opacity 150ms linear !important; }
+  .fsheet .fs-card { transition: opacity 150ms linear !important; translate: none !important; scale: none !important; }
+  .fq-i.on .fq-a > *, .pg-step, .dw-list.sw { animation: rdFadeR 150ms linear both !important; }
+  .cfm { animation: rdFadeR 150ms linear !important; }
+  .fav:active, .board .pgflow:active, .fs-foot button:active, .pg-nav button:active, .fs-x:active, .dw .dw-u:active, .dw .dw-pill:active,
+  .board :is([data-x="Guide button"], [data-x="FAQs button"], [data-x="Onboard button"]):active { transform: none !important; }
+  .dw-st.pop svg { animation: none !important; }
+  html:not(.rdSeen) .layer[data-fn="Main.dc.html"] .board :is([data-name="Landing menu"], p[data-name="Not"], p[data-name="Like"], p[data-name="Us"]) { animation: rdFadeR 150ms linear backwards !important; animation-delay: 0s !important; }
+}
+@keyframes rdFadeR { from { opacity: 0; } to { opacity: 1; } }
+</style>
+<script id="rdSeen">/* redesign: Home's arrival runs once per open of the app */setTimeout(function () { document.documentElement.classList.add('rdSeen'); }, 2600);</script>
 <script id="iphjs">
 /* ---------------- Fast Recruit on iPhone (spec 2.3 + 4): bar, top row, sheets and the real-pixel reading layer ----------------
    Only runs when nav/iph.js set window.IPH (short side < 500). It drives the app through window.__frIph (no logic copied):
