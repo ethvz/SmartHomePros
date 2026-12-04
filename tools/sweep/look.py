@@ -55,8 +55,8 @@ def main():
               if want('recruit'):
                 page.goto(B + 'recruit/index.html?art'); page.wait_for_timeout(5500); snap('recruit-home')
                 menu('recruit-menu')
-                page.goto(B + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(4000); snap('recruit-why')
-                page.goto(B + 'recruit/index.html?art#commission-calculator'); page.wait_for_timeout(3500); snap('recruit-calc')
+                page.goto(B + 'recruit/index.html?art&s=1#why-vivint'); page.wait_for_timeout(4000); snap('recruit-why')
+                page.goto(B + 'recruit/index.html?art&s=2#commission-calculator'); page.wait_for_timeout(3500); snap('recruit-calc')
             except Exception as e: print(sz, 'stopped:', e)
             ctx.close()
         b.close()

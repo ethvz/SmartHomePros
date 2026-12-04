@@ -2455,6 +2455,8 @@ html.iph.iph-p body > :is(.sheet, .drawer, .evp, .annx, .story, .wov, .srch, .mc
   .annx.on .ac { animation: shpFade 150ms ease backwards; animation-delay: 0s; }
   :is(.sheet, .drawer, .evp, .annx, .wov, .story) .x:active, .story .ib:active, .story .nav:active, .story .foot button:active, .ac:active .im, .evp .im:active, .evp .open:active, .evp .rm:active, .evp .adm .ed:active, .lg button:active, .rbar button:active, .sr-sug button:active { transform: none; }
 }
+/* the iPhone bar on the Dashboard is solid enough that the page under it never reads through its labels */
+html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
 </style>
 <link rel="stylesheet" href="nav/shpnav.css?v=5223c116">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">

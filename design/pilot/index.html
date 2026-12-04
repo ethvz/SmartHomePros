@@ -49,29 +49,42 @@ li b{display:block;color:var(--text);font-weight:500;font-size:17px;margin-botto
 .btn:active{transform:scale(.97);opacity:.85;transition-duration:90ms}
 .btn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:opacity 150ms}}
-@media (max-width:640px){.pair:not(.phone){grid-template-columns:1fr}.ask{padding:24px}.wrap{gap:56px}}
+.sheet{max-width:none}.sheet.narrow{max-width:980px}
+.done{background:var(--s1);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.done ul{grid-template-columns:1fr;gap:12px}
+@media (max-width:640px){.pair:not(.phone){grid-template-columns:1fr}.ask,.done{padding:24px}.wrap{gap:56px}}
 </style>
 <div class="wrap">
 <header>
   <h1>Smart Home Pros, refined</h1>
-  <p class="lede">A first look at the redesign direction on three real screens. Same flow, same content, same features. These are screenshots of working code on the <b style="color:#fff;font-weight:500">redesign</b> branch, not drawings.</p>
-  <div class="status"><span class="chip"><b>Not live.</b> Main and the app artifact are untouched</span><span class="chip">Pilot: Dashboard, side bar and menus, Fast Pitch home and product page</span><span class="chip">Fast Recruit follows once the direction is approved</span></div>
+  <p class="lede">The redesign is built across the whole app: Dashboard, side bar and menus, accounts and Admin, every Fast Pitch page and Fast Recruit. Same flow, same content, same features. These are screenshots of working code on the <b style="color:#fff;font-weight:500">redesign</b> branch, not drawings.</p>
+  <div class="status"><span class="chip"><b>Not live.</b> Main and the app artifact are untouched</span><span class="chip"><b>224 screens</b> swept on 5 device sizes, all clear</span><span class="chip">Waiting on your go-ahead</span></div>
 </header>
+
+<section class="done">
+  <h2>Your three calls, built in</h2>
+  <ul>
+    <li><b>Announcement banner</b>Back to the original full-bleed picture on iPad and upright iPhone. The contained billboard stays on iPhone sideways only.</li>
+    <li><b>Fast Pitch tabs</b>Still on the left, restyled.</li>
+    <li><b>iPhone Dashboard</b>Now has the bottom bar (a left rail when sideways), matching Fast Pitch and Fast Recruit.</li>
+  </ul>
+</section>
 
 <section>
   <h2>Dashboard</h2>
-  <p>The title used to sit on top of the promo picture's own words. The header now has its own calm band, and each promo shows whole inside a billboard instead of being cropped.</p>
-  <div class="pair"><figure><img src="img/1180x820-dash-top-b.jpg" alt="Dashboard before, iPad sideways" loading="lazy"><figcaption>Before, iPad sideways</figcaption></figure><figure class="after"><img src="img/1180x820-dash-top-a.jpg" alt="Dashboard after, iPad sideways" loading="lazy"><figcaption>After</figcaption></figure></div>
-  <div class="pair tall"><figure><img src="img/820x1180-dash-top-b.jpg" alt="Dashboard before, iPad upright" loading="lazy"><figcaption>Before, iPad upright: promo cropped, four squeezed tiles</figcaption></figure><figure class="after"><img src="img/820x1180-dash-top-a.jpg" alt="Dashboard after, iPad upright" loading="lazy"><figcaption>After: whole promo, tiles two by two</figcaption></figure></div>
-  <div class="pair phone"><figure><img src="img/390x844-dash-top-b.jpg" alt="Dashboard before, iPhone" loading="lazy"><figcaption>Before, iPhone</figcaption></figure><figure class="after"><img src="img/390x844-dash-top-a.jpg" alt="Dashboard after, iPhone" loading="lazy"><figcaption>After</figcaption></figure></div>
-  <div class="pair"><figure><img src="img/844x390-dash-top-b.jpg" alt="Dashboard before, iPhone sideways" loading="lazy"><figcaption>Before, iPhone sideways</figcaption></figure><figure class="after"><img src="img/844x390-dash-top-a.jpg" alt="Dashboard after, iPhone sideways" loading="lazy"><figcaption>After: promo and all four apps on one screen</figcaption></figure></div>
+  <p>Glass header buttons with no rings, tiles sized for each screen, one card look for the widgets, and on iPhone a bottom bar instead of the top menu.</p>
+  <div class="pair"><figure><img src="img/1180x820-dash-top-b.jpg" alt="Before: iPad sideways" loading="lazy"><figcaption>Before: iPad sideways</figcaption></figure><figure class="after"><img src="img/1180x820-dash-top-a.jpg" alt="After: full-bleed banner kept, cleaner header and tiles" loading="lazy"><figcaption>After: full-bleed banner kept, cleaner header and tiles</figcaption></figure></div>
+  <div class="pair tall"><figure><img src="img/820x1180-dash-top-b.jpg" alt="Before: iPad upright, four squeezed tiles" loading="lazy"><figcaption>Before: iPad upright, four squeezed tiles</figcaption></figure><figure class="after"><img src="img/820x1180-dash-top-a.jpg" alt="After: tiles two by two" loading="lazy"><figcaption>After: tiles two by two</figcaption></figure></div>
+  <div class="pair phone"><figure><img src="img/390x844-dash-top-b.jpg" alt="Before: iPhone, menu at the top" loading="lazy"><figcaption>Before: iPhone, menu at the top</figcaption></figure><figure class="after"><img src="img/390x844-dash-top-a.jpg" alt="After: bottom bar" loading="lazy"><figcaption>After: bottom bar</figcaption></figure></div>
+  <div class="pair phone"><figure><img src="img/390x844-dash-menu-b.jpg" alt="Before: iPhone menu" loading="lazy"><figcaption>Before: iPhone menu</figcaption></figure><figure class="after"><img src="img/390x844-dash-menu-a.jpg" alt="After: Menu sheet with every place" loading="lazy"><figcaption>After: Menu sheet with every place</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/844x390-dash-top-b.jpg" alt="Before: iPhone sideways" loading="lazy"><figcaption>Before: iPhone sideways</figcaption></figure><figure class="after"><img src="img/844x390-dash-top-a.jpg" alt="After: promo and all four apps on one screen" loading="lazy"><figcaption>After: promo and all four apps on one screen</figcaption></figure></div>
 </section>
 
 <section>
   <h2>Side bar and menus</h2>
   <p>The floating hide button collided with whatever was in the top left of every page. It now lives in the bar. Menus have one close button instead of two, and every menu shares one frame.</p>
-  <div class="pair"><figure><img src="img/1180x820-pitch-menu-b.jpg" alt="Fast Pitch menu before" loading="lazy"><figcaption>Before: two close buttons, capital labels</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-menu-a.jpg" alt="Fast Pitch menu after" loading="lazy"><figcaption>After: the bar's X closes, hide sits under Back</figcaption></figure></div>
-  <div class="pair"><figure><img src="img/1180x820-dash-menu-b.jpg" alt="Dashboard menu before" loading="lazy"><figcaption>Before: the app row repeats the bar beside it</figcaption></figure><figure class="after"><img src="img/1180x820-dash-menu-a.jpg" alt="Dashboard menu after" loading="lazy"><figcaption>After</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/1180x820-pitch-menu-b.jpg" alt="Before: two close buttons, capital labels" loading="lazy"><figcaption>Before: two close buttons, capital labels</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-menu-a.jpg" alt="After: the bar's X closes, hide sits under Back" loading="lazy"><figcaption>After: the bar's X closes, hide sits under Back</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/1180x820-dash-menu-b.jpg" alt="Before: the app row repeats the bar beside it" loading="lazy"><figcaption>Before: the app row repeats the bar beside it</figcaption></figure><figure class="after"><img src="img/1180x820-dash-menu-a.jpg" alt="After: pages only" loading="lazy"><figcaption>After: pages only</figcaption></figure></div>
   <ul>
     <li><b>Menus slide out of the bar</b>A short slide and fade, rows following one after another. Closing is one quick fade.</li>
     <li><b>The green marker glides</b>One highlight slides between apps instead of jumping.</li>
@@ -82,18 +95,40 @@ li b{display:block;color:var(--text);font-weight:500;font-size:17px;margin-botto
 
 <section>
   <h2>Fast Pitch</h2>
-  <p>The home gets a real title where the eye starts, product names you can read from across a table, and one control group at the bottom. Product pages get a proper page title and calmer tabs.</p>
-  <div class="pair"><figure><img src="img/1180x820-pitch-home-b.jpg" alt="Fast Pitch home before" loading="lazy"><figcaption>Before: faint names, a lone label top right</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-home-a.jpg" alt="Fast Pitch home after" loading="lazy"><figcaption>After</figcaption></figure></div>
-  <div class="pair tall"><figure><img src="img/820x1180-pitch-home-b.jpg" alt="Fast Pitch home before, iPad upright" loading="lazy"><figcaption>Before, iPad upright</figcaption></figure><figure class="after"><img src="img/820x1180-pitch-home-a.jpg" alt="Fast Pitch home after, iPad upright" loading="lazy"><figcaption>After</figcaption></figure></div>
-  <div class="pair"><figure><img src="img/1180x820-pitch-doorbell-b.jpg" alt="Doorbell Camera Pro before" loading="lazy"><figcaption>Before: the hide button sits on the product name</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-doorbell-a.jpg" alt="Doorbell Camera Pro after" loading="lazy"><figcaption>After: clear title, readable tabs, tab changes fade instead of scrolling past every section</figcaption></figure></div>
+  <p>A real title on the home, product names you can read from across a table, one control group at the bottom, and the same glass switch with a sliding green marker on every page.</p>
+  <div class="pair"><figure><img src="img/1180x820-pitch-home-b.jpg" alt="Before: faint names, a lone label top right" loading="lazy"><figcaption>Before: faint names, a lone label top right</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-home-a.jpg" alt="After: title, readable names, one control group" loading="lazy"><figcaption>After: title, readable names, one control group</figcaption></figure></div>
+  <div class="pair tall"><figure><img src="img/820x1180-pitch-home-b.jpg" alt="Before: iPad upright" loading="lazy"><figcaption>Before: iPad upright</figcaption></figure><figure class="after"><img src="img/820x1180-pitch-home-a.jpg" alt="After: iPad upright" loading="lazy"><figcaption>After: iPad upright</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/1180x820-pitch-doorbell-b.jpg" alt="Before: the hide button sits on the product name" loading="lazy"><figcaption>Before: the hide button sits on the product name</figcaption></figure><figure class="after"><img src="img/1180x820-pitch-doorbell-a.jpg" alt="After: clear title, tabs on the left, tab changes fade" loading="lazy"><figcaption>After: clear title, tabs on the left, tab changes fade</figcaption></figure></div>
+  <div class="pair phone"><figure><img src="img/390x844-pitch-home-b.jpg" alt="Before: iPhone" loading="lazy"><figcaption>Before: iPhone</figcaption></figure><figure class="after"><img src="img/390x844-pitch-home-a.jpg" alt="After: iPhone" loading="lazy"><figcaption>After: iPhone</figcaption></figure></div>
+</section>
+
+<section>
+  <h2>Fast Recruit</h2>
+  <p>"Onboard now" is the one lime button on every page and "Guide" is a quiet glass one. The menu uses the same surfaces and row sizes as the other two apps, and page changes fade instead of blinking.</p>
+  <div class="pair"><figure><img src="img/1180x820-recruit-home-b.jpg" alt="Before: iPad sideways" loading="lazy"><figcaption>Before: iPad sideways</figcaption></figure><figure class="after"><img src="img/1180x820-recruit-home-a.jpg" alt="After: calmer header buttons" loading="lazy"><figcaption>After: calmer header buttons</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/1180x820-recruit-menu-b.jpg" alt="Before: its own menu design" loading="lazy"><figcaption>Before: its own menu design</figcaption></figure><figure class="after"><img src="img/1180x820-recruit-menu-a.jpg" alt="After: shared surfaces and labels" loading="lazy"><figcaption>After: shared surfaces and labels</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/1180x820-recruit-calc-b.jpg" alt="Before: Commission calculator" loading="lazy"><figcaption>Before: Commission calculator</figcaption></figure><figure class="after"><img src="img/1180x820-recruit-calc-a.jpg" alt="After: Commission calculator" loading="lazy"><figcaption>After: Commission calculator</figcaption></figure></div>
+  <div class="pair tall"><figure><img src="img/820x1180-recruit-home-b.jpg" alt="Before: iPad upright" loading="lazy"><figcaption>Before: iPad upright</figcaption></figure><figure class="after"><img src="img/820x1180-recruit-home-a.jpg" alt="After: iPad upright" loading="lazy"><figcaption>After: iPad upright</figcaption></figure></div>
+  <div class="pair phone"><figure><img src="img/390x844-recruit-home-b.jpg" alt="Before: iPhone" loading="lazy"><figcaption>Before: iPhone</figcaption></figure><figure class="after"><img src="img/390x844-recruit-home-a.jpg" alt="After: iPhone" loading="lazy"><figcaption>After: iPhone</figcaption></figure></div>
+</section>
+
+<section>
+  <h2>Every size</h2>
+  <p>The same ten screens on each device shape: Dashboard and its menu, Fast Pitch home, menu, Doorbell Camera Pro and Packages, Fast Recruit home, menu, Why Vivint and the Commission calculator.</p>
+  <figure class="sheet"><img src="img/all-1180x820.jpg" alt="iPad sideways, 1180 x 820" loading="lazy"><figcaption>iPad sideways, 1180 x 820</figcaption></figure>
+  <figure class="sheet"><img src="img/all-820x1180.jpg" alt="iPad upright, 820 x 1180" loading="lazy"><figcaption>iPad upright, 820 x 1180</figcaption></figure>
+  <figure class="sheet"><img src="img/all-390x844.jpg" alt="iPhone upright, 390 x 844" loading="lazy"><figcaption>iPhone upright, 390 x 844</figcaption></figure>
+  <figure class="sheet"><img src="img/all-440x956.jpg" alt="Large iPhone upright, 440 x 956" loading="lazy"><figcaption>Large iPhone upright, 440 x 956</figcaption></figure>
+  <figure class="sheet"><img src="img/all-844x390.jpg" alt="iPhone sideways, 844 x 390" loading="lazy"><figcaption>iPhone sideways, 844 x 390</figcaption></figure>
+  <figure class="sheet"><img src="img/all-956x440.jpg" alt="Large iPhone sideways, 956 x 440" loading="lazy"><figcaption>Large iPhone sideways, 956 x 440</figcaption></figure>
 </section>
 
 <section class="ask">
-  <h2>Three things I need from you</h2>
+  <h2>What is left</h2>
   <ol>
-    <li><b>Is this the right direction?</b> If yes, the team rolls it out to every Dashboard page, every Fast Pitch page and all of Fast Recruit, then shows you every screen at every size before anything goes live.</li>
-    <li><b>Product tabs in Fast Pitch.</b> I wanted to move them from the left strip to the bottom centre so there are not two bars side by side. That spot is already used on some tabs (the page dots on Overview, the Hardware / Specs switch). So they stayed put and were restyled. Keep them on the left, or should I rearrange the bottom to make room?</li>
-    <li><b>A bottom bar on the iPhone Dashboard?</b> Fast Pitch and Fast Recruit have one on iPhone; the Dashboard still uses the top menu. Adding one would make all three match.</li>
+    <li><b>Your go-ahead.</b> Nothing is merged or published. On your yes it goes to main, the live site and the app artifact in one step.</li>
+    <li><b>Fast Recruit section pages on an upright iPad.</b> Their content is drawn on a wide board and shrunk to fit, so the text inside sections is still small there. Fixing that means re-laying out those boards for a tall screen: a project of its own, not part of this pass.</li>
+    <li><b>Not yet checked on a real device.</b> Everything was tested in Safari's engine at each size. The feel of the motion and glass on an actual iPad and iPhone, Reduced Motion, and the light theme at every size still want a look.</li>
   </ol>
 </section>
 
