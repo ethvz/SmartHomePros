@@ -162,6 +162,9 @@
     cals: function () { return Promise.resolve(get('cal', [])); },
     /* usage insights from this device's own record (nav/shpnav.js SHPTrack keeps it in shpd_ev when there is no server) */
     insights: function (days) { return Promise.resolve(insightsOf(get('ev', []), days)); },
+    /* social shares on this device (shpd_soshare) */
+    socShare: function (a) { var l = get('soshare', []); a.u = me ? me.id : ''; a.name = me ? me.name : ''; a.at = new Date().toISOString(); l.push(a); put('soshare', l.slice(-500)); return Promise.resolve(); },
+    socStats: function (days) { var from = Date.now() - (days || 30) * 864e5; return Promise.resolve(socStatsOf(get('soshare', []).filter(function (x) { return Date.parse(x.at) >= from; }))); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); }
@@ -253,6 +256,9 @@
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
+    /* every share, save and caption copy in the social library (social_shares), and the per-post totals with who (shp_social_stats) */
+    socShare: function (a) { return SB.rest('social_shares', { method: 'POST', body: a, prefer: 'return=minimal' }).then(null, function () {}); },
+    socStats: function (days) { return SB.rest('rpc/shp_social_stats', { method: 'POST', body: { p_days: days || 30 } }).then(function (r) { return r || []; }, function () { return []; }); },
     insights: function (days) { return SB.rest('rpc/shp_insights', { method: 'POST', body: { p_days: days } }).then(null, function (e) {
       if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
@@ -322,8 +328,9 @@
     function group(list, key, f) { var m = {}; list.forEach(function (e) { var k = key(e), o = m[k] || (m[k] = { _u: {} }); f(o, e); o._u[e.u] = 1; }); return Object.keys(m).map(function (k) { var o = m[k]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
     var users = group(ev.filter(function (e) { return e.kind === 'time'; }), function (e) { return e.u; }, function (o, e) {
       o.u = e.u; o.today = (o.today || 0) + (e.day === today ? e.ms : 0); o.week = (o.week || 0) + (e.day >= week ? e.ms : 0); o.total = (o.total || 0) + e.ms;
-      o._d = o._d || {}; if (e.day >= d30) o._d[e.day] = 1; o.apps = o.apps || {}; o.apps[e.app] = (o.apps[e.app] || 0) + e.ms; if (!o.last || e.day > o.last) o.last = e.day; });
-    users.forEach(function (o) { o.days30 = Object.keys(o._d).length; delete o._d; delete o.users;
+      o._d = o._d || {}; if (e.day >= d30) o._d[e.day] = 1; o.apps = o.apps || {}; o.apps[e.app] = (o.apps[e.app] || 0) + e.ms; if (!o.last || e.day > o.last) o.last = e.day;
+      if (!o.first || e.day < o.first) o.first = e.day; o._r = o._r || {}; if (e.day >= from && e.ms > 0) { o.rng = (o.rng || 0) + e.ms; o._r[e.day] = 1; } });
+    users.forEach(function (o) { o.days30 = Object.keys(o._d).length; o.rdays = Object.keys(o._r).length; delete o._d; delete o._r; delete o.users;
       o.sess30 = ev.filter(function (e) { return e.u === o.u && e.kind === 'sess' && e.day >= d30; }).reduce(function (a, e) { return a + e.n; }, 0); });
     function kind(k) { return r.filter(function (e) { return e.kind === k; }); }
     function top(list, n) { return list.sort(function (a, b) { return b.n - a.n; }).slice(0, n); }
@@ -340,6 +347,16 @@
       sess: kind('sess').reduce(function (a, e) { return a + e.n; }, 0),
       today: today
     };
+  }
+
+  /* per-post share totals, the same shape as the server's shp_social_stats */
+  function socStatsOf(l) {
+    var m = {};
+    l.forEach(function (x) { var o = m[x.k] || (m[x.k] = { k: x.k, lib: x.lib, th: x.th, cap: x.cap, shares: 0, saves: 0, copies: 0, total: 0, last: x.at, _w: {} });
+      o[x.act === 'share' ? 'shares' : x.act === 'save' ? 'saves' : 'copies']++; o.total++; if (x.at > o.last) o.last = x.at;
+      var w = o._w[x.u] || (o._w[x.u] = { u: x.u, name: x.name, sh: 0, n: 0, last: x.at }); w.n++; if (x.act === 'share') w.sh++; if (x.at > w.last) w.last = x.at; });
+    return Object.keys(m).map(function (k) { var o = m[k]; o.who = Object.keys(o._w).map(function (u) { return o._w[u]; }).sort(function (a, b) { return b.n - a.n; }); delete o._w; return o; })
+      .sort(function (a, b) { return b.shares - a.shares || b.total - a.total; });
   }
 
   /* ---------- announcements ---------- */
@@ -497,11 +514,15 @@
         var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
         function dstr(t) { var d = new Date(t); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
         x.people = ps.map(function (p) { var u = by[p.id] || {}, last = u.last || null, sd = p.lastSeen ? dstr(p.lastSeen) : null; if (sd && (!last || sd > last)) last = sd;
-          return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: last }; });
+          return { p: p, today: +u.today || 0, week: +u.week || 0, total: +u.total || 0, rng: +u.rng || 0, rdays: +u.rdays || 0, first: u.first || null, days30: +u.days30 || 0, sess30: +u.sess30 || 0, apps: u.apps || {}, last: last }; });
         x.wk0 = dstr(fromDay(WK0).getTime() + 12 * 36e5);   /* this week's Monday */
         x.days = days; return x;
       });
     },
+    /* social library: log a share / save / caption copy (k: the post, th: its picture, cap: the start of its caption), and the totals for admins */
+    socialShare: function (act, x, lib) { if (!me || !x || !x.k) return; var a = { act: act, lib: String(lib || '').slice(0, 20), k: String(x.k).slice(0, 300),
+      th: String(x.th || x.u || '').slice(0, 500), cap: String(x.cap || '').replace(/\s+/g, ' ').slice(0, 140) }; try { B().socShare(a); } catch (e) {} },
+    socialStats: function (days) { return B().socStats(days); },
     usage: function (everyone) {
       flush();
       return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });

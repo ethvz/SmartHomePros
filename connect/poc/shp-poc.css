@@ -648,6 +648,84 @@ html.lt .pz-fbn, html.lt .pz-fbm dt, html.lt .pz-fbh .nm small, html.lt .pz-fbtr
 html.lt .pz-fbm, html.lt .pz-fbc { background: rgba(14,18,22,.04); } html.lt .pz-fbc.on { background: rgba(14,18,22,.07); } html.lt .pz-fbs { background: rgba(14,18,22,.07); color: rgba(14,18,22,.7); }
 html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } html.lt .pz-fbh > svg { stroke: rgba(14,18,22,.45); }
 
+/* ---------- Admin dashboard (Dec 4 2026): glowing tiles that count up, cards that rise in, bars that grow one after another ---------- */
+.pz-its { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 4px; }
+@media (max-width: 600px) { .pz-its { grid-template-columns: 1fr 1fr; gap: 8px; } }
+.pz-it { --gc: var(--g); position: relative; overflow: hidden; isolation: isolate; min-height: 118px; padding: 14px 14px 13px; border-radius: 22px; line-height: 1;
+  background: linear-gradient(155deg, rgba(var(--gc), .13), rgba(255,255,255,.035) 55%, rgba(255,255,255,.02)); }
+.pz-it::before { content: ''; position: absolute; z-index: -1; width: 150%; height: 150%; left: -25%; top: -60%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--gc), .22), transparent 70%); animation: pzDrift 11s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.4s); }
+@keyframes pzDrift { from { transform: translate3d(-18%, 0, 0) scale(.9); } to { transform: translate3d(22%, 18%, 0) scale(1.1); } }
+.pz-it.y { --gc: var(--y); } .pz-it.live.idle { --gc: 160, 170, 180; }
+.pz-it .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: rgba(var(--gc), .16); color: rgb(var(--gc)); margin-bottom: 14px; }
+.pz-it .ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-it b { display: block; font-size: clamp(25px, 3.4vmin, 34px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
+.pz-it b i { font-style: normal; font-size: .46em; font-weight: 600; letter-spacing: 0; color: rgba(255,255,255,.45); }
+.pz-it small { display: block; margin-top: 7px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.58); }
+.pz-it.hero b { color: rgb(var(--g)); } .pz-it.y b { color: rgb(var(--y)); }
+.pz-it.live::after { content: ''; position: absolute; top: 18px; right: 16px; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--gc)); animation: pzLive 1.8s ease-out infinite; }
+.pz-it.live.idle::after { animation: none; opacity: .6; }
+@keyframes pzLive { 0% { box-shadow: 0 0 0 0 rgba(var(--gc), .6); } 70% { box-shadow: 0 0 0 12px rgba(var(--gc), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--gc), 0); } }
+.pz-spk { position: absolute; right: 12px; top: 16px; width: 46%; height: 30px; overflow: visible; }
+.pz-spk path { fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .85; }
+.pz-ibody.anim .pz-spk path { animation: pzDraw 1.4s .3s var(--ease) both; } @keyframes pzDraw { from { stroke-dashoffset: 1; } }
+/* cards */
+.pz-icd { position: relative; padding: 16px 16px 14px; border-radius: 22px; background: linear-gradient(170deg, rgba(255,255,255,.065), rgba(255,255,255,.03)); }
+.pz-ih { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: rgba(255,255,255,.92); }
+.pz-ih .pz-iz { font-size: 13px; font-weight: 600; }
+.pz-ihi { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(var(--g), .13); color: rgb(var(--g)); }
+.pz-ihi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ibody.anim > .pz-icd, .pz-ibody.anim .pz-it { animation: pzRise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.pz-ibody.anim > .pz-icd { animation-delay: calc(var(--i, 0) * 55ms + 260ms); }
+@keyframes pzRise { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.985); } }
+.pz-ibr .b i { animation-delay: calc(var(--d, 0) * 28ms); } .pz-ibr { animation: pzFade .35s var(--ease) both; animation-delay: calc(var(--d, 0) * 22ms); }
+.pz-idc button, .pz-ihr button { --dd: calc(var(--d, 0) * 14ms); } .pz-idc i, .pz-ihr i { animation-delay: var(--dd); }
+@keyframes pzFade { from { opacity: 0; } }
+/* list controls: Most first / Least first, Show all */
+.pz-isub { align-items: center; }
+.pz-ifl .pz-ibr { grid-template-columns: 22px minmax(0, 1.3fr) minmax(40px, 1fr) 96px; }
+@media (max-width: 600px) { .pz-ifl .pz-ibr { grid-template-columns: 18px minmax(0, 1fr) auto; } }
+.pz-isum { align-self: center; font-size: 13px; color: rgba(255,255,255,.5); }
+.pz-iord { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 10px; border: 0; border-radius: 17px; background: rgba(var(--g), .12); color: rgb(var(--g));
+  font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform .15s var(--ease), background .2s; }
+.pz-iord:active { transform: scale(.95); } .pz-iord svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.pz-iord.asc { background: rgba(var(--y), .12); color: rgb(var(--y)); } .pz-iord.asc svg { transform: rotate(180deg); }
+.pz-imore { width: 100%; height: 40px; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; background: rgba(255,255,255,.05);
+  font: inherit; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); cursor: pointer; transition: transform .15s var(--ease); }
+.pz-imore:active { transform: scale(.98); } .pz-imore svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* social media shares */
+.pz-iso { display: flex; flex-direction: column; gap: 8px; }
+.pz-isr { border-radius: 18px; background: rgba(255,255,255,.035); transition: background .25s; animation: pzFade .4s var(--ease) both; animation-delay: calc(var(--d, 0) * 40ms); } .pz-isr.op { background: rgba(255,255,255,.07); }
+.pz-ish { width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pz-ish:active { transform: scale(.99); }
+.pz-ish .th { width: 56px; height: 56px; border-radius: 13px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.06); color: rgba(255,255,255,.4); }
+.pz-ish .th img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; } .pz-ish .th svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pz-ish .tx { min-width: 0; display: flex; flex-direction: column; gap: 4px; } .pz-ish .tx > b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-ish .tx > small { font-size: 12px; color: rgba(255,255,255,.5); }
+.pz-ish .wh { display: flex; align-items: center; padding-left: 6px; } .pz-ish .wh .pz-av { width: 24px; height: 24px; font-size: 10px; margin-left: -6px; }
+.pz-ish .wh em { margin-left: 6px; font-style: normal; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.55); }
+.pz-ish .ct { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.pz-ish .sh { display: flex; align-items: baseline; gap: 5px; } .pz-ish .sh b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: rgb(var(--y)); } .pz-ish .sh small { font-size: 12px; color: rgba(255,255,255,.55); }
+.pz-ish .mn { font-size: 11.5px; color: rgba(255,255,255,.45); white-space: nowrap; }
+.pz-ish > svg { width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.45); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); } .pz-isr.op .pz-ish > svg { transform: rotate(180deg); }
+.pz-isw { display: flex; flex-direction: column; gap: 2px; padding: 2px 14px 12px 76px; animation: pzRise .35s var(--ease) both; }
+.pz-isw > div { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 6px 0; }
+.pz-isw .pz-av { grid-row: span 2; width: 30px; height: 30px; font-size: 11px; } .pz-isw b { font-size: 14px; font-weight: 600; } .pz-isw small { grid-column: 2; font-size: 12px; color: rgba(255,255,255,.5); }
+.pz-isw > div > span:last-child { grid-column: 3; grid-row: 1 / span 2; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.8); }
+@media (max-width: 600px) { .pz-ish { grid-template-columns: 46px minmax(0, 1fr) auto 16px; gap: 10px; } .pz-ish .th { width: 46px; height: 46px; } .pz-ish .mn { display: none; } .pz-isw { padding-left: 14px; } }
+/* new accounts */
+.pz-ins2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.pz-ins2 > div { padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.04); line-height: 1; } .pz-ins2 b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+.pz-ins2 small { display: block; margin-top: 6px; font-size: 12.5px; color: rgba(255,255,255,.55); } .pz-ins2 .ok b { color: rgb(var(--g)); } .pz-ins2 .warn b { color: rgb(255,160,90); }
+.pz-ivg { margin: 14px 0 8px; } .pz-iq > span.more { padding: 5px 12px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
+.pz-iq > span { animation: pzFade .4s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .pz-it::before, .pz-it.live::after, .pz-ibody.anim .pz-spk path, .pz-ibody.anim > .pz-icd, .pz-ibody.anim .pz-it, .pz-ibr, .pz-isr, .pz-isw, .pz-iq > span { animation: none !important; } }
+html.lt .pz-it { background: linear-gradient(155deg, rgba(var(--gc), .16), rgba(14,18,22,.035) 55%, rgba(14,18,22,.02)); } html.lt .pz-it b { color: rgb(14,18,22); } html.lt .pz-it.hero b { color: rgb(0,150,118); }
+html.lt .pz-it.y { --gc: 150, 170, 0; } html.lt .pz-it.y b { color: rgb(110,130,0); } html.lt .pz-it small, html.lt .pz-it b i, html.lt .pz-isum, html.lt .pz-ish .tx > small, html.lt .pz-ish .mn, html.lt .pz-isw small, html.lt .pz-ins2 small { color: rgba(14,18,22,.55); }
+html.lt .pz-icd { background: linear-gradient(170deg, rgba(14,18,22,.05), rgba(14,18,22,.025)); } html.lt .pz-ih { color: rgb(14,18,22); } html.lt .pz-ihi, html.lt .pz-iord { background: rgba(0,190,146,.14); color: rgb(0,150,118); }
+html.lt .pz-iord.asc { background: rgba(150,170,0,.14); color: rgb(110,130,0); } html.lt .pz-imore, html.lt .pz-isr, html.lt .pz-ins2 > div { background: rgba(14,18,22,.04); } html.lt .pz-imore { color: rgba(14,18,22,.8); }
+html.lt .pz-isr.op { background: rgba(14,18,22,.07); } html.lt .pz-ish .sh b { color: rgb(110,130,0); } html.lt .pz-spk path { stroke: rgb(0,170,130); } html.lt .pz-isw > div > span:last-child { color: rgba(14,18,22,.8); }
+
 /* ===== never a fill and a border together (Ethan, Dec 2 2026): filled shapes lose their outline or ring; border-only shapes stay.
    Kept on purpose: the story rings (the ring marks unseen stories). ===== */
 html body .card .bd .go, html body #secCal .wbig > i, html body #secCalls .wbig > i, html body .pz-av, html body .fbar,

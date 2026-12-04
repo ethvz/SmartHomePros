@@ -276,6 +276,9 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
         sum(v.ms) filter (where v.day = me.today) as today,
         sum(v.ms) filter (where v.day >= date_trunc('week', me.today)::date) as week,
         sum(v.ms) as total,
+        sum(v.ms) filter (where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365))) as rng,
+        count(distinct v.day) filter (where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)) and v.ms > 0) as rdays,
+        min(v.day) as first,
         count(distinct v.day) filter (where v.day > me.today - 30) as days30,
         (select coalesce(sum(s.n), 0) from v s where s.user_id = v.user_id and s.kind = 'sess' and s.day > me.today - 30) as sess30,
         (select jsonb_object_agg(a.app, a.ms) from (select app, sum(ms) ms from v t where t.user_id = v.user_id and t.kind = 'time' group by app) a) as apps,
@@ -309,6 +312,39 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
   ) $$;
 revoke all on function public.shp_insights(int) from public, anon;
 grant execute on function public.shp_insights(int) to authenticated;
+
+-- ---------- social media library: every share, save and caption copy, with who did it (2026-12-04) ----------
+-- k: the post (its file path, or social_posts id), th: its picture, cap: the start of its caption, so a removed post still shows
+create table if not exists public.social_shares (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  lib text not null default '' check (length(lib) <= 20),
+  k text not null check (length(k) between 1 and 300),
+  th text not null default '' check (length(th) <= 500),
+  cap text not null default '' check (length(cap) <= 140),
+  act text not null check (act in ('share', 'save', 'copy')),
+  at timestamptz not null default now()
+);
+create index if not exists social_shares_at on public.social_shares (at);
+alter table public.social_shares enable row level security;
+revoke all on public.social_shares from anon;
+drop policy if exists "log shares" on public.social_shares;
+create policy "log shares" on public.social_shares for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
+grant insert on public.social_shares to authenticated;
+-- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, managers: their division)
+create or replace function public.shp_social_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div),
+  s as (select x.*, p.name from public.social_shares x join public.profiles p on p.id = x.user_id, me
+        where me.role in ('manager','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
+          and x.at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))))
+  select coalesce(jsonb_agg(y order by y.shares desc, y.total desc), '[]'::jsonb) from (
+    select s.k, max(s.lib) as lib, max(s.th) as th, max(s.cap) as cap, count(*) filter (where act = 'share') as shares,
+      count(*) filter (where act = 'save') as saves, count(*) filter (where act = 'copy') as copies, count(*) as total, max(s.at) as last,
+      (select jsonb_agg(z order by z.n desc, z.last desc) from (select t.user_id as u, max(t.name) as name, count(*) filter (where t.act = 'share') as sh,
+         count(*) as n, max(t.at) as last from s t where t.k = s.k group by t.user_id) z) as who
+    from s group by s.k) y $$;
+revoke all on function public.shp_social_stats(int) from public, anon;
+grant execute on function public.shp_social_stats(int) to authenticated;
 
 -- ---------- account settings: profile photo, email changes ----------
 alter table public.profiles add column if not exists avatar text not null default '';
