@@ -166,13 +166,15 @@
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
       forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      code: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><label class="pz-fl"><span>Code from the email</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" class="pz-code"></label>' +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Confirm email</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
       badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>'],
       newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
     };
     function show(v, note) {
       mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
-      if (note) { var e = $('.pz-err', f); if (e) { e.textContent = note; e.classList.add('on'); } var s = $('.pz-msg2 span', f); if (s) s.textContent = note; }
+      if (note) { var s = $('.pz-msg2 span', f), e = $('.pz-err', f); if (s) s.textContent = note; else if (e) { e.textContent = note; e.classList.add('on'); } }
       var em = $('[name=email]', f); if (em && email) em.value = email;
       f.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
@@ -183,21 +185,26 @@
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-pub]')) { publicSite(); return; }
+        var rs = e.target.closest('[data-resend]'); if (rs) { if (rs.disabled) return; rs.disabled = true; rs.textContent = 'Sending…';
+          D.resendCode(email).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
+            function (x) { rs.disabled = false; rs.textContent = 'Send a new code'; fail(x.message); }); return; }
         var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
         var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
       });
-      f.addEventListener('input', function (e) { if (e.target.name === 'phone') e.target.value = fmtPhone(e.target.value); var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+      f.addEventListener('input', function (e) { if (e.target.name === 'phone') e.target.value = fmtPhone(e.target.value);
+        if (e.target.name === 'code') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); if (e.target.value.length === 6 && !$('.pz-go2[aria-busy]', f)) setTimeout(function () { if (e.target.value.length === 6) f.requestSubmit ? f.requestSubmit() : $('.pz-go2', f).click(); }, 150); } var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else if (/Confirm your email first/.test(x.message)) { email = val('email'); show('code', 'Your email isn’t confirmed yet. Enter the code we sent to ' + email.trim() + ', or send a new one.'); } else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
           var form = { name: val('name'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
-          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else show('sent', 'We sent a link to ' + form.email.trim() + '. Tap it to finish, then sign in.'); }, function (x) { busy(false); fail(x.message); });
+          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish.'); } }, function (x) { busy(false); fail(x.message); });
         }
+        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code')).then(function (me) { toast('Email confirmed'); finish(me); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'badge') { busy(true, 'Saving…'); D.setBadge(val('badge')).then(finish, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }

@@ -143,6 +143,8 @@
     signOut: function () { put('sess', null); return Promise.resolve(); },
     reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
     newPassword: function () { return Promise.reject(err('Not available yet')); },
+    verify: function () { return Promise.reject(err('Not available yet')); },
+    resend: function () { return Promise.reject(err('Not available yet')); },
     checkPw: function (id, pw) { var u = LOCAL.users()[id]; if (!u) return Promise.reject(err('Signed out')); return pbkdf2(pw, u.salt).then(function (h) { if (h !== u.pw) throw err('Your current password is wrong'); }); },
     setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
     setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
@@ -184,7 +186,9 @@
       if (/database error saving new user|shp_work_email/i.test(m)) return WORK_MSG;
       if (/error sending|email address .* is invalid/i.test(m)) return 'Couldn’t send the confirmation email. Try again later, or ask the owner.';
       if (/already registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
-      if (/not confirmed/i.test(m)) return 'Confirm your email first: tap the link we sent you.';
+      if (/not confirmed/i.test(m)) return 'Confirm your email first: enter the code we sent you.';
+      if (/token.*(expired|invalid)|otp.*(expired|invalid)/i.test(m)) return 'That code is wrong or expired. Check the newest email, or send a new code.';
+      var wt = /only request this after (\d+)/i.exec(m); if (wt) return 'Wait ' + wt[1] + ' seconds, then send a new code.';
       if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
       if (/same.*password|password.*different/i.test(m)) return 'Pick a password you haven’t used here before.';
     if (/shp_work_email/i.test(m)) return WORK_MSG;
@@ -234,6 +238,12 @@
       return SB.me();
     },
     signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
+    verify: function (email, code) {
+      var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
+      return b('email').catch(function (e) { if (/wrong or expired/.test(e.message)) return b('signup'); throw e; }).then(function (j) { SB.keep(j); return SB.me(); });
+    },
+    resend: function (email) { return SB.auth('resend?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { type: 'signup', email: cleanEmail(email) }); },
     reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
     checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
     setEmail: function (id, email, pw) { return SB.rest('rpc/shp_change_email', { method: 'POST', body: { new_email: email, current_password: pw } }).then(function () { return SB.me(); }); },
@@ -390,6 +400,8 @@
       if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
     resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
+    verifyEmail: function (email, code) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email')); return B().verify(email, code).then(function (r) { if (r) { setMe(r); D.track('signup'); } return r; }); },
+    resendCode: function (email) { return B().resend(email); },
     newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
     session: function () {
       return B().restore().then(function (r) {
