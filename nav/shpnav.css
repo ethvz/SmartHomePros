@@ -6,6 +6,28 @@
    - .shpn-dw        the menu card on the SHP page (Fast Pitch and Fast Recruit keep their own menus and get the selector).
    Motion: transform / opacity / clip-path only; reduced motion = fades. */
 
+/* ===== Design tokens (design/DESIGN.md). One source for the Dashboard, Fast Pitch, Fast Recruit and this file. =====
+   Colour, type, shape, space, motion. New and restyled rules use these; nothing here changes a page by itself. */
+:root{
+ --shp-ink:#000;--shp-s1:#121414;--shp-s2:#1c1f1f;--shp-s3:#272b2b;--shp-glass:rgba(18,20,20,.72);--shp-blur:blur(24px);
+ --shp-text:#fff;--shp-text2:rgba(255,255,255,.72);--shp-text3:rgba(255,255,255,.52);
+ --shp-green:rgb(5,229,175);--shp-green-wash:rgba(5,229,175,.14);--shp-lime:rgb(223,255,26);--shp-on-accent:#000;
+ --shp-line:rgba(255,255,255,.08);--shp-scrim:rgba(0,0,0,.5);
+ --shp-r-s:12px;--shp-r-m:20px;--shp-r-l:28px;--shp-r-pill:999px;
+ --shp-1:4px;--shp-2:8px;--shp-3:12px;--shp-4:16px;--shp-5:20px;--shp-6:24px;--shp-7:32px;--shp-8:40px;--shp-9:48px;--shp-10:64px;
+ --shp-gut:32px;--shp-tap:44px;
+ --shp-t-display:56px;--shp-t-title:34px;--shp-t-title2:24px;--shp-t-head:19px;--shp-t-body:17px;--shp-t-sub:15px;--shp-t-label:13px;--shp-t-tab:11px;
+ --shp-m-press:90ms;--shp-m-quick:180ms;--shp-m-page:260ms;--shp-m-panel:340ms;--shp-m-hero:520ms;
+ --shp-e-out:cubic-bezier(.23,1,.32,1);--shp-e-panel:cubic-bezier(.32,.72,0,1);--shp-e-in:cubic-bezier(.4,0,1,1);
+ --shp-shadow:0 12px 40px rgba(0,0,0,.45)}
+@media (orientation:portrait){:root{--shp-gut:24px}}
+@media (max-width:599px),(max-height:499px){:root{--shp-gut:16px;--shp-t-display:34px;--shp-t-title:28px;--shp-t-title2:22px;--shp-t-head:17px}}
+@media (min-width:400px) and (max-width:599px){:root{--shp-gut:20px}}
+/* press feedback: anything tappable answers the finger at once */
+.shp-press{transition:transform 200ms var(--shp-e-out),opacity 200ms var(--shp-e-out)}
+.shp-press:active{transform:scale(.97);opacity:.85;transition-duration:var(--shp-m-press)}
+@media (prefers-reduced-motion:reduce){.shp-press,.shp-press:active{transform:none;transition:opacity 150ms}}
+
 /* iOS 26 Home Screen app (WebKit 301108): with viewport-fit=cover the window is drawn from the top but sized one status bar
    short, a dead black band along the bottom, whenever the document is shorter than the screen. A document at least
    screen-tall makes WebKit size it to the whole screen. Not inside the embed frames. */
