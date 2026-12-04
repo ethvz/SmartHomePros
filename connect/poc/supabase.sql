@@ -87,6 +87,9 @@ begin
   if old.badge <> '' and coalesce(public.my_role(), '') <> 'owner' then new.badge := old.badge; end if;
   if old.role = 'owner' and not old.promoted then new.role := 'owner'; new.disabled := false; end if;
   new.promoted := new.role = 'owner' and (old.promoted or old.role <> 'owner');
+  -- "last active" is set only by the server, from real use (shp_track time, usage taps): an old copy of the app left open
+  -- on a computer kept writing it every few minutes and showed that person as "Active now" all day
+  if new.last_seen is distinct from old.last_seen and coalesce(current_setting('shp.seen', true), '') <> '1' then new.last_seen := old.last_seen; end if;
   return new;
 end $$;
 drop trigger if exists shp_guard on public.profiles;
@@ -188,6 +191,15 @@ create index if not exists usage_user_t on public.usage (user_id, t);
 alter table public.usage enable row level security;
 drop policy if exists "log usage" on public.usage;
 create policy "log usage" on public.usage for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
+-- a Dashboard tap, sign-in or app open also sets "last active" (shp_guard keeps the app from writing it directly)
+create or replace function public.shp_usage_seen() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform set_config('shp.seen', '1', true);
+  update public.profiles set last_seen = least(new.t, now()) where id = new.user_id and (last_seen is null or last_seen < least(new.t, now()));
+  return new;
+end $$;
+drop trigger if exists shp_usage_seen on public.usage;
+create trigger shp_usage_seen after insert on public.usage for each row execute function public.shp_usage_seen();
 
 -- last 30 days, counted per person, day and app: admins and the owner see everyone, managers their division, others themselves
 create or replace function public.usage_summary() returns jsonb language sql stable security definer set search_path = public as $$
@@ -228,7 +240,7 @@ alter table public.usage_batches enable row level security;
 revoke all on public.usage_batches from anon, authenticated;
 drop function if exists public.shp_track(jsonb);
 create or replace function public.shp_track(rows jsonb, batch text default null) returns void language plpgsql security definer set search_path = public as $$
-declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date; nb int;
+declare r jsonb; today date := (now() at time zone 'America/Denver')::date; d date; nb int; used boolean := false;
 begin
   if public.my_role() is null or jsonb_typeof(rows) <> 'array' or jsonb_array_length(rows) > 500 then return; end if;
   if batch is not null and length(batch) between 8 and 40 then
@@ -244,7 +256,10 @@ begin
     values (auth.uid(), d, r->>'app', r->>'kind', left(coalesce(r->>'k',''), 80),
             least(greatest(coalesce((r->>'ms')::bigint, 0), 0), 6 * 3600000), least(greatest(coalesce((r->>'n')::int, 0), 0), 5000))
     on conflict (user_id, day, app, kind, k) do update set ms = u.ms + excluded.ms, n = u.n + excluded.n;
+    if r->>'kind' = 'time' and coalesce((r->>'ms')::bigint, 0) > 0 and d >= today - 1 then used := true; end if;
   end loop;
+  -- time counts only while someone is using the app (a tap, key or scroll in the last 10 minutes), so it also sets "last active"
+  if used then perform set_config('shp.seen', '1', true); update public.profiles set last_seen = now() where id = auth.uid(); end if;
 end $$;
 revoke all on function public.shp_track(jsonb, text) from public, anon;
 grant execute on function public.shp_track(jsonb, text) to authenticated;

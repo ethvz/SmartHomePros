@@ -191,7 +191,8 @@
       if (ev.length > 6000) ev = ev.slice(-6000);
       try { localStorage.setItem('shpd_ev', JSON.stringify(ev)); } catch (e) {}
     }
-    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
+    /* real input only: a 'scroll' event also fires when the app scrolls itself (story rows, carousels), which kept the clock running */
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, poke, { capture: true, passive: true }); });
     addEventListener('pointerup', later, { capture: true, passive: true }); addEventListener('hashchange', later); addEventListener('popstate', later);
     /* (not counted: noise with nothing to fix - "Script error." from scripts the browser hides, ResizeObserver notes, wallet / extension
        scripts that in-app browsers inject - and errors from files that aren't the app's own) */

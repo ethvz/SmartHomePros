@@ -294,11 +294,11 @@
   var Q = [];
   function flush() { if (!me || !Q.length) return; var q = Q; Q = []; B().events(q.map(function (e) { return { u: me.id, a: e.a, t: e.t }; })).catch(function () { Q = q.concat(Q); }); }
   setInterval(flush, 20000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
-  var lastSeen = 0;
-  /* "last active" (last_seen) needs real use: a tap, key, scroll or wheel in the last 10 minutes, the same rule as the time totals
-     (nav/shpnav.js SHPTrack). Before, a Dashboard left open on a computer kept someone at the top of "Last active" all day. */
-  var lastIn = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) { addEventListener(t, function () { lastIn = Date.now(); }, { capture: true, passive: true }); });
-  function seen() { if (!me || Date.now() - lastSeen < 4 * 60e3 || Date.now() - lastIn > 600e3) return; lastSeen = Date.now(); B().update(me.id, { last_seen: new Date().toISOString() }).catch(function () {}); }
+  /* "last active" (last_seen) is set by the server from real use: time the apps log (shp_track) and Dashboard taps (usage).
+     The server ignores it from the app, because an old copy left open on a computer kept writing it and showed that person
+     as "Active now" all day. Without a server (preview), the app keeps it here. */
+  var lastSeen = 0, lastIn = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { lastIn = Date.now(); }, { capture: true, passive: true }); });
+  function seen() { if (!me || SERVER() || Date.now() - lastSeen < 4 * 60e3 || Date.now() - lastIn > 600e3) return; lastSeen = Date.now(); B().update(me.id, { last_seen: new Date().toISOString() }).catch(function () {}); }
   setInterval(function () { if (!document.hidden) seen(); }, 60e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) seen(); });
   function summarize(people, ev) {
     var by = {}; ev.forEach(function (e) { (by[e.u] = by[e.u] || []).push(e); });
