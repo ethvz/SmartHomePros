@@ -2868,13 +2868,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function onTap(e, layer) {
     if (busy || layer._dragged) return;
     for (let el = e.target; el && el !== layer; el = el.parentNode) {
-      if (el.id && layer._ia[el.id] && visible(el, layer)) {
+      if (el.id && layer._ia && layer._ia[el.id] && visible(el, layer)) {
         const list = layer._ia[el.id].filter(x => x.t === 'tap');
         if (list.length) { e.preventDefault(); e.stopPropagation(); run(list[0], layer, el); return; }
       }
       if (el.tagName === 'A' || el.tagName === 'BUTTON' || (el.tagName === 'INPUT' && !el.classList.contains('hapsw'))) return;   // handled by the board itself
     }
-    const abTap = (layer._ia['ab'] || []).filter(x => x.t === 'tap');
+    const abTap = ((layer._ia || {})['ab'] || []).filter(x => x.t === 'tap');
     if (abTap.length) run(abTap[0], layer);
   }
   function visible(el, layer) {
@@ -2952,7 +2952,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (overlay) frame.appendChild(overlay.layer);
       const sc = scrollerOf(layer);
       if (sc) { sc.style.scrollBehavior = 'auto'; sc.scrollTop = restore ? (restore.v != null ? rScroll(sc, restore.v) : restore.top) : rScroll(sc, sectionTop(t.board, t.section)); requestAnimationFrame(() => { sc.style.scrollBehavior = ''; }); }
-      if (layer._vupdate) layer._vupdate();
+      if (typeof layer._vupdate === 'function') layer._vupdate();
       layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
       navFor(layer);
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} try { alignFlowRow(layer); } catch (e) {}   // (laid out before it shows, not after it lands)
@@ -3904,7 +3904,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const inFlow = FLOW && L.dataset.flow, FS = inFlow ? segs() : [];
     if (inFlow) { const ord = []; FS.forEach(g => { if (ord.indexOf(g.fn) < 0) ord.push(g.fn); }); PAGES = ord.map(fn => PAGES.find(x => x[1] === fn)).filter(Boolean); }
     PAGES.forEach(([t, fn]) => {
-      const hot = [...L.querySelectorAll('.board .hot[data-name^="("]')].find(e => e.id && (L._ia[e.id] || []).some(x => x.t === 'tap' && P.artboards[x.dest] && P.artboards[x.dest].board === fn));
+      const hot = [...L.querySelectorAll('.board .hot[data-name^="("]')].find(e => e.id && ((L._ia || {})[e.id] || []).some(x => x.t === 'tap' && P.artboards[x.dest] && P.artboards[x.dest].board === fn));
       const top = Object.keys(P.artboards).find(k => P.artboards[k].board === fn && P.artboards[k].section == null) || ((P.boards[fn] && P.boards[fn].sections || [])[0] || {}).aid;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-l' + (current && current.board === fn ? ' cur' : ''); b.setAttribute('aria-label', t);
       b.innerHTML = (FOOTIC[fn] || '') + '<span>' + t + '</span>';
@@ -3915,7 +3915,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.addEventListener('click', () => { if (held) { held = false; return; }
         if (inFlow) { const si = FS.findIndex(g => g.fn === fn); if (si < 0) return; if (si === SEG) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; } jumpTo(si, FS[si].ids[0]); return; }
         if (current && current.board === fn) { const i = L._inst; if (i && i.goTo) i.goTo(0); return; }
-        const list = hot ? (L._ia[hot.id] || []).filter(x => x.t === 'tap') : []; if (list.length) run(list[0], L, hot); else if (top) go(top, 'dissolve', 0.3, 'ease-out'); });
+        const list = hot && L._ia ? (L._ia[hot.id] || []).filter(x => x.t === 'tap') : []; if (list.length) run(list[0], L, hot); else if (top) go(top, 'dissolve', 0.3, 'ease-out'); });
       row.appendChild(b); });
     [['Open FAQs', 'FAQs', ''], ['Open the recruiting guide', 'Guide', ''], ['Open the onboarding tool', 'Onboard now', ' g']].forEach(([lab, t, c, ic]) => { const o = L.querySelector('.board [aria-label="' + lab + '"]'); if (!o) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-p' + c; if (ic) { b.innerHTML = ic; b.setAttribute('aria-label', t); } else b.textContent = t; b.addEventListener('click', () => o.click()); hrow.appendChild(b); });
@@ -4521,6 +4521,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const closeQnav = () => { if (!qnav) return; const q = qnav; qnav = null; uiSync(); q.classList.remove('on'); setTimeout(() => q.remove(), 220);
     const ins = qnavInst; qnavInst = null; if (ins && ins.hdrKick) ins.hdrKick(); };   // header's idle timer starts again once the menu closes
   function openQnav(layer, el, anchor) {
+    if (!layer || !layer._ia || !el || !el.isConnected) return false;   // the page closed (a ghost layer) before a hold or tap timer fired: crash report #13
     if (!anchor && el.tagName === 'P' && el.querySelector('.hchev')) { closeQnav(); const ok = openPmenu(layer, el, false); if (ok) haptic('strong'); return ok; }   // header titles: the section menu with previews
     const list = (layer._ia[el.id] || []).filter(x => x.t === 'tap'), dest = list[0] && list[0].dest, ab = dest && P.artboards[dest];
     if (!ab || !P.boards[ab.board]) return false;
@@ -4567,7 +4568,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let pmenu = null, pmT = 0, pmFor = null;
   function closePmenu(instant) { clearTimeout(pmT); const m = pmenu; if (!m) return; pmenu = null; document.documentElement.classList.remove('pm-on'); if (pmFor) pmFor.classList.remove('pm-open'); pmFor = null; clearInterval(m.__iv);
     if (instant) m.remove(); else { m.classList.remove('on'); setTimeout(() => m.remove(), 300); } uiSync(); }
-  function pageOfTitle(layer, el) { const list = (layer._ia[el.id] || []).filter(x => x.t === 'tap'), dest = list[0] && list[0].dest, ab = dest && P.artboards[dest]; return ab && P.boards[ab.board] ? ab.board : null; }
+  function pageOfTitle(layer, el) { if (!layer || !layer._ia) return null; const list = (layer._ia[el.id] || []).filter(x => x.t === 'tap'), dest = list[0] && list[0].dest, ab = dest && P.artboards[dest]; return ab && P.boards[ab.board] ? ab.board : null; }
   function openPmenu(layer, el, hover) {
     const fn = pageOfTitle(layer, el); if (!fn) return false;
     if (pmenu && pmFor === el) return true;
@@ -5019,7 +5020,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (Math.abs(sc.scrollTop - st.y) > 0.5) sc.scrollTop = st.y;
       setTimeout(() => { if (!S) rail.classList.remove('frscrub', 'frsettle'); }, 380);
       sc.__scrub = false; const L = o.layer(); if (L) L.__scrubbing = false; { const la = st.near.a, live = (la && la.isConnected) ? la : (o.fresh && o.fresh(la)) || (o.link && o.link(fresh(st.near.b))) || la; live.click(); }
-      if (L && L._vupdate) setTimeout(() => { if (L._vupdate) L._vupdate(); }, 60);   // (the page may have closed in between)   // (sections flown past load now, once the finger is off)
+      if (L && L._vupdate) setTimeout(() => { if (typeof L._vupdate === 'function') L._vupdate(); }, 60);   // (the page may have closed in between)   // (sections flown past load now, once the finger is off)
       if (L && L._inst && pstackOn() && !PHONE && st.map.indexOf(st.near) >= 0) { const i = L._inst; setTimeout(() => { try { if (i.state.navOpen !== false) withOwner(null, () => i.setState({ navOpen: false })); } catch (_) {} }, 250); } }
     // moves are read from both pointer and touch events at window level, so iPad Safari can't swallow them on the way to the rail
     const p0 = e => X ? e.clientX : e.clientY;

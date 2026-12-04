@@ -2692,7 +2692,7 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="strip"><div class="hbpane" id="hbCall"></div><div class="hbpane" id="hbSpec"></div></div>
         <div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div>
       </div>
-      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=16"></iframe></div></div>
+      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=17"></iframe></div></div>
       <div class="otab hb" data-t="hist"><div class="hx3" id="hbX"><div class="hbpane" id="hbHist"></div><div class="hbpane" id="hbNew"></div><div class="hbpane" id="hbOut"></div></div><div class="hb3pill" id="hb3"><i class="ind"></i><button class="on" data-hb3="0">Historical</button><button data-hb3="1">What’s New</button><button data-hb3="2">Internet Outage</button></div></div>
       <div class="otab hb" data-t="cmp"><div id="hbCmp"></div></div>
       <div class="otab tall hb" data-t="videos" hidden><div id="hbVlib"></div></div>
@@ -2764,7 +2764,7 @@ body.hd3 #gTitle{opacity:0!important}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v444';
+let HW=1376; window.FPV='v445';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -3272,12 +3272,12 @@ const PRB={sensor:[['hero','i_hero'],['specs','i_specs']],sensorv:[['hero','i_he
 const APPF=['Familiar Faces','Home Highlights','AI Video Search','Dark Mode','HomeView','Insights','For You','Energy Insights','Smart Actions','Arming','Customize Home Page','Video Clips'];
 const PR={id:'chime',tab:'hero',sub:0,spec:'f',tip:false};
 const ICO=k=>k.startsWith('p/')?'assets/'+k+'.png':'assets/oc/'+k+'.png';
-function prBar(){const set=SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='chime')?PRB.sensorv:PRB.sensor):PRB[PR.id];
+function prBar(){const set=(SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='chime')?PRB.sensorv:PRB.sensor):PRB[PR.id])||[];   /* (an unknown product id: no tab bar, not a crash) */
   return set.map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="${ICO(ic)}" alt="PreView"></a>`:`<button class="bbtn${(k===PR.tab||(k==='play'&&PR.tab==='videos'))?' on':''}" data-prtab="${k}"><img src="${ICO(ic)}" alt=""></button>`).join('');}
 const VLIB=n=>`<div class="vlib"><div class="eb">Video Library</div><h2>${n} <span>· Coming soon</span></h2><div class="vfil"><b class="on">All</b><b>Features</b><b>Setup</b><b>Demos</b></div><div class="vgrid">`+
  [0,1,2,3,4,5].map(i=>`<div class="vcard" data-toast="Video coming soon"><div class="vthumb"><div class="vplay"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M3 2l15 9-15 9z" fill="#fff"/></svg></div><span class="vdur">0:00</span></div><div class="vmeta"><i></i><i></i></div></div>`).join('')+`</div></div>`;
 $('#ocVlib').outerHTML=VLIB('Vivint Outdoor Camera Pro 3');
-function prSecs(){ const set=SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='chime')?PRB.sensorv:PRB.sensor):PRB[PR.id];
+function prSecs(){ const set=(SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='chime')?PRB.sensorv:PRB.sensor):PRB[PR.id])||[];
   return set.map(x=>x[0]).filter(k=>k!=='cube').map(k=>k==='play'?'videos':k); }
 function secRender(id,t,S){ let src,hot='',clip=null,box=null,tip=null; const door=PR.door;
   if(t==='hero') src=SENS.includes(id)?id:id+'_hero';
@@ -4444,7 +4444,9 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
     g={id:e.pointerId,side,x0:e.clientX,y0:e.clientY,live:false,v:0,lx:e.clientX,lt:performance.now(),m:0}; e.stopPropagation(); },true);
   addEventListener('touchstart',e=>{ if(!g) return; if(e.touches.length>1){ if(g.live) back(g.el); g=null; return; } e.stopPropagation(); },{capture:true,passive:true});
   addEventListener('pointermove',e=>{ if(!g||e.pointerId!==g.id) return; e.stopPropagation(); const dx=e.clientX-g.x0, dy=e.clientY-g.y0, m=g.side==='l'?dx:-dx;
-    if(!g.live){ if(m>8&&Math.abs(dx)>Math.abs(dy)*1.2){ const k=nb(g.side==='r'?1:-1); if(!k){ g=null; return; }
+    /* only a clearly sideways swipe changes product: a thumb scrolling up or down near the edge of an upright phone drifted
+       sideways enough to start it (feedback #15, "the vertical and horizontal flow get mixed up") */
+    if(!g.live){ if(m>14&&Math.abs(dx)>Math.abs(dy)*2.2){ const k=nb(g.side==='r'?1:-1); if(!k){ g=null; return; }
         const r=SR(), st=$('#stage'); g.live=true; g.W=r.width||1; g.Z=(r.width/(st.offsetWidth||1))||1; g.el=pageEl(); peekSet(k,g.side,r);
         if(g.el){ g.el.style.transition='none'; g.el.style.animation='none'; g.el.style.willChange='transform'; } }
       else { if(Math.abs(dy)>12||m<-6) g=null; return; } }
@@ -4453,7 +4455,8 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
   addEventListener('touchmove',e=>{ if(!g) return; e.stopPropagation(); if(g.live&&e.cancelable) e.preventDefault(); },{capture:true,passive:false});
   const end=e=>{ if(!g||e.pointerId!==g.id) return; e.stopPropagation(); const G=g; g=null; if(raf){ cancelAnimationFrame(raf); raf=0; } if(!G.live) return;
     const m=G.side==='l'?e.clientX-G.x0:G.x0-e.clientX, v=G.side==='l'?G.v:-G.v;
-    if(e.type==='pointerup'&&(m>=G.W*.24||(v>.6&&m>48))) commit(G.side); else back(G.el); };
+    const dy=Math.abs(e.clientY-G.y0);
+    if(e.type==='pointerup'&&dy<m*.6&&(m>=G.W*.24||(v>.6&&m>48))) commit(G.side); else back(G.el); };
   addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
   /* a swipe that moved never counts as a tap on what was under the finger */
   addEventListener('click',e=>{ if(busy&&!inNav){ e.stopPropagation(); e.preventDefault(); } },true); }
@@ -5676,9 +5679,13 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
 
 /* Home view toggle: Grid | 3D Home */
 { const pg=$('#p-home'), pill=$('#hmode'), box=$('#tour3d');
+  /* the green underline sits under the chosen format, whatever its width (a const arrow, not a block-level function
+     declaration: Safari ran a hoisted copy of that outside this block, where pill does not exist - crash report #14) */
+  const uline=()=>{ if(!pill) return; const on=pill.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42);
+    pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
-    pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); if(typeof uline==='function') uline();
-    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=80&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
+    pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
+    if(d3&&!box.firstChild){ const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=81&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); } };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the view pill sits in a bottom corner; the category pill stays centred unless that would touch it,
@@ -5693,9 +5700,6 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
       pill.style.left=(cx-cw/2-G-pw).toFixed(1)+'px'; uline(); return; }
     pill.style.left=''; uline(); bar.style.setProperty('--hmw',pill.offsetWidth+'px');
     if(mid+cw/2<=hi&&mid-cw/2>=lo) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx', Math.max(cw/2+8,(lo+hi)/2)+'px'); };
-  /* the green underline sits under the chosen format, whatever its width */
-  function uline(){ const on=pill.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42);
-    pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); }
   addEventListener('resize',place); new ResizeObserver(place).observe($('#bar')); [0,120,400,700,1200].forEach(t=>setTimeout(place,t));
   $('#barRight').addEventListener('transitionend',place);
   new MutationObserver(place).observe($('#bar'),{attributes:true,attributeFilter:['class']});

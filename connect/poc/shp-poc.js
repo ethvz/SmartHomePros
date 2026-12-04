@@ -689,6 +689,8 @@
     function rngName() { return R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase(); }
     function draw() {
       CI = 0;
+      /* errors with nothing to fix ("Script error." the browser hides, wallet / extension scripts, ResizeObserver notes) left out; older app copies still sent them */
+      if (X && X.errs) X.errs = X.errs.filter(function (r) { return !/^Script error\.?( · :0)?$|ResizeObserver loop|ethereum|web3|extension:|webkit-masked-url/i.test(String(r.k || '')); });
       var x = X, P = x.people || [], from = dayStr(days), act = P.filter(function (r) { return r.last && r.last >= from; }).length;
       var tot = (x.apps || []).reduce(function (a, r) { return a + (+r.ms || 0); }, 0), ss = +x.sess || 0;
       var now = P.filter(function (r) { return r.p.lastSeen && Date.now() - r.p.lastSeen < 10 * 60e3; }).length;
