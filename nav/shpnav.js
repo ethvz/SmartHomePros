@@ -599,6 +599,7 @@
     links: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
     set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
@@ -620,6 +621,7 @@
       { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
+      { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'links', n: 'Quick links', go: go('links') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
@@ -830,6 +832,7 @@
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
     ann: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
+    forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -845,7 +848,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal'];
+  var RFIX = ['con', 'cal', 'forum'];
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -944,7 +947,7 @@
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
   function embOpen(k, t) {
-    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'ann')) return; }
+    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann')) return; }
     embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
@@ -1092,6 +1095,7 @@
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railKeys().map(function (k) {
           if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
           if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
+          if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
           var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
           return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
             + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
@@ -1113,7 +1117,7 @@
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
-      var dk = t.classList.contains('shpn-rcal') ? 'cal' : t.classList.contains('shpn-rcon') ? 'calls' : t.classList.contains('shpn-rann') ? 'ann' : '';
+      var dk = t.classList.contains('shpn-rcal') ? 'cal' : t.classList.contains('shpn-rcon') ? 'calls' : t.classList.contains('shpn-rfm') ? 'forum' : t.classList.contains('shpn-rann') ? 'ann' : '';
       if (dk) { e.preventDefault(); if (APP === 'home') homePg(dk); else embOpen(dk); return; }   /* Contacts / Calendar / Announcements open over the app (the Dashboard's own pages); tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -1140,17 +1144,18 @@
   function railReorder() { var box = rail && (rail.querySelector('.shpn-rscr') || rail.querySelector('.shpn-rapps')); if (!box) return;
     railKeys().forEach(function (k) { var el = box.querySelector('[data-ra="' + k + '"]'); if (el) box.appendChild(el); }); railCache(); }
   /* the Dashboard itself: Contacts, Calendar and Announcements open its own pages right here (tap again to close) */
-  function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
+  function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.fm.on') ? 'forum' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
   function homePg(k) {
     var now = homeNow(); shpClose();
     if (now === 'ann') { var x = document.querySelector('.annx.on .x'); if (x) x.click(); }
     else if (now === 'calls') { if (window.shpcContacts) shpcContacts.close(); }
+    else if (now === 'forum') { if (window.shpcForum) shpcForum.close(); }
     else if (now === 'cal') { if (window.shpcWidget) shpcWidget.close(); }
     if (now === k) return;
     setTimeout(function () { if (k === 'ann') { if (window.shpcAnn) shpcAnn(); } else if (window.shpcPage) shpcPage.open(k); }, now ? 380 : 0);
   }
   function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow();
-    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['ann', '.shpn-rann']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) b.classList.toggle('shpn-rlit', k === p[0]); }); }
+    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm'], ['ann', '.shpn-rann']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) b.classList.toggle('shpn-rlit', k === p[0]); }); }
   /* new announcements: a count on the bell (the Dashboard keeps shpc_annn) */
   function annBadge() { if (!rail) return; var n = 0; try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
     var b = rail.querySelector('.shpn-rann'), i = b && b.querySelector('.shpn-rbdg'); if (!i) return; var t = n ? (n > 9 ? '9+' : String(n)) : '';

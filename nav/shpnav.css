@@ -492,14 +492,14 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 .shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
-html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
+html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
 html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
   font: 700 10.5px/17px 'Vivint Sans', Helvetica, Arial, sans-serif; font-style: normal; text-align: center; pointer-events: none; }
 .shpn-rann .shpn-rbdg:empty { display: none; }
-html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */

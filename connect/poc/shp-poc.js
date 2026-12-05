@@ -28,7 +28,7 @@
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', sort: '<path d="M4 7h11M4 12h7M4 17h4M17 9v9M14 15l3 3 3-3"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
     clip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>',
     img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>', doc: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
-    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>', flag: '<path d="M5.5 21V4M5.5 4.5H17l-2.2 4 2.2 4H5.5"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>', bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
     bug: '<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 7v13M9 7a3 3 0 0 1 6 0M3.5 13h4M16.5 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
@@ -72,12 +72,13 @@
     { k: 'me', n: 'My FP+', sz: 'm', i: 'bolt', d: 'Today, week, month and year' },
     { k: 'watch', n: 'Watch list', sz: 'm', i: 'eye', d: 'Reps you follow' },
     { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
-    { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 }
+    { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
+    { k: 'forum', n: 'Forum', sz: 'm', i: 'chat', d: 'Ask the team, answer each other' }
   ];
   var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['cal', 'calls'];
+  var EVERY = ['cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   function hidden() {
@@ -213,11 +214,11 @@
   }
 
   /* ---------- state ---------- */
-  var S = { stats: null, watch: [], ann: [], team: [] };
+  var S = { stats: null, watch: [], ann: [], team: [], forum: [] };
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
-    return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([])]).then(function (r) {
-      S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
+    return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([]), D.forum().then(null, function () { return []; })]).then(function (r) {
+      S.forum = r[4] || []; S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
       return Promise.all(r[1].map(function (id) { return Promise.all([D.person(id), D.stats(id)]); })).then(function (w) {
         S.watch = w.map(function (x) { return { p: x[0], s: x[1] }; }).filter(function (x) { return x.p; });
         var reps = r[3].filter(function (p) { return p.role === 'rep'; });
@@ -255,6 +256,15 @@
         return '<div class="pz-ar' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '"><i></i><span><b>' + esc(x.title) + '</b><small>' + esc(x.fromName) + ' · ' + ago(x.t) + '</small></span></div>';
       }).join('') + '</div>';
     },
+    forum: function (sz) {
+      /* the hottest posts (connect/forum.js opens the page; a row opens its post) */
+      var l = S.forum.slice().sort(function (a, b) { return (b.score - a.score) + (b.t - a.t) / 432e5; }), n = sz === 's' ? 1 : sz === 'm' ? 3 : 7, wt = function (i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span></div>'; };   /* (real posts: no Sample tag) */
+      if (sz === 's') return wt('chat', 'Forum') + '<div class="pz-big"><b>' + S.forum.length + '</b><small>' + (S.forum.length === 1 ? 'Post' : 'Posts') + '</small></div>' + (l[0] ? '<div class="pz-sub ell">' + esc(l[0].title) + '</div>' : '');
+      if (!l.length) return wt('chat', 'Forum') + '<div class="pz-empty">' + ic('plus') + '<span>Ask the first question</span></div>';
+      return wt('chat', 'Forum') + '<div class="pz-fml">' + l.slice(0, n).map(function (x) {
+        return '<div class="pz-fmr" data-wa="fp:' + x.id + '"><b class="' + (x.score < 0 ? 'neg' : '') + '">' + x.score + '</b><span><b>' + esc(x.title) + '</b><small>' + esc(first(x.by.n)) + ' · ' + x.n + (x.n === 1 ? ' comment' : ' comments') + ' · ' + ago(x.t) + '</small></span></div>';
+      }).join('') + '</div>';
+    },
     team: function (sz) {
       var t = S.team.slice().sort(function (a, b) { return b.s.mtd - a.s.mtd; }), mx = t[0] ? Math.max(1, t[0].s.mtd) : 1, n = sz === 's' ? 3 : sz === 'm' ? 4 : 9;
       return wt('trophy', 'Team board · MTD') + '<div class="pz-tb' + (sz === 's' ? ' sm' : '') + '">' + t.slice(0, n).map(function (x, i) {
@@ -290,8 +300,11 @@
         return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
     },
-    team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); }
+    team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); },
+    forum: function () { return ''; }   /* (never enlarged: the widget opens the Forum page, index.html openOv) */
   };
+  /* the Forum page loaded or changed its posts (connect/forum.js): the widget follows */
+  window.shpcForumChanged = function (l) { S.forum = l || []; if (window.SHPW) $$('.pzw[data-k="forum"]', grid).forEach(window.SHPW.render); };
 
   /* attachments on a post: photos as thumbnails, other files as chips; each opens in a new tab */
   function safeUrl(u) { return /^(https:\/\/|data:(image|video|application|text)\/)/.test(u || '') ? u : ''; }
@@ -499,7 +512,7 @@
     var faces = window.SHPW && window.SHPW.faces; if (!faces) return;
     Object.keys(FACE).forEach(function (k) { faces[k] = FACE[k]; });
     var first = grid.firstElementChild;
-    WDEF.forEach(function (w) { if (!allowed(w)) return; grid.insertBefore(mk(w), first); });
+    WDEF.forEach(function (w) { if (!allowed(w)) return; if (w.k === 'forum') grid.appendChild(mk(w)); else grid.insertBefore(mk(w), first); });
     try { var o = JSON.parse(ls('shpc_order') || 'null'); if (o && window.shpcOrder) window.shpcOrder(o); } catch (e) {}
     var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; });
     refresh(); if (window.shpcFit) window.shpcFit();
@@ -867,13 +880,14 @@
   }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), insOn = false;
-    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k === 'ins'; ins.hidden = k !== 'ins'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), insOn = false;
+    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; ls('shpc_atab', k);
+      if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
       if (k === 'ins' && !insOn) { insOn = true; insightsView(ins, st, ALL); } var pn = $('.pn', s); if (pn) pn.scrollTop = 0; }
     var kp = $('.pz-akp', s), list = $('.pz-alist', s);
     function load() { return Promise.all([D.usage(ALL), D.insights(7).then(null, function () { return null; })]).then(function (r) {
@@ -938,7 +952,7 @@
       if (e.target.closest('.pz-sortb')) { sortMenu(!sw.classList.contains('on')); return; }
       var so = e.target.closest('[data-sort]'); if (so) { sortMenu(false); setSort(so.dataset.sort); return; }
       var at = e.target.closest('[data-atab]'); if (at) { tab(at.dataset.atab); return; }
-      if (e.target.closest('.pz-ains')) return;
+      if (e.target.closest('.pz-ains, .pz-arep')) return;
       var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { var su = st.noTime ? 'used' : 'time'; st.f = 'all'; setSort(st.sort === su ? 'active' : su); return; }
       if (f) { st.f = st.f === f.dataset.f ? 'all' : f.dataset.f; draw(); return; }
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
@@ -954,7 +968,9 @@
         change(uid, { disabled: true }, first(p.n) + ' can no longer sign in');
       }
     });
-    load(); if (ls('shpc_atab') === 'ins') tab('ins');
+    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep');
+    /* open forum reports: a count on the Reports tab */
+    if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && !peo.hidden) load(); }, 60e3);
   }
 
@@ -1488,6 +1504,7 @@
     if (p === 'account') return accountPage();
     if (p === 'admin') return lv() >= 1 && adminPage();
     if (p === 'insights') { if (lv() < 1) return; ls('shpc_atab', 'ins'); return adminPage(); }
+    if (p === 'reports') { if (lv() < 1) return; ls('shpc_atab', 'rep'); return adminPage(); }
     if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
     if (p === 'sendfb') return feedbackSheet();
     if (p === 'newann') return newAnn();
@@ -1503,7 +1520,7 @@
   var EMB = /[?&]embed=/.test(location.search);
   function embed() {
     var seen = false, idle = 0, post = function (m) { try { parent.postMessage(m, location.origin); } catch (e) {} };
-    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .evp.on, .annx.on, .story.on'); };
+    var anyOn = function () { return !!$('.gmenu.on, .pz-sh.on, .sheet.on, .drawer.on, .soc-v, .wov.on, .mc.on, .fm.on, .evp.on, .annx.on, .story.on'); };
     function open(k, gy, t) {
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
@@ -1513,6 +1530,9 @@
       else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: the Dashboard's own full pages */
         if ($('.gmenu.on')) window.shpcGear();
         var tries = 0, go = function () { if (window.shpcPage && (k !== 'calls' || window.shpcContacts)) shpcPage.open(k); else if (++tries < 40) setTimeout(go, 75); }; go(); }
+      else if (k === 'forum') {   /* the nav bar's Forum */
+        if ($('.gmenu.on')) window.shpcGear();
+        var tf = 0, gf = function () { if (window.shpcForum) shpcForum.open(); else if (++tf < 40) setTimeout(gf, 75); }; gf(); }
       else if (k === 'ann') {   /* the nav bar's bell: every announcement (tap one to open it) */
         if ($('.gmenu.on')) window.shpcGear();
         var tr = 0, ga = function () { if (window.shpcAnn) { if (!$('.annx.on')) shpcAnn(); } else if (++tr < 40) setTimeout(ga, 75); }; ga(); }
@@ -1521,7 +1541,7 @@
     function hideAll() {
       if ($('.gmenu.on')) window.shpcGear();
       [].forEach.call(document.querySelectorAll('.pz-sh.on .x, .sheet.on .x, .sheet.on [data-close], .drawer.on .x, .evp.on .scrim, .story.on .x, .annx.on .x'), function (x) { x.click(); });
-      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); } catch (e) {}
+      try { if (window.shpcWidget) shpcWidget.close(true); if (window.shpcContacts) shpcContacts.close(); if (window.shpcForum) shpcForum.close(); } catch (e) {}
     }
     setInterval(function () {
       if (anyOn()) { seen = true; idle = 0; return; }

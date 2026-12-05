@@ -121,6 +121,12 @@ On `main` everything ships and auto-pushes as described below.
   app state, and sends crashes by itself (script errors, and an app that closed on screen); rpc `shp_feedback`, table `feedback`.
   Settings > Feedback (admins and owners) lists them; owners Approve builds. The scheduled task `shp-feedback` (hourly) fixes
   crashes and ships them, builds ideas on `feedback/<id>` branches, notifies Ethan, and ships only rows he approved.
+  Forum (dev branch, not shipped): `connect/forum.js` + `forum.css` (`window.shpcForum`), a Reddit-style page for everyone: feed
+  (Hot / New / Top, topics), posts, comments with one level of replies, up / down votes, profiles (karma, posts), report (profanity,
+  inappropriate, false claim, other). Authors delete their own; managers and up delete anything and settle reports in Admin > Reports
+  (`shpcForum.reports`). Opens from the side bar's Forum button (`.shpn-rfm`, over the apps via `embed=forum`), the Dashboard menu and
+  the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
+  (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after

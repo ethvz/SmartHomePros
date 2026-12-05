@@ -169,7 +169,30 @@
     socStats: function (days) { var from = Date.now() - (days || 30) * 864e5; return Promise.resolve(socStatsOf(get('soshare', []).filter(function (x) { return Date.parse(x.at) >= from; }))); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
-    socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); }
+    socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); },
+    /* forum (this device only without a server): { p: posts, c: comments, v: votes, r: reports, n: next id } */
+    fm: function () { var f = get('fm', null); return f && f.p ? f : { p: [], c: [], v: [], r: [], n: 1 }; },
+    fmList: function () { var f = LOCAL.fm(); return Promise.resolve({ posts: f.p.slice(), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
+    fmThread: function (id) { var f = LOCAL.fm(); return Promise.resolve({ post: f.p.filter(function (x) { return x.id === id; })[0] || null, comments: f.c.filter(function (x) { return x.post === id; }), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
+    fmPost: function (row) { var f = LOCAL.fm(); row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; row.comments = 0; f.p.push(row); put('fm', f); return Promise.resolve(row); },
+    fmComment: function (row) { var f = LOCAL.fm(), po = f.p.filter(function (x) { return x.id === row.post; })[0]; if (!po) return Promise.reject(err('That post is gone'));
+      row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; f.c.push(row); po.comments = (po.comments || 0) + 1; put('fm', f); return Promise.resolve(row); },
+    fmVote: function (kind, id, v) { var f = LOCAL.fm(), t = (kind === 'post' ? f.p : f.c).filter(function (x) { return x.id === id; })[0]; if (!t) return Promise.reject(err('That is gone'));
+      var old = f.v.filter(function (x) { return x.user_id === me.id && x.kind === kind && x.target === id; })[0], was = old ? old.v : 0;
+      f.v = f.v.filter(function (x) { return x !== old; }); if (v) f.v.push({ user_id: me.id, kind: kind, target: id, v: v }); t.score = (t.score || 0) + v - was; put('fm', f); return Promise.resolve(); },
+    fmDel: function (kind, id) { var f = LOCAL.fm(), gone = [];
+      if (kind === 'post') { f.p = f.p.filter(function (x) { return x.id !== id; }); f.c = f.c.filter(function (x) { return x.post !== id; }); }
+      else { var c = f.c.filter(function (x) { return x.id === id; })[0]; if (c) { gone = f.c.filter(function (x) { return x.id === id || x.parent === id; }).map(function (x) { return x.id; });
+        f.c = f.c.filter(function (x) { return gone.indexOf(x.id) < 0; }); var po = f.p.filter(function (x) { return x.id === c.post; })[0]; if (po) po.comments = Math.max(0, (po.comments || 0) - gone.length); } }
+      f.r.forEach(function (r) { if (r.status === 'open' && ((r.kind === kind && r.target === id) || (kind === 'post' && r.post === id) || (r.kind === 'comment' && gone.indexOf(r.target) >= 0))) { r.status = 'removed'; r.handled_by = me.id; r.handled_at = new Date().toISOString(); } });
+      put('fm', f); return Promise.resolve(); },
+    fmReport: function (o) { var f = LOCAL.fm(), t = (o.kind === 'post' ? f.p : f.c).filter(function (x) { return x.id === o.target; })[0]; if (!t) return Promise.reject(err('That is gone'));
+      if (f.r.some(function (r) { return r.status === 'open' && r.reporter === me.id && r.kind === o.kind && r.target === o.target; })) return Promise.resolve();
+      f.r.push({ id: f.n++, created_at: new Date().toISOString(), reporter: me.id, kind: o.kind, target: o.target, post: o.kind === 'post' ? t.id : t.post, about: t.author, reason: o.reason, note: o.note || '', snap: (t.title ? t.title + '\n' : '') + (t.body || ''), status: 'open' });
+      put('fm', f); return Promise.resolve(); },
+    fmReports: function () { return Promise.resolve(LOCAL.fm().r.slice().reverse()); },
+    fmReportSet: function (id, status) { var f = LOCAL.fm(); f.r.forEach(function (r) { if (r.id === id) { r.status = status; r.handled_by = me.id; r.handled_at = new Date().toISOString(); } }); put('fm', f); return Promise.resolve(); },
+    fmUser: function (uid) { var f = LOCAL.fm(); return Promise.resolve({ posts: f.p.filter(function (x) { return x.author === uid; }), comments: f.c.filter(function (x) { return x.author === uid; }) }); }
   };
 
   /* =====================================================================================================================
@@ -278,6 +301,20 @@
     socLaySave: function (lib, o) { return SB.rest('social_layout?on_conflict=lib', { method: 'POST', body: { lib: lib, hide: o.hide || [], ord: o.ord || [], updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' })
       .then(null, function (e) { if (/social_layout|relation|404/i.test(e.message)) throw err('Editing the library needs the latest database update (supabase.sql).'); throw e; }); },
     /* an attachment: into the ann-files bucket under a random name; its public address comes back */
+    /* forum: tables forum_posts / forum_comments / forum_votes / forum_reports (supabase.sql). Scores and comment counts are kept by the database */
+    fmMissing: function (e) { if (/forum_|schema cache|does not exist|404/i.test(e.message || '')) throw err('The forum needs the latest database update (supabase.sql).'); throw e; },
+    fmList: function () { return Promise.all([SB.rest('forum_posts?select=*&order=created_at.desc&limit=300'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { posts: r[0] || [], votes: r[1] || [] }; }, SB.fmMissing); },
+    fmThread: function (id) { return Promise.all([SB.rest('forum_posts?select=*&id=eq.' + (+id)), SB.rest('forum_comments?select=*&post=eq.' + (+id) + '&order=created_at.asc&limit=1000'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { post: (r[0] || [])[0] || null, comments: r[1] || [], votes: r[2] || [] }; }, SB.fmMissing); },
+    fmPost: function (row) { return SB.rest('forum_posts', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
+    fmComment: function (row) { return SB.rest('forum_comments', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
+    fmVote: function (kind, id, v) {
+      return v ? SB.rest('forum_votes?on_conflict=user_id,kind,target', { method: 'POST', body: { user_id: me.id, kind: kind, target: +id, v: v }, prefer: 'resolution=merge-duplicates,return=minimal' })
+        : SB.rest('forum_votes?user_id=eq.' + me.id + '&kind=eq.' + kind + '&target=eq.' + (+id), { method: 'DELETE' }); },
+    fmDel: function (kind, id) { return SB.rest((kind === 'post' ? 'forum_posts' : 'forum_comments') + '?id=eq.' + (+id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('You can’t delete that'); }); },
+    fmReport: function (o) { return SB.rest('rpc/shp_forum_report', { method: 'POST', body: { p_kind: o.kind, p_target: +o.target, p_reason: o.reason, p_note: o.note || '' } }).then(null, SB.fmMissing); },
+    fmReports: function () { return SB.rest('forum_reports?select=*&order=created_at.desc&limit=300').then(function (r) { return r || []; }, SB.fmMissing); },
+    fmReportSet: function (id, status) { return SB.rest('forum_reports?id=eq.' + (+id), { method: 'PATCH', body: { status: status }, prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Not allowed'); }); },
+    fmUser: function (uid) { return Promise.all([SB.rest('forum_posts?select=*&author=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=100'), SB.rest('forum_comments?select=id,score,post&author=eq.' + encodeURIComponent(uid) + '&limit=2000')]).then(function (r) { return { posts: r[0] || [], comments: r[1] || [] }; }, SB.fmMissing); },
     upload: function (f) {
       var ext = (/\.([A-Za-z0-9]{1,6})$/.exec(f.name || '') || [, f.type === 'image/jpeg' ? 'jpg' : 'bin'])[1].toLowerCase();
       var path = 'a/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '.' + ext;
@@ -538,6 +575,37 @@
     usage: function (everyone) {
       flush();
       return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
-    }
+    },
+    /* ---------- forum: questions and answers for everyone, Reddit style. Posts have a topic, a score (up minus down votes) and comments
+       (one level of replies). Everyone posts, votes and reports; managers and up delete anything, authors their own; reports go to the
+       Admin dashboard. Ids are numbers. */
+    FORUM_TOPICS: [['general', 'General'], ['sales', 'Sales'], ['recruiting', 'Recruiting'], ['products', 'Products'], ['wins', 'Wins']],
+    FORUM_REASONS: [['profanity', 'Profanity'], ['inappropriate', 'Inappropriate'], ['false', 'False claim'], ['other', 'Something else']],
+    forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },
+    _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },
+    _fmVotes: function (v) { var o = {}; (v || []).forEach(function (x) { o[x.kind + ':' + x.target] = x.v; }); return o; },
+    _fmPost: function (x, l, my) { return { id: x.id, t: Date.parse(x.created_at), topic: x.topic || 'general', title: x.title || '', body: x.body || '', score: +x.score || 0, n: +x.comments || 0, by: D._fmWho(l, x.author),
+      my: my['post:' + x.id] || 0, mine: x.author === me.id, canDel: x.author === me.id || D.forumMod() }; },
+    forum: function () { return Promise.all([B().fmList(), rows()]).then(function (r) { var my = D._fmVotes(r[0].votes); return (r[0].posts || []).map(function (x) { return D._fmPost(x, r[1], my); }); }); },
+    forumThread: function (id) { return Promise.all([B().fmThread(+id), rows()]).then(function (r) { if (!r[0].post) throw err('That post was removed'); var my = D._fmVotes(r[0].votes);
+      return { post: D._fmPost(r[0].post, r[1], my), comments: (r[0].comments || []).map(function (c) { return { id: c.id, post: c.post, parent: c.parent || null, t: Date.parse(c.created_at), body: c.body || '', score: +c.score || 0, by: D._fmWho(r[1], c.author),
+        my: my['comment:' + c.id] || 0, mine: c.author === me.id, canDel: c.author === me.id || D.forumMod() }; }) }; }); },
+    forumPost: function (a) { var t = String(a.title || '').trim().replace(/\s+/g, ' '), b = String(a.body || '').trim();
+      if (t.length < 3) return Promise.reject(err('Add a title')); if (t.length > 140) return Promise.reject(err('Keep the title under 140 characters')); if (b.length > 4000) return Promise.reject(err('That is too long'));
+      var tp = D.FORUM_TOPICS.some(function (x) { return x[0] === a.topic; }) ? a.topic : 'general';
+      return B().fmPost({ author: me.id, topic: tp, title: t, body: b }).then(function (r) { D.track('forum-post'); return r; }); },
+    forumComment: function (post, body, parent) { var b = String(body || '').trim(); if (!b) return Promise.reject(err('Write something first')); if (b.length > 2000) return Promise.reject(err('That is too long'));
+      var row = { author: me.id, post: +post, body: b }; if (parent) row.parent = +parent; return B().fmComment(row).then(function (r) { D.track('forum-reply'); return r; }); },
+    forumVote: function (kind, id, v) { return B().fmVote(kind === 'comment' ? 'comment' : 'post', +id, v > 0 ? 1 : v < 0 ? -1 : 0); },
+    forumRemove: function (kind, id) { return B().fmDel(kind === 'comment' ? 'comment' : 'post', +id).then(function () { D.track('forum-del'); }); },
+    forumReport: function (kind, id, reason, note) { if (!D.FORUM_REASONS.some(function (x) { return x[0] === reason; })) return Promise.reject(err('Pick a reason'));
+      return B().fmReport({ kind: kind === 'comment' ? 'comment' : 'post', target: +id, reason: reason, note: String(note || '').trim().slice(0, 500) }).then(function () { D.track('forum-report'); }); },
+    forumReports: function () { if (!D.forumMod()) return Promise.resolve([]);
+      return Promise.all([B().fmReports(), rows()]).then(function (r) { return (r[0] || []).map(function (x) { return { id: x.id, t: Date.parse(x.created_at), kind: x.kind, target: x.target, post: x.post, reason: x.reason, note: x.note || '', snap: x.snap || '', status: x.status || 'open',
+        by: D._fmWho(r[1], x.reporter), about: D._fmWho(r[1], x.about), handler: x.handled_by ? D._fmWho(r[1], x.handled_by) : null }; }); }); },
+    forumReportSet: function (id, status) { if (!D.forumMod()) return Promise.reject(err('Only managers and up')); return B().fmReportSet(+id, status === 'open' ? 'open' : 'dismissed'); },
+    forumProfile: function (uid) { return Promise.all([B().fmUser(uid), rows(), B().fmList()]).then(function (r) { var my = D._fmVotes(r[2].votes), k = 0;
+      (r[0].posts || []).forEach(function (x) { k += +x.score || 0; }); (r[0].comments || []).forEach(function (x) { k += +x.score || 0; });
+      return { p: D._fmWho(r[1], uid), karma: k, nPosts: (r[0].posts || []).length, nComments: (r[0].comments || []).length, posts: (r[0].posts || []).map(function (x) { return D._fmPost(x, r[1], my); }).sort(function (a, b) { return b.t - a.t; }) }; }); }
   };
 })();

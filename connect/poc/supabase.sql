@@ -488,3 +488,187 @@ begin
 end $$;
 revoke all on function public.shp_feedback(jsonb) from public, anon;
 grant execute on function public.shp_feedback(jsonb) to authenticated;
+
+-- ---------- Forum (Dashboard > Forum): questions and answers for everyone, Reddit style ----------
+-- Everyone signed in reads, posts, comments (one level of replies), votes up or down and reports. Authors delete their own;
+-- managers and up delete anything. Scores and comment counts are kept here by triggers, never taken from the device.
+-- Reports (profanity, inappropriate, false claim, other) are read by managers and up in the Admin dashboard.
+create table if not exists public.forum_posts (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  author uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  topic text not null default 'general' check (topic in ('general','sales','recruiting','products','wins')),
+  title text not null check (length(btrim(title)) between 3 and 140),
+  body text not null default '' check (length(body) <= 4000),
+  score int not null default 0,
+  comments int not null default 0
+);
+create index if not exists forum_posts_new on public.forum_posts (created_at desc);
+create index if not exists forum_posts_author on public.forum_posts (author);
+create table if not exists public.forum_comments (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  post bigint not null references public.forum_posts(id) on delete cascade,
+  parent bigint references public.forum_comments(id) on delete cascade,
+  author uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  body text not null check (length(btrim(body)) between 1 and 2000),
+  score int not null default 0
+);
+create index if not exists forum_comments_post on public.forum_comments (post, created_at);
+create index if not exists forum_comments_author on public.forum_comments (author);
+create table if not exists public.forum_votes (
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('post','comment')),
+  target bigint not null,
+  v smallint not null check (v in (-1, 1)),
+  primary key (user_id, kind, target)
+);
+create index if not exists forum_votes_target on public.forum_votes (kind, target);
+create table if not exists public.forum_reports (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  reporter uuid references public.profiles(id) on delete set null,
+  kind text not null check (kind in ('post','comment')),
+  target bigint not null,
+  post bigint,                                   -- the post it is (or is under), to open it from the Admin dashboard
+  about uuid references public.profiles(id) on delete set null,   -- who wrote the reported words
+  reason text not null check (reason in ('profanity','inappropriate','false','other')),
+  note text not null default '' check (length(note) <= 500),
+  snap text not null default '',                 -- the words as they were when reported (kept after a delete)
+  status text not null default 'open' check (status in ('open','removed','dismissed')),
+  handled_by uuid references public.profiles(id) on delete set null,
+  handled_at timestamptz
+);
+create index if not exists forum_reports_open on public.forum_reports (status, created_at desc);
+
+alter table public.forum_posts enable row level security;
+alter table public.forum_comments enable row level security;
+alter table public.forum_votes enable row level security;
+alter table public.forum_reports enable row level security;
+revoke all on public.forum_posts, public.forum_comments, public.forum_votes, public.forum_reports from anon, authenticated;
+grant select, delete on public.forum_posts to authenticated;
+grant insert (author, topic, title, body) on public.forum_posts to authenticated;
+grant select, delete on public.forum_comments to authenticated;
+grant insert (author, post, parent, body) on public.forum_comments to authenticated;
+grant select, insert, update, delete on public.forum_votes to authenticated;
+grant select on public.forum_reports to authenticated;
+grant update (status) on public.forum_reports to authenticated;
+
+drop policy if exists "read forum posts" on public.forum_posts;
+create policy "read forum posts" on public.forum_posts for select to authenticated using (public.my_role() is not null);
+drop policy if exists "add forum posts" on public.forum_posts;
+create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
+drop policy if exists "delete forum posts" on public.forum_posts;
+create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.my_role() in ('manager','admin','owner'));
+drop policy if exists "read forum comments" on public.forum_comments;
+create policy "read forum comments" on public.forum_comments for select to authenticated using (public.my_role() is not null);
+drop policy if exists "add forum comments" on public.forum_comments;
+create policy "add forum comments" on public.forum_comments for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
+drop policy if exists "delete forum comments" on public.forum_comments;
+create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.my_role() in ('manager','admin','owner'));
+drop policy if exists "own forum votes" on public.forum_votes;
+create policy "own forum votes" on public.forum_votes for all to authenticated using (user_id = auth.uid() and public.my_role() is not null) with check (user_id = auth.uid() and public.my_role() is not null);
+drop policy if exists "managers read forum reports" on public.forum_reports;
+create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','admin','owner'));
+drop policy if exists "managers settle forum reports" on public.forum_reports;
+create policy "managers settle forum reports" on public.forum_reports for update to authenticated
+  using (public.my_role() in ('manager','admin','owner')) with check (public.my_role() in ('manager','admin','owner'));
+
+-- new posts and comments: start at zero, a daily limit, and a reply to a reply hangs under the same first comment
+create or replace function public.forum_guard() returns trigger language plpgsql security definer set search_path = public as $$
+declare par public.forum_comments;
+begin
+  if tg_table_name = 'forum_posts' then
+    if (select count(*) from public.forum_posts where author = new.author and created_at > now() - interval '1 day') >= 30 then raise exception 'That is a lot of posts for one day. Try again tomorrow.'; end if;
+    new.score := 0; new.comments := 0; new.created_at := now();
+  else
+    if (select count(*) from public.forum_comments where author = new.author and created_at > now() - interval '1 day') >= 300 then raise exception 'That is a lot of comments for one day. Try again tomorrow.'; end if;
+    if not exists (select 1 from public.forum_posts where id = new.post) then raise exception 'That post was removed'; end if;
+    if new.parent is not null then
+      select * into par from public.forum_comments where id = new.parent;
+      if par.id is null or par.post <> new.post then raise exception 'That comment was removed'; end if;
+      if par.parent is not null then new.parent := par.parent; end if;
+    end if;
+    new.score := 0; new.created_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists forum_guard on public.forum_posts;
+create trigger forum_guard before insert on public.forum_posts for each row execute function public.forum_guard();
+drop trigger if exists forum_guard on public.forum_comments;
+create trigger forum_guard before insert on public.forum_comments for each row execute function public.forum_guard();
+-- a post's comment count
+create or replace function public.forum_count() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then update public.forum_posts set comments = comments + 1 where id = new.post; return new; end if;
+  update public.forum_posts set comments = greatest(0, comments - 1) where id = old.post; return old;
+end $$;
+drop trigger if exists forum_count on public.forum_comments;
+create trigger forum_count after insert or delete on public.forum_comments for each row execute function public.forum_count();
+-- a vote moves the score of what it is on (one vote per person per post or comment; changing or removing it is counted too)
+create or replace function public.forum_vote() returns trigger language plpgsql security definer set search_path = public as $$
+declare d int; k text; t bigint; n int;
+begin
+  if tg_op = 'INSERT' then d := new.v; k := new.kind; t := new.target;
+  elsif tg_op = 'UPDATE' then
+    if new.kind <> old.kind or new.target <> old.target or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
+    d := new.v - old.v; k := new.kind; t := new.target;
+  else d := -old.v; k := old.kind; t := old.target; end if;
+  if d <> 0 then
+    if k = 'post' then update public.forum_posts set score = score + d where id = t;
+    else update public.forum_comments set score = score + d where id = t; end if;
+    get diagnostics n = row_count;
+    if n = 0 and tg_op = 'INSERT' then raise exception 'That was removed'; end if;
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+drop trigger if exists forum_vote on public.forum_votes;
+create trigger forum_vote after insert or update or delete on public.forum_votes for each row execute function public.forum_vote();
+-- deleted: its votes go, and its open reports are settled as removed
+create or replace function public.forum_gone() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'forum_posts' then
+    delete from public.forum_votes where kind = 'post' and target = old.id;
+    update public.forum_reports set status = 'removed', handled_by = auth.uid(), handled_at = now() where status = 'open' and ((kind = 'post' and target = old.id) or post = old.id);
+  else
+    delete from public.forum_votes where kind = 'comment' and target = old.id;
+    update public.forum_reports set status = 'removed', handled_by = auth.uid(), handled_at = now() where status = 'open' and kind = 'comment' and target = old.id;
+  end if;
+  return old;
+end $$;
+drop trigger if exists forum_gone on public.forum_posts;
+create trigger forum_gone after delete on public.forum_posts for each row execute function public.forum_gone();
+drop trigger if exists forum_gone on public.forum_comments;
+create trigger forum_gone after delete on public.forum_comments for each row execute function public.forum_gone();
+-- reporting: everyone signed in, through this function (who wrote it and the words are stamped here; one open report per person per thing)
+create or replace function public.shp_forum_report(p_kind text, p_target bigint, p_reason text, p_note text default '') returns bigint language plpgsql security definer set search_path = public as $$
+declare me public.profiles; rid bigint; a uuid; pid bigint; sn text;
+begin
+  select * into me from public.profiles where id = auth.uid() and not disabled;
+  if me.id is null or p_kind not in ('post','comment') or p_reason not in ('profanity','inappropriate','false','other') then return null; end if;
+  if p_kind = 'post' then select author, id, left(title || E'\n' || body, 600) into a, pid, sn from public.forum_posts where id = p_target;
+  else select author, post, left(body, 600) into a, pid, sn from public.forum_comments where id = p_target; end if;
+  if pid is null then raise exception 'That was already removed'; end if;
+  select id into rid from public.forum_reports where reporter = auth.uid() and kind = p_kind and target = p_target and status = 'open' limit 1;
+  if rid is not null then return rid; end if;
+  if (select count(*) from public.forum_reports where reporter = auth.uid() and created_at > now() - interval '1 day') >= 50 then return null; end if;
+  insert into public.forum_reports (reporter, kind, target, post, about, reason, note, snap)
+  values (auth.uid(), p_kind, p_target, pid, a, p_reason, left(coalesce(p_note, ''), 500), coalesce(sn, '')) returning id into rid;
+  return rid;
+end $$;
+revoke all on function public.shp_forum_report(text, bigint, text, text) from public, anon;
+grant execute on function public.shp_forum_report(text, bigint, text, text) to authenticated;
+-- settling a report from the Admin dashboard: only Dismiss (or reopen); "removed" is set here when the post or comment is deleted
+create or replace function public.forum_report_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if pg_trigger_depth() > 1 then return new; end if;   -- (forum_gone settling it)
+  if auth.uid() is not null and new.status is distinct from old.status then
+    if new.status not in ('open','dismissed') then raise exception 'Not allowed'; end if;
+    new.handled_by := case when new.status = 'open' then null else auth.uid() end;
+    new.handled_at := case when new.status = 'open' then null else now() end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists forum_report_guard on public.forum_reports;
+create trigger forum_report_guard before update on public.forum_reports for each row execute function public.forum_report_guard();
