@@ -827,6 +827,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board .hchev::before { content: ''; position: absolute; inset: -12px -8px; }
   .board .hchev svg { width: 10px; height: 6px; pointer-events: none; }
   .board p.hot.pm-open .hchev { opacity: 1; transform: rotate(180deg); }
+  /* touch screens (iPad, iPhone, Duo): no arrows on the header page names (Dec 4 2026); holding a name still opens its section menu */
+  @media (hover: none), (pointer: coarse) { .board .hchev { display: none !important; } }
   .pmenu { position: fixed; z-index: 410; display: flex; gap: 14px; padding: 14px; box-sizing: border-box; border-radius: 22px; background: rgba(10,14,13,.94); border: 1px solid transparent;
     box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff;
     clip-path: inset(0 calc(50% - var(--ax, 50%) + 50% - 40px) 100% calc(var(--ax, 50%) - 40px) round 18px); opacity: 0;
