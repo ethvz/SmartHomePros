@@ -857,7 +857,12 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
     if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
-  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok'))); }
+  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
+  /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
+     arriving from an app); after 6 s without the sign-in confirmed it goes */
+  var T0 = Date.now();
+  function homeSoon() { if (Date.now() - T0 > 6000) return false; try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.u && !g.off); } catch (e) { return false; } }
+  if (APP === 'home' && !EMBED) setTimeout(function () { try { if (railSync()) dispatchEvent(new Event('resize')); } catch (e) {} }, 6100);
   function railOpen() { try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
