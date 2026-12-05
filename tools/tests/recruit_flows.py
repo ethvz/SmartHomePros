@@ -541,6 +541,23 @@ def test_switch_goes_to_first_when_not_in_flow(page):
     assert page.evaluate("FR.flows.playing().name") == 'Two'
 
 
+def test_home_page_link_opens_in_selected_flow(page):
+    one, two = make_flows(page, ('One', [A2, B]), ('Two', [A]))
+    go_home(page)
+    page.evaluate(f"FR.flows.select('{one}')"); idle(page, 200)
+    assert label(page) == 'One'
+    link = lambda fn: f"document.querySelector('.layer[data-fn=\"Main.dc.html\"] .hot[data-name=\"({board_name(fn)})\"]')"   # (Home's page links: "(Experience)", ...)
+    tap(page, link(PAGES[1]), hidden_ok=True); idle(page, 900)
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and page.evaluate("FR.flows.playing().name") == 'One' and s['page'] == board_name(PAGES[1]) and s['seg'] == 1, ('the page opens in One, at its part of the flow', s)
+    go_home(page)
+    assert page.evaluate("FR.get('flow')") == 'off'
+    page.evaluate(f"FR.flows.select('{two}')"); idle(page, 200)
+    tap(page, link(PAGES[1]), hidden_ok=True); idle(page, 900)
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'off' and s['page'] == board_name(PAGES[1]), ('Two has nothing on that page: it opens as usual', s)
+
+
 def test_home_words_start_selected_flow_arrow_opens_list(page):
     one, two = make_flows(page, ('One', [A]), ('Two', [B]))
     page.evaluate(f"FR.flows.select('{two}')"); idle(page, 300)
@@ -874,14 +891,13 @@ def test_uncheck_playing_flow_on_screen_section(page):
     goto(page, A)
     pick(page, 'One')
     assert page.evaluate("FR.flows.playing().name") == 'One' and page.evaluate("FR.snapshot().section") == sec_name(A)
-    tap(page, star(page)); assert is_open(page)
-    assert checked(page, 'One') == 'true' and checked(page, 'Two') == 'true'
-    tap(page, row('One')); idle(page, 200)
-    assert checked(page, 'One') == 'false' and is_open(page)
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-haspopup')") is None, 'in a flow: no checklist'
+    tap(page, star(page)); idle(page, 200)
+    assert not is_open(page), 'in a flow the star takes it out of that flow at once'
     assert star_on(page) == [False, 'false']
+    assert page.evaluate(f"FR.flows.has(FR.flows.list()[1].id, '{A}')"), 'Two is untouched'
     s = page.evaluate("FR.snapshot()")
     assert s['flow'] == 'on' and s['section'] == sec_name(A), ('the section stays on screen for now', s)
-    page.keyboard.press('Escape'); assert closed(page)
     page.wait_for_timeout(3300)
     assert page.evaluate(f"{CUR}.querySelector('.board nav a[href=\"#sec-{sid}\"]').classList.contains('fdrop')"), 'it leaves the side menu after 3 seconds'
     goto(page, A2); idle(page, 900)
@@ -909,7 +925,8 @@ def test_header_and_page_menu_stars_use_same_rule(page):
     tap(page, row('Two')); assert checked(page, 'Two') == 'true'
     page.keyboard.press('Escape'); assert closed(page)
     assert page.evaluate(f"FR.flows.has('{two}', '{A}')")
-    # the page menu that drops from the header's page title: its row stars follow the same rule
+    # the page menu that drops from the header's page title: its row stars follow the same rule (they show in a flow)
+    pick(page, 'One'); idle(page, 400)
     chev = f"[...{CUR}.querySelectorAll('.board .hchev')].find(c => c.getBoundingClientRect().width > 0 && c.closest('p.hot').textContent.trim() === {json.dumps(board_name(PAGES[0]))})"
     if page.evaluate(f"!!{chev}"):
         tap(page, chev); idle(page, 300)
@@ -920,19 +937,16 @@ def test_header_and_page_menu_stars_use_same_rule(page):
         xy = page.evaluate(f"(() => {{ const r = {name}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
         page.mouse.move(*xy); page.mouse.down(); page.wait_for_timeout(700); page.mouse.up(); idle(page, 300)
     assert page.evaluate("!!document.querySelector('.pmenu')")
+    assert page.evaluate("!document.querySelector('.pmenu').classList.contains('pm-plain') && !!document.querySelector('.pmenu .pm-fv').offsetParent"), 'in a flow: stars'
+    tap(page, "document.querySelector('.pmenu .pm-seg [data-f=\"all\"]')"); idle(page, 200)   # (a flow opens on its own sections: show them all)
     fv = f"document.querySelector('.pmenu .pm-fv[data-sid=\"{A2.split('#')[1]}\"]')"
-    tap(page, fv); assert is_open(page), 'two flows: the page menu star opens the checklist'
-    assert page.evaluate(f"document.querySelector('.cfm:not(.out)')._anchor === {fv}")
-    assert checked(page, 'One') == 'false' and checked(page, 'Two') == 'false'
-    tap(page, row('One'))
-    assert page.evaluate(f"FR.flows.has('{one}', '{A2}')") and is_open(page)
-    assert page.evaluate("!!document.querySelector('.pmenu')"), 'the page menu stays open under the list'
-    assert page.evaluate(f"{fv}.classList.contains('on')"), 'its star fills: One is selected'
-    page.keyboard.press('Escape'); assert closed(page)
-    assert page.evaluate("!!document.querySelector('.pmenu')"), 'Escape closes the list first'
-    page.evaluate(f"FR.flows.remove('{two}')"); page.wait_for_timeout(100)
+    assert page.evaluate(f"{fv}.getAttribute('aria-haspopup')") is None, 'in a flow: no checklist'
     tap(page, fv); idle(page, 200)
-    assert not is_open(page), 'one flow: the page menu star toggles at once'
+    assert not is_open(page), 'in a flow the page menu star adds to that flow at once'
+    assert page.evaluate(f"FR.flows.has('{one}', '{A2}')") and not page.evaluate(f"FR.flows.has('{two}', '{A2}')")
+    assert page.evaluate(f"{fv}.classList.contains('on')"), 'its star fills: it is in One'
+    assert page.evaluate("!!document.querySelector('.pmenu')"), 'the page menu stays open'
+    tap(page, fv); idle(page, 200)
     assert not page.evaluate(f"FR.flows.has('{one}', '{A2}')")
     assert not page.evaluate(f"{fv}.classList.contains('on')")
     assert toast_text(page) == 'Removed from One · 1 left', toast_text(page)
@@ -1083,6 +1097,7 @@ def test_page_menu_scrolls_up_and_down_only_with_ringed_dots(page):
     assert cs == ['hidden', 'pan-y'], cs
     ring = page.evaluate(f"getComputedStyle({L}.querySelector('button:not(.done):not(.hl) i')).borderTopColor")
     assert ring == 'rgba(255, 255, 255, 0.32)', ('a section still ahead shows a ring on the line', ring)
+    assert page.evaluate("[...document.querySelectorAll('.pmenu .pm-fv, .pmenu .pm-seg')].every(e => !e.offsetParent)"), 'All Sections: no stars or filter'
     page.keyboard.press('Escape'); idle(page, 300)
 
 
@@ -1154,7 +1169,10 @@ def test_pick_all_sections_in_menu_leaves_flow_in_place(page):
     assert page.evaluate("FR.get('flow')") == 'on'
     open_menu(page)
     menu_pick(page, 'All sections'); idle(page, 600)
-    assert page.evaluate("!document.querySelector('.dw')"), 'the menu closes'
+    assert page.evaluate("document.querySelectorAll('.dw').length") == 1 and closed(page), 'the menu stays open'
+    assert plain(page) and menu_label(page) == 'All Sections', 'plain: only the sections'
+    assert page.evaluate("FR.get('flow')") == 'on', 'the flow ends when the menu closes'
+    close_menu(page); idle(page, 600)
     s = page.evaluate("FR.snapshot()")
     assert s['flow'] == 'off' and s['section'] == sec_name(A), s
     assert label(page) == 'All Sections'

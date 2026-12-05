@@ -857,6 +857,7 @@
   .pmenu .pm-fv.pop svg { animation: dwPop .38s cubic-bezier(.3,1.6,.5,1); }
   @media (hover: hover) { .pmenu .pm-fv:hover svg { stroke: rgba(255,255,255,.75); } .pmenu .pm-fv.on:hover svg { stroke: rgb(var(--acr)); } }
   .pmenu .pm-list button.soon::after { order: 1; } .pmenu .pm-list button.soon .pm-fv { order: 2; margin-left: 6px; }
+  .pmenu.pm-plain :is(.pm-seg, .pm-fv, .pm-star) { display: none !important; }   /* (All Sections: no stars, as in the menu; they show in a flow) */
   .pmenu .pm-star { flex: none; width: 13px; height: 13px; margin-left: auto; fill: rgb(var(--acr)); filter: drop-shadow(0 0 4px rgba(var(--acr),.5)); }
   .pmenu .pm-list button.soon .pm-star { margin-left: 6px; }
   .pmenu .pm-pv { position: relative; flex: none; width: 400px; align-self: flex-start; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid transparent; }
@@ -2895,6 +2896,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       case 'auto-animate':
         if (FLOW && (x.tr === 'push-left' || x.tr === 'push-right')) { swipeTo(x.tr === 'push-left' ? 1 : -1); break; }
         if (overlay && layer === overlay.layer) closeOverlay(true);
+        if (homeFlowGo(x.dest)) break;
         go(x.dest, x.a === 'auto-animate' ? 'dissolve' : x.tr, x.dur, x.ease); break;
       case 'overlay-transition': openOverlay(x.dest, x.tr, x.dur, x.ease, x.ov); break;
       case 'previous-artboard': if (overlay && layer === overlay.layer) closeOverlay(); else back(); break;
@@ -3399,7 +3401,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // every star shows the selected flow (the page's, its header copies, the page menu's row stars)
   // (with two or more flows a star drops a list of them, starMenu, and its name says so)
-  function starAria(b) { const many = FLOWS.length > 1; b.setAttribute('aria-label', many ? 'Add this section to your flows' : b.classList.contains('pm-fv') ? 'Custom flow' : 'Star this section for your Custom flow');
+  function starAria(b) { const many = FLOWS.length > 1 && !FLOW; b.setAttribute('aria-label', many ? 'Add this section to your flows' : b.classList.contains('pm-fv') ? 'Custom flow' : 'Star this section for your Custom flow');
     if (many) b.setAttribute('aria-haspopup', 'menu'); else b.removeAttribute('aria-haspopup'); }
   const syncStars = () => { document.querySelectorAll('.fstar, .pm-fv').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); starAria(b); }); };
   // one section into or out of one flow, by a star or a checklist row: the store's change, then the toast naming the flow and, when it is
@@ -3415,7 +3417,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function toggleFav(fn, id) { if (!selFlow()) createFlow('My flow'); starFlow(SEL, favKey(fn, id)); }
   // a section's star, wherever it shows (the page, its header copy on upright iPhones, the page menu from a header title): with one flow or
   // none it adds or removes at once; with two or more it drops a checklist of the flows (starMenu)
-  function starTap(fn, sid, anchor) { if (FLOWS.length < 2) toggleFav(fn, sid); else starMenu(anchor, fn, sid); }
+  // in a flow a star adds to or removes from that flow at once; the checklist of flows is only for All Sections
+  function starTap(fn, sid, anchor) { if (FLOW || FLOWS.length < 2) toggleFav(fn, sid); else starMenu(anchor, fn, sid); }
   // the checklist: a row per flow, ticked when the section is in it; each row adds or removes on its own and the list stays open, so several
   // can be changed. Then New custom flow (at 10 flows the quiet line instead). The same star closes it.
   function starMenu(anchor, fn, sid) {
@@ -3447,6 +3450,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // "Create Custom Flow" with a + and opens New custom flow. Holding it opens Edit for the selected flow.
   // (a new page's button is built already with the right words, so nothing flips after it appears)
   const onHome = () => !!(current && current.board === 'Main.dc.html');
+  // a page tapped on Home opens in the flow Home names (the selected one): it plays from that page's first section in the flow. A page with
+  // none of the flow's sections, or no flow, opens as usual (All Sections).
+  function homeFlowGo(aid) {
+    const t = P.artboards[aid]; if (FLOW || !onHome() || !t || t.board === 'Main.dc.html' || !selFlow() || !flowCount(SEL)) return false;
+    const g = segs().find(x => x.fn === t.board); if (!g) return false;
+    playFlow(SEL, aidOf(g.fn, g.ids[0])); return true;
+  }
   // the words: the playing flow's name, else on Home the selected flow's name, else All Sections; Create Custom Flow with no flows
   function flowLabel(home) { const f = selFlow(); if (!FLOWS.length || !f) return 'Create Custom Flow'; if (FLOW) return f.name; return (home == null ? onHome() : home) ? f.name : 'All Sections'; }
   function pgfMode(home) { return !FLOWS.length ? 'create' : FLOW ? 'flow' : home ? 'home' : 'all'; }
@@ -3617,7 +3627,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const a = aid || (!onHome() && current && currentAid()), ab = a && P.artboards[a], sx = ab && secList(ab.board)[ab.section || 0];
     let si = sx ? S.findIndex(g => g.fn === ab.board && g.ids.indexOf(sx.sid) >= 0) : -1;
     const sid = si < 0 ? S[si = 0].ids[0] : sx.sid;
-    if (!FLOW) { FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); }
+    if (!FLOW) { FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); try { syncStars(); } catch (e) {} }
     flowGoSeg = si; flowFresh = true; go(aidOf(S[si].fn, sid), 'dissolve', 0.3, 'ease-out');
   }
   // the name sheet behind New custom flow and Rename: one field (24 characters at most), and the button that acts waits for a name
@@ -3666,11 +3676,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function startFlow() {
     const S = segs();
     if (!S.length) { openAdd(true); return; }
-    FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); try { haptic('select'); } catch (e) {}
+    FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); try { syncStars(); } catch (e) {} try { haptic('select'); } catch (e) {}
     flowGoSeg = 0; go(aidOf(S[0].fn, S[0].ids[0]), 'dissolve', 0.35, 'ease-out');
   }
   function endFlow(goHome, keepSheet) {
-    FLOW = false; ssSet('fr_flow', null); ssSet('fr_seg', null); document.documentElement.classList.remove('flow'); FR.set('flow', 'off', goHome ? 'exit to Home' : 'exit');
+    FLOW = false; ssSet('fr_flow', null); ssSet('fr_seg', null); document.documentElement.classList.remove('flow'); try { syncStars(); } catch (e) {} FR.set('flow', 'off', goHome ? 'exit to Home' : 'exit');
     Object.keys(flowTops).forEach(k => delete flowTops[k]);
     if (!keepSheet) closeSheet(); drawFlowBar();   // (keepSheet: flows arriving from another device don't shut what you are typing in)
     if (goHome) { const aid = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home'); if (aid) go(aid, 'dissolve', 0.3, 'ease-out'); }
@@ -4363,9 +4373,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const editOn = () => { m.classList.add('edit'); m.querySelector('.dw-ed span').textContent = 'Done'; setTimeout(rails, 300); };
     const redraw = () => { const sy = list.scrollTop; render(); list.scrollTop = sy; };
     // the switcher's choice: a flow is selected and the list redraws for it (an empty one: Edit, every section showing, to add some); on a
-    // page it plays when the menu closes, on Home it is only selected (unless a flow just started there is still on its way). All sections closes the menu and leaves the flow where you are.
+    // page it plays when the menu closes, on Home it is only selected (unless a flow just started there is still on its way). All sections keeps the menu open and plain; the flow is left where you are when it closes.
     const pickFlow = id => {
-      if (id == null) { m.__changed = false; m.__on = m.__was; closeMenu(true); if (FLOW) exitFlowHere(); return; }
+      if (id == null) { m.__changed = false; m.__on = m.__tid = null; render(); start(); return; }   // (the menu stays open, plain; a flow playing ends where you are when it closes)
       if (!flowById(id)) return;
       selectFlow(id); m.__changed = true; m.__tid = id; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
       if (!flowCount(id)) { MFILT = 'all'; editOn(); toast(ADD_HINT); }
@@ -4871,7 +4881,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     closePmenu(true); closeQnav();
     const secs = (P.boards[fn].sections || []); if (secs.length < 2) return false;
     const base = fn.replace('.dc.html', ''), cur = current && current.board === fn ? currentAid() : null;
-    const m = document.createElement('div'); m.className = 'pmenu'; m.setAttribute('role', 'menu');
+    const m = document.createElement('div'); m.className = 'pmenu' + (FLOW ? '' : ' pm-plain'); m.setAttribute('role', 'menu');
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const items = secs.slice(1);
     // All sections / just the Custom flow's: starts on whichever you're in
@@ -4897,7 +4907,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.addEventListener('click', e => { e.stopPropagation(); const a = items[i].aid; closePmenu(true); if (overlay) closeOverlay(true); go(a, 'dissolve', 0.3, 'ease-out'); });
     });
     // the star on each row is the section's star (starTap: one flow adds / removes at once, more drop the checklist), without leaving the menu
-    m.querySelectorAll('.pm-fv').forEach(st => { starAria(st); const tog = e => { e.preventDefault(); e.stopPropagation(); const one = FLOWS.length < 2; starTap(fn, st.dataset.sid, st); if (one) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); } };
+    m.querySelectorAll('.pm-fv').forEach(st => { starAria(st); const tog = e => { e.preventDefault(); e.stopPropagation(); const one = FLOW || FLOWS.length < 2; starTap(fn, st.dataset.sid, st); if (one) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); } };
       st.addEventListener('click', tog); st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tog(e); }); });
     m.querySelector('.pm-list').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { held = false; play(); bar.classList.add('run'); } });
     ['pointerdown', 'touchstart'].forEach(ev => m.addEventListener(ev, e => e.stopPropagation()));
