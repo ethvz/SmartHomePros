@@ -742,4 +742,7 @@ html.shp-duo-out.shpn-pitch #barlogo { transform-origin: left center; }
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 html.shp-duo-in .shpn-rscr::-webkit-scrollbar { display: none; }
-html.shp-duo-in .shpn-rscr > * { flex: none; } }
+html.shp-duo-in .shpn-rscr > * { flex: none; }
+  /* a thin line between the Dashboard and the scrolling list */
+  html.shp-duo-in .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
+  html.shp-duo-in .shpn-rapps > .shpn-rscr { order: 2; } }
