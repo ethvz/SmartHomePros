@@ -52,9 +52,8 @@
   .board div[style*="overflow-y: auto"] { scrollbar-width: none; overscroll-behavior: contain; }
   .board .sg { cursor: grab; touch-action: pan-y; }
   /* free-swiping card strips (Incentive Trips, Guests): native horizontal scroll, no page swipe */
-  /* side nav: a section starred for Custom flow shows a star instead of its dot */
+  /* side nav: one dot per section, whether or not the section is in a Custom flow */
   :root { --navstar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2305E5AF' stroke='%2305E5AF' stroke-width='1.6' stroke-linejoin='round' d='M12%203.3l2.65%205.45%206%20.85-4.35%204.2%201.05%205.95L12%2016.9l-5.35%202.85%201.05-5.95-4.35-4.2%206-.85z'/%3E%3C/svg%3E"); }
-  :root { --navstar-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23CDD2D0' stroke='%23CDD2D0' stroke-width='1.6' stroke-linejoin='round' d='M12%203.3l2.65%205.45%206%20.85-4.35%204.2%201.05%205.95L12%2016.9l-5.35%202.85%201.05-5.95-4.35-4.2%206-.85z'/%3E%3C/svg%3E"); }
   html.still .board *, html.still .board *::before, html.still .board *::after { animation-play-state: paused !important; }
   /* page arrows (bottom pills) are brand green */
   .board svg[data-name="Group 6502"] path { fill: #05E5AF; }
@@ -3330,17 +3329,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       noDrag(b); longPress(b, openEdit); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleFav(fn, id); });   // hold: edit the Custom flow
       w.appendChild(b); pinFav(sec, w);
     });
-    try { syncNavStars(); } catch (e) {}
   }
-  // starred sections also swap their side-nav dot for a star
-  const syncNavStars = () => { let st = document.getElementById('navfav-css'); if (!st) { st = document.createElement('style'); st.id = 'navfav-css'; document.head.appendChild(st); }
-    const sel = FAVS.map(k => { const h = k.indexOf('#'); return '.layer[data-fn="' + k.slice(0, h) + '"]:not([data-flow]) nav a[href="#sec-' + k.slice(h + 1) + '"]'; });
-    const ON = ' > span:first-child:has(> span:is([style*="05E5AF" i], [style*="5, 229, 175"]))::after', ACT = ' > span:first-child:has(> span[style*="scale(1.15)"])::after';
-    st.textContent = sel.length ? sel.map(x => x + ' > span:first-child > span').join(',') + '{opacity:0!important}'
-      + sel.map(x => x + ' > span:first-child::after').join(',') + '{content:"";position:absolute;left:3.3px;top:2.8px;width:22px;height:22px;background:var(--navstar-off) center/contain no-repeat;pointer-events:none;transition:transform .35s ease}'   // not reached yet: solid light grey, like the dots
-      + sel.map(x => x + ON).join(',') + '{background-image:var(--navstar);filter:drop-shadow(0 0 4px rgba(5,229,175,.45))}'   // scrolled past: filled green
-      + sel.map(x => x + ACT).join(',') + '{transform:scale(1.15);filter:drop-shadow(0 0 10px rgba(5,229,175,.75))}' : ''; };
-  const syncStars = () => { document.querySelectorAll('.fstar').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); try { syncNavStars(); } catch (e) {} };
+  const syncStars = () => { document.querySelectorAll('.fstar').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
   function toggleFav(fn, id) {
     const k = favKey(fn, id), i = FAVS.indexOf(k), on = i < 0;
     if (on) addFav(k); else FAVS.splice(i, 1);

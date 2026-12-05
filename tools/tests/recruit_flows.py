@@ -295,5 +295,25 @@ def test_old_cloud_key_read_once(page):
     assert 'fr_flow' not in page.evaluate("window.__gets")
 
 
+# ---------- Task 2: the side rail shows dots only ----------
+
+def test_rail_has_no_stars(page):
+    fid = page.evaluate("FR.flows.create('Rail').id")
+    page.evaluate(f"FR.flows.toggle('{fid}', '{A}')")
+    P = json.loads((ROOT / 'recruit' / 'proto.json').read_text())
+    name = next(a['name'] for a in P['artboards'].values() if a['board'] == PAGES[0] and a['section'] == 0)
+    slug = page.evaluate("n => n.toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')", name)
+    page.evaluate("h => { location.hash = '#' + h; }", slug); idle(page, 600)
+    assert page.evaluate("FR.snapshot().page") == name, 'the page with the starred section is on screen'
+    assert page.evaluate("!document.getElementById('navfav-css')"), 'no style swaps a rail dot for a star'
+    sid = A.split('#')[1]
+    r = page.evaluate("""sid => { const a = [...document.querySelectorAll('.layer nav a')].find(x => x.getAttribute('href') === '#sec-' + sid);
+      if (!a) return null; const sp = a.querySelector(':scope > span:first-child'), dot = sp.querySelector(':scope > span');
+      return { dot: dot ? getComputedStyle(dot).opacity : null, after: getComputedStyle(sp, '::after').content }; }""", sid)
+    assert r, 'the starred section has a rail entry'
+    assert r['dot'] not in (None, '0'), r
+    assert r['after'] in ('none', 'normal'), r
+
+
 if __name__ == '__main__':
     main()
