@@ -521,6 +521,23 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .x { margin-left: auto; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: transform .3s var(--ease); }
 .annx .x:active { transform: scale(.9); background: rgba(255,255,255,.2); }
 .annx .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+/* Notifications: pills (the calendar's .seg look) switch Announcements / What's new / Activity (admins and up) */
+.annx [hidden] { display: none !important; }
+.annx .cnt:empty { display: none; }
+.annx .axs { flex: none; padding: 0 calc(var(--sar) + var(--pad)) 16px calc(var(--sal) + var(--pad)); }
+.annx .seg { margin-left: 0; width: max-content; max-width: 100%; }
+.annx .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.annx .seg .pc { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; background: rgb(var(--g)); color: #04241e; transition: background-color .3s, color .3s; }
+.annx .seg .pc:empty { display: none; }
+.annx .seg button[aria-selected="true"] .pc { background: #000; color: rgb(var(--g)); }
+.annx :is(.wnp, .acp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
+.annx :is(.wnp, .acp)::-webkit-scrollbar { display: none; }
+.annx .acp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding-bottom: calc(var(--sab) + 12vh); }
+.annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
+.annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
+@media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
 .annx .gr { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 24vw, 250px), 1fr)); gap: clamp(14px, 2.2vmin, 22px) clamp(12px, 1.8vmin, 18px); align-content: start; align-items: start;
   padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
 .ac { min-width: 0; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; opacity: 0; transform: translateY(18px); }
@@ -1502,6 +1519,7 @@ html.lt .annx .cnt { color: #000; background: rgb(var(--g)); }
 html.lt .annx .x { background: rgba(14,18,22,.084); }
 html.lt .annx .x:active { background: rgba(14,18,22,.1); }
 html.lt .annx .x svg { stroke: rgb(14,18,22); fill: none; }
+html.lt .annx .acp small { color: rgba(14,18,22,.55); }
 html.lt .ac { background: none; color: rgb(14,18,22); }
 html.lt .ac .im { background: rgba(14,18,22,.053) center / cover no-repeat; box-shadow: 0 18px 40px -22px rgba(16,24,32,.2); }
 html.lt .ac .im em { background: rgb(var(--g)); box-shadow: none; }
@@ -2304,8 +2322,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
-    <div class="hd"><h2 id="axT">Announcements</h2><span class="cnt"></span><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="gr"></div>
+    <div class="hd"><h2 id="axT">Notifications</h2><span class="cnt"></span><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
+    <div class="gr" role="tabpanel"></div>
+    <div class="wnp" role="tabpanel" hidden></div>
+    <div class="acp" role="tabpanel" hidden><span class="aci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><b>Coming with Pulse</b><small>Get notified about your watch list’s production and more.</small></div>
   </div>
 </div>
 <div class="story" role="dialog" aria-modal="true" aria-label="Announcement">
@@ -2653,7 +2674,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   allBtn.addEventListener('click', function () { openGrid(allBtn); });
-  window.shpcAnn = function () { openGrid(document.querySelector('.shpn-rail .shpn-rann') || null); };   /* (the side bar's bell; in the apps through the embed frame) */
+  /* Notifications on a pill ('ann' | 'wn' | 'act'); the side bar's bell, and in the apps through the embed frame */
+  window.shpcNotif = function (t, from) { openGrid(from || document.querySelector('.shpn-rail .shpn-rann') || null, t); };
+  window.shpcAnn = function () { shpcNotif('ann'); };
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
   /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
@@ -2663,7 +2686,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (mebOne()) { $('.gear').click(); return; } if (window.shpcAccount) shpcAccount(); });
 
   /* ---------- every announcement: grid ---------- */
-  var ax = $('.annx'), axGr = $('.gr', ax), axOpener = null;
+  var ax = $('.annx'), axGr = $('.gr', ax), axOpener = null, axSeg = $('.seg', ax), axTab = 'ann';
   var AXI = { x: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
     hide: '<svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2"/><path d="M4 20L20 4"/></svg>',
     show: '<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -2679,7 +2702,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     return b;
   }
   function buildGrid() {
-    $('.cnt', ax).textContent = POSTS.length; axGr.innerHTML = '';
+    axGr.innerHTML = ''; axCnt();
     if (window.shpcNewAnn) {   // managers and up: a blank + tile first adds a new announcement
       var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'ac anew'; nb.style.setProperty('--i', 0); nb.setAttribute('aria-label', 'New announcement');
       nb.innerHTML = '<span class="im">' + AXI.plus + '</span><b>New announcement</b>';
@@ -2796,6 +2819,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   var AGO = function (t) { var m = Math.round((Date.now() - t) / 6e4); return m < 60 ? Math.max(1, m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : MO[new Date(t).getMonth()] + ' ' + new Date(t).getDate(); };
   window.__annDb = function (list, admin) {
     ANNADM = !!admin;
+    $('[data-t="act"]', axSeg).hidden = !ANNADM; if (!ANNADM && axTab === 'act') axShow('ann'); else axThumb();   /* Activity: admins and up only, for now */
     var dbp = (list || []).map(function (a) {
       var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
       return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
@@ -2806,7 +2830,27 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     DBP = dbp; applyAnn();
   };
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
-  function openGrid(from) { axOpener = from || null; origin($('.pn', ax), from); axGr.scrollTop = 0; ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
+  function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
+  /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
+  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
+  function axCnt() { $('.cnt', ax).textContent = axTab === 'ann' ? POSTS.length : axTab === 'wn' ? ($$('.wnp .wnr[data-wn]', ax).length || '') : ''; }
+  function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+  function axShow(t) {
+    var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) t = 'ann';
+    if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
+    $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    ['ann', 'wn', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
+    axPanel(t).scrollTop = 0; axCnt(); axThumb();
+    ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
+  }
+  window.__axCnt = axCnt;
+  axSeg.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) axShow(b.dataset.t); });
+  axSeg.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    var bs = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; }), i = bs.indexOf(e.target.closest('button')) + (e.key === 'ArrowRight' ? 1 : -1);
+    var b = bs[(i + bs.length) % bs.length]; axShow(b.dataset.t); b.focus();
+  });
+  addEventListener('resize', axThumb);
   function closeGrid() { jig(false); ax.classList.remove('on'); if (axOpener) axOpener.focus({ preventScroll: true }); }
   $('.x', ax).addEventListener('click', closeGrid);
 
