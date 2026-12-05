@@ -18,10 +18,12 @@
      (open: the iPad layout, nav ~15% bigger) or shp-duo-out (closed: iPhone upright, nav 10% bigger); html.shp-sa = Home
      Screen app; a thin black strip on the right edge paints that column the app's black (not when open and upright, where
      the page spans the whole screen and the status bar is back on top). */
-  var DUO = /iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) === 466 && Math.max(screen.width, screen.height) === 678;
-  function duoIn() { return DUO && Math.min(innerWidth, innerHeight) >= 600; }
-  /* the screen's short side, for phone / iPad decisions (on the Duo: the window's, since screen.* lies when it's open) */
-  function scrMin() { return DUO ? Math.min(innerWidth, innerHeight) : Math.min(screen.width || 9999, screen.height || 9999); }
+  /* (any iPhone decides phone / iPad by its window: a real Duo may report other screen.* numbers than the simulator) */
+  var IPH = /iPhone/.test(navigator.userAgent), SR = Math.max(screen.width, screen.height) / Math.max(1, Math.min(screen.width, screen.height));
+  var DUO = IPH && (SR < 1.7 || Math.min(innerWidth, innerHeight) >= 600);   /* (every other iPhone screen is about 2.2 : 1) */
+  function duoIn() { return IPH && Math.min(innerWidth, innerHeight) >= 600; }
+  /* the screen's short side, for phone / iPad decisions (on iPhones: the window's, since a Duo's screen.* doesn't follow the fold) */
+  function scrMin() { return IPH ? Math.min(innerWidth, innerHeight) : Math.min(screen.width || 9999, screen.height || 9999); }
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
