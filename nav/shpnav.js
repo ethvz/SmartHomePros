@@ -1071,7 +1071,7 @@
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
     document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
     /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
-    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = (DUO ? LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="1296 38 352 350"') : LOGO).replace('class="lg"', 'class="shpn-wm"');   /* (iPhone Duo: just the Vivint house icon) */   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
+    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = (DUO && APP !== 'recruit' ? LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="1296 38 352 350"') : LOGO).replace('class="lg"', 'class="shpn-wm"');   /* (iPhone Duo: just the Vivint house icon) */   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
     document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });

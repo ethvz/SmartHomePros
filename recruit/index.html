@@ -975,7 +975,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* Create Custom Flow on the footer line, level with the corner logo (alignFlowRow sets --cfy); Home's All Sections link rides down with it */
   .board .pgflow, .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { margin-top: var(--cfy, 0px) !important; }   /* (upright iPhones have no next button: the menu has this) */
   .board .pgflow { margin-left: calc(var(--X2, 0px) + var(--cfx, 0px)) !important; }   /* (right edge on ONBOARD NOW's: alignFlowRow; X2 keeps it on the right of a wide screen) */
-  html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
+  html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }
+  /* side bar hidden: the Vivint wordmark sits bottom left (nav/shpnav.css), so In loving memory starts right of it */
+  html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: 100px !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph { left: 0 !important; top: 0 !important; right: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -1565,8 +1567,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=a96c26d4">
-<script src="../nav/shpnav.js?v=a96c26d4" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=c130ebe5">
+<script src="../nav/shpnav.js?v=c130ebe5" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -6408,7 +6410,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   }
   function run() {
     var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
-    var lg = document.querySelector('body > .shpn-rlg');
+    /* the row's anchor: the show button plus the round Back button's place right of it (kept clear even while Back is hidden) */
+    var tg0 = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)');
+    var lg = tg0 && tg0.getBoundingClientRect().height ? { getBoundingClientRect: function () { var q = tg0.getBoundingClientRect(); return { left: q.left, top: q.top, bottom: q.bottom, height: q.height, width: q.width + 54, right: q.right + 54 }; } } : null;
     if (window.__noHR) { els.forEach(reset); R.classList.remove('shp-hrrow'); return; }
     if (!on && lg && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) { var t = tight(els, lg); if (t != null) on = t; else on = R.classList.contains('shp-hrrow'); }
     R.classList.toggle('shp-hrrow', !!(on && lg) && !R.classList.contains('tport'));

@@ -756,3 +756,11 @@ html.shpn-noback .shpn-rlg { transform: none; }
 html.shpn-railon .shpn-rbk { transform: translateY(-8px); }
 /* iPhone Duo: the Vivint house icon instead of the wordmark */
 html.shp-duo .shpn-rlg svg, html.shp-duo body > .shpn-rlg svg.lg { height: 28px !important; }
+
+/* bar hidden (Dec 5 2026): the round Back button sits right of the show button, in the same row. The Vivint wordmark leaves the top
+   row: Fast Recruit shows the full wordmark in the bottom left corner (on every device, the Duo too), like Fast Pitch's own footer logo. */
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: var(--shpn-rt); left: calc(70px + env(safe-area-inset-left, 0px)); }
+html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
+html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); padding: 0; }
+html.shpn-recruit .shpn-rlg svg, html.shpn-recruit body > .shpn-rlg svg.lg { height: 21px !important; }
+html.shp-duo.shpn-recruit .shpn-rlg svg, html.shp-duo.shpn-recruit body > .shpn-rlg svg.lg { height: 24px !important; }
