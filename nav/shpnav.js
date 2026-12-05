@@ -38,12 +38,13 @@
     function settle() {
       back = 0; if (document.hidden) return;
       var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
+      if (window.__duoLog) __duoLog('settle ' + (same ? 'same' : 'refit from ' + lw + 'x' + lh));
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
     }
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
+      if (document.hidden || back) { if (window.__duoLog) __duoLog('gated ' + e.type); e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
@@ -75,6 +76,22 @@
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
     var best = {}, seen = duoSeen, t = 0, left = 0;
+    /* TEMP (Duo return hunt): what the window measured at each step, sent to the owner's own user_prefs row 'duo_diag'. Remove once fixed. */
+    var LOG = [], lt = 0, T0 = Date.now(), pr = null;
+    function px(v) { if (!pr) { pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none'; } if (!pr.parentNode) { if (!document.body) return -1; document.body.appendChild(pr); } pr.style.height = v; return Math.round(pr.getBoundingClientRect().height); }
+    function log(ev) {
+      if (!DUO) return;
+      try {
+        var v = window.visualViewport, d = document.documentElement, b = document.body, ap = document.querySelector('.app'), he = document.querySelector('.hero'), st = document.querySelector('#stage');
+        LOG.push([new Date().toISOString().slice(14, 23), '+' + (Date.now() - T0), ev, 'in' + innerWidth + 'x' + innerHeight, 'vv' + (v ? Math.round(v.width) + 'x' + Math.round(v.height) : '-'),
+          'de' + d.clientWidth + 'x' + d.clientHeight + '/' + d.scrollHeight, 'bd' + (b ? b.clientHeight : -1), 'app' + (ap ? ap.clientHeight : '-'), 'hero' + (he ? he.offsetHeight : '-'), 'stg' + (st ? Math.round(st.getBoundingClientRect().height) : '-'),
+          'lvh' + px('100lvh') + ' svh' + px('100svh') + ' dvh' + px('100dvh') + ' vh' + px('100vh'), 'sat' + px('env(safe-area-inset-top)'), 'want' + (seen[innerWidth] || 0), document.hidden ? 'hid' : 'vis', (window.SHPC && SHPC.app) || '',
+          (H.className.match(/shp-duo-\w+|shpn-hasrail|shpn-railon|phone|port|pstack/g) || []).join(',')].join(' '));
+        if (LOG.length > 60) LOG.splice(0, LOG.length - 60);
+        clearTimeout(lt); lt = setTimeout(function () { try { var sc = document.querySelector('script[src*="shpnav.js"]'); if (window.SHPPrefs) SHPPrefs.set('duo_diag', { at: new Date().toISOString(), nav: sc ? (sc.src.split('v=')[1] || '') : '', seen: seen, log: LOG }); } catch (e) {} }, 2500);
+      } catch (e) {}
+    }
+    window.__duoLog = log;
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
     function hold() { if (!DUO) return; var w = seen[innerWidth] || 0; if (w) H.style.setProperty('min-height', w + 'px', 'important'); else H.style.removeProperty('min-height'); }
     function note() {
@@ -98,10 +115,11 @@
       var want = full();
       if (want - innerHeight <= 4) return;   /* full */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
-      hold();
+      log('heal before'); hold();
       b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
       setTimeout(function () {
         note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
+        log('heal after');
         if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
       }, 60);
     }
@@ -110,7 +128,13 @@
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
     addEventListener('pageshow', function () { soon(300); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(DUO ? 700 : 300); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { log('hidden'); return; }
+      if (!DUO) { soon(300); return; }
+      /* Duo: the window can come back short and stay short; mend it in the first frame, under iOS's own opening animation, and look again as it settles */
+      log('visible'); left = 3; heal();
+      [80, 200, 400, 800, 1500].forEach(function (ms) { setTimeout(function () { log('t' + ms); if (!document.hidden) { left = 0; heal(); } }, ms); });
+    });
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
