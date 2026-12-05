@@ -911,10 +911,19 @@
     var hh = it[0].offsetHeight * 3 + g * 2 + pd * 2 + 'px'; if (sc.style.height !== hh) sc.style.height = hh;
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
   }
+  /* the live bar's layout at this width, for the apps' first-frame copy (the inline shprail script): list or column, the list's
+     height and the button size. Without it the copy showed every button for a moment before the Duo's list took over */
+  function railGeo() {
+    if (APP === 'home' || !TOPWIN || !rail) return;
+    var sc = rail.querySelector('.shpn-rscr'), g = { l: H.classList.contains('shpn-rlist') ? 1 : 0, rz: H.style.getPropertyValue('--shpn-rz'), dz: H.style.getPropertyValue('--shpn-dz'), sh: sc ? sc.style.height : '' };
+    try { var m = JSON.parse(localStorage.getItem('shpc_railz') || '{}') || {}; if (JSON.stringify(m[innerWidth]) === JSON.stringify(g)) return;
+      m[innerWidth] = g; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railz', JSON.stringify(m)); } catch (e) {}
+  }
   function railSync() {
     RW = duoIn() ? 84 : 76;
     var want = railWanted(), on = want && railOpen();
     if (on) duoZoom(); else duoList();
+    railGeo();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
     var rx = on ? RW + 'px' : '0px';
     if (H.style.getPropertyValue('--shpn-rx') !== rx) { H.style.setProperty('--shpn-rx', rx); return true; }
@@ -1191,7 +1200,7 @@
     var swapped = false, swap = function () { if (swapped) return; swapped = true;
       [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre'); requestAnimationFrame(refit); };
     /* (the bar's fit is measured again once its live buttons show and the font has loaded: at first they may not be laid out yet) */
-    var refit = function () { if (H.classList.contains('shpn-railon')) duoZoom(); };
+    var refit = function () { if (H.classList.contains('shpn-railon')) { duoZoom(); railGeo(); } };
     setTimeout(refit, 700); try { document.fonts.ready.then(refit); } catch (e) {}
     var im = rail.querySelector('.shpn-rme img');
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
