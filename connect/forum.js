@@ -1,6 +1,6 @@
 /* Forum (Dashboard > Forum, the side bar's Forum button, the Forum widget): questions and answers for everyone, Reddit style but simpler.
    A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes, profiles (tap a name),
-   Report on every post and comment (the reports are in the Admin dashboard), Delete for the author and for managers and up.
+   Report on every post and comment (the reports are in the Admin dashboard), Delete for admins and up only.
    Data: SHPData.forum* (connect/poc/shp-data.js; tables forum_* in supabase.sql). Styles: connect/forum.css.
    window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount() } */
 (function () {
@@ -249,7 +249,7 @@
         return '<div class="fm-r" data-id="' + r.id + '"><div class="fm-r1"><em class="fm-rz r-' + r.reason + '">' + esc(RSN[r.reason] || r.reason) + '</em><span>' + (r.kind === 'post' ? 'Post' : 'Comment') + ' by <b>' + esc(r.about.n) + '</b></span><small>' + ago(r.t) + '</small></div>' +
           '<blockquote>' + esc(r.snap) + '</blockquote>' + (r.note ? '<p class="fm-rnote">“' + esc(r.note) + '”</p>' : '') +
           '<div class="fm-r2"><span>' + av(r.by) + 'Reported by ' + esc(r.by.n) + '</span>' + (r.status === 'open' ?
-            '<button type="button" class="fm-pl" data-ract="open">Open</button><button type="button" class="fm-pl" data-ract="dismiss">Dismiss</button><button type="button" class="fm-pl red" data-ract="delete">Delete ' + r.kind + '</button>' :
+            '<button type="button" class="fm-pl" data-ract="open">Open</button><button type="button" class="fm-pl" data-ract="dismiss">Dismiss</button>' + (D.forumDel() ? '<button type="button" class="fm-pl red" data-ract="delete">Delete ' + r.kind + '</button>' : '') :
             '<i class="fm-rs2 s-' + r.status + '">' + (r.status === 'removed' ? 'Deleted' : 'Dismissed') + (r.handler ? ' by ' + esc(r.handler.n) : '') + '</i>') + '</div></div>';
       }).join('') : '<div class="pz-empty big">' + ic('flag') + '<span>' + (st.tab === 'open' ? 'Nothing reported' : 'Nothing settled yet') + '</span></div>';
     }

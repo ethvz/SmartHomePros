@@ -123,7 +123,7 @@ On `main` everything ships and auto-pushes as described below.
   crashes and ships them, builds ideas on `feedback/<id>` branches, notifies Ethan, and ships only rows he approved.
   Forum (dev branch, not shipped): `connect/forum.js` + `forum.css` (`window.shpcForum`), a Reddit-style page for everyone: feed
   (Hot / New / Top, topics), posts, comments with one level of replies, up / down votes, profiles (karma, posts), report (profanity,
-  inappropriate, false claim, other). Authors delete their own; managers and up delete anything and settle reports in Admin > Reports
+  inappropriate, false claim, other). Only admins and up delete posts and comments (not authors, not managers); managers and up see and dismiss reports in Admin > Reports
   (`shpcForum.reports`). Opens from the side bar's Forum button (`.shpn-rfm`, over the apps via `embed=forum`), the Dashboard menu and
   the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
