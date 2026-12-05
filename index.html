@@ -125,6 +125,8 @@ html.shp-arr :is(.brand, .news, .card, .more) { animation-duration: .42s !import
 .app::-webkit-scrollbar { display: none; }
 .hero { min-height: calc(100svh - var(--peek)); --peek: clamp(64px, 9vh, 92px); display: flex; flex-direction: column;
   padding: calc(var(--sat) + var(--pad)) calc(var(--sar) + var(--pad)) var(--gap) calc(var(--sal) + var(--pad)); }
+/* iPhone Duo, Home Screen app: after leaving and coming back 100svh is 82pt short of the window for good (nav/shpnav.js), lvh is not */
+html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 
 /* brand + settings */
 .brand { flex: none; display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(-8px); animation: in .7s var(--ease) .05s forwards; }
@@ -2173,7 +2175,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=d9f1a848">
+<link rel="stylesheet" href="nav/shpnav.css?v=d04c7fa3">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=29">
 </head>
 <body>
@@ -3602,7 +3604,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/poc/shp-data.js?v=27" defer></script>
 <script src="connect/poc/shp-poc.js?v=40" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=d9f1a848" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=d04c7fa3" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
