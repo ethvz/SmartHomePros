@@ -3324,26 +3324,30 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         noDrag(ed); ed.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openEdit(); }); w.appendChild(ed);
         // (in the flow the star replaces the old exit X: it takes this section out of your flow, or puts it back)
         const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'fav fstar' + (isFav(fn, id) ? ' on' : ''); fb.dataset.k = favKey(fn, id);
-        fb.setAttribute('aria-label', 'Star this section for your Custom flow'); fb.setAttribute('aria-pressed', isFav(fn, id) ? 'true' : 'false'); fb.innerHTML = STAR;
+        fb.setAttribute('aria-pressed', isFav(fn, id) ? 'true' : 'false'); starAria(fb); fb.innerHTML = STAR;
         noDrag(fb); fb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); starTap(fn, id, fb); }); if (!isTitle(fn, secIdx(fn, id))) w.appendChild(fb);
       }
       if (flow) { pinFav(sec, w); return; }   // in the flow, sections are removed from the edit menu only
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fav fstar' + (isFav(fn, id) ? ' on' : ''); b.dataset.k = favKey(fn, id);
-      b.setAttribute('aria-label', 'Star this section for your Custom flow'); b.setAttribute('aria-pressed', isFav(fn, id) ? 'true' : 'false'); b.innerHTML = STAR;
+      b.setAttribute('aria-pressed', isFav(fn, id) ? 'true' : 'false'); starAria(b); b.innerHTML = STAR;
       noDrag(b); longPress(b, openEdit); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); starTap(fn, id, b); });   // hold: edit the Custom flow
       w.appendChild(b); pinFav(sec, w);
     });
   }
   // every star shows the selected flow (the page's, its header copies, the page menu's row stars)
-  const syncStars = () => { document.querySelectorAll('.fstar, .pm-fv').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+  // (with two or more flows a star drops a list of them, starMenu, and its name says so)
+  function starAria(b) { const many = FLOWS.length > 1; b.setAttribute('aria-label', many ? 'Add this section to your flows' : b.classList.contains('pm-fv') ? 'Custom flow' : 'Star this section for your Custom flow');
+    if (many) b.setAttribute('aria-haspopup', 'menu'); else b.removeAttribute('aria-haspopup'); }
+  const syncStars = () => { document.querySelectorAll('.fstar, .pm-fv').forEach(b => { const on = FAVS.indexOf(b.dataset.k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); starAria(b); }); };
   // one section into or out of one flow, by a star or a checklist row: the store's change, then the toast naming the flow and, when it is
   // the flow playing, its side menu (a section taken out stays on screen for now, flowDrop)
   function starFlow(id, k) {
-    const f = flowById(id); if (!f) return false; const on = flowToggle(id, k), n = flowCount(id); try { haptic('select'); } catch (e) {}
-    toast(on ? '★ Added to ' + f.name + ' · ' + n + (n === 1 ? ' section' : ' sections') : 'Removed from ' + f.name + (n ? ' · ' + n + ' left' : ''));
+    const f = flowById(id); if (!f) return false; const on = flowToggle(id, k); try { haptic('select'); } catch (e) {}
+    starToast(f, on);
     if (FLOW && id === SEL) { buildFlowNav(current && current.layer); drawFlowBar(); if (on) flowUndrop(k); else flowDrop(k); }
     return on;
   }
+  function starToast(f, on) { const n = flowCount(f.id); toast(on ? '★ Added to ' + f.name + ' · ' + n + (n === 1 ? ' section' : ' sections') : 'Removed from ' + f.name + (n ? ' · ' + n + ' left' : '')); }
   // the selected flow, one tap (the menu's row stars, and a star with one flow or none: the first star makes "My flow")
   function toggleFav(fn, id) { if (!selFlow()) createFlow('My flow'); starFlow(SEL, favKey(fn, id)); }
   // a section's star, wherever it shows (the page, its header copy on upright iPhones, the page menu from a header title): with one flow or
@@ -3357,7 +3361,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const m = cfmOpen(anchor, FLOWS.map(f => '<button type="button" role="menuitemcheckbox" data-id="' + esc2(f.id) + '" aria-checked="' + flowHas(f.id, k) + '"><span class="ci"><i></i></span><span class="ct">' + esc2(f.name) + '</span>' + CK + '</button>').join('')
       + cfmNew('data-new="1"'), 'Add to flows');
     m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
-      if (b.dataset.new) { closeFlowMenu(); haptic('select'); newFlowSheet(); return; }
+      if (b.dataset.new) { closeFlowMenu(); haptic('select'); newFlowSheet({ addKey: k }); return; }
+      if (!flowById(b.dataset.id)) { closeFlowMenu(); return; }   // (the flow went meanwhile, e.g. another device's record)
       b.setAttribute('aria-checked', starFlow(b.dataset.id, k)); });
   }
   // in the Custom flow, a section you unstar stays on screen for now: it leaves the side menu after 3 seconds (or as soon as
@@ -3558,12 +3563,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   // New custom flow: a name, then Start empty or Copy of a flow (the selected one; with several, "Copy of" lists them to choose). The new
   // flow is selected and the menu opens in Edit mode with every section showing, to add some (openAdd and its hint).
-  function newFlowSheet() {
-    closeFlowMenu(true); let src = selFlow() ? SEL : null, copy = false;
+  // o.addKey (New custom flow from a section's checklist): the new flow starts with that section and you stay where you are, the selected
+  // flow unchanged
+  function newFlowSheet(o) {
+    closeFlowMenu(true); let src = selFlow() ? SEL : null, copy = false; const k = o && o.addKey;
     const sh = nameSheet({ title: 'New custom flow', ok: 'Create',
       more: src ? '<div class="dw-seg" role="radiogroup" aria-label="Start from"><button type="button" role="radio">Start empty</button><button type="button" role="radio">Copy of <span></span>'
         + (FLOWS.length > 1 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6z"/></svg>' : '') + '</button></div>' : '',
       done: v => { const f = createFlow(v, copy ? src : undefined); closeSheet(); if (!f) { toast(FLOW_MAX + ' flows is the most'); return; }
+        if (k) { if (flowHas(f.id, k)) starToast(f, true); else starFlow(f.id, k); return; }   // (a copy that has it already: just the toast)
         if (FLOW) exitFlowHere(); selectFlow(f.id); openAdd(); } });
     const seg = sh.querySelector('.dw-seg'); if (!seg) return;
     const [b0, b1] = seg.querySelectorAll('button'), set = c => { copy = c; [b0, b1].forEach((b, i) => { b.classList.toggle('on', !!i === c); b.setAttribute('aria-checked', !!i === c); }); b1.querySelector('span').textContent = (flowById(src) || {}).name || ''; };
@@ -4013,7 +4021,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     box.textContent = '';
     src.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.className = e.className.replace(/\bfav\b/, '').trim(); b.innerHTML = e.innerHTML; b.__src = e;
       const l = e.getAttribute('aria-label'); if (l) b.setAttribute('aria-label', l); if (e.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', e.getAttribute('aria-pressed'));
-      const k = e.dataset.k; if (k) { b.dataset.k = k; b.addEventListener('click', ev => { ev.stopPropagation(); starTap(fnOf(k), k.slice(fnOf(k).length + 1), b); }); box.appendChild(b); return; }
+      const k = e.dataset.k; if (k) { b.dataset.k = k; starAria(b); b.addEventListener('click', ev => { ev.stopPropagation(); starTap(fnOf(k), k.slice(fnOf(k).length + 1), b); }); box.appendChild(b); return; }
       b.addEventListener('click', ev => { ev.stopPropagation(); e.click(); box.__k = ''; setTimeout(phdrSync, 30); setTimeout(phdrSync, 300); }); box.appendChild(b); });
   }
   function phdrSync() {
@@ -4770,7 +4778,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       b.addEventListener('click', e => { e.stopPropagation(); const a = items[i].aid; closePmenu(true); if (overlay) closeOverlay(true); go(a, 'dissolve', 0.3, 'ease-out'); });
     });
     // the star on each row is the section's star (starTap: one flow adds / removes at once, more drop the checklist), without leaving the menu
-    m.querySelectorAll('.pm-fv').forEach(st => { const tog = e => { e.preventDefault(); e.stopPropagation(); const one = FLOWS.length < 2; starTap(fn, st.dataset.sid, st); if (one) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); } };
+    m.querySelectorAll('.pm-fv').forEach(st => { starAria(st); const tog = e => { e.preventDefault(); e.stopPropagation(); const one = FLOWS.length < 2; starTap(fn, st.dataset.sid, st); if (one) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); } };
       st.addEventListener('click', tog); st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tog(e); }); });
     m.querySelector('.pm-list').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { held = false; play(); bar.classList.add('run'); } });
     ['pointerdown', 'touchstart'].forEach(ev => m.addEventListener(ev, e => e.stopPropagation()));

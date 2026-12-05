@@ -873,5 +873,72 @@ def test_header_and_page_menu_stars_use_same_rule(page):
     assert toast_text(page) == 'Removed from One · 1 left', toast_text(page)
 
 
+def test_star_new_flow_starts_with_the_section(page):
+    make_flows(page, ('First meeting', [A]), ('Second meeting', [B]))
+    goto(page, A)
+    where = page.evaluate("FR.snapshot()")
+    tap(page, star(page)); tap(page, row('New custom flow')); idle(page, 300)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    page.fill('.fsheet input', 'Athletes')
+    tap(page, CREATE); idle(page, 600)
+    fl = page.evaluate("FR.flows.list()")
+    assert [f['name'] for f in fl] == ['First meeting', 'Second meeting', 'Athletes'], fl
+    assert fl[2]['favs'] == [A], ('the new flow starts with this section', fl[2])
+    assert page.evaluate("FR.flows.selected().name") == 'First meeting', 'the selected flow is unchanged'
+    assert page.evaluate("!document.querySelector('.dw')") and page.evaluate("FR.get('ui')") == 'none', 'no menu opens'
+    s = page.evaluate("FR.snapshot()")
+    assert (s['page'], s['section'], s['flow']) == (where['page'], where['section'], where['flow']), ('you stay where you are', s)
+    assert toast_text(page) == '★ Added to Athletes · 1 section', toast_text(page)
+    assert star_on(page) == [True, 'true'], 'the star still shows First meeting'
+    page.evaluate(f"FR.flows.select(FR.flows.list()[1].id)"); page.wait_for_timeout(100)
+    assert star_on(page) == [False, 'false']
+    # Copy of: the copy plus this section
+    tap(page, star(page)); tap(page, row('New custom flow')); idle(page, 300)
+    page.fill('.fsheet input', 'Copied')
+    tap(page, "[...document.querySelectorAll('.fsheet .dw-seg button')][1]")
+    if page.evaluate("!!document.querySelector('.cfm:not(.out)')"): tap(page, row('Second meeting'))
+    tap(page, CREATE); idle(page, 600)
+    c = page.evaluate("FR.flows.list()")[3]
+    assert c['name'] == 'Copied' and sorted(c['favs']) == sorted([B, A]), c
+    assert page.evaluate("FR.flows.selected().name") == 'Second meeting'
+
+
+def test_star_names_say_a_list_opens(page):
+    def names_now():
+        return page.evaluate(f"""(() => {{ const q = [{star(page)}, ...document.querySelectorAll('.layer .fstar, #phdr .fstar')];
+          return [...new Set(q.filter(Boolean).map(b => b.getAttribute('aria-label') + '|' + b.getAttribute('aria-haspopup') + '|' + b.getAttribute('aria-pressed') + '|' + b.classList.contains('on')))]; }})()""")
+    one, = make_flows(page, ('One', [A]))
+    goto(page, A)
+    n = page.evaluate(f"{star(page)}.getAttribute('aria-label')")
+    assert n == 'Star this section for your Custom flow', n
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-haspopup')") is None
+    page.evaluate("FR.flows.create('Two')"); page.wait_for_timeout(100)
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-label')") == 'Add this section to your flows'
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-haspopup')") == 'menu'
+    assert star_on(page) == [True, 'true'], 'aria-pressed still follows the selected flow'
+    assert all(x.startswith('Add this section to your flows|menu|') for x in names_now()), names_now()
+    chev = f"[...{CUR}.querySelectorAll('.board .hchev')].find(c => c.getBoundingClientRect().width > 0 && c.closest('p.hot').textContent.trim() === {json.dumps(board_name(PAGES[0]))})"
+    if page.evaluate(f"!!{chev}"):
+        tap(page, chev); idle(page, 300)
+        fv = f"document.querySelector('.pmenu .pm-fv[data-sid=\"{A.split('#')[1]}\"]')"
+        assert page.evaluate(f"[{fv}.getAttribute('aria-label'), {fv}.getAttribute('aria-haspopup'), {fv}.getAttribute('aria-pressed')]") == ['Add this section to your flows', 'menu', 'true']
+        page.evaluate("FR.flows.remove(FR.flows.list()[1].id)"); page.wait_for_timeout(100)
+        assert page.evaluate(f"[{fv}.getAttribute('aria-label'), {fv}.getAttribute('aria-haspopup')]") == ['Custom flow', None]
+    else:
+        page.evaluate("FR.flows.remove(FR.flows.list()[1].id)"); page.wait_for_timeout(100)
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-label')") == 'Star this section for your Custom flow'
+    assert page.evaluate(f"{star(page)}.getAttribute('aria-haspopup')") is None
+
+
+def test_star_checklist_row_for_a_gone_flow_closes(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', []))
+    goto(page, A)
+    tap(page, star(page)); assert is_open(page)
+    page.evaluate(f"FR.flows.remove('{two}')")                 # (as another device's record would)
+    tap(page, row('Two'))
+    assert closed(page), 'the list closes'
+    assert names(page) == ['One'] and page.evaluate(f"FR.flows.has('{one}', '{A}')")
+
+
 if __name__ == '__main__':
     main()
