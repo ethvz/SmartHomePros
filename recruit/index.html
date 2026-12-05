@@ -182,6 +182,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPad landscape: the page runs under the clock too, so each section's content and its star / Sales rules start that much lower */
   html:not(.pph):not(.tport) .board section[id^="sec-"] > .pcont { margin-top: var(--edgeT, 0px); }
   html:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { translate: 0 var(--edgeT, 0px); }
+  /* opened iPhone Duo held sideways: the star / Sales rules sat tucked under Guide and read small, so they are a third bigger and start below it */
+  html.shp-duo-in:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: 0 calc(var(--edgeT, 0px) + 34px); }
   /* Onboard now is gone from every page, size and orientation (Dec 4 2026): Guide takes its place at the right (its right edge
      on Onboard's, 172 design px over); Onboard's box stays (hidden) because other layouts measure against it */
   .board [aria-label="Open the onboarding tool"] { visibility: hidden !important; pointer-events: none !important; }
