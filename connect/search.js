@@ -57,7 +57,7 @@
     [['Calendar', 'shp:cal', 'Calendar of events, trainings, competitions, blitzes and holidays. Coming up: ' + D.cal],
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
      ['Quick links', 'shp:links', D.links.map(function (l) { return l.t + ': ' + l.x; }).join('. ')],
-     ['All announcements', 'shp:ann', 'Every announcement and post.'],
+     ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],
      ['Social media library', 'shp:social', 'Recruiting and selling photos and videos to share, with captions.'],
      ['Account settings', 'shp:account', 'Your photo, email and password.'],
      ['Settings', 'shp:settings', 'Open on launch, offline downloads, What’s New, Add to Home Screen.'],

@@ -1439,6 +1439,7 @@
     if (ls('shpc_wnseen') === null && wnList()[0]) ls('shpc_wnseen', wnKey(wnList()[0]));
     ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
     window.__wnNew = wnNew;
+    var act = $('.annx .seg [data-t="act"]'); if (act && lv() >= 2) act.hidden = false;   /* Activity: admins and up (inside the apps too) */
     paintWn(); wnCount();
     if (box._wired) return; box._wired = 1;
     box.addEventListener('click', function (e) { var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
@@ -1448,7 +1449,7 @@
     new MutationObserver(function () { if (!ax.classList.contains('on') && on) { on = false; paintWn(); } }).observe(ax, { attributes: true, attributeFilter: ['class'] });
     if (st) {
       st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>';
-      st.addEventListener('click', function (e) { if (!e.target.closest('[data-wnopen]')) return; closeSettings(); setTimeout(function () { if (window.shpcNotif) shpcNotif('wn'); }, 380); });
+      st.addEventListener('click', function (e) { if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
     }
   }
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
@@ -1458,9 +1459,11 @@
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1 };
-    if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
-    var axx = $('.annx.on .x'); if (axx) axx.click();
+    if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
+    var axx = $('.annx.on .x');
+    if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
+    if (axx) axx.click();
     closeSettings(); setTimeout(function () { shpGo(p); }, 380);
   }
   window.shpcGo = function (g) { wnGo(g); };
