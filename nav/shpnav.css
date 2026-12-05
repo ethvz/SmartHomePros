@@ -514,6 +514,7 @@ html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .drawer) { left:
 html.shpn-home:has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb, .annb) { display: none !important; }   /* (menu, announcements and your photo = Settings are in the bar) */
+html.shpn-home.shpn-hasrail .hero .brand .hbm { display: none !important; }   /* (the menu opens from the bar only: with the bar hidden the header has no menu button; phones, which have no bar, keep theirs) */
 /* Fast Recruit: its stage ends at the bar (fit() measures the room left) */
 html.shpn-recruit.shpn-railon #stage { width: auto; left: var(--shpn-rx); right: 0; }
 html.shpn-recruit.shpn-railon .dw { left: var(--shpn-rx); }   /* its menu opens beside the bar, not over it */
@@ -728,8 +729,6 @@ html.shp-duo-in { --shpn-rw: 84px; }
 html.shpn-hasrail .shpn-rail > :is(.shpn-rtop, .shpn-rapps, .shpn-rbot) { zoom: var(--shpn-rz, 1); }
 html.shp-duo-in body > :is(.shpn-rtg, .shpn-rlg) { zoom: var(--shpn-dz, 1); }
 html.shp-duo-out .shpn-corner > .shpn-burger { scale: 1.1; transform-origin: right center; }   /* (grows away from the logo beside it) */
-.shpn-duoedge { position: fixed; top: 0; right: 0; bottom: 0; width: 4px; background: #000; z-index: 2147483600; pointer-events: none; }
-.shpn-duoedge[hidden] { display: none; }
 html.shp-duo-out .hero .brand :is(.hbm, .gear, .annb, .meb) { zoom: 1.1; }
 html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /* (zoom would lift Fast Pitch's top row off the screen) */
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }
@@ -746,3 +745,22 @@ html.shp-duo-in .shpn-rscr > * { flex: none; }
   /* a thin line between the Dashboard and the scrolling list */
   html.shp-duo-in .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
   html.shp-duo-in .shpn-rapps > .shpn-rscr { order: 2; } }
+
+/* bar hidden (Dec 4 2026): Back is a round button with just the arrow, right under the show button; the Vivint wordmark sits
+   beside the show button and never moves (nothing to go back to: Back fades) */
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: calc(var(--shpn-rt) + 54px); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px !important; height: 44px !important; border-radius: 50% !important; padding: 0 !important; gap: 0 !important; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk > span { display: none; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 21px !important; height: 21px !important; margin: 0 0 0 -1px !important; }
+html.shpn-hasrail .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
+html.shpn-noback .shpn-rlg { transform: none; }
+html.shpn-railon .shpn-rbk { transform: translateY(-8px); }
+/* iPhone Duo: the Vivint house icon instead of the wordmark */
+html.shp-duo .shpn-rlg svg, html.shp-duo body > .shpn-rlg svg.lg { height: 28px !important; }
+
+/* bar hidden (Dec 5 2026): the round Back button sits right of the show button, in the same row. The Vivint wordmark leaves the top
+   row: Fast Recruit shows the full wordmark in the bottom left corner (on every device, the Duo too), like Fast Pitch's own footer logo. */
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: var(--shpn-rt); left: calc(70px + env(safe-area-inset-left, 0px)); }
+html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
+html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); padding: 0; }
+html.shpn-recruit .shpn-rlg svg, html.shpn-recruit body > .shpn-rlg svg.lg { height: 21px !important; }
+html.shp-duo.shpn-recruit .shpn-rlg svg, html.shp-duo.shpn-recruit body > .shpn-rlg svg.lg { height: 24px !important; }

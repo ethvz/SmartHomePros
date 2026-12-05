@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=6952090b"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=c130ebe5"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -2817,7 +2817,8 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
     st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
-    st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4)); requestAnimationFrame(()=>window.gtPlace&&gtPlace()); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
+    st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4));
+    { const y2=y1;   /* (Back sits right of the show button now, in the same row: no deeper step) */ st.style.setProperty('--tbY2',y2.toFixed(1)+'px'); st.style.setProperty('--tbS2',(1-y2/SH).toFixed(4)); }   /* (and the round Back button under the show button, when there is somewhere to go back to) */ requestAnimationFrame(()=>{ window.gtPlace&&gtPlace(); window.duoHome&&duoHome(); }); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`; }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit);setTimeout(fit,300);fit();
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);
@@ -2827,9 +2828,29 @@ window.gtPlace=function(){ const st=$('#stage'), g=$('#gTitle'), lg=document.que
   if(!on){ st.style.removeProperty('--gtx'); st.style.removeProperty('--gty'); orbPlace(false); return; }
   const sc=+st.style.getPropertyValue('--sc')||1, sp=g.querySelector('span'), tr=g.style.transition; g.style.transition='none'; g.style.translate='0px 0px';
   const gr=g.getBoundingClientRect(); g.style.translate=''; void g.offsetWidth; g.style.transition=tr;   /* (measured where it rests, not mid-slide) */
-  const noback=R.classList.contains('shpn-noback'), lx=lg.offsetLeft+lg.offsetWidth-(noback?106:0), ly=lg.offsetTop+lg.offsetHeight/2;   /* (layout box: the wordmark slides left 106px with no Back) */
+  const lx=lg.offsetLeft+lg.offsetWidth, ly=lg.offsetTop+lg.offsetHeight/2;   /* (Back sits under the show button now: the wordmark never moves) */
   const pad=sp?parseFloat(getComputedStyle(sp).left)||22:22;
   st.style.setProperty('--gtx',((lx+12-gr.left)/sc-pad).toFixed(1)+'px'); st.style.setProperty('--gty',((ly-gr.top)/sc-g.offsetHeight/2).toFixed(1)+'px'); orbPlace(true,ly); };
+/* Home on tablets with the side bar (iPad landscape, iPhone Duo opened): the page is never shrunk to clear the top row. The tile
+   grid itself is fitted (hmGeo): full width, from just under the show / hide row down to the category menu, so the side margins
+   stay as narrow as the gaps between tiles (the round Back button may sit on the first tile's corner). hmRow = that row, viewport px. */
+window.hmRow=function(){ const tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&getComputedStyle(tg).display!=='none'?tg.getBoundingClientRect():null;
+  if(b&&b.height) return {top:b.top,bottom:b.bottom}; const rt=Math.max(14,(window.__satPx||0)+8); return {top:rt,bottom:rt+44}; };
+window.homeFitOn=function(){ const c=document.documentElement.classList, st=$('#stage'); return c.contains('shpn-hasrail')&&!c.contains('pp')&&!c.contains('ipp')&&!!st&&!st.classList.contains('phl'); };
+/* product pages (landscape tablets): the section pill down the left edge is centred, left to right, on the side bar's show / hide button,
+   side bar shown or hidden (--pnx: its left, stage px). Never closer than 6 to the stage's left edge (the shown side bar's edge). */
+window.__pnavX=function(){ const R=document.documentElement.classList, st=$('#stage'), bar=$('#bar'), pn=$('#barRight'), tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'); if(!st||!bar||!pn) return;
+  if(!R.contains('shpn-hasrail')||R.contains('pp')||R.contains('ipp')||!st.classList.contains('lnav')||bar.classList.contains('home')||!pn.classList.contains('pnav')||!tg){ st.style.removeProperty('--pnx'); return; }
+  try{ if(tg.getAnimations().some(x=>x.playState==='running')) return; }catch(e){}   /* (the button is still sliding: the next call measures it at rest) */
+  const tb=tg.getBoundingClientRect(), pb=pn.getBoundingClientRect(), sb=st.getBoundingClientRect(), k=sb.width/(st.offsetWidth||1); if(!tb.width||!pb.width||pb.height<pb.width) return;
+  const cur=parseFloat(getComputedStyle(pn).left)||0, d=Math.max((tb.left+tb.right)/2-(pb.left+pb.right)/2,sb.left+6*k-pb.left);
+  if(Math.abs(d)>.4) st.style.setProperty('--pnx',(cur+d/k).toFixed(1)+'px'); };
+window.duoHome=function(){ if(window.__pnavX) __pnavX(); if(window.gtPlace) gtPlace(); document.documentElement.classList.remove('shp-dhome','shp-dhm'); if(typeof hmGeo!=='function'||!window.homeLayout) return;
+  const k=window.HMT+'|'+window.HMB; hmGeo(); if(window.HMT+'|'+window.HMB!==k) homeLayout(); if(window.__hmPlace) __hmPlace();   /* (the format menu follows the row too) */ };
+{ let t=0, t2=0, k0=''; const later=()=>{ clearTimeout(t); clearTimeout(t2); t=setTimeout(()=>window.duoHome&&duoHome(),60); t2=setTimeout(()=>window.duoHome&&duoHome(),480);   /* (again once the row's buttons have finished moving) */ };
+  const key=()=>{ const c=document.documentElement.classList; return ['shp-duo-in','shpn-hasrail','shpn-railon','shpn-noback','shpn-rbuilt','pp','ipp'].map(n=>c.contains(n)?1:0).join(''); };
+  new MutationObserver(()=>{ const k=key(); if(k!==k0){ k0=k; later(); } }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});   /* (only the classes that move things: its own shp-dhm / shp-dhome are left out) */
+  addEventListener('DOMContentLoaded',()=>{ const b=$('#bar'); if(b){ new MutationObserver(later).observe(b,{attributes:true,attributeFilter:['class']}); b.addEventListener('click',()=>setTimeout(later,350)); } let h0; new MutationObserver(()=>{ const h=document.body.classList.contains('hd3'); if(h!==h0){ h0=h; later(); } }).observe(document.body,{attributes:true,attributeFilter:['class']}); }); }
 /* the AI button on a product page's top right: on the same centre line as the page name; on iPads it sits at the right end
    (clear of the page name), and with the side bar hidden centred on the show / Back / Vivint row. An upright iPhone keeps its own spot. */
 function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$('#gTitle');
@@ -3377,7 +3398,11 @@ $('#allTiles').innerHTML=Object.entries(ALLPOS).map(([k,[x,y,w,h]])=>k==='shortc
 $('#p-home').insertAdjacentHTML('beforeend','<div id="flipLayer"></div>');
 /* All grid: built from one spec so every gap is exactly G on every iPad width */
 /* the tiles run from HMT to the footer's top (HMB): the strip above them is as tall as the footer strip below, which holds the menus */
-function hmGeo(){ const st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&&b.offsetTop)||SHv-68, T=st&&st.classList.contains('phl')?40:Math.max(51,SHv-bt);   /* phone landscape: a slimmer header strip, the grid gets the height */ window.HMT=T; window.HMB=bt; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',bt+'px'); } }
+function hmGeo(){ const R=document.documentElement, st=$('#stage'), b=$('#bar'), SHv=window.SH||1032, bt=(b&&b.offsetTop)||SHv-68; let T=st&&st.classList.contains('phl')?40:Math.max(51,SHv-bt), B=bt;   /* phone landscape: a slimmer header strip, the grid gets the height */
+  const fit=!!(window.homeFitOn&&homeFitOn()); R.classList.toggle('shp-hfit',fit);
+  if(fit){ const sc=+st.style.getPropertyValue('--sc')||1, y0=st.getBoundingClientRect().top, K=R.classList.contains('shp-duo-in')?1.4:1;   /* (K: the Duo's bigger menus, #bar.home --hmk) */
+    T=Math.max(20,Math.round((hmRow().bottom-y0)/sc+14)); B=Math.min(bt,Math.round(SHv-12-44*K-12)); }   /* under the top row; above the category menu (12 from the bottom, 44 tall) */
+  window.HMT=T; window.HMB=B; if(st){ st.style.setProperty('--hmT',T+'px'); st.style.setProperty('--hmB',B+'px'); } }
 function allGrid(Wt){ hmGeo(); const G=14, X0=20.6, Y0=window.HMT, Y1=window.HMB, top=Math.round((Y1-Y0)*0.40), cw=(Wt-2*G)/3, cx=[X0,X0+cw+G,X0+2*(cw+G)], half=(cw-G)/2, y2=Y0+top+G, rest=Y1-y2, P={};
   P.ocp=[cx[0],Y0,cw,top]; P.dbcp=[cx[1],Y0,half,top]; P.icp=[cx[1]+half+G,Y0,half,top]; P.ocspot=[cx[2],Y0,cw,top];
   const sh=(rest-2*G)/3, sw=(cw-2*G)/3; [['motion','glass','window'],['water','smokeco','fire'],['pendant','fob','chime']].forEach((r,ri)=>r.forEach((k,ci)=>P[k]=[cx[0]+ci*(sw+G),y2+ri*(sh+G),sw,sh]));
@@ -5694,13 +5719,19 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const b=bar.getBoundingClientRect(), p=pill.getBoundingClientRect(), k=bar.offsetWidth/(b.width||1), cw=cat.offsetWidth; if(!p.width||!cw) return;   /* the stage is scaled to fit: back to bar px */
     const l=lg&&lg.getBoundingClientRect(), left=p.left-b.left<b.width/2;   /* the view pill: bottom left (iPad), bottom right (phone) */
     const lo=left?(p.right-b.left)*k+12:(l&&l.width&&l.right<p.left?l.right-b.left:0)*k+12, hi=left?bar.offsetWidth-12:(p.left-b.left)*k-12, mid=bar.offsetWidth/2;
-    if(!document.documentElement.classList.contains('pp')){   /* iPad: the format menu sits just left of the centred category pill (the pair shifts right if it would leave the screen) */
-      const pw=pill.offsetWidth, G=10, X0=$('#stage.phl')?(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*.72+220:20.6;   /* phone landscape: clear of the menu + logo pill (lp/lp.css) */ let cx=mid; if(cx-cw/2-G-pw<X0) cx=X0+pw+G+cw/2;
+    if(!document.documentElement.classList.contains('pp')&&!$('#stage.phl')){   /* iPad / Duo: the category pill is centred; the format menu sits in the top right corner, on the show / hide row's line
+         (no side bar: the middle of the strip above the tiles), its right edge on the tiles' right edge. Tiles and 3D Home alike. */
+      bar.style.removeProperty('--hcx'); const kv=b.height/(bar.offsetHeight||1), row=document.documentElement.classList.contains('shpn-hasrail')&&window.hmRow?hmRow():null, sr=$('#stage').getBoundingClientRect();
+      const yc=row?(row.top+row.bottom)/2:sr.top+(window.HMT||68)/2*kv;
+      const ph=pill.offsetHeight, Kp=parseFloat(getComputedStyle(pill).scale)||1;   /* (never above the stage's top edge, which clips it) */
+      pill.style.top=Math.max((sr.top-b.top)/kv+4+ph*(Kp-1)/2,(yc-b.top)/kv-ph/2).toFixed(1)+'px'; pill.style.left=(bar.offsetWidth-20.6-pill.offsetWidth).toFixed(1)+'px'; uline(); if(window.__ftSync) __ftSync(); return; }
+    if(!document.documentElement.classList.contains('pp')){   /* iPhone landscape: the format menu sits just left of the centred category pill (the pair shifts right if it would leave the screen) */ pill.style.top='';
+      const K=parseFloat(getComputedStyle(bar).getPropertyValue('--hmk'))||1, pw=pill.offsetWidth, G=10, X0=$('#stage.phl')?(parseFloat(getComputedStyle($('#stage')).getPropertyValue('--lpx'))||0)*.72+220:20.6;   /* phone landscape: clear of the menu + logo pill (lp/lp.css) */ let cx=mid; if(cx-cw*K/2-G-pw*K<X0) cx=X0+pw*K+G+cw*K/2;   /* (K: the Duo's bigger menus, each grown from its outer side) */
       if(Math.abs(cx-mid)<.5) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx',cx+'px');
-      pill.style.left=(cx-cw/2-G-pw).toFixed(1)+'px'; uline(); return; }
+      pill.style.left=(cx-cw*K/2-G-pw).toFixed(1)+'px'; uline(); return; }
     pill.style.left=''; uline(); bar.style.setProperty('--hmw',pill.offsetWidth+'px');
     if(mid+cw/2<=hi&&mid-cw/2>=lo) bar.style.removeProperty('--hcx'); else bar.style.setProperty('--hcx', Math.max(cw/2+8,(lo+hi)/2)+'px'); };
-  addEventListener('resize',place); new ResizeObserver(place).observe($('#bar')); [0,120,400,700,1200].forEach(t=>setTimeout(place,t));
+  window.__hmPlace=place; addEventListener('resize',place); new ResizeObserver(place).observe($('#bar')); [0,120,400,700,1200].forEach(t=>setTimeout(place,t));
   $('#barRight').addEventListener('transitionend',place);
   new MutationObserver(place).observe($('#bar'),{attributes:true,attributeFilter:['class']});
   /* run the 3D scene only while it is on screen (3D view picked and the home page showing) */
@@ -5709,9 +5740,18 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* upright phone: Fast Pitch's Tiles | 3D Home menu sits in the house's top-right corner, so the house's own top buttons (arm state,
      Smart Hub, App, Scenes) and its Scenes list start just below it (the tour reads --ft: the menu's bottom, in the frame's pixels) */
   const ftSync=()=>{ const f=box.firstChild, H=$('#hmode'); let d; try{ d=f&&f.contentDocument&&f.contentDocument.documentElement; }catch(_){ d=null; } if(!d) return;
-    const r=H&&document.documentElement.classList.contains('pp')?H.getBoundingClientRect():null;
+    const pp=document.documentElement.classList.contains('pp'), tab=!pp&&!$('#stage.phl'), r=H&&pp?H.getBoundingClientRect():null;
     if(r&&r.height){ const fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1), v=Math.round((r.bottom-fr.top)/k+6)+'px';   /* (the stage is scaled to fit: back to the frame's own pixels) */ if(d.style.getPropertyValue('--ft')!==v) d.style.setProperty('--ft',v); }
-    else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft'); };
+    else if(d.style.getPropertyValue('--ft')) d.style.removeProperty('--ft');
+    /* iPad / Duo: the house fills the screen and its four top buttons (arm state, Smart Hub, App, Scenes) sit top centre, on the line of the
+       format menu in the top right corner (--hy: that line, in the frame's pixels); the Scenes list opens under them */
+    d.classList.toggle('hudc',tab); if(tab){ const hr=H&&H.getBoundingClientRect(), fr=f.getBoundingClientRect(), k=fr.width/(f.offsetWidth||fr.width||1);
+      if(hr&&hr.height){ const v=Math.round(((hr.top+hr.bottom)/2-fr.top)/k)+'px'; if(d.style.getPropertyValue('--hy')!==v) d.style.setProperty('--hy',v); }
+      /* side bar hidden: the product carousel down the left edge starts below the show button, or the round Back button when it shows (--rt) */
+      { const C=document.documentElement.classList, off=C.contains('shpn-hasrail')&&!C.contains('shpn-railon'), e=off&&document.querySelector(C.contains('shpn-noback')?'body > .shpn-rtg:not(.shpn-rbk)':'body > .shpn-rbk'), eb=e&&e.getBoundingClientRect();
+        const v=eb&&eb.height?Math.max(84,Math.round((eb.bottom-fr.top)/k+8))+'px':''; if(d.style.getPropertyValue('--rt')!==v){ if(v) d.style.setProperty('--rt',v); else d.style.removeProperty('--rt'); } d.classList.toggle('hudr',!!v); }
+      const doc=f.contentDocument; if(doc&&doc.head&&!doc.getElementById('fpHudC')){ const s=doc.createElement('style'); s.id='fpHudC';
+        s.textContent='.emb.hudc #dmHud{left:50%!important;right:auto!important;top:var(--hy,36px)!important;translate:-50% -50%;white-space:nowrap}.emb.hudc #dmScenes{left:50%!important;right:auto!important;translate:-50% 0;top:calc(var(--hy,36px) + 32px)!important}.emb.hudc.hudr.rl #rail{top:var(--rt,92px)!important}'; doc.head.appendChild(s); } } };
   addEventListener('resize',()=>setTimeout(ftSync,80)); new MutationObserver(()=>setTimeout(ftSync,0)).observe(pg,{attributes:true,attributeFilter:['class']});
   box.addEventListener('load',ftSync,true); [300,1000,2500].forEach(t=>setTimeout(ftSync,t)); window.__ftSync=ftSync;
   /* the tour's "See full product" opens the matching Fast Pitch page */
@@ -6457,8 +6497,48 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page:not(
 /* full-bleed photos behind those pages reach back up to the top edge */
 html:not(.pp) #stage:not(.phl) #screen>.page>img.full{top:calc(-1 * var(--tbY0,0px) / var(--tbS0,1))!important;height:calc(100% + var(--tbY0,0px) / var(--tbS0,1))!important}
 html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page>img.full{top:calc(-1 * var(--tbY1,0px) / var(--tbS1,1))!important;height:calc(100% + var(--tbY1,0px) / var(--tbS1,1))!important}
+/* side bar hidden with the round Back button showing (under the show button): every page, the tiles too, starts below it */
+html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-ai):not(#p-preview):not(#p-birdseye):not(#p--){transform-origin:50% 0;translate:0 var(--tbY2,0px);scale:var(--tbS2,1)}
+html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p--)>img.full{top:calc(-1 * var(--tbY2,0px) / var(--tbS2,1))!important;height:calc(100% + var(--tbY2,0px) / var(--tbS2,1))!important}
 /* the page name (eyebrow), side bar hidden: in the row, right of the Vivint wordmark (gtPlace) */
 html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #gTitle{translate:var(--gtx,0px) var(--gty,0px)}
+/* iPhone Duo, opened: the Tiles | 3D Home and category menus 40% bigger (the category menu about its middle, the format menu from its right edge) */
+html.shp-duo-in:not(.pp) #bar.home{--hmk:1.4}
+html.shp-duo-in:not(.pp) #bar.home #hmode{scale:var(--hmk);transform-origin:100% 100%!important}
+html.shp-duo-in:not(.pp) #bar.home #barRight.pnav{scale:var(--hmk);transform-origin:0 100%!important}
+</style>
+<style id="homeTop">
+/* Home on iPad / Duo (not phone): no eyebrow; the format menu (Tiles | 3D Home) lives in the top right corner, placed by place();
+   the home page is not shrunk under the top row any more, the tile grid is fitted instead (hmGeo, html.shp-hfit) */
+html:not(.pp) #lpT{display:none!important}
+html.shpn-hasrail:not(.pp):not(.ipp) #stage.lnav #bar:not(.home) #barRight.pnav{left:var(--pnx,18px)!important}   /* centred on the show / hide button (__pnavX) */
+/* Side bar hidden (iPad / Duo): the Vivint wordmark is Fast Pitch's own footer logo again, bottom left on the tiles' left edge and on
+   the category pill's middle line (the Duo's menus are 1.4x, so is the logo); the nav's top-row wordmark steps aside (kept in the
+   layout at no width: gtPlace still reads its left edge for the page name) */
+html.shp-duo-in:not(.pp) #bar{--lgk:1.4}
+html.shpn-hasrail.shpn-pitch:not(.shpn-railon):not(.pp) #stage:not(.phl) #bar #barlogo{visibility:visible!important;pointer-events:auto!important;position:absolute!important;left:20.6px!important;top:auto!important;bottom:calc(12px + 22px*var(--lgk,1) - 13px)!important;margin:0!important;height:26px!important;scale:var(--lgk,1);transform-origin:0 50%;z-index:31}
+html.shpn-hasrail.shpn-pitch:not(.shpn-railon):not(.pp) body > .shpn-rlg{opacity:0!important;pointer-events:none!important;width:0!important;min-width:0!important;padding:0!important;overflow:hidden!important}
+html.shpn-hasrail.shpn-pitch:not(.shpn-railon):not(.shpn-noback):not(.pp) body > .shpn-rlg{left:calc(114px + env(safe-area-inset-left,0px))!important}   /* (Back now sits right of the show button: the page name starts after it) */
+/* Yard Sign: its two pictures always fill the whole screen (never stepped down or shrunk under the top row) */
+html:not(.pp) #stage:not(.phl) #screen>#p-sign.page{translate:none!important;scale:none!important}
+/* Home (tiles): About / Videos / Yard Sign are back as a pill in the bottom right corner, as tall as the category pill and on its line
+   (nav/shpnav.css hides the old one; phones keep them in the menu). On their own pages it slides to the centre as before. */
+html:not(.pp) #stage:not(.phl) #bar #homeX{display:flex!important;bottom:12px!important;left:calc(100% - 20.6px + 210px*(var(--lgk,1) - 1));padding:4px!important;gap:2px!important;scale:var(--lgk,1);transform-origin:100% 100%}   /* (210 = its width: the Duo's 1.4x also scales the translate that right-aligns it) */
+html:not(.pp) #stage:not(.phl) #bar.hx-ctr #homeX{left:50%;transform-origin:0 100%}
+html:not(.pp) #stage:not(.phl) #bar #homeX .bbtn{width:66px!important;height:36px!important;border-radius:18px!important;gap:2px!important}
+html:not(.pp) #stage:not(.phl) #bar #homeX .bbtn .ic{width:16px!important;height:16px!important}
+html:not(.pp) #stage:not(.phl) #homeX .hxi{left:4px;top:4px;width:66px;height:36px;border-radius:18px;transform:translateX(calc(var(--hxi)*68px))}
+body.hd3 #bar #homeX{opacity:0!important;visibility:hidden!important}   /* (not over the 3D Home) */
+html:not(.pp) #stage:not(.phl) #bar #hmode{bottom:auto!important;top:-2000px}
+html.shp-duo-in:not(.pp) #stage:not(.phl) #bar.home #hmode{transform-origin:100% 50%!important}
+html.shp-hfit #stage:not(.phl) #screen>#p-home.page:not(.d3){translate:none!important;scale:none!important}
+html:not(.pp) #stage:not(.phl) #screen>#p-home.page.d3{translate:none!important;scale:none!important}   /* 3D Home: always the whole screen, never stepped down under the top row */
+#bar.home #barRight.pnav{background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#bar.home #barRight.pnav::before,#bar.home #barRight.pnav::after{background:none!important;box-shadow:none!important;border:0!important}
+#bar.home #barRight.pnav .bbtn,#bar.home #barRight.pnav .bbtn.on{background:none!important;box-shadow:none!important;border:0!important}
+#bar.home #barRight.pnav .bbtn span{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#bar.home #barRight.pnav .bbtn span::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:#05E5AF;box-shadow:0 0 6px #05E5AF,0 0 14px rgba(5,229,175,.75);opacity:0;transform:scaleX(.3);transition:opacity .22s ease,transform .22s ease}
+#bar.home #barRight.pnav .bbtn.on span::after{opacity:1;transform:none}
 </style>
 <style id="cmxwhy">
 /* Why We Win in place: Full comparison above the list, the chosen row lit, its explanation under the list, proofs in the boxes */
@@ -6613,7 +6693,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=6952090b"><script src="../nav/shpnav.js?v=6952090b" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=c130ebe5"><script src="../nav/shpnav.js?v=c130ebe5" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */

@@ -16,22 +16,45 @@
      the Home Screen app doesn't match (display-mode: standalone); the system keeps an 84pt column down the right edge (camera,
      clock) that pages can't draw in but that takes its colour from the page's right edge. So: html.shp-duo, plus shp-duo-in
      (open: the iPad layout, nav ~15% bigger) or shp-duo-out (closed: iPhone upright, nav 10% bigger); html.shp-sa = Home
-     Screen app; a thin black strip on the right edge paints that column the app's black (not when open and upright, where
-     the page spans the whole screen and the status bar is back on top). */
+     Screen app. That column is left to take the page's own colours (owner, Dec 4 2026: full screen, never a black column). */
   /* (any iPhone decides phone / iPad by its window: a real Duo may report other screen.* numbers than the simulator) */
   var IPH = /iPhone/.test(navigator.userAgent), SR = Math.max(screen.width, screen.height) / Math.max(1, Math.min(screen.width, screen.height));
   var DUO = IPH && (SR < 1.7 || Math.min(innerWidth, innerHeight) >= 600);   /* (every other iPhone screen is about 2.2 : 1) */
-  function duoIn() { return IPH && Math.min(innerWidth, innerHeight) >= 600; }
+  /* Duo, Home Screen app: iOS lays the window out one status column (82pt) short and only gives the whole screen to a document
+     at least that tall, so every page starts short and grows a moment later. duoSeen = the tallest window this device has shown
+     at each width (shp_duoh); duoH() answers with that height from the first frame, so the layout never starts as a phone's. */
+  var DUOSA = DUO && window.top === window && !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches));
+  var duoSeen = {};
+  if (DUOSA) try { duoSeen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; localStorage.removeItem('shp_duolog'); } catch (e) { duoSeen = {}; }
+  function duoH() { return DUOSA ? Math.max(innerHeight, duoSeen[innerWidth] || 0) : innerHeight; }
+  function duoIn() { return IPH && Math.min(innerWidth, duoH()) >= 600; }
+  /* Duo, Home Screen app: when you leave, iOS resizes the hidden page to its other shapes (closed, upright) for the app
+     switcher, and coming back passes through one more before the real size returns. Pages re-fit on every one of those, so
+     the return showed the wrong layout for a beat. Size changes are kept from the page while it is hidden and for a moment
+     after it returns; then, only if the size really is different from the one it last fit to, it hears a single resize. */
+  if (DUOSA) (function () {
+    var lw = innerWidth, lh = innerHeight, back = 0, tm = 0;
+    function settle() {
+      back = 0; if (document.hidden) return;
+      var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
+      lw = innerWidth; lh = innerHeight; if (same) return;
+      try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
+    }
+    function gate(e) {
+      if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
+      lw = innerWidth; lh = innerHeight;
+    }
+    addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
+    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; return; } back = 1; tm = setTimeout(settle, 450); }, true);
+  })();
   /* the screen's short side, for phone / iPad decisions (on iPhones: the window's, since a Duo's screen.* doesn't follow the fold) */
-  function scrMin() { return IPH ? Math.min(innerWidth, innerHeight) : Math.min(screen.width || 9999, screen.height || 9999); }
+  function scrMin() { return IPH ? Math.min(innerWidth, duoH()) : Math.min(screen.width || 9999, screen.height || 9999); }
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
-    var duoEdge = null;
     var duoTag = function () {
       var i = duoIn(); H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
-      if (!duoEdge && document.body) { duoEdge = document.createElement('div'); duoEdge.className = 'shpn-duoedge'; duoEdge.setAttribute('aria-hidden', 'true'); document.body.appendChild(duoEdge); }
-      if (duoEdge) duoEdge.hidden = i && innerHeight > innerWidth;
     };
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
@@ -39,27 +62,53 @@
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
      screen for the rest of the session, a dead black band along the bottom. Remember the tallest window seen for each
      orientation; when it comes back shorter, hide and re-show the page for one reflow (no visible flash), which makes WebKit
-     re-measure the full screen, then tell the page to re-fit. Standalone only, never inside a frame. */
+     re-measure the full screen, then tell the page to re-fit. Standalone only, never inside a frame.
+     iPhone Duo (measured on the device, open and sideways: window 867x669, but 100svh and the root's own height are 587, and
+     screen.* is 457x678 whatever the fold): the window is only 669 while the document is at least that tall (WebKit 301108),
+     so the root is always held at this width's full height (duoSeen). Without that, leaving the app and coming back left
+     the window 82pt short, a black band along the bottom and the phone layout. After the first return 100svh and the
+     root's own height stay 587 for good (at launch they are 669) and no reflow brings them back: on the Duo, size things
+     with lvh or the window, never svh or a % of the root (the Dashboard's .hero does). */
   (function () {
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
-    var best = {}, t = 0;
+    var best = {}, seen = duoSeen, t = 0, left = 0;
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
-    function note() { var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; } }
-    function heal() {
-      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
-      var o = k(), want = Math.max(best[o] || 0, o === 'P' ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
-      if (want - innerHeight <= 4 || Math.abs(innerWidth - (o === 'P' ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))) > 4) return;   /* full, or a split / Stage Manager window */
-      var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
-      b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
-      setTimeout(function () { note(); try { dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+    function hold() { if (!DUO) return; var w = seen[innerWidth] || 0; if (w) H.style.setProperty('min-height', w + 'px', 'important'); else H.style.removeProperty('min-height'); }
+    function note() {
+      var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; }
+      if (DUO && innerWidth > 0 && !document.hidden && !(seen[innerWidth] >= innerHeight)) {
+        if (Object.keys(seen).length > 12) { for (var q in seen) delete seen[q]; }
+        seen[innerWidth] = innerHeight; try { localStorage.setItem('shp_duoh', JSON.stringify(seen)); } catch (e) {}
+      }
+      hold();
     }
-    function soon(ms) { clearTimeout(t); t = setTimeout(heal, ms); }
+    /* how tall this window should be; 0 = can't say (a split / Stage Manager window) */
+    function full() {
+      if (DUO) return seen[innerWidth] || 0;
+      var o = k();
+      if (Math.abs(innerWidth - (o === 'P' ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))) > 4) return 0;
+      return Math.max(best[o] || 0, o === 'P' ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
+    }
+    function heal() {
+      if (document.hidden) return;
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
+      var want = full();
+      if (want - innerHeight <= 4) return;   /* full */
+      var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
+      hold();
+      b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
+      setTimeout(function () {
+        note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
+        if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
+      }, 60);
+    }
+    function soon(ms) { left = 3; clearTimeout(t); t = setTimeout(heal, ms); }
     note(); addEventListener('resize', note);
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
     addEventListener('pageshow', function () { soon(300); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(300); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (DUO) { left = 0; heal(); } soon(300); });
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
@@ -1022,7 +1071,7 @@
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
     document.body.appendChild(rbk); press(rbk); rbk.addEventListener('click', function (e) { e.stopPropagation(); railBack(); });
     /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
-    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = LOGO.replace('class="lg"', 'class="shpn-wm"');   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
+    var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = (DUO && APP !== 'recruit' ? LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="1296 38 352 350"') : LOGO).replace('class="lg"', 'class="shpn-wm"');   /* (iPhone Duo: just the Vivint house icon) */   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
     document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
