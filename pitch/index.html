@@ -6447,6 +6447,11 @@ body.hd3 #bar #hmode button:not(.on),body.hd3 #bar.home #barRight.pnav .bbtn:not
 #bar #hmode i{top:auto!important;bottom:4px!important;left:27px!important;width:28px!important;height:3px!important;border-radius:2px!important;background:#05E5AF!important;box-shadow:0 0 6px rgba(5,229,175,.95), 0 0 16px rgba(5,229,175,.6)!important}
 html.pp body #bar #hmode i{left:30px!important;width:28px!important;height:3px!important;border-radius:2px!important;top:auto!important;bottom:4px!important}
 #bar #hmode button.on{color:#fff!important;text-shadow:0 0 12px rgba(5,229,175,.55)}
+/* the home category menu (tiles and 3D Home, every size): plain words like Tiles | 3D Home, never a pill: no backing, no highlight behind the picked one; it is mint */
+html body #bar.home #barRight.pnav,html body.hd3 #bar.home #barRight.pnav{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
+html body #bar.home #barRight.pnav .bbtn,html body #bar.home #barRight.pnav .bbtn.on{background:none!important;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
+html body #bar.home #barRight.pnav .bbtn:not(.on){color:rgba(255,255,255,.86)!important}
+html body #bar.home #barRight.pnav .bbtn.on{color:#05E5AF!important}
 #allTiles{transform:none}
 </style>
 <style>
