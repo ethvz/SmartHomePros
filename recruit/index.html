@@ -237,7 +237,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPads: while a long section's content runs past the bottom of the screen, the bottom row (page pills, Create Custom
      Flow) steps away; it comes back on the section's last screen and on one-screen sections */
   html:not(.pph) .layer.pinon .board :is(.pdown, .pgflow) { transition: opacity .25s ease; }
-  html:not(.pph) .layer.pinon.rowoff .board :is(.pdown, .pgflow) { opacity: 0 !important; pointer-events: none !important; }
+  html:not(.pph) .layer.pinon.rowoff .board .pdown > :not(.pgflow) { opacity: 0 !important; pointer-events: none !important; }
+  /* Custom Flow stays pinned to the screen on every section (Dec 4 2026): it fades out while the page scrolls and back in once it lands */
+  html:not(.pph) .layer.pinon.flowoff .board .pgflow { opacity: 0 !important; pointer-events: none !important; }
+  /* iPhone Duo, opened: Custom Flow a size bigger (grown from its right edge) and half as far up off the bottom edge */
+  html.shp-duo-in:not(.pph) .board .pgflow { scale: 1.25; transform-origin: 100% 50%; translate: 0 calc(var(--sabd, 0px) * .5); }
   /* iPhone: content scrolling under the header (corner menu, FAQs, Guide, section dots) or the tab bar fades into black */
   /* (solid behind the menu row and the section dots row, so nothing scrolls through the dots; then a short fade) */
   html.pph #phdr.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 120px); z-index: -1; pointer-events: none;   /* (a light fade, not a box: the buttons float) */
@@ -4955,11 +4959,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sec && ((+sec.dataset.h || 1024) > 1100 || upright)) { const r = sec.getBoundingClientRect(), v = sc.getBoundingClientRect(); off = r.bottom > v.bottom + 8; }
       if (layer.classList.contains('rowoff') !== off) layer.classList.toggle('rowoff', off); };
     const onScroll = () => { if (!P.raf) P.raf = requestAnimationFrame(() => { upd(); rowChk(); }); };
-    sc.addEventListener('scroll', onScroll, { passive: true });
+    const flowOff = () => { if (!layer.classList.contains('flowoff')) layer.classList.add('flowoff'); clearTimeout(P.fo); P.fo = setTimeout(() => layer.classList.remove('flowoff'), 260); };   // (Custom Flow: away while scrolling, back when it lands)
+    sc.addEventListener('scroll', onScroll, { passive: true }); sc.addEventListener('scroll', flowOff, { passive: true });
     layer._pinUpd = () => { P.want = null; onScroll(); };
     layer._pinReset = () => { P.slots.forEach((x, sec) => { if (x) x.remove(); sec.classList.remove('pinned'); }); P.slots.clear(); P.cur = undefined; P.next = null; P.want = null; P.seq++;
       const f = pick(); P.want = f; if (!show(f, true)) { P.want = null; setTimeout(onScroll, 200); } };
-    (layer._off = layer._off || []).push(() => { sc.removeEventListener('scroll', onScroll); clearTimeout(P.t); clearTimeout(P.ft); cancelAnimationFrame(P.raf); });
+    (layer._off = layer._off || []).push(() => { sc.removeEventListener('scroll', onScroll); sc.removeEventListener('scroll', flowOff); clearTimeout(P.fo); clearTimeout(P.t); clearTimeout(P.ft); cancelAnimationFrame(P.raf); });
     setTimeout(rowChk, 300);
     const pillOrigins = () => { const kids = [...layer.querySelectorAll('.board .pdown > *')].filter(e => e.offsetWidth || e.offsetHeight); if (!kids.length) return;
       [false, true].forEach(right => { const g = kids.filter(e => e.classList.contains('fx-r') === right), pills = g.filter(e => e.dataset.name === 'Glass arrow pill'); if (!g.length) return;
