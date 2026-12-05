@@ -3067,35 +3067,79 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // Every section (all pages but Home) has a star. Starred sections make up the Custom flow, in an order you can change.
   // The flow plays as "runs": back-to-back sections from the same page scroll as one page (only those sections shown),
   // and moving to a section on another page is a page change — the same feel as the regular flow.
-  const FAVK = 'fr_favs';
-  // your Custom flow is kept in three places (local storage, a database and a year-long cookie) so it's still there the next time
-  // the app opens, even if the phone clears one of them; whichever copy survives is copied back to the others
+  const FAVK = 'fr_favs', MORDK = 'fr_mord', FLOWSK = 'fr_flows', FSELK = 'fr_fsel', FLOW_MAX = 10, NAME_MAX = 24;
+  // You can keep up to 10 named Custom flows, each with its own starred sections (favs) and its own order (mord). FAVS and MORD are always
+  // the selected flow's live copies (the one the stars and Home's button mean), so playback reads them as it always has; choosing another
+  // flow points them at that one. All flows are kept in three places (local storage, a database and the account), and the selected flow's
+  // stars also in a year-long cookie, so they're still there the next time the app opens even if the phone clears one; whichever copy survives
+  // is copied back to the others. (fr_favs / fr_mord are the single flow older versions kept: carried over once as "My flow", never written again.)
   const favParse = v => { try { const a = JSON.parse(v); return Array.isArray(a) && a.every(x => typeof x === 'string') ? [...new Set(a.map(x => x.replace(/^Culture\.dc\.html#/, 'Experience.dc.html#')))] : null; } catch (e) { return null; } };   // (Lifestyle's sections moved into Experience)
   const favCookie = () => { try { const m = document.cookie.match(/(?:^|; )fr_favs=([^;]*)/); return m ? favParse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } };
-  const favIDB = (val) => new Promise(res => { try { const rq = indexedDB.open('fast-recruit', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+  const kvIDB = (key, val) => new Promise(res => { try { const rq = indexedDB.open('fast-recruit', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
       rq.onsuccess = () => { try { const db = rq.result, tx = db.transaction('kv', val == null ? 'readonly' : 'readwrite'), st = tx.objectStore('kv');
-        if (val == null) { const g = st.get(FAVK); g.onsuccess = () => res(favParse(g.result)); g.onerror = () => res(null); } else { st.put(val, FAVK); tx.oncomplete = () => res(true); tx.onerror = () => res(null); } } catch (e) { res(null); } };
+        if (val == null) { const g = st.get(key); g.onsuccess = () => res(g.result == null ? null : g.result); g.onerror = () => res(null); } else { st.put(val, key); tx.oncomplete = () => res(true); tx.onerror = () => res(null); } } catch (e) { res(null); } };
       rq.onerror = () => res(null); } catch (e) { res(null); } });
-  let FAVS = (() => { let a = null; try { a = favParse(localStorage.getItem(FAVK)); } catch (e) {} return a || favCookie() || []; })();
+  // every saved copy is checked field by field: anything damaged or of the wrong kind is dropped or fixed up, never trusted
+  const strs = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  const mordOk = o => { if (!o || typeof o !== 'object' || !Array.isArray(o.pages) || !o.secs || typeof o.secs !== 'object') return null;
+    const secs = {}; Object.keys(o.secs).forEach(fn => { if (Array.isArray(o.secs[fn])) secs[fn] = strs(o.secs[fn]); }); return { pages: strs(o.pages), secs }; };
+  // a name: trimmed, at most 24 characters, and a number added when another flow has it already ("First meeting 2"); '' when nothing is left
+  const uniqName = (name, list, exceptId) => { const base = String(name == null ? '' : name).trim().slice(0, NAME_MAX).trim(); if (!base) return '';
+    const taken = n => list.some(f => f.id !== exceptId && f.name.toLowerCase() === n.toLowerCase());
+    let n = base; for (let i = 2; taken(n); i++) n = base.slice(0, NAME_MAX - String(i).length - 1).trim() + ' ' + i; return n; };
+  const cleanName = (name, exceptId) => uniqName(name, FLOWS, exceptId);
+  const flowId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function flowsParse(v) { try { const o = typeof v === 'string' ? JSON.parse(v) : v; if (!o || o.v !== 1 || !Array.isArray(o.flows)) return null;
+      const flows = [];
+      o.flows.forEach(f => { if (!f || typeof f.id !== 'string' || !f.id || flows.length >= FLOW_MAX || flows.some(x => x.id === f.id)) return;
+        flows.push({ id: f.id, name: uniqName(typeof f.name === 'string' ? f.name : '', flows) || uniqName('My flow', flows), favs: favParse(JSON.stringify(strs(f.favs))) || [], mord: mordOk(f.mord) }); });
+      return { flows, t: +o.t || 0 }; } catch (e) { return null; } }
+  // where the flows came from at start: their own saved record ('local'), the single flow carried over ('carry'), or nothing yet ('none')
+  let FLOWS = [], SEL = null, FSRC = 'none', FAVS = [], MORD = null;
+  const selFlow = () => FLOWS.find(f => f.id === SEL) || null, flowById = id => FLOWS.find(f => f.id === id) || null;
+  function pointAt(f) { SEL = f ? f.id : null; FAVS = f ? f.favs : []; MORD = f ? f.mord : null; }
+  function keep() { const f = selFlow(); if (f) { f.favs = FAVS; f.mord = MORD; } }   // (the live copies back into the selected flow's record)
+  let cloudT = 0;
+  (() => { let r = null; try { r = flowsParse(localStorage.getItem(FLOWSK)); } catch (e) {}
+    if (r) { FLOWS = r.flows; FSRC = 'local'; }
+    else { let a = null; try { a = favParse(localStorage.getItem(FAVK)); } catch (e) {} a = a || favCookie();
+      if (a && a.length) { let m = null; try { m = mordOk(JSON.parse(localStorage.getItem(MORDK) || 'null')); } catch (e) {} FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: m }]; FSRC = 'carry'; } }
+    let s = null; try { s = localStorage.getItem(FSELK); cloudT = +localStorage.getItem('fr_flowt') || (r && r.t) || 0; } catch (e) {}
+    pointAt(flowById(s) || FLOWS[0] || null); })();
   const favKey = (fn, id) => fn + '#' + id, isFav = (fn, id) => FAVS.indexOf(favKey(fn, id)) >= 0;
-  const saveFavs = quiet => { const v = JSON.stringify(FAVS);
-    try { localStorage.setItem(FAVK, v); } catch (e) {}
-    try { document.cookie = 'fr_favs=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
-    favIDB(v); if (quiet !== true) cloudPut(); };
-  // your Custom flow follows your account to every device (nav/shpnav.js SHPPrefs: the SHP page's database, key fr_flow).
-  // Each save stamps the time; on open the newer copy wins.
-  let cloudT = 0; try { cloudT = +localStorage.getItem('fr_flowt') || 0; } catch (e) {}
+  function saveFlows(quiet) {
+    if (!selFlow() && FAVS.length) { const f = { id: flowId(), name: cleanName('My flow'), favs: FAVS, mord: MORD }; FLOWS.push(f); SEL = f.id; }   // (a star with no flow yet starts "My flow")
+    keep(); if (quiet !== true) FSRC = 'local';
+    const v = JSON.stringify({ v: 1, flows: FLOWS, t: cloudT });
+    try { localStorage.setItem(FLOWSK, v); if (SEL) localStorage.setItem(FSELK, SEL); else localStorage.removeItem(FSELK); } catch (e) {}
+    try { document.cookie = 'fr_favs=' + encodeURIComponent(JSON.stringify(FAVS)) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+    kvIDB(FLOWSK, v); if (quiet !== true) cloudPut(); }
+  const saveFavs = quiet => saveFlows(quiet);   // (both still called by name all over; each saves the whole record)
+  const saveMord = () => saveFlows();
+  // your flows follow your account to every device (nav/shpnav.js SHPPrefs: the SHP page's database, key fr_flows). Each save stamps the
+  // time; on open the newer whole record wins. The account's old single flow (key fr_flow, from older versions) is read only while the
+  // account has no fr_flows record yet, and never written again.
   function cloudPut() { clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {}
-    try { window.SHPPrefs && SHPPrefs.set('fr_flow', { favs: FAVS, mord: typeof MORD === 'undefined' ? null : MORD, t: cloudT }); } catch (e) {} }, 600); }
-  function cloudGet() { try { if (!window.SHPPrefs) return; SHPPrefs.get('fr_flow').then(o => {
-    if (!o || !Array.isArray(o.favs) || !(o.t > cloudT)) { if (FAVS.length && !(o && o.t)) cloudPut(); return; }
-    FAVS = o.favs.filter(x => typeof x === 'string'); if (o.mord && Array.isArray(o.mord.pages) && o.mord.secs) { MORD = o.mord; saveMord(); }
-    cloudT = o.t; try { localStorage.setItem('fr_flowt', String(cloudT)); localStorage.setItem(FAVK, JSON.stringify(FAVS)); } catch (e) {}
-    try { syncStars(); updateFlowCount(); } catch (e) {} }, () => {}); } catch (e) {} }
+    keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT }); } catch (e) {} }, 600); }
+  function cloudGet() { try { if (!window.SHPPrefs) return; SHPPrefs.get(FLOWSK).then(o => {
+    if (o) { const r = flowsParse(o); if (r && r.t > cloudT) adoptFlows(r.flows, r.t); else if (!r && FLOWS.length) cloudPut(); return; }
+    return SHPPrefs.get('fr_flow').then(old => { const a = old && favParse(JSON.stringify(strs(old.favs)));
+      if (a && a.length && +old.t > cloudT) { adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); cloudPut(); }
+      else if (FLOWS.length) cloudPut(); }); }).catch(() => {}); } catch (e) {} }
+  // another device's record replaces these flows whole; if the selected flow is gone the first is selected, and if it was playing, the
+  // flow is left right where you are (All Sections, same section)
+  function adoptFlows(flows, t) {
+    const was = SEL; FLOWS = flows; cloudT = t; try { localStorage.setItem('fr_flowt', String(t)); } catch (e) {}
+    pointAt(flowById(was) || FLOWS[0] || null); FSRC = 'local'; saveFlows(true);
+    if (FLOW && SEL !== was) exitFlowHere();
+    try { syncStars(); updateFlowCount(); } catch (e) {} }
   setTimeout(cloudGet, 1200);
   // ask the browser to keep this app's storage, then fill in from the database if the faster copies were cleared
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
-  favIDB(null).then(a => { if (!FAVS.length && a && a.length) { FAVS = a; try { syncStars(); updateFlowCount(); } catch (e) {} } if (FAVS.length) saveFavs(true); });
+  kvIDB(FLOWSK).then(v => { const r = FSRC === 'local' ? null : flowsParse(v);
+    if (r) { let s = null; try { s = localStorage.getItem(FSELK); } catch (e) {} FLOWS = r.flows; pointAt(flowById(s) || FLOWS[0] || null); FSRC = 'local'; if (!cloudT) cloudT = r.t; try { syncStars(); updateFlowCount(); } catch (e) {} }
+    else if (FSRC === 'none') return kvIDB(FAVK).then(a => { a = favParse(a); if (a && a.length && !FLOWS.length) { FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: null }]; pointAt(FLOWS[0]); try { syncStars(); updateFlowCount(); } catch (e) {} } });
+  }).then(() => { if (FLOWS.length) saveFlows(true); });
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
   FR.set('flow', FLOW ? 'on' : 'off', FLOW ? 'restored' : '');
   if (FLOW) document.documentElement.classList.add('flow');
@@ -3116,7 +3160,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a page's opening title screen (its first section, on pages that have more than one) isn't starred or added:
   // it joins the flow on its own, at the start of every page that has sections in the flow
   const isTitle = (fn, i) => i === 0 && secList(fn).length > 1;
-  const validFavs = () => FAVS.filter(k => { const o = secOf(k); return o && o.fn !== 'Main.dc.html' && !isTitle(o.fn, o.i) && !(STD && o.x && o.x.ph); });
+  const validKey = k => { const o = secOf(k); return o && o.fn !== 'Main.dc.html' && !isTitle(o.fn, o.i) && !(STD && o.x && o.x.ph); };
+  const validFavs = () => FAVS.filter(validKey);
   // the flow as runs of same-page sections (a run continues while sections keep going down the page)
   function segs() {
     groupFavs();
@@ -3135,8 +3180,6 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // keep each page's sections together (pages in order of first appearance, sections in their saved order)
   // the order you set in the menu (Edit): pages, and the sections within each page. The Custom flow plays in this order.
   // (first time: taken from the flow as it was saved; pages or sections added to the app later slot in at their natural spot)
-  const MORDK = 'fr_mord';
-  let MORD = (() => { try { const o = JSON.parse(localStorage.getItem(MORDK) || 'null'); return o && Array.isArray(o.pages) && o.secs ? o : null; } catch (e) { return null; } })();
   const natSecs = fn => secList(fn).filter((x, i) => !isTitle(fn, i)).map(x => x.sid);
   function mord() {
     const pn = FLOWPAGES(), m = MORD || { pages: [], secs: {} };
@@ -3150,12 +3193,34 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       m.secs[fn] = a; });
     return (MORD = m);
   }
-  const saveMord = () => { try { localStorage.setItem(MORDK, JSON.stringify(MORD)); } catch (e) {} cloudPut(); };
   const mrank = k => { const m = mord(), f = fnOf(k), pi = m.pages.indexOf(f), si = (m.secs[f] || []).indexOf(k.slice(f.length + 1)); return (pi < 0 ? 999 : pi) * 1000 + (si < 0 ? 999 : si); };
   function groupFavs() { FAVS = FAVS.filter(k => { const o = secOf(k); return !(o && isTitle(o.fn, o.i)); }); FAVS = FAVS.map((k, i) => [k, mrank(k), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]); }
   function addFav(k) { if (FAVS.indexOf(k) >= 0) return; FAVS.push(k); groupFavs(); try { window.SHPTrack && SHPTrack.flow(favName(k)); } catch (e) {} }
   // a section's readable name for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Why Vivint › Smart home"
   const favName = k => { const fn = fnOf(k), s = secList(fn)[secIdx(fn, k.slice(fn.length + 1))]; return (pageName(fn) || fn.replace(/\.dc\.html$/, '')) + (s && s.name ? ' › ' + s.name : ''); };
+  // the flow store: choose, make, rename, copy and delete flows, and star sections into any of them (the selected one through FAVS)
+  function selectFlow(id) { const f = flowById(id); if (!f) return; keep(); pointAt(f); try { localStorage.setItem(FSELK, f.id); } catch (e) {} try { syncStars(); updateFlowCount(); } catch (e) {} }
+  function createFlow(name, copyId) { const n = cleanName(name); if (!n || FLOWS.length >= FLOW_MAX) return null; keep();
+    const src = copyId == null ? null : flowById(copyId), f = { id: flowId(), name: n, favs: src ? src.favs.slice() : [], mord: src && src.mord ? JSON.parse(JSON.stringify(src.mord)) : null };
+    FLOWS.push(f); if (!selFlow()) pointAt(f); saveFlows(); try { syncStars(); updateFlowCount(); } catch (e) {} return f; }
+  function renameFlow(id, name) { const f = flowById(id), n = cleanName(name, id); if (!f || !n) return false; f.name = n; saveFlows(); return true; }
+  function duplicateFlow(id) { const f = flowById(id); return f ? createFlow(f.name, id) : null; }
+  function deleteFlow(id) { const i = FLOWS.findIndex(f => f.id === id); if (i < 0) return; const sel = id === SEL; keep(); FLOWS.splice(i, 1);
+    if (sel) { pointAt(FLOWS[Math.min(i, FLOWS.length - 1)] || null); if (FLOW) exitFlowHere(); }   // (deleting the playing flow: All Sections, same section)
+    saveFlows(); try { syncStars(); updateFlowCount(); } catch (e) {} }
+  const flowFavs = f => f.id === SEL ? FAVS : f.favs;
+  const flowHas = (id, k) => { const f = flowById(id); return !!f && flowFavs(f).indexOf(k) >= 0; };
+  const flowCount = id => { const f = flowById(id); try { return f ? flowFavs(f).filter(validKey).length : 0; } catch (e) { return 0; } };   // (sections the app still has)
+  function flowToggle(id, k) { const f = flowById(id); if (!f) return false; const a = flowFavs(f), i = a.indexOf(k), on = i < 0;
+    if (f.id === SEL) { if (on) addFav(k); else FAVS.splice(i, 1); }
+    else if (on) { f.favs.push(k); try { window.SHPTrack && SHPTrack.flow(favName(k)); } catch (e) {} } else f.favs.splice(i, 1);
+    saveFlows(); try { syncStars(); updateFlowCount(); } catch (e) {} return on; }
+  // for tests and the console: copies, so nothing outside can change a flow behind the store's back
+  const flowCopy = f => f ? { id: f.id, name: f.name, favs: flowFavs(f).slice(), mord: f.id === SEL ? (MORD && JSON.parse(JSON.stringify(MORD))) : f.mord && JSON.parse(JSON.stringify(f.mord)), count: flowCount(f.id) } : null;
+  FR.flows = { list: () => FLOWS.map(flowCopy), selected: () => flowCopy(selFlow()), playing: () => FLOW ? flowCopy(selFlow()) : null,
+    create: (name, copyId) => flowCopy(createFlow(name, copyId)), select: selectFlow, rename: renameFlow, duplicate: id => flowCopy(duplicateFlow(id)),
+    remove: deleteFlow, toggle: flowToggle, has: flowHas };
+  FR.provide('flowName', () => { const f = selFlow(); return f ? f.name : ''; });
   let toastT = 0;
   function toast(msg) {
     let t = document.querySelector('.ftoast'); if (!t) { t = document.createElement('div'); t.className = 'ftoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

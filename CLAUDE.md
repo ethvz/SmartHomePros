@@ -89,7 +89,7 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
-  `SHPPrefs` (nav/shpnav.js) keeps per-user settings in Supabase `user_prefs` (Fast Recruit's Custom Flow, key `fr_flow`).
+  `SHPPrefs` (nav/shpnav.js) keeps per-user settings in Supabase `user_prefs` (Fast Recruit's named Custom flows, key `fr_flows`; the old single-flow key `fr_flow` is only read once to carry it over).
   Usage insights: `SHPTrack` (nav/shpnav.js, top window only) counts per person and day active time per app, section views + time
   (Pitch `window.__fpWhere`, Recruit `FR.snapshot()`, Dashboard open dialog), Custom flow adds (Recruit `addFav`), sessions/device,
   hour of day, Dashboard taps (`SHPData.track`) and script errors; queued in `shpt_q`, sent each minute to rpc `shp_track` (table

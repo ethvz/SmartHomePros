@@ -22,7 +22,7 @@ An unknown state logs `[FR] unknown state` in the console. It never throws, so a
 | `safety` | normal / safe | Set at start. Safe = 2+ crashes within 10 minutes (`fr_safe` in sessionStorage). | Safe mode drops background photos, animations and glows. |
 | `nav` | idle → transitioning → idle; transitioning → queued → transitioning | `go()` / `openOverlay()`. A tap during a transition is queued and runs after `NAV_GAP`. | Only one page change runs at a time. Same-page section jumps don't transition. |
 | `ui` | none / overlay / menu / quickmenu / sheet / popup | Menu, long-press section menu, sheets (edit flow, add sections, feedback, crash report, What's New), add-to-home-screen popup, video overlay. | Priority: popup > sheet > quickmenu > menu > overlay. Only one sheet or menu at a time. Anything except none/overlay blocks swipes, trackpad and arrow-key page changes. Escape closes the top one, and only goes back a page when nothing is open. |
-| `flow` | off / on | `startFlow()` / `endFlow()`. Restored from `fr_flow` and `fr_seg` (sessionStorage). | Favorites live in localStorage `fr_favs` with a cookie and IndexedDB backup. |
+| `flow` | off / on | `startFlow()` / `endFlow()`. Restored from `fr_flow` and `fr_seg` (sessionStorage). | The named flows (`FR.flows`) live in localStorage `fr_flows` (selected one: `fr_fsel`) with an IndexedDB backup, the account (`SHPPrefs` key `fr_flows`) and the selected flow's stars in the `fr_favs` cookie. `FAVS`/`MORD` are the selected flow's live copies. |
 | `offline` | unavailable / idle / downloading / ready | Service worker messages (`dlp`). Unavailable = no service worker (the Claude preview). | The download keeps going in the service worker if the menu closes. |
 
 ## Local machines (kept inside their own code)
