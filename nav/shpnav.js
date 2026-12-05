@@ -380,13 +380,13 @@
       hook(window);
       setInterval(function () { var f = document.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) { try { if (f[i].contentWindow && f[i].contentWindow.location.origin === location.origin) hook(f[i].contentWindow); } catch (e) {} } }, 4000);
       /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
-      var A = 'shpf_alive', prev = lsg(A);
+      var A = 'shpf_alive', prev = lsg(A), T0 = Date.now();
       var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3 && (prev.sa == null || prev.sa === SA))
+      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3 && (prev.sa == null || prev.sa === SA) && (prev.s == null || prev.t - prev.s >= 3000))   /* (open under 3 s: a reload or redirect as the page opened, not a crash - report #9) */
         setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null }); }, 3000);
       var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
         for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
-      var alive = function (ok) { var m = null; try { m = held(); } catch (e) {} lss(A, { app: APP, t: Date.now(), ok: ok, sa: SA, p: place(), tr: trail.slice(-6), m: m }); };
+      var alive = function (ok) { var m = null; try { m = held(); } catch (e) {} lss(A, { app: APP, t: Date.now(), s: T0, ok: ok, sa: SA, p: place(), tr: trail.slice(-6), m: m }); };
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
       var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', function () { alive(document.hidden); });
