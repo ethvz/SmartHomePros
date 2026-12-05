@@ -85,10 +85,12 @@ def idle(page, ms=0):
 
 
 def press_flow_button(page):
-    """Tap the flow button of the page on screen (Home: start the flow; a page in the flow: All Sections). Some layouts keep
-    a page's button hidden until its last section, so it is clicked from script."""
+    """Tap the flow button of the page on screen (Home: start the selected flow; a page: its switcher, then All sections to
+    leave the flow). Some layouts keep a page's button hidden until its last section, so it is clicked from script."""
     page.evaluate("() => { const b = [...document.querySelectorAll('.layer .pgflow')].pop(); b.click(); }")
     idle(page, 400)
+    if page.evaluate("!!document.querySelector('.cfm:not(.out) [data-cfm=\"all\"]')"):
+        page.evaluate("document.querySelector('.cfm:not(.out) [data-cfm=\"all\"]').click()"); idle(page, 400)
 
 
 def run_one(pw, test, size):
@@ -313,6 +315,362 @@ def test_rail_has_no_stars(page):
     assert r, 'the starred section has a rail entry'
     assert r['dot'] not in (None, '0'), r
     assert r['after'] in ('none', 'normal'), r
+
+
+# ---------- Task 3: the flow button, its switcher, New custom flow ----------
+
+PROTO = json.loads((ROOT / 'recruit' / 'proto.json').read_text())
+
+
+def make_flows(page, *flows):
+    """Create flows from (name, [section keys]) pairs, in order; returns their ids. The first one made is selected."""
+    return page.evaluate("fl => fl.map(([n, ks]) => { const f = FR.flows.create(n); ks.forEach(k => FR.flows.toggle(f.id, k)); return f.id; })",
+                         [[n, list(ks)] for n, ks in flows])
+
+
+def board_name(fn, i=0):
+    """The artboard name of a page's i-th section (section 0's is the page's name in FR.snapshot().page)."""
+    return next(a['name'] for a in PROTO['artboards'].values() if a['board'] == fn and a['section'] == i)
+
+
+def goto(page, key):
+    """Go to a section ('Page.dc.html#sid') or a page ('Page.dc.html') through its address, as a link would."""
+    fn, _, sid = key.partition('#')
+    i = [s['sid'] for s in PROTO['boards'][fn]['sections']].index(sid) if sid else 0
+    page.evaluate("n => { location.hash = '#' + n.toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }", board_name(fn, i))
+    idle(page, 700)
+
+
+def go_home(page):
+    page.evaluate("() => { location.hash = '#recruiting-home'; }"); idle(page, 700)
+
+
+def sec_name(key):
+    fn, _, sid = key.partition('#')
+    return next(s['name'] for s in PROTO['boards'][fn]['sections'] if s['sid'] == sid)
+
+
+def pph(page):
+    return page.evaluate("document.documentElement.classList.contains('pph')")
+
+
+def tap(page, js):
+    """Tap the element `js` (a JS expression) the way a finger would, at its centre, when it is on screen and nothing covers it;
+    a control a layout keeps hidden (the page flow button on an upright iPhone, where the menu is the way in) is clicked from script."""
+    p = page.evaluate("""el => { el = eval(el); if (!el) return 'missing'; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const hit = r.width > 0 && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight && el.contains(document.elementFromPoint(x, y));
+      if (hit) return [x, y]; el.click(); return null; }""", js)
+    assert p != 'missing', 'nothing to tap: ' + js
+    if p: page.mouse.click(p[0], p[1])
+    page.wait_for_timeout(250)
+
+
+CUR = "[...document.querySelectorAll('.layer')].pop()"                     # the page on screen (laid out last)
+PGF = f"{CUR}.querySelector('.pgflow')"
+HOME_WORDS = "document.querySelector('.layer[data-fn=\"Main.dc.html\"] [data-name=\"Group 6504 hotspot\"]')"
+HOME_ARROW = "document.querySelector('.layer[data-fn=\"Main.dc.html\"] .cf-dd')"
+
+
+def on_home(page):
+    return page.evaluate("FR.snapshot().page") == 'Home'
+
+
+def label(page):
+    """The words on the flow button you can see: Home's big button on an upright iPhone, else the page's flow button."""
+    if on_home(page) and pph(page):
+        return page.evaluate("document.querySelector('.layer[data-fn=\"Main.dc.html\"] p[data-name=\"Begin\"] .cf-t').textContent")
+    return page.evaluate(f"{PGF}.querySelector('.pgf-t').textContent")
+
+
+def press_button(page):
+    """Tap the flow button's words (Home: start the selected flow; a page: open the switcher; no flows: New custom flow)."""
+    tap(page, HOME_WORDS if on_home(page) and pph(page) else PGF)
+
+
+def open_switcher(page):
+    if on_home(page): tap(page, HOME_ARROW if pph(page) else f"{PGF}.querySelector('.pgf-dd')")
+    else: tap(page, PGF)
+    assert page.evaluate("!!document.querySelector('.cfm:not(.out)')"), 'the switcher opened'
+
+
+def menu_rows(page):
+    return page.evaluate("[...document.querySelectorAll('.cfm:not(.out) [role^=menuitem]')].map(b => (b.querySelector('.ct') || b).firstChild.textContent.trim())")
+
+
+def row(name):
+    return f"[...document.querySelectorAll('.cfm:not(.out) [role^=menuitem]')].find(b => (b.querySelector('.ct') || b).firstChild.textContent.trim() === {json.dumps(name)})"
+
+
+def pick(page, name):
+    """Open the switcher and choose a row ("All sections" or a flow's name)."""
+    open_switcher(page); tap(page, row(name)); idle(page, 700)
+
+
+def dots(page, name):
+    """Open the switcher and the ⋯ actions of a flow."""
+    open_switcher(page); tap(page, row(name) + ".parentNode.querySelector('.cfm-dots')")
+    assert page.evaluate("!!document.querySelector('.cfm:not(.out)')")
+
+
+def closed(page):
+    page.wait_for_timeout(300)
+    return page.evaluate("!document.querySelector('.cfm')")
+
+
+def names(page):
+    return page.evaluate("FR.flows.list().map(f => f.name)")
+
+
+ARMED = "document.querySelector('.cfm:not(.out) .arm')"
+
+
+def test_button_names_what_you_are_on(page):
+    make_flows(page, ('First meeting', [A]), ('Second meeting', [B, A2]))
+    goto(page, PAGES[0])
+    assert page.evaluate("FR.get('flow')") == 'off'
+    assert label(page) == "All Sections"
+    open_switcher(page)
+    assert menu_rows(page) == ['All sections', 'First meeting', 'Second meeting', 'New custom flow'], menu_rows(page)
+    assert page.evaluate(f"{row('All sections')}.getAttribute('aria-checked')") == 'true'
+    assert page.evaluate(f"{row('Second meeting')}.querySelector('small').textContent") == '2 sections'
+    assert page.evaluate("document.querySelectorAll('.cfm .cfm-dots').length") == 2
+    page.keyboard.press('Escape'); assert closed(page)
+    pick(page, "Second meeting")
+    assert label(page) == "Second meeting"
+    assert page.evaluate("FR.get('flow')") == "on"
+    assert page.evaluate("FR.flows.playing().name") == "Second meeting"
+    open_switcher(page)
+    assert page.evaluate(f"{row('Second meeting')}.getAttribute('aria-checked')") == 'true'
+    assert page.evaluate(f"{row('All sections')}.getAttribute('aria-checked')") == 'false'
+    page.keyboard.press('Escape'); assert closed(page)
+    pick(page, "All sections")
+    assert label(page) == "All Sections"
+    assert page.evaluate("FR.get('flow')") == "off"
+
+
+def test_switch_stays_on_section_when_in_both(page):
+    make_flows(page, ('One', [A, B]), ('Two', [A, A2]))
+    goto(page, A)
+    assert page.evaluate("FR.snapshot().section") == sec_name(A)
+    on_screen = f"[...{CUR}.querySelectorAll('section[id^=\"sec-\"]')].map(s => s.id.slice(4))"
+    pick(page, 'One')
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and s['section'] == sec_name(A) and page.evaluate("FR.flows.playing().name") == 'One', s
+    assert A2.split('#')[1] not in page.evaluate(on_screen), 'One has no ' + sec_name(A2)
+    pick(page, 'Two')
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and s['section'] == sec_name(A) and page.evaluate("FR.flows.playing().name") == 'Two', s
+    assert A2.split('#')[1] in page.evaluate(on_screen), 'the page is rebuilt for Two, not left as One drew it'
+    assert label(page) == 'Two'
+
+
+def test_switch_goes_to_first_when_not_in_flow(page):
+    make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, A)
+    pick(page, 'One')
+    assert page.evaluate("FR.snapshot().section") == sec_name(A)
+    pick(page, 'Two')
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and s['seg'] == 0, s
+    assert s['page'] == board_name(PAGES[1]) and s['section'] == PROTO['boards'][PAGES[1]]['sections'][0]['name'], s
+    assert page.evaluate("FR.flows.playing().name") == 'Two'
+
+
+def test_home_words_start_selected_flow_arrow_opens_list(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    page.evaluate(f"FR.flows.select('{two}')"); idle(page, 300)
+    assert on_home(page)
+    assert label(page) == 'Two', 'Home names the selected flow'
+    open_switcher(page)
+    assert menu_rows(page) == ['All sections', 'One', 'Two', 'New custom flow']
+    assert page.evaluate("FR.get('flow')") == 'off', 'the arrow only opens the list'
+    page.keyboard.press('Escape'); assert closed(page)
+    press_button(page); idle(page, 700)
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and s['page'] == board_name(PAGES[1]), s
+    assert page.evaluate("FR.flows.playing().id") == two
+
+
+def test_no_flows_button_opens_new_flow_sheet(page):
+    assert label(page) == 'Create Custom Flow'
+    press_button(page)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    assert page.evaluate("document.querySelector('.fsheet input').maxLength") == 24
+    assert page.evaluate("!document.querySelector('.cfm')"), 'no switcher with nothing to switch to'
+    page.keyboard.press('Escape'); idle(page, 300)
+    goto(page, PAGES[0])
+    assert label(page) == 'Create Custom Flow'
+    press_button(page)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    assert page.evaluate("document.querySelector('.fsheet .fs-t').textContent") == 'New custom flow'
+
+
+SHEET_IN = "document.querySelector('.fsheet:not(.closing) input')"
+CREATE = "document.querySelector('.fsheet:not(.closing) .fs-done')"
+
+
+def test_new_flow_sheet(page):
+    press_button(page)
+    assert page.evaluate(f"{CREATE}.disabled"), 'no name yet'
+    assert page.evaluate("!document.querySelector('.fsheet .dw-seg')"), 'nothing to copy from yet'
+    page.fill('.fsheet input', '   ')
+    assert page.evaluate(f"{CREATE}.disabled"), 'spaces are not a name'
+    page.fill('.fsheet input', 'Athletes')
+    assert not page.evaluate(f"{CREATE}.disabled")
+    tap(page, CREATE); idle(page, 600)
+    assert page.evaluate("FR.flows.selected().name") == 'Athletes'
+    assert page.evaluate("FR.get('ui')") == 'menu'
+    assert page.evaluate("!!document.querySelector('.dw.edit')"), 'the menu opens in Edit mode to add sections'
+    page.keyboard.press('Escape'); idle(page, 500)
+    assert label(page) == 'Athletes'
+    open_switcher(page)
+    assert menu_rows(page) == ['All sections', 'Athletes', 'New custom flow']
+    assert page.evaluate(f"!{row('Athletes')}.querySelector('small')"), 'an empty flow shows no number'
+
+
+def test_new_flow_copy_of(page):
+    make_flows(page, ('Base', [A, B]), ('Other', [A2, B]))
+    goto(page, PAGES[0])
+    open_switcher(page); tap(page, row('New custom flow'))
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    seg = "[...document.querySelectorAll('.fsheet .dw-seg button')]"
+    assert page.evaluate(f"{seg}.map(b => b.textContent)") == ['Start empty', 'Copy of Base']
+    page.fill('.fsheet input', 'Copied')
+    tap(page, f"{seg}[1]")
+    assert menu_rows(page) == ['Base', 'Other'], 'choose which flow to copy'
+    tap(page, row('Other'))
+    assert page.evaluate(f"{seg}[1].textContent") == 'Copy of Other'
+    assert page.evaluate(f"{seg}[1].getAttribute('aria-checked')") == 'true'
+    tap(page, CREATE); idle(page, 600)
+    fl = page.evaluate("FR.flows.list()")
+    assert [f['name'] for f in fl] == ['Base', 'Other', 'Copied']
+    assert fl[2]['favs'] == fl[1]['favs'] and fl[2]['count'] == 2, fl
+    assert page.evaluate("FR.flows.selected().name") == 'Copied'
+
+
+def test_rename_duplicate_delete_from_dots(page):
+    x, y = make_flows(page, ('X', [A]), ('Y', [B]))
+    goto(page, PAGES[0])
+    dots(page, 'X')
+    assert menu_rows(page) == ['Edit sections', 'Rename', 'Duplicate', 'Delete']
+    tap(page, row('Rename'))
+    assert page.evaluate(f"{SHEET_IN}.value") == 'X'
+    page.fill('.fsheet input', '  ')
+    assert page.evaluate(f"{CREATE}.disabled")
+    page.fill('.fsheet input', 'Renamed')
+    tap(page, CREATE); idle(page, 300)
+    assert names(page) == ['Renamed', 'Y']
+    dots(page, 'Renamed'); tap(page, row('Duplicate'))
+    fl = page.evaluate("FR.flows.list()")
+    assert [f['name'] for f in fl] == ['Renamed', 'Y', 'Renamed 2'] and fl[2]['favs'] == [A]
+    dots(page, 'Renamed 2'); tap(page, row('Delete'))
+    assert page.evaluate(f"{ARMED}.textContent.trim()") == 'Tap to confirm'
+    assert len(names(page)) == 3, 'the first tap only asks'
+    tap(page, ARMED)
+    assert names(page) == ['Renamed', 'Y']
+    # Edit sections: selects the flow and opens the menu in Edit mode for it, without starting it
+    dots(page, 'Y'); tap(page, row('Edit sections')); idle(page, 500)
+    assert page.evaluate("FR.flows.selected().id") == y
+    assert page.evaluate("FR.get('flow')") == 'off'
+    assert page.evaluate("FR.get('ui')") == 'menu' and page.evaluate("!!document.querySelector('.dw.edit')")
+
+
+def test_delete_playing_flow_drops_to_all_sections(page):
+    make_flows(page, ('Playing', [A]), ('Other', [B]))
+    goto(page, A)
+    pick(page, 'Playing')
+    assert page.evaluate("FR.get('flow')") == 'on'
+    dots(page, 'Playing'); tap(page, row('Delete')); tap(page, ARMED); idle(page, 700)
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'off' and s['section'] == sec_name(A), s
+    assert label(page) == 'All Sections'
+    assert names(page) == ['Other']
+
+
+def test_delete_last_flow_returns_to_create(page):
+    make_flows(page, ('Only', [A]))
+    goto(page, PAGES[0])
+    dots(page, 'Only'); tap(page, row('Delete')); tap(page, ARMED); idle(page, 300)
+    assert names(page) == []
+    assert label(page) == 'Create Custom Flow'
+    go_home(page)
+    assert label(page) == 'Create Custom Flow'
+
+
+def test_menu_hides_new_at_ten(page):
+    make_flows(page, *[(f'Flow {i}', [A]) for i in range(10)])
+    goto(page, PAGES[0])
+    open_switcher(page)
+    assert 'New custom flow' not in menu_rows(page)
+    assert page.evaluate("document.querySelector('.cfm .cfm-q').textContent") == '10 flows is the most'
+    box = page.evaluate("(() => { const m = document.querySelector('.cfm'), r = m.getBoundingClientRect(); return [r.top, r.bottom, innerHeight, m.scrollHeight > m.clientHeight]; })()")
+    assert box[0] >= 0 and box[1] <= box[2], ('the list stays on screen', box)
+    if box[2] < 700: assert box[3], 'a list taller than the screen scrolls'
+    page.keyboard.press('Escape'); assert closed(page)
+    page.evaluate("FR.flows.remove(FR.flows.list()[9].id)")
+    open_switcher(page)
+    assert 'New custom flow' in menu_rows(page)
+
+
+def test_escape_and_outside_tap_close(page):
+    make_flows(page, ('One', [A]))
+    goto(page, PAGES[0])
+    where = page.evaluate("FR.snapshot().page")
+    open_switcher(page)
+    assert page.evaluate("FR.get('ui')") == 'quickmenu'
+    page.keyboard.press('Escape')
+    assert closed(page)
+    assert page.evaluate("FR.get('ui')") == 'none'
+    assert page.evaluate("FR.snapshot().page") == where, 'Escape closed the list, it did not go back a page'
+    open_switcher(page)
+    tap(page, PGF)                                                # the button again: closes it
+    assert closed(page) and page.evaluate("FR.get('ui')") == 'none'
+    open_switcher(page)
+    page.mouse.click(page.viewport_size['width'] * 0.5, page.viewport_size['height'] * 0.45)
+    assert closed(page)
+    assert page.evaluate("FR.get('ui')") == 'none'
+    assert page.evaluate("FR.get('flow')") == 'off'
+
+
+def test_name_shown_as_text(page):
+    make_flows(page, ('<b>x</b>', [A]))
+    goto(page, PAGES[0])
+    open_switcher(page)
+    r = page.evaluate(f"(() => {{ const b = {row('<b>x</b>')}; return b ? [b.textContent, !!b.querySelector('b')] : null; }})()")
+    assert r and '<b>x</b>' in r[0] and not r[1], r
+    tap(page, row('<b>x</b>')); idle(page, 700)
+    assert label(page) == '<b>x</b>'
+    assert page.evaluate(f"!{PGF}.querySelector('b')")
+
+
+def test_long_name_fits(page):
+    name = 'W' * 24
+    make_flows(page, (name, [A]))
+    ov = lambda a, b: bool(a and b and a['r'] > b['l'] + 0.5 and b['r'] > a['l'] + 0.5 and a['b'] > b['t'] + 0.5 and b['b'] > a['t'] + 0.5)
+    R = "e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, r: r.right, t: r.top, b: r.bottom, sw: e.scrollWidth, cw: e.clientWidth } : null; }"
+    if pph(page):   # upright iPhone: the page button is hidden (the menu is the way in), so Home's big button is the one to check
+        idle(page, 1500)
+        assert label(page) == name
+        q = page.evaluate(f"""(() => {{ const R = {R}, L = document.querySelector('.layer[data-fn="Main.dc.html"] .board'), q = n => L.querySelector('[data-name="' + n + '"]');
+          return {{ t: R(L.querySelector('.cf-t')), pill: R(q('Glass arrow pill')), mem: R(q('In memory')), dd: R(L.querySelector('.cf-dd')), w: innerWidth }}; }})()""")
+        assert q['t']['sw'] > q['t']['cw'], ('the name is cut with an ellipsis', q)
+        assert q['t']['r'] <= q['pill']['r'] and q['t']['l'] >= q['pill']['l'], q
+        assert q['pill']['r'] <= q['w'] and q['pill']['l'] >= 0, q
+        assert q['dd']['r'] - q['dd']['l'] >= 43, ('the arrow has its own finger-sized target', q)
+        assert not ov(q['pill'], q['mem']), q
+        return
+    goto(page, A)
+    pick(page, name)
+    assert label(page) == name
+    idle(page, 600)
+    q = page.evaluate(f"""(() => {{ const R = {R}, L = {CUR}, b = L.querySelector('.pgflow'), sec = L.querySelector('section.frcur > .favpin > .favw');
+      return {{ b: R(b), t: R(b.querySelector('.pgf-t')), dd: R(b.querySelector('.pgf-dd')), dn: R(document.querySelector('.secdn:not(.gone):not(.off)')), pills: R(sec), w: innerWidth, h: innerHeight }}; }})()""")
+    assert q['t'] and q['t']['sw'] > q['t']['cw'], ('the name is cut with an ellipsis', q)
+    assert q['dd']['r'] <= q['b']['r'] + 0.5 and q['t']['l'] >= q['b']['l'] - 0.5, ('the words stay inside the button', q)
+    assert q['b']['r'] <= q['w'] and q['b']['b'] <= q['h'], q
+    words = {'l': q['t']['l'], 'r': q['dd']['r'], 't': q['t']['t'], 'b': q['t']['b']}
+    assert not ov(words, q['dn']), ('clear of the next-section arrow', q)
+    assert not ov(words, q['pills']), ('clear of the section star and Sales rules', q)
 
 
 if __name__ == '__main__':
