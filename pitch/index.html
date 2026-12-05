@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=59b1654e"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad: the side bar from the first frame (a copy of the last one; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-'+a,'shpn-hasrail','shpn-noback');if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre')})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=a47e4503"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
@@ -4783,6 +4783,19 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   scr.addEventListener('touchend',e=>{ if(e.touches.length<2){ if(g&&g.col) collapseEnd(g); g=null; } if(!e.touches.length){ if(Z<1.05&&Z!==1) reset(true);
       /* double-tap: zoom in to 2x there, or back out */
       pan=null; } },{passive:true});
+  /* double-tap (or double-click) the page: zoom in to 2x there; double-tap again (or Zoom out) to go back. Buttons, links and
+     anything tappable keep their own taps; the bars, side bar and page title sit outside the page, so they stay put. */
+  const TAPX='button,a,input,select,textarea,label,video,iframe,canvas,[role=button],[onclick],.hot,.bbtn,.gbtn,.ptitle';
+  const tappable=t=>{ for(let e=t,i=0;e&&e!==scr&&i<5;e=e.parentElement,i++){ if(e.matches&&e.matches(TAPX)) return true; if(getComputedStyle(e).cursor==='pointer') return true; } return false; };
+  const dbl=(x,y,t)=>{ if(NOZ()||!$('#p-'+cur)||document.body.classList.contains('menu')||document.body.classList.contains('ly-on')||document.querySelector('.modal.on')||(t&&tappable(t))) return false;
+    pg=$('#p-'+cur); const m=loc(x,y); if(Z>1.02) reset(true); else zoomAt(2,m[0],m[1],true); return true; };
+  let tp=null;
+  scr.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ tp=null; return; } const t=e.touches[0]; tp=tp&&tp.t?Object.assign(tp,{sx:t.clientX,sy:t.clientY,mv:false}):{sx:t.clientX,sy:t.clientY,mv:false}; },{passive:true,capture:true});
+  scr.addEventListener('touchmove',e=>{ const t=e.touches[0]; if(tp&&(!t||e.touches.length>1||Math.hypot(t.clientX-tp.sx,t.clientY-tp.sy)>12)) tp.mv=true; },{passive:true,capture:true});
+  scr.addEventListener('touchend',e=>{ if(!tp||tp.mv||e.touches.length){ tp=null; return; } const now=performance.now(), x=tp.sx, y=tp.sy;
+    if(tp.t&&now-tp.t<320&&Math.hypot(x-tp.x,y-tp.y)<40&&tp.p===cur){ tp=null; if(dbl(x,y,e.target)) e.preventDefault(); return; }
+    tp={t:now,x,y,p:cur}; },{passive:false,capture:true});
+  scr.addEventListener('dblclick',e=>{ if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents) return; dbl(e.clientX,e.clientY,e.target); },true);
   /* block taps on links/buttons after a pan so dragging doesn't click */
   scr.addEventListener('click',e=>{ if(pan&&pan.moved){ e.stopPropagation(); e.preventDefault(); } },true);
   /* trackpad pinch (ctrl+wheel) on desktop */
@@ -6693,7 +6706,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=59b1654e"><script src="../nav/shpnav.js?v=59b1654e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=a47e4503"><script src="../nav/shpnav.js?v=a47e4503" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -6867,5 +6880,50 @@ html.pp #bar #tourBack.fm:not(.tbTop) button{padding:0 12px!important}
 html.pp #bar #tourBack.fm:not(.tbTop) button svg{width:18px!important;height:18px!important}
 html.pp #tourBack.fm button span{font-size:13px}
 </style>
+<style id="pEbCss">
+/* product pages (iPad / Duo): the product-name eyebrow leaves the header and rests right above the section's headline (pEb) */
+html:not(.pp) #stage:not(.phl) #screen:has(:is(#p-ocp,#p-dbcp,#p-hub,#p-therm,#p-prod).on) #gTitle span{opacity:0!important}
+#pEb{position:absolute;left:0;top:0;z-index:7;pointer-events:none;white-space:nowrap;font-size:14px;line-height:16px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--vg);
+ text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .3s ease;will-change:transform}
+#pEb.snap{transition:opacity .3s ease}
+#pEb.on{opacity:1}
+html.pp #pEb,#stage.phl #pEb{display:none}
+</style>
+<script>
+/* product-name eyebrow: pinned on screen while the page scrolls; when a section lands it glides to just above that section's headline
+   and stays there. A section that already has its own eyebrow shows only that one; a section with no headline keeps it in the header slot. */
+(function(){ const IDS=['p-ocp','p-dbcp','p-hub','p-therm','p-prod']; const scr=document.querySelector('#screen'); if(!scr) return;
+  const el=document.createElement('div'); el.id='pEb'; scr.appendChild(el);
+  const names={}; let shown=false, lastKey='', t1=0, t2=0, slot=null;
+  const vis=e=>{ const b=e.getBoundingClientRect(); if(b.width<2||b.height<2) return null; const c=getComputedStyle(e); if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.05) return null; return b; };
+  const hide=()=>{ shown=false; el.classList.remove('on'); };
+  function place(){ const pg=IDS.map(i=>document.getElementById(i)).find(x=>x&&x.classList.contains('on'));
+    const st=document.querySelector('#stage'); if(!pg||document.documentElement.classList.contains('pp')||(st&&st.classList.contains('phl'))){ lastKey=''; return hide(); }
+    const lp=pg.querySelector('.lpage'); if(!lp) return hide();
+    const g=document.querySelector('#gTitle span'); if(g&&g.textContent.trim()) names[pg.id]=g.textContent.trim(); const name=names[pg.id]; if(!name) return hide(); const key=pg.id+'|'+name;
+    const sb=scr.getBoundingClientRect(), k=sb.width/scr.offsetWidth||1, vb=lp.getBoundingClientRect(), cy=vb.top+vb.height/2;
+    if(g){ const gb=g.getBoundingClientRect(); if(gb.width>2) slot={x:(gb.left-sb.left)/k,y:(gb.top+gb.height/2-sb.top)/k-8}; }
+    let sec=null, best=1e9; pg.querySelectorAll('.otab,.psec').forEach(t=>{ const b=t.getBoundingClientRect(); if(b.height<2) return; const d=cy<b.top?b.top-cy:cy>b.bottom?cy-b.bottom:0; if(d<best){ best=d; sec=t; } });
+    if(!sec) return hide();
+    let H=null, hb=null;
+    for(const h of sec.querySelectorAll('h1,h2')){ const b=vis(h); if(b&&b.bottom>vb.top&&b.top<vb.bottom&&b.left<vb.right&&b.right>vb.left){ H=h; hb=b; break; } }
+    let x,y,own=false;
+    if(H){ /* an eyebrow of its own: small spaced capitals sitting just above the headline */
+      for(const e of sec.querySelectorAll('div,span,p,b,i,small')){ if(e.childElementCount||!e.textContent.trim()) continue; const c=getComputedStyle(e); if(c.textTransform!=='uppercase'||parseFloat(c.letterSpacing)<1.4) continue;
+        const b=vis(e); if(!b) continue; if(b.bottom>hb.top-70*k&&b.bottom<hb.top+6*k&&b.left<hb.right&&b.right>hb.left&&b.height<30*k){ own=true; break; } }
+      const ta=getComputedStyle(H).textAlign; el.textContent=name;
+      x=(hb.left-sb.left)/k; if(ta==='center') x=(hb.left+hb.width/2-sb.left)/k-el.offsetWidth/2; y=(hb.top-sb.top)/k-12-16; if(y<8) y=8; }
+    else if(slot){ x=slot.x; y=slot.y; el.textContent=name; } else return hide();
+    if(own) return hide();
+    const snap=!shown||key!==lastKey; lastKey=key;
+    el.classList.toggle('snap',snap); el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    if(snap) void el.offsetWidth; shown=true; el.classList.add('on'); }
+  const later=()=>{ clearTimeout(t1); clearTimeout(t2); t1=setTimeout(place,140); t2=setTimeout(place,760); };
+  document.addEventListener('scroll',later,true); addEventListener('resize',later); addEventListener('hashchange',()=>{ hide(); later(); });
+  new MutationObserver(later).observe(scr,{subtree:true,attributes:true,attributeFilter:['class']});
+  new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  window.__pEb=place; later();
+})();
+</script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=7">
