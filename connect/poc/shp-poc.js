@@ -1432,11 +1432,27 @@
     box._l = l; if (window.__axCnt) __axCnt();
   }
   function wnCount() { if (window.__annUnread) __annUnread(); }
-  function wnSeen() { var l = wnList(); if (l[0]) ls('shpc_wnseen', wnKey(l[0])); wnCount(); }
+  function wnSeen() { var l = wnList(); if (l[0]) { var k = wnKey(l[0]); if (ls('shpc_wnseen') !== k) { ls('shpc_wnseen', k); if (window.SHPPrefs) SHPPrefs.set('wn_seen', k); } } wnCount(); }
+  /* what's read follows you to every device and through updates: the account keeps the newest entry you've seen (user_prefs 'wn_seen');
+     this device's copy and the account's are merged (the later entry wins) when the Dashboard opens and when the app comes back */
+  function wnPos(k) { var l = wnList(); for (var i = 0; i < l.length; i++) if (wnKey(l[i]) === k) return i; return -1; }
+  function wnLater(a, b) { if (!a || !b) return a || b; var i = wnPos(a), j = wnPos(b); if (i >= 0 && j >= 0) return i <= j ? a : b; return a.slice(0, 10) >= b.slice(0, 10) ? a : b; }
+  var wnSyncAt = 0;
+  function wnSync() {
+    var first = function () { if (ls('shpc_wnseen') === null && wnList()[0]) { ls('shpc_wnseen', wnKey(wnList()[0])); paintWn(); wnCount(); } };   /* (no account copy at all: a new person starts with nothing new) */
+    if (!window.SHPPrefs || Date.now() - wnSyncAt < 20e3) { if (!window.SHPPrefs) first(); return; } wnSyncAt = Date.now();
+    SHPPrefs.get('wn_seen').then(function (v) {
+      var mine = ls('shpc_wnseen'), acc = typeof v === 'string' ? v : null, w = wnLater(mine, acc);
+      if (!w) { first(); w = ls('shpc_wnseen'); }
+      else if (w !== mine) { ls('shpc_wnseen', w); paintWn(); wnCount(); }
+      if (w && w !== acc) SHPPrefs.set('wn_seen', w);
+    }, function () { wnSyncAt = 0; first(); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && window.__wnNew) wnSync(); });
   function wnSetup() {
     var box = $('.annx .wnp'), st = $('#stWn'); if (!box) return;
     /* first time on this device: nothing is "new" yet. (shpc_wnnew drove the old dot on the gear: gone) */
-    if (ls('shpc_wnseen') === null && wnList()[0]) ls('shpc_wnseen', wnKey(wnList()[0]));
+    wnSync();   /* (first time on this device: the account's copy, else nothing is "new" yet) */
     ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
     window.__wnNew = wnNew;
     var act = $('.annx .seg [data-t="act"]'); if (act && lv() >= 2) act.hidden = false;   /* Activity: admins and up (inside the apps too) */

@@ -165,6 +165,17 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
     return { pull: pull, push: push, keys: KEYS };
   })();
+  /* the screen stays on while the app is open: a presentation can sit on one screen for minutes with nobody touching it, and the
+     iPad / iPhone must not dim or lock. Screen Wake Lock (iOS 16.4+, in the Home Screen app from iOS 18.4), taken again whenever
+     the app comes back to the front or is touched (iOS lets it go when the app is hidden or the screen turns off). */
+  (function () {
+    if (window.top !== window || !navigator.wakeLock || /[?&](embed|peek)\b/.test(location.search)) return;
+    var lk = null, asking = 0;
+    function keep() { if (lk || asking || document.visibilityState !== 'visible') return; asking = 1;
+      navigator.wakeLock.request('screen').then(function (l) { asking = 0; lk = l; l.addEventListener('release', function () { lk = null; }); }, function () { asking = 0; }); }
+    keep(); document.addEventListener('visibilitychange', keep); addEventListener('pageshow', keep); addEventListener('focus', keep);
+    addEventListener('pointerdown', keep, { capture: true, passive: true }); addEventListener('touchend', keep, { capture: true, passive: true });
+  })();
   var APP = (window.SHPC && window.SHPC.app) || (S && S.getAttribute('data-app')) || 'home';
   H.classList.add('shpn-' + APP);
   var EMBED = /[?&]embed=/.test(location.search);   /* the SHP page inside an app, only to show Account / Settings (see embOpen) */
