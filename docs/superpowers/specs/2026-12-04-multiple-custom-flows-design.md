@@ -156,6 +156,7 @@ Claude's calls:
 - The switcher's label is the same as the page button's: the playing flow's name, or "All Sections".
 - Choosing a flow here does what it does on the button: it becomes the selected flow and it plays. The list redraws for it straight away; the page behind changes when the menu closes or a section is tapped (the menu already does this through `m.__changed` and `flowRefresh`). On Home it is only selected, and Home's button then shows its name. An empty flow is selected and the menu goes into Edit mode; nothing plays until it has a section. Choosing "All sections" leaves the flow, staying put.
 - The tools row (All / ★ filter, Clear, Edit with drag to reorder and Select all) and the row stars act on the flow being edited. "Reset" is renamed "Clear" and empties only that flow.
+- **Changed 2026-12-05 (Ethan):** in All Sections the menu is plain: every section, no row stars, no filter, no Edit. The tools and stars show only in a flow: the one playing, or one chosen in the menu's switcher or sent to Edit from its dots (then the "Editing <name>" line still applies). This replaces the next bullet's "whenever a flow exists".
 - The flow being edited is the selected flow. So the tools are there whenever a flow exists, playing or not, as Edit is today. When the label reads "All Sections", a line above the tools says which flow they act on ("Editing First meeting").
 - No flows: the tools row is hidden and the switcher reads "Create Custom Flow ＋".
 - The empty state names the flow: "First meeting is empty".

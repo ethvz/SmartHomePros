@@ -823,7 +823,7 @@
     transition: clip-path .42s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
   .pmenu.on { clip-path: inset(0 0 0 0 round 22px); opacity: 1; }
   .pmenu::before { content: ''; position: absolute; left: var(--ax, 50%); top: -6px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: rgba(10,14,13,.94); border-left: 1px solid rgba(255,255,255,.12); border-top: 1px solid rgba(255,255,255,.12); }
-  .pmenu .pm-list { flex: none; width: 236px; max-height: 100%; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 1px; }
+  .pmenu .pm-list { flex: none; width: 236px; max-height: 100%; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 1px; }
   .pmenu .pm-list::-webkit-scrollbar { display: none; }
   .pmenu .pm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 8px !important; }
   .pmenu .pm-seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 13px; background: rgba(255,255,255,.07); border: 1px solid transparent; letter-spacing: 0; text-transform: none; }
@@ -847,6 +847,7 @@
   .pmenu .pm-rail .pm-ln, .pmenu .pm-rail .pm-fl { position: absolute; left: 15px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,.18); }
   .pmenu .pm-rail .pm-fl { background: rgb(var(--acr)); box-shadow: 0 0 10px rgba(var(--acr),.6); }
   .pmenu .pm-list button i { position: relative; z-index: 1; width: 11px; height: 11px; margin-left: 0; box-sizing: border-box; border-radius: 50%; background: rgba(11,15,14,.95) !important; border: 1.5px solid transparent; box-shadow: none !important; }
+  .pmenu .pm-list button:not(.done) i { border-color: rgba(255,255,255,.32); }   /* sections still ahead: a grey ring on the line, as in the menu (no ring left gaps in the line) */
   .pmenu .pm-list button.done i { background: rgb(var(--acr)) !important; border-color: rgb(var(--acr)); }
   .pmenu .pm-list button.cur i { box-shadow: 0 0 0 4px rgba(var(--acr),.18), 0 0 14px rgba(var(--acr),.6) !important; transform: scale(1.15); }
   .pmenu .pm-list button.hl i { border-color: rgb(var(--acr)); }
@@ -979,6 +980,7 @@
   /* menu tools: show all / just the Custom flow, and Edit (drag to reorder) */
   .dw-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
   .dw.noflow .dw-tools { display: none; }   /* (no flows yet: nothing for the tools to act on) */
+  .dw.plain .dw-tools, .dw.plain .dw-st, .dw.plain .dw-all { display: none; }   /* (All Sections: just the sections; the stars, the filter and Edit belong to a flow) */
   .dw-edl { flex: 0 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.5); font: 600 13px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; } .dw-edl b { color: #fff; font-weight: 600; }
   .dw-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid transparent; }
   .dw-seg button { height: 26px; min-width: 40px; padding: 0 11px; border: 0; border-radius: 13px; background: none; color: rgba(255,255,255,.7); font: 700 11.5px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .04em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .25s ease, color .25s ease; }
@@ -4273,20 +4275,25 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // no flows), opening the same list. A flow chosen here is selected at once and plays when the menu closes (__on: what will be playing,
     // __was: what was when it opened). The tools act on the selected flow; while none plays a line says which ("Editing First meeting").
     m.__was = m.__on = FLOW ? SEL : null;
+    // All Sections is plain: every section, no stars, no filter, no Edit. Those come with a flow: the one playing, or one chosen (or sent
+    // to Edit) in this menu (__tid).
+    m.__tid = opts.tid && flowById(opts.tid) ? opts.tid : FLOW || opts.edit ? SEL : null;
+    const plain = () => !FLOWS.length || !(flowById(m.__on) || flowById(m.__tid));
     // a row star's name: the flow it adds to, by name ("Add to First meeting"); before any flow exists, the general words
     const stLabel = on => { const f = selFlow(); return f ? (on ? 'In ' : 'Add to ') + f.name : on ? 'In your Custom flow' : 'Add to your Custom flow'; };
     const CHEV = '<svg class="dw-chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg>', PLUS = '<svg class="dw-plus" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';
     const drawFlow = () => {
       if (m.__on && !flowById(m.__on)) m.__on = null; if (!FLOW) m.__was = null;   // (a flow deleted meanwhile, or the flow left)
-      const none = !FLOWS.length, f = flowById(m.__on), t = none ? 'Create Custom Flow' : f ? f.name : 'All Sections', b = m.querySelector('.dw-flow'), s = selFlow(), ed = m.querySelector('.dw-edl');
+      const none = !FLOWS.length, f = flowById(m.__on) || flowById(m.__tid), t = none ? 'Create Custom Flow' : f ? f.name : 'All Sections', b = m.querySelector('.dw-flow'), s = selFlow(), ed = m.querySelector('.dw-edl');
       b.innerHTML = none ? '<span class="dw-ft">' + t + '</span>' + PLUS : DW_ICON.star + '<span class="dw-ft">' + esc2(t) + '</span>' + CHEV;
       b.setAttribute('aria-haspopup', none ? 'dialog' : 'menu'); b.setAttribute('aria-label', pgfAria(none ? 'create' : 'flow', t));
-      m.classList.toggle('noflow', none);
-      const line = !none && !f && s; ed.style.display = line ? '' : 'none'; ed.innerHTML = line ? 'Editing <b>' + esc2(s.name) + '</b>' : '';
+      m.classList.toggle('noflow', none); const pl = plain(); m.classList.toggle('plain', pl);
+      if (pl && m.classList.contains('edit')) { m.classList.remove('edit'); m.querySelector('.dw-ed span').textContent = 'Edit'; }
+      const line = !pl && !f && s; ed.style.display = line ? '' : 'none'; ed.innerHTML = line ? 'Editing <b>' + esc2(s.name) + '</b>' : '';
     };
     // ---- the list: pages (in your order), each with its sections on a progress line; a star on every section adds it to the flow
     const render = () => {
-      const O = mord(), fav = MFILT === 'fav' && FLOWS.length > 0;   // (no flows: every section, to star)
+      const O = mord(), fav = MFILT === 'fav' && !plain();   // (All Sections: every section)
       all = [];
       const html = O.pages.map(fn => {
         const B = P.boards[fn]; if (!B) return '';
@@ -4360,15 +4367,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const pickFlow = id => {
       if (id == null) { m.__changed = false; m.__on = m.__was; closeMenu(true); if (FLOW) exitFlowHere(); return; }
       if (!flowById(id)) return;
-      selectFlow(id); m.__changed = true; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
+      selectFlow(id); m.__changed = true; m.__tid = id; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
       if (!flowCount(id)) { MFILT = 'all'; editOn(); toast(ADD_HINT); }
       render(); start();
     };
     // from a flow's ⋯ in this menu's switcher: Edit sections selects that flow here, in Edit (without playing it: a flow playing that
     // isn't this one is left when the menu closes); Delete and Duplicate redraw; Rename's sheet comes back to this menu
-    m.__edit = id => { m.__on = id === m.__was ? id : null; selectFlow(id); const has = flowCount(id) > 0; MFILT = has ? 'fav' : 'all'; editOn(); render(); start(); if (!has) toast(ADD_HINT); };
+    m.__edit = id => { m.__on = id === m.__was ? id : null; m.__tid = id; selectFlow(id); const has = flowCount(id) > 0; MFILT = has ? 'fav' : 'all'; editOn(); render(); start(); if (!has) toast(ADD_HINT); };
     m.__redraw = redraw;
-    m.__back = () => { if (!menuEl) openMenu(false, { edit: m.classList.contains('edit') }); };
+    m.__back = () => { if (!menuEl) openMenu(false, { edit: m.classList.contains('edit'), tid: m.__tid }); };
     m.addEventListener('click', e => {
       e.stopPropagation(); if (performance.now() - (m.__nc || 0) < 350) return;
       const t = e.target.closest('button, .dw-scrim, .dw-pv'); if (!t) return;
@@ -4393,7 +4400,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (m.classList.contains('edit') && (t.classList.contains('dw-s') || t.classList.contains('dw-pt'))) return;   // (editing: rows move, they don't open)
       if (t.classList.contains('dw-pv')) { if (all[k]) goTo(all[k].x.aid, true); return; }
       if (t.classList.contains('dw-home')) { const a = firstAid('Main.dc.html'); if (a) goTo(a); else closeMenu(); return; }
-      if (t.classList.contains('dw-flow')) { haptic('select'); if (!FLOWS.length) newFlowSheet(); else flowMenu(t, { onPick: pickFlow, cur: m.__on }); return; }
+      if (t.classList.contains('dw-flow')) { haptic('select'); if (!FLOWS.length) newFlowSheet(); else flowMenu(t, { onPick: pickFlow, cur: m.__on || m.__tid }); return; }
       if (t.classList.contains('dw-social')) { savePos(); location.href = 'social.html'; return; }
       if (t.classList.contains('dw-vid')) { m.__changed = false; closeMenu(true); VL.open(); return; }
       if (t.classList.contains('dw-dl')) { OFFL.start(); return; }
