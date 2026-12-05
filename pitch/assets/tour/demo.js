@@ -51,6 +51,12 @@ function navPath(p0, p1){ const a = navNear(p0), b = navNear(p1); if(!a || !b) r
 const sph = new THREE.Spherical();
 function setFly(f, pos, tg){ f.t0.copy(tg); f.t1.copy(tg); sph.setFromVector3(tmpF.copy(pos).sub(tg)); f.s0.copy(sph); f.s1.copy(sph); f.r0 = f.r1 = Math.log(sph.radius); f.bump = 0; f.dTheta = 0; }
 const tmpF = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpL = new THREE.Vector3();
+/* a straight move that would pass through a visible wall cuts instead (a quick dip to black), never flies through it */
+let SHELL = null; const cutRC = new THREE.Raycaster();
+const shown = o => { for(; o; o = o.parent) if(!o.visible) return false; return true; };
+function blocked(a, b){ if(!SHELL){ SHELL = []; scene.traverse(o => { if(o.isMesh && o.userData.shell) SHELL.push(o); }); }
+  const d = b.clone().sub(a), L = d.length(); if(L < .05) return false; cutRC.set(a, d.divideScalar(L)); cutRC.far = L;
+  return cutRC.intersectObjects(SHELL, false).some(h => shown(h.object)); }
 function fly(pose, dur, opt = {}){ return new Promise(res => {
   if(SKIP.on){ pipLand(); res(true); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = pose.pos.clone(), t1 = pose.target.clone(), dist = p0.distanceTo(p1);
@@ -67,6 +73,9 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(false); return; }
   setFly(f, p0, t0);
+  if(!orb && !walkC && !over && !SKIP.on && dist > .8 && (blocked(p0, W) || blocked(W, p1))){   // through a wall: dip to black and cut
+    cutEl.classList.add('on'); setTimeout(() => { if(state.fly !== f){ cutEl.classList.remove('on'); res(false); return; } setFly(f, p1, t1); f.dur = 1; f.start = -1e9; kick();
+      setTimeout(() => cutEl.classList.remove('on'), 60); }, 240); kick(); return; }
   const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } else res(false); } };
   const move = now => { if(state.fly !== f){ perFrame.delete(step); res(false); return; }
     const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
@@ -186,7 +195,9 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 }
 /* live caption while an automation plays */
 #dmCap{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px + var(--fb,0px));transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:28px;display:flex;align-items:center;gap:14px;transition:opacity .4s,transform .5s var(--ease)}
-#dmCap.glass,#dmVoice.glass{background:rgba(9,13,12,.84)}   /* near-solid: captions stay readable over cream walls and the alarm tint */
+#dmCut{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .22s ease}
+#dmCut.on{opacity:1}
+#dmCap.glass,#dmVoice.glass{background:rgba(9,13,12,.84)!important}   /* near-solid: captions stay readable over cream walls and the alarm tint */
 #dmCap.off{opacity:0;transform:translateX(-50%) translateY(20px);pointer-events:none}
 #dmCap .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
 #dmCap .tt small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
@@ -309,7 +320,7 @@ const hud = el('div', { id:'dmHud' }, `<div id="dmArm" class="glass"><i></i><spa
 const SCN = [['stay','Arm Stay','Someone is home', IC.shield, '#ff9a3c'], ['away','Arm Away','Leaving home', IC.shield, '#ff9a3c'],
   ['welcome','Welcome Home','Code at the door', IC.home, '#05E5AF'], ['alarm','Trigger Alarm','Break-in response', IC.siren, '#ff3b30'],
   ['smoke','Smoke Alarm','A pan catches fire on the stove', IC.fire, '#ff5a4a'],
-  ['deter','Smart Deter · Driveway','Spotlight Pro follows a prowler to the car', IC.person, '#ff3b30'], ['deterBack','Smart Deter · Backyard','Outdoor Camera Pro warns off a trespasser', IC.person, '#ff3b30']];
+  ['deter','Smart Deter · Driveway','Outdoor Camera Pro + Spotlight Pro light up a prowler', IC.person, '#ff3b30'], ['deterBack','Smart Deter · Backyard','Outdoor Camera Pro warns off a trespasser', IC.person, '#ff3b30']];
 const scenesEl = el('div', { id:'dmScenes', class:'glass off' }, '<h3>Automations</h3>' + SCN.map(([k, t, s, i, c]) =>
   `<button class="dmSc${/^deter|smoke/.test(k) ? ' wide' : ''}" data-sc="${k}" style="--c:${c}"><i>${i}</i><span>${t}<small>${s}</small></span></button>`).join(''));
 const hubEl = el('div', { id:'dmHub' });
@@ -323,6 +334,7 @@ const tryEl = el('div', { id:'dmTry', class:'glass' }, '<b></b>Tap the screen');
 const doneB = el('button', { id:'dmDone', class:'glass', hidden:'' }, IC.back + '<span>Done</span>');
 const padEl = el('div', { id:'dmPad', class:'glass', hidden:'' }, '<div class="dots"><i></i><i></i><i></i><i></i></div><div class="cd">Code<b>1234</b></div><div class="ks"></div>');
 const actEl = el('div', { id:'dmAct', class:'glass off' });
+const cutEl = el('div', { id:'dmCut', 'aria-hidden':'true' });
 const capEl = el('div', { id:'dmCap', class:'glass off' }, '<div class="tt"><small></small><b></b><p></p></div><div class="st"></div><button id="dmSkip">Skip</button>');
 const runShield = el('div', { id:'dmShieldRun', hidden:'' });
 const redEl = el('div', { id:'dmRed' });
@@ -362,13 +374,12 @@ const SH = {
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
   plug:    () => { const c = P('plug').center; return shot(V(c.x + .2, c.y + .42, c.z - .3), V(-.35, .12, -1), 3.2); },   // the Smart Plug and the floor lamp it powers
   sensor:  k => { const p = P(k), v = p.view || V(0, 0, 1); return shot(p.center.clone(), V(v.x, -.36, v.z), 1.3); },   // a sensor up close, from below (they sit high on the wall)
-  stove:   () => ({ pos:V(-4.75, 1.9, -2.15), target:V(-6.05, 1.3, -4.45) }),                                                     // the kitchen range, from by the island
+  stove:   () => ({ pos:V(-4.3, 1.95, -2.6), target:V(-6.0, 1.25, -4.45) }),                                                     // the kitchen range, from by the island
   fireMon: () => { const p = P('fire'); return shot(p.center.clone().add(V(-.45, -.35, 0)), V(-.6, -.18, 1), 2.6); },            // the Smoke & CO Monitor beside the smoke alarm
   yard:    () => aspect() < 1 ? { pos:V(3, 9, -26.5), target:V(3, 1, -8.5) } : { pos:V(3, 6.5, -21), target:V(3, 1, -8.5) },   // the whole back of the house and the lawn
-  drive:   () => { const port = aspect() < 1; return { pos:port ? V(4.6, 7.4, 27) : V(3.4, 5.4, 24.2), target:port ? V(-7.4, .9, 16.6) : V(-7.2, 1, 16.4) }; },   // the driveway: Spotlight Pro over the garage, the sedan, the street
+  drive:   () => { const port = aspect() < 1; return { pos:port ? V(-7.2, 7.2, 29.5) : V(3.4, 5.4, 24.2), target:port ? V(-7.6, 1.3, 15.6) : V(-7.2, 1, 16.4) }; },   // the driveway: Spotlight Pro over the garage, the sedan, the street
   back:    () => { const p = P('ocp'), v = p.view, tg = p.center.clone().addScaledVector(v, 2).setY(1.2); return shot(tg, V(v.x - v.z*.4, .5, v.z + v.x*.4), 8.5); },   // the backyard: the Outdoor Camera Pro on the back wall and the lawn it watches
-  front:   () => { const port = aspect() < 1, tg = port ? V(-2.2, 2.2, 9.2) : V(-2.5, 1.9, 9.0), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
-    return { pos:tg.clone().addScaledVector(V(0, .44, 1).normalize(), d), target:tg }; },
+  front:   () => shot(V(-1.2, 0.6, 13.2), V(9.1, 9.6, 10.8), 16.4),   // the front of the house from the street corner, up high: garage + Spotlight Pro, the walk, the porch and doorbell
 };
 
 /* ------------------------------------------------------------------ devices */
@@ -592,7 +603,7 @@ function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inn
   if(tmpV.copy(camera.position).sub(P('hub').center).dot(n) < .02) return null;           // looking at the back of the hub
   for(const p of screenCorners()){ const v = p.project(camera); if(v.z > 1 || v.z < -1) return null; pts.push([(v.x + 1)/2*W, (1 - v.y)/2*H]); }
   return homog(pts); }
-function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*.46)/1280, top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 14;
+function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*(W < 600 ? .62 : .46))/1280,   /* phones: bigger, so the hub screen stays readable */ top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 14;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 1280*s - 22},${top},0,1)`; }
 function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(), hub = P('hub').model; if(m && m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }   // the transform first: it rides the glass even while it fades
   const off = !m || !hub.visible || occluded('panel', screenCorners(), hub, OCH);
@@ -955,7 +966,7 @@ function automation(name, o = {}){
     capStep(2, 'Front door locked', 'With a custom action, arming locks the doors too, so you never wonder whether you locked up.');
     HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.3);
     capStep(3, M.garageOpen ? 'Closing the garage' : 'Garage closed', M.garageOpen ? 'An open garage is an easy way in, so it closes itself.' : 'The garage is already shut. Left open, it would close itself now.');
-    if(M.garageOpen){ const f = fly(SH.garage()); HUBDO.garage(false); await wait(.4); await Promise.all([f, GAR.set(false)]); } else await wait(1.3);
+    if(M.garageOpen){ const f = fly(SH.garage()); HUBDO.garage(false); await wait(.4); await Promise.all([f, GAR.set(false)]); } else { await fly(SH.garage()); await wait(.9); }
     const sp = away ? ECO : STAYT;
     capStep(4, away ? `Eco: set to ${sp}°` : `Comfort: set to ${sp}°`, away ? 'A custom action eases the thermostat off to save energy while no one is home.' : 'A custom action settles the thermostat at a comfortable temperature for the night.');
     await fly(SH.therm()); if(M.th.sp !== sp || M.th.mode !== 'cool'){ M.th.cur = Math.max(M.th.cur, 72); await TH.to(sp, 'cool'); HUBDO.therm(); await wait(.4); } else await wait(.9);
@@ -1003,7 +1014,7 @@ function automation(name, o = {}){
     await fly(SH.door()); await LOCK.set(false, .3); await DOOR.swing(true, 1.5);
     capStep(1, 'Alarm', 'The Smart Hub sounds its siren and sends the alarm to Vivint’s monitoring center at once.');
     M.alarm = true; HUBDO.alarm('The front door was opened.'); paintArm(); redEl.classList.add('on'); await wait(2.2);
-    capStep(2, 'Outdoor cameras sound the siren', 'Both Outdoor Camera Pros, including the one paired with the Spotlight Pro over the garage, double as siren extenders, so the alarm is loud outside too: the neighbors hear it and the intruder knows they’ve been caught.');
+    capStep(2, 'Outdoor cameras sound the siren', 'Both Outdoor Camera Pros, including the one over the garage with the Spotlight Pro attached, double as siren extenders, so the alarm is loud outside too: the neighbors hear it and the intruder knows they’ve been caught.');
     await fly(SH.home()); await sirenOut(['ocp', 'ocspot'], 3.6);
     await monitoring('burglary', 3);
     capDone('Help is on the way', 'If you need help or can’t be reached, Vivint dispatches the police to your home.'); await wait(1.6);
@@ -1106,7 +1117,7 @@ function capsuleFigure(){ const mk = () => new THREE.MeshStandardMaterial({ colo
     reach(k){ rk = k; }, flinch(k){ fk = k; },
     setOpacity(o){ m.opacity = o; m.depthWrite = o > .98; }, setLight(v){ m.emissiveIntensity = .5 + .6*v; },
     dispose(){ geos.forEach(g => g.dispose()); m.dispose(); } }; }
-const VPATH = [V(3.5, 0, 18.6), V(.2, 0, 17.4), V(-1.3, 0, 15.5), V(-1.3, 0, 9.0), V(-1.3, 0, 5.95)];   // street to the front door
+const VPATH = [V(.9, 0, 17.2), V(-.6, 0, 16.4), V(-1.3, 0, 15.0), V(-1.3, 0, 9.0), V(-1.3, 0, 5.95)];   // the foot of the front walk (in clear view, above the caption) to the front door
 const VPATHS = { dbcp:VPATH,
   ocspot:[V(-13.2, 0, 21.2), V(-11.2, 0, 20.4), V(-9.4, 0, 19.3), V(-8.1, 0, 17.9), V(-7.45, 0, 16.4)],    // along the street, then up to the sedan's driver door
   ocp:[V(-5.5, 0, -10.6), V(-1.5, 0, -9.6), V(2.4, 0, -9.1), V(6.2, 0, -9.5), V(11.5, 0, -11.2)] };     // across the back lawn, through the camera's sweep
@@ -1142,7 +1153,7 @@ async function afterDeter(i){
   capStep(i, 'Lamp on inside', 'Smart Deter also sets off your automations: the Smart Plug turns on a lamp so the house looks like someone is up and home.');
   await fly(SH.plug()); await LAMP.set(true, 1); await wait(.9);
   capStep(i + 1, M.garageOpen ? 'Garage closing' : 'Garage already closed', M.garageOpen ? 'The garage was left open, so it closes itself: one less way in.' : 'The garage is already shut. Left open, it would close itself now.');
-  if(M.garageOpen){ HUBDO.garage(false); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(false)]); } else await wait(1.5);
+  if(M.garageOpen){ HUBDO.garage(false); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(false)]); } else { await fly(SH.garage()); await wait(.9); }
   capStep(i + 2, 'Doors locked', 'The smart locks lock, so the house is sealed while someone is prowling outside.');
   HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.6); }
 /* Driveway: someone walks up from the street toward the car. The Spotlight Pro's light follows them zone to zone; the moment they
@@ -1150,17 +1161,17 @@ async function afterDeter(i){
 function deterCar(){ if(MODE.run) return; spotOff(); WH.prime();
   return sequence('deter', async () => {
     const auto = DT.auto = !DCAM.some(k => M.deter[k]);
-    caption('Smart Deter · Spotlight Pro', 'Watching the driveway', ['eye', 'person', 'bulb', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Spotlight Pro over the garage watches the driveway for anyone who doesn’t belong.');
+    caption('Smart Deter · Driveway', 'Watching the driveway', ['eye', 'person', 'bulb', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Outdoor Camera Pro over the garage, with its Spotlight Pro light attached, watches the driveway for anyone who doesn’t belong.');
     if(M.lamp) LAMP.set(false, 0);
     const fl = fly(SH.drive()); await wait(.4); setDeter(auto ? DCAM : ['ocspot'], true); await fl; if(!SKIP.on) await wait(1.1);
     const per = DT.person = mkPerson(VPATHS.ocspot); runDeter();
     try {
       const u1 = firstSeen(per, 'ocspot', .08) ?? .25;
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, u1)]);
-      capStep(1, 'Person detected', 'Its AI picks out a person, not a passing car or an animal, even in the dark.');
+      capStep(1, 'Person detected', 'The camera’s AI picks out a person, not a passing car or an animal, even in the dark.');
       DT.aim = per.aim; DT.track = per.chest; DT.spotOn = true; DT.alert.ocspot = performance.now() + 1400; runDeter();
       await per.walk(u1, Math.max(u1 + .1, .55));
-      capStep(2, 'The spotlight follows them', 'Intelligent person tracking keeps the light on them as they move, so there’s nowhere to hide in the dark.');
+      capStep(2, 'The spotlight follows them', 'The Spotlight Pro tracks the person and keeps its light on them as they move, so there’s nowhere to hide in the dark.');
       await per.walk(per.u, .9); await per.walk(.9, 1, false, .7);
       await tween(.55, e => per.reach(e));
       capStep(3, 'At the car: whistle + strobe', 'They linger at the car, so the Outdoor Camera Pro whistles and the Spotlight Pro strobes. A loud, bright warning, before anything is taken.');
@@ -1180,7 +1191,7 @@ function deterBack(){ if(MODE.run) return; spotOff(); WH.prime();
     caption('Smart Deter · Outdoor Camera Pro', 'Watching the backyard', ['eye', 'person', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Outdoor Camera Pro watches the backyard and its red light sweeps the lawn.');
     if(M.lamp) LAMP.set(false, 0);
     const fl = fly(SH.yard()); await wait(.4); setDeter(auto ? DCAM : ['ocp'], true); await fl; if(!SKIP.on) await wait(1.1);
-    const per = DT.person = mkPerson(VPATHS.ocp); runDeter();
+    const per = DT.person = mkPerson(aspect() < 1 ? VPATHS.ocp.slice(1) : VPATHS.ocp); runDeter();   // portrait frames are narrow: start where the lawn comes into view
     try {
       const u1 = firstSeen(per, 'ocp', .1) ?? .3;
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, u1)]);
@@ -1264,10 +1275,10 @@ function visitor(){ if(MODE.run) return; spotOff(); WH.prime();
     try {
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, .17)]);
       DT.track = per.chest; capStep(1, 'Person detected · Whistle', 'A person is spotted walking up. The light ring flashes and the camera whistles.'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
-      await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows', 'The Spotlight Pro’s light follows them up the walk.');
+      await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows', 'The Spotlight Pro on the garage camera follows them up the walk with its light.');
       await per.walk(.32, 1); per.at(1, false, false);
       const n = LINGER.get(); for(let i = n; i > 0; i--){ capStep(3, `Lingering · ${i}s`, 'They hang around the door instead of leaving. Smart Deter counts how long they linger.'); await wait(1); }
-      capStep(4, 'Strobe · Whistle', 'Lingering too long sets off the Spotlight Pro’s strobe and another whistle: time to go.'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
+      capStep(4, 'Strobe · Whistle', 'Lingering too long makes the Spotlight Pro strobe and the cameras whistle again: time to go.'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
       await per.walk(1, .1, true); await Promise.all([tween(.6, e => per.fade(1 - e)), per.walk(.1, 0, true)]);
     } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
     if(lamp){ capStep(5, 'Automation · Lamp on', 'The Smart Plug turns on a lamp inside, so it looks like someone is home and awake.'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }

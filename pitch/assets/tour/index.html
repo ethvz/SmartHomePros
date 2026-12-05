@@ -1948,7 +1948,7 @@ const prodLight = RIG[0];
 /* ------------------------------------------------------------------ product placement */
 const RAILG = [['Smart Hub & Mobile App',['hub','app']],['Cameras',['ocp','ocspot','dbcp','icp']],['Smart Home',['lock','garage','therm','plug']],
   ['Sensors',['keypad','motion','glass','window','water','smokeco','fire','pendant','fob','chime']],['Yard Sign',['ysign']]];
-const RLAB = {hub:'Smart Hub Pro 2',app:'Vivint App',ocp:'Outdoor Camera Pro',ocspot:'Spotlight Pro',dbcp:'Doorbell Camera Pro',icp:'Indoor Camera Pro',lock:'Smart Lock',garage:'Garage Controller',therm:'Smart Thermostat',plug:'Smart Plug',keypad:'Keypad',motion:'Motion Sensor',glass:'Glass Break',window:'Door & Window',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Firefighter',pendant:'Emergency Pendant',fob:'Key Fob',chime:'Chime Extender',ysign:'Yard Sign'};
+const RLAB = {hub:'Smart Hub Pro 2',app:'Vivint App',ocp:'Outdoor Camera Pro',ocspot:'Outdoor Camera Pro + Spotlight Pro',dbcp:'Doorbell Camera Pro',icp:'Indoor Camera Pro',lock:'Smart Lock',garage:'Garage Controller',therm:'Smart Thermostat',plug:'Smart Plug',keypad:'Keypad',motion:'Motion Sensor',glass:'Glass Break',window:'Door & Window',water:'Water Sensor',smokeco:'Smoke & CO Detector',fire:'Firefighter',pendant:'Emergency Pendant',fob:'Key Fob',chime:'Chime Extender',ysign:'Yard Sign'};
 { const ORD = RAILG.flatMap(g=>g[1]); PRODUCTS.sort((a,b)=>(ORD.indexOf(a.k)+99*(ORD.indexOf(a.k)<0))-(ORD.indexOf(b.k)+99*(ORD.indexOf(b.k)<0))); }
 /* where each product sits (from the plan, mdl/ranch.json); 'node' is the walk-graph spot the camera walks to before its close-up */
 const PLACE = {};
