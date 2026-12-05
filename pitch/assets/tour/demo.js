@@ -186,6 +186,7 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 }
 /* live caption while an automation plays */
 #dmCap{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px + var(--fb,0px));transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:28px;display:flex;align-items:center;gap:14px;transition:opacity .4s,transform .5s var(--ease)}
+#dmCap.glass,#dmVoice.glass{background:rgba(9,13,12,.84)}   /* near-solid: captions stay readable over cream walls and the alarm tint */
 #dmCap.off{opacity:0;transform:translateX(-50%) translateY(20px);pointer-events:none}
 #dmCap .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
 #dmCap .tt small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
@@ -239,6 +240,7 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 @keyframes dmRing{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) scale(1.06)}40%{transform:rotate(12deg) scale(1.06)}60%{transform:rotate(-8deg)}}
 @media (max-width:760px), (max-aspect-ratio:1/1){ #dmCall{width:176px;height:362px;border-radius:34px;right:18px} #dmCall .ph{padding-top:58px} #dmCall .lg{width:56px;height:56px;font-size:23px} #dmCall .ph b{font-size:19px} #dmCall .bt{bottom:34px} #dmCall .bt span{width:44px;height:44px}
   #dmVoice b{font-size:14px} #dmVoice .av{width:40px;height:40px} }
+@media (max-width:600px){ #dmVoice{width:calc(100vw - 24px);box-sizing:border-box} #dmCall{top:calc(env(safe-area-inset-top,0px) + 16px);transform:none;width:150px;height:300px;right:14px} #dmCall.off{transform:translate(40px,0)} #dmCall .ph{padding-top:44px} #dmCall .bt{bottom:26px} }
 #dmAlarmB{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 18px);left:calc(max(18px,env(safe-area-inset-left,0px)) + 124px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 13px;border-radius:24px;font-weight:600;font-size:15px;color:#fff;transition:opacity .3s}
 .emb #dmAlarmB{top:max(22px,var(--ft,0px))}
 #dmAlarmB svg{width:21px;height:21px;color:#ff5a4f}
@@ -353,7 +355,7 @@ const SH = {
   lock:    () => { const p = P('lock'); return shot(p.center.clone().setZ(HOUSE.RJ.front.z - .24).add(V(0, -.08, 0)), V(.3, .1, -1), .95); },   // from INSIDE (entry cutaway): the thumb-turn is what moves
   garage:  () => shot(V(-5.75, 1.3, 11.7), V(.8, .42, 1), 7.6),
   therm:   () => { const p = P('therm'); return shot(p.center.clone().add(V(0, -.08, 0)), V(-1, .05, .25), .85); },
-  hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(-1, .08, .3), 1.05); },
+  hub:     () => { const p = P('hub'); return shot(p.center.clone().add(V(0, -.05, 0)), V(-1, .08, -.32), 1.05); },   // from the hall side, so the front door (open in a break-in) never stands between
   keypad:  () => { const p = P('keypad'); return shot(p.center.clone().add(V(.22, 0, .1)), V(-.5, .08, 1), 1.35); },   // in the great room, the back slider beside it
   smoke:   () => { const p = P('smokeco'); return shot(p.center.clone().add(V(0, -.35, 0)), V(-1, -.18, .3), 2.4); },
   great:   () => ({ pos:V(2.5, 1.95, 4.6), target:V(-1, .9, -2.5) }),
@@ -522,7 +524,7 @@ const HUBDO = {
     if(!n){ emuClick('[data-act="tup"]'); emuClick('[data-act="tdn"]'); } },
   alarm(msg){ if(!EMU.UI) return; EMU.driving = true; try { if(EMU.UI.alarm){ if(EMU.S.open && EMU.S.open !== 'alm') emuClick('[data-act="close"]'); EMU.UI.alarm(msg); } else { EMU.UI.demo(3); const s = q('#almS'); if(s) s.innerHTML = 'Enter PIN to silence alarm.<br>' + msg; } } finally { EMU.driving = false; } },   // the real alarm screen: "Alarm in progress / Enter PIN to silence alarm" + what set it off
   clearAlarm(){ if(!EMU.S || !EMU.S.alarm) return; if(SKIP.on){ EMU.driving = true; EMU.UI.demo(0); EMU.driving = false; return; }   // instant; a reconcile restores anything demo(0) reset
-    for(const d of CODE) emuClick(`[data-pin="${d}"]`); },
+    if(EMU.S.open !== 'alm') return; for(const d of CODE) emuClick(`[data-pin="${d}"]`); },
   home(){ if(EMU.UI){ emuClick('[data-act="close"]'); } },
 };
 const lockBusy = () => !!q('[data-act="lock"][data-lk="front"].busy');
@@ -855,12 +857,13 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
   MODE.run = name; MODE.runT0 = performance.now(); MODE.lockCam = true; PAD.k = null; padEl.hidden = true; doneB.hidden = true; quietTour(); actEl.classList.add('off'); runShield.hidden = false; setFill(1.6);
   if(wasApp){ await app(); await appToPip(); }   // started on the phone: the app floats, the hub only shows when the camera is at it
   else { appShowDock(false); if(withHub){ await Promise.race([emu(), wait(3)]);   // a hub that will not load never holds the house up
-      if(EMU.S){ hubEl.classList.remove('live'); showDock(true); if(wasPanel) setTimeout(() => { if(MODE.run === name && !atHubNow()) MIR.show(true); }, 900); else MIR.show(true); } } }
+      if(EMU.S){ hubEl.classList.remove('live'); showDock(true); if(wasPanel || atHubNow()){ const tok = MODE.runT0, t = () => { if(MODE.run !== name || MODE.runT0 !== tok) return; if(atHubNow()) setTimeout(t, 400); else MIR.show(true); }; setTimeout(t, 900); } else MIR.show(true);   // starting at the hub: the copy waits until the camera leaves it } } }
   try { await body(); } catch(e){ console.warn('demo', name, e); failed(); }
   const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); cleanup(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
   await wait(wasSkip ? .2 : 1.1); capEl.classList.add('off'); runShield.hidden = true; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; hudOn(); reconcile();
+  MIR.show(false);   // the corner copy never outlives its run (a panel start docks the hub, so enterPanel would not hide it)
   if(wasPanel){ await restore({ kind:'panel' }); }
-  else { MIR.show(false); setTimeout(() => { if(MODE.kind !== 'panel' && !MODE.run && !(state.focus && state.focus.k === 'hub')) showDock(false); }, 500); await restore(back); }
+  else { setTimeout(() => { if(MODE.kind !== 'panel' && !MODE.run && !(state.focus && state.focus.k === 'hub')) showDock(false); }, 500); await restore(back); }
   syncAct(); }).catch(e => { console.warn('demo queue', e); bail(); }); return queue; }   // one failure never blocks every later sequence
 /* a sequence threw half-way: nothing is left ringing, open or scanning */
 function failed(){ if(M.alarm || redEl.classList.contains('on')){ SMOKE.off(); M.alarm = false; M.arm = 'dis'; try { HUBDO.clearAlarm(); } catch(e){} } M.door = 0;
@@ -922,7 +925,7 @@ async function sirenOut(keys, sec){ const n = Math.max(1, Math.round(sec/.5));
 const ping = (k, col = AMBER) => { const p = P(k); if(p) wave(null, 0, { pos:p.center.clone().addScaledVector(p.view || V(0, 0, 1), .03), col, size:.55, n:4, gap:.22, life:1.2, depth:false, solid:true }); };   // solid: reads on a light wall
 /* the burning pan (fire.js, loaded on first use) and the smoke that reaches the detector */
 let FIREMOD = null, FIRE = null;
-async function fireFx(){ if(FIRE) return FIRE;
+async function fireFx(){ if(FIRE && FIRE.stopping) dropFire(); if(FIRE) return FIRE;   // a fire still fading from the last run is dropped, never relit (it would never be stopped)
   try { FIREMOD = FIREMOD || await import('./fire.js?v=' + (T.TOURV || 1)); } catch(e){ console.warn('fire.js', e); return null; }
   try { const det = (P('smokeco') || P('fire')).center;
     const fire = FIREMOD.mkStoveFire(THREE, { pan:V(-6.2, .995, -4.35), ceilingY:2.85, drift:V(1, 0, .35).normalize() });
@@ -954,7 +957,7 @@ function automation(name, o = {}){
     capStep(3, M.garageOpen ? 'Closing the garage' : 'Garage closed', M.garageOpen ? 'An open garage is an easy way in, so it closes itself.' : 'The garage is already shut. Left open, it would close itself now.');
     if(M.garageOpen){ const f = fly(SH.garage()); HUBDO.garage(false); await wait(.4); await Promise.all([f, GAR.set(false)]); } else await wait(1.3);
     const sp = away ? ECO : STAYT;
-    capStep(4, away ? `Eco ${sp}°` : `Comfort ${sp}°`, away ? 'A custom action eases the thermostat off to save energy while no one is home.' : 'A custom action settles the thermostat at a comfortable temperature for the night.');
+    capStep(4, away ? `Eco: set to ${sp}°` : `Comfort: set to ${sp}°`, away ? 'A custom action eases the thermostat off to save energy while no one is home.' : 'A custom action settles the thermostat at a comfortable temperature for the night.');
     await fly(SH.therm()); if(M.th.sp !== sp || M.th.mode !== 'cool'){ M.th.cur = Math.max(M.th.cur, 72); await TH.to(sp, 'cool'); HUBDO.therm(); await wait(.4); } else await wait(.9);
     capStep(5, away ? 'Lamp on' : 'Lamp off', away ? 'The Smart Plug turns a lamp on, so the house looks lived-in while you’re out.' : 'The Smart Plug switches the lamp off as the house settles in for the night.');
     await fly(SH.plug()); await LAMP.set(away, 1); await wait(.7);
@@ -979,11 +982,11 @@ function automation(name, o = {}){
     M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); setDeter(DCAM, false); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
     await LOCK.flash(GREEN, 1); capDone('System disarmed'); await wait(.8); });
   if(name === 'smoke') return sequence('smoke', async () => {
-    const src = o.src === 'fire' && P('fire') ? 'fire' : 'smokeco';
+    const src = o.src === 'fire' && P('fire') ? 'fire' : P('smokeco') ? 'smokeco' : 'fire';
     caption('Life safety', 'Fire on the stove', ['fire', 'bell', 'siren', 'temp', 'unlock', 'head', 'call'], true, 'A pan left on the stove catches fire. Smoke rises to the ceiling and starts to spread through the house.');
     capStep(0); const F = fireFx(); setFill(1.1, AMBER); await fly(SH.stove()); const fx = await F; if(fx) fx.fire.start(); await wait(4);
     capStep(1, src === 'fire' ? 'Smoke alarm heard' : 'Smoke detected', src === 'fire' ? 'The Smoke & CO Monitor listens for your existing smoke alarm. The moment it sounds, it tells the Smart Hub.' : 'The Smoke & CO Detector senses the smoke and sounds its own 85 dB siren.');
-    if(fx) fx.haze.start(); setFill(1.4, RED); await fly(src === 'fire' ? SH.fireMon() : SH.smoke()); SMOKE.on(); wave(src, 0, { pos:P(src).center.clone(), col:RED, size:.9, n:4, gap:.22, life:1.2 }); await wait(2.2);
+    if(fx) fx.haze.start(); setFill(1.4, RED); await fly(src === 'fire' ? SH.fireMon() : SH.smoke()); SMOKE.on(); if(P(src)) wave(src, 0, { pos:P(src).center.clone(), col:RED, size:.9, n:4, gap:.22, life:1.2 }); await wait(2.2);
     capStep(2, 'Smart Hub alarm', 'The Smart Hub sounds the alarm through the house and sends it to Vivint’s monitoring center right away. Smoke and CO sensors are on 24/7, armed or not.');
     M.alarm = true; HUBDO.alarm('Smoke detector alarm.'); paintArm(); await wait(2.6);
     capStep(3, 'HVAC off', 'The thermostat shuts heating and cooling off, so the system doesn’t blow smoke through the house or feed the fire.');
