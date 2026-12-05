@@ -746,3 +746,14 @@ html.shp-duo-in .shpn-rscr > * { flex: none; }
   /* a thin line between the Dashboard and the scrolling list */
   html.shp-duo-in .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
   html.shp-duo-in .shpn-rapps > .shpn-rscr { order: 2; } }
+
+/* bar hidden (Dec 4 2026): Back is a round button with just the arrow, right under the show button; the Vivint wordmark sits
+   beside the show button and never moves (nothing to go back to: Back fades) */
+html.shpn-hasrail .shpn-rtg.shpn-rbk { top: calc(var(--shpn-rt) + 54px); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px !important; height: 44px !important; border-radius: 50% !important; padding: 0 !important; gap: 0 !important; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk > span { display: none; }
+html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 21px !important; height: 21px !important; margin: 0 0 0 -1px !important; }
+html.shpn-hasrail .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
+html.shpn-noback .shpn-rlg { transform: none; }
+html.shpn-railon .shpn-rbk { transform: translateY(-8px); }
+/* iPhone Duo: the Vivint house icon instead of the wordmark */
+html.shp-duo .shpn-rlg svg, html.shp-duo body > .shpn-rlg svg.lg { height: 28px !important; }
