@@ -73,7 +73,8 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
   const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(false); return; }
   setFly(f, p0, t0);
-  if(!orb && !walkC && !over && !SKIP.on && dist > .8 && (blocked(p0, W) || blocked(W, p1))){   // through a wall: dip to black and cut
+  if(!orb && !walkC && !SKIP.on && dist > .8 && (over ? !!MODE.run : (blocked(p0, W) || blocked(W, p1)))){   // during a live demo, in/out of the house cuts too (no swoop over the roof)
+      // through a wall: dip to black and cut
     cutEl.classList.add('on'); setTimeout(() => { if(state.fly !== f){ cutEl.classList.remove('on'); res(false); return; } setFly(f, p1, t1); f.dur = 1; f.start = -1e9; kick();
       setTimeout(() => cutEl.classList.remove('on'), 60); }, 240); kick(); return; }
   const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } else res(false); } };
@@ -195,6 +196,8 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 }
 /* live caption while an automation plays */
 #dmCap{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px + var(--fb,0px));transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:28px;display:flex;align-items:center;gap:14px;transition:opacity .4s,transform .5s var(--ease)}
+#dmTag{position:fixed;z-index:8;transform:translate(-50%,calc(-100% - 70px));display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px;border-radius:16px;background:rgba(9,13,12,.86);color:#fff;font:600 14px/1.2 'Vivint Sans',system-ui,sans-serif;text-align:center;pointer-events:none;transition:opacity .3s ease;box-shadow:0 0 34px rgba(5,229,175,.25)}
+#dmTag svg{width:34px;height:34px;color:#05e5af;margin-bottom:4px} #dmTag small{font-weight:400;font-size:12px;opacity:.75} #dmTag.off{opacity:0}
 #dmCut{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .22s ease}
 #dmCut.on{opacity:1}
 #dmCap.glass,#dmVoice.glass{background:rgba(9,13,12,.84)!important}   /* near-solid: captions stay readable over cream walls and the alarm tint */
@@ -283,6 +286,7 @@ body.dmMode #dmHud{opacity:0;pointer-events:none;transform:translateY(-10px)}
 `; document.head.appendChild(css);
 
 const IC = {
+  fan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c-.4-3.2.6-6 3-6.4 2.6-.4 3.2 3.4-1.4 6.6M13.6 12.4c2.6 2 3.6 4.8 2 6.6-1.8 2-4.6-.8-3.2-6M10.5 12.8c-3 1.2-5.9.7-6.5-1.6-.6-2.5 3.2-3.3 6.2.8"/><path d="M3.5 3.5l17 17"/></svg>',
   hub:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.2"/><path d="M3 13.2h18M8.5 19.5h7"/></svg>',
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 5.6h3" stroke-linecap="round"/></svg>',
   spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>',
@@ -776,7 +780,7 @@ async function padCheck(){ const ok = PAD.code === CODE, k = PAD.k;
     await wait(.7); PAD.code = ''; padDots(); padEl.classList.remove('bad'); return; }
   padEl.classList.add('ok');
   if(k === 'lock') automation('welcome', { typed:true });
-  else automation(M.arm === 'dis' ? 'kpok' : 'disarm', { from:'keypad' }); }
+  else automation('welcome', { from:'keypad' }); }
 
 /* taps on the 3D scene (called by index.html before its own product hit test) */
 const hits = (o, ray) => o && ray.intersectObject(o, true).length > 0;
@@ -951,12 +955,27 @@ function cleanup(){ voiceEl.classList.add('off'); callEl.classList.add('off'); i
 const atHubNow = () => camera.position.distanceTo(P('hub').center) < 2.2;
 /* the house as nobody-home left it: armed Away, lamp off, thermostat on eco (silently, before a Welcome Home) */
 function awayState(){ if(M.arm === 'dis'){ M.arm = 'away'; paintArm(); HUBDO.home(); HUBDO.arm('away'); } if(M.lamp) LAMP.set(false, 0); if(M.th.sp !== ECO){ M.th.sp = ECO; M.th.mode = 'cool'; TH.paint(); HUBDO.therm(); } }
+/* the house before a scene: what the automation is about to change starts in the other state, so every step visibly does something
+   (garage open so it can close, door unlocked so it can lock). Snapped silently, hub screen kept in step. */
+function stage(o){
+  if('garage' in o && M.garageOpen !== o.garage){ M.garageOpen = o.garage; M.garage = o.garage ? 1 : 0; GAR.place(M.garage); }
+  if('locked' in o && M.locked !== o.locked){ const t = parts('lock').turn; M.locked = o.locked; if(t) t.rotation.z = o.locked ? 0 : -Math.PI/2; }
+  /* the hub's own state set directly: tapping its lock while armed would (rightly) count as a door opening and sound the alarm */
+  if(EMU.w) try { EMU.w.eval(`(()=>{ const g=${M.garageOpen}, l=${M.locked}; if((S.garage==='open')!==g){ S.garage=g?'open':'closed'; const b=document.getElementById('gB'); if(b){ b.classList.remove('busy'); b.classList.toggle('on',g); const ic=b.querySelector('.ico'); if(ic) ic.innerHTML=g?ICX.garageO(44):ICX.garage(44); } const t=document.getElementById('gT'); if(t) t.textContent=g?'Open':'Closed'; }
+    if(S.locks.front!==l){ S.locks.front=l; renderLocks(); } renderArm(); })()`); } catch(e){ console.warn('stage hub', e); }
+  if('lamp' in o && M.lamp !== o.lamp) LAMP.set(o.lamp, 0);
+  syncAct(); kick(); }
+/* an illustration pinned beside a device on screen (not a device screen): icon + words, shown for a step */
+const tagEl = el('div', { id:'dmTag', class:'off' }); document.body.appendChild(tagEl);
+let tagK = null; const tagStep = () => { if(!tagK || !P(tagK)) return; const c = P(tagK).center.clone().project(camera); tagEl.style.left = ((c.x + 1)/2*innerWidth) + 'px'; tagEl.style.top = ((1 - c.y)/2*innerHeight) + 'px'; };
+function pinTag(k, html){ if(!k){ tagEl.classList.add('off'); tagK = null; perFrame.delete(tagStep); return; } tagK = k; tagEl.innerHTML = html; tagStep(); perFrame.add(tagStep); tagEl.classList.remove('off'); kick(); }
 function automation(name, o = {}){
   if(name === 'deter') return deterCar();
   if(name === 'deterBack') return deterBack();
   if(name === 'night') name = 'stay';
   if(name === 'away' || name === 'stay') return sequence(name, async () => {
     const away = name === 'away', SEN = SENS[name].filter(k => P(k));
+    stage({ garage:true, locked:false, lamp:!away });
     caption('Automation', away ? 'Arm Away' : 'Arm Stay', ['shield', 'wifi', 'lock', 'garage', 'temp', 'bulb', 'eye'], false,
       away ? 'Arming Away: everyone has left, so the whole house goes on guard with one tap.' : 'Arming Stay: you’re home, so the doors and windows are guarded while you move freely inside.');
     capStep(0, away ? 'Armed Away' : 'Armed Stay', 'The Smart Hub arms. Its screen, copied in the corner, turns orange to show the system is armed.');
@@ -978,16 +997,18 @@ function automation(name, o = {}){
   if(name === 'welcome') return sequence('welcome', async () => {
     caption('Automation', 'Welcome Home', ['keys', 'unlock', 'shield', 'bulb', 'temp'], false, 'Coming home: one code at the door and the whole house gets ready for you.');
     awayState();
-    if(!o.typed){ capStep(0, 'Code at the door', 'Everyone gets their own lock code, so the system knows exactly who just got home.'); await fly(padPose('lock'));
+    const kp = o.from === 'keypad';
+    if(kp){ capStep(0, 'Code at the Keypad', 'Everyone gets their own code, so the system knows exactly who just got home.'); capStep(1, 'Code accepted', 'The Keypad accepts the code and tells the Smart Hub to disarm.'); KP.paint(); await wait(.9); }
+    else if(!o.typed){ capStep(0, 'Code at the door', 'Everyone gets their own lock code, so the system knows exactly who just got home.'); await fly(padPose('lock'));
       for(const d of CODE){ await wait(.42); pressKey((parts('lock').keys || []).find(m => digitOf(m) === d)); } await wait(.35); }
-    capStep(1, 'Door unlocked', 'The Smart Lock accepts the code and unlocks.'); await LOCK.set(false, .9); await wait(.4);
-    capStep(2, 'Smart Hub disarms', 'Because a valid code unlocked the door, the Smart Hub disarms itself. No racing to the panel before the alarm goes off.');
-    await atHub(panelPose()); await wait(.5); M.arm = 'dis'; paintArm(); HUBDO.home(); HUBDO.arm('dis'); await wait(.9); HUBDO.lock(false); await wait(1.9);   // disarm first, then the lock (the hub would call an unlocked door while armed an alarm)
+    if(!kp){ capStep(1, 'Door unlocked', 'The Smart Lock accepts the code and unlocks.'); await LOCK.set(false, .9); await wait(.4); }
+    capStep(2, 'Smart Hub disarms', kp ? 'The Smart Hub switches from armed to disarmed the moment the code is accepted, and Smart Deter turns off with it.' : 'Because a valid code unlocked the door, the Smart Hub disarms itself. No racing to the panel before the alarm goes off.');
+    await atHub(panelPose()); await wait(.5); M.arm = 'dis'; paintArm(); HUBDO.home(); HUBDO.arm('dis'); KP.paint(); await wait(.9); if(!kp) HUBDO.lock(false); await wait(1.9);   // disarm first, then the lock (the hub would call an unlocked door while armed an alarm)
     setDeter(DCAM, false); await offHub();
     capStep(3, 'Lamp on', 'The Smart Plug turns on a lamp, so you never walk into a dark house.'); await fly(SH.plug()); await LAMP.set(true, 1); await wait(.7);
     capStep(4, `Comfort ${HOMET}°`, 'The thermostat leaves eco mode and brings the house back to your comfort setting.');
     await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 75); await TH.to(HOMET, 'cool'); HUBDO.therm(); await wait(.6);
-    capDone('Welcome home', 'Unlocked, disarmed, lamp on and comfortable: all from one code.'); await wait(1.2); M.th.cur = HOMET; TH.paint(); await finale(); });
+    capDone('Welcome home', kp ? 'Disarmed, lamp on and comfortable: all from one code.' : 'Unlocked, disarmed, lamp on and comfortable: all from one code.'); await wait(1.2); M.th.cur = HOMET; TH.paint(); await finale(); });
   if(name === 'disarm' || name === 'kpok') return sequence('disarm', async () => {
     caption('Security', name === 'kpok' ? 'Code accepted' : 'Disarmed', ['shield'], false, 'The system is disarmed, and Smart Deter turns off with it.');
     M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); setDeter(DCAM, false); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
@@ -1001,7 +1022,8 @@ function automation(name, o = {}){
     capStep(2, 'Smart Hub alarm', 'The Smart Hub sounds the alarm through the house and sends it to Vivint’s monitoring center right away. Smoke and CO sensors are on 24/7, armed or not.');
     M.alarm = true; HUBDO.alarm('Smoke detector alarm.'); paintArm(); await wait(2.6);
     capStep(3, 'HVAC off', 'The thermostat shuts heating and cooling off, so the system doesn’t blow smoke through the house or feed the fire.');
-    M.th.mode = 'cool'; M.th.cur = Math.max(M.th.cur, M.th.sp + 3); TH.glow = 1; TH.paint(); await fly(SH.therm()); await wait(.7); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(1.3);
+    M.th.mode = 'cool'; M.th.cur = Math.max(M.th.cur, M.th.sp + 3); TH.glow = 1; TH.paint(); await fly(SH.therm()); await wait(.7); await TH.to(M.th.sp, 'off'); HUBDO.therm();
+    pinTag('therm', IC.fan + '<b>Heating &amp; cooling off</b><small>Fan stopped · no air moving smoke</small>'); await wait(2.4); pinTag(null);
     capStep(4, 'Front door unlocked', 'The doors unlock so your family can get out fast and firefighters can get straight in.');
     await fly(SH.lock()); await LOCK.set(false); await wait(.9);
     await monitoring('fire', 5);
@@ -1160,6 +1182,7 @@ async function afterDeter(i){
    reach the car it whistles and strobes, and they run. */
 function deterCar(){ if(MODE.run) return; spotOff(); WH.prime();
   return sequence('deter', async () => {
+    stage({ garage:true, locked:false });
     const auto = DT.auto = !DCAM.some(k => M.deter[k]);
     caption('Smart Deter · Driveway', 'Watching the driveway', ['eye', 'person', 'bulb', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Outdoor Camera Pro over the garage, with its Spotlight Pro light attached, watches the driveway for anyone who doesn’t belong.');
     if(M.lamp) LAMP.set(false, 0);
@@ -1187,6 +1210,7 @@ function deterCar(){ if(MODE.run) return; spotOff(); WH.prime();
 /* Backyard: someone crosses the lawn. The Outdoor Camera Pro's red light locks on, it whistles, and they run off. */
 function deterBack(){ if(MODE.run) return; spotOff(); WH.prime();
   return sequence('deter', async () => {
+    stage({ garage:true, locked:false });
     const auto = DT.auto = !DCAM.some(k => M.deter[k]);
     caption('Smart Deter · Outdoor Camera Pro', 'Watching the backyard', ['eye', 'person', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Outdoor Camera Pro watches the backyard and its red light sweeps the lawn.');
     if(M.lamp) LAMP.set(false, 0);
