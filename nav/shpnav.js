@@ -541,7 +541,7 @@
         if (on) { close(); if (APP === 'home') toTop(); return; }
         if (a.soon) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); toast(a.soon + ' is coming soon'); return; }
         if (a.k === 'pitch' || a.k === 'recruit') try { localStorage.setItem('shpc_last', a.k); } catch (x) {}
-        leave(APP !== 'home' ? landing(a) : a.url, el);
+        leave(landing(a), el);
       });
       w.appendChild(el);
     });
@@ -987,7 +987,8 @@
     if (APP === 'recruit') { if (document.querySelector('.dw')) return true; try { if (window.FRNAV) return !!window.FRNAV.can(); } catch (e) {} return false; }
     return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on') || homeNow());
   }
-  function canBack() { return embOn() || appCan() || (TOPWIN && trail().length > 0); }
+  function canBack() { return embOn() || appCan() || (APP !== 'home' && TOPWIN && trail().length > 0); }
+  if (APP === 'home' && TOPWIN) ssSet('shpn_trail', null);   /* the Dashboard starts fresh: no Back to where you were */
   function trailBack() {
     var t = trail(), u = t.pop();
     if (!u) { if (APP !== 'home' && !NODASH) leave(PICK); return; }
@@ -1013,16 +1014,22 @@
     if (dw && dw.classList.contains('on')) { shpClose(); return; }
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
-    trailBack();
   }
   function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
   /* another app always opens on its landing page (Fast Recruit would otherwise pick up where you left it) */
   function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
+  function atAppHome() {
+    if (APP === 'pitch') return document.body.classList.contains('ishome');
+    if (APP === 'recruit') { var h = location.hash.replace('#', ''); return !h || h === 'recruiting-home'; }
+    return true;
+  }
   function railHome() {
-    /* the Vivint logo: straight to the Dashboard, from anywhere (Back returns to the exact place you left) */
-    if (NODASH) { embClose(true); close(); if (APP === 'pitch' && document.body.classList.contains('ishome')) return; appHome(); return; }   /* (no Dashboard for this person: the app's own home) */
-    if (APP !== 'home') { noteHere(); leave(PICK); return; }
-    shpClose(); toTop();
+    /* the Vivint logo: inside an app, that app's home page first; on its home page, the Dashboard (none for people without one) */
+    if (APP === 'home') { shpClose(); toTop(); return; }
+    embClose(true); close();
+    if (!atAppHome()) { appHome(); return; }
+    if (NODASH) return;
+    noteHere(); leave(PICK);
   }
   function railGear() {
     if (APP === 'home') { shpClose(); if (window.shpcGear) window.shpcGear(); else { var g = document.querySelector('.gear'); if (g) g.click(); } return; }
@@ -1188,7 +1195,8 @@
     if (APP === 'home') new MutationObserver(re).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
-  /* a real tap on an app's own Vivint logo (Fast Pitch's footer, Fast Recruit's header) also goes to the Dashboard; the apps' own
+  /* a real tap on an app's own Vivint logo (Fast Pitch's footer, Fast Recruit's header): off the app's home page the app takes you
+     home itself; on its home page it goes to the Dashboard. The apps' own
      "home" calls (appHome / frHome click them in script) still work. A long press (Fast Pitch's logo readout) is left alone. */
   if (APP !== 'home') (function () {
     var LG = APP === 'pitch' ? '#barlogo' : '.board img[data-name="Vivint Logo"], #phdr .ph-logo', t0 = 0, tap = 0;
@@ -1196,8 +1204,9 @@
     /* (Fast Pitch turns a footer tap into a scripted click on pointer-up: a real tap is a quick press that ends on the logo) */
     addEventListener('pointerup', function (e) { if (t0 && Date.now() - t0 < 800 && e.target.closest && e.target.closest(LG)) tap = Date.now(); }, true);
     addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest(LG) || !(e.isTrusted || Date.now() - tap < 400)) return; if (t0 && Date.now() - t0 > 800) return;
-      if (NODASH) { if (APP === 'pitch' && document.body.classList.contains('ishome')) { e.preventDefault(); e.stopImmediatePropagation(); } return; }   /* (no Dashboard: the app's own logo stays in the app) */
-      tap = 0; e.preventDefault(); e.stopImmediatePropagation(); close(); leave(PICK); }, true);
+      if (!atAppHome()) return;   /* (the app's own logo takes you to its home page) */
+      if (NODASH) { if (APP === 'pitch') { e.preventDefault(); e.stopImmediatePropagation(); } return; }   /* (no Dashboard: the app's own logo stays in the app) */
+      tap = 0; e.preventDefault(); e.stopImmediatePropagation(); close(); noteHere(); leave(PICK); }, true);
   })();
   function init() {
     if (APP === 'pitch') {
@@ -1205,7 +1214,7 @@
       pitchReserve();
     } else if (APP === 'recruit') {
       /* (the logo drawn in the same frame as Fast Pitch's logo image, pitch/assets/logo.svg, so the two match exactly) */
-      makeCorner(frMenu, function () { if (NODASH) frHome(); else leave(PICK); }, NODASH ? 'Fast Recruit home' : 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
+      makeCorner(frMenu, railHome, 'Home', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
       /* iPad / sideways: the bottom corner steps aside while a page scrolls down, back on the way up or at either end */
       var fq = 0, fe = null, fscr = function () { fq = 0; var el = fe; if (!el || H.classList.contains('shpn-top')) return;
         var y = el.scrollTop, ly = el.__shpnY || 0, max = el.scrollHeight - el.clientHeight, away = H.classList.contains('shpn-away');

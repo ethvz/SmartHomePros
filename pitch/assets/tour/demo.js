@@ -904,8 +904,8 @@ let thermTimer = null;
 const ECO = 78, HOMET = 72, STAYT = 70;
 const SENS = { stay:['window', 'glass'], away:['window', 'glass', 'motion'] };   // motion sensors only count in Away
 const LINES = {
-  burglary:'“This is Vivint monitoring. We’re showing an alarm at your home. Is everyone okay?”',
-  fire:'“This is Vivint monitoring. We’re showing a fire alarm at your home. Is everyone okay?”' };
+  burglary:'A monitoring specialist speaks through the Smart Hub: they tell you they see an alarm at your home and ask if everyone is okay.',
+  fire:'A monitoring specialist speaks through the Smart Hub: they tell you they see a fire alarm at your home and ask if everyone is okay.' };
 /* the monitoring center reaches out: first through the Smart Hub (two-way voice), then by calling your cell */
 async function monitoring(kind, i){
   capStep(i, 'Vivint, through the Smart Hub', 'Within seconds a Vivint monitoring specialist talks to you through the Smart Hub’s two-way voice to make sure everyone is okay.');
@@ -949,14 +949,14 @@ function automation(name, o = {}){
     M.arm = name; paintArm(); HUBDO.home(); HUBDO.arm(name); await wait(1.4);
     capStep(1, 'Sensors armed', away ? 'Away arms every sensor, including motion sensors, because no one should be walking around inside.' : 'Stay arms the door, window and glass-break sensors. Motion sensors stay off so you can move around the house.');
     for(const k of SEN){ await fly(SH.sensor(k), 1.1); ping(k); await wait(.95); }
-    capStep(2, 'Front door locked', 'Arming locks the doors too, so you never wonder whether you locked up.');
+    capStep(2, 'Front door locked', 'With a custom action, arming locks the doors too, so you never wonder whether you locked up.');
     HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.3);
     capStep(3, M.garageOpen ? 'Closing the garage' : 'Garage closed', M.garageOpen ? 'An open garage is an easy way in, so it closes itself.' : 'The garage is already shut. Left open, it would close itself now.');
     if(M.garageOpen){ const f = fly(SH.garage()); HUBDO.garage(false); await wait(.4); await Promise.all([f, GAR.set(false)]); } else await wait(1.3);
     const sp = away ? ECO : STAYT;
-    capStep(4, away ? `Eco ${sp}°` : `Comfort ${sp}°`, away ? 'No one is home, so the thermostat eases off to save energy.' : 'The thermostat settles at a comfortable temperature for the night.');
+    capStep(4, away ? `Eco ${sp}°` : `Comfort ${sp}°`, away ? 'A custom action eases the thermostat off to save energy while no one is home.' : 'A custom action settles the thermostat at a comfortable temperature for the night.');
     await fly(SH.therm()); if(M.th.sp !== sp || M.th.mode !== 'cool'){ M.th.cur = Math.max(M.th.cur, 72); await TH.to(sp, 'cool'); HUBDO.therm(); await wait(.4); } else await wait(.9);
-    capStep(5, away ? 'Lamp on' : 'Lamp off', away ? 'The Smart Plug turns a lamp on, so the house looks like someone is home while you’re out.' : 'The Smart Plug switches the lamp off as the house settles in for the night.');
+    capStep(5, away ? 'Lamp on' : 'Lamp off', away ? 'The Smart Plug turns a lamp on, so the house looks lived-in while you’re out.' : 'The Smart Plug switches the lamp off as the house settles in for the night.');
     await fly(SH.plug()); await LAMP.set(away, 1); await wait(.7);
     capStep(6, 'Smart Deter on', 'Smart Deter switches on with the alarm: every camera now warns off anyone who lingers with light and sound.');
     await fly(SH.home()); setDeter(DCAM, true); syncApp(); DCAM.forEach((k, i) => { DT.alert[k] = performance.now() + 900; wave(k, .15*i, { size:2.4, n:2, gap:.3, life:1.3, depth:false }); }); await wait(2.8);
@@ -985,14 +985,14 @@ function automation(name, o = {}){
     capStep(1, src === 'fire' ? 'Smoke alarm heard' : 'Smoke detected', src === 'fire' ? 'The Smoke & CO Monitor listens for your existing smoke alarm. The moment it sounds, it tells the Smart Hub.' : 'The Smoke & CO Detector senses the smoke and sounds its own 85 dB siren.');
     if(fx) fx.haze.start(); setFill(1.4, RED); await fly(src === 'fire' ? SH.fireMon() : SH.smoke()); SMOKE.on(); wave(src, 0, { pos:P(src).center.clone(), col:RED, size:.9, n:4, gap:.22, life:1.2 }); await wait(2.2);
     capStep(2, 'Smart Hub alarm', 'The Smart Hub sounds the alarm through the house and sends it to Vivint’s monitoring center right away. Smoke and CO sensors are on 24/7, armed or not.');
-    M.alarm = true; HUBDO.alarm('Smoke detected in the great room.'); paintArm(); await wait(2.6);
+    M.alarm = true; HUBDO.alarm('Smoke detector alarm.'); paintArm(); await wait(2.6);
     capStep(3, 'HVAC off', 'The thermostat shuts heating and cooling off, so the system doesn’t blow smoke through the house or feed the fire.');
-    await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(1.1);
+    M.th.mode = 'cool'; M.th.cur = Math.max(M.th.cur, M.th.sp + 3); TH.glow = 1; TH.paint(); await fly(SH.therm()); await wait(.7); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(1.3);
     capStep(4, 'Front door unlocked', 'The doors unlock so your family can get out fast and firefighters can get straight in.');
     await fly(SH.lock()); await LOCK.set(false); await wait(.9);
     await monitoring('fire', 5);
     capDone('Help is on the way', 'If you need help or can’t be reached, Vivint sends the fire department to your home.'); await wait(1.6);
-    stopFire(); SMOKE.off(); setFill(1.6); M.alarm = false; HUBDO.clearAlarm(); M.arm = 'dis'; paintArm(); await LOCK.set(true, .4); M.th.mode = 'cool'; TH.paint(); }, {});
+    stopFire(); SMOKE.off(); setFill(1.6); M.alarm = false; HUBDO.clearAlarm(); M.arm = 'dis'; paintArm(); await LOCK.set(true, .4); M.th.mode = 'cool'; M.th.cur = M.th.sp; TH.paint(); }, {});
   if(name === 'alarm') return sequence('alarm', async () => {
     caption('Security', 'Break-in', ['door', 'siren', 'spk', 'head', 'call'], true, 'The system is armed when the front door is forced open.');
     if(M.arm === 'dis'){ M.arm = 'away'; paintArm(); HUBDO.home(); HUBDO.arm('away'); }
@@ -1000,7 +1000,7 @@ function automation(name, o = {}){
     await fly(SH.door()); await LOCK.set(false, .3); await DOOR.swing(true, 1.5);
     capStep(1, 'Alarm', 'The Smart Hub sounds its siren and sends the alarm to Vivint’s monitoring center at once.');
     M.alarm = true; HUBDO.alarm('The front door was opened.'); paintArm(); redEl.classList.add('on'); await wait(2.2);
-    capStep(2, 'Outdoor cameras sound the siren', 'Outdoor cameras double as siren extenders, so the alarm is loud outside too: the neighbors hear it and the intruder knows they’ve been caught.');
+    capStep(2, 'Outdoor cameras sound the siren', 'Both Outdoor Camera Pros, including the one paired with the Spotlight Pro over the garage, double as siren extenders, so the alarm is loud outside too: the neighbors hear it and the intruder knows they’ve been caught.');
     await fly(SH.home()); await sirenOut(['ocp', 'ocspot'], 3.6);
     await monitoring('burglary', 3);
     capDone('Help is on the way', 'If you need help or can’t be reached, Vivint dispatches the police to your home.'); await wait(1.6);
@@ -1086,7 +1086,7 @@ function wave(k, delay = 0, o = {}){ const p = k && P(k); if(!p && !o.pos) retur
     DT.waves.push({ m, t0:performance.now() + delay*1000 + i*(o.gap ?? .26)*1000, size:o.size || 1, life:(o.life || 1.2)*1000 }); } runDeter(); }
 /* someone was seen: rings blink, the whistle sounds, the app gets the event */
 function detect(keys, msg){ const now = performance.now(); keys.forEach(k => { DT.alert[k] = now + 2800; wave(k); }); WH.play();
-  if(msg && APP.api) try { APP.api.apply({ toast:msg }); } catch(e){} }
+}   /* no app toast: the demo never shows app screens Vivint doesn't have */
 /* the person the cameras see: a white illustrative silhouette (person.js, realistic proportions and gait), walked along a path.
    Falls back to the simple capsule figure if person.js can't load. */
 let FIG = null; import('./person.js?v=' + (T.TOURV || 1)).then(m => { FIG = m.buildFigure; }).catch(e => console.warn('person.js', e));
@@ -1136,7 +1136,7 @@ function mkPerson(path = VPATH){ let f = null; try { f = FIG ? FIG(THREE) : null
 function firstSeen(per, k, from = 0){ const q = V(0, 0, 0); for(let u = from; u <= 1; u += .01){ if(seesPt(k, per.chestAt(u, q))) return u; } return null; }
 /* after an outdoor camera deters someone, the house reacts: a lamp on inside, the garage shut if it was open, the doors locked */
 async function afterDeter(i){
-  capStep(i, 'Lamp on inside', 'Smart Deter also sets off your automations: the Smart Plug turns on a lamp so it looks like someone is up and home.');
+  capStep(i, 'Lamp on inside', 'Smart Deter also sets off your automations: the Smart Plug turns on a lamp so the house looks like someone is up and home.');
   await fly(SH.plug()); await LAMP.set(true, 1); await wait(.9);
   capStep(i + 1, M.garageOpen ? 'Garage closing' : 'Garage already closed', M.garageOpen ? 'The garage was left open, so it closes itself: one less way in.' : 'The garage is already shut. Left open, it would close itself now.');
   if(M.garageOpen){ HUBDO.garage(false); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(false)]); } else await wait(1.5);
@@ -1157,10 +1157,10 @@ function deterCar(){ if(MODE.run) return; spotOff(); WH.prime();
       capStep(1, 'Person detected', 'Its AI picks out a person, not a passing car or an animal, even in the dark.');
       DT.aim = per.aim; DT.track = per.chest; DT.spotOn = true; DT.alert.ocspot = performance.now() + 1400; runDeter();
       await per.walk(u1, Math.max(u1 + .1, .55));
-      capStep(2, 'The spotlight follows them', 'Intelligent person tracking hands the light from zone to zone, so there’s nowhere to hide in the dark.');
+      capStep(2, 'The spotlight follows them', 'Intelligent person tracking keeps the light on them as they move, so there’s nowhere to hide in the dark.');
       await per.walk(per.u, .9); await per.walk(.9, 1, false, .7);
       await tween(.55, e => per.reach(e));
-      capStep(3, 'At the car: whistle + strobe', 'The moment they reach the car, the camera whistles and the spotlight strobes. A loud, bright warning, before anything is taken.');
+      capStep(3, 'At the car: whistle + strobe', 'They linger at the car, so the Outdoor Camera Pro whistles and the Spotlight Pro strobes. A loud, bright warning, before anything is taken.');
       DT.strobe = performance.now() + 3000; detect(['ocspot'], 'Person detected near the car. Smart Deter whistle and strobe.');
       await tween(.3, e => { per.reach(1 - e); per.flinch(e); }); await wait(.8);
       await tween(.3, e => per.flinch(1 - e));
@@ -1184,7 +1184,7 @@ function deterBack(){ if(MODE.run) return; spotOff(); WH.prime();
       capStep(1, 'Person detected', 'Its AI picks out a person, not swaying branches or the neighbor’s cat, and the camera locks on.');
       DT.track = per.chest; DT.alert.ocp = performance.now() + 1200; runDeter();
       await per.walk(u1, Math.min(.62, u1 + .2));
-      capStep(2, 'Red light + whistle', 'The red light ring flashes and the camera whistles: a clear “you’ve been seen” before anything happens.');
+      capStep(2, 'Light ring + whistle', 'The light ring flashes and the camera whistles: a clear “you’ve been seen” before anything happens.');
       detect(['ocp'], 'Person detected in the Backyard. Smart Deter whistle sounded.');
       await tween(.3, e => per.flinch(e)); await wait(.7); await tween(.25, e => per.flinch(1 - e));
       const u = per.u; await per.walk(u, .9, false, 3); await Promise.all([tween(.5, e => per.fade(1 - e)), per.walk(.9, 1, false, 3)]);
@@ -1260,11 +1260,11 @@ function visitor(){ if(MODE.run) return; spotOff(); WH.prime();
     const per = DT.person = mkPerson(); runDeter();
     try {
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, .17)]);
-      DT.track = per.chest; capStep(1, 'Person detected · Whistle', 'A person is spotted walking up. The red light ring flashes and the camera whistles.'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
+      DT.track = per.chest; capStep(1, 'Person detected · Whistle', 'A person is spotted walking up. The light ring flashes and the camera whistles.'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
       await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows', 'The Spotlight Pro’s light follows them up the walk.');
       await per.walk(.32, 1); per.at(1, false, false);
       const n = LINGER.get(); for(let i = n; i > 0; i--){ capStep(3, `Lingering · ${i}s`, 'They hang around the door instead of leaving. Smart Deter counts how long they linger.'); await wait(1); }
-      capStep(4, 'Strobe · Whistle', 'Lingering too long sets off the strobe and another whistle: time to go.'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
+      capStep(4, 'Strobe · Whistle', 'Lingering too long sets off the Spotlight Pro’s strobe and another whistle: time to go.'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
       await per.walk(1, .1, true); await Promise.all([tween(.6, e => per.fade(1 - e)), per.walk(.1, 0, true)]);
     } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
     if(lamp){ capStep(5, 'Automation · Lamp on', 'The Smart Plug turns on a lamp inside, so it looks like someone is home and awake.'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }

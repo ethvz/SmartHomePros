@@ -1577,8 +1577,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=ef5abfb9">
-<script src="../nav/shpnav.js?v=ef5abfb9" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=67044272">
+<script src="../nav/shpnav.js?v=67044272" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -3013,7 +3013,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (s.same && current && current.board === s.board) { const sc = scrollerOf(current.layer); if (sc) sc.scrollTo({ top: s.top, behavior: 'smooth' }); setHash(s.aid); return; }
     go(s.aid, 'dissolve', 0.3, 'ease-out', s); }
   /* the shared Back button (nav/shpnav.js): an open overlay (guide, video) first, then the pages and sections you came through */
-  window.FRNAV = { can: () => !!overlay || stack.length > 0, back: () => { if (overlay) closeOverlay(); else back(); } };
+  // (pages only: section jumps inside the page you are on are skipped)
+  const inPage = s => s && s.same && current && s.board === current.board;
+  window.FRNAV = { can: () => !!overlay || stack.some(s => !inPage(s)), back: () => { if (overlay) { closeOverlay(); return; } while (inPage(stack[stack.length - 1])) stack.pop(); back(); } };
   function setHash(aid) { try { history.replaceState(null, '', '#' + slug(P.artboards[aid].name)); } catch (e) {} try { window.SHPNav && SHPNav.backSync && SHPNav.backSync(); } catch (e) {} }
   // Screen Preview: the address also follows the section you scroll to, so the other screens can follow along
   if (SIM) { let lastA = null; setInterval(() => { try { if (!booted || busy) return; const a = currentAid(); if (a && a !== lastA) { lastA = a; const h = '#' + slug(P.artboards[a].name); if (location.hash !== h) setHash(a); } } catch (e) {} }, 400); }
