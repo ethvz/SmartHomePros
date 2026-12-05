@@ -850,10 +850,14 @@ def test_header_and_page_menu_stars_use_same_rule(page):
     assert page.evaluate(f"FR.flows.has('{two}', '{A}')")
     # the page menu that drops from the header's page title: its row stars follow the same rule
     chev = f"[...{CUR}.querySelectorAll('.board .hchev')].find(c => c.getBoundingClientRect().width > 0 && c.closest('p.hot').textContent.trim() === {json.dumps(board_name(PAGES[0]))})"
-    if not page.evaluate(f"!!{chev}"):
-        assert pph(page), 'only upright iPhones have no page titles in the header'
-        return
-    tap(page, chev); idle(page, 300)
+    if page.evaluate(f"!!{chev}"):
+        tap(page, chev); idle(page, 300)
+    else:
+        if pph(page): return   # (upright iPhone: no page titles in the header)
+        # touch screens have no arrow on the page names (Dec 4 2026): holding the name opens its section menu
+        name = f"[...{CUR}.querySelectorAll('.board p.hot')].find(p => p.getBoundingClientRect().width > 0 && p.textContent.trim() === {json.dumps(board_name(PAGES[0]))})"
+        xy = page.evaluate(f"(() => {{ const r = {name}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+        page.mouse.move(*xy); page.mouse.down(); page.wait_for_timeout(700); page.mouse.up(); idle(page, 300)
     assert page.evaluate("!!document.querySelector('.pmenu')")
     fv = f"document.querySelector('.pmenu .pm-fv[data-sid=\"{A2.split('#')[1]}\"]')"
     tap(page, fv); assert is_open(page), 'two flows: the page menu star opens the checklist'
