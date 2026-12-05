@@ -1236,6 +1236,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .fb-body textarea, .fb-body input { display: block; width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; background: rgba(255,255,255,0.06); color: #fff; font: 16px/1.35 'Vivint Sans', Helvetica, Arial, sans-serif; outline: none; -webkit-appearance: none; }
   .fb-body textarea { min-height: 110px; resize: none; }
   .fb-body textarea:focus, .fb-body input:focus { border-color: rgba(var(--acr),0.7); }
+  /* (the flow name sheets open with the field focused: a lime ring inside, like the switcher rows, never a border on the filled field) */
+  .fsheet.fname .fb-body input:focus { border-color: transparent; box-shadow: inset 0 0 0 2px rgba(223,255,26,.6); }
   .fb-body ::placeholder { color: rgba(255,255,255,0.4); }
   .fb-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 2px 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); font-size: 12px; line-height: 1.35; }
   .fb-meta dt { color: rgba(255,255,255,0.45); } .fb-meta dd { margin: 0; color: rgba(255,255,255,0.85); }
@@ -3551,7 +3553,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const sh = sheet('<div class="fs-h"><div><div class="fs-eye">Custom flow</div><div class="fs-t">' + o.title + '</div></div><button type="button" class="fs-x" aria-label="Close">' + XIC + '</button></div>'
       + '<div class="fb-body"><input class="fb-name" type="text" maxlength="' + NAME_MAX + '" placeholder="Flow name" aria-label="Flow name" autocomplete="off" enterkeyhint="done" value="' + esc2(o.value || '') + '">' + (o.more || '') + '</div>'
       + '<div class="fs-foot"><button type="button" class="fs-back">Cancel</button><button type="button" class="fs-done">' + o.ok + '</button></div>');
-    sh.classList.add('fc');
+    sh.classList.add('fc', 'fname');
     const inp = sh.querySelector('input'), ok = sh.querySelector('.fs-done'), check = () => { ok.disabled = !inp.value.trim(); };
     inp.addEventListener('input', check); check();
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); ok.click(); } });

@@ -354,13 +354,15 @@ def pph(page):
     return page.evaluate("document.documentElement.classList.contains('pph')")
 
 
-def tap(page, js):
-    """Tap the element `js` (a JS expression) the way a finger would, at its centre, when it is on screen and nothing covers it;
-    a control a layout keeps hidden (the page flow button on an upright iPhone, where the menu is the way in) is clicked from script."""
-    p = page.evaluate("""el => { el = eval(el); if (!el) return 'missing'; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+def tap(page, js, hidden_ok=False):
+    """Tap the element `js` (a JS expression) the way a finger would, at its centre; it must be on screen with nothing covering it.
+    hidden_ok: a control the layout keeps hidden on purpose (the page flow button on an upright iPhone, where the menu is the way in)
+    is clicked from script instead."""
+    p = page.evaluate("""([el, ok]) => { el = eval(el); if (!el) return 'missing'; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       const hit = r.width > 0 && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight && el.contains(document.elementFromPoint(x, y));
-      if (hit) return [x, y]; el.click(); return null; }""", js)
+      if (hit) return [x, y]; if (!ok) return 'covered'; el.click(); return null; }""", [js, hidden_ok])
     assert p != 'missing', 'nothing to tap: ' + js
+    assert p != 'covered', 'off screen or covered: ' + js
     if p: page.mouse.click(p[0], p[1])
     page.wait_for_timeout(250)
 
@@ -384,12 +386,13 @@ def label(page):
 
 def press_button(page):
     """Tap the flow button's words (Home: start the selected flow; a page: open the switcher; no flows: New custom flow)."""
-    tap(page, HOME_WORDS if on_home(page) and pph(page) else PGF)
+    if on_home(page) and pph(page): tap(page, HOME_WORDS)
+    else: tap(page, PGF, hidden_ok=pph(page))
 
 
 def open_switcher(page):
     if on_home(page): tap(page, HOME_ARROW if pph(page) else f"{PGF}.querySelector('.pgf-dd')")
-    else: tap(page, PGF)
+    else: tap(page, PGF, hidden_ok=pph(page))
     assert page.evaluate("!!document.querySelector('.cfm:not(.out)')"), 'the switcher opened'
 
 
@@ -512,6 +515,11 @@ CREATE = "document.querySelector('.fsheet:not(.closing) .fs-done')"
 def test_new_flow_sheet(page):
     press_button(page)
     assert page.evaluate(f"{CREATE}.disabled"), 'no name yet'
+    page.wait_for_timeout(200)
+    f = page.evaluate(f"(() => {{ const i = {SHEET_IN}, cs = getComputedStyle(i); return [document.activeElement === i, cs.borderTopColor, cs.boxShadow]; }})()")
+    assert f[0], 'the name field opens focused'
+    assert f[1] == 'transparent' or f[1].replace(' ', '').endswith(',0)'), ('no border on the filled field', f)
+    assert f[2] != 'none', ('focus shows as an inset ring', f)
     assert page.evaluate("!document.querySelector('.fsheet .dw-seg')"), 'nothing to copy from yet'
     page.fill('.fsheet input', '   ')
     assert page.evaluate(f"{CREATE}.disabled"), 'spaces are not a name'
@@ -623,7 +631,7 @@ def test_escape_and_outside_tap_close(page):
     assert page.evaluate("FR.get('ui')") == 'none'
     assert page.evaluate("FR.snapshot().page") == where, 'Escape closed the list, it did not go back a page'
     open_switcher(page)
-    tap(page, PGF)                                                # the button again: closes it
+    tap(page, PGF, hidden_ok=pph(page))                           # the button again: closes it
     assert closed(page) and page.evaluate("FR.get('ui')") == 'none'
     open_switcher(page)
     page.mouse.click(page.viewport_size['width'] * 0.5, page.viewport_size['height'] * 0.45)
