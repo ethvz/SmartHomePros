@@ -16,6 +16,7 @@ fingerprint() {   # content of everything tools/art.py packs (the SHP page, its 
 
 case "$1" in
   check)
+    [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ] || exit 0   # the artifact mirrors main only (not the Dev branch)
     input=$(cat); echo "$input" | grep -q '"stop_hook_active": *true' && exit 0   # never loop: one reminder per turn
     [ "$(fingerprint)" = "$(cat $STAMP 2>/dev/null)" ] && exit 0
     printf '{"decision":"block","reason":"The Smart Home Pros artifact is out of date with the repo. Before finishing: run `bash tools/artifact-sync.sh build`, publish the files it lists (page _artifact/index.html, root _artifact, files = the listed paths) to %s with the Artifact tool (read the artifact first), then run `bash tools/artifact-sync.sh mark`."}\n' "$URL"
