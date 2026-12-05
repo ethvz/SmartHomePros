@@ -63,7 +63,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=5">
+<link rel="stylesheet" href="connect/contacts.css?v=4">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -1781,11 +1781,14 @@ html.lt.pp #stage #ppTopShade { background: linear-gradient(180deg, rgba(10,14,1
 html.lt.shpn-home.shpn-float.shpn-scrolled .hero .brand { background-color: rgba(8, 10, 12, .86); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
 html.lt.shpn-hasrail .shpn-rail { background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
 html.lt .shpn-rb, html.lt .shpn-ra, html.lt .shpn-rme { color: rgb(14,18,22); }
+html.lt .shpn-rtg { color: #fff; }
 html.lt .shpn-rb { background: none; color: rgba(14,18,22,.82); }
 html.lt .shpn-rb svg { fill: none; stroke: currentColor; }
+html.lt .shpn-rtg svg { fill: none; stroke: currentColor; }
 html.lt .shpn-rb .shpn-rh { fill: currentColor; stroke: none; }
 html.lt .shpn-rhome { color: rgb(14,18,22); }
 html.lt .shpn-rb:active, html.lt .shpn-rb.pressed, html.lt .shpn-ra:active, html.lt .shpn-ra.pressed { background-color: rgba(14,18,22,.07); }
+html.lt .shpn-rtg:active, html.lt .shpn-rtg.pressed { background-color: rgba(255, 255, 255, .1); }
 html.lt .shpn-rme { background: rgba(var(--shpn-g), .16); color: rgb(0,150,118); box-shadow: 0 0 0 3.5px rgba(16,24,32,.12); }
 html.lt .shpn-rme.shpn-rph { background: rgba(14,18,22,.057); }
 html.lt .shpn-rme svg { fill: none; stroke: currentColor; }
@@ -1795,6 +1798,10 @@ html.lt .shpn-ra svg .f { fill: currentColor; stroke: none; }
 html.lt .shpn-ra.shpn-ron { color: rgb(0,150,118); background: rgba(var(--shpn-g), .14); box-shadow: none; }
 @media (hover: hover) { html.lt .shpn-rb:hover, html.lt .shpn-ra:not(.shpn-ron):hover { background-color: rgba(14,18,22,.049); color: rgb(14,18,22); } }
 html.lt .shpn-rb:focus-visible, html.lt .shpn-ra:focus-visible, html.lt .shpn-rme:focus-visible { outline: 2px solid rgb(0,150,118); }
+html.lt .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); }
+html.lt.shpn-hasrail .shpn-rtg { background: transparent; color: rgba(255, 255, 255, .82); }
+html.lt .shpn-rtg svg .rf { fill: currentColor; stroke: none; }
+html.lt.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 html.lt.shpn-railon:not(.shpn-rbuilt):not(.shpn-rpre)::after { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
 html.lt .shpn-asmc { background: rgb(255,255,255); }
 html.lt .shpn-emb { background: transparent; }
@@ -1814,9 +1821,11 @@ html.lt .dw.shpn-dwc .dw-u:active { color: #fff; }
 html.lt .dw.shpn-dock .dw-scrim { background: rgba(0, 0, 0, .45); }
 html.lt .dw.shpn-dock .dw-panel { background: #000 !important; box-shadow: 1px 0 0 rgba(255, 255, 255, .08), 30px 0 70px rgba(0, 0, 0, .55) !important; }
 html.lt .dw.shpn-dwc .dw-u:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-html.lt .shpn-rail .shpn-rback { color: #fff; }
+html.lt.shpn-hasrail .shpn-rtg, html.lt .shpn-rail .shpn-rback { color: #fff; }
 html.lt .shpn-rail .shpn-rback { background: transparent !important; box-shadow: none !important; }
-html.lt .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
+html.lt.shpn-hasrail .shpn-rtg { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 6px 18px rgba(0, 0, 0, .28) !important; color: #fff; }
+html.lt.shpn-hasrail .shpn-rtg:active, html.lt .shpn-rail .shpn-rback:active { background: rgba(255, 255, 255, .14) !important; }
+html.lt.shpn-hasrail .shpn-rtg:active { background: rgba(255, 255, 255, .24) !important; }
 html.lt.shpn-hasrail { --shpn-mbg: rgba(14,18,22,.043); }
 html.lt.shpn-hasrail #stage #drawer { background: var(--shpn-mbg) !important; }
 html.lt.shpn-hasrail #drawer .m2-t { background: rgba(14,18,22,.063); }
@@ -2163,303 +2172,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 .hero .brand { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
-
-/* ===== Redesign (design/DESIGN.md, tokens --shp-* in nav/shpnav.css): the header row over the announcements picture, the four apps,
-   then the widgets, and every sheet and page this file draws. Same flow, content and hooks.
-   Motion: transform / opacity only; one arrival (the tiles settle once); reduced motion = fades. ===== */
-.app { --pad: var(--shp-gut); --gap: var(--shp-4); }
-@media (max-width: 599px), (max-height: 500px) { .app { --gap: var(--shp-3); } }
-
-/* -- header row. Ethan (4 Dec 2026): the announcements stay the ORIGINAL full-bleed picture behind the header on iPads and upright
-   iPhones (the base rules above: .hfeat absolute, --ft from fLay); only sideways iPhones get the contained billboard (block below). -- */
-.hero { --peek: var(--shp-9); padding-bottom: var(--gap); }
-.brand { opacity: 1; transform: none; animation: none; }
-html.shpn-home.shpn-float body .hero .brand { gap: var(--shp-3); transition: background-color var(--shp-m-quick) ease; }
-html.shpn-home.shpn-float.shpn-railon body .hero .brand { padding-left: var(--pad) !important; }   /* the title starts on the page gutter, in line with the tiles */
-html.shp-hcmp.shpn-float body .hero .brand { background-color: rgba(0,0,0,.92) !important; -webkit-backdrop-filter: var(--shp-blur) saturate(1.4) !important; backdrop-filter: var(--shp-blur) saturate(1.4) !important; box-shadow: none !important; }
-.hero .brand .t { gap: var(--shp-3); margin-right: var(--shp-2); }
-.hero .brand .t b, .hero .brand .t .ts { font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
-.hero .brand .t .mk.shpm { height: 32px !important; }
-/* over the picture the round buttons are glass (a fill, no ring) */
-html body .hero .brand :is(.gear, .annb, .srp) { background-color: var(--shp-glass); box-shadow: none; -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); }
-.hero .brand :is(.gear, .annb, .meb, .srp, .hbm) { height: var(--shp-tap); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.hero .brand :is(.gear, .annb, .meb, .hbm) { width: var(--shp-tap); }
-.hero .brand :is(.gear, .annb, .meb, .srp, .hbm):active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
-.hero .brand .meb { box-shadow: none; }
-.hero .brand .srp { font-size: var(--shp-t-sub); color: var(--shp-text); }
-@media (min-width: 1000px) and (min-height: 501px) { .hero .brand .srp { padding: 0 var(--shp-5) 0 var(--shp-4); } }
-@media (max-width: 999px) and (orientation: portrait), (max-width: 700px), (orientation: landscape) and (max-height: 500px) { .hero .brand .srp { width: var(--shp-tap); } }
-/* stories: rings kept; the row snaps so the first circle is never cut, and its far end is a long soft fade */
-.hero .brand .news { gap: var(--shp-2); padding: 3px var(--shp-8) 3px var(--shp-1); margin: 0; scroll-snap-type: x mandatory; scroll-padding: 0 var(--shp-8) 0 var(--shp-1);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
-.hero .brand .sc { width: 48px; scroll-snap-align: start; transition: opacity var(--shp-m-quick) ease, transform 200ms var(--shp-e-out); }
-.hero .brand .sc:active .ring { transform: scale(.94); }
-.sc .ring { transition: transform 200ms var(--shp-e-out); }
-.hfeat .fdots i { transition: background-color var(--shp-m-quick) ease; }   /* the dot changes in one step: no width animation */
-html.lt body .fbar { background: #fff; box-shadow: var(--lt-card); }
-
-/* -- the four apps -- */
-.card { border-radius: var(--shp-r-m); background: var(--shp-s1); box-shadow: none; opacity: 1; transform: none;
-  animation: shpSettle var(--shp-m-hero) var(--shp-e-out) backwards; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.card:nth-child(1) { animation-delay: 60ms; } .card:nth-child(2) { animation-delay: 100ms; } .card:nth-child(3) { animation-delay: 140ms; } .card:nth-child(4) { animation-delay: 180ms; }
-@keyframes shpSettle { from { opacity: 0; transform: translateY(16px) scale(.985); } }
-@keyframes shpFade { from { opacity: 0; } }
-.card:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
-@media (hover: hover) { .card:hover { transform: none; box-shadow: none; } .card:hover .ph { transform: scale(1.04); } .card:hover:active { transform: scale(.97); } }
-.card .ph { transition: none; }
-.card.mini { background: var(--shp-s1); }
-.card .bd { padding: var(--shp-5); gap: var(--shp-3); }
-.card .ey { font-size: var(--shp-t-label); font-weight: 700; line-height: 1.3; }
-.card .nm { font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
-.card .ln { font-size: var(--shp-t-sub); line-height: 1.4; color: var(--shp-text2); margin-top: var(--shp-1); height: auto; }
-.card .go { width: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); transition: background-color var(--shp-m-quick) ease; }
-.card .go svg { width: 18px; height: 18px; stroke-width: 2.2; transition: stroke var(--shp-m-quick) ease; }
-.card .last, .card .tag { top: var(--shp-4); right: var(--shp-4); height: 28px; padding: 0 var(--shp-3); border-radius: var(--shp-r-pill); font-size: var(--shp-t-label); font-weight: 500; color: var(--shp-text); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); }
-.pl-line { stroke-dashoffset: 0; animation: none; }
-.zoom { border-radius: var(--shp-r-m); }
-
-/* iPad sideways: four across under the picture */
-@media (orientation: landscape) and (min-height: 501px) {
-  .cards { flex: none; height: clamp(230px, 31vh, 300px); }
-}
-/* iPad upright: the apps two by two under the picture */
-@media (orientation: portrait) and (min-width: 700px) {
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: none; height: clamp(440px, 42vh, 520px); }
-  .card .nm { font-size: var(--shp-t-title2); } .card .ln { font-size: var(--shp-t-sub); height: auto; -webkit-line-clamp: 2; } .card .tag { display: inline-flex; }
-}
-/* iPhone upright: the picture, then the apps two by two */
-@media (orientation: portrait) and (max-width: 699px) {
-  .hero { min-height: calc(100svh - var(--peek) - var(--shp-bar, 0px)); }
-  .cards { flex: none; height: clamp(300px, 50vh, 430px); }
-  .card .bd { padding: var(--shp-4); }
-}
-/* iPhone sideways: a calm black header band; the announcements are a contained billboard (each picture whole, never cropped, over a
-   soft blurred copy of itself) standing left of the apps (two by two), all on one short screen */
-@media (orientation: landscape) and (max-height: 500px) {
-  .hero { background: var(--shp-ink); height: 100svh; min-height: 0; padding-bottom: max(var(--shp-3), var(--sab)); }
-  html.shpn-home.shpn-float body .hero .brand { background-color: var(--shp-ink); text-shadow: none; padding: calc(var(--sat, 0px) + var(--shp-2)) calc(var(--sar, 0px) + var(--pad)) var(--shp-2) calc(var(--sal, 0px) + var(--pad)); }
-  html.shpn-home.shpn-float body .hero .shpn-hdrsp { margin-bottom: 0 !important; }
-  .hero .brand .t b, .hero .brand .t .ts { text-shadow: none; } .hero .brand .t .mk.shpm, .hero .brand .hbm svg { filter: none; }
-  html body .hero .brand :is(.gear, .annb, .srp) { background-color: var(--shp-s2); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .hero .brand .srp { color: var(--shp-text2); }
-  .hero > .shpn-hdrsp { order: 0; } .hero > .hfeat { order: 1; } .hero > .spacer { order: 2; flex: none; min-height: 0; height: 0; } .hero > .cards { order: 3; }
-  .hero .hfeat { position: absolute; z-index: 0; right: auto; height: auto; max-width: 1240px; padding-bottom: 0; margin: 0; left: calc(var(--sal) + var(--pad)); top: var(--hb, 60px); bottom: max(var(--shp-3), var(--sab));
-    width: calc((100% - var(--sal) - var(--sar) - 2 * var(--pad) - var(--gap)) * .54); border-radius: var(--shp-r-m); background: var(--shp-s1); isolation: isolate; }
-  html body .hero .hfeat, html body .hero .hfeat .fs { background-color: var(--shp-s1) !important; }   /* dark in the light theme too, like the rest of this hero */
-  .hero .hfeat::before, .hero .hfeat::after { display: none; }
-  .hero .hfeat .fs { background: var(--shp-s1); transition: opacity var(--shp-m-page) var(--shp-e-out), visibility 0s var(--shp-m-page), transform var(--shp-m-quick) var(--shp-e-out); }
-  .hero .hfeat .fs.on { transition: opacity var(--shp-m-page) var(--shp-e-out), visibility 0s, transform var(--shp-m-quick) var(--shp-e-out); }
-  .hero .hfeat .fs .fb { display: block; position: absolute; inset: -14%; background: var(--shp-s1) center / cover no-repeat; filter: blur(34px) saturate(1.3) brightness(.45); }
-  .hero .hfeat .fsl { inset: 0 0 28px; overflow: hidden; }   /* the dots get their own strip under the picture: never on its words */
-  .hero .hfeat .fs img, .hero .hfeat .fs.pt img, .hero .hfeat .fs.on img { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; translate: none; object-fit: contain; transform: none; animation: none; border-radius: 0; box-shadow: none;
-    clip-path: inset(0 0 .8% 0); }   /* whole picture, centred; the sliver trims the light bottom row some slides were exported with */
-  .hero .hfeat .fdots, .hero .hfeat.tight .fdots { display: flex; top: auto; bottom: 0; height: 28px; }
-  .hero .hfeat .fdots:empty { display: none; }
-  .hero .hfeat .fdots button { padding: 10px 3px; }
-  .hero .hfeat .fdots b { background: #fff !important; }
-  .hero .hfeat .fdots i, .hero .hfeat .fdots .on i { box-shadow: none; background: rgba(255,255,255,.26) !important; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; height: auto; min-height: 0; width: calc((100% - var(--gap)) * .46); margin: 0 0 0 auto; }
-  .card { border-radius: var(--shp-r-m); } .card .bd { padding: var(--shp-3) var(--shp-4); }
-  .card .ey { font-size: var(--shp-t-label); } .card .nm { font-size: var(--shp-t-head); } .card .ln { display: none; }
-  .card .last { top: var(--shp-3); right: var(--shp-3); } .card .tag { display: none; }
-}
-/* iPhone: the bottom bar (upright) / left rail (sideways) that nav/shpnav.js adds covers --bar-h / --rail-w (nav/iph.css) */
-html.iph { --shp-bar: var(--bar-h, 0px); }
-html.iph.iph-l { --shp-bar: 0px; --shp-rail: var(--rail-w, 0px); }
-html.iph.iph-l :is(.app, .pz-sh) { left: var(--shp-rail, 0px); }
-html.iph.iph-l.shpn-home.shpn-float .hero .brand { left: var(--shp-rail, 0px); }
-html.iph.iph-l .app { --sal: 0px; }   /* the rail already covers the left safe area */
-html.iph .more { padding-bottom: calc(var(--shp-bar, 0px) + var(--shp-6)); }
-html.iph body.wedit .fbar { margin-bottom: calc(84px + var(--shp-bar, 0px)); }
-
-/* -- widgets: one card surface, one radius, one header row (icon + title left, one action right) -- */
-.more { padding-top: 0; opacity: 1; transform: none; animation: shpFade var(--shp-m-page) var(--shp-e-out) 120ms backwards; }
-.app .more .in { --wgap: var(--gap); padding-top: 0; transition: none; }
-.wg { border-radius: var(--shp-r-m); background: var(--shp-s1); box-shadow: none; }
-.wf { padding: var(--shp-4); }
-.wt { height: 28px; gap: var(--shp-2); margin-right: 40px; font-size: var(--shp-t-label); font-weight: 500; color: var(--shp-text2); }
-.wt svg, .wmore svg { width: 16px; height: 16px; }
-.cg { margin-top: var(--shp-1); } .wmore { margin-top: 6px; }
-@container (max-height: 220px) { .wf { padding: var(--shp-3); } .wt { height: 26px; } .wg .wbig { top: 3px; right: 3px; } .cc b { font-size: 15px; } }   /* short tiles: the two-line names still fit */
-.wbig { top: 8px; right: 8px; transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.wbig i { background: var(--shp-s2); transition: none; }
-.wbig:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); } .wbig:active i { background: var(--shp-s3); }
-.wq, .cc, .crw { background: var(--shp-s2); border-radius: var(--shp-r-s); }
-.wmore { height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--shp-s2); font-size: var(--shp-t-sub); }
-.wmore.sm { height: var(--shp-tap); }
-.cb { background: var(--shp-s3); }
-.wq, .wmore, .cb, .lk, .ca { transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.wq:active, .wmore:active, .cb:active, .lk:active, .ca:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
-.wq:active, .wmore:active { background: var(--shp-s3); }
-.fbar { height: 56px; margin-top: var(--gap); padding: 0 var(--shp-4); gap: var(--shp-3); border-radius: var(--shp-r-m); background: var(--shp-s1); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.fbar:active { transform: scale(.97); opacity: .85; filter: none; transition-duration: var(--shp-m-press); }
-.fbar b { font-size: var(--shp-t-sub); font-weight: 700; } .fbar span { font-size: var(--shp-t-sub); color: var(--shp-text3); }
-
-@media (prefers-reduced-motion: reduce) {
-  .card, .more { animation: shpFade 150ms ease backwards; animation-delay: 0s !important; }
-  .card:active, .fbar:active, .wbig:active, .wq:active, .wmore:active, .cb:active, .lk:active, .ca:active, .hero .brand :is(.gear, .annb, .meb, .srp, .hbm):active, .hero .brand .sc:active .ring { transform: none; }
-  .hero .hfeat .fs, .hero .hfeat .fs.on { transition: opacity 150ms ease, visibility 0s; }
-}
-/* ===== Redesign rollout: every sheet, pop-up, menu and page this file draws (Settings, quick links, event card, All announcements,
-   the story viewer, Calendar / widget pages, search, edit mode). Tokens for colour, radius, space and type; one header row (title left,
-   44px round close right); press = scale .97 + opacity .85; panels arrive with --shp-m-panel / --shp-e-panel and leave in --shp-m-quick;
-   only transform and opacity move. The light theme keeps its own colours (html.lt rules above); --d-* flip with it. ===== */
-html { --d-page: var(--shp-ink); --d-s1: var(--shp-s1); --d-s2: var(--shp-s2); --d-s3: var(--shp-s3); --d-t2: var(--shp-text2); --d-t3: var(--shp-text3); --d-line: var(--shp-line); }
-html.lt { --d-page: #f2f4f7; --d-s1: #fff; --d-s2: #eef0f3; --d-s3: #e3e6ea; --d-t2: rgba(14,18,22,.72); --d-t3: rgba(14,18,22,.58); --d-line: rgba(14,18,22,.08);
-  --lt-card: 0 1px 2px rgba(16,24,32,.06), 0 8px 24px -12px rgba(16,24,32,.18); --lt-pop: 0 30px 70px -20px rgba(10,14,18,.35); }   /* a filled card has no ring */
-
-/* -- pop-up panels: Settings, quick links, event card, update card -- */
-.sheet .scrim, .drawer .scrim, .evp .scrim, .upd .scrim, .wov .scrim { background: var(--shp-scrim); -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity var(--shp-m-quick) ease; }
-.sheet .panel, .drawer .pn, .evp .pn, .upd .ucard { border-radius: var(--shp-r-l); background: var(--d-s1); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shp-shadow);
-  transform: translateY(24px); transition: opacity var(--shp-m-quick) var(--shp-e-in), transform var(--shp-m-quick) var(--shp-e-in); }
-.sheet.on .panel, .drawer.on .pn, .evp.on .pn, .upd.on .ucard { transform: none; transition: opacity var(--shp-m-panel) var(--shp-e-panel), transform var(--shp-m-panel) var(--shp-e-panel); }
-.evp, .drawer, .sheet { transition: visibility 0s var(--shp-m-quick); }
-html.shpn-home.shpn-railon body > .sheet { left: var(--shpn-rx); }   /* Settings opens beside the bar, like the other pages */
-/* one header row */
-.sheet .hd, .drawer .hd, .annx .hd { min-height: var(--shp-tap); gap: var(--shp-3); }
-.sheet .hd { padding: var(--shp-6) var(--shp-6) var(--shp-2); } .sheet .bdy { padding: 0 var(--shp-6) var(--shp-6); }
-.sheet h2, .annx h2, .wov.page .wx > h2:first-child, .wov.page .wx > .calhd:first-child h2 { font-size: var(--shp-t-title); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
-.drawer h3, .evp h3, .upd h3 { font-size: var(--shp-t-title2); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
-:is(.sheet, .drawer, .evp, .annx, .wov) .x { width: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--d-s2); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-:is(.sheet, .drawer, .evp, .annx, .wov) .x:active { transform: scale(.97); opacity: .85; background: var(--d-s3); transition-duration: var(--shp-m-press); }
-/* Settings rows */
-.sheet .lb { margin: var(--shp-6) var(--shp-1) var(--shp-2); font-size: var(--shp-t-label); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--d-t3); }
-.sheet .grp, .upd .grp, .drawer .rows { border-radius: var(--shp-r-m); background: var(--d-s2); }
-.opt, .dlrow { min-height: 60px; padding: var(--shp-3) var(--shp-4); gap: var(--shp-3); }
-.opt { transition: background-color var(--shp-m-quick) ease, opacity var(--shp-m-quick) ease; } .opt:active { background: var(--d-s3); }
-.opt + .opt, .dlrow + .dlrow, .drawer .rw + .rw { box-shadow: inset 0 1px 0 var(--d-line); }
-.opt .oi, .dlrow .oi { width: 36px; height: 36px; border-radius: var(--shp-r-s); }
-.opt .ot b, .dlrow .ot b { font-size: var(--shp-t-body); font-weight: 500; } .opt .ot small, .dlrow .ot small, .dlrow .st { font-size: var(--shp-t-label); color: var(--d-t3); }
-.dlrow.ready .st { color: var(--shp-green); } html.lt .dlrow.ready .st { color: rgb(0,150,118); }
-.opt .ck svg { transition: opacity var(--shp-m-quick) ease, transform var(--shp-m-quick) var(--shp-e-out); }
-.opt .soon { height: 24px; padding: 0 var(--shp-2); border-radius: var(--shp-r-pill); display: inline-grid; place-items: center; font-size: var(--shp-t-tab); }
-.sheet .note { margin: var(--shp-3) var(--shp-1) 2px; font-size: var(--shp-t-label); color: var(--d-t3); }
-.dlrow .bar i { width: 100%; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--shp-m-page) var(--shp-e-out); }   /* progress grows by transform, not width */
-.dlrow .pct { font-size: var(--shp-t-sub); }
-.upd .opt .bar i { transition: none; }
-/* quick links */
-.drawer .pn { padding: var(--shp-5) var(--shp-4) var(--shp-4); }
-.drawer .hd { padding: 0 var(--shp-1) var(--shp-3); }
-.drawer .hd .li { width: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-s); background: var(--shp-green-wash); }
-.drawer .rw { min-height: 56px; padding: var(--shp-3) var(--shp-4); font-size: var(--shp-t-body); transition: background-color var(--shp-m-quick) ease; } .drawer .rw:active { background: var(--d-s3); }
-/* event card */
-.evp .pn { padding: var(--shp-4); }
-.evp .im { border-radius: var(--shp-r-s); margin-bottom: var(--shp-4); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); } .evp .im:active { transform: scale(.97); opacity: .85; filter: none; }
-.evp .kd { font-size: var(--shp-t-label); } .evp .when { font-size: var(--shp-t-body); color: var(--d-t2); } .evp .aud { font-size: var(--shp-t-sub); color: var(--d-t3); }
-.evp .open, .evp .rm, .evp .adm .ed { height: 52px; border-radius: var(--shp-r-m); font-size: var(--shp-t-body); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.evp .rm, .evp .adm .ed { background: var(--d-s2); }
-.evp .open:active, .evp .rm:active, .evp .adm .ed:active { transform: scale(.97); opacity: .85; filter: none; transition-duration: var(--shp-m-press); }
-/* update card */
-.upd .ucard { padding: var(--shp-6) var(--shp-5) var(--shp-5); }
-
-/* -- small menus: the gear menu, the download menu, the size picker -- */
-.gmenu, .dlm, .wsm { border-radius: var(--shp-r-l); padding: var(--shp-2); background: var(--d-s1); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shp-shadow); }
-.gmenu, .dlm { transform: translateY(-8px); transition: opacity var(--shp-m-quick) var(--shp-e-in), transform var(--shp-m-quick) var(--shp-e-in); }
-.gmenu.on, .dlm.on { transform: none; transition: opacity var(--shp-m-panel) var(--shp-e-panel), transform var(--shp-m-panel) var(--shp-e-panel); }
-.gmenu button, .dlm button { min-height: 52px; border-radius: var(--shp-r-m); font-size: var(--shp-t-body); transition: background-color var(--shp-m-quick) ease; }
-.gmenu button:active, .dlm button:active { background: var(--d-s3); }
-.gmenu .mi { width: 36px; height: 36px; border-radius: var(--shp-r-s); background: var(--shp-green-wash); }
-.wsm button { border-radius: var(--shp-r-m); font-size: var(--shp-t-label); }
-.gmenu { max-height: calc(100% - 16px); overflow-y: auto; scrollbar-width: none; } .gmenu::-webkit-scrollbar { display: none; }
-@media (orientation: landscape) and (max-height: 500px) { .gmenu { padding: var(--shp-1) var(--shp-2); } .gmenu button { min-height: var(--shp-tap); padding-top: 4px; padding-bottom: 4px; } .gmenu button + button { margin-top: 0; } }
-
-/* -- full pages: All announcements, Calendar, Quick links (widget pages) -- */
-.annx .pn { background: var(--d-page); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; transition: transform var(--shp-m-quick) var(--shp-e-in), opacity var(--shp-m-quick) var(--shp-e-in); }
-.annx.on .pn { transition: transform var(--shp-m-panel) var(--shp-e-panel), opacity var(--shp-m-page) var(--shp-e-out); }
-.annx { transition: visibility 0s var(--shp-m-quick); }
-.annx .hd { padding: calc(var(--sat) + var(--shp-5)) calc(var(--sar) + var(--pad)) var(--shp-4) calc(var(--sal) + var(--pad)); }
-.annx .cnt { border-radius: var(--shp-r-pill); font-size: var(--shp-t-label); }
-.annx .gr { gap: var(--shp-5) var(--shp-4); }
-.ac .im { border-radius: var(--shp-r-s); box-shadow: none; background-color: var(--d-s1); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.ac:active .im { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
-@media (hover: hover) { .ac:hover .im { transform: none; } .ac:hover:active .im { transform: scale(.97); } }
-.annx.on .ac { animation: shpSettle var(--shp-m-panel) var(--shp-e-out) backwards; animation-delay: calc(min(var(--i), 8) * 20ms + 80ms); opacity: 1; transform: none; }
-.ac b { margin-top: var(--shp-2); font-size: var(--shp-t-sub); } .ac small { font-size: var(--shp-t-label); color: var(--d-t3); }
-.ac .im u { height: 24px; border-radius: var(--shp-r-pill); font-size: var(--shp-t-tab); }
-.wov .wp { border-radius: var(--shp-r-l); background: var(--d-s1); box-shadow: var(--shp-shadow); }
-.wov.page .scrim { background: var(--d-page); }
-.wov.page .wp { border-radius: 0; background: var(--d-page); box-shadow: none; }
-.wov { transition: visibility 0s var(--shp-m-page); }
-/* calendar */
-.seg { padding: 4px; border-radius: var(--shp-r-pill); background: var(--d-s2); }
-.seg button { border-radius: var(--shp-r-pill); font-size: var(--shp-t-sub); transition: color var(--shp-m-quick) ease, opacity var(--shp-m-quick) ease; }
-.seg .th { top: 4px; bottom: 4px; border-radius: var(--shp-r-pill); box-shadow: none; background: var(--shp-green); transition: transform var(--shp-m-page) var(--shp-e-out); }   /* the marker slides (transform); its width is set in one step */
-.calv { border-radius: var(--shp-r-m); }
-.wov.page .calv { background: var(--d-s1); }
-.cadd { border-radius: var(--shp-r-pill); background: var(--shp-green-wash); }
-.lg button { border-radius: var(--shp-r-pill); font-size: var(--shp-t-label); background: var(--d-s2); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.lg button:active { transform: scale(.97); background: var(--d-s3); }
-
-/* -- story viewer (always dark): grows out of its circle by transform only; glass controls over the picture -- */
-.story .stage { border-radius: 0; transition: transform var(--shp-m-quick) var(--shp-e-in); }
-.story.on .stage { transition: transform var(--shp-m-panel) var(--shp-e-panel); }
-.story { transition: opacity var(--shp-m-quick) ease, visibility 0s var(--shp-m-quick); } .story.on { transition: opacity var(--shp-m-quick) ease; }
-.story .x, .story .ib, .story .nav, .story .foot button { background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.story .x:active, .story .ib:active, .story .nav:active, .story .foot button:active { transform: scale(.97); opacity: .85; background: var(--shp-glass); transition-duration: var(--shp-m-press); }
-.story .x, .story .ib { border-radius: var(--shp-r-pill); }
-.story .foot button { white-space: nowrap; height: 48px; border-radius: var(--shp-r-pill); font-size: var(--shp-t-sub); }
-.story .foot .zb { width: 48px; } .story .foot .zb.on, .story .foot .zb.on:active { background: #fff; color: #000; }
-.story .foot .oncal, .story .foot .oncal:active { background: var(--shp-green); color: var(--shp-on-accent); filter: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.story .foot .pnote { border-radius: var(--shp-r-pill); font-size: var(--shp-t-label); }
-.story .pic { border-radius: var(--shp-r-s); box-shadow: var(--shp-shadow); }
-.story .stxt { border-radius: var(--shp-r-m); background: var(--shp-s1); box-shadow: var(--shp-shadow); }
-.story .stxt .ph img { border-radius: var(--shp-r-s); }
-.story .stxt .fl a, .story .stxt .ad button { height: var(--shp-tap); border-radius: var(--shp-r-pill); background: var(--shp-s2); font-size: var(--shp-t-sub); }
-.story .who .wt b { font-size: var(--shp-t-body); } .story .who .wt small { font-size: var(--shp-t-label); color: var(--shp-text2); }
-
-/* -- search -- */
-.srch { --sb: rgba(0,0,0,.93); --sf: var(--shp-s2); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur); transition: opacity var(--shp-m-quick) ease, visibility 0s var(--shp-m-quick); }
-.srch.on { transition: opacity var(--shp-m-quick) ease; }
-html.lt .srch { --sb: rgba(242,244,247,.97); --sf: #fff; }
-.sr-in { padding-top: calc(var(--sat, 0px) + var(--shp-4)); transform: translateY(-12px); transition: transform var(--shp-m-quick) var(--shp-e-in); } .srch.on .sr-in { transition: transform var(--shp-m-panel) var(--shp-e-panel); }
-.sr-f { height: 52px; } .srch .sr-f input:focus, .srch .sr-f input:focus-visible { outline: none; box-shadow: none; } .sr-f input { font-size: var(--shp-t-body); }
-.sr-clr { width: var(--shp-tap); height: var(--shp-tap); }
-.sr-x { min-height: var(--shp-tap); padding: 0 var(--shp-1); font-size: var(--shp-t-body); font-weight: 500; transition: opacity 200ms var(--shp-e-out); } .sr-x:active { opacity: .6; }
-.sr-h { font-size: var(--shp-t-label); font-weight: 500; letter-spacing: 0; text-transform: none; margin: var(--shp-2) var(--shp-1) var(--shp-3); }
-.sr-sug button { height: var(--shp-tap); padding: 0 var(--shp-4) 0 var(--shp-3); font-size: var(--shp-t-sub); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.sr-sug button:active { transform: scale(.97); opacity: .85; }
-.sr-r { min-height: 60px; padding: var(--shp-2); border-radius: var(--shp-r-m); gap: var(--shp-3); transition: background-color var(--shp-m-quick) ease; } .sr-r:active { transform: none; }
-.sr-ic { width: var(--shp-tap); height: var(--shp-tap); border-radius: var(--shp-r-s); }
-.sr-tx b { font-size: var(--shp-t-body); font-weight: 500; } .sr-tx small { font-size: var(--shp-t-label); }
-.sr-ans { border-radius: var(--shp-r-m); padding: var(--shp-4) var(--shp-5); } .sr-ah { font-size: var(--shp-t-label); font-weight: 500; }
-.sr-note { font-size: var(--shp-t-sub); }
-
-/* -- edit mode, toast -- */
-.rbar { border-radius: var(--shp-r-pill); padding: var(--shp-2) var(--shp-2) var(--shp-2) var(--shp-5); background: var(--d-s2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shp-shadow);
-  bottom: calc(var(--sab) + var(--shp-5) + var(--shp-bar, 0px)); transition: transform var(--shp-m-quick) var(--shp-e-in), opacity var(--shp-m-quick) var(--shp-e-in); }
-body.wedit .rbar { transition: transform var(--shp-m-panel) var(--shp-e-panel), opacity var(--shp-m-panel) var(--shp-e-panel); }
-.rbar .rt b { font-size: var(--shp-t-sub); } .rbar .rt small { font-size: var(--shp-t-label); color: var(--d-t3); }
-.rbar button { height: var(--shp-tap); border-radius: var(--shp-r-pill); font-size: var(--shp-t-sub); transition: transform 200ms var(--shp-e-out), opacity 200ms var(--shp-e-out); }
-.rbar button:active { transform: scale(.97); opacity: .85; transition-duration: var(--shp-m-press); }
-.rbar .rreset { background: var(--d-s3); }
-.toast { border-radius: var(--shp-r-m); font-size: var(--shp-t-sub); background: var(--shp-glass); -webkit-backdrop-filter: var(--shp-blur); backdrop-filter: var(--shp-blur);
-  bottom: calc(var(--sab) + var(--shp-6) + var(--shp-bar, 0px)); transition: opacity var(--shp-m-quick) ease, translate var(--shp-m-panel) var(--shp-e-panel); }
-body.wedit .toast { bottom: calc(var(--sab) + 92px + var(--shp-bar, 0px)); }
-.zoom { transition: transform var(--shp-m-page) var(--shp-e-out), opacity var(--shp-m-page) var(--shp-e-out); }
-
-/* -- what's new: your photo glows (a halo, not a ring on a filled circle); the gear's dot has no ring -- */
-html.shp-wnnew body.pz-in-ok .brand .meb, html.lt.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 14px 3px rgba(5,229,175,.75); }
-html.lt .meb { box-shadow: none; }
-html.shp-wnnew .gear::after, html.lt.shp-wnnew .gear::after, html.lt.shp-wnnew .shpn-rgear::after { box-shadow: none; }
-.brand img { box-shadow: none; }
-
-/* -- iPhone: pages and sheets stop at the bottom bar (upright) and start right of the rail (sideways) -- */
-html.iph body > :is(.sheet, .drawer, .evp, .annx, .story, .wov, .srch, .mc, .upd) { bottom: var(--shp-bar, 0px); }
-html.iph.iph-l body > :is(.sheet, .drawer, .evp, .annx, .story, .wov, .srch, .mc, .upd) { left: var(--shp-rail, 0px); --sal: 0px; }
-html.iph.iph-p body > :is(.sheet, .drawer, .evp, .annx, .story, .wov, .srch, .mc, .upd) { --sab: 0px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet .panel, .drawer .pn, .evp .pn, .upd .ucard, .gmenu, .dlm, .annx .pn, .story .stage, .sr-in, .sheet.on .panel, .drawer.on .pn, .evp.on .pn, .upd.on .ucard, .gmenu.on, .dlm.on, .annx.on .pn, .story.on .stage, .srch.on .sr-in { transform: none; transition: opacity 150ms ease; }
-  .rbar, body.wedit .rbar { transition: opacity 150ms ease; transform: translate(-50%, 0); } .toast, .toast.on { translate: -50% 0; transition: opacity 150ms ease; }
-  .seg .th, .dlrow .bar i { transition: none; }
-  .annx.on .ac { animation: shpFade 150ms ease backwards; animation-delay: 0s; }
-  :is(.sheet, .drawer, .evp, .annx, .wov, .story) .x:active, .story .ib:active, .story .nav:active, .story .foot button:active, .ac:active .im, .evp .im:active, .evp .open:active, .evp .rm:active, .evp .adm .ed:active, .lg button:active, .rbar button:active, .sr-sug button:active { transform: none; }
-}
-/* the iPhone bar on the Dashboard is solid enough that the page under it never reads through its labels */
-html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=5223c116">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
+<link rel="stylesheet" href="nav/shpnav.css?v=1ea5fac3">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=29">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2633,15 +2348,6 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
       <button class="opt" role="radio" data-th="auto"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" style="fill:#000"/></svg></span><span class="ot"><b>Match system</b><small>Follows your iPhone or iPad</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
       <button class="opt" role="radio" data-th="light"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span><span class="ot"><b>Light</b><small>Bright and clear</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
     </div>
-    <div id="stTs" hidden>
-    <div class="lb">Text size</div>
-    <div class="grp" role="radiogroup" aria-label="Text size">
-      <button class="opt" role="radio" data-ts="1"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M6 18l4.5-12h1L16 18M7.8 13.5h6.4"/></svg></span><span class="ot"><b>Default</b><small>As designed</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-      <button class="opt" role="radio" data-ts="2"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M4.5 19l5.2-14h1.6l5.2 14M6.6 14h8.8"/></svg></span><span class="ot"><b>Large</b><small>A little bigger</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-      <button class="opt" role="radio" data-ts="3"><span class="oi" style="background:rgba(255,255,255,.9)"><svg viewBox="0 0 24 24"><path d="M3 20.5l6-17h2l6 17M5.3 14.5h9.4M18 9v6M15 12h6"/></svg></span><span class="ot"><b>Larger</b><small>Easiest to read</small></span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-    </div>
-    <p class="note">Fast Pitch and Fast Recruit on iPhone.</p>
-    </div>
     <div class="lb">Offline downloads</div>
     <div class="grp">
       <div class="dlrow" data-k="pitch"><span class="oi"><img src="pitch/assets/icon-192.png" alt=""></span><span class="ot"><b>Fast Pitch</b><span class="st">Checking…</span></span><span class="pct"></span><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bar"><i></i></span></div>
@@ -2696,12 +2402,6 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
   function paintTh() { var t = window.shpcTheme ? shpcTheme() : 'dark'; sh.querySelectorAll('.opt[data-th]').forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.th === t)); }); }
   sh.querySelectorAll('.opt[data-th]').forEach(function (o) { o.addEventListener('click', function () { if (window.shpcTheme) shpcTheme(o.dataset.th); paintTh(); }); });
   paintTh();
-  /* Text size (iPhone only: the apps' iPhone layouts read it, nav/iph.js): shpc_textsize '1' Default | '2' Large | '3' Larger, synced */
-  (function () { var box = sh.querySelector('#stTs'); if (!box || Math.min(screen.width || 0, screen.height || 0) >= 500) return; box.hidden = false;
-    var cur = function () { var v = '1'; try { v = localStorage.getItem('shpc_textsize') || '1'; } catch (e) {} return /^[123]$/.test(v) ? v : '1'; };
-    var paintTs = function () { var v = cur(); box.querySelectorAll('.opt[data-ts]').forEach(function (o) { o.setAttribute('aria-checked', String(o.dataset.ts === v)); }); };
-    box.querySelectorAll('.opt[data-ts]').forEach(function (o) { o.addEventListener('click', function () { try { localStorage.setItem('shpc_textsize', o.dataset.ts); } catch (e) {} paintTs(); }); });
-    paintTs(); addEventListener('storage', function (e) { if (e.key === 'shpc_textsize') paintTs(); }); })();
   /* offline downloads: the apps' own offline helpers (pitch/sw.js, recruit/sw.js), driven from here */
   /* only in the Home Screen app: a copy saved from a Safari tab is not the one the Home Screen app uses */
   var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
@@ -2718,7 +2418,7 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
       else if (d.st === 'error') t = 'Download failed. Tap to try again';
       else t = AUTO_ON() ? 'Saves on its own' : 'Tap to download';
       r.className = 'dlrow' + (d.st === 'busy' ? ' busy' : d.st === 'ready' ? ' ready' : '');
-      r.querySelector('.st').textContent = t; r.querySelector('.pct').textContent = p; r.querySelector('.bar i').style.transform = 'scaleX(' + Math.max(0, Math.min(1, d.f || 0)).toFixed(3) + ')';
+      r.querySelector('.st').textContent = t; r.querySelector('.pct').textContent = p; r.querySelector('.bar i').style.width = (d.f * 100).toFixed(1) + '%';
     });
     document.getElementById('dlNote').textContent = OK ? 'Every page, photo and video is saved so the apps work with no signal. Automatic downloads keep it up to date in the background.' : 'Add Smart Home Pros to your Home Screen and open it from there: the apps then save themselves for use with no signal.';
   }
@@ -3800,7 +3500,6 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
   function tfm(a, b) { return 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')'; }
   function seen(a) { return a.width && a.bottom > 0 && a.top < innerHeight; }
   var PAGES = { cal: 1, links: 1 };   // widgets that are a window onto a full page of their own (who to call -> the contacts directory)
-  function RM() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function openOv(k) {
     if (edit || cur) return;
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
@@ -3812,11 +3511,10 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
     wov.setAttribute('aria-label', el.dataset.n || k); wov.dataset.k = k; wb.appendChild(wx); wb.scrollTop = 0;
     wov.classList.add('on'); sheet(true);
     if (k === 'cal' && window.shpcCal) shpcCal();
-    var a = el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.32,.72,0,1)';
-    if (RM()) { wp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }); return; }
-    if (seen(a) && !el.hidden) { el.style.visibility = 'hidden'; wp.animate([{ transform: tfm(a, b), opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: E }); }
-    else wp.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: E });
-    wb.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 340 });
+    var a = el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.2,.85,.2,1)';
+    if (seen(a) && !el.hidden) { el.style.visibility = 'hidden'; wp.animate([{ transform: tfm(a, b), opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: E }); }
+    else wp.animate([{ transform: 'translateY(24px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: E });
+    wb.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 460 });
     setTimeout(function () { $('.x', wov).focus({ preventScroll: true }); }, 60);
   }
   function closeOv(now) {
@@ -3824,11 +3522,10 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
     var fin = function () { c.el.appendChild(c.wx); c.el.style.visibility = ''; SHPW.render(c.el); if (c.from && c.from.isConnected) c.from.focus({ preventScroll: true }); };
     wov.classList.remove('on'); wov.dataset.k = ''; sheet(false);
     if (now === true) { fin(); return; }
-    var a = c.el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.4,0,1,1)';
-    if (RM()) { var af = wp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }); af.onfinish = function () { fin(); requestAnimationFrame(function () { af.cancel(); }); }; return; }
-    wb.animate([{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).onfinish = function () { this.cancel(); };
-    var an = seen(a) && !c.el.hidden ? wp.animate([{ transform: 'none', opacity: 1 }, { transform: tfm(a, b), opacity: .7 }], { duration: 240, easing: E, fill: 'forwards' })
-      : wp.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px)', opacity: 0 }], { duration: 180, easing: E, fill: 'forwards' });
+    var a = c.el.getBoundingClientRect(), b = wp.getBoundingClientRect(), E = 'cubic-bezier(.4,0,.2,1)';
+    wb.animate([{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).onfinish = function () { this.cancel(); };
+    var an = seen(a) && !c.el.hidden ? wp.animate([{ transform: 'none', opacity: 1 }, { transform: tfm(a, b), opacity: .7 }], { duration: 380, easing: E, fill: 'forwards' })
+      : wp.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px) scale(.96)', opacity: 0 }], { duration: 300, easing: E, fill: 'forwards' });
     an.onfinish = function () { fin(); requestAnimationFrame(function () { an.cancel(); }); };
   }
   $('.x', wov).addEventListener('click', function () { closeOv(); });
@@ -3901,11 +3598,11 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
 <script src="connect/contacts.js?v=4" defer></script>
 <script src="connect/search.js?v=2" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=36" defer></script>
+<script src="connect/whatsnew.js?v=35" defer></script>
 <script src="connect/poc/shp-data.js?v=27" defer></script>
-<script src="connect/poc/shp-poc.js?v=41" defer></script>
+<script src="connect/poc/shp-poc.js?v=40" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=5223c116" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=1ea5fac3" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
@@ -3927,7 +3624,7 @@ html.iph .iph-bar.shpn-hbar{background:rgba(10,11,11,.94)}
     if (y <= lim || ly - y > 6) hide = false; else if (y - ly > 6) hide = true;
     if (Math.abs(y - ly) > 6 || y <= lim) ly = y;
     var hf = document.querySelector('.hfeat'), br = document.querySelector('.hero .brand'), past = false;
-    if (hf && br) past = (matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? hf.parentNode.getBoundingClientRect().bottom - 8 : hf.getBoundingClientRect().bottom - 170) < br.getBoundingClientRect().bottom;   /* the dark hero (billboard + app tiles) has left from behind the header: page colour behind it now */
+    if (hf && br) past = hf.getBoundingClientRect().bottom - 170 < br.getBoundingClientRect().bottom;   /* the photo is gone from behind the header: page colour behind it now */
     set('shp-hcmp', y > 8); set('shp-hpast', past); set('shp-hhide', false); }   /* the header stays pinned the whole way (never slides away) */
   app.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(run); }, { passive: true }); run();
 })();

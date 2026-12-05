@@ -155,7 +155,6 @@
   function histFit() {
     const hx = Q('#ocHist'); if (!hx) return;
     if (!isPP()) { hx.style.removeProperty('transform'); return; }
-    if (window.IPH) { hx.style.removeProperty('transform'); return; }   /* iPhone: the grid keeps its size and the section scrolls (pitch/iph/pages.css) */
     hx.style.transform = ''; const H = avail() - 10, last = hx.lastElementChild; let h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
     /* the footage notes hang below their grid (absolute), so measure them too */
     const fn = hx.querySelector('.fnote'), r0 = hx.getBoundingClientRect(), z = r0.width / (hx.offsetWidth || 1);

@@ -66,7 +66,7 @@
      Every write to a synced key (whoever makes it) is noticed here and sent a moment later; the newer copy wins. On sign-in and
      when the app comes back, the account's copy is read and applied, then the page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|textsize|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(ST.getItem('shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -482,7 +482,6 @@
 
   /* ---------- close whichever menu is open ---------- */
   function close() {
-    if (hsh) return hsh.close();
     if (dw && dw.classList.contains('on')) return shpClose();
     if (APP === 'pitch') { if (typeof window.closeMenu === 'function') window.closeMenu(); return; }
     var x = document.querySelector('.dw .dw-x'); if (x) x.click();
@@ -524,10 +523,16 @@
     srch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
-  /* the Dashboard menu's places: one list for the iPad panel (shpBuild) and the iPhone Menu sheet (hbarMenu) */
-  function shpItems() {
+  function shpBuild() {
+    dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
+    dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
+      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
+    var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
+    card.appendChild(selector());
+    var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'Pages'; card.appendChild(lb);
+    var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
     var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
-    return [
+    var items = [
       { k: 'ann', n: 'Announcements', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
@@ -537,16 +542,6 @@
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
       { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
     ];
-  }
-  function shpBuild() {
-    dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
-    dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
-      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
-    var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
-    card.appendChild(selector());
-    var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'Pages'; card.appendChild(lb);
-    var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
-    var items = shpItems();
     items.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
       press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
@@ -556,7 +551,6 @@
     document.body.appendChild(dw);
   }
   function shpOpen() {
-    if (hbar) return hbarMenu();   /* iPhone: the bar's Menu sheet */
     if (!dw) shpBuild();
     if (dw.classList.contains('on')) return shpClose();
     /* only the sections that are on the page now (widgets can be turned off or are for admins only) */
@@ -794,7 +788,7 @@
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
     if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg');
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rselon\b| shpn-rselgo\b| shpn-rcur\b/g, '').replace(/(<i class="shpn-rsel")[^>]*>/, '$1 aria-hidden="true">');   /* (the selected marker is placed by the live bar) */
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
@@ -884,7 +878,7 @@
   function appCan() {
     if (APP === 'pitch') { if (document.body.classList.contains('menu')) return true; try { if (window.fpCanBack) return !!window.fpCanBack(); } catch (e) {} var b = document.body.classList; return !b.contains('ishome') || !!document.querySelector('.modal.on'); }
     if (APP === 'recruit') { if (document.querySelector('.dw')) return true; try { if (window.FRNAV) return !!window.FRNAV.can(); } catch (e) {} return false; }
-    return !!(hsh || (dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on') || homeNow());
+    return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on') || homeNow());
   }
   function canBack() { return embOn() || appCan() || (TOPWIN && trail().length > 0); }
   function trailBack() {
@@ -909,7 +903,6 @@
       if (window.FRNAV && window.FRNAV.can()) { window.FRNAV.back(); return; }
       trailBack(); return;
     }
-    if (hsh) { hsh.close(); return; }
     if (dw && dw.classList.contains('on')) { shpClose(); return; }
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
@@ -936,7 +929,7 @@
   }
   function railToggle() {
     var on = !railOpen(); try { localStorage.setItem('shpc_rail', on ? 'on' : 'off'); } catch (e) {}
-    railTg.setAttribute('aria-expanded', String(on));
+    railTg.setAttribute('aria-expanded', String(on)); railTg.setAttribute('aria-label', on ? 'Hide the side bar' : 'Show the side bar');
     if (railSync()) { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); }
   }
   function railGate() { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return G; }
@@ -953,8 +946,8 @@
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
-      + btn('shpn-rback', 'Back', RI.back) + btn('shpn-rhide', 'Hide the side bar', RI.side) + '</div>'   /* (hide lives in the bar: menu, back, hide) */
-      + '<div class="shpn-rapps"><i class="shpn-rsel" aria-hidden="true"></i>' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + railKeys().map(function (k) {
+      + btn('shpn-rback', 'Back', RI.back) + '</div>'
+      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + railKeys().map(function (k) {
           if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
           if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
           var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
@@ -963,9 +956,9 @@
         }).join('') + '</div>'
       + '<div class="shpn-rbot">' + btn('shpn-rann', 'Announcements', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
-    /* the show button lives outside the bar (top left of the page, only while the bar is hidden); hide is in the bar's top group */
+    /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
-    railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', 'Show the side bar'); railTg.innerHTML = RI.side;
+    railTg.setAttribute('aria-expanded', String(railOpen())); railTg.setAttribute('aria-label', railOpen() ? 'Hide the side bar' : 'Show the side bar'); railTg.innerHTML = RI.side;
     document.body.appendChild(railTg);
     /* with the bar hidden, back stays on the page right under the show button */
     var rbk = document.createElement('button'); rbk.type = 'button'; rbk.className = 'shpn-rtg shpn-rbk'; rbk.innerHTML = RI.back + '<span>Back</span>';
@@ -978,9 +971,8 @@
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
-      if (t.classList.contains('shpn-rhide')) return railToggle();
       var dk = t.classList.contains('shpn-rcal') ? 'cal' : t.classList.contains('shpn-rcon') ? 'calls' : t.classList.contains('shpn-rann') ? 'ann' : '';
-      if (dk) { e.preventDefault(); if (APP === 'home') { homePg(dk); setTimeout(railSel, 420); } else embOpen(dk); railSel(); return; }   /* Contacts / Calendar / Announcements open over the app (the Dashboard's own pages); tap again to close */
+      if (dk) { e.preventDefault(); if (APP === 'home') homePg(dk); else embOpen(dk); return; }   /* Contacts / Calendar / Announcements open over the app (the Dashboard's own pages); tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
@@ -994,7 +986,7 @@
       if (t.classList.contains('shpn-roff')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
       try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
       /* the bar already looks like the next app's (its icon lit, no back), so nothing changes when it opens */
-      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true); railSel();
+      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
       leave(landing(a), t);
     });
     railDrag();
@@ -1002,23 +994,9 @@
     annBadge();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
-  /* the selected marker: ONE green wash that slides (transform) to the item you are on: Contacts / Calendar while open, else this app.
-     Until it is placed (and in the early copy) the items carry the wash themselves (shpnav.css). */
-  var selT = null, selY = -1;
-  function railSel() {
-    if (!rail || H.classList.contains('shpn-rdrag')) return; var box = rail.querySelector('.shpn-rapps'), m = box && box.querySelector('.shpn-rsel'); if (!m) return;
-    var k = APP === 'home' ? homeNow() : H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '';
-    var t = (k === 'cal' && box.querySelector('.shpn-rcal')) || (k === 'calls' && box.querySelector('.shpn-rcon')) || box.querySelector('.shpn-ron') || null;
-    var y = t ? t.offsetTop : -1; if (t === selT && y === selY) return;
-    if (!t || !t.offsetHeight) { if (selT) selT.classList.remove('shpn-rcur'); selT = null; selY = -1; rail.classList.remove('shpn-rselon', 'shpn-rselgo'); return; }
-    if (selT && selT !== t) selT.classList.remove('shpn-rcur');
-    var first = !rail.classList.contains('shpn-rselon'); selT = t; selY = y; t.classList.add('shpn-rcur');
-    m.style.transform = 'translate3d(0,' + y + 'px,0)'; rail.classList.add('shpn-rselon');
-    if (first) requestAnimationFrame(function () { requestAnimationFrame(function () { if (rail) rail.classList.add('shpn-rselgo'); }); });   /* (placed at once the first time, slides after that) */
-  }
   /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
   function railReorder() { var box = rail && rail.querySelector('.shpn-rapps'); if (!box) return;
-    railKeys().forEach(function (k) { var el = box.querySelector('[data-ra="' + k + '"]'); if (el) box.appendChild(el); }); railSel(); railCache(); hbarFill(); }
+    railKeys().forEach(function (k) { var el = box.querySelector('[data-ra="' + k + '"]'); if (el) box.appendChild(el); }); railCache(); }
   /* the Dashboard itself: Contacts, Calendar and Announcements open its own pages right here (tap again to close) */
   function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
   function homePg(k) {
@@ -1041,7 +1019,7 @@
     function sibs() { return [].slice.call(box.querySelectorAll('.shpn-ra[data-ra]')); }
     function flip(fn) { var b = sibs().filter(function (x) { return x !== d.el; }), r0 = b.map(function (x) { return x.getBoundingClientRect().top; }); fn();
       b.forEach(function (x, i) { var dy = r0[i] - x.getBoundingClientRect().top; if (!dy) return; x.style.transition = 'none'; x.style.transform = 'translateY(' + dy + 'px)';
-        x.getBoundingClientRect(); x.style.transition = 'transform 260ms cubic-bezier(.23,1,.32,1)'; x.style.transform = ''; }); }
+        x.getBoundingClientRect(); x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; }); }
     function place() { var r = d.el.getBoundingClientRect(); d.el.style.transform = ''; var base = d.el.getBoundingClientRect().top; d.el.style.transform = 'translateY(' + (d.y - d.oy - base) + 'px) scale(1.08)'; void r; }
     box.addEventListener('pointerdown', function (e) {
       var el = e.target.closest('.shpn-ra[data-ra]'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -1064,8 +1042,8 @@
       if (!d || (e && e.pointerId !== d.id)) return; clearTimeout(d.t); var was = d.on, el = d.el; d = null;
       if (!was) return;
       ate = Date.now(); H.classList.remove('shpn-rdrag'); el.classList.remove('shpn-rlift');
-      el.style.transition = 'transform 260ms cubic-bezier(.23,1,.32,1)'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 300);
-      saveOrder(sibs().map(function (x) { return x.dataset.ra; })); railSel(); railCache();
+      el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 260);
+      saveOrder(sibs().map(function (x) { return x.dataset.ra; })); railCache();
     }
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     /* the tap that ends a drag doesn't open the app */
@@ -1073,7 +1051,7 @@
     box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
   function railInit() {
-    makeRail(); railSync(); backSync(); railSel();
+    makeRail(); railSync(); backSync();
     /* swap the early copy for the live bar only once the live one's photo has decoded, so the bar never flickers (nav/shpnav.css
        keeps the live bar hidden under the copy until then) */
     var swapped = false, swap = function () { if (swapped) return; swapped = true;
@@ -1082,14 +1060,14 @@
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
     railCache();
-    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); railSel(); } }, 250);   /* (cheap class checks; apps change pages many ways) */
+    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } }, 250);   /* (cheap class checks; apps change pages many ways) */
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
        Fast Recruit calls SHPNav.backSync when it sets the page's address) */
     if (APP === 'pitch' && document.body) try { new MutationObserver(backSync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
     /* get Account / Settings ready in the background once the app has settled, so they open at once */
     if (APP !== 'home') setTimeout(function () { if (!emb && railWanted()) { embMake('idle', embGy()); } }, 5000);
-    var re = function () { if (railSync()) try { dispatchEvent(new Event('resize')); } catch (e) {} railSel(); };
+    var re = function () { if (railSync()) try { dispatchEvent(new Event('resize')); } catch (e) {} };
     addEventListener('resize', re); addEventListener('orientationchange', function () { setTimeout(re, 250); });
     if (APP === 'home') new MutationObserver(re).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
@@ -1111,8 +1089,7 @@
       pitchReserve();
     } else if (APP === 'recruit') {
       /* (the logo drawn in the same frame as Fast Pitch's logo image, pitch/assets/logo.svg, so the two match exactly) */
-      /* (iPhone, html.iph: Fast Recruit's own bar and Menu sheet replace the corner) */
-      if (!H.classList.contains('iph')) makeCorner(frMenu, function () { if (NODASH) frHome(); else leave(PICK); }, NODASH ? 'Fast Recruit home' : 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
+      makeCorner(frMenu, function () { if (NODASH) frHome(); else leave(PICK); }, NODASH ? 'Fast Recruit home' : 'Dashboard', LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="0 0 1639.26 387.61" preserveAspectRatio="none"')); frWatch();
       /* iPad / sideways: the bottom corner steps aside while a page scrolls down, back on the way up or at either end */
       var fq = 0, fe = null, fscr = function () { fq = 0; var el = fe; if (!el || H.classList.contains('shpn-top')) return;
         var y = el.scrollTop, ly = el.__shpnY || 0, max = el.scrollHeight - el.clientHeight, away = H.classList.contains('shpn-away');
@@ -1150,69 +1127,10 @@
         new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ['class'] }); sync(); });
     }
   }
-  /* ---------- iPhone, the Dashboard: the same bottom bar (upright) / left rail (sideways) as Fast Pitch and Fast Recruit ----------
-     Phones only (short side < 500, nav/iph.js's own gate; never iPads), once signed in. Dashboard (selected), then Fast Pitch and
-     Fast Recruit in the tiles' order (shpc_order), then Menu: the Dashboard's menu as a sheet (IPHSheet). The page does not load
-     nav/iph.css / iph.js itself, so they are loaded here. html.shpn-hbaron marks the bar; its size is --bar-h (upright) /
-     --rail-w (sideways) on html.iph, as in the apps, so the page can pad for it (nav/shpnav.css has the safe default). */
-  var hbar = null, hsh = null, hbarOk = false;
-  function hbarFill() {
-    if (!hbar) return;
-    var its = hbar.__its = iphItems().filter(function (it) { return it.key === 'dash' || it.key === 'pitch' || it.key === 'recruit'; });
-    hbar.innerHTML = its.map(function (it, i) { var on = it.key === 'dash' && !hsh;
-      return '<button type="button" role="tab" class="iph-press' + (it.off ? ' shpn-hoff' : '') + '" data-i="' + i + '" aria-selected="' + on + '"' + (on ? ' aria-current="page"' : '') + ' aria-label="' + it.label + '">' + it.icon + '<span>' + it.label.replace(/^Fast /, '<i>Fast </i>') + '</span></button>'; }).join('')   /* (the rail, sideways, drops "Fast": 64px wide) */
-      + '<button type="button" role="tab" class="iph-press" data-k="menu" aria-haspopup="dialog" aria-selected="' + !!hsh + '">' + IC.burger + '<span>Menu</span></button>';
-  }
-  function hbarMenu() {
-    if (hsh) { hsh.close(); return; }
-    if (!window.IPHSheet) return;
-    var body = document.createElement('div'); body.className = 'iph-ms';
-    var lb = function (t) { var h = document.createElement('h3'); h.className = 'iph-lb'; h.textContent = t; body.appendChild(h); };
-    var box = function (c) { var d = document.createElement('div'); d.className = c; body.appendChild(d); return d; };
-    var run = function (fn) { return function () { if (hsh) hsh.close(); setTimeout(fn, 200); }; };
-    var n = 0; try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
-    lb('Pages'); var g = box('iph-grid2');
-    shpItems().forEach(function (it) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'iph-row iph-press';
-      b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>' + (it.k === 'ann' && n ? '<i class="iph-bdg">' + (n > 9 ? '9+' : n) + '</i>' : '');
-      if (it.k === 'ann' && n) b.setAttribute('aria-label', it.n + ', ' + n + ' new');
-      b.addEventListener('click', run(it.go)); g.appendChild(b); });
-    lb('More'); var l = box('iph-list');
-    APPS.forEach(function (a) { if (!a.ext) return;
-      var x = document.createElement('a'); x.className = 'iph-row iph-press'; x.href = a.url; x.target = '_blank'; x.rel = 'noopener'; x.setAttribute('aria-label', a.n + ' (opens in Safari)');
-      x.innerHTML = IC[a.k] + '<span>' + a.n + '</span>' + IC.ext.replace('shpn-ext', 'iph-ext');
-      x.addEventListener('click', function () { setTimeout(function () { if (hsh) hsh.close(); }, 250); }); l.appendChild(x); });
-    var f = document.createElement('button'); f.type = 'button'; f.className = 'iph-row iph-press'; f.innerHTML = SEC_IC.fb + '<span>Feedback</span>';
-    f.addEventListener('click', function () { if (hsh) hsh.close(); feedback(); }); l.appendChild(f);
-    var sh = IPHSheet.open({ title: 'Menu', body: body, detent: 'large', onClose: function () { if (hsh === sh) { hsh = null; hbarFill(); } } });
-    hsh = sh; hbarFill();
-  }
-  function hbarSync() {
-    var want = hbarOk && !!(document.body && document.body.classList.contains('pz-in-ok'));
-    if (want && !hbar) {
-      hbar = document.createElement('nav'); hbar.className = 'iph-bar shpn-hbar'; hbar.setAttribute('role', 'tablist'); hbar.setAttribute('aria-label', 'Smart Home Pros');
-      hbar.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; e.stopPropagation();
-        if (b.dataset.k === 'menu') return hbarMenu();
-        var it = (hbar.__its || [])[+b.dataset.i]; if (!it) return; if (hsh) hsh.close(); it.run(); });
-      hbarFill(); document.body.appendChild(hbar);
-    } else if (!want && hbar) { if (hsh) hsh.close(true); hbar.remove(); hbar = null; }
-    if (H.classList.contains('shpn-hbaron') !== !!hbar) H.classList.toggle('shpn-hbaron', !!hbar);
-  }
-  function hbarInit() {
-    if (APP !== 'home' || !TOPWIN || Math.min(screen.width || 0, screen.height || 0) >= 500) return;
-    var go = function () { if (hbarOk || !window.IPH || !window.IPHSheet) return; hbarOk = true; hbarSync();
-      new MutationObserver(hbarSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });   /* (signed in / out) */
-      addEventListener('storage', function (e) { if (e.key === 'shpc_order' || e.key === 'shp_gate') hbarFill(); }); };
-    if (window.IPHSheet) return go();
-    var v = ''; try { v = (/[?&]v=[\w.-]+/.exec(S.src) || [''])[0].slice(1); } catch (e) {}
-    if (!document.querySelector('link[href*="nav/iph.css"]')) { var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = ROOT + 'nav/iph.css' + (v ? '?' + v : ''); document.head.appendChild(c); }
-    var sc = document.createElement('script'); sc.src = ROOT + 'nav/iph.js' + (v ? '?' + v : ''); sc.onload = go; document.head.appendChild(sc);
-  }
   function start() {   /* the side bar never depends on the app's own hookup working */
     if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
-    try { hbarInit(); } catch (e) { try { console.error(e); } catch (x) {} }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
@@ -1234,11 +1152,11 @@
          from just under full size while it fades up out of the black (transform + opacity only, on the app's outer box, whose
          own fit uses `transform`, so this uses `translate` / `scale`); the iPad side bar does not move */
       cov.classList.add('out'); setTimeout(function () { cov.remove(); }, 220);
-      var box = document.getElementById('stage') || document.body, mine = [], D = 520, EZ = 'cubic-bezier(.23,1,.32,1)';   /* (--shp-m-hero, --shp-e-out: the one arrival moment per app) */
+      var box = document.getElementById('stage') || document.body, mine = [], D = 420, EZ = 'cubic-bezier(.22,1,.36,1)';
       try { box.style.willChange = 'transform,opacity';
-        mine.push(box.animate([{ opacity: 0, translate: '0 16px', scale: '.985' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: D, easing: EZ, fill: 'backwards' })); } catch (e) {}
+        mine.push(box.animate([{ opacity: 0, translate: '0 18px', scale: '.965' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: D, easing: EZ, fill: 'backwards' })); } catch (e) {}
       /* the iPad side bar stays put (it is the same bar in every app): only the phone corner buttons fade in */
-      [].forEach.call(document.querySelectorAll('.shpn-corner'), function (x) { try { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 80, easing: EZ, fill: 'backwards' }); } catch (e) {} });
+      [].forEach.call(document.querySelectorAll('.shpn-corner'), function (x) { try { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'backwards' }); } catch (e) {} });
       /* the apps place things from measured boxes (on timers, too): while it moves, every box reads where it lands, so nothing is
          placed from a mid-flight spot and nothing jumps once it stops */
       if (!mine.length) return;
@@ -1307,13 +1225,13 @@
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
     var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
     var put = function (c, anim, v) {
-      var el = g.el, ms = anim ? 260 : 0, ez = ms + 'ms cubic-bezier(.23,1,.32,1)';
+      var el = g.el, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
       var k = g.k || (g.k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1));   /* the app's own fit scale: measured once, never mid-pinch */
-      el.style.transition = anim ? 'scale ' + ez + ', translate ' + ez + ', opacity ' + ms + 'ms ease' : 'none';   /* (scale / translate / opacity only: the rounded corners follow the finger and are not animated) */
+      el.style.transition = anim ? 'scale ' + ez + ', translate ' + ez + ', opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
       el.style.scale = c === 1 ? '' : String(c);
       el.style.translate = c === 1 ? '' : ((g.P[0] - g.O[0]) * (1 - c)).toFixed(1) + 'px ' + ((g.P[1] - g.O[1]) * (1 - c)).toFixed(1) + 'px';
       var r = Math.min(1, (1 - c) * 5) * 34 / (k * Math.max(c, .2));
-      if (!anim) el.style.clipPath = el.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + r.toFixed(1) + 'px)';   /* (letting go: the corners stay as they are until it has landed, then clear()) */
+      el.style.clipPath = el.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + r.toFixed(1) + 'px)';
       el.style.opacity = c >= 1 ? '' : String(Math.min(1, .3 + c));
       if (v == null) v = Math.max(0, Math.min(1, (1 - c) / .42));   /* how far along: the Dashboard comes forward, the side bar goes */
       var tr = anim ? 'opacity ' + ms + 'ms ease, scale ' + ez : 'none';
@@ -1353,51 +1271,15 @@
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
         put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
         try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
-        setTimeout(function () { location.href = PICK; }, 260);
+        setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
-      put(1, true, 0); setTimeout(function () { if (!g) clear(); }, 280); g = null;
+      put(1, true, 0); setTimeout(function () { if (!g) clear(); }, 260); g = null;
     };
     addEventListener('touchend', end, true); addEventListener('touchcancel', end, true);
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
-  /* iPhone (html.iph, nav/iph.js): the apps' own bar + Menu sheet take the side bar's place. iphItems() is the side bar's list in
-     its exact order (Dashboard, the apps and Contacts / Calendar in shpc_order.rail, then the bell and your photo = Settings), each
-     with the same icon and a run() that does what the side bar's button does. iphReorder(keys) saves an order like the bar's drag. */
-  function iphItems() {
-    var G = railGate(), n = 0, m = null, hit = homeNow(), ek = embOn() ? embK : '';
-    try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
-    try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
-    var dk = function (k) { return function () { close(); if (APP === 'home' && !EMBED) homePg(k); else embOpen(k); }; };
-    var out = [{ key: 'dash', label: 'Dashboard', icon: RI.dash, badge: 0, active: APP === 'home', run: function () { embClose(true); close(); railHome(); } }];
-    railKeys().forEach(function (k) {
-      if (k === 'con') { out.push({ key: 'calls', label: 'Contacts', icon: RI.con, badge: 0, active: hit === 'calls' || ek === 'calls', run: dk('calls') }); return; }
-      if (k === 'cal') { out.push({ key: 'cal', label: 'Calendar', icon: RI.cal, badge: 0, active: hit === 'cal' || ek === 'cal', run: dk('cal') }); return; }
-      var a = RAPPS.filter(function (x) { return x.k === k; })[0]; if (!a) return;
-      var off = !!(G && G.apps && G.apps[a.k] === false);
-      out.push({ key: a.k === 'book' ? 'conveyour' : a.k, label: a.full, icon: a.ic, badge: 0, active: a.k === APP, ext: !!a.ext, url: a.url, off: off, run: function () {
-        embClose(true);
-        if (a.ext) { try { window.open(a.url, '_blank', 'noopener'); } catch (e) {} return; }
-        if (a.k === APP) { appHome(); return; }
-        if (off) { toast(a.full + ' is off for you. Ask your manager.'); return; }
-        try { localStorage.setItem('shpc_last', a.k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
-        close(); leave(landing(a)); } });
-    });
-    out.push({ key: 'ann', label: 'Announcements', icon: RI.ann, badge: n, active: hit === 'ann' || ek === 'ann', run: dk('ann') });
-    var ph = m && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av || '') ? m.av : '';
-    out.push({ key: 'me', label: 'Settings', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg>', photo: ph,
-      initials: m && m.n ? m.n.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '', badge: 0, active: ek === 'settings' || ek === 'prefs' || ek === 'account', run: function () { if (APP === 'home') railGear(); else { close(); embOpen('prefs'); } } });
-    return out;
-  }
-  function iphReorder(keys) {
-    var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
-    (keys || []).forEach(function (k) { k = k === 'conveyour' ? 'book' : k === 'calls' ? 'con' : k; if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
-    if (!r.length) return; all.forEach(function (k) { if (r.indexOf(k) < 0) r.push(k); });
-    saveOrder(r); railReorder();
-  }
-
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
-    iphItems: iphItems, iphReorder: iphReorder, back: function () { railBack(); }, canBack: function () { return canBack(); },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();

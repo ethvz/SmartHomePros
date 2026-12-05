@@ -15,8 +15,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 
 <style id="fbInset">/* ?fb=N: Fast Pitch's footer floats over the bottom N px; the rail, hint, card and credits sit above it */
 :root{--fb:0px}#rail,#hint,#credits{translate:0 calc(-1 * var(--fb))}#card{margin-bottom:var(--fb)}</style>
-<script>window.TIPH = /[?&]iph=1\b/.test(location.search); if (window.TIPH) document.documentElement.classList.add('tiph');   /* Fast Pitch on iPhone (section 5.8 memory rules) */
-{ const fb = +new URLSearchParams(location.search).get('fb'); if (fb > 0) document.documentElement.style.setProperty('--fb', fb + 'px'); }</script>
+<script>{ const fb = +new URLSearchParams(location.search).get('fb'); if (fb > 0) document.documentElement.style.setProperty('--fb', fb + 'px'); }</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: full-bleed 3D stage; floating glass controls on top (brand + mode switch), product rail at the bottom, detail card on the right (bottom sheet when narrow). Single dark look to match Fast Pitch. */
@@ -677,9 +676,7 @@ const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
     for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got[i] += value.length; window.__ld && __ld.p(0, (got[0]+got[1])/(tot[0]+tot[1])); }
     const u8 = new Uint8Array(got[i]); let o = 0; for(const p of parts){ u8.set(p,o); o += p.length; } const buf = u8.buffer, n = new DataView(buf).getUint32(0,true);
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
-    for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); (window.__tourBlobs = window.__tourBlobs || []).push(m[k]); }
-    if(window.TIPH){ parts.length = 0; }   /* (the Blobs hold their own copies: the download buffers can go) */
-    return m; };
+    for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
   const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=10', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
@@ -771,12 +768,7 @@ const canvas = document.getElementById('scene');
 const SS = (k, v) => { try{ if(v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); }catch(e){ return null; } };
 const LITE = SS('tourLite') === '1', TOUCH = navigator.maxTouchPoints > 1;
 /* After 3 losses this session, stop reloading (an endless reload loop was seen on iPad) and offer one manual retry instead. */
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window.__tourGone) return;
-  if(window.TIPH && !document.getElementById('lostBox')){ const b = document.createElement('div'); b.id = 'lostBox';
-    b.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d1014 url(poster.webp) center/cover no-repeat;color:#fff;font:600 17px/1.3 "Vivint Sans",system-ui,sans-serif;text-align:center;padding:24px';
-    b.innerHTML = '<button type="button" style="font:inherit;min-height:48px;padding:12px 26px;border:0;border-radius:999px;background:rgb(5,229,175);color:#000;cursor:pointer">Tap to reload</button>';
-    b.querySelector('button').onclick = function(){ this.textContent = 'Loading…'; location.reload(); }; document.body.appendChild(b); return; }
-  const n = +(SS('tourLost') || 0) + 1; SS('tourLost', String(n)); if(n >= 2) SS('tourLite', '1');
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const n = +(SS('tourLost') || 0) + 1; SS('tourLost', String(n)); if(n >= 2) SS('tourLite', '1');
   document.documentElement.style.background = '#0d1014';
   if(n < 3){ setTimeout(() => location.reload(), 350); return; }
   if(document.getElementById('lostBox')) return;
@@ -788,7 +780,7 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window
 const SMALL = TOUCH && Math.min(screen.width, screen.height) < 500;   // phone: no MSAA buffers (its screen is already dense)
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!LITE && !SMALL, powerPreference:'high-performance'});
 renderer.debug.checkShaderErrors = false;   // a lost context returns a null shader log and that check threw (crash reports #10, #11)
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, /still/.test(location.search) || LITE ? 1 : window.TIPH ? 1.25 : TOUCH ? 1.4 : 1.6));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, /still/.test(location.search) || LITE ? 1 : TOUCH ? 1.4 : 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -807,7 +799,7 @@ const bump = () => { window.__ld && __ld.p(1, loadDone/Math.max(1,loadN)); };   
 loadMgr.onStart = (u,a,t) => { loadN = t; bump(); };
 loadMgr.onProgress = (u,a,t) => { loadDone = a; loadN = t; bump(); };
 const assetsReady = new Promise(res => { loadMgr.onLoad = res; loadMgr.onError = () => {}; setTimeout(res, 20000); });
-const maxAniso = Math.min(window.TIPH ? 4 : Infinity, renderer.capabilities.getMaxAnisotropy());
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const texLoader = new THREE.TextureLoader(loadMgr);
 /* tex(name, metres per tile, isColour) */
 function tex(name, size=1, color=false){
@@ -2797,16 +2789,10 @@ $('#card').addEventListener('click', () => fxStop(), true);   // the product bar
 /* ------------------------------------------------------------------ loop */
 function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = state.walk ? walkFov() : baseFov(); camera.updateProjectionMatrix(); }
 let refitT = 0;
-let rzT = 0; addEventListener('resize', () => { if(window.TIPH){ clearTimeout(rzT); rzT = setTimeout(() => { resize(); dispatchEvent(new Event('tour:refit')); }, 200); return; } resize(); dispatchEvent(new Event('tour:refit')); });
-addEventListener('tour:refit', () => { clearTimeout(refitT);   /* turning the iPad: frame the same thing again for the new shape */
+addEventListener('resize', () => { resize(); clearTimeout(refitT);   /* turning the iPad: frame the same thing again for the new shape */
   refitT = setTimeout(() => { if(state.fly || state.walk || !controls.enabled) return; const p = state.focus;
     if(p){ const pose = focusPose(p); p.outAt = pose.lim.outAt; flyTo(pose, {lim:pose.lim, dur:.5, noBump:true}); } }, 260); }); resize();
 
-window.__tourDispose = () => { window.__tourGone = 1;
-  try { scene.traverse(o => { if(o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-    ms.forEach(m => { for(const k in m){ const v = m[k]; if(v && v.isTexture) v.dispose(); } m.dispose(); }); });
-    if(scene.environment) scene.environment.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); } catch(e){}
-  canvas.width = canvas.height = 0; (window.__tourBlobs || []).forEach(u => URL.revokeObjectURL(u)); window.__tourBlobs = []; };
 const intro = poseFor({...HOME, r:44, phi:1.12}, HOME.theta+.55);
 camera.position.copy(intro.pos); controls.target.copy(intro.target); camera.lookAt(intro.target);
 let last = performance.now();
@@ -2974,31 +2960,5 @@ html body #dmHud :is(.dmPill,#dmArm){background:none!important;border:0!importan
 html body #dmHud{gap:4px}
 html body #dmHud .dmPill svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 html body #dmHud .dmPill.on{color:#05E5AF!important;background:none!important;box-shadow:none!important}
-</style>
-<style id="rdTour">
-/* Redesign (design/DESIGN.md tokens, copied here: this page does not load nav/shpnav.css). On-screen controls only: black glass,
-   no fill + ring on one shape, radii 12 / 20 / 28 / pill, green = selected, labels sentence case, press = scale .97 / opacity .85. */
-:root{--rd-glass:rgba(18,20,20,.72);--rd-s2:#1c1f1f;--rd-text2:rgba(255,255,255,.72);--rd-text3:rgba(255,255,255,.52);--rd-green:rgb(5,229,175);--rd-wash:rgba(5,229,175,.14);
-  --rd-e-out:cubic-bezier(.23,1,.32,1);--rd-shadow:0 8px 24px rgba(0,0,0,.35)}
-html body :is(.glass,.dmPill,#card,#railIn .pi,#dmScenes,#hint,#back):not(#dmHud *){box-shadow:var(--rd-shadow)!important;border:0!important}
-html body :is(#cFeats .feat,#cFeats.orb .feat){box-shadow:none!important;border:0!important}
-html body :is(#railIn .pi,#hint,#back,#dmScenes){background:var(--rd-glass)!important}
-html:not(.wk) body :is(#railIn .pi,#hint,#back,#dmScenes){-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important}
-html body #railIn .pi{border-radius:20px!important;color:var(--rd-text2)!important;transition:transform 200ms var(--rd-e-out),opacity 200ms var(--rd-e-out),background-color 180ms var(--rd-e-out)!important}
-html body #railIn .pi[aria-current="true"]{background:linear-gradient(var(--rd-wash),var(--rd-wash)),var(--rd-glass)!important;color:var(--rd-green)!important}
-html body #railIn .pi:active,html body :is(#back,#dmScenes button,#card #prev,#card #next,#card #cX,#card #dmAct button,#cOpen,#dmHud .dmPill,#dmArm,#ldRetry):active{transform:scale(.97);opacity:.85;transition-duration:90ms!important}
-html body #railIn .grp>span{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:13px!important;color:var(--rd-text2)!important}
-html.rl body #railIn .grp>span{font-size:12px!important}
-html body #cFeats .feat,html body #cFeats.orb .feat{border-radius:20px!important}
-html body #cFeats .feat::before{display:none!important}
-html body #card :is(#prev,#next,#cX){background:var(--rd-s2)!important;box-shadow:none!important}
-html body #back,html body #hint{border-radius:999px!important}
-html body .hs .lbl{background:var(--rd-glass)!important;box-shadow:var(--rd-shadow)!important;border-radius:12px!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12px!important}
-html body :is(.c-where,#cHead,#brand .eb){text-transform:none!important;letter-spacing:0!important}
-html body .c-where{color:var(--rd-text3)!important;font-weight:500!important}
-html body #next small{text-transform:none!important;letter-spacing:0!important}
-html body #next b{text-transform:none!important;letter-spacing:0!important}
-#ldRetry{background:var(--rd-s2)!important;border:0!important;border-radius:999px!important}
-@media (prefers-reduced-motion:reduce){ html body :is(#railIn .pi,#back,#card button):active{transform:none!important} }
 </style>
 </body></html>
