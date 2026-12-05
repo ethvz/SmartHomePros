@@ -729,8 +729,6 @@ html.shp-duo-in { --shpn-rw: 84px; }
 html.shpn-hasrail .shpn-rail > :is(.shpn-rtop, .shpn-rapps, .shpn-rbot) { zoom: var(--shpn-rz, 1); }
 html.shp-duo-in body > :is(.shpn-rtg, .shpn-rlg) { zoom: var(--shpn-dz, 1); }
 html.shp-duo-out .shpn-corner > .shpn-burger { scale: 1.1; transform-origin: right center; }   /* (grows away from the logo beside it) */
-.shpn-duoedge { position: fixed; top: 0; right: 0; bottom: 0; width: 4px; background: #000; z-index: 2147483600; pointer-events: none; }
-.shpn-duoedge[hidden] { display: none; }
 html.shp-duo-out .hero .brand :is(.hbm, .gear, .annb, .meb) { zoom: 1.1; }
 html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /* (zoom would lift Fast Pitch's top row off the screen) */
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }

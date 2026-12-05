@@ -16,8 +16,7 @@
      the Home Screen app doesn't match (display-mode: standalone); the system keeps an 84pt column down the right edge (camera,
      clock) that pages can't draw in but that takes its colour from the page's right edge. So: html.shp-duo, plus shp-duo-in
      (open: the iPad layout, nav ~15% bigger) or shp-duo-out (closed: iPhone upright, nav 10% bigger); html.shp-sa = Home
-     Screen app; a thin black strip on the right edge paints that column the app's black (not when open and upright, where
-     the page spans the whole screen and the status bar is back on top). */
+     Screen app. That column is left to take the page's own colours (owner, Dec 4 2026: full screen, never a black column). */
   /* (any iPhone decides phone / iPad by its window: a real Duo may report other screen.* numbers than the simulator) */
   var IPH = /iPhone/.test(navigator.userAgent), SR = Math.max(screen.width, screen.height) / Math.max(1, Math.min(screen.width, screen.height));
   var DUO = IPH && (SR < 1.7 || Math.min(innerWidth, innerHeight) >= 600);   /* (every other iPhone screen is about 2.2 : 1) */
@@ -54,11 +53,8 @@
   if (navigator.standalone) H.classList.add('shp-sa');
   if (DUO) {
     H.classList.add('shp-duo');
-    var duoEdge = null;
     var duoTag = function () {
       var i = duoIn(); H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
-      if (!duoEdge && document.body) { duoEdge = document.createElement('div'); duoEdge.className = 'shpn-duoedge'; duoEdge.setAttribute('aria-hidden', 'true'); document.body.appendChild(duoEdge); }
-      if (duoEdge) duoEdge.hidden = i && innerHeight > innerWidth;
     };
     duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
     if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
