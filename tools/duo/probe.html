@@ -15,10 +15,13 @@ html,body{margin:0;height:100%;background:linear-gradient(135deg,#0a5 0%,#035 60
 #er{top:0;bottom:0;right:0;width:6px}#el{top:0;bottom:0;left:0;width:6px}#et{left:0;right:0;top:0;height:6px}#eb{left:0;right:0;bottom:0;height:6px}
 #o{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);white-space:pre;font:13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:10px;border-radius:10px}
 #p{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#go{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:10px}#go a{color:#000;background:#05e5af;padding:12px 16px;border-radius:22px;text-decoration:none;font-weight:600}
 </style></head><body>
 <div id="sa"></div><div class="edge" id="er"></div><div class="edge" id="el"></div><div class="edge" id="et"></div><div class="edge" id="eb"></div>
-<div id="o"></div><div id="p"></div>
+<div id="o"></div><nav id="go"><a href="../../index.html?pick&art">Dashboard</a><a href="../../pitch/index.html?art">Fast Pitch</a><a href="../../recruit/index.html?art">Fast Recruit</a></nav><div id="p"></div>
 <script>
+/* ?gate: let this simulator open Fast Pitch / Fast Recruit without signing in (local layout checks only) */
+if(/[?&]gate\b/.test(location.search))try{localStorage.setItem('shp_gate',JSON.stringify({u:'duo-test'}))}catch(e){}
 function q(m){try{return matchMedia(m).matches}catch(e){return 'err'}}
 function r(){var p=getComputedStyle(document.getElementById('p')),v=window.visualViewport;
 document.getElementById('o').textContent=[

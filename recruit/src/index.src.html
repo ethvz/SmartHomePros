@@ -1529,7 +1529,7 @@
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
-try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
+try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : (/iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) === 466 && Math.max(screen.width, screen.height) === 678) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 </head>
 <body>
@@ -1645,7 +1645,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   { let st = 0; document.addEventListener('scroll', () => { if (!st) st = setTimeout(() => { st = 0; savePos(); }, 600); }, { capture: true, passive: true }); }
   setTimeout(() => { if (!booted) hardReload(); }, 30000);   // stuck on the loading screen
   // phones: the header, section menu and arrow buttons are drawn bigger (CS) so they're readable at phone size
-  const PHONE = SIM ? SIM.phone : (() => { try { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return a < 600 && b / a > 1.6; } catch (e) { return false; } })();   // (a squarish screen — iPhone Duo's outer one — gets the iPad layout, like its inner screen)
+  // iPhone Duo (screen.* always says 466x678, even open): closed = the phone layout, open = the iPad layout; folding or
+  // unfolding reloads into the other one at the same place
+  const DUO = (() => { try { return /iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) === 466 && Math.max(screen.width, screen.height) === 678; } catch (e) { return false; } })();
+  const PHONE = SIM ? SIM.phone : DUO ? Math.min(innerWidth, innerHeight) < 500 : (() => { try { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return a < 600 && b / a > 1.6; } catch (e) { return false; } })();
+  if (DUO && !SIM) { let dt = 0; addEventListener('resize', () => { clearTimeout(dt); dt = setTimeout(() => { if ((Math.min(innerWidth, innerHeight) < 500) !== PHONE) { savePos(); location.reload(); } }, 400); }); }
   // Portrait layout v2: sections reflow into one column — boxes that sat side by side are stacked and each block is sized
   // to the screen width, sections grow taller when their content needs it. On for everyone (approved by Ethan 2026-11-21);
   // ?portrait=0 turns it off on a device (remembered), ?portrait=1 turns it back on.

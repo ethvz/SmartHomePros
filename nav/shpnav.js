@@ -12,6 +12,28 @@
   var S = document.currentScript, ROOT = '';
   try { ROOT = new URL('../', S.src).href; } catch (e) { ROOT = location.href.replace(/[^/]*$/, '') + '../'; }
   var H = document.documentElement;
+  /* iPhone Duo (foldable). Measured on the simulator, Dec 4 2026: screen.* always reports the outer screen (466x678), even open;
+     the Home Screen app doesn't match (display-mode: standalone); the system keeps an 84pt column down the right edge (camera,
+     clock) that pages can't draw in but that takes its colour from the page's right edge. So: html.shp-duo, plus shp-duo-in
+     (open: the iPad layout, nav ~15% bigger) or shp-duo-out (closed: iPhone upright, nav 10% bigger); html.shp-sa = Home
+     Screen app; a thin black strip on the right edge paints that column the app's black (not when open and upright, where
+     the page spans the whole screen and the status bar is back on top). */
+  var DUO = /iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) === 466 && Math.max(screen.width, screen.height) === 678;
+  function duoIn() { return DUO && Math.min(innerWidth, innerHeight) >= 600; }
+  /* the screen's short side, for phone / iPad decisions (on the Duo: the window's, since screen.* lies when it's open) */
+  function scrMin() { return DUO ? Math.min(innerWidth, innerHeight) : Math.min(screen.width || 9999, screen.height || 9999); }
+  if (navigator.standalone) H.classList.add('shp-sa');
+  if (DUO) {
+    H.classList.add('shp-duo');
+    var duoEdge = null;
+    var duoTag = function () {
+      var i = duoIn(); H.classList.toggle('shp-duo-in', i); H.classList.toggle('shp-duo-out', !i);
+      if (!duoEdge && document.body) { duoEdge = document.createElement('div'); duoEdge.className = 'shpn-duoedge'; duoEdge.setAttribute('aria-hidden', 'true'); document.body.appendChild(duoEdge); }
+      if (duoEdge) duoEdge.hidden = i && innerHeight > innerWidth;
+    };
+    duoTag(); addEventListener('resize', duoTag); addEventListener('orientationchange', function () { setTimeout(duoTag, 250); });
+    if (!document.body) document.addEventListener('DOMContentLoaded', duoTag);
+  }
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
      screen for the rest of the session, a dead black band along the bottom. Remember the tallest window seen for each
      orientation; when it comes back shorter, hide and re-show the page for one reflow (no visible flash), which makes WebKit
@@ -694,7 +716,7 @@
   /* iPhone held upright: the corner (logo + hamburger) goes to the TOP left, clear of the status bar / Dynamic Island, and the
      menu opens downward from it. iPads and phones held sideways keep it bottom left. html.shpn-top marks the upright phone. */
   function topMode() {
-    var ph = Math.min(screen.width || 9999, screen.height || 9999) < 500 || Math.min(innerWidth, innerHeight) < 500;
+    var ph = scrMin() < 500 || Math.min(innerWidth, innerHeight) < 500;
     var on = ph && innerHeight > innerWidth;
     if (H.classList.contains('shpn-top') !== on) H.classList.toggle('shpn-top', on);
   }
@@ -773,7 +795,7 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
     if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
-  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && Math.min(screen.width, screen.height) >= 600 && (APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok'))); }
+  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok'))); }
   function railOpen() { try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
@@ -792,8 +814,18 @@
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
+  /* iPhone Duo, open: a wider bar (84) with buttons up to 15% bigger, as big as the screen's height allows (--shpn-dz) */
+  function duoZoom() {
+    if (!duoIn() || !rail) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); return; }
+    var cur = parseFloat(H.style.getPropertyValue('--shpn-dz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
+    var n = 2 * Math.max(h('.shpn-rtop'), h('.shpn-rbot')) + h('.shpn-rapps'); if (!n) return;
+    var z = Math.max(1, Math.min(1.15, (innerHeight - 48) / n)).toFixed(3);
+    if (H.style.getPropertyValue('--shpn-dz') !== z) H.style.setProperty('--shpn-dz', z);
+  }
   function railSync() {
+    RW = duoIn() ? 84 : 76;
     var want = railWanted(), on = want && railOpen();
+    if (on) duoZoom();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
     var rx = on ? RW + 'px' : '0px';
     if (H.style.getPropertyValue('--shpn-rx') !== rx) { H.style.setProperty('--shpn-rx', rx); return true; }
