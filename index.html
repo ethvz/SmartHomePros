@@ -912,7 +912,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 @media (min-width: 601px) and (orientation: portrait) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
 @media (orientation: portrait) and (min-width: 700px) { .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
 /* narrow iPads: bell-only announcements button (as on phones) so the story circles have room; their row fades at the edges */
-/* All announcements: a round bell (with the new count) at every size */
+/* Notifications: a round bell (new announcements + new What's new) at every size */
 .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
 .brand .news { padding-left: 14px; padding-right: 14px; margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 
@@ -2334,7 +2334,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     <div class="top">
       <div class="bars"></div>
       <div class="who"><span class="av"></span><span class="wt"><b></b><small></small></span>
-        <button class="ib all" aria-label="All announcements"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button>
+        <button class="ib all" aria-label="Notifications"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button>
         <button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
     <div class="foot"><button class="zb" aria-label="Zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button><button class="shr" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>Share</span></button><button class="oncal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>See on calendar</span></button><button class="ed" aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>Edit</span></button><button class="rm" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Remove</span></button><span class="pnote">Partial</span></div>
@@ -2666,10 +2666,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   }
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
-  allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">All announcements</span><i></i>';
+  allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">Notifications</span><i></i>';
   function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0;
     window.__annNew = n; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || '';
-    if (window.__axThumb) __axThumb(); n += w; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : ''));
+    if (window.__axThumb) __axThumb(); n += w; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   /* the bell opens on Announcements, or on What's new when only it has something new */

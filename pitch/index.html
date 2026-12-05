@@ -6926,8 +6926,11 @@ html.pp #pEb,#stage.phl #pEb{display:none}
 </script>
 <style id="ppFix">
 /* iPhone portrait: no text under other text or behind photos */
-html.pp #prScroll .sns-w h2{font-size:28px!important;white-space:nowrap}   /* "Which sensor goes where?" on one line, clear of the first card */
+html.pp #prScroll .sns-w h2{font-size:38px!important;white-space:nowrap}   /* "Which sensor goes where?" on one line, clear of the first card */
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .nxa{display:none!important}   /* the scroll arrow sat on the Spotlight toggle */
+html.pp #dbScroll>[data-t=act] .ppBleed.db{left:488px!important;top:92px!important;height:210px!important}   /* product photo starts below the Tiles | 3D Home buttons */
+html.pp #ocScroll>[data-t=act] .ppBleed.oc{left:418px!important;top:92px!important;height:180px!important}
+html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%!important;height:50%!important}   /* Works With cards: a tall photo no longer covers "This product" over a two-line name */
 </style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=7">

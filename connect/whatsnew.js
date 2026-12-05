@@ -1,11 +1,12 @@
-/* What's New (Settings > What's new on the SHP page, and in each app's settings).
+/* What's New (Notifications > What's new on the SHP page; Settings has a row that opens it).
    Only new features and bigger changes, newest first; small fixes and polish stay out.
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
+     'shp:<place>'           SHP page: social, ann (Notifications), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-05', t: 'Notifications', s: 'The bell is now Notifications: announcements and What\'s new in one place, with pills on top to switch.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Simpler Back and logo', s: 'Back goes to the page you were on before, not a section of the same page. The Vivint logo takes you to the app\'s home page, then to the Dashboard. Apps always open on their home page, and the Dashboard has no Back.', go: 'pitch:home' },
   { d: '2026-12-05', t: '3D Home automations, live', s: 'Arm Stay or Away, Welcome home, a stove fire and a break-in now play out device by device with a caption for each step, Vivint monitoring calling over the Smart Hub and your phone, and Smart Deter walkers in the driveway and backyard.', go: 'pitch:3d' },
   { d: '2026-12-05', t: 'Double-tap to zoom', s: 'Double-tap any page in the Dashboard, Fast Pitch or Fast Recruit to zoom in; the menus stay put, and Zoom out (or another double-tap) goes back.', go: 'shp:settings' },

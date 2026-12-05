@@ -606,7 +606,7 @@
     var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
     var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
     var items = [
-      { k: 'ann', n: 'Announcements', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'links', n: 'Quick links', go: go('links') },
@@ -1068,7 +1068,7 @@
           return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
             + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
         }).join('') + '</div></div>'
-      + '<div class="shpn-rbot">' + btn('shpn-rann', 'Announcements', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1126,7 +1126,7 @@
   /* new announcements: a count on the bell (the Dashboard keeps shpc_annn) */
   function annBadge() { if (!rail) return; var n = 0; try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
     var b = rail.querySelector('.shpn-rann'), i = b && b.querySelector('.shpn-rbdg'); if (!i) return; var t = n ? (n > 9 ? '9+' : String(n)) : '';
-    if (i.textContent !== t) { i.textContent = t; b.setAttribute('aria-label', 'Announcements' + (n ? ', ' + n + ' new' : '')); railCache(); } }
+    if (i.textContent !== t) { i.textContent = t; b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); railCache(); } }
   /* drag an app up or down the bar to reorder it (a tap still opens it); the Dashboard's tiles follow the same order */
   function railDrag() {
     var box = rail.querySelector('.shpn-rscr') || rail.querySelector('.shpn-rapps'), d = null, ate = 0, as = 0;
