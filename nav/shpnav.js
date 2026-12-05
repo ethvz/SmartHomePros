@@ -823,8 +823,16 @@
     var di = duoIn();
     if (!rail) { H.style.removeProperty('--shpn-dz'); H.style.removeProperty('--shpn-rz'); return; }
     var cur = parseFloat(H.style.getPropertyValue('--shpn-rz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
-    var n = 2 * Math.max(h('.shpn-rtop'), h('.shpn-rbot')) + h('.shpn-rapps'); if (!n) return;
-    var f = Math.max(.7, Math.min(di ? 1.15 : 1, (innerHeight - 48) / n)), z = f.toFixed(3);
+    var ap = rail.querySelector('.shpn-rapps'), tp = rail.querySelector('.shpn-rtop'), bt = rail.querySelector('.shpn-rbot');
+    var n = h('.shpn-rapps'); if (!n || !tp || !bt) return;
+    /* the apps stay centred; the bell sits as far below Calendar as each app's icon sits below the name above it (and the
+       back button as far above Dashboard), so the bar reads as one even column */
+    var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(vis), g = 14;
+    if (A.length > 1) { var i1 = A[1].querySelector('svg'); if (i1) g = (i1.getBoundingClientRect().top - A[0].getBoundingClientRect().bottom) / cur; }
+    var off = function (box) { var e = [].slice.call(box.children).filter(vis), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(); return (box === bt ? q.top - r.top : r.bottom - q.bottom) / cur; };
+    var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2;
+    var zb = (H2 - (innerHeight - br.bottom)) / (n / 2 + Math.max(0, g - off(bt)) + br.height / cur), zt = (H2 - tr.top) / (n / 2 + Math.max(0, g - off(tp)) + tr.height / cur);
+    var f = Math.max(.7, Math.min(di ? 1.15 : 1, zb, zt)), z = f.toFixed(3);
     if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
     var d = di ? Math.max(1, f).toFixed(3) : '';
     if (!d) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); } else if (H.style.getPropertyValue('--shpn-dz') !== d) H.style.setProperty('--shpn-dz', d);
@@ -1094,7 +1102,10 @@
     /* swap the early copy for the live bar only once the live one's photo has decoded, so the bar never flickers (nav/shpnav.css
        keeps the live bar hidden under the copy until then) */
     var swapped = false, swap = function () { if (swapped) return; swapped = true;
-      [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre'); };
+      [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre'); requestAnimationFrame(refit); };
+    /* (the bar's fit is measured again once its live buttons show and the font has loaded: at first they may not be laid out yet) */
+    var refit = function () { if (H.classList.contains('shpn-railon')) duoZoom(); };
+    setTimeout(refit, 700); try { document.fonts.ready.then(refit); } catch (e) {}
     var im = rail.querySelector('.shpn-rme img');
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
