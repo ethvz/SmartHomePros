@@ -940,5 +940,261 @@ def test_star_checklist_row_for_a_gone_flow_closes(page):
     assert names(page) == ['One'] and page.evaluate(f"FR.flows.has('{one}', '{A}')")
 
 
+# ---------- Task 5: the menu's switcher and tools ----------
+
+# the first of these you can see and reach: the hamburger (the side bar's on iPads and computers, the corner's on iPhones), and with the
+# menu open its close button (the menu's own X, or on iPhones the corner hamburger, which turns into an X)
+SEEN = """(sel => [...document.querySelectorAll(sel)].find(el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  return r.width > 0 && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight && el.contains(document.elementFromPoint(x, y)); }))"""
+BURGER = SEEN + "('.shpn-rmenu, .shpn-corner .shpn-burger')"
+CLOSER = SEEN + "('.dw .dw-x, .shpn-rmenu, .shpn-corner .shpn-burger')"
+DWF = "document.querySelector('.dw .dw-flow')"
+EDL = "document.querySelector('.dw .dw-edl')"
+
+
+def open_menu(page):
+    try: page.wait_for_function(f"!!{BURGER}", timeout=4000)   # (iPhone sideways: the corner steps aside while a page scrolls, back once it stops)
+    except Exception: raise AssertionError('a hamburger on screen')
+    tap(page, BURGER); idle(page, 600)
+    assert page.evaluate("document.querySelectorAll('.dw').length") == 1 and page.evaluate("FR.get('ui')") == 'menu'
+
+
+def close_menu(page):
+    assert page.evaluate(f"!!{CLOSER}"), 'a close button on screen'
+    tap(page, CLOSER); idle(page, 900)
+    assert page.evaluate("!document.querySelector('.dw')")
+
+
+def menu_label(page):
+    return page.evaluate(f"{DWF}.querySelector('.dw-ft').textContent.trim()")
+
+
+def editing(page):
+    """The line above the tools, or None when it is not shown."""
+    return page.evaluate(f"(() => {{ const e = {EDL}; return e && e.offsetParent ? e.textContent.trim() : null; }})()")
+
+
+def menu_switcher(page):
+    tap(page, DWF)
+    assert is_open(page), 'the switcher opened from the menu'
+
+
+def menu_pick(page, name):
+    menu_switcher(page); tap(page, row(name)); idle(page, 500)
+
+
+def menu_keys(page):
+    """The section keys the menu lists (one per row star)."""
+    return page.evaluate("[...document.querySelectorAll('.dw .dw-st')].map(b => b.dataset.fk)")
+
+
+def menu_tap(page, js):
+    """Tap something in the menu's list, scrolled into view first."""
+    page.evaluate(f"{js}.scrollIntoView({{ block: 'center' }})"); page.wait_for_timeout(150); tap(page, js)
+
+
+def show_starred(page):
+    tap(page, "document.querySelector('.dw .dw-seg [data-f=\"fav\"]')"); page.wait_for_timeout(200)
+
+
+def test_menu_switcher_label_matches_button(page):
+    make_flows(page, ('First meeting', [A]), ('Second meeting', [B, A2]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    assert menu_label(page) == label(page) == 'All Sections'
+    assert editing(page) == 'Editing First meeting', editing(page)
+    assert page.evaluate(f"{DWF}.getAttribute('aria-haspopup')") == 'menu'
+    menu_switcher(page)
+    assert menu_rows(page) == ['All sections', 'First meeting', 'Second meeting', 'New custom flow'], menu_rows(page)
+    assert checked(page, 'All sections') == 'true'
+    z = page.evaluate("[getComputedStyle(document.querySelector('.cfm')).zIndex, getComputedStyle(document.querySelector('.dw')).zIndex].map(Number)")
+    assert z[0] > z[1], ('the list sits above the menu', z)
+    page.keyboard.press('Escape'); assert closed(page)
+    assert page.evaluate("!!document.querySelector('.dw')") and page.evaluate("FR.get('ui')") == 'menu', 'closing the list leaves the menu open'
+    menu_switcher(page)
+    tap(page, "document.querySelector('.dw .shpn-dwb span')")       # (a tap elsewhere in the menu: its title, Fast Recruit)
+    assert closed(page), 'a tap outside the list closes it'
+    assert page.evaluate("!!document.querySelector('.dw')") and page.evaluate("FR.get('ui')") == 'menu', 'and leaves the menu open'
+    close_menu(page)
+    pick(page, 'Second meeting')
+    open_menu(page)
+    assert menu_label(page) == label(page) == 'Second meeting'
+    assert editing(page) is None, 'the label names the flow: no Editing line'
+    menu_switcher(page)
+    assert checked(page, 'Second meeting') == 'true' and checked(page, 'All sections') == 'false'
+
+
+def test_pick_in_menu_redraws_list_then_plays_on_close(page):
+    make_flows(page, ('A', [A]), ('B', [B]))
+    goto(page, PAGES[0])
+    open_menu(page); show_starred(page)
+    assert menu_keys(page) == [A]
+    menu_pick(page, 'B')
+    assert closed(page) and page.evaluate("document.querySelectorAll('.dw').length") == 1, 'the list closes, the menu stays'
+    assert menu_keys(page) == [B], 'the list redraws for B straight away'
+    assert menu_label(page) == 'B' and editing(page) is None
+    assert page.evaluate("FR.flows.selected().name") == 'B'
+    assert page.evaluate("FR.get('flow')") == 'off', 'the page behind changes when the menu closes'
+    menu_switcher(page)
+    assert checked(page, 'B') == 'true', 'the list ticks the flow about to play'
+    page.keyboard.press('Escape'); assert closed(page)
+    close_menu(page); idle(page, 500)
+    assert page.evaluate("FR.get('flow')") == 'on'
+    assert page.evaluate("FR.flows.playing().name") == 'B'
+    assert label(page) == 'B'
+    assert page.evaluate("FR.snapshot().page") == board_name(PAGES[1]), 'B starts at its first section'
+
+
+def test_pick_in_menu_on_home_only_selects(page):
+    make_flows(page, ('One', [A]), ('Two', [B]))
+    assert on_home(page)
+    open_menu(page)
+    menu_pick(page, 'Two')
+    assert menu_label(page) == 'All Sections' and editing(page) == 'Editing Two'
+    close_menu(page); idle(page, 500)
+    assert page.evaluate("FR.get('flow')") == 'off' and on_home(page)
+    assert page.evaluate("FR.flows.selected().name") == 'Two'
+    assert label(page) == 'Two', 'Home names the flow'
+
+
+def test_pick_all_sections_in_menu_leaves_flow_in_place(page):
+    make_flows(page, ('One', [A, A2]))
+    goto(page, A)
+    pick(page, 'One')
+    assert page.evaluate("FR.get('flow')") == 'on'
+    open_menu(page)
+    menu_pick(page, 'All sections'); idle(page, 600)
+    assert page.evaluate("!document.querySelector('.dw')"), 'the menu closes'
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'off' and s['section'] == sec_name(A), s
+    assert label(page) == 'All Sections'
+    assert page.evaluate("FR.flows.selected().name") == 'One'
+
+
+def test_menu_row_star_toggles_directly_with_two_flows(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    tap(page, "document.querySelector('.dw .dw-seg [data-f=\"all\"]')")
+    st = f"document.querySelector('.dw .dw-st[data-fk=\"{A2}\"]')"
+    menu_tap(page, st)
+    assert not is_open(page) and closed(page), 'no checklist in the menu'
+    assert page.evaluate(f"FR.flows.has('{one}', '{A2}')") and not page.evaluate(f"FR.flows.has('{two}', '{A2}')")
+    assert page.evaluate(f"[{st}.classList.contains('on'), {st}.getAttribute('aria-pressed')]") == [True, 'true']
+    assert page.evaluate(f"FR.flows.list()[1].favs") == [B], 'Two is untouched'
+    tap(page, st)
+    assert not page.evaluate(f"FR.flows.has('{one}', '{A2}')")
+    assert page.evaluate(f"{st}.classList.contains('on')") is False
+
+
+def test_tools_act_on_selected_flow_when_not_playing(page):
+    make_flows(page, ('A', [A]), ('B', [B]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    assert editing(page) == 'Editing A'
+    tap(page, "document.querySelector('.dw .dw-seg [data-f=\"all\"]')")
+    tap(page, "document.querySelector('.dw .dw-ed')")
+    assert page.evaluate("document.querySelector('.dw').classList.contains('edit')")
+    menu_tap(page, f"document.querySelector('.dw .dw-grp[data-fn=\"{PAGES[0]}\"] .dw-all')")
+    fl = page.evaluate("FR.flows.list()")
+    assert set(KEYS[PAGES[0]]) <= set(fl[0]['favs']), fl[0]
+    assert fl[1]['favs'] == [B], ('B is untouched', fl[1])
+    assert toast_text(page).endswith(' added to A'), toast_text(page)
+    assert page.evaluate("FR.get('flow')") == 'off'
+
+
+def test_clear_empties_only_this_flow(page):
+    make_flows(page, ('A', [A, A2]), ('B', [B, A]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    tap(page, "document.querySelector('.dw .dw-ed')")
+    clr = "document.querySelector('.dw .dw-reset')"
+    assert page.evaluate(f"{clr}.textContent") == 'Clear'
+    tap(page, clr)
+    assert page.evaluate(f"[{clr}.textContent, {clr}.classList.contains('arm')]") == ['Tap to confirm', True]
+    assert page.evaluate("FR.flows.list()[0].favs") == [A, A2], 'the first tap only asks'
+    tap(page, clr)
+    fl = page.evaluate("FR.flows.list()")
+    assert fl[0]['favs'] == [] and fl[1]['favs'] == [B, A], fl
+    assert page.evaluate(f"{clr}.textContent") == 'Clear'
+    assert toast_text(page) == 'A cleared', toast_text(page)
+
+
+def test_empty_state_names_the_flow(page):
+    make_flows(page, ('A', []), ('B', [B]))
+    goto(page, PAGES[0])
+    open_menu(page); show_starred(page)
+    assert page.evaluate("document.querySelector('.dw .dw-empty b').textContent") == 'A is empty'
+
+
+def test_no_flows_hides_tools(page):
+    goto(page, PAGES[0])
+    open_menu(page)
+    assert menu_label(page) == 'Create Custom Flow'
+    assert page.evaluate(f"{DWF}.getAttribute('aria-haspopup')") == 'dialog'
+    assert page.evaluate("!document.querySelector('.dw .dw-tools').offsetParent"), 'no tools with no flow'
+    assert editing(page) is None
+    assert menu_keys(page), 'every section listed, to star'
+    tap(page, DWF); idle(page, 300)
+    assert page.evaluate("FR.get('ui')") == 'sheet' and page.evaluate("document.querySelector('.fname .fs-t').textContent") == 'New custom flow'
+    page.fill('.fsheet input', 'Fresh')
+    tap(page, CREATE); idle(page, 700)
+    assert page.evaluate("document.querySelectorAll('.dw.edit').length") == 1, 'the menu opens in Edit for the new flow'
+    assert menu_label(page) == 'All Sections' and editing(page) == 'Editing Fresh'
+    assert page.evaluate("!!document.querySelector('.dw .dw-tools').offsetParent")
+
+
+def test_new_flow_from_menu_switcher(page):
+    make_flows(page, ('One', [A]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    menu_pick(page, 'New custom flow'); idle(page, 300)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    page.fill('.fsheet input', 'Second')
+    tap(page, CREATE); idle(page, 700)
+    assert names(page) == ['One', 'Second'] and page.evaluate("FR.flows.selected().name") == 'Second'
+    assert page.evaluate("document.querySelectorAll('.dw.edit').length") == 1
+    assert editing(page) == 'Editing Second'
+    assert page.evaluate("FR.get('flow')") == 'off'
+
+
+def test_menu_flow_actions_redraw_the_menu(page):
+    make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    menu_switcher(page); tap(page, row('One') + ".parentNode.querySelector('.cfm-dots')")
+    tap(page, row('Delete')); tap(page, ARMED); idle(page, 400)
+    assert names(page) == ['Two']
+    assert page.evaluate("document.querySelectorAll('.dw').length") == 1, 'the menu stays'
+    assert editing(page) == 'Editing Two', editing(page)
+    menu_switcher(page)
+    assert menu_rows(page) == ['All sections', 'Two', 'New custom flow']
+    tap(page, row('Two') + ".parentNode.querySelector('.cfm-dots')"); tap(page, row('Rename')); idle(page, 300)
+    page.fill('.fsheet input', 'Deux')
+    tap(page, CREATE); idle(page, 700)
+    assert names(page) == ['Deux']
+    assert page.evaluate("document.querySelectorAll('.dw').length") == 1, 'back in the menu after Save'
+    assert editing(page) == 'Editing Deux'
+
+
+def test_edit_sections_from_dots_opens_menu_without_playing(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, A)
+    pick(page, 'One')
+    assert page.evaluate("FR.get('flow')") == 'on'
+    open_menu(page)
+    menu_switcher(page); tap(page, row('Two') + ".parentNode.querySelector('.cfm-dots')")
+    tap(page, row('Edit sections')); idle(page, 400)
+    assert page.evaluate("document.querySelectorAll('.dw').length") == 1, 'this menu redraws, no second one'
+    assert page.evaluate("document.querySelector('.dw').classList.contains('edit')")
+    assert page.evaluate("FR.flows.selected().id") == two
+    assert menu_keys(page) == [B], 'Two\'s sections'
+    assert menu_label(page) == 'All Sections' and editing(page) == 'Editing Two'
+    close_menu(page); idle(page, 500)
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'off' and s['section'] == sec_name(A), ('Two is not started; you stay where you were', s)
+    assert page.evaluate("FR.flows.selected().id") == two
+
+
 if __name__ == '__main__':
     main()

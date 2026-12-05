@@ -137,6 +137,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .cfm hr { height: 1px; margin: 6px 8px; border: 0; background: rgba(255,255,255,.1); }
   .cfm .cfm-q { margin: 0; padding: 10px 14px 12px; }
   .cfm button.arm { color: #ff5a4f; } .cfm button.arm .ci svg { stroke: #ff5a4f; }
+  .dw ~ .cfm { z-index: 100001; }   /* (opened from the menu's switcher: above the menu, under toasts) */
   .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] path { fill: #16191a !important; }
   .layer[data-fn="Main.dc.html"] .board svg[data-name="Ellipse 749"] { display: none !important; }
   /* "next section" button: a pulsing down arrow centred between the page arrows, on every section that has one below it.
@@ -904,6 +905,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .dw-pill.dw-flow svg path { fill: #fff !important; stroke: #fff; }
   .dw-pill.dw-flow .dw-chev { width: 9px; height: 15px; margin-left: 2px; } .dw-pill.dw-flow .dw-chev path { fill: none !important; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .dw-pill.dw-flow svg.dw-plus path { fill: none !important; }
+  .dw-pill.dw-flow { flex: 0 1 auto; min-width: 0; } .dw-pill.dw-flow .dw-chev { transform: rotate(90deg); }   /* (the switcher: it drops down) */
+  .dw-flow .dw-ft { min-width: 0; white-space: normal; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* (a long flow name: two lines at most, then …) */
   @media (hover: hover) { .dw-pill.dw-flow:hover { background: rgba(255,255,255,.08); } }
   .dw-pill:active, .dw-chip:active, .dw-u:active { transform: scale(.94); }
   @media (hover: hover) { .dw-pill:hover { background: rgba(255,255,255,.13); } }
@@ -980,7 +983,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .board nav[aria-label$=" sections"] a { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .fsheet.fask .fq-p { margin: 0; padding: 14px 18px 6px; color: rgba(255,255,255,.75); font: 500 14px/1.45 'Vivint Sans', Helvetica, Arial, sans-serif; }
   /* menu tools: show all / just the Custom flow, and Edit (drag to reorder) */
-  .dw-tools { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dw-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dw.noflow .dw-tools { display: none; }   /* (no flows yet: nothing for the tools to act on) */
+  .dw-edl { flex: 0 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.5); font: 600 13px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; } .dw-edl b { color: #fff; font-weight: 600; }
   .dw-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid transparent; }
   .dw-seg button { height: 26px; min-width: 40px; padding: 0 11px; border: 0; border-radius: 13px; background: none; color: rgba(255,255,255,.7); font: 700 11.5px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .04em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .25s ease, color .25s ease; }
   .dw-seg button svg { width: 13px; height: 13px; fill: rgb(var(--acr)); }
@@ -3518,13 +3523,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
   // the switcher: All sections, one row per flow (a tick on the playing one, its section count, its ⋯), then New custom flow (at 10 flows a
   // quiet line instead). Choosing a flow plays it (playFlow); All sections leaves the flow where you are, or on Home walks every page from
-  // the start. opts.onPick(id, or null for All sections) replaces that for a caller with its own idea of choosing (the menu's switcher).
+  // the start. opts.onPick(id, or null for All sections) replaces that for a caller with its own idea of choosing (the menu's switcher);
+  // opts.cur is the flow its tick goes on (null: All sections), for a caller whose choice plays later.
   function flowMenu(anchor, opts) {
     if (isOpenFrom(anchor)) { closeFlowMenu(); return; }
-    const pick = opts && opts.onPick;
-    let h = '<button type="button" role="menuitemradio" data-cfm="all" aria-checked="' + !FLOW + '">' + cfi('list') + '<span class="ct">All sections</span>' + CK + '</button>';
+    const pick = opts && opts.onPick, cur = opts && 'cur' in opts ? opts.cur : FLOW ? SEL : null;
+    let h = '<button type="button" role="menuitemradio" data-cfm="all" aria-checked="' + (cur == null) + '">' + cfi('list') + '<span class="ct">All sections</span>' + CK + '</button>';
     FLOWS.forEach(f => { const n = flowCount(f.id);
-      h += '<div class="cfm-r"><button type="button" role="menuitemradio" data-cfm="flow" data-id="' + esc2(f.id) + '" aria-checked="' + (FLOW && f.id === SEL) + '"><span class="ci"><i></i></span><span class="ct">' + esc2(f.name)
+      h += '<div class="cfm-r"><button type="button" role="menuitemradio" data-cfm="flow" data-id="' + esc2(f.id) + '" aria-checked="' + (f.id === cur) + '"><span class="ci"><i></i></span><span class="ct">' + esc2(f.name)
         + (n ? '<small>' + n + ' section' + (n === 1 ? '' : 's') + '</small>' : '') + '</span>' + CK + '</button><button type="button" class="cfm-dots" data-id="' + esc2(f.id) + '" aria-label="' + esc2(f.name) + ': more">' + DOTS + '</button></div>'; });
     h += cfmNew('data-cfm="new"');
     const m = cfmOpen(anchor, h, 'Flows'); document.documentElement.classList.add('cfm-on');
@@ -3547,10 +3553,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     m.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation(); const k = b.dataset.act, t = b.querySelector('.ct');
       if (k === 'del' && !b.classList.contains('arm')) { b.classList.add('arm'); t.textContent = 'Tap to confirm'; clearTimeout(b.__t); b.__t = setTimeout(() => { b.classList.remove('arm'); t.textContent = 'Delete'; }, 3000); haptic('select'); return; }
       clearTimeout(b.__t); closeFlowMenu(); haptic(k === 'del' ? 'strong' : 'select');
-      if (k === 'edit') { if (FLOW && id !== SEL) exitFlowHere(); selectFlow(id); if (validFavs().length) openEdit(); else openAdd(); }
-      else if (k === 'rename') renameSheet(id);
+      const dw = menuEl;   // (from the menu's own switcher: that menu redraws for the change, rather than a second one opening)
+      if (k === 'edit') { if (dw && dw.__edit) { dw.__edit(id); return; } if (FLOW && id !== SEL) exitFlowHere(); selectFlow(id); if (validFavs().length) openEdit(); else openAdd(); }
+      else if (k === 'rename') renameSheet(id, dw && dw.__back);
       else if (k === 'dup') { const c = duplicateFlow(id); toast(c ? 'Copied as ' + c.name : FLOW_MAX + ' flows is the most'); }
-      else { const n = f.name; deleteFlow(id); toast(n + ' deleted'); } });
+      else { const n = f.name; deleteFlow(id); toast(n + ' deleted'); }
+      if (dw && dw === menuEl && dw.__redraw) dw.__redraw(); });
   }
   function closeFlowMenu(now) {
     document.documentElement.classList.remove('cfm-on'); const ms = document.querySelectorAll('.cfm'); if (!ms.length) return;
@@ -3561,11 +3569,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   addEventListener('hashchange', () => closeFlowMenu());
   // choose a flow and play it: on a page, stay on the section on screen if the flow has it, else go to the flow's first section; from Home,
   // its start. A flow with nothing in it yet opens the menu in Edit mode to add sections. (Choosing another flow while one plays rebuilds
-  // the page for the new one: selectFlow only swaps the data.)
-  function playFlow(id) {
+  // the page for the new one: selectFlow only swaps the data.) aid: the section to judge by instead of the one on screen (a section tapped
+  // in the menu just after choosing a flow there).
+  function playFlow(id, aid) {
     if (!flowById(id)) return; selectFlow(id); const S = segs();
     if (!S.length) { if (FLOW) exitFlowHere(); openAdd(); return; }
-    const a = !onHome() && current && currentAid(), ab = a && P.artboards[a], sx = ab && secList(ab.board)[ab.section || 0];
+    const a = aid || (!onHome() && current && currentAid()), ab = a && P.artboards[a], sx = ab && secList(ab.board)[ab.section || 0];
     let si = sx ? S.findIndex(g => g.fn === ab.board && g.ids.indexOf(sx.sid) >= 0) : -1;
     const sid = si < 0 ? S[si = 0].ids[0] : sx.sid;
     if (!FLOW) { FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); }
@@ -3580,7 +3589,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const inp = sh.querySelector('input'), ok = sh.querySelector('.fs-done'), check = () => { ok.disabled = !inp.value.trim(); };
     inp.addEventListener('input', check); check();
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); ok.click(); } });
-    sh.addEventListener('click', e => { if (e.target.closest('.fs-x, .fs-back') || e.target.classList.contains('fs-scrim')) { closeSheet(); return; }
+    sh.addEventListener('click', e => { if (e.target.closest('.fs-x, .fs-back') || e.target.classList.contains('fs-scrim')) { closeSheet(); if (o.cancel) o.cancel(); return; }
       if (e.target.closest('.fs-done') && !ok.disabled) { haptic('select'); o.done(inp.value); } });
     setTimeout(() => { try { inp.focus({ preventScroll: true }); if (o.value) inp.select(); } catch (e) {} }, 60);
     return sh;
@@ -3607,9 +3616,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const m = cfmOpen(b1, FLOWS.map(f => '<button type="button" role="menuitemradio" data-id="' + esc2(f.id) + '" aria-checked="' + (f.id === src) + '"><span class="ci"><i></i></span><span class="ct">' + esc2(f.name) + '</span>' + CK + '</button>').join(''), 'Copy of');
       m.addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (!r) return; e.stopPropagation(); haptic('select'); src = r.dataset.id; set(true); closeFlowMenu(); }); });
   }
-  function renameSheet(id) {
+  // back: from the menu's switcher, reopens the menu as it was once the sheet closes (a sheet always closes the menu)
+  function renameSheet(id, back) {
     const f = flowById(id); if (!f) return;
-    nameSheet({ title: 'Rename flow', value: f.name, ok: 'Save', done: v => { if (renameFlow(id, v)) { closeSheet(); updateFlowCount(); } } });
+    nameSheet({ title: 'Rename flow', value: f.name, ok: 'Save', cancel: back, done: v => { if (renameFlow(id, v)) { closeSheet(); updateFlowCount(); if (back) back(); } } });
   }
   function startFlow() {
     const S = segs();
@@ -3803,7 +3813,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function openEdit() { closeSheet(); if (menuEl) closeMenu(true); openMenu(false, { filter: 'fav', edit: true }); }
   // every section in the app, grouped by page — tick several, add them all at once (they join the end of the flow)
   // no sections in the flow yet: the menu, every section showing, to star some
-  function openAdd() { closeSheet(); if (menuEl) closeMenu(true); openMenu(false, { filter: 'all', edit: true }); toast('Tap ☆ on sections, or Select all, to build your Custom flow'); }
+  const ADD_HINT = 'Tap ☆ on sections, or Select all, to build your Custom flow';
+  function openAdd() { closeSheet(); if (menuEl) closeMenu(true); openMenu(false, { filter: 'all', edit: true }); toast(ADD_HINT); }
   function openJump() {
     const items = flowItems(); let last = -1, body = '';
     const a = currentAid(), ab = a && P.artboards[a], sx = ab && secList(ab.board)[ab.section || 0];
@@ -4184,7 +4195,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   };
   function closeMenu(instant) {
     if (!menuEl) return; const m = menuEl, x = menuX; menuEl = null; menuX = null; clearInterval(m.__iv); if (m.__off) m.__off();
-    if (m.__changed && FLOW) setTimeout(() => { try { flowRefresh(); } catch (e) {} }, 60);
+    // a flow chosen in the menu's switcher plays now (an empty one doesn't, and leaves any flow playing); else an edited flow rebuilds
+    const on = m.__on;
+    if (on !== m.__was) setTimeout(() => { try { if (on && flowCount(on)) playFlow(on); else if (FLOW) exitFlowHere(); } catch (e) {} }, 60);
+    else if (m.__changed && FLOW) setTimeout(() => { try { flowRefresh(); } catch (e) {} }, 60);
     if (instant) { m.remove(); if (x) x.remove(); uiSync(); return; }
     m.classList.remove('drag'); m.classList.remove('on'); m.querySelector('.dw-panel').style.removeProperty('--tx');
     setTimeout(() => { m.remove(); if (x) x.remove(); }, 420); uiSync();
@@ -4201,11 +4215,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const m = document.createElement('div'); m.className = 'dw' + (opts.edit ? ' edit' : ''); m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menu');
     m.innerHTML = '<div class="dw-scrim"></div><div class="dw-panel"><div class="dw-head">'
       + '<button type="button" class="dw-pill dw-home' + (curFn === 'Main.dc.html' ? ' on' : '') + '">' + DW_ICON.home + 'Recruit home</button>'
-      + (FLOW ? '<button type="button" class="dw-pill dw-flow dw-allsec">All Sections' + '<svg class="dw-chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg>' + '</button></div>'   // (in the flow: back to every page, staying where you are)
-              : validFavs().length ? '<button type="button" class="dw-pill dw-flow">' + DW_ICON.star + 'Custom flow' + '<svg class="dw-chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg>' + '</button></div>'
-              : '<button type="button" class="dw-pill dw-flow dw-create">Create Custom Flow<svg class="dw-plus" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg></button></div>')
-      + '<div class="dw-in"><div class="dw-tools"><div class="dw-seg" role="tablist" aria-label="Show"><button type="button" data-f="all">All</button><button type="button" data-f="fav" aria-label="Custom flow only">' + SVG_STAR + '<span class="dw-n"></span></button></div>'
-      + '<button type="button" class="dw-reset">Reset</button><button type="button" class="dw-ed">' + PENI + '<span>Edit</span></button></div>'
+      + '<button type="button" class="dw-pill dw-flow"></button></div>'   // (the flow switcher: drawFlow fills it)
+      + '<div class="dw-in"><div class="dw-tools"><div class="dw-edl"></div><div class="dw-seg" role="tablist" aria-label="Show"><button type="button" data-f="all">All</button><button type="button" data-f="fav" aria-label="Custom flow only">' + SVG_STAR + '<span class="dw-n"></span></button></div>'
+      + '<button type="button" class="dw-reset">Clear</button><button type="button" class="dw-ed">' + PENI + '<span>Edit</span></button></div>'
       + '<div class="dw-main"><div class="dw-list"></div><div class="dw-pv" role="button" aria-label="Open this section"><div class="bar"></div><div class="cap"><span></span><b>Open' + DW_ICON.go + '</b></div></div></div>'
       + '<div class="dw-foot">' + (window.SHPC ? '<button type="button" class="dw-u dw-app" data-shpc-switch title="Switch app" aria-label="Switch app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button>' : '') + '<button type="button" class="dw-u dw-social" title="Social media" aria-label="Social media">' + DW_ICON.social + '<span>Social media</span></button>'
       + '<button type="button" class="dw-u dw-vid" title="Video Library" aria-label="Video Library">' + DW_ICON.vid + '<span>Video Library</span></button>'
@@ -4216,9 +4228,22 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const X = document.createElement('button'); X.type = 'button'; X.className = 'dw-x'; X.setAttribute('aria-label', 'Close menu'); X.innerHTML = '<i></i><i></i><i></i>';
     const pn = m.querySelector('.dw-panel'), head = m.querySelector('.dw-head'), inn = m.querySelector('.dw-in'), list = m.querySelector('.dw-list'), pv = m.querySelector('.dw-pv'), cap = pv.querySelector('.cap span'), bar = pv.querySelector('.bar');
     let all = [], rows = [], grps = [];
+    // ---- the flow switcher at the top: the same words as the page's flow button (the playing flow, or All Sections; Create Custom Flow with
+    // no flows), opening the same list. A flow chosen here is selected at once and plays when the menu closes (__on: what will be playing,
+    // __was: what was when it opened). The tools act on the selected flow; while none plays a line says which ("Editing First meeting").
+    m.__was = m.__on = FLOW ? SEL : null;
+    const CHEV = '<svg class="dw-chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg>', PLUS = '<svg class="dw-plus" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';
+    const drawFlow = () => {
+      if (m.__on && !flowById(m.__on)) m.__on = null; if (!FLOW) m.__was = null;   // (a flow deleted meanwhile, or the flow left)
+      const none = !FLOWS.length, f = flowById(m.__on), t = none ? 'Create Custom Flow' : f ? f.name : 'All Sections', b = m.querySelector('.dw-flow'), s = selFlow(), ed = m.querySelector('.dw-edl');
+      b.innerHTML = none ? '<span class="dw-ft">' + t + '</span>' + PLUS : DW_ICON.star + '<span class="dw-ft">' + esc2(t) + '</span>' + CHEV;
+      b.setAttribute('aria-haspopup', none ? 'dialog' : 'menu'); b.setAttribute('aria-label', pgfAria(none ? 'create' : 'flow', t));
+      m.classList.toggle('noflow', none);
+      const line = !none && !f && s; ed.style.display = line ? '' : 'none'; ed.innerHTML = line ? 'Editing <b>' + esc2(s.name) + '</b>' : '';
+    };
     // ---- the list: pages (in your order), each with its sections on a progress line; a star on every section adds it to the flow
     const render = () => {
-      const O = mord(), fav = MFILT === 'fav';
+      const O = mord(), fav = MFILT === 'fav' && FLOWS.length > 0;   // (no flows: every section, to star)
       all = [];
       const html = O.pages.map(fn => {
         const B = P.boards[fn]; if (!B) return '';
@@ -4231,14 +4256,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
               + '<button type="button" class="dw-s' + (x.aid === curAid ? ' cur' : '') + (fn === curFn && ci >= 0 && i <= ci ? ' done' : '') + (x.ph ? ' soon' : '') + '" data-aid="' + x.aid + '" data-k="' + k + '"><i></i><span>' + esc(x.name) + '</span></button>'
               + '<button type="button" class="dw-st' + (on ? ' on' : '') + '" data-fk="' + favKey(fn, sid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your Custom flow' : 'Add to your Custom flow') + '">' + SVG_STAR + '</button></div>'; }).join('') + '</div></div>';
       }).join('');
-      list.innerHTML = html || '<div class="dw-empty">' + SVG_STAR + '<b>Your Custom flow is empty</b><span>Tap the star on any section to add it.</span><button type="button" class="dw-showall">Show all sections</button></div>';
+      list.innerHTML = html || '<div class="dw-empty">' + SVG_STAR + '<b>' + (selFlow() ? esc2(selFlow().name) + ' is empty' : 'Your Custom flow is empty') + '</b><span>Tap the star on any section to add it.</span><button type="button" class="dw-showall">Show all sections</button></div>';
       rows = [...list.querySelectorAll('.dw-s')]; grps = [...list.querySelectorAll('.dw-grp')];
       rows.forEach((b, i) => b.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; held = true; show(i); bar.classList.remove('run'); }));
       m.querySelectorAll('.dw-seg button').forEach(b => { const on = b.dataset.f === MFILT; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
       const n = validFavs().length, nn = m.querySelector('.dw-n'); nn.textContent = n || ''; nn.style.display = n ? '' : 'none';
       frames.forEach(f => f.remove()); frames.clear(); const kk = k; k = -1; pv.style.visibility = all.length ? '' : 'hidden';
       if (all.length && kk >= 0) show(Math.min(kk, all.length - 1));
-      requestAnimationFrame(rails);
+      requestAnimationFrame(rails); drawFlow();
     };
     // size and place: a slim card down the left, a little shorter than the page; the list scrolls, the preview sits under it
     const lay = () => {
@@ -4280,40 +4305,58 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     list.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { held = false; bar.classList.add('run'); play(); } });
     const start = () => { const c = list.querySelector('.dw-s.cur') || list.querySelector('.dw-grp.here .dw-pt'); if (c) list.scrollTop = Math.max(0, c.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight * 0.35);
       const ci = rows.findIndex(b => b.classList.contains('cur')); pageAt = ci >= 0 ? all[ci].fn : midPage(); if (all.length) show(ci >= 0 ? ci : range(pageAt)[0]); play(); };
-    const goTo = aid => { m.__changed = false; closeMenu(true); if (overlay) closeOverlay(true); go(aid, 'dissolve', 0.3, 'ease-out'); };
+    // play: a section was tapped, so a flow just chosen here starts there (if it has that section; else at its start). Not Recruit home.
+    const goTo = (aid, play) => { const on = m.__on, moved = on !== m.__was; m.__changed = false; m.__on = m.__was; closeMenu(true); if (overlay) closeOverlay(true);
+      if (moved && play && on && flowCount(on)) { playFlow(on, aid); return; }
+      if (moved && FLOW) endFlow(false);
+      go(aid, 'dissolve', 0.3, 'ease-out'); };
+    const editOn = () => { m.classList.add('edit'); m.querySelector('.dw-ed span').textContent = 'Done'; setTimeout(rails, 300); };
+    const redraw = () => { const sy = list.scrollTop; render(); list.scrollTop = sy; };
+    // the switcher's choice: a flow is selected and the list redraws for it (an empty one: Edit, every section showing, to add some); on a
+    // page it plays when the menu closes, on Home it is only selected. All sections closes the menu and leaves the flow where you are.
+    const pickFlow = id => {
+      if (id == null) { m.__changed = false; m.__on = m.__was; closeMenu(true); if (FLOW) exitFlowHere(); return; }
+      if (!flowById(id)) return;
+      selectFlow(id); m.__changed = true; if (!onHome()) m.__on = id;
+      if (!flowCount(id)) { MFILT = 'all'; editOn(); toast(ADD_HINT); }
+      render(); start();
+    };
+    // from a flow's ⋯ in this menu's switcher: Edit sections selects that flow here, in Edit (without playing it: a flow playing that
+    // isn't this one is left when the menu closes); Delete and Duplicate redraw; Rename's sheet comes back to this menu
+    m.__edit = id => { m.__on = id === m.__was ? id : null; selectFlow(id); const has = flowCount(id) > 0; MFILT = has ? 'fav' : 'all'; editOn(); render(); start(); if (!has) toast(ADD_HINT); };
+    m.__redraw = redraw;
+    m.__back = () => { if (!menuEl) openMenu(false, { edit: m.classList.contains('edit') }); };
     m.addEventListener('click', e => {
       e.stopPropagation(); if (performance.now() - (m.__nc || 0) < 350) return;
       const t = e.target.closest('button, .dw-scrim, .dw-pv'); if (!t) return;
       if (t.classList.contains('dw-scrim')) { closeMenu(); return; }
       if (t.classList.contains('dw-st')) { const [fn, sid] = [fnOf(t.dataset.fk), t.dataset.fk.slice(fnOf(t.dataset.fk).length + 1)]; toggleFav(fn, sid); m.__changed = true;
         const on = isFav(fn, sid); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
-        const n = validFavs().length, nn = m.querySelector('.dw-n'); nn.textContent = n || ''; nn.style.display = n ? '' : 'none';
+        const n = validFavs().length, nn = m.querySelector('.dw-n'); nn.textContent = n || ''; nn.style.display = n ? '' : 'none'; drawFlow();   // (the first star makes "My flow")
         if (MFILT === 'fav' && !on) { const sy = list.scrollTop; render(); list.scrollTop = sy; if (all.length) show(0); } return; }
       if (t.dataset.f) { if (t.dataset.f !== MFILT) { MFILT = t.dataset.f; try { localStorage.setItem('fr_mfilt', MFILT); } catch (er) {} haptic('select'); render(); list.classList.remove('sw'); void list.offsetWidth; list.classList.add('sw'); start(); } return; }
       // Edit: a page's sections all in (or all out) of the flow
       if (t.classList.contains('dw-all')) { const fn = t.dataset.fn, ids = mord().secs[fn] || [], allOn = ids.every(sid => isFav(fn, sid));
         if (allOn) FAVS = FAVS.filter(k => fnOf(k) !== fn); else ids.forEach(sid => addFav(favKey(fn, sid)));
-        saveFavs(); syncStars(); updateFlowCount(); m.__changed = true; haptic('select');
-        toast(allOn ? 'Removed ' + pageName(fn) + ' from Custom flow' : '★ All of ' + pageName(fn) + ' added to Custom flow');
-        const sy = list.scrollTop; render(); list.scrollTop = sy; return; }
-      // Edit: empty the flow (tap twice: the first tap asks)
-      if (t.classList.contains('dw-reset')) { if (!t.classList.contains('arm')) { t.classList.add('arm'); t.textContent = 'Tap to confirm'; clearTimeout(t.__t); t.__t = setTimeout(() => { t.classList.remove('arm'); t.textContent = 'Reset'; }, 3000); haptic('select'); return; }
-        clearTimeout(t.__t); t.classList.remove('arm'); t.textContent = 'Reset'; FAVS = []; saveFavs(); syncStars(); updateFlowCount(); m.__changed = true; haptic('strong'); toast('Custom flow cleared');
-        const sy = list.scrollTop; render(); list.scrollTop = sy; return; }
+        saveFavs(); syncStars(); updateFlowCount(); m.__changed = true; haptic('select'); const nm = (selFlow() || {}).name || 'Custom flow';
+        toast(allOn ? 'Removed ' + pageName(fn) + ' from ' + nm : '★ All of ' + pageName(fn) + ' added to ' + nm);
+        redraw(); return; }
+      // Edit: Clear empties the selected flow, only that one (tap twice: the first tap asks)
+      if (t.classList.contains('dw-reset')) { if (!t.classList.contains('arm')) { t.classList.add('arm'); t.textContent = 'Tap to confirm'; clearTimeout(t.__t); t.__t = setTimeout(() => { t.classList.remove('arm'); t.textContent = 'Clear'; }, 3000); haptic('select'); return; }
+        clearTimeout(t.__t); t.classList.remove('arm'); t.textContent = 'Clear'; FAVS = []; saveFavs(); syncStars(); updateFlowCount(); m.__changed = true; haptic('strong'); toast(((selFlow() || {}).name || 'Custom flow') + ' cleared');
+        redraw(); return; }
       if (t.classList.contains('dw-showall')) { MFILT = 'all'; try { localStorage.setItem('fr_mfilt', MFILT); } catch (er) {} render(); start(); return; }
       if (t.classList.contains('dw-ed')) { const on = !m.classList.contains('edit'); m.classList.toggle('edit', on); t.querySelector('span').textContent = on ? 'Done' : 'Edit'; haptic('select'); requestAnimationFrame(rails); setTimeout(rails, 300); return; }
       if (m.classList.contains('edit') && (t.classList.contains('dw-s') || t.classList.contains('dw-pt'))) return;   // (editing: rows move, they don't open)
-      if (t.classList.contains('dw-pv')) { if (all[k]) goTo(all[k].x.aid); return; }
+      if (t.classList.contains('dw-pv')) { if (all[k]) goTo(all[k].x.aid, true); return; }
       if (t.classList.contains('dw-home')) { const a = firstAid('Main.dc.html'); if (a) goTo(a); else closeMenu(); return; }
-      if (t.classList.contains('dw-create')) { MFILT = 'all'; m.classList.add('edit'); m.querySelector('.dw-ed span').textContent = 'Done'; render(); haptic('select'); toast('Tap ☆ on sections, or Select all, to build your Custom flow'); setTimeout(rails, 300); return; }
-      if (t.classList.contains('dw-allsec')) { m.__changed = false; closeMenu(true); exitFlowHere(); return; }
-      if (t.classList.contains('dw-flow')) { m.__changed = false; closeMenu(true); startFlow(); return; }
+      if (t.classList.contains('dw-flow')) { haptic('select'); if (!FLOWS.length) newFlowSheet(); else flowMenu(t, { onPick: pickFlow, cur: m.__on }); return; }
       if (t.classList.contains('dw-social')) { savePos(); location.href = 'social.html'; return; }
       if (t.classList.contains('dw-vid')) { m.__changed = false; closeMenu(true); VL.open(); return; }
       if (t.classList.contains('dw-dl')) { OFFL.start(); return; }
       if (t.classList.contains('dw-fb')) { closeMenu(true); FB.feedback(); return; }
       if (t.classList.contains('dw-wn')) { closeMenu(true); FB.news(); return; }
-      if (t.dataset.aid) goTo(t.dataset.aid);
+      if (t.dataset.aid) goTo(t.dataset.aid, true);
     });
     // ---- Edit: drag the six dots to move a page (among the pages) or a section (within its page)
     let mv = null;
@@ -4336,7 +4379,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const O = mord(), slot = (arr, shown) => { const set = new Set(shown); let j = 0; return arr.map(x => set.has(x) ? shown[j++] : x); };
       if (d.el.classList.contains('dw-grp')) O.pages = slot(O.pages, [...list.querySelectorAll('.dw-grp')].map(g => g.dataset.fn));
       else { const fn = d.el.closest('.dw-grp').dataset.fn; O.secs[fn] = slot(O.secs[fn], [...d.el.parentElement.querySelectorAll('.dw-row')].map(r => r.dataset.sid)); }
-      saveMord(); groupFavs(); saveFavs(); m.__changed = true; const sy = list.scrollTop; render(); list.scrollTop = sy; };
+      saveMord(); groupFavs(); saveFavs(); m.__changed = true; redraw(); };
     // (followed on the whole window: the finger often leaves the list, and moving the row loses the pointer capture)
     addEventListener('pointermove', mvMove, true); addEventListener('pointerup', drop, true); addEventListener('pointercancel', drop, true);
     m.__off = () => { removeEventListener('pointermove', mvMove, true); removeEventListener('pointerup', drop, true); removeEventListener('pointercancel', drop, true); };
