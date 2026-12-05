@@ -3136,7 +3136,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a name: trimmed, at most 24 characters, and a number added when another flow has it already ("First meeting 2"); '' when nothing is left.
   // A character here is a whole one (an emoji counts as one): a name is never cut between the two halves of an emoji, since the account
   // refuses a record holding half of one and sync would quietly stop (any stray half already in a name is dropped too)
-  const cutName = (s, n) => Array.from(String(s)).filter(c => c.length > 1 || c < '\uD800' || c > '\uDFFF').slice(0, n).join('');
+  // ...and where the browser can tell, a character is what the person sees as one: a flag or a family emoji is several joined parts and is never cut between them
+  const nameSeg = (() => { try { return new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) { return null; } })();
+  const cutName = (s, n) => { s = Array.from(String(s)).filter(c => c.length > 1 || c < '\uD800' || c > '\uDFFF');
+    return (nameSeg ? Array.from(nameSeg.segment(s.join('')), g => g.segment) : s).slice(0, n).join(''); };
   const uniqName = (name, list, exceptId) => { const base = cutName(String(name == null ? '' : name).trim(), NAME_MAX).trim(); if (!base) return '';
     const taken = n => list.some(f => f.id !== exceptId && f.name.toLowerCase() === n.toLowerCase());
     let n = base; for (let i = 2; taken(n); i++) n = cutName(base, NAME_MAX - String(i).length - 1).trim() + ' ' + i; return n; };
@@ -3212,13 +3215,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function adoptFlows(flows, t) {
     const was = SEL; FLOWS = flows; cloudT = t; try { localStorage.setItem('fr_flowt', String(t)); } catch (e) {}
     pointAt(flowById(was) || FLOWS[0] || null); FSRC = 'local'; saveFlows(true);
-    if (FLOW && SEL !== was) exitFlowHere();
+    if (FLOW && SEL !== was) exitFlowHere(true);
     try { syncStars(); updateFlowCount(); } catch (e) {} }
   setTimeout(cloudGet, 1200);
   // ask the browser to keep this app's storage, then fill in from the database if the faster copies were cleared
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
   kvIDB(FLOWSK).then(v => { const r = FSRC === 'local' ? null : flowsParse(v);
-    if (r) { let s = null; try { s = localStorage.getItem(FSELK); } catch (e) {} FLOWS = r.flows; pointAt(flowById(s) || FLOWS[0] || null); FSRC = 'local'; if (!cloudT) cloudT = r.t; try { syncStars(); updateFlowCount(); } catch (e) {} }
+    if (r) { let s = null; try { s = localStorage.getItem(FSELK); } catch (e) {} FLOWS = r.flows; pointAt(flowById(s) || FLOWS[0] || null); FSRC = 'local'; if (!cloudT) cloudT = r.t; CARRIED = false; lsFlag(CARRYK, false);   /* (a real saved record, not a carried-over flow: it is weighed against the account by its date like any other) */ try { syncStars(); updateFlowCount(); } catch (e) {} }
     else if (FSRC === 'none') return kvIDB(FAVK).then(a => { a = favParse(a); if (a && a.length && !FLOWS.length) { FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: null }]; CARRIED = true; lsFlag(CARRYK, true); pointAt(FLOWS[0]); try { syncStars(); updateFlowCount(); } catch (e) {} } });
   }).then(() => { if (FLOWS.length) saveFlows(true); }).catch(() => {});   // (quietly: local storage, the cookie and the account hold the same flows)
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
@@ -3620,7 +3623,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // Safari's address bar only change the height a little or while typing (and the name sheets aren't lists), so they don't close it
   let cfmW = innerWidth, cfmH = innerHeight;
   addEventListener('resize', () => { const w = innerWidth, h = innerHeight, ae = document.activeElement, typing = !!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName));
-    const moved = w !== cfmW || (Math.abs(h - cfmH) > 120 && !typing); cfmW = w; cfmH = h; if (moved && document.querySelector('.cfm')) closeFlowMenu(true); });
+    const o = document.querySelector('.cfm:not(.out)'), inSheet = !!(o && o._anchor && o._anchor.closest && o._anchor.closest('.fsheet'));   /* (a list opened from a sheet, like Copy of: the keyboard sliding away must not shut it) */
+    const moved = w !== cfmW || (Math.abs(h - cfmH) > 120 && !typing && !inSheet); cfmW = w; cfmH = h; if (moved && document.querySelector('.cfm')) closeFlowMenu(true); });
   // choose a flow and play it: on a page, stay on the section on screen if the flow has it, else go to the flow's first section; from Home,
   // its start. A flow with nothing in it yet opens the menu in Edit mode to add sections. (Choosing another flow while one plays rebuilds
   // the page for the new one: selectFlow only swaps the data.) aid: the section to judge by instead of the one on screen (a section tapped
@@ -3642,7 +3646,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sh.classList.add('fc', 'fname');
     const inp = sh.querySelector('input'), ok = sh.querySelector('.fs-done'), check = () => { ok.disabled = !inp.value.trim(); };
     // (24 whole characters, the way names are kept: maxlength would count an emoji as two; not while a word is still being composed)
-    const fit = () => { if (Array.from(inp.value).length > NAME_MAX) inp.value = cutName(inp.value, NAME_MAX); };
+    const fit = () => { const v = cutName(inp.value, NAME_MAX); if (v !== inp.value) inp.value = v; };
     inp.addEventListener('input', e => { if (!e.isComposing) fit(); check(); }); inp.addEventListener('compositionend', () => { fit(); check(); }); check();
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); ok.click(); } });
     sh.addEventListener('click', e => { if (e.target.closest('.fs-x, .fs-back') || e.target.classList.contains('fs-scrim')) { closeSheet(); if (o.cancel) o.cancel(); return; }
@@ -3683,16 +3687,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     FLOW = true; ssSet('fr_flow', '1'); document.documentElement.classList.add('flow'); FR.set('flow', 'on', 'start'); try { haptic('select'); } catch (e) {}
     flowGoSeg = 0; go(aidOf(S[0].fn, S[0].ids[0]), 'dissolve', 0.35, 'ease-out');
   }
-  function endFlow(goHome) {
+  function endFlow(goHome, keepSheet) {
     FLOW = false; ssSet('fr_flow', null); ssSet('fr_seg', null); document.documentElement.classList.remove('flow'); FR.set('flow', 'off', goHome ? 'exit to Home' : 'exit');
     Object.keys(flowTops).forEach(k => delete flowTops[k]);
-    closeSheet(); drawFlowBar();
+    if (!keepSheet) closeSheet(); drawFlowBar();   // (keepSheet: flows arriving from another device don't shut what you are typing in)
     if (goHome) { const aid = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home'); if (aid) go(aid, 'dissolve', 0.3, 'ease-out'); }
   }
   // leave the flow but stay put: the same section, on the full page
-  function exitFlowHere() {
-    const a = current && currentAid(); endFlow(false);
-    if (a) go(a, 'dissolve', 0.3, 'ease-out'); else endFlow(true);
+  function exitFlowHere(keepSheet) {
+    const a = current && currentAid(); endFlow(false, keepSheet);
+    if (a) go(a, 'dissolve', 0.3, 'ease-out'); else endFlow(true, keepSheet);
   }
   // after the flow is edited: rebuild the view, staying on the section you were on if it's still in the flow
   function flowRefresh() {

@@ -118,6 +118,64 @@ def run_one(pw, test, size):
         try: b.close()
         except Exception: pass
 
+# ---------- after the first release: four small gaps ----------
+
+def _idb_real_record(p):
+    # local storage lost the flows but kept an old star list (so start-up carries a flow over), while the database still has the real record
+    rec = {'v': 1, 't': int(time.time() * 1000) + 10**6, 'flows': [{'id': 'm1', 'name': 'Mine one', 'favs': [A], 'mord': None}, {'id': 'm2', 'name': 'Mine two', 'favs': [B], 'mord': None}]}
+    p.evaluate("""v => new Promise(res => { const rq = indexedDB.open('fast-recruit', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+      rq.onsuccess = () => { const tx = rq.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, 'fr_flows'); tx.oncomplete = () => { rq.result.close(); res(); }; }; })""", json.dumps(rec))
+    seed(p, {'fr_favs': [A]})
+    stub_prefs(p, ACCT, hold=True)
+
+
+@before(_idb_real_record)
+def test_database_real_record_is_not_a_carried_flow(page):
+    page.wait_for_function("() => FR.flows.list().length === 2", timeout=5000)
+    assert names(page) == ['Mine one', 'Mine two']
+    assert page.evaluate("localStorage.getItem('fr_fcarry')") is None, 'a real saved record is not a carried-over flow'
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    page.evaluate("__cloudRelease()"); idle(page, 1500)
+    assert names(page) == ['Mine one', 'Mine two'], 'newer than the account: this device keeps its flows'
+    page.evaluate(f"FR.flows.toggle('m1', '{A2}')"); page.wait_for_timeout(1500)
+    assert page.evaluate("window.__cloud.fr_flows.flows.map(f => f.name)") == ['Mine one', 'Mine two'], 'and the next change sends them to the account'
+
+
+def test_names_keep_joined_emoji_whole(page):
+    fam, flag = '\U0001F468‍\U0001F469‍\U0001F467', '\U0001F1FA\U0001F1F8'
+    if not page.evaluate("typeof Intl.Segmenter === 'function'"): return
+    assert page.evaluate("n => FR.flows.create(n).name", 'x' * 23 + fam) == 'x' * 23 + fam, 'a family emoji is one character'
+    assert page.evaluate("n => FR.flows.create(n).name", 'y' * 24 + flag) == 'y' * 24
+    assert page.evaluate("n => FR.flows.create(n).name", 'z' * 23 + flag + 'q') == 'z' * 23 + flag, 'a flag is never cut in half'
+
+
+def test_copy_of_list_survives_the_keyboard_leaving(page):
+    make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, PAGES[0])
+    open_switcher(page); tap(page, row('New custom flow')); page.wait_for_timeout(400)
+    vs = dict(page.viewport_size)
+    page.focus('.fsheet input')
+    page.set_viewport_size({'width': vs['width'], 'height': vs['height'] - 300}); page.wait_for_timeout(300)   # (the keyboard comes up)
+    page.evaluate("document.querySelector('.fsheet .dw-seg button:nth-child(2)').click()"); page.wait_for_timeout(300)
+    assert is_open(page), 'Copy of opens its list'
+    page.evaluate("document.activeElement && document.activeElement.blur()")
+    page.set_viewport_size(vs); page.wait_for_timeout(500)                                                    # (and slides away)
+    assert is_open(page), 'the list stays open when the keyboard leaves'
+
+
+@before(lambda p: (seed(p, {'fr_flows': {'v': 1, 't': 1000, 'flows': [{'id': 'mine', 'name': 'Mine', 'favs': [A, B], 'mord': None}]}, 'fr_fsel': 'mine'}),
+                   stub_prefs(p, {'fr_flows': {'v': 1, 't': int(time.time() * 1000) + 10**6, 'flows': [{'id': 'other', 'name': 'Other', 'favs': [B], 'mord': None}]}}, hold=True)))
+def test_flows_from_another_device_leave_an_open_sheet(page):
+    go_home(page); press_flow_button(page)
+    assert page.evaluate("FR.get('flow')") == 'on'
+    page.evaluate("document.querySelector('.fsheet') && 0"); open_switcher(page); tap(page, row('New custom flow')); page.wait_for_timeout(400)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    page.evaluate("__cloudRelease()")
+    page.wait_for_function("() => FR.flows.list()[0].name === 'Other'", timeout=5000); page.wait_for_timeout(900)
+    assert page.evaluate("FR.get('flow')") == 'off', 'the flow that was playing is gone, so it stops'
+    assert page.evaluate("!!document.querySelector('.fsheet:not(.closing)')"), 'what you had open stays open'
+
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('-k', default=''); ap.add_argument('--size', default='1180x820')
