@@ -838,11 +838,11 @@
     var d = di ? Math.max(1, f).toFixed(3) : '';
     if (!d) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); } else if (H.style.getPropertyValue('--shpn-dz') !== d) H.style.setProperty('--shpn-dz', d);
   }
-  /* iPhone Duo, open: the four apps, Contacts and Calendar scroll in a list under the Dashboard, 3 at a time, fading out at its
+  /* iPhone Duo, open and held sideways: the four apps, Contacts and Calendar scroll in a list under the Dashboard, 3 at a time, fading out at its
      top and bottom; it opens with this app's own button in view */
   function duoList() {
     var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return;
-    if (!duoIn()) { if (sc.style.height) sc.style.height = ''; return; }
+    if (!duoIn() || innerHeight > innerWidth) { if (sc.style.height) sc.style.height = ''; sc.__dl = 0; return; }   /* (held sideways only: upright there is room for all of them) */
     var it = [].slice.call(sc.children).filter(function (e) { return e.offsetHeight; }); if (it.length < 4) { sc.style.height = ''; return; }
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
     var hh = it[0].offsetHeight * 3 + g * 2 + pd * 2 + 'px'; if (sc.style.height !== hh) sc.style.height = hh;

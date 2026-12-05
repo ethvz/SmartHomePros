@@ -6,7 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
-  { d: '2026-12-04', t: 'Side bar list on the Duo', s: 'Opened up, the iPhone Duo\'s side bar scrolls the apps, Contacts and Calendar three at a time, under the Dashboard.', go: 'shp:settings' },
+  { d: '2026-12-04', t: 'Side bar list on the Duo', s: 'Opened up, the iPhone Duo\'s side bar held sideways scrolls the apps, Contacts and Calendar three at a time, under the Dashboard.', go: 'shp:settings' },
   { d: '2026-12-04', t: 'iPhone Duo', s: 'Closed, the apps look like iPhone with bigger buttons; opened up, they turn into the iPad layout with the side bar, a touch bigger.', go: 'shp:settings' },
   { d: '2026-12-04', t: 'Admin dashboard', s: 'Admin is now the Admin dashboard: live tiles, every page and section in one list you can flip from most to least used, who shares which social posts, divisions side by side and new accounts.', go: 'shp:insights', lv: 1 },
   { d: '2026-12-03', t: 'Dates read from pictures', s: 'Add a flyer with a date on it to a new announcement and the date fills in by itself, so it goes on the calendar too. Change or clear it before posting.', go: 'shp:newann', lv: 1 },
