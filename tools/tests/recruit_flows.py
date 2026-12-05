@@ -681,5 +681,197 @@ def test_long_name_fits(page):
     assert not ov(words, q['pills']), ('clear of the section star and Sales rules', q)
 
 
+# ---------- Task 4: the section star adds to one or several flows ----------
+
+def star(page):
+    """The star of the section on screen, the one you can see: its copy in the header on an upright iPhone, else the page's own
+    (iPhones sideways show it in the bottom row)."""
+    return "document.querySelector('#phdr .ph-fav .fstar')" if pph(page) else f"{CUR}.querySelector('section.frcur > .favpin > .favw > .fstar')"
+
+
+def star_on(page):
+    return page.evaluate(f"(() => {{ const b = {star(page)}; return [b.classList.contains('on'), b.getAttribute('aria-pressed')]; }})()")
+
+
+def toast_text(page):
+    return page.evaluate("(document.querySelector('.ftoast') || {}).textContent || ''")
+
+
+def is_open(page):
+    return page.evaluate("!!document.querySelector('.cfm:not(.out)')")
+
+
+def checked(page, name):
+    return page.evaluate(f"{row(name)}.getAttribute('aria-checked')")
+
+
+def list_box(page):
+    return page.evaluate("(() => { const r = document.querySelector('.cfm:not(.out)').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, innerWidth, innerHeight]; })()")
+
+
+def test_first_star_creates_my_flow(page):
+    goto(page, A)
+    assert names(page) == []
+    tap(page, star(page)); idle(page, 200)
+    assert not is_open(page), 'no flows: no list, the star acts at once'
+    assert names(page) == ['My flow']
+    assert page.evaluate("FR.flows.selected().favs") == [A]
+    assert star_on(page) == [True, 'true']
+    assert toast_text(page) == '★ Added to My flow · 1 section', toast_text(page)
+
+
+def test_one_flow_star_toggles_directly(page):
+    fid, = make_flows(page, ('My flow', [B]))
+    goto(page, A)
+    tap(page, star(page)); idle(page, 200)
+    assert not is_open(page) and closed(page), 'one flow: no list'
+    assert page.evaluate(f"FR.flows.has('{fid}', '{A}')")
+    assert star_on(page) == [True, 'true']
+    assert toast_text(page) == '★ Added to My flow · 2 sections', toast_text(page)
+    tap(page, star(page)); idle(page, 200)
+    assert not is_open(page)
+    assert not page.evaluate(f"FR.flows.has('{fid}', '{A}')")
+    assert star_on(page) == [False, 'false']
+    assert toast_text(page) == 'Removed from My flow · 1 left', toast_text(page)
+
+
+def test_two_flows_star_opens_checklist(page):
+    make_flows(page, ('First meeting', [A]), ('Second meeting', [B]))
+    goto(page, A)
+    was = page.evaluate(L)
+    tap(page, star(page))
+    assert is_open(page), 'two flows: the star opens the checklist'
+    assert page.evaluate("FR.get('ui')") == 'quickmenu'
+    assert menu_rows(page) == ['First meeting', 'Second meeting', 'New custom flow'], menu_rows(page)
+    assert page.evaluate("[...document.querySelectorAll('.cfm:not(.out) [data-id]')].every(b => b.getAttribute('role') === 'menuitemcheckbox')")
+    assert checked(page, 'First meeting') == 'true' and checked(page, 'Second meeting') == 'false'
+    assert page.evaluate("!!document.querySelector('.cfm:not(.out) hr')"), 'a line above New custom flow'
+    assert page.evaluate(L) == was, 'opening the list changes nothing'
+    b = list_box(page)
+    assert b[0] >= 0 and b[1] >= 0 and b[2] <= b[4] and b[3] <= b[5], ('the list sits on screen', b)
+    tap(page, row('New custom flow')); idle(page, 300)
+    assert closed(page)
+    assert page.evaluate("document.querySelector('.fname .fs-t').textContent") == 'New custom flow'
+
+
+def test_checklist_toggles_several_and_stays_open(page):
+    ids = make_flows(page, ('First meeting', [A]), ('Second meeting', [B]), ('College athletes', []))
+    has = f"{json.dumps(ids)}.map(id => FR.flows.has(id, '{A}'))"
+    goto(page, A)
+    tap(page, star(page)); assert is_open(page)
+    tap(page, row('Second meeting'))
+    assert is_open(page), 'the list stays open after a row'
+    assert checked(page, 'Second meeting') == 'true'
+    assert toast_text(page) == '★ Added to Second meeting · 2 sections', toast_text(page)
+    tap(page, row('College athletes'))
+    assert is_open(page) and checked(page, 'College athletes') == 'true'
+    assert toast_text(page) == '★ Added to College athletes · 1 section', toast_text(page)
+    tap(page, row('First meeting'))
+    assert is_open(page) and checked(page, 'First meeting') == 'false'
+    assert toast_text(page) == 'Removed from First meeting', toast_text(page)
+    assert page.evaluate(has) == [False, True, True]
+    assert star_on(page) == [False, 'false'], 'the star follows the selected flow (First meeting)'
+    tap(page, star(page))                                    # the star again: closes it
+    assert closed(page) and page.evaluate("FR.get('ui')") == 'none'
+    tap(page, star(page)); assert is_open(page)
+    page.mouse.click(page.viewport_size['width'] * 0.3, page.viewport_size['height'] * 0.5)
+    assert closed(page), 'a tap outside closes it'
+    assert page.evaluate(has) == [False, True, True], 'the outside tap changed nothing'
+
+
+def test_star_checklist_at_ten(page):
+    make_flows(page, *[(f'Flow {i}', [A] if i % 2 else []) for i in range(10)])
+    goto(page, A)
+    tap(page, star(page)); assert is_open(page)
+    assert menu_rows(page) == [f'Flow {i}' for i in range(10)], menu_rows(page)
+    assert page.evaluate("document.querySelector('.cfm:not(.out) .cfm-q').textContent") == '10 flows is the most'
+    b = list_box(page)
+    assert b[1] >= 0 and b[3] <= b[5], ('the list stays on screen', b)
+    page.evaluate(f"{row('Flow 9')}.scrollIntoView({{ block: 'nearest' }})")   # (a list taller than the screen scrolls inside itself)
+    tap(page, row('Flow 9'))
+    assert checked(page, 'Flow 9') == 'false' and is_open(page)
+
+
+def test_star_filled_follows_selected_flow(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    goto(page, A)
+    assert star_on(page) == [True, 'true']
+    page.evaluate(f"FR.flows.select('{two}')"); page.wait_for_timeout(100)
+    assert star_on(page) == [False, 'false']
+    tap(page, star(page)); tap(page, row('One'))             # a flow that isn't selected: the star stays as it is
+    assert star_on(page) == [False, 'false']
+    tap(page, row('Two'))                                    # the selected one: the star fills
+    assert star_on(page) == [True, 'true']
+    page.keyboard.press('Escape'); assert closed(page)
+    page.evaluate(f"FR.flows.select('{one}')"); page.wait_for_timeout(100)
+    assert star_on(page) == [False, 'false'], 'One no longer has it'
+
+
+def test_uncheck_playing_flow_on_screen_section(page):
+    sid = A.split('#')[1]
+    make_flows(page, ('One', [A, A2, B]), ('Two', [A]))
+    goto(page, A)
+    pick(page, 'One')
+    assert page.evaluate("FR.flows.playing().name") == 'One' and page.evaluate("FR.snapshot().section") == sec_name(A)
+    tap(page, star(page)); assert is_open(page)
+    assert checked(page, 'One') == 'true' and checked(page, 'Two') == 'true'
+    tap(page, row('One')); idle(page, 200)
+    assert checked(page, 'One') == 'false' and is_open(page)
+    assert star_on(page) == [False, 'false']
+    s = page.evaluate("FR.snapshot()")
+    assert s['flow'] == 'on' and s['section'] == sec_name(A), ('the section stays on screen for now', s)
+    page.keyboard.press('Escape'); assert closed(page)
+    page.wait_for_timeout(3300)
+    assert page.evaluate(f"{CUR}.querySelector('.board nav a[href=\"#sec-{sid}\"]').classList.contains('fdrop')"), 'it leaves the side menu after 3 seconds'
+    goto(page, A2); idle(page, 900)
+    on_screen = page.evaluate(f"[...{CUR}.querySelectorAll('section[id^=\"sec-\"]')].map(s => s.id.slice(4))")
+    assert page.evaluate("FR.get('flow')") == 'on' and sid not in on_screen, ('then it leaves the flow', on_screen)
+    assert page.evaluate("FR.flows.playing().favs") == [A2, B]
+
+
+def test_hold_star_opens_edit(page):
+    make_flows(page, ('One', [A]), ('Two', []))
+    goto(page, A)
+    if pph(page): return   # (upright iPhone: the page's star is hidden and its header copy has no hold, as before)
+    p = page.evaluate(f"(() => {{ const r = {star(page)}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    page.mouse.move(*p); page.mouse.down(); page.wait_for_timeout(700); page.mouse.up(); idle(page, 400)
+    assert page.evaluate("FR.get('ui')") == 'menu', 'holding the star opens Edit'
+    assert not is_open(page), 'and not the checklist'
+
+
+def test_header_and_page_menu_stars_use_same_rule(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', []))
+    goto(page, A)
+    vis = star(page)
+    tap(page, vis); assert is_open(page)
+    assert page.evaluate(f"document.querySelector('.cfm:not(.out)')._anchor === {vis}"), 'the list drops from the star you tapped'
+    tap(page, row('Two')); assert checked(page, 'Two') == 'true'
+    page.keyboard.press('Escape'); assert closed(page)
+    assert page.evaluate(f"FR.flows.has('{two}', '{A}')")
+    # the page menu that drops from the header's page title: its row stars follow the same rule
+    chev = f"[...{CUR}.querySelectorAll('.board .hchev')].find(c => c.getBoundingClientRect().width > 0 && c.closest('p.hot').textContent.trim() === {json.dumps(board_name(PAGES[0]))})"
+    if not page.evaluate(f"!!{chev}"):
+        assert pph(page), 'only upright iPhones have no page titles in the header'
+        return
+    tap(page, chev); idle(page, 300)
+    assert page.evaluate("!!document.querySelector('.pmenu')")
+    fv = f"document.querySelector('.pmenu .pm-fv[data-sid=\"{A2.split('#')[1]}\"]')"
+    tap(page, fv); assert is_open(page), 'two flows: the page menu star opens the checklist'
+    assert page.evaluate(f"document.querySelector('.cfm:not(.out)')._anchor === {fv}")
+    assert checked(page, 'One') == 'false' and checked(page, 'Two') == 'false'
+    tap(page, row('One'))
+    assert page.evaluate(f"FR.flows.has('{one}', '{A2}')") and is_open(page)
+    assert page.evaluate("!!document.querySelector('.pmenu')"), 'the page menu stays open under the list'
+    assert page.evaluate(f"{fv}.classList.contains('on')"), 'its star fills: One is selected'
+    page.keyboard.press('Escape'); assert closed(page)
+    assert page.evaluate("!!document.querySelector('.pmenu')"), 'Escape closes the list first'
+    page.evaluate(f"FR.flows.remove('{two}')"); page.wait_for_timeout(100)
+    tap(page, fv); idle(page, 200)
+    assert not is_open(page), 'one flow: the page menu star toggles at once'
+    assert not page.evaluate(f"FR.flows.has('{one}', '{A2}')")
+    assert not page.evaluate(f"{fv}.classList.contains('on')")
+    assert toast_text(page) == 'Removed from One · 1 left', toast_text(page)
+
+
 if __name__ == '__main__':
     main()
