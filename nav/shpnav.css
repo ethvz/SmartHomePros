@@ -725,7 +725,8 @@ html.shpn-pitch.shpn-railon:not(.pp) #gTitle { translate: 0 var(--fsat, 0px); }
    Closed: the iPhone layout with the menu buttons 10% bigger. The system's column down the right edge (camera, clock)
    can't be drawn in; it takes its colour from the page's right edge, so a thin black strip there makes it the app's black. */
 html.shp-duo-in { --shpn-rw: 84px; }
-html.shp-duo-in .shpn-rail > :is(.shpn-rtop, .shpn-rapps, .shpn-rbot), html.shp-duo-in body > :is(.shpn-rtg, .shpn-rlg) { zoom: var(--shpn-dz, 1); }
+html.shpn-hasrail .shpn-rail > :is(.shpn-rtop, .shpn-rapps, .shpn-rbot) { zoom: var(--shpn-rz, 1); }
+html.shp-duo-in body > :is(.shpn-rtg, .shpn-rlg) { zoom: var(--shpn-dz, 1); }
 html.shp-duo-out .shpn-corner > .shpn-burger { scale: 1.1; transform-origin: right center; }   /* (grows away from the logo beside it) */
 .shpn-duoedge { position: fixed; top: 0; right: 0; bottom: 0; width: 4px; background: #000; z-index: 2147483600; pointer-events: none; }
 .shpn-duoedge[hidden] { display: none; }

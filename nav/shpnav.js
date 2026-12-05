@@ -816,13 +816,18 @@
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
-  /* iPhone Duo, open: a wider bar (84) with buttons up to 15% bigger, as big as the screen's height allows (--shpn-dz) */
+  /* the bar's buttons fit the screen's height (--shpn-rz, from 70% up): an iPad keeps them at 100% when there is room; the opened
+     iPhone Duo makes them up to 15% bigger (and its floating show / Back / Vivint row too: --shpn-dz). A short screen (the Duo
+     held sideways) shrinks them instead of letting the bell run into Calendar */
   function duoZoom() {
-    if (!duoIn() || !rail) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); return; }
-    var cur = parseFloat(H.style.getPropertyValue('--shpn-dz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
+    var di = duoIn();
+    if (!rail) { H.style.removeProperty('--shpn-dz'); H.style.removeProperty('--shpn-rz'); return; }
+    var cur = parseFloat(H.style.getPropertyValue('--shpn-rz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
     var n = 2 * Math.max(h('.shpn-rtop'), h('.shpn-rbot')) + h('.shpn-rapps'); if (!n) return;
-    var z = Math.max(1, Math.min(1.15, (innerHeight - 48) / n)).toFixed(3);
-    if (H.style.getPropertyValue('--shpn-dz') !== z) H.style.setProperty('--shpn-dz', z);
+    var f = Math.max(.7, Math.min(di ? 1.15 : 1, (innerHeight - 48) / n)), z = f.toFixed(3);
+    if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
+    var d = di ? Math.max(1, f).toFixed(3) : '';
+    if (!d) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); } else if (H.style.getPropertyValue('--shpn-dz') !== d) H.style.setProperty('--shpn-dz', d);
   }
   function railSync() {
     RW = duoIn() ? 84 : 76;
