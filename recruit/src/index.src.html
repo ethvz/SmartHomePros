@@ -4577,15 +4577,17 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   setInterval(() => { try { homeLogo(); } catch (e) {} try { if (current && current.layer) fitNavTrack(current.layer); } catch (e) {} }, 500);   // (also keeps the side list centred when a page is rebuilt)
   addEventListener('resize', () => { try { homeLogo(); } catch (e) {} });   // (was stuck inside the comment above)
-  // Create Custom Flow (Home's pill and each page's link) sits on the footer line: its centre level with the corner Vivint logo
+  // Create Custom Flow (Home's pill and each page's link) and the corner Vivint wordmark sit on the footer line: their centres level with the side bar's bottom button
   // (iPads, phones held sideways; upright phones have neither). --cfy is the drop in design pixels, measured, so it holds at any size.
   // Called as soon as a page is laid out (before it shows), not only on the timer, so the row never drops after a page lands.
   // The last value also goes on #frame, so a page built later starts from it before its own measure.
   function alignFlowRow(only) {
     if (!only && busy) return;   // (not while a page slides in: the timer would measure it mid-move)
-    const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rmenu' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');
+    const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rme' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');   // (iPads: the footer line is the side bar's bottom button, your photo; its height is the same with the bar hidden)
     const lr = !off && lg.getBoundingClientRect(), cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
     if (!cy) frame.style.removeProperty('--cfy');
+    // side bar hidden: the corner Vivint wordmark (nav/shpnav.css puts it bottom left) on the same footer line
+    const rl = document.querySelector('body > .shpn-rlg'); if (cy && rl && rl.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) nudgeVar(rl, '--fy', rl, r => r.top + r.height / 2, cy);
     (only ? [only] : document.querySelectorAll('.layer')).forEach(L => {
       if (!cy) { ['--cfy', '--cfx', '--cmy'].forEach(v => L.style.removeProperty(v)); return; }
       const ref = [...L.querySelectorAll('.board .pgflow, .board [data-name="Group 6504 hotspot"]')].find(e => e.offsetHeight); if (!ref) return;
