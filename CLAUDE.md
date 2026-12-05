@@ -10,6 +10,17 @@ Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
 shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
+## Dev branch (concept work)
+
+Check the branch first (`git rev-parse --abbrev-ref HEAD`). On `dev` (the worktree `.claude/worktrees/dev`, sessions like
+"SmartHomePros App (Dev)") work is concept work that needs more time before it goes live:
+- Never push, never merge into main, never publish the artifact, no What's New entry, no `sw.js` bump, until Ethan says to ship it.
+  Committing on `dev` locally is fine. `tools/git-sync.sh` brings GitHub's main into dev at each session start and each new
+  message and never pushes; the artifact Stop hook skips dev.
+- Preview locally from the worktree (its own `python3 -m http.server` port, not 8766 if that is taken).
+- To ship on request: from the main checkout, `git merge dev`, then the usual routine (build, sw bump, artifact, push, live check).
+On `main` everything ships and auto-pushes as described below.
+
 ## Layout
 
 - `index.html` - SHP page, called **Dashboard** in the app (labels, menus, settings): rep background photo, stories row (incentives / announcements), 4 app tiles

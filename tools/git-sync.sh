@@ -6,11 +6,25 @@
 # Pushing to main updates the live GitHub Pages site.
 cd "$(dirname "$0")/.." || exit 0
 mode="$1"
-# Only the main checkout syncs. Any other branch (the Dev session's worktree on `dev`, concept work) is left alone: no
-# auto-commit, no pull, no push. Those changes reach GitHub only when Ethan asks for them to be shipped.
-[ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ] || exit 0
-
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 say() { printf '{"systemMessage": "%s"}\n' "$1"; }
+# The Dev branch (`dev`, worktree .claude/worktrees/dev): concept work that never auto-pushes. Each session start and each
+# new message brings in what is new on GitHub's main (merged into dev, local only), so dev never falls behind; the end of a
+# turn does nothing (no auto-commit, no push). Dev reaches GitHub only when Ethan asks for it to be shipped.
+if [ "$branch" = "dev" ]; then
+  [ "$mode" = "pull" ] || exit 0
+  git fetch -q origin main 2>/tmp/shpc-sync.err || exit 0
+  git merge-base --is-ancestor origin/main HEAD 2>/dev/null && exit 0   # already up to date
+  if git merge -q --no-edit --autostash origin/main -m "Bring main into dev" >/tmp/shpc-sync.err 2>&1; then
+    say "Dev: brought in the latest from main."
+  else
+    git merge --abort 2>/dev/null
+    say "Dev: could not bring in main (the same lines changed on both). Ask Claude to merge main into dev."
+  fi
+  exit 0
+fi
+# Any other branch that is not main (feature branches, scratch worktrees) is left alone.
+[ "$branch" = "main" ] || exit 0
 
 pull() {
   if ! git pull --rebase --autostash -q origin main 2>/tmp/shpc-sync.err; then
