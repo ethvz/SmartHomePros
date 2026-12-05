@@ -42,7 +42,7 @@ shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn 
   app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the announcements bell
   (count of new ones from `shpc_annn`; opens All announcements, `embed=ann` / `shpcAnn`), then your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). On the Dashboard the bar replaces the header's
-  menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. Hide/show is a glass bubble just outside the
+  menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. The Dashboard's menu opens from the bar only: with the bar hidden the header shows no menu button (`html.shpn-home.shpn-hasrail .hbm`); phones keep theirs. Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
   full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
   Back steps through the exact places you were: in the app first (Pitch `fpCanBack`/`fpBack`: Products card, 3D close-up, Why We Win proof,
