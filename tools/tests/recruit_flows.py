@@ -1196,5 +1196,88 @@ def test_edit_sections_from_dots_opens_menu_without_playing(page):
     assert page.evaluate("FR.flows.selected().id") == two
 
 
+# ---------- Task 6: small robustness fixes ----------
+
+COOKIE = "(() => { const m = document.cookie.match(/(?:^|; )fr_favs=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; })()"
+
+
+def test_select_rewrites_the_star_cookie(page):
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    assert page.evaluate(COOKIE) == [A]
+    page.evaluate(f"FR.flows.select('{two}')")
+    assert page.evaluate(COOKIE) == [B], 'the cookie holds the newly selected flow\'s stars'
+    page.evaluate(f"FR.flows.select('{one}')")
+    assert page.evaluate(COOKIE) == [A]
+
+
+ACCT = {'fr_flows': {'v': 1, 't': 1000, 'flows': [{'id': 'acct', 'name': 'Account', 'favs': [B], 'mord': None}]}}
+
+
+@before(lambda p: stub_prefs(p, ACCT, hold=True))
+def test_star_before_first_account_read_keeps_account(page):
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    make_flows(page, ('Mine', [A]))                 # (a fresh device: a flow and a star before the account has answered)
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.__sets") == [], 'nothing is sent before the account has answered'
+    page.evaluate("__cloudRelease()"); idle(page, 1500)
+    assert page.evaluate("window.__cloud.fr_flows.flows.map(f => f.name)") == ['Account'], 'the account\'s flows are not overwritten'
+    assert names(page) == ['Account']
+
+
+@before(lambda p: stub_prefs(p, {}, hold=True))
+def test_star_before_first_account_read_is_sent_after(page):
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    make_flows(page, ('Mine', [A]))
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.__sets") == []
+    page.evaluate("__cloudRelease()")
+    page.wait_for_function("() => window.__sets.some(s => s[0] === 'fr_flows')", timeout=5000)
+    assert page.evaluate("window.__cloud.fr_flows.flows.map(f => f.name)") == ['Mine'], 'an empty account gets this device\'s flows'
+
+
+@before(_newer_elsewhere)
+def test_error_adopting_account_flows_is_logged(page):
+    logged = []
+    page.on('console', lambda m: m.type == 'error' and logged.append(m.text))
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    # a fault while taking in the account's record (not a network failure) must be reported, not passed off as offline: the app's own
+    # save of the adopted record throws once (its keys run v, flows, t; the stub's copy of the account's record runs v, t, flows)
+    page.evaluate("""() => { const js = JSON.stringify; JSON.stringify = function (v) { if (v && v.v === 1 && Object.keys(v)[1] === 'flows' && v.flows.some(f => f.id === 'other')) { JSON.stringify = js; throw new Error('boom'); } return js.apply(this, arguments); }; }""")
+    page.evaluate("__cloudRelease()"); idle(page, 900)
+    assert any('[FR]' in t for t in logged), logged
+    assert page.evaluate("FR.get('boot')") == 'ready'
+
+
+def test_pick_in_menu_while_flow_starts_from_home(page):
+    # Home with a flow on: only in the moment between starting a flow from Home and its first page arriving (go() ends the flow on any
+    # arrival at Home). A flow picked in the menu then is the one that plays, and the menu's label says so.
+    one, two = make_flows(page, ('One', [A]), ('Two', [B]))
+    assert on_home(page)
+    got = page.evaluate("""() => { const L = document.querySelector('.layer[data-fn="Main.dc.html"]');
+      L.querySelector('[data-name="Group 6504 hotspot"]').click();                         // start One
+      const on = [FR.get('flow'), FR.snapshot().page];
+      L.querySelector('[data-x="Menu button"]').click();                                   // the menu, still on Home
+      const t0 = performance.now(); while (performance.now() - t0 < 400) {}                // (past the menu's just-opened tap guard; the page can't change meanwhile)
+      document.querySelector('.dw .dw-flow').click();
+      [...document.querySelectorAll('.cfm:not(.out) [role^=menuitem]')].find(b => (b.querySelector('.ct') || b).firstChild.textContent.trim() === 'Two').click();
+      return on.concat([document.querySelector('.dw .dw-ft').textContent.trim()]); }""")
+    assert got[:2] == ['on', 'Home'], ('a flow on while Home is on screen', got)
+    assert got[2] == 'Two', ('the menu names the picked flow, not the old one', got)
+    page.evaluate("document.querySelector('.dw .dw-x').click()"); idle(page, 1200)
+    assert page.evaluate("FR.flows.playing() && FR.flows.playing().id") == two
+    assert page.evaluate("FR.snapshot().page") == board_name(PAGES[1]), 'Two plays from its start'
+
+
+def test_menu_row_stars_name_the_flow(page):
+    make_flows(page, ('Say "hi"', [A]))
+    goto(page, PAGES[0])
+    open_menu(page)
+    st = f"document.querySelector('.dw .dw-st[data-fk=\"{A2}\"]')"
+    assert page.evaluate(f"document.querySelector('.dw .dw-st[data-fk=\"{A}\"]').getAttribute('aria-label')") == 'In Say "hi"'
+    assert page.evaluate(f"{st}.getAttribute('aria-label')") == 'Add to Say "hi"'
+    menu_tap(page, st)
+    assert page.evaluate(f"{st}.getAttribute('aria-label')") == 'In Say "hi"', 'the name follows a tap'
+
+
 if __name__ == '__main__':
     main()

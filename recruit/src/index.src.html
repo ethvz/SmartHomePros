@@ -2913,6 +2913,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       return;
     }
     if (busy) return;
+    if (navPending) { navPending = null; clearTimeout(navTimer); }   // (last tap wins: a change that goes ahead just as an older queued one's wait ends drops that one, e.g. a flow picked in the menu while the flow started from Home was still waiting)
     if (current && current.board === t.board && !restore && !fresh) {
       const sc = scrollerOf(current.layer);
       if (sc) { const ca = currentAid(); if (ca && ca !== aid) stack.push({ board: t.board, aid: ca, top: sc.scrollTop, same: 1 }); sc.scrollTo({ top: rScroll(sc, sectionTop(t.board, t.section)), behavior: 'smooth' }); }   // (Back returns to the section you jumped from)
@@ -3120,20 +3121,32 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     keep(); if (quiet !== true) FSRC = 'local';
     const v = JSON.stringify({ v: 1, flows: FLOWS, t: cloudT });
     try { localStorage.setItem(FLOWSK, v); if (SEL) localStorage.setItem(FSELK, SEL); else localStorage.removeItem(FSELK); } catch (e) {}
-    try { document.cookie = 'fr_favs=' + encodeURIComponent(JSON.stringify(FAVS)) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
-    kvIDB(FLOWSK, v); if (quiet !== true) cloudPut(); }
+    favsCookie(); kvIDB(FLOWSK, v); if (quiet !== true) cloudPut(); }
+  // the selected flow's stars in the cookie (rewritten on every save and every change of selected flow)
+  function favsCookie() { try { document.cookie = 'fr_favs=' + encodeURIComponent(JSON.stringify(FAVS)) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} }
   const saveFavs = quiet => saveFlows(quiet);   // (both still called by name all over; each saves the whole record)
   const saveMord = () => saveFlows();
   // your flows follow your account to every device (nav/shpnav.js SHPPrefs: the SHP page's database, key fr_flows). Each save stamps the
   // time; on open the newer whole record wins. The account's old single flow (key fr_flow, from older versions) is read only while the
   // account has no fr_flows record yet, and never written again.
-  function cloudPut() { clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {}
+  // Nothing is sent until the account's first answer is in (or it failed): on a new device a star made in that moment would otherwise
+  // overwrite the account's flows. A change held back is sent once the answer is in, unless the account's newer record replaced it.
+  let cloudReady = false, cloudWant = false;
+  function cloudPut() { if (!cloudReady) { cloudWant = true; return; } clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {}
     keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT }); } catch (e) {} }, 600); }
-  function cloudGet() { try { if (!window.SHPPrefs) return; SHPPrefs.get(FLOWSK).then(o => {
-    if (o) { const r = flowsParse(o); if (r && r.t > cloudT) adoptFlows(r.flows, r.t); else if (!r && FLOWS.length) cloudPut(); return; }
-    return SHPPrefs.get('fr_flow').then(old => { const a = old && favParse(JSON.stringify(strs(old.favs)));
-      if (a && a.length && +old.t > cloudT) { adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); cloudPut(); }
-      else if (FLOWS.length) cloudPut(); }); }).catch(() => {}); } catch (e) {} }
+  // (a failed read (offline, signed out) adopts nothing; a fault while taking in the record is a real error and is logged as one)
+  function cloudGet() { let got = false, p = null;
+    const settle = () => { if (cloudReady) return; cloudReady = true; const w = cloudWant; cloudWant = false; if (w && !got) cloudPut(); };
+    try { p = window.SHPPrefs ? SHPPrefs.get(FLOWSK) : null; } catch (e) {}
+    if (!p || typeof p.then !== 'function') { settle(); return; }
+    p.then(o => {
+      if (o) { const r = flowsParse(o); if (r && r.t > cloudT) { got = true; adoptFlows(r.flows, r.t); } else if (!r && FLOWS.length) cloudWant = true; return; }
+      return SHPPrefs.get('fr_flow').then(old => { const a = old && favParse(JSON.stringify(strs(old.favs)));
+        if (a && a.length && +old.t > cloudT) { got = true; adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); got = false; cloudWant = true; }   // (got only while adopting: if that throws, nothing held back is sent)
+        else if (FLOWS.length) cloudWant = true; }, () => {});
+    }, () => {})
+      .catch(e => { try { console.error('[FR] could not take in the account\'s flows', e); } catch (x) {} })
+      .then(settle); }
   // another device's record replaces these flows whole; if the selected flow is gone the first is selected, and if it was playing, the
   // flow is left right where you are (All Sections, same section)
   function adoptFlows(flows, t) {
@@ -3147,7 +3160,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   kvIDB(FLOWSK).then(v => { const r = FSRC === 'local' ? null : flowsParse(v);
     if (r) { let s = null; try { s = localStorage.getItem(FSELK); } catch (e) {} FLOWS = r.flows; pointAt(flowById(s) || FLOWS[0] || null); FSRC = 'local'; if (!cloudT) cloudT = r.t; try { syncStars(); updateFlowCount(); } catch (e) {} }
     else if (FSRC === 'none') return kvIDB(FAVK).then(a => { a = favParse(a); if (a && a.length && !FLOWS.length) { FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: null }]; pointAt(FLOWS[0]); try { syncStars(); updateFlowCount(); } catch (e) {} } });
-  }).then(() => { if (FLOWS.length) saveFlows(true); });
+  }).then(() => { if (FLOWS.length) saveFlows(true); }).catch(() => {});   // (quietly: local storage, the cookie and the account hold the same flows)
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
   FR.set('flow', FLOW ? 'on' : 'off', FLOW ? 'restored' : '');
   if (FLOW) document.documentElement.classList.add('flow');
@@ -3207,7 +3220,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a section's readable name for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Why Vivint › Smart home"
   const favName = k => { const fn = fnOf(k), s = secList(fn)[secIdx(fn, k.slice(fn.length + 1))]; return (pageName(fn) || fn.replace(/\.dc\.html$/, '')) + (s && s.name ? ' › ' + s.name : ''); };
   // the flow store: choose, make, rename, copy and delete flows, and star sections into any of them (the selected one through FAVS)
-  function selectFlow(id) { const f = flowById(id); if (!f) return; keep(); pointAt(f); try { localStorage.setItem(FSELK, f.id); } catch (e) {} try { syncStars(); updateFlowCount(); } catch (e) {} }
+  function selectFlow(id) { const f = flowById(id); if (!f) return; keep(); pointAt(f); try { localStorage.setItem(FSELK, f.id); } catch (e) {} favsCookie(); try { syncStars(); updateFlowCount(); } catch (e) {} }
   function createFlow(name, copyId) { const n = cleanName(name); if (!n || FLOWS.length >= FLOW_MAX) return null; keep();
     const src = copyId == null ? null : flowById(copyId), f = { id: flowId(), name: n, favs: src ? src.favs.slice() : [], mord: src && src.mord ? JSON.parse(JSON.stringify(src.mord)) : null };
     FLOWS.push(f); if (!selFlow()) pointAt(f); saveFlows(); try { syncStars(); updateFlowCount(); } catch (e) {} return f; }
@@ -3934,6 +3947,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
 
     // What's New: the bigger updates only, newest first, in plain words
     const WN = [
+      ['Dec 5, 2026', [['star', 'Several Custom Flows', 'Save a flow for each kind of meeting, name it, and switch from the flow button.']]],
       ['Nov 9, 2026', [['doc', 'Sales rules', 'Sections about pay, housing, travel and leadership now have a Sales rules button with the rules behind them.'], ['layers', 'Cleaner buttons', 'Buttons are soft grey; the main action on each screen is tinted in the page color.']]],
       ['Nov 7, 2026', [['layers', 'Liquid Glass buttons', 'The page arrows, Guide, Custom Flow and Save buttons are frosted glass again, on phones too.'], ['chat', 'Send feedback', 'Share ideas or report a problem from the menu. It goes straight to Ethan.'], ['alert', 'Crash reports', 'If the app closes unexpectedly, it offers to send a quick report so it can be fixed.'], ['spark', 'What\'s New', 'This list. See every big update and when it happened.'], ['plus', 'Add to your home screen', 'New users get simple steps to put the app on their phone like a real app.'], ['shield', 'Steadier on sideways iPhones', 'Fixed the crash on Why Vivint (Awards and Products) when the phone is turned sideways.']]],
       ['Nov 6, 2026', [['down', 'Download for offline', 'Save every page, photo and video once, then use the app with no signal.'], ['star', 'Custom Flow', 'Star the sections you like and present only those, in your order. It\'s saved for next time.'], ['cam', 'Social Media Content', 'Ready-to-post Instagram stories for every Opportunity tool.'], ['bars', 'Career Comparison', 'Top 20 paying college majors: early pay vs. 10+ years in, plus student debt.'], ['sun', 'Summer Job Comparison', '18 common summer jobs and what they really pay over a summer.'], ['bulb', 'Growth skills open up', 'Tap any skill to see why it matters in your career and everyday life.'], ['layers', 'Smoother look', 'Photos blend softly between sections instead of hard lines. New FR app icon.']]],
@@ -4208,6 +4222,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // no flows), opening the same list. A flow chosen here is selected at once and plays when the menu closes (__on: what will be playing,
     // __was: what was when it opened). The tools act on the selected flow; while none plays a line says which ("Editing First meeting").
     m.__was = m.__on = FLOW ? SEL : null;
+    // a row star's name: the flow it adds to, by name ("Add to First meeting"); before any flow exists, the general words
+    const stLabel = on => { const f = selFlow(); return f ? (on ? 'In ' : 'Add to ') + f.name : on ? 'In your Custom flow' : 'Add to your Custom flow'; };
     const CHEV = '<svg class="dw-chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.6 1.6 7.4 7.5 1.6 13.4"/></svg>', PLUS = '<svg class="dw-plus" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';
     const drawFlow = () => {
       if (m.__on && !flowById(m.__on)) m.__on = null; if (!FLOW) m.__was = null;   // (a flow deleted meanwhile, or the flow left)
@@ -4230,7 +4246,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
           + '<div class="dw-rail"><b class="ln"></b><b class="fl"></b>' + ids.map(sid => { const x = secs.find(y => y.sid === sid), i = O.secs[fn].indexOf(sid), k = all.length, on = isFav(fn, sid); all.push({ fn, x, n: secs.length, ni: secs.indexOf(x) });
             return '<div class="dw-row" data-sid="' + sid + '"><span class="dw-grip" data-kind="it" aria-label="Drag to move this section">' + GRIP + '</span>'
               + '<button type="button" class="dw-s' + (x.aid === curAid ? ' cur' : '') + (fn === curFn && ci >= 0 && i <= ci ? ' done' : '') + (x.ph ? ' soon' : '') + '" data-aid="' + x.aid + '" data-k="' + k + '"><i></i><span>' + esc(x.name) + '</span></button>'
-              + '<button type="button" class="dw-st' + (on ? ' on' : '') + '" data-fk="' + favKey(fn, sid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your Custom flow' : 'Add to your Custom flow') + '">' + SVG_STAR + '</button></div>'; }).join('') + '</div></div>';
+              + '<button type="button" class="dw-st' + (on ? ' on' : '') + '" data-fk="' + favKey(fn, sid) + '" aria-pressed="' + on + '" aria-label="' + esc2(stLabel(on)) + '">' + SVG_STAR + '</button></div>'; }).join('') + '</div></div>';
       }).join('');
       list.innerHTML = html || '<div class="dw-empty">' + SVG_STAR + '<b>' + (selFlow() ? esc2(selFlow().name) + ' is empty' : 'Your Custom flow is empty') + '</b><span>Tap the star on any section to add it.</span><button type="button" class="dw-showall">Show all sections</button></div>';
       rows = [...list.querySelectorAll('.dw-s')]; grps = [...list.querySelectorAll('.dw-grp')];
@@ -4289,11 +4305,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const editOn = () => { m.classList.add('edit'); m.querySelector('.dw-ed span').textContent = 'Done'; setTimeout(rails, 300); };
     const redraw = () => { const sy = list.scrollTop; render(); list.scrollTop = sy; };
     // the switcher's choice: a flow is selected and the list redraws for it (an empty one: Edit, every section showing, to add some); on a
-    // page it plays when the menu closes, on Home it is only selected. All sections closes the menu and leaves the flow where you are.
+    // page it plays when the menu closes, on Home it is only selected (unless a flow just started there is still on its way). All sections closes the menu and leaves the flow where you are.
     const pickFlow = id => {
       if (id == null) { m.__changed = false; m.__on = m.__was; closeMenu(true); if (FLOW) exitFlowHere(); return; }
       if (!flowById(id)) return;
-      selectFlow(id); m.__changed = true; if (!onHome()) m.__on = id;
+      selectFlow(id); m.__changed = true; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
       if (!flowCount(id)) { MFILT = 'all'; editOn(); toast(ADD_HINT); }
       render(); start();
     };
@@ -4307,7 +4323,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const t = e.target.closest('button, .dw-scrim, .dw-pv'); if (!t) return;
       if (t.classList.contains('dw-scrim')) { closeMenu(); return; }
       if (t.classList.contains('dw-st')) { const [fn, sid] = [fnOf(t.dataset.fk), t.dataset.fk.slice(fnOf(t.dataset.fk).length + 1)]; toggleFav(fn, sid); m.__changed = true;
-        const on = isFav(fn, sid); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+        const on = isFav(fn, sid); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', stLabel(on)); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
         const n = validFavs().length, nn = m.querySelector('.dw-n'); nn.textContent = n || ''; nn.style.display = n ? '' : 'none'; drawFlow();   // (the first star makes "My flow")
         if (MFILT === 'fav' && !on) { const sy = list.scrollTop; render(); list.scrollTop = sy; if (all.length) show(0); } return; }
       if (t.dataset.f) { if (t.dataset.f !== MFILT) { MFILT = t.dataset.f; try { localStorage.setItem('fr_mfilt', MFILT); } catch (er) {} haptic('select'); render(); list.classList.remove('sw'); void list.offsetWidth; list.classList.add('sw'); start(); } return; }
