@@ -1429,7 +1429,7 @@
     var l = wnList(), k = wnNew();
     box.innerHTML = '<div class="grp wng">' + l.map(function (w, i) {
       return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + '</div>';
-    box._l = l; if (window.__axCnt) __axCnt();
+    box._l = l;
   }
   function wnCount() { if (window.__annUnread) __annUnread(); }
   function wnSeen() { var l = wnList(); if (l[0]) { var k = wnKey(l[0]); if (ls('shpc_wnseen') !== k) { ls('shpc_wnseen', k); if (window.SHPPrefs) SHPPrefs.set('wn_seen', k); } } wnCount(); }

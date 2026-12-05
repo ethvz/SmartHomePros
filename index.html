@@ -517,13 +517,11 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx.on .pn { transform: none; opacity: 1; border-radius: 0; }
 .annx .hd { flex: none; display: flex; align-items: center; gap: 12px; padding: calc(var(--sat) + clamp(16px, 2.6vmin, 28px)) calc(var(--sar) + var(--pad)) 14px calc(var(--sal) + var(--pad)); }
 .annx h2 { margin: 0; font-size: clamp(26px, 4vmin, 38px); font-weight: 700; letter-spacing: -.02em; }
-.annx .cnt { height: 28px; padding: 0 11px; border-radius: 14px; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #000; background: rgb(var(--g)); }
 .annx .x { margin-left: auto; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: transform .3s var(--ease); }
 .annx .x:active { transform: scale(.9); background: rgba(255,255,255,.2); }
 .annx .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 /* Notifications: pills (the calendar's .seg look) switch Announcements / What's new / Activity (admins and up) */
 .annx [hidden] { display: none !important; }
-.annx .cnt:empty { display: none; }
 .annx .axs { flex: none; padding: 0 calc(var(--sar) + var(--pad)) 16px calc(var(--sal) + var(--pad)); }
 .annx .seg { margin-left: 0; width: max-content; max-width: 100%; }
 .annx .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
@@ -532,6 +530,12 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .seg button[aria-selected="true"] .pc { background: #000; color: rgb(var(--g)); }
 .annx :is(.wnp, .acp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
 .annx :is(.wnp, .acp)::-webkit-scrollbar { display: none; }
+.annx [role=tabpanel] { touch-action: pan-y; }
+.annx [role=tabpanel].swl { animation: axin .42s var(--ease); }
+.annx [role=tabpanel].swr { animation: axinr .42s var(--ease); }
+@keyframes axin { from { transform: translateX(48px); opacity: 0; } }
+@keyframes axinr { from { transform: translateX(-48px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .annx [role=tabpanel].swl, .annx [role=tabpanel].swr { animation: none; } }
 .annx .acp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding-bottom: calc(var(--sab) + 12vh); }
 .annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1515,7 +1519,6 @@ html.lt .story .nav { background: rgba(255,255,255,.12); }
 html.lt .story .nav:active { background: rgba(255,255,255,.24); }
 html.lt .story .nav svg { fill: none; stroke: #fff; }
 html.lt .annx .pn { background: rgba(255,255,255,.9); }
-html.lt .annx .cnt { color: #000; background: rgb(var(--g)); }
 html.lt .annx .x { background: rgba(14,18,22,.084); }
 html.lt .annx .x:active { background: rgba(14,18,22,.1); }
 html.lt .annx .x svg { stroke: rgb(14,18,22); fill: none; }
@@ -2320,7 +2323,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
-    <div class="hd"><h2 id="axT">Notifications</h2><span class="cnt"></span><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="hd"><h2 id="axT">Notifications</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
     <div class="gr" role="tabpanel"></div>
     <div class="wnp" role="tabpanel" hidden></div>
@@ -2703,7 +2706,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     return b;
   }
   function buildGrid() {
-    axGr.innerHTML = ''; axCnt();
+    axGr.innerHTML = '';
     if (window.shpcNewAnn) {   // managers and up: a blank + tile first adds a new announcement
       var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'ac anew'; nb.style.setProperty('--i', 0); nb.setAttribute('aria-label', 'New announcement');
       nb.innerHTML = '<span class="im">' + AXI.plus + '</span><b>New announcement</b>';
@@ -2834,17 +2837,16 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
   function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
-  function axCnt() { $('.cnt', ax).textContent = axTab === 'ann' ? POSTS.length : axTab === 'wn' ? ($$('.wnp .wnr[data-wn]', ax).length || '') : ''; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
     var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) t = 'ann';
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
     ['ann', 'wn', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
-    axPanel(t).scrollTop = 0; axCnt(); axThumb();
+    axPanel(t).scrollTop = 0; axThumb();
     ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
   }
-  window.__axCnt = axCnt; window.__axThumb = axThumb;
+  window.__axThumb = axThumb;
   axSeg.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) axShow(b.dataset.t); });
   axSeg.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
@@ -2852,6 +2854,32 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var b = bs[(i + bs.length) % bs.length]; axShow(b.dataset.t); b.focus();
   });
   addEventListener('resize', axThumb);
+  /* swipe sideways on a panel for the next / previous pill: the panel follows the finger, the next one slides in from that side */
+  var sw = null;
+  function axNext(d) { var bs = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; }), i = bs.indexOf($('[data-t="' + axTab + '"]', axSeg)) + d; return bs[i] ? bs[i].dataset.t : null; }
+  ax.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('[role=tabpanel]'); if (!el || ax.classList.contains('jig') || (e.pointerType === 'mouse' && e.button)) return;
+    sw = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, lock: 0, dx: 0 };
+  });
+  ax.addEventListener('pointermove', function (e) {
+    if (!sw || e.pointerId !== sw.id) return;
+    var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; sw.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? 1 : -1; if (sw.lock > 0) clearTimeout(jigT); }
+    if (sw.lock < 0) return;
+    sw.dx = dx; var edge = !axNext(dx < 0 ? 1 : -1);
+    sw.el.style.transition = 'none'; sw.el.style.transform = 'translateX(' + (dx * (edge ? .18 : .45)) + 'px)';
+  });
+  ax.addEventListener('pointerup', function (e) {
+    if (!sw || e.pointerId !== sw.id) return; var s = sw; sw = null; if (s.lock <= 0) return;
+    var t = Math.abs(s.dx) > 60 && axNext(s.dx < 0 ? 1 : -1);
+    s.el.style.transition = t ? '' : 'transform .35s var(--ease)'; s.el.style.transform = '';
+    ax._swiped = 1; setTimeout(function () { ax._swiped = 0; }, 0);
+    if (!t) return;
+    axShow(t); var n = axPanel(t); n.classList.remove('swl', 'swr'); void n.offsetWidth; n.classList.add(s.dx < 0 ? 'swl' : 'swr');
+  });
+  ax.addEventListener('pointercancel', function (e) { if (sw && e.pointerId === sw.id) { sw.el.style.transform = ''; sw = null; } });
+  ax.addEventListener('animationend', function (e) { if (e.target.classList) e.target.classList.remove('swl', 'swr'); });
+  ax.addEventListener('click', function (e) { if (ax._swiped) { e.stopPropagation(); e.preventDefault(); } }, true);   /* a swipe is not a tap */
   function closeGrid() { jig(false); ax.classList.remove('on'); if (axOpener) axOpener.focus({ preventScroll: true }); }
   $('.x', ax).addEventListener('click', closeGrid);
 
@@ -3647,7 +3675,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=39" defer></script>
 <script src="connect/poc/shp-data.js?v=27" defer></script>
-<script src="connect/poc/shp-poc.js?v=43" defer></script>
+<script src="connect/poc/shp-poc.js?v=44" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=094cffb4" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
