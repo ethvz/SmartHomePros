@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (announcements), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-05', t: 'Double-tap to zoom', s: 'Double-tap any page in the Dashboard, Fast Pitch or Fast Recruit to zoom in; the menus stay put, and Zoom out (or another double-tap) goes back.', go: 'shp:settings' },
   { d: '2026-12-05', t: 'Several Custom Flows', s: 'Save a flow for each kind of meeting, name it, and switch from the flow button.', go: 'recruit:recruiting-home' },
   { d: '2026-12-04', t: 'Cleaner app header', s: 'Onboard now is gone, Guide is the same size as the round Back button, which now sits under the side bar button when the bar is hidden.', go: 'recruit:why-vivint' },
   { d: '2026-12-04', t: 'Side bar list on the Duo', s: 'Opened up, the iPhone Duo\'s side bar held sideways scrolls the apps, Contacts and Calendar three at a time, under the Dashboard.', go: 'shp:settings' },

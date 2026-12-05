@@ -764,3 +764,14 @@ html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { top: auto; bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); left: calc(16px + env(safe-area-inset-left, 0px)); padding: 0; translate: 0 var(--fy, 0px); }   /* (on the footer line with Create Custom Flow: Fast Recruit's alignFlowRow sets --fy) */
 html.shpn-recruit .shpn-rlg svg, html.shpn-recruit body > .shpn-rlg svg.lg { height: 21px !important; }
 html.shp-duo.shpn-recruit .shpn-rlg svg, html.shp-duo.shpn-recruit body > .shpn-rlg svg.lg { height: 24px !important; }
+
+/* Dashboard zoom: the Zoom out pill, bottom centre of the page (right of the side bar), while the page is zoomed in (shpnav.js dashZoom) */
+.shpn-zout { position: fixed; z-index: 30; left: calc(var(--shpn-rx, 0px) + (100% - var(--shpn-rx, 0px)) / 2); bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  translate: -50% 24px; scale: .92; opacity: 0; pointer-events: none; height: 52px; padding: 0 26px 0 20px; display: flex; align-items: center; gap: 10px;
+  border: 0; border-radius: 26px; cursor: pointer; font: 600 17px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08)), rgba(10, 14, 13, .5);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  transition: opacity .3s ease, translate .45s cubic-bezier(.2, .9, .1, 1.15), scale .2s ease; -webkit-tap-highlight-color: transparent; }
+.shpn-zout svg { width: 20px; height: 20px; stroke: rgb(5, 229, 175); }
+.shpn-zout.on { opacity: 1; translate: -50% 0; scale: 1; pointer-events: auto; }
+.shpn-zout:active { scale: .96; }

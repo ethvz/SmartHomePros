@@ -1395,6 +1395,102 @@
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
+  /* Dashboard zoom: double-tap the page to zoom in 2x there (pinch works too), one finger then pans; double-tap again or tap
+     Zoom out to go back. Only the page content zooms: the pinned header, the side bar and its buttons stay where they are. Every
+     content box gets the same transform about the scroll box's top left corner (its origin is that corner in its own coordinates),
+     so the page zooms as one while the header (position: fixed inside the hero) is left alone. */
+  (function dashZoom() {
+    if (APP !== 'home' || EMBED || /[?&]peek\b/.test(location.search)) return;
+    var app = document.querySelector('main.app'); if (!app) return;
+    var Z = { z: 1, x: 0, y: 0 }, els = [], maxS = 0, pill = null, tp = null, pan = null, pin = null;
+    var TAPX = 'button, a, input, select, textarea, label, video, iframe, canvas, [role="button"], [onclick], [contenteditable="true"], .brand';
+    var tappable = function (t) { return !!(t.closest && t.closest(TAPX)); };   /* (buttons keep fast repeat taps: next month, next, next...) */
+    var zoomed = function () { return Z.z > 1.001; };
+    var maxZ = 3;
+    var targets = function () { var out = []; [].forEach.call(app.children, function (c) {
+      if (c.tagName === 'SCRIPT') return;
+      if (c.classList.contains('hero')) [].forEach.call(c.children, function (k) { if (k.tagName !== 'SCRIPT' && !k.classList.contains('brand')) out.push(k); });
+      else out.push(c); }); return out; };
+    var measure = function () {   /* content positions at normal size (taken once, before zooming) */
+      var ar = app.getBoundingClientRect(), st = app.scrollTop; maxS = Math.max(0, app.scrollHeight - app.clientHeight);
+      els = targets().map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: r.left - ar.left, y: r.top - ar.top + st }; });
+    };
+    var local = function (cx, cy) { var ar = app.getBoundingClientRect(); return [cx - ar.left, cy - ar.top]; };
+    var clamp = function () { var w = app.clientWidth, h = app.clientHeight; Z.x = Math.min(0, Math.max(w - Z.z * w, Z.x)); Z.y = Math.min(0, Math.max(h - Z.z * h, Z.y)); };
+    var zPill = function () {
+      if (!pill) {
+        pill = document.createElement('button'); pill.type = 'button'; pill.className = 'shpn-zout'; pill.setAttribute('aria-label', 'Zoom out');
+        pill.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l4.5 4.5M5.8 8.5h5.4"/></svg>Zoom out';
+        ['pointerdown', 'touchstart'].forEach(function (ev) { pill.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+        pill.addEventListener('click', function (e) { e.stopPropagation(); zoomTo(1); });
+        document.body.appendChild(pill);
+      }
+      pill.classList.toggle('on', zoomed()); H.classList.toggle('shpn-zoomed', zoomed());
+    };
+    var apply = function (anim) {
+      var ez = ' .32s cubic-bezier(.2,.9,.1,1)', tr = anim ? 'translate' + ez + ', scale' + ez : 'none', st = app.scrollTop;   /* (translate + scale: .more's entrance animation holds its transform) */
+      if (!zoomed()) {
+        Z = { z: 1, x: 0, y: 0 };
+        els.forEach(function (o) { o.el.style.transition = anim ? tr : ''; o.el.style.translate = o.el.style.scale = ''; });
+        var done = els; setTimeout(function () { if (!zoomed()) done.forEach(function (o) { o.el.style.transition = o.el.style.transformOrigin = ''; }); }, anim ? 360 : 0);
+        zPill(); return;
+      }
+      clamp();
+      els.forEach(function (o) { var s = o.el.style; s.transition = tr; s.transformOrigin = (-o.x).toFixed(1) + 'px ' + (-(o.y - st)).toFixed(1) + 'px';
+        s.translate = Z.x.toFixed(1) + 'px ' + Z.y.toFixed(1) + 'px'; s.scale = Z.z.toFixed(4); });
+      zPill();
+    };
+    var zoomTo = function (z, m) {
+      z = Math.max(1, Math.min(maxZ, z)); m = m || [app.clientWidth / 2, app.clientHeight / 2];
+      if (!zoomed() && z > 1.001) measure();
+      var px = (m[0] - Z.x) / Z.z, py = (m[1] - Z.y) / Z.z;
+      Z = z <= 1.001 ? { z: 1, x: 0, y: 0 } : { z: z, x: m[0] - z * px, y: m[1] - z * py };
+      apply(true);
+    };
+    var blocked = function (t) { return !t || !app.contains(t) || document.body.classList.contains('wedit') || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon'); };
+    var dbl = function (cx, cy, t) { if (blocked(t) || (!zoomed() && tappable(t))) return false; if (zoomed()) zoomTo(1); else zoomTo(2, local(cx, cy)); return true; };
+    /* double-tap */
+    addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { tp = null; return; } var t = e.touches[0];
+      tp = tp && tp.t ? Object.assign(tp, { sx: t.clientX, sy: t.clientY, mv: false }) : { sx: t.clientX, sy: t.clientY, mv: false }; }, { capture: true, passive: true });
+    addEventListener('touchmove', function (e) { var t = e.touches[0]; if (tp && (!t || e.touches.length > 1 || Math.hypot(t.clientX - tp.sx, t.clientY - tp.sy) > 12)) tp.mv = true; }, { capture: true, passive: true });
+    addEventListener('touchend', function (e) { if (!tp || tp.mv || e.touches.length) { tp = null; return; } var now = performance.now(), x = tp.sx, y = tp.sy;
+      if (tp.t && now - tp.t < 320 && Math.hypot(x - tp.x, y - tp.y) < 40) { tp = null; if (dbl(x, y, e.target)) e.preventDefault(); return; }
+      tp = { t: now, x: x, y: y }; }, { capture: true, passive: false });
+    addEventListener('dblclick', function (e) { if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; if (dbl(e.clientX, e.clientY, e.target)) e.preventDefault(); }, true);
+    /* zoomed in: one finger pans (what the view can't take scrolls the page), two fingers pinch */
+    var mid = function (t) { return local((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2); };
+    var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
+    addEventListener('touchstart', function (e) {
+      if (blocked(e.target)) return;
+      if (e.touches.length === 2) { if (!zoomed()) measure(); var m = mid(e.touches); pin = { d: gap(e.touches), m: m, z: Z.z, x: Z.x, y: Z.y }; pan = null; e.preventDefault(); }
+      else if (e.touches.length === 1 && zoomed()) pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, mv: false };
+    }, { capture: true, passive: false });
+    addEventListener('touchmove', function (e) {
+      if (pin && e.touches.length >= 2) { e.preventDefault(); e.stopPropagation();
+        var m = mid(e.touches), z = Math.max(1, Math.min(maxZ, pin.z * gap(e.touches) / pin.d)), px = (pin.m[0] - pin.x) / pin.z, py = (pin.m[1] - pin.y) / pin.z;
+        Z = { z: z, x: m[0] - z * px, y: m[1] - z * py }; if (z > 1.001) apply(false); return; }
+      if (pan && e.touches.length === 1 && zoomed()) { e.preventDefault(); e.stopPropagation();
+        var t = e.touches[0], dx = t.clientX - pan.x, dy = t.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 4) pan.mv = true; pan.x = t.clientX; pan.y = t.clientY;
+        var y0 = Z.y; Z.x += dx; Z.y += dy; clamp(); var rest = dy - (Z.y - y0);
+        if (rest) app.scrollTop = Math.max(0, Math.min(maxS, app.scrollTop - rest / Z.z));
+        apply(false); }
+    }, { capture: true, passive: false });
+    var end = function (e) {
+      if (pin && e.touches.length < 2) { pin = null; if (Z.z < 1.08) zoomTo(1); else if (e.touches.length === 1) pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, mv: true }; }
+      if (!e.touches.length) { if (pan && pan.mv) { var stop = function (c) { c.stopPropagation(); c.preventDefault(); removeEventListener('click', stop, true); }; addEventListener('click', stop, true); setTimeout(function () { removeEventListener('click', stop, true); }, 400); } pan = null; }
+    };
+    addEventListener('touchend', end, true); addEventListener('touchcancel', end, true);
+    /* trackpad pinch / ctrl + wheel */
+    addEventListener('wheel', function (e) { if (!e.ctrlKey || blocked(e.target)) return; e.preventDefault(); if (!zoomed()) measure();
+      var m = local(e.clientX, e.clientY), z = Math.max(1, Math.min(maxZ, Z.z * Math.exp(-e.deltaY * .01))), px = (m[0] - Z.x) / Z.z, py = (m[1] - Z.y) / Z.z;
+      Z = z <= 1.001 ? { z: 1, x: 0, y: 0 } : { z: z, x: m[0] - z * px, y: m[1] - z * py }; apply(false); }, { passive: false, capture: true });
+    /* anything that takes over the screen, a resize or a turn of the iPad: back to normal size */
+    addEventListener('resize', function () { if (zoomed()) zoomTo(1); });
+    new MutationObserver(function () { if (zoomed() && (document.body.classList.contains('wedit') || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon'))) zoomTo(1); })
+      .observe(H, { attributes: true, attributeFilter: ['class'] });
+    window.SHPZoom = { out: function () { if (zoomed()) zoomTo(1); }, get z() { return Z.z; } };
+  })();
+
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
