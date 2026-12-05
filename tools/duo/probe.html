@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duo probe">
+<title>Duo probe</title>
+<style>
+/* Dev tool: measures what an iPhone Duo gives a page (Safari tab or Home Screen app) in each posture. */
+html,body{margin:0;height:100%;background:linear-gradient(135deg,#0a5 0%,#035 60%,#502 100%);color:#fff;font:15px -apple-system,system-ui;}
+#sa{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);outline:3px dashed #ff0;pointer-events:none}
+.edge{position:fixed;background:#f0f}
+#er{top:0;bottom:0;right:0;width:6px}#el{top:0;bottom:0;left:0;width:6px}#et{left:0;right:0;top:0;height:6px}#eb{left:0;right:0;bottom:0;height:6px}
+#o{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);white-space:pre;font:13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:10px;border-radius:10px}
+#p{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style></head><body>
+<div id="sa"></div><div class="edge" id="er"></div><div class="edge" id="el"></div><div class="edge" id="et"></div><div class="edge" id="eb"></div>
+<div id="o"></div><div id="p"></div>
+<script>
+function q(m){try{return matchMedia(m).matches}catch(e){return 'err'}}
+function r(){var p=getComputedStyle(document.getElementById('p')),v=window.visualViewport;
+document.getElementById('o').textContent=[
+'inner '+innerWidth+' x '+innerHeight,
+'client '+document.documentElement.clientWidth+' x '+document.documentElement.clientHeight,
+'visual '+(v?Math.round(v.width)+' x '+Math.round(v.height)+' @'+Math.round(v.offsetLeft)+','+Math.round(v.offsetTop):'-'),
+'screen '+screen.width+' x '+screen.height+'  avail '+screen.availWidth+' x '+screen.availHeight,
+'dpr '+devicePixelRatio+'  orient '+((screen.orientation&&screen.orientation.type)||window.orientation),
+'safe T'+p.paddingTop+' R'+p.paddingRight+' B'+p.paddingBottom+' L'+p.paddingLeft,
+'standalone '+(navigator.standalone)+'  dm-standalone '+q('(display-mode: standalone)'),
+'posture folded '+q('(device-posture: folded)')+'  segments h'+q('(horizontal-viewport-segments: 2)')+' v'+q('(vertical-viewport-segments: 2)'),
+'devicePosture '+(navigator.devicePosture?navigator.devicePosture.type:'none')+'  segments '+(v&&v.segments?v.segments.length:'none'),
+'UA '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90)
+].join('\n');}
+r();addEventListener('resize',r);if(window.visualViewport)visualViewport.addEventListener('resize',r);setInterval(r,1000);
+</script></body></html>
