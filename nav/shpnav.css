@@ -734,17 +734,17 @@ html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /*
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }
 html.shp-duo-out.shpn-pitch #barlogo { transform-origin: left center; }
 
-/* iPhone Duo, open and held sideways: the apps, Contacts and Calendar scroll under the Dashboard, 3 at a time (duoList sets the height), fading at
-   both ends; everywhere else the list is just part of the column */
+/* iPhone Duo, open and held sideways, and the upright iPhone's menu bar (html.shpn-rlist): the apps, Contacts and Calendar scroll under the
+   Dashboard, 3 at a time (duoList sets the height), fading at both ends; everywhere else the list is just part of the column */
 .shpn-rscr { display: contents; }
-@media (orientation: landscape) { html.shp-duo-in .shpn-rscr { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; align-self: stretch; box-sizing: border-box; padding: 14px 0;
+html.shpn-rlist .shpn-rscr { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; align-self: stretch; box-sizing: border-box; padding: 14px 0;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
-html.shp-duo-in .shpn-rscr::-webkit-scrollbar { display: none; }
-html.shp-duo-in .shpn-rscr > * { flex: none; }
-  /* a thin line between the Dashboard and the scrolling list */
-  html.shp-duo-in .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
-  html.shp-duo-in .shpn-rapps > .shpn-rscr { order: 2; } }
+html.shpn-rlist .shpn-rscr::-webkit-scrollbar { display: none; }
+html.shpn-rlist .shpn-rscr > * { flex: none; }
+/* a thin line between the Dashboard and the scrolling list */
+html.shpn-rlist .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
+html.shpn-rlist .shpn-rapps > .shpn-rscr { order: 2; }
 
 /* bar hidden (Dec 4 2026): Back is a round button with just the arrow, right under the show button; the Vivint wordmark sits
    beside the show button and never moves (nothing to go back to: Back fades) */

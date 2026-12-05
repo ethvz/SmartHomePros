@@ -889,9 +889,12 @@
   }
   /* iPhone Duo, open and held sideways: the four apps, Contacts and Calendar scroll in a list under the Dashboard, 3 at a time, fading out at its
      top and bottom; it opens with this app's own button in view */
+  /* (the upright iPhone's menu bar works the same way, Dec 5 2026) */
+  function listMode() { return (duoIn() && innerWidth > innerHeight) || (!railWanted() && matchMedia('(orientation: portrait) and (max-width: 599px)').matches); }
   function duoList() {
     var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return;
-    if (!duoIn() || innerHeight > innerWidth) { if (sc.style.height) sc.style.height = ''; sc.__dl = 0; return; }   /* (held sideways only: upright there is room for all of them) */
+    var lm = listMode(); if (H.classList.contains('shpn-rlist') !== lm) H.classList.toggle('shpn-rlist', lm);
+    if (!lm) { if (sc.style.height) sc.style.height = ''; sc.__dl = 0; return; }   /* (Duo upright / iPads: there is room for all of them) */
     var it = [].slice.call(sc.children).filter(function (e) { return e.offsetHeight; }); if (it.length < 4) { sc.style.height = ''; return; }
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
     var hh = it[0].offsetHeight * 3 + g * 2 + pd * 2 + 'px'; if (sc.style.height !== hh) sc.style.height = hh;
@@ -900,7 +903,7 @@
   function railSync() {
     RW = duoIn() ? 84 : 76;
     var want = railWanted(), on = want && railOpen();
-    if (on) duoZoom();
+    if (on) duoZoom(); else duoList();
     H.classList.toggle('shpn-hasrail', want); H.classList.toggle('shpn-railon', on);
     var rx = on ? RW + 'px' : '0px';
     if (H.style.getPropertyValue('--shpn-rx') !== rx) { H.style.setProperty('--shpn-rx', rx); return true; }
