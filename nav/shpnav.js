@@ -47,15 +47,45 @@
   (function () {
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
-    var best = {}, seen = {}, t = 0, left = 0;
+    var best = {}, seen = {}, t = 0, left = 0, nth = 0;
     if (DUO) try { seen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; } catch (e) { seen = {}; }
+    /* TEMP (Duo short-window hunt): what the window measured at each step, kept in shp_duolog and sent to the owner's own
+       user_prefs row 'duo_diag' (SHPPrefs), so the numbers from the real device can be read back. Remove once it is fixed. */
+    var LOG = [], lt = 0, T0 = Date.now(), pr = null;
+    if (DUO) try { LOG = JSON.parse(localStorage.getItem('shp_duolog') || '[]') || []; } catch (e) { LOG = []; }
+    function px(v) {
+      if (!pr) { pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none'; }
+      if (!pr.parentNode) { if (!document.body) return -1; document.body.appendChild(pr); }
+      pr.style.height = v; return Math.round(pr.getBoundingClientRect().height);
+    }
+    function log(ev) {
+      if (!DUO) return;
+      try {
+        var v = window.visualViewport, d = document.documentElement, b = document.body;
+        LOG.push([new Date().toISOString().slice(11, 23), '+' + (Date.now() - T0), ev, 'in' + innerWidth + 'x' + innerHeight, 'vv' + (v ? Math.round(v.width) + 'x' + Math.round(v.height) + '@' + v.scale : '-'),
+          'de' + d.clientWidth + 'x' + d.clientHeight + '/' + d.scrollHeight, 'bd' + (b ? b.clientHeight : -1), 'out' + outerWidth + 'x' + outerHeight,
+          'lvh' + px('100lvh') + ' svh' + px('100svh') + ' dvh' + px('100dvh'),
+          'sa' + [px('env(safe-area-inset-top)'), px('env(safe-area-inset-right)'), px('env(safe-area-inset-bottom)'), px('env(safe-area-inset-left)')].join('/'),
+          'want' + (seen[innerWidth] || 0), 'mh' + (H.style.minHeight || '-'), document.hidden ? 'hid' : 'vis', (window.SHPC && SHPC.app) || '', H.className.replace(/\s+/g, ' ').slice(0, 140)].join(' '));
+        if (LOG.length > 70) LOG.splice(0, LOG.length - 70);
+        try { localStorage.setItem('shp_duolog', JSON.stringify(LOG)); } catch (e) {}
+        clearTimeout(lt); lt = setTimeout(function () {
+          try { var sc = document.querySelector('script[src*="shpnav.js"]');
+            if (window.SHPPrefs) SHPPrefs.set('duo_diag', { at: new Date().toISOString(), nav: sc ? (sc.src.split('v=')[1] || '') : '', scr: screen.width + 'x' + screen.height, dpr: window.devicePixelRatio, ua: navigator.userAgent, seen: seen, log: LOG }); } catch (e) {}
+        }, 1500);
+      } catch (e) {}
+    }
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
+    /* Duo: the document is always held as tall as this width's full window, so a window that comes back short has a document
+       taller than itself, which is what makes WebKit size it to the whole screen */
+    function hold() { if (!DUO) return; var w = seen[innerWidth] || 0; if (w) H.style.setProperty('min-height', w + 'px', 'important'); else H.style.removeProperty('min-height'); }
     function note() {
       var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; }
       if (DUO && innerWidth > 0 && !(seen[innerWidth] >= innerHeight)) {
         if (Object.keys(seen).length > 12) seen = {};
         seen[innerWidth] = innerHeight; try { localStorage.setItem('shp_duoh', JSON.stringify(seen)); } catch (e) {}
       }
+      hold();
     }
     /* how tall this window should be; 0 = can't say (a split / Stage Manager window) */
     function full() {
@@ -67,24 +97,31 @@
     function heal() {
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
       var want = full();
-      if (want - innerHeight <= 4) return;   /* full */
+      if (want - innerHeight <= 4) { log('ok'); return; }   /* full */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
-      if (DUO) H.style.setProperty('min-height', want + 'px', 'important');
-      b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
+      nth++; log('heal' + nth + ' before');
+      hold();
+      b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
+      if (DUO && nth > 1) {   /* later tries: have WebKit read the viewport again, and nudge the document's own scroll */
+        var m = document.querySelector('meta[name="viewport"]');
+        if (m) { var c = m.getAttribute('content'); m.setAttribute('content', c + ',shrink-to-fit=no'); void H.offsetHeight; m.setAttribute('content', c); }
+        if (nth > 2) { scrollTo(0, 1); void H.offsetHeight; }
+      }
+      scrollTo(sx, sy);
       setTimeout(function () {
         note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
+        log('heal' + nth + ' after');
         if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
-        else if (DUO) { H.style.removeProperty('min-height'); scrollTo(sx, sy); }
       }, 60);
     }
-    function soon(ms) { left = 3; clearTimeout(t); t = setTimeout(heal, ms); }
-    note(); addEventListener('resize', note);
-    addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
-    addEventListener('orientationchange', function () { soon(450); });
-    addEventListener('pageshow', function () { soon(300); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(300); });
-    if (DUO) addEventListener('focus', function () { soon(300); });
-    if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
+    function soon(ms, why) { left = 3; nth = 0; log(why); clearTimeout(t); t = setTimeout(heal, ms); }
+    note(); log('start'); addEventListener('resize', function (e) { note(); if (e.isTrusted) log('resize'); });
+    addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160, 'focusout'); }, true);
+    addEventListener('orientationchange', function () { soon(450, 'orient'); });
+    addEventListener('pageshow', function (e) { soon(300, 'pageshow' + (e.persisted ? ' bf' : '')); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(300, 'visible'); else log('hidden'); });
+    if (DUO) addEventListener('focus', function () { soon(300, 'focus'); });
+    if (document.readyState === 'complete') soon(300, 'ready'); else addEventListener('load', function () { soon(300, 'load'); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
   /* SHPPrefs: small per-person settings saved to your account (Supabase user_prefs), e.g. Fast Recruit's Custom flow, so they follow
