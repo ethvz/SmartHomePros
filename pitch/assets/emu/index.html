@@ -1344,14 +1344,15 @@ const BOOTH = new THREE.Group(); BOOTH.visible = false; scene.add(BOOTH);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2*ROOM.x, D2), new THREE.MeshStandardMaterial({ map:wt, color:0x6d655d, roughness:.6, envMapIntensity:.2 }));
   floor.rotation.x = -Math.PI/2; floor.position.set(0, ROOM.y0+.001, ZC); floor.receiveShadow = true; BOOTH.add(floor); }
 /* two-room cross-fade: each room renders to its own buffer, a full-screen quad mixes them (tone-mapped once, at the end) */
-const RTO = { samples:4, type:THREE.HalfFloatType }, rtA = new THREE.WebGLRenderTarget(4,4,RTO), rtB = new THREE.WebGLRenderTarget(4,4,RTO);
+/* (crash report #16: at full size with 4 samples these two took ~350 MB on an iPhone and ~700 MB on an iPad mini and were never let go: fewer samples, and freed once the fade is over) */
+const RTO = { samples: PHONE ? 0 : 2, type:THREE.HalfFloatType }, rtA = new THREE.WebGLRenderTarget(4,4,RTO), rtB = new THREE.WebGLRenderTarget(4,4,RTO);
 const fadeM = new THREE.ShaderMaterial({ uniforms:{ a:{ value:rtA.texture }, b:{ value:rtB.texture }, m:{ value:0 } }, depthTest:false, depthWrite:false, toneMapped:true,
   vertexShader:'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader:'uniform sampler2D a; uniform sampler2D b; uniform float m; varying vec2 vU;\nvoid main(){ vec3 A = sqrt(max(texture2D(a, vU).rgb, 0.)), B = sqrt(max(texture2D(b, vU).rgb, 0.)); vec3 c = mix(A, B, m); gl_FragColor = vec4(c*c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 const fadeS = new THREE.Scene(), fadeC = new THREE.OrthographicCamera(-1,1,1,-1,0,1), fadeQ = new THREE.Mesh(new THREE.PlaneGeometry(2,2), fadeM); fadeQ.frustumCulled = false; fadeS.add(fadeQ);
 const dbs = new THREE.Vector2();
 function renderRooms(){ const t = Math.max(0, Math.min(1, (FR.p-.2)/.6)), m = t*t*(3-2*t);
-  if(m < .002 || m > .998){ LIV.visible = m < .5; BOOTH.visible = !LIV.visible; renderer.render(scene, cam); return; }
+  if(m < .002 || m > .998){ if(rtA.width > 4){ rtA.setSize(4,4); rtB.setSize(4,4); } LIV.visible = m < .5; BOOTH.visible = !LIV.visible; renderer.render(scene, cam); return; }
   renderer.getDrawingBufferSize(dbs); if(rtA.width !== dbs.x || rtA.height !== dbs.y){ rtA.setSize(dbs.x, dbs.y); rtB.setSize(dbs.x, dbs.y); }
   LIV.visible = true; BOOTH.visible = false; renderer.setRenderTarget(rtA); renderer.render(scene, cam);
   LIV.visible = false; BOOTH.visible = true; renderer.setRenderTarget(rtB); renderer.render(scene, cam);
@@ -1411,7 +1412,7 @@ const ctl = new OrbitControls(cam, renderer.domElement);
 ctl.enablePan = false; ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.rotateSpeed = .7; ctl.zoomSpeed = .8;
 ctl.enableZoom = false; ctl.minDistance = .15; ctl.maxDistance = 1.3;   // no pinch-zoom: a pinch goes to the app (collapse to the landing page)
  ctl.minPolarAngle = .5; ctl.maxPolarAngle = 2.2;
-function fit(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); css.setSize(w, h); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+function fit(){ const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2, Math.sqrt(4e6/Math.max(1, w*h))));   /* at most 4 million pixels drawn: this frame is taller than the screen (2064x3036 on an iPad mini) */ renderer.setSize(w, h, false); css.setSize(w, h); cam.aspect = w/h; cam.updateProjectionMatrix(); }
 fit(); addEventListener('resize', () => { fit(); dirty = 3; });
 
 /* ---- framing: where the Hub sits on screen in Fast Pitch's Modes, Hardware and Specs views (pixel targets in this frame) ---- */
