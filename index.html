@@ -535,6 +535,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .acp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding-bottom: calc(var(--sab) + 12vh); }
 .annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
 .annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
@@ -699,7 +700,6 @@ body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the
 /* every size: the gear folds into your photo (one button opens Settings; your name at its top opens Account settings), as on the
    iPad side bar; a new What's New entry rings the photo */
 body.pz-in-ok .brand .gear { display: none; }
-html.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 0 2px rgb(5,229,175), 0 2px 10px rgba(0,0,0,.3); }
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
@@ -1520,6 +1520,7 @@ html.lt .annx .x { background: rgba(14,18,22,.084); }
 html.lt .annx .x:active { background: rgba(14,18,22,.1); }
 html.lt .annx .x svg { stroke: rgb(14,18,22); fill: none; }
 html.lt .annx .acp small { color: rgba(14,18,22,.55); }
+html.lt .annx .wnp .grp { background: rgba(14,18,22,.042); }
 html.lt .ac { background: none; color: rgb(14,18,22); }
 html.lt .ac .im { background: rgba(14,18,22,.053) center / cover no-repeat; box-shadow: 0 18px 40px -22px rgba(16,24,32,.2); }
 html.lt .ac .im em { background: rgb(var(--g)); box-shadow: none; }
@@ -1597,7 +1598,6 @@ html.lt .hbm, html.lt .meb { background: rgba(255,255,255,.1); color: #fff; }
 html.lt .hbm svg { fill: none; stroke: #fff; }
 html.lt .hbm:active, html.lt .meb:active { background-color: rgba(255,255,255,.2); }
 html.lt .meb { box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
-html.lt.shp-wnnew body.pz-in-ok .brand .meb { box-shadow: 0 0 0 2px rgb(5,229,175), 0 2px 10px rgba(0,0,0,.3); }
 html.lt .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); }
 html.lt .wg { background: linear-gradient(160deg, rgba(14,18,22,.063), rgba(14,18,22,.04)); box-shadow: 0 14px 34px -16px rgba(16,24,32,.175); }
 html.lt .wt { color: rgba(14,18,22,.62); }
@@ -2109,8 +2109,6 @@ html.lt .wng .ot small { color: rgba(14,18,22,.5); }
 html.lt .wng .wnr > svg { fill: none; stroke: rgba(14,18,22,.35); }
 html.lt .wng .wnn { background: rgb(var(--g)); color: #04241e; }
 html.lt .wng .wnall .ot b { color: rgb(0,150,118); }
-html.lt.shp-wnnew .shpn-rgear::after { box-shadow: 0 0 0 2px rgba(16,24,32,.2); }
-html.lt.shp-wnnew .gear::after { box-shadow: 0 0 0 2px #000; }
 html.lt .soc-done { background: rgb(var(--g)); color: #000; }
 html.lt .soc-i.soc-drag { box-shadow: 0 18px 40px rgba(16,24,32,.138); }
 html.lt .pz-ck button { border: 0; color: rgba(14,18,22,.75); background: rgba(14,18,22,.049); box-shadow: none; }
@@ -2382,7 +2380,6 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     <div>
     <div class="lb">What’s new</div>
     <div class="grp wng" id="stWn"></div>
-    <p class="note">Tap one to go straight to it.</p>
     </div>
     </div>
 
@@ -2670,13 +2667,17 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">All announcements</span><i></i>';
-  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : ''));
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0;
+    window.__annNew = n; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || '';
+    if (window.__axThumb) __axThumb(); n += w; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'All announcements, ' + POSTS.length + ' in all' + (n ? ', ' + n + ' new' : ''));
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
-  allBtn.addEventListener('click', function () { openGrid(allBtn); });
+  /* the bell opens on Announcements, or on What's new when only it has something new */
+  function notifTab() { return !window.__annNew && window.__wnNew && __wnNew() ? 'wn' : 'ann'; }
+  allBtn.addEventListener('click', function () { openGrid(allBtn, notifTab()); });
   /* Notifications on a pill ('ann' | 'wn' | 'act'); the side bar's bell, and in the apps through the embed frame */
   window.shpcNotif = function (t, from) { openGrid(from || document.querySelector('.shpn-rail .shpn-rann') || null, t); };
-  window.shpcAnn = function () { shpcNotif('ann'); };
+  window.shpcAnn = function () { shpcNotif(notifTab()); };
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
   /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
@@ -2843,7 +2844,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     axPanel(t).scrollTop = 0; axCnt(); axThumb();
     ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
   }
-  window.__axCnt = axCnt;
+  window.__axCnt = axCnt; window.__axThumb = axThumb;
   axSeg.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) axShow(b.dataset.t); });
   axSeg.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();

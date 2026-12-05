@@ -1415,41 +1415,52 @@
     });
   }
 
-  /* ---------- What's New (in Settings): connect/whatsnew.js, newest first; a tap goes straight to the place ---------- */
+  /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
+     a tap goes straight to the place. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
+     and on the pill until the pill is opened. ---------- */
   function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return !w.lv || lv() >= w.lv; }); }
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
-  function paintWn(all) {
-    var box = $('#stWn'); if (!box) return;
-    var l = wnList(), seen = ls('shpc_wnseen') || '', shown = all ? l : l.slice(0, 5), newer = true;
-    box.innerHTML = shown.map(function (w, i) { if (wnKey(w) === seen) newer = false;
-      return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (newer && seen ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') +
-      (!all && l.length > shown.length ? '<button type="button" class="wnr wnall" data-wnall="1"><span class="ot"><b>Show all ' + l.length + '</b></span>' + ic('down') + '</button>' : '');
-    box._l = shown;
+  /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
+  function wnNew() { var l = wnList(), s = ls('shpc_wnseen'); if (!s || !l[0]) return 0; var sd = s.slice(0, 10), n = 0;
+    for (var i = 0; i < l.length; i++) { if (wnKey(l[i]) === s || l[i].d < sd) break; n++; } return n; }
+  function paintWn() {
+    var box = $('.annx .wnp'); if (!box) return;
+    var l = wnList(), k = wnNew();
+    box.innerHTML = '<div class="grp wng">' + l.map(function (w, i) {
+      return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + '</div>';
+    box._l = l; if (window.__axCnt) __axCnt();
   }
-  function wnSeen() { var l = wnList(); if (l[0]) ls('shpc_wnseen', wnKey(l[0])); ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew'); }
-  /* first time on this device: nothing is "new" yet; after that, a dot on the gear (here and in the apps' side bar) until Settings is opened */
-  function wnFlag() { var l = wnList(), s = ls('shpc_wnseen'), on = !!(l[0] && s !== null && s !== wnKey(l[0]));
-    if (s === null && l[0]) ls('shpc_wnseen', wnKey(l[0])); ls('shpc_wnnew', on ? '1' : null); document.documentElement.classList.toggle('shp-wnnew', on); }
+  function wnCount() { if (window.__annUnread) __annUnread(); }
+  function wnSeen() { var l = wnList(); if (l[0]) ls('shpc_wnseen', wnKey(l[0])); wnCount(); }
   function wnSetup() {
-    var box = $('#stWn'); if (!box) return;
-    paintWn(false); wnFlag();
-    box.addEventListener('click', function (e) {
-      if (e.target.closest('[data-wnall]')) { paintWn(true); return; }
-      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go);
-    });
-    /* opening Settings counts as having seen the list (the New tags stay until it closes) */
-    var sh = box.closest('.sheet'); if (sh) new MutationObserver(function () { if (!sh.classList.contains('on')) { if (document.documentElement.classList.contains('shp-wnnew') || $('.wnn', box)) { wnSeen(); paintWn(false); } } }).observe(sh, { attributes: true, attributeFilter: ['class'] });
+    var box = $('.annx .wnp'), st = $('#stWn'); if (!box) return;
+    /* first time on this device: nothing is "new" yet. (shpc_wnnew drove the old dot on the gear: gone) */
+    if (ls('shpc_wnseen') === null && wnList()[0]) ls('shpc_wnseen', wnKey(wnList()[0]));
+    ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
+    window.__wnNew = wnNew;
+    paintWn(); wnCount();
+    if (box._wired) return; box._wired = 1;
+    box.addEventListener('click', function (e) { var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+    /* opening the pill counts as seen; its New tags stay until you leave it */
+    var ax = $('.annx'), on = false;
+    ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); } else if (on) { on = false; paintWn(); } });
+    new MutationObserver(function () { if (!ax.classList.contains('on') && on) { on = false; paintWn(); } }).observe(ax, { attributes: true, attributeFilter: ['class'] });
+    if (st) {
+      st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>';
+      st.addEventListener('click', function (e) { if (!e.target.closest('[data-wnopen]')) return; closeSettings(); setTimeout(function () { if (window.shpcNotif) shpcNotif('wn'); }, 380); });
+    }
   }
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
   /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
   function wnGo(g) {
     var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
-    if (document.documentElement.classList.contains('shp-wnnew')) wnSeen();
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1 };
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
+    if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
+    var axx = $('.annx.on .x'); if (axx) axx.click();
     closeSettings(); setTimeout(function () { shpGo(p); }, 380);
   }
   window.shpcGo = function (g) { wnGo(g); };

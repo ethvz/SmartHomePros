@@ -459,8 +459,6 @@ body.pz-pub { overflow: hidden; }
 .wng .wnr > svg { flex: none; width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.35); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wng .wnn { padding: 1px 7px; border-radius: 8px; background: rgb(var(--g)); color: #04241e; font-size: 11px; font-style: normal; font-weight: 700; }
 .wng .wnall .ot b { font-size: 15px; color: rgb(var(--g)); }
-html.shp-wnnew .gear, html.shp-wnnew .shpn-rgear { position: relative; }
-html.shp-wnnew .gear::after, html.shp-wnnew .shpn-rgear::after { content: ""; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--g)); box-shadow: none; pointer-events: none; }
 /* social library edit mode (admins: hold a post): jiggle like the home screen, x in the corner, drag to reorder */
 .soc-done { display: none; margin-left: auto; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: rgb(var(--g)); color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .pz-sh.soc-ed .soc-done { display: block; }
