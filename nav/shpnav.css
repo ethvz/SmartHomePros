@@ -734,3 +734,12 @@ html.shp-duo-out .hero .brand :is(.hbm, .gear, .annb, .meb) { zoom: 1.1; }
 html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /* (zoom would lift Fast Pitch's top row off the screen) */
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }
 html.shp-duo-out.shpn-pitch #barlogo { transform-origin: left center; }
+
+/* iPhone Duo, open: the apps, Contacts and Calendar scroll under the Dashboard, 3 at a time (duoList sets the height), fading at
+   both ends; everywhere else the list is just part of the column */
+.shpn-rscr { display: contents; }
+html.shp-duo-in .shpn-rscr { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; align-self: stretch; box-sizing: border-box; padding: 14px 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+html.shp-duo-in .shpn-rscr::-webkit-scrollbar { display: none; }
+html.shp-duo-in .shpn-rscr > * { flex: none; }

@@ -823,6 +823,7 @@
     var di = duoIn();
     if (!rail) { H.style.removeProperty('--shpn-dz'); H.style.removeProperty('--shpn-rz'); return; }
     var cur = parseFloat(H.style.getPropertyValue('--shpn-rz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
+    duoList();
     var ap = rail.querySelector('.shpn-rapps'), tp = rail.querySelector('.shpn-rtop'), bt = rail.querySelector('.shpn-rbot');
     var n = h('.shpn-rapps'); if (!n || !tp || !bt) return;
     /* the apps stay centred; the bell sits as far below Calendar as each app's icon sits below the name above it (and the
@@ -836,6 +837,16 @@
     if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
     var d = di ? Math.max(1, f).toFixed(3) : '';
     if (!d) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); } else if (H.style.getPropertyValue('--shpn-dz') !== d) H.style.setProperty('--shpn-dz', d);
+  }
+  /* iPhone Duo, open: the four apps, Contacts and Calendar scroll in a list under the Dashboard, 3 at a time, fading out at its
+     top and bottom; it opens with this app's own button in view */
+  function duoList() {
+    var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return;
+    if (!duoIn()) { if (sc.style.height) sc.style.height = ''; return; }
+    var it = [].slice.call(sc.children).filter(function (e) { return e.offsetHeight; }); if (it.length < 4) { sc.style.height = ''; return; }
+    var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
+    var hh = it[0].offsetHeight * 3 + g * 2 + pd * 2 + 'px'; if (sc.style.height !== hh) sc.style.height = hh;
+    if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
   }
   function railSync() {
     RW = duoIn() ? 84 : 76;
@@ -994,13 +1005,13 @@
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
-      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + railKeys().map(function (k) {
+      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railKeys().map(function (k) {
           if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
           if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
           var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
           return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
             + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
-        }).join('') + '</div>'
+        }).join('') + '</div></div>'
       + '<div class="shpn-rbot">' + btn('shpn-rann', 'Announcements', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
@@ -1042,7 +1053,7 @@
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
   /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
-  function railReorder() { var box = rail && rail.querySelector('.shpn-rapps'); if (!box) return;
+  function railReorder() { var box = rail && (rail.querySelector('.shpn-rscr') || rail.querySelector('.shpn-rapps')); if (!box) return;
     railKeys().forEach(function (k) { var el = box.querySelector('[data-ra="' + k + '"]'); if (el) box.appendChild(el); }); railCache(); }
   /* the Dashboard itself: Contacts, Calendar and Announcements open its own pages right here (tap again to close) */
   function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
@@ -1062,7 +1073,10 @@
     if (i.textContent !== t) { i.textContent = t; b.setAttribute('aria-label', 'Announcements' + (n ? ', ' + n + ' new' : '')); railCache(); } }
   /* drag an app up or down the bar to reorder it (a tap still opens it); the Dashboard's tiles follow the same order */
   function railDrag() {
-    var box = rail.querySelector('.shpn-rapps'), d = null, ate = 0;
+    var box = rail.querySelector('.shpn-rscr') || rail.querySelector('.shpn-rapps'), d = null, ate = 0, as = 0;
+    /* the opened iPhone Duo scrolls this list (3 at a time): a swipe scrolls it, only a hold picks one up */
+    function scrolls() { return box.scrollHeight > box.clientHeight + 2; }
+    box.addEventListener('touchmove', function (e) { if (d && d.on) e.preventDefault(); }, { passive: false });
     function sibs() { return [].slice.call(box.querySelectorAll('.shpn-ra[data-ra]')); }
     function flip(fn) { var b = sibs().filter(function (x) { return x !== d.el; }), r0 = b.map(function (x) { return x.getBoundingClientRect().top; }); fn();
       b.forEach(function (x, i) { var dy = r0[i] - x.getBoundingClientRect().top; if (!dy) return; x.style.transition = 'none'; x.style.transform = 'translateY(' + dy + 'px)';
@@ -1077,8 +1091,11 @@
       try { box.setPointerCapture(d.id); } catch (x) {} place(); }
     box.addEventListener('pointermove', function (e) {
       if (!d || e.pointerId !== d.id) return; d.y = e.clientY;
-      if (!d.on) { if (Math.abs(d.y - d.y0) > 8) start(); else return; }
+      if (!d.on) { if (Math.abs(d.y - d.y0) > 8) { if (scrolls()) { clearTimeout(d.t); d = null; return; } start(); } else return; }
       e.preventDefault();
+      /* near the list's top or bottom edge, it scrolls along under the lifted app */
+      if (scrolls()) { var br = box.getBoundingClientRect(), ed = 30, v = d.y < br.top + ed ? -1 : d.y > br.bottom - ed ? 1 : 0; cancelAnimationFrame(as);
+        if (v) { var tick = function () { if (!d || !d.on) return; box.scrollTop += v * 4; place(); as = requestAnimationFrame(tick); }; as = requestAnimationFrame(tick); } }
       var list = sibs(), i = list.indexOf(d.el), mid = d.y - d.oy + d.el.offsetHeight / 2;
       var prev = list[i - 1], next = list[i + 1];
       if (prev) { var pr = prev.getBoundingClientRect(); if (mid < pr.top + pr.height / 2) flip(function () { box.insertBefore(d.el, prev); }); }
@@ -1086,7 +1103,7 @@
       place();
     });
     function end(e) {
-      if (!d || (e && e.pointerId !== d.id)) return; clearTimeout(d.t); var was = d.on, el = d.el; d = null;
+      if (!d || (e && e.pointerId !== d.id)) return; clearTimeout(d.t); cancelAnimationFrame(as); var was = d.on, el = d.el; d = null;
       if (!was) return;
       ate = Date.now(); H.classList.remove('shpn-rdrag'); el.classList.remove('shpn-rlift');
       el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 260);
