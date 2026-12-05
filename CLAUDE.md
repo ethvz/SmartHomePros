@@ -50,8 +50,8 @@ On `main` everything ships and auto-pushes as described below.
   the left edge. Top: hamburger (this page's menu), back (only when there is somewhere to go back to: the exact last place, see
   below). Centred: Dashboard, then the four apps, Contacts and Calendar in one order (`shpc_order.rail`; the apps keep the Dashboard tiles' order
   `shpc_order.apps` among their spots, shared both ways; hold one and drag to reorder) (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
-  app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the announcements bell
-  (count of new ones from `shpc_annn`; opens All announcements, `embed=ann` / `shpcAnn`), then your photo
+  app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the Notifications bell
+  (count of new announcements + new What's new entries from `shpc_annn`; opens Notifications, `embed=ann` / `shpcAnn` / `shpcNotif(tab)`), then your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). On the Dashboard the bar replaces the header's
   menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. The Dashboard's menu opens from the bar only: with the bar hidden the header shows no menu button (`html.shpn-home.shpn-hasrail .hbm`); phones keep theirs. Hide/show is a glass bubble just outside the
   bar's top right. Hidden, the app is
@@ -71,7 +71,7 @@ On `main` everything ships and auto-pushes as described below.
   `hdrRow` script fits the header links, Guide and Onboard now on the top row. Sales rules is a pill beside the star (not on upright iPhone).
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
-  On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, All announcements, settings, your photo.
+  On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).
@@ -87,16 +87,18 @@ On `main` everything ships and auto-pushes as described below.
   Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + password, never a badge
   screen (older accounts without one can add it in Account settings). The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
-  Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in All announcements. Posted ones join the
+  Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in Notifications > Announcements. Posted ones join the
   header circles (`window.__annDb`) and open as a card in the story viewer, where admins and up edit or remove them. Ethan's account
   (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`).
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
-  What's New lives in Settings (index.html `#stWn`, data in `connect/whatsnew.js`): **every new feature or bigger change gets an
+  Notifications (the bell; index.html `.annx`) is one page with pills: Announcements (the grid: + tile, hold to wiggle, archive), What's new,
+  and Activity (admins and up only for now; a "Coming with Pulse" placeholder for customizable notifications such as watch-list production).
+  What's New lives in Notifications > What's new (`.annx .wnp`, painted by shp-poc.js; Settings `#stWn` is one row that opens it; data in `connect/whatsnew.js`): **every new feature or bigger change gets an
   entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
-  `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. A dot on the gear
-  shows unseen entries (`shpc_wnseen`, `shpc_wnnew`).
+  `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. Unseen entries
+  count on the bell and the What's new pill until that pill is opened (`shpc_wnseen`; `shpc_wnnew` and the gear dot are gone).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
