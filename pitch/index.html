@@ -6932,5 +6932,17 @@ html.pp #dbScroll>[data-t=act] .ppBleed.db{left:488px!important;top:92px!importa
 html.pp #ocScroll>[data-t=act] .ppBleed.oc{left:418px!important;top:92px!important;height:180px!important}
 html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%!important;height:50%!important}   /* Works With cards: a tall photo no longer covers "This product" over a two-line name */
 </style>
+<style id="lpFix">
+/* iPhone landscape: nothing cut off below the screen or parked under the bottom bar */
+#stage.phl .lpage .psec.sns-w{height:990px!important}   /* sensor cards are 636 tall: the section grows and scrolls */
+#stage.phl .lpage .psec.smk-w{height:972px!important}
+#stage.phl .lpage .psec:has(>.hl>.lvt),#stage.phl .lpage .psec:has(>.hl>.lvmask){height:1040px!important}   /* photo sections with a row of feature buttons under the photo */
+#stage.phl .lpage .psec.dwhero>.dwseg,#stage.phl .lpage .psec.smk>.smk-tog{left:auto!important;right:72px!important;top:14px!important;bottom:auto!important}   /* hero switches sat below the fold */
+#stage.phl .lpage .dwhero .dws-t{bottom:476px!important}   /* headline ends above the bar */
+</style>
+<style id="duoFix">
+/* opened Duo: the sidebar button sat on the first letters of the page label */
+html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
+</style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=7">

@@ -1550,6 +1550,8 @@
   html:not(.phone) .board .pgflow::after { content: ''; position: absolute; inset: -6px -4px; }
   /* the last lists that scrolled without momentum or let the page rubber-band through them */
   .pmenu .pm-list, .fs-list, .fb-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* iPhone portrait awards: a two-line title left no room for a third line of description, which was sliced mid-line */
+  html.phone.port #sec-awards a[aria-label] > div[style*="-webkit-line-clamp: 3"] { -webkit-line-clamp: 2 !important; }
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
