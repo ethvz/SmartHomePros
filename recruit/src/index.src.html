@@ -2927,13 +2927,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       return;
     }
     if (busy) return;
-    if (navPending) { navPending = null; clearTimeout(navTimer); }   // (last tap wins: a change that goes ahead just as an older queued one's wait ends drops that one, e.g. a flow picked in the menu while the flow started from Home was still waiting)
+    if (navPending) { navPending = null; clearTimeout(navTimer); flowGoSeg = null; flowFresh = false; }   // (the dropped one's flow place goes with it: this change has already read its own above) (last tap wins: a change that goes ahead just as an older queued one's wait ends drops that one, e.g. a flow picked in the menu while the flow started from Home was still waiting)
     if (current && current.board === t.board && !restore && !fresh) {
       const sc = scrollerOf(current.layer);
       if (sc) { const ca = currentAid(); if (ca && ca !== aid) stack.push({ board: t.board, aid: ca, top: sc.scrollTop, same: 1 }); sc.scrollTo({ top: rScroll(sc, sectionTop(t.board, t.section)), behavior: 'smooth' }); }   // (Back returns to the section you jumped from)
       setHash(aid); if (fSeg != null) SEG = fSeg; return;
     }
     busy = true; FR.set('nav', 'transitioning', t.board);
+    closeFlowMenu();   // (an open flow list belongs to the page that's leaving; a change made from script fires no hashchange to close it)
     if (fSeg != null) { SEG = fSeg; ssSet('fr_seg', String(SEG)); }
     let ghost = null;
     try {
@@ -3106,10 +3107,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const strs = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
   const mordOk = o => { if (!o || typeof o !== 'object' || !Array.isArray(o.pages) || !o.secs || typeof o.secs !== 'object') return null;
     const secs = {}; Object.keys(o.secs).forEach(fn => { if (Array.isArray(o.secs[fn])) secs[fn] = strs(o.secs[fn]); }); return { pages: strs(o.pages), secs }; };
-  // a name: trimmed, at most 24 characters, and a number added when another flow has it already ("First meeting 2"); '' when nothing is left
-  const uniqName = (name, list, exceptId) => { const base = String(name == null ? '' : name).trim().slice(0, NAME_MAX).trim(); if (!base) return '';
+  // a name: trimmed, at most 24 characters, and a number added when another flow has it already ("First meeting 2"); '' when nothing is left.
+  // A character here is a whole one (an emoji counts as one): a name is never cut between the two halves of an emoji, since the account
+  // refuses a record holding half of one and sync would quietly stop (any stray half already in a name is dropped too)
+  const cutName = (s, n) => Array.from(String(s)).filter(c => c.length > 1 || c < '\uD800' || c > '\uDFFF').slice(0, n).join('');
+  const uniqName = (name, list, exceptId) => { const base = cutName(String(name == null ? '' : name).trim(), NAME_MAX).trim(); if (!base) return '';
     const taken = n => list.some(f => f.id !== exceptId && f.name.toLowerCase() === n.toLowerCase());
-    let n = base; for (let i = 2; taken(n); i++) n = base.slice(0, NAME_MAX - String(i).length - 1).trim() + ' ' + i; return n; };
+    let n = base; for (let i = 2; taken(n); i++) n = cutName(base, NAME_MAX - String(i).length - 1).trim() + ' ' + i; return n; };
   const cleanName = (name, exceptId) => uniqName(name, FLOWS, exceptId);
   const flowId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function flowsParse(v) { try { const o = typeof v === 'string' ? JSON.parse(v) : v; if (!o || o.v !== 1 || !Array.isArray(o.flows)) return null;
@@ -3123,10 +3127,17 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function pointAt(f) { SEL = f ? f.id : null; FAVS = f ? f.favs : []; MORD = f ? f.mord : null; }
   function keep() { const f = selFlow(); if (f) { f.favs = FAVS; f.mord = MORD; } }   // (the live copies back into the selected flow's record)
   let cloudT = 0;
+  // two flags kept in local storage until the account has really answered once: fr_fcarry, these flows were carried over from the old
+  // single flow (its old stamp says nothing about the account's new record, so any good account record wins over them); fr_fwant, a
+  // change made here still waits to be sent (a read that couldn't be made, e.g. offline or signed out, holds it, even across a relaunch)
+  const CARRYK = 'fr_fcarry', WANTK = 'fr_fwant';
+  const lsFlag = (k, on) => { try { if (on === undefined) return localStorage.getItem(k) === '1'; if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} return false; };
+  let CARRIED = false;
   (() => { let r = null; try { r = flowsParse(localStorage.getItem(FLOWSK)); } catch (e) {}
     if (r) { FLOWS = r.flows; FSRC = 'local'; }
     else { let a = null; try { a = favParse(localStorage.getItem(FAVK)); } catch (e) {} a = a || favCookie();
-      if (a && a.length) { let m = null; try { m = mordOk(JSON.parse(localStorage.getItem(MORDK) || 'null')); } catch (e) {} FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: m }]; FSRC = 'carry'; } }
+      if (a && a.length) { let m = null; try { m = mordOk(JSON.parse(localStorage.getItem(MORDK) || 'null')); } catch (e) {} FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: m }]; FSRC = 'carry'; lsFlag(CARRYK, true); } }
+    CARRIED = lsFlag(CARRYK) || FSRC === 'carry';
     let s = null; try { s = localStorage.getItem(FSELK); cloudT = +localStorage.getItem('fr_flowt') || (r && r.t) || 0; } catch (e) {}
     pointAt(flowById(s) || FLOWS[0] || null); })();
   const favKey = (fn, id) => fn + '#' + id, isFav = (fn, id) => FAVS.indexOf(favKey(fn, id)) >= 0;
@@ -3143,24 +3154,33 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // your flows follow your account to every device (nav/shpnav.js SHPPrefs: the SHP page's database, key fr_flows). Each save stamps the
   // time; on open the newer whole record wins. The account's old single flow (key fr_flow, from older versions) is read only while the
   // account has no fr_flows record yet, and never written again.
-  // Nothing is sent until the account's first answer is in (or it failed): on a new device a star made in that moment would otherwise
-  // overwrite the account's flows. A change held back is sent once the answer is in, unless the account's newer record replaced it.
-  let cloudReady = false, cloudWant = false;
-  function cloudPut() { if (!cloudReady) { cloudWant = true; return; } clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {}
-    keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT }); } catch (e) {} }, 600); }
-  // (a failed read (offline, signed out) adopts nothing; a fault while taking in the record is a real error and is logged as one)
-  function cloudGet() { let got = false, p = null;
-    const settle = () => { if (cloudReady) return; cloudReady = true; const w = cloudWant; cloudWant = false; if (w && !got) cloudPut(); };
-    try { p = window.SHPPrefs ? SHPPrefs.get(FLOWSK) : null; } catch (e) {}
-    if (!p || typeof p.then !== 'function') { settle(); return; }
-    p.then(o => {
-      if (o) { const r = flowsParse(o); if (r && r.t > cloudT) { got = true; adoptFlows(r.flows, r.t); } else if (!r && FLOWS.length) cloudWant = true; return; }
-      return SHPPrefs.get('fr_flow').then(old => { const a = old && favParse(JSON.stringify(strs(old.favs)));
-        if (a && a.length && +old.t > cloudT) { got = true; adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); got = false; cloudWant = true; }   // (got only while adopting: if that throws, nothing held back is sent)
-        else if (FLOWS.length) cloudWant = true; }, () => {});
-    }, () => {})
-      .catch(e => { try { console.error('[FR] could not take in the account\'s flows', e); } catch (x) {} })
-      .then(settle); }
+  // Nothing is sent until one read of the account has really worked: on a new device a star made before the answer would otherwise
+  // overwrite the account's flows, and a read that couldn't be made (no sign-in, an expired sign-in, offline) says nothing about what the
+  // account holds. A change held back is sent once a read works, unless the account's newer record replaced it. A failed read is tried
+  // again when a change next wants sending (at most every 30 seconds) and on the next launch; nothing polls. A record from a newer version
+  // of the app (v above 1) is neither taken in nor overwritten.
+  let cloudReady = false, cloudWant = lsFlag(WANTK), cloudNewer = false;
+  function cloudPut() { if (cloudNewer) return;
+    if (!cloudReady) { cloudWant = true; lsFlag(WANTK, true); if (Date.now() - (cloudGet.at || 0) > 30e3) cloudGet(); return; }
+    clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {} lsFlag(WANTK, false);
+      keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT }); } catch (e) {} }, 600); }
+  // (a failed read adopts nothing and leaves cloudReady false; a fault while taking in the record is a real error and is logged as one)
+  function cloudGet() { const P = window.SHPPrefs; if (cloudReady || cloudGet.busy) return; cloudGet.at = Date.now();
+    if (!P || typeof P.get !== 'function') return;   // (no account sync on this page: the flows stay on this device)
+    let got = false; cloudGet.busy = true;
+    const take = (o, old) => {
+      if (o) { if (+o.v > 1) { cloudNewer = got = true; return; }
+        const r = flowsParse(o); if (r && (CARRIED || r.t > cloudT)) { got = true; adoptFlows(r.flows, r.t); } else if (!r && FLOWS.length) cloudWant = true; return; }
+      const a = old && favParse(JSON.stringify(strs(old.favs)));
+      if (a && a.length && +old.t > cloudT) { got = true; adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); got = false; cloudWant = true; }   // (got only while adopting: if that throws, nothing held back is sent)
+      else if (FLOWS.length) cloudWant = true; };
+    const settle = () => { cloudReady = true; CARRIED = false; lsFlag(CARRYK, false); const w = cloudWant; cloudWant = false;
+      if (w && !got && !cloudNewer) cloudPut(); else lsFlag(WANTK, false); };
+    // (SHPPrefs.get answers null both for "no such record" and for "no sign-in", so the sign-in is asked for first: none is a failed read)
+    Promise.resolve().then(() => typeof P._tok === 'function' ? P._tok() : true)
+      .then(a => a ? P.get(FLOWSK).then(o => o ? [o] : P.get('fr_flow').then(old => [null, old])) : null)
+      .then(r => { if (!r) return false; try { take(r[0], r[1]); } catch (e) { got = true; try { console.error('[FR] could not take in the account\'s flows', e); } catch (x) {} } return true; }, () => false)
+      .then(ok => { cloudGet.busy = false; if (ok) settle(); }); }
   // another device's record replaces these flows whole; if the selected flow is gone the first is selected, and if it was playing, the
   // flow is left right where you are (All Sections, same section)
   function adoptFlows(flows, t) {
@@ -3173,7 +3193,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
   kvIDB(FLOWSK).then(v => { const r = FSRC === 'local' ? null : flowsParse(v);
     if (r) { let s = null; try { s = localStorage.getItem(FSELK); } catch (e) {} FLOWS = r.flows; pointAt(flowById(s) || FLOWS[0] || null); FSRC = 'local'; if (!cloudT) cloudT = r.t; try { syncStars(); updateFlowCount(); } catch (e) {} }
-    else if (FSRC === 'none') return kvIDB(FAVK).then(a => { a = favParse(a); if (a && a.length && !FLOWS.length) { FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: null }]; pointAt(FLOWS[0]); try { syncStars(); updateFlowCount(); } catch (e) {} } });
+    else if (FSRC === 'none') return kvIDB(FAVK).then(a => { a = favParse(a); if (a && a.length && !FLOWS.length) { FLOWS = [{ id: flowId(), name: 'My flow', favs: a, mord: null }]; CARRIED = true; lsFlag(CARRYK, true); pointAt(FLOWS[0]); try { syncStars(); updateFlowCount(); } catch (e) {} } });
   }).then(() => { if (FLOWS.length) saveFlows(true); }).catch(() => {});   // (quietly: local storage, the cookie and the account hold the same flows)
   let FLOW = ssGet('fr_flow') === '1', SEG = +(ssGet('fr_seg') || 0) || 0, flowGoSeg = null, flowFresh = false;
   FR.set('flow', FLOW ? 'on' : 'off', FLOW ? 'restored' : '');
@@ -3570,6 +3590,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   addEventListener('pointerdown', e => { const m = document.querySelector('.cfm:not(.out)'); if (m && !(e.target.closest && (e.target.closest('.cfm') || (m._anchor && m._anchor.contains(e.target))))) closeFlowMenu(); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cfm:not(.out)')) { e.stopImmediatePropagation(); closeFlowMenu(); } }, true);
   addEventListener('hashchange', () => closeFlowMenu());
+  // turning the screen or resizing the window leaves an open list pinned where its button was, so it goes; the on-screen keyboard and
+  // Safari's address bar only change the height a little or while typing (and the name sheets aren't lists), so they don't close it
+  let cfmW = innerWidth, cfmH = innerHeight;
+  addEventListener('resize', () => { const w = innerWidth, h = innerHeight, ae = document.activeElement, typing = !!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName));
+    const moved = w !== cfmW || (Math.abs(h - cfmH) > 120 && !typing); cfmW = w; cfmH = h; if (moved && document.querySelector('.cfm')) closeFlowMenu(true); });
   // choose a flow and play it: on a page, stay on the section on screen if the flow has it, else go to the flow's first section; from Home,
   // its start. A flow with nothing in it yet opens the menu in Edit mode to add sections. (Choosing another flow while one plays rebuilds
   // the page for the new one: selectFlow only swaps the data.) aid: the section to judge by instead of the one on screen (a section tapped
@@ -3586,11 +3611,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // the name sheet behind New custom flow and Rename: one field (24 characters at most), and the button that acts waits for a name
   function nameSheet(o) {
     const sh = sheet('<div class="fs-h"><div><div class="fs-eye">Custom flow</div><div class="fs-t">' + o.title + '</div></div><button type="button" class="fs-x" aria-label="Close">' + XIC + '</button></div>'
-      + '<div class="fb-body"><input class="fb-name" type="text" maxlength="' + NAME_MAX + '" placeholder="Flow name" aria-label="Flow name" autocomplete="off" enterkeyhint="done" value="' + esc2(o.value || '') + '">' + (o.more || '') + '</div>'
+      + '<div class="fb-body"><input class="fb-name" type="text" placeholder="Flow name" aria-label="Flow name" autocomplete="off" enterkeyhint="done" value="' + esc2(o.value || '') + '">' + (o.more || '') + '</div>'
       + '<div class="fs-foot"><button type="button" class="fs-back">Cancel</button><button type="button" class="fs-done">' + o.ok + '</button></div>');
     sh.classList.add('fc', 'fname');
     const inp = sh.querySelector('input'), ok = sh.querySelector('.fs-done'), check = () => { ok.disabled = !inp.value.trim(); };
-    inp.addEventListener('input', check); check();
+    // (24 whole characters, the way names are kept: maxlength would count an emoji as two; not while a word is still being composed)
+    const fit = () => { if (Array.from(inp.value).length > NAME_MAX) inp.value = cutName(inp.value, NAME_MAX); };
+    inp.addEventListener('input', e => { if (!e.isComposing) fit(); check(); }); inp.addEventListener('compositionend', () => { fit(); check(); }); check();
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); ok.click(); } });
     sh.addEventListener('click', e => { if (e.target.closest('.fs-x, .fs-back') || e.target.classList.contains('fs-scrim')) { closeSheet(); if (o.cancel) o.cancel(); return; }
       if (e.target.closest('.fs-done') && !ok.disabled) { haptic('select'); o.done(inp.value); } });

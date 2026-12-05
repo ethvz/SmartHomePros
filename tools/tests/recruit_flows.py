@@ -44,22 +44,26 @@ def seed(page, storage):
     page.evaluate("s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }", storage)
 
 
-STUB = """([cloud, hold]) => {
+STUB = """([cloud, hold, net]) => {
   // stands in for nav/shpnav.js's account sync: an account kept in session storage (so it outlives a reload), with every
-  // read and write of this page load recorded. With hold, reads wait for window.__cloudRelease().
+  // read and write of this page load recorded. With hold, reads wait for window.__cloudRelease(). net: 'ok' (signed in),
+  // 'out' (signed out: no token, and get answers null the way SHPPrefs does) or 'down' (signed in, reads fail); kept in session
+  // storage as __net from the first load on, so a test can change it (sessionStorage.__net = 'ok') and reload.
   const keep = () => sessionStorage.setItem('__cloud', JSON.stringify(window.__cloud));
   window.__cloud = JSON.parse(sessionStorage.getItem('__cloud') || 'null') || cloud; keep(); window.__sets = []; window.__gets = [];
+  if (sessionStorage.getItem('__net') == null) sessionStorage.setItem('__net', net); const NET = () => sessionStorage.getItem('__net');
   let go; const gate = hold ? new Promise(r => { go = r; }) : Promise.resolve(); window.__cloudRelease = () => go && go();
-  const stub = { _cfg: () => null, _tok: () => Promise.resolve(null), _req: () => Promise.resolve(null),
-    get: k => { window.__gets.push(k); return gate.then(() => k in window.__cloud ? JSON.parse(JSON.stringify(window.__cloud[k])) : null); },
+  const stub = { _cfg: () => null, _tok: () => Promise.resolve(NET() === 'out' ? null : { u: 'me' }), _req: () => Promise.resolve(null),
+    get: k => { window.__gets.push(k); return gate.then(() => NET() === 'out' ? null : NET() === 'down' ? Promise.reject(new Error('offline'))
+      : k in window.__cloud ? JSON.parse(JSON.stringify(window.__cloud[k])) : null); },
     set: (k, v) => { window.__sets.push([k, JSON.parse(JSON.stringify(v))]); window.__cloud[k] = JSON.parse(JSON.stringify(v)); keep(); return Promise.resolve(null); } };
   Object.defineProperty(window, 'SHPPrefs', { get: () => stub, set: () => {}, configurable: true });
 }"""
 
 
-def stub_prefs(page, cloud=None, hold=False):
+def stub_prefs(page, cloud=None, hold=False, net='ok'):
     """Replace the account sync (SHPPrefs) with a stub serving `cloud` ({key: value}); call before open_app."""
-    page.add_init_script(script=f"({STUB})({json.dumps([cloud or {}, hold])})")
+    page.add_init_script(script=f"({STUB})({json.dumps([cloud or {}, hold, net])})")
 
 
 def open_app(page):
@@ -498,7 +502,6 @@ def test_no_flows_button_opens_new_flow_sheet(page):
     assert label(page) == 'Create Custom Flow'
     press_button(page)
     assert page.evaluate("FR.get('ui')") == 'sheet'
-    assert page.evaluate("document.querySelector('.fsheet input').maxLength") == 24
     assert page.evaluate("!document.querySelector('.cfm')"), 'no switcher with nothing to switch to'
     page.keyboard.press('Escape'); idle(page, 300)
     goto(page, PAGES[0])
@@ -1281,6 +1284,162 @@ def test_menu_row_stars_name_the_flow(page):
     assert page.evaluate(f"{st}.getAttribute('aria-label')") == 'Add to Say "hi"'
     menu_tap(page, st)
     assert page.evaluate(f"{st}.getAttribute('aria-label')") == 'In Say "hi"', 'the name follows a tap'
+
+
+# ---------- final review fixes ----------
+
+FUTURE = lambda: str(int(time.time() * 1000) + 10**9)
+ACCT2 = {'fr_flows': {'v': 1, 't': 1000, 'flows': [{'id': 'a1', 'name': 'Calls', 'favs': [B], 'mord': None},
+                                                    {'id': 'a2', 'name': 'Visits', 'favs': [A2], 'mord': None}]}}
+SENT = "window.__sets.filter(s => s[0] === 'fr_flows').map(s => s[1].flows.map(f => f.name))"
+
+
+def _carried_and_account(p):
+    # the old app's single flow, stamped later than the account's new record (the old app bumped fr_flowt on every star)
+    seed(p, {'fr_favs': [A], 'fr_flowt': FUTURE()})
+    stub_prefs(p, ACCT2)
+
+
+@before(_carried_and_account)
+def test_carried_flow_never_outranks_account(page):
+    page.wait_for_function("() => FR.flows.list().length === 2", timeout=5000)
+    assert names(page) == ['Calls', 'Visits'], 'the account\'s flows win over the carried-over one, whatever its stamp'
+    page.evaluate(f"FR.flows.toggle('a1', '{A}')")
+    page.wait_for_function("() => window.__sets.some(s => s[0] === 'fr_flows')", timeout=5000)
+    sent = page.evaluate(SENT)
+    assert sent and all(x == ['Calls', 'Visits'] for x in sent), sent
+    assert page.evaluate("localStorage.getItem('fr_fcarry')") is None, 'confirmed with the account: no longer a carried copy'
+
+
+def _idb_carried(p):
+    # only the database still has the old single flow (local storage and the cookie were cleared)
+    p.evaluate("""v => new Promise(res => { const rq = indexedDB.open('fast-recruit', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+      rq.onsuccess = () => { const tx = rq.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, 'fr_favs'); tx.oncomplete = () => { rq.result.close(); res(); }; }; })""", json.dumps([A]))
+    seed(p, {'fr_flowt': FUTURE()})
+    stub_prefs(p, ACCT2, hold=True)
+
+
+@before(_idb_carried)
+def test_database_carried_flow_never_outranks_account(page):
+    page.wait_for_function("() => FR.flows.list().length === 1", timeout=5000)
+    assert names(page) == ['My flow']
+    assert page.evaluate("localStorage.getItem('fr_fcarry')") == '1'
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    page.evaluate("__cloudRelease()")
+    page.wait_for_function("() => FR.flows.list().length === 2", timeout=5000)
+    assert names(page) == ['Calls', 'Visits']
+    page.wait_for_timeout(1200)
+    assert all(x == ['Calls', 'Visits'] for x in page.evaluate(SENT))
+
+
+@before(lambda p: (seed(p, {'fr_favs': [A], 'fr_flowt': '5'}), stub_prefs(p, {})))
+def test_carried_flow_goes_to_empty_account(page):
+    page.wait_for_function("() => window.__sets.some(s => s[0] === 'fr_flows')", timeout=5000)
+    sent = page.evaluate("window.__sets.find(s => s[0] === 'fr_flows')[1]")
+    assert [f['name'] for f in sent['flows']] == ['My flow'] and sent['flows'][0]['favs'] == [A]
+    assert page.evaluate("localStorage.getItem('fr_fcarry')") is None
+
+
+@before(lambda p: stub_prefs(p, {}, net='out'))
+def test_signed_out_sends_nothing_until_a_read_works(page):
+    page.wait_for_timeout(1500)
+    make_flows(page, ('Mine', [A]))
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.__sets") == [], 'no account write before one read has worked'
+    assert names(page) == ['Mine'], 'signed out, flows still work here'
+    # signed in again: the next change, a while later, reads first, then sends (nothing newer on the account)
+    page.evaluate("() => { sessionStorage.setItem('__net', 'ok'); const n = Date.now; Date.now = () => n() + 60000; }")
+    page.evaluate(f"FR.flows.toggle(FR.flows.list()[0].id, '{A2}')")
+    page.wait_for_function("() => window.__sets.some(s => s[0] === 'fr_flows')", timeout=5000)
+    assert page.evaluate("window.__gets").count('fr_flows') >= 1
+    assert page.evaluate("window.__cloud.fr_flows.flows.map(f => [f.name, f.favs])") == [['Mine', [A, A2]]]
+
+
+def _synced_then_offline(p):
+    seed(p, {'fr_flows': {'v': 1, 't': 5, 'flows': [{'id': 'mine', 'name': 'Mine', 'favs': [A], 'mord': None}]}, 'fr_fsel': 'mine', 'fr_flowt': '5'})
+    stub_prefs(p, {'fr_flows': {'v': 1, 't': 1, 'flows': [{'id': 'mine', 'name': 'Mine', 'favs': [], 'mord': None}]}}, net='down')
+
+
+@before(_synced_then_offline)
+def test_failed_read_holds_change_until_a_read_works(page):
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    page.wait_for_timeout(300)
+    page.evaluate(f"FR.flows.toggle('mine', '{A2}')")
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.__sets") == [], 'a failed read is not "the account is empty"'
+    page.evaluate("sessionStorage.setItem('__net', 'ok')")
+    reload(page)                                    # next launch: the read works, the account has nothing newer, the held change goes
+    page.wait_for_function("() => window.__sets.some(s => s[0] === 'fr_flows')", timeout=5000)
+    assert page.evaluate("window.__cloud.fr_flows.flows.map(f => f.favs)") == [[A, A2]]
+
+
+@before(lambda p: (seed(p, {'fr_flows': {'v': 1, 't': 5, 'flows': [{'id': 'mine', 'name': 'Mine', 'favs': [A], 'mord': None}]}, 'fr_fsel': 'mine', 'fr_flowt': '5'}),
+                   stub_prefs(p, {'fr_flows': {'v': 2, 't': 1, 'flows': [{'id': 'x', 'name': 'Later', 'favs': [B]}], 'more': 1}})))
+def test_newer_account_record_is_left_alone(page):
+    page.wait_for_function("() => window.__gets.includes('fr_flows')")
+    page.wait_for_timeout(500)
+    page.evaluate(f"FR.flows.toggle('mine', '{A2}')")
+    page.wait_for_timeout(1500)
+    assert page.evaluate(SENT) == [], 'a record from a newer version is not overwritten'
+    assert page.evaluate("window.__cloud.fr_flows.v") == 2
+    assert names(page) == ['Mine'], 'nor taken in'
+
+
+WELL = "(s => { try { encodeURIComponent(s); return true; } catch (e) { return false; } })"
+
+
+def test_names_cut_by_whole_characters(page):
+    e = '\U0001F600'
+    assert page.evaluate("n => FR.flows.create(n).name", 'x' * 23 + e) == 'x' * 23 + e, '24 characters, the emoji counts as one'
+    assert page.evaluate("n => FR.flows.create(n).name", 'y' * 23 + e + e) == 'y' * 23 + e
+    d = 'z' * 21 + e * 3
+    f = page.evaluate("n => FR.flows.create(n)", d)
+    assert f['name'] == d
+    assert page.evaluate(f"FR.flows.duplicate('{f['id']}').name") == 'z' * 21 + e + ' 2'
+    assert page.evaluate(f"FR.flows.list().every(f => {WELL}(f.name))")
+    assert page.evaluate(f"JSON.parse(JSON.stringify(JSON.parse(localStorage.getItem('fr_flows')))).flows.every(f => {WELL}(f.name))")
+    # the name field keeps the same 24
+    page.evaluate("FR.flows.list().forEach(f => FR.flows.remove(f.id))")
+    press_button(page)
+    page.wait_for_timeout(200)
+    page.focus('.fsheet input')
+    page.keyboard.insert_text('w' * 23 + e)
+    assert page.evaluate(f"{SHEET_IN}.value") == 'w' * 23 + e
+    page.keyboard.insert_text('abc')
+    v = page.evaluate(f"(() => {{ const v = {SHEET_IN}.value; return [Array.from(v).length, {WELL}(v)]; }})()")
+    assert v == [24, True], v
+
+
+def test_list_closes_on_resize_but_name_sheet_stays(page):
+    make_flows(page, ('One', [A]))
+    goto(page, PAGES[0])
+    open_switcher(page)
+    assert page.evaluate("FR.get('ui')") == 'quickmenu'
+    vs = dict(page.viewport_size)
+    page.set_viewport_size({'width': vs['height'], 'height': vs['width']}); page.wait_for_timeout(400)
+    assert closed(page) and page.evaluate("FR.get('ui')") == 'none', 'turning the screen closes the list'
+    page.set_viewport_size(vs); idle(page, 600)
+    open_switcher(page); tap(page, row('New custom flow')); page.wait_for_timeout(400)
+    assert page.evaluate("FR.get('ui')") == 'sheet'
+    page.set_viewport_size({'width': vs['width'], 'height': vs['height'] - 300}); page.wait_for_timeout(400)   # (the on-screen keyboard)
+    assert page.evaluate("FR.get('ui')") == 'sheet' and page.evaluate("!!document.querySelector('.fsheet:not(.closing)')"), 'the name sheet stays'
+
+
+def test_list_closes_when_page_changes_from_script(page):
+    make_flows(page, ('One', [B]))
+    goto(page, PAGES[0])
+    # back Home, then (inside the wait after a page change) start the flow and open the list before its page change runs
+    got = page.evaluate("""async () => { location.hash = '#recruiting-home';
+      while (FR.get('nav') === 'idle' && FR.snapshot().page !== 'Home') await new Promise(r => setTimeout(r, 10));
+      await FR.whenIdle();
+      const L = document.querySelector('.layer[data-fn="Main.dc.html"]'), ph = document.documentElement.classList.contains('pph');
+      L.querySelector('[data-name="Group 6504 hotspot"]').click();
+      const q = FR.get('nav'); (ph ? L.querySelector('.cf-dd') : L.querySelector('.pgflow .pgf-dd')).click();
+      return [q, !!document.querySelector('.cfm:not(.out)')]; }""")
+    assert got == ['queued', True], got
+    idle(page, 1200)
+    assert page.evaluate("FR.snapshot().page") == board_name(PAGES[1]), 'the flow\'s page came'
+    assert closed(page) and page.evaluate("FR.get('ui')") == 'none', 'the list went with the old page'
 
 
 if __name__ == '__main__':
