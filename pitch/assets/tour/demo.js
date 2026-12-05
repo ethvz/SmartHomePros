@@ -185,11 +185,15 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
   #card #dmAct .tv small{font-size:8.5px;letter-spacing:.1em}
 }
 /* live caption while an automation plays */
-#dmCap{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px + var(--fb,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);padding:12px 12px 12px 18px;border-radius:28px;display:flex;align-items:center;gap:14px;transition:opacity .4s,transform .5s var(--ease)}
+#dmCap{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px + var(--fb,0px));transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:28px;display:flex;align-items:center;gap:14px;transition:opacity .4s,transform .5s var(--ease)}
 #dmCap.off{opacity:0;transform:translateX(-50%) translateY(20px);pointer-events:none}
 #dmCap .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
 #dmCap .tt small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
 #dmCap .tt b{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmCap .tt p{margin:3px 0 0;font-size:14px;line-height:1.38;font-weight:500;color:rgba(255,255,255,.8);max-width:540px;transition:opacity .3s}
+#dmCap .tt p:empty{display:none}
+#dmCap .tt p.fresh{animation:dmFresh .45s var(--ease)}
+@keyframes dmFresh{from{opacity:0;transform:translateY(4px)}}
 #dmCap .st{display:flex;gap:6px}
 #dmCap .st i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:rgba(255,255,255,.4);transition:background .35s,color .35s,transform .35s var(--ease)}
 #dmCap .st i svg{width:16px;height:16px}
@@ -200,6 +204,45 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmCap button{height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.1);font-weight:600;font-size:14px;flex:none}
 #dmCap.alarm .st i.cur{box-shadow:inset 0 0 0 2px #ff3b30}
 #dmShieldRun{position:fixed;inset:0;z-index:9}
+/* the corner copy of the Smart Hub screen: the hub's own screen never leaves its glass; this duplicate shows what it shows */
+#dmHubM{position:fixed;left:0;top:0;width:1280px;height:750px;transform-origin:0 0;z-index:10;pointer-events:none;opacity:0;transition:opacity .45s}
+#dmHubM.vis{opacity:1}
+#dmHubM iframe{position:absolute;inset:0;width:1280px;height:750px;border:0;background:#000;display:block;border-radius:44px;box-shadow:0 0 0 10px #0c0d0d,0 0 0 13px #d9dbd8,0 40px 90px rgba(0,0,0,.6)}
+#dmHubM i{position:absolute;left:50%;top:100%;transform:translate(-50%,46px);font:600 44px/1 "Vivint Sans",-apple-system,sans-serif;font-style:normal;color:rgba(255,255,255,.75);letter-spacing:.06em;white-space:nowrap}
+/* Vivint monitoring speaking through the hub (two-way voice) */
+#dmVoice{position:fixed;z-index:11;left:50%;top:calc(env(safe-area-inset-top,0px) + 22px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:30px;max-width:min(620px,calc(100vw - 24px));transition:opacity .4s,transform .5s var(--ease)}
+.emb #dmVoice{top:max(26px,var(--ft,0px))}
+#dmVoice.off{opacity:0;transform:translateX(-50%) translateY(-14px);pointer-events:none}
+#dmVoice .av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--vg);color:#04110d}
+#dmVoice .av svg{width:28px;height:28px}
+#dmVoice small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
+#dmVoice b{display:block;font-size:17px;font-weight:600;line-height:1.35;margin-top:3px}
+#dmVoice .vb{display:flex;align-items:center;gap:3px;height:26px;flex:none}
+#dmVoice .vb i{width:4px;border-radius:2px;background:var(--vg);height:6px;animation:dmVb .9s ease-in-out infinite}
+#dmVoice .vb i:nth-child(2){animation-delay:-.2s}#dmVoice .vb i:nth-child(3){animation-delay:-.5s}#dmVoice .vb i:nth-child(4){animation-delay:-.7s}#dmVoice .vb i:nth-child(5){animation-delay:-.35s}
+@keyframes dmVb{50%{height:24px}}
+/* the call to your cell phone (the phone's own incoming-call screen, drawn) */
+#dmCall{position:fixed;z-index:11;right:max(28px,env(safe-area-inset-right,0px));top:50%;width:236px;height:486px;border-radius:44px;background:linear-gradient(170deg,#1b2a26,#0b0f0e 55%,#050606);box-shadow:0 0 0 9px #0c0d0d,0 0 0 11px #5d5e60,0 40px 90px rgba(0,0,0,.6);
+  transform:translateY(-50%);transition:opacity .45s,transform .6s var(--ease);overflow:hidden;color:#fff;text-align:center}
+#dmCall.off{opacity:0;transform:translate(40px,-50%);pointer-events:none}
+#dmCall .ph{padding-top:86px}
+#dmCall .ph small{display:block;font-size:13px;color:rgba(255,255,255,.65);font-weight:500}
+#dmCall .ph b{display:block;font-size:25px;font-weight:600;margin:8px 0 4px;letter-spacing:-.01em}
+#dmCall .ph em{font-style:normal;font-size:13px;color:rgba(255,255,255,.65)}
+#dmCall .lg{width:74px;height:74px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--vg);color:#04110d;font:800 30px/1 "Vivint Sans",sans-serif}
+#dmCall .bt{position:absolute;left:0;right:0;bottom:54px;display:flex;justify-content:space-around;padding:0 26px}
+#dmCall .bt span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+#dmCall .bt svg{width:26px;height:26px}
+#dmCall .bt .no{background:#ff3b30}#dmCall .bt .ok{background:#30d158;animation:dmRing 1s ease-in-out infinite}
+#dmCall.live .bt .ok{animation:none}
+#dmCall.live .ph em::after{content:''}
+@keyframes dmRing{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) scale(1.06)}40%{transform:rotate(12deg) scale(1.06)}60%{transform:rotate(-8deg)}}
+@media (max-width:760px), (max-aspect-ratio:1/1){ #dmCall{width:176px;height:362px;border-radius:34px;right:18px} #dmCall .ph{padding-top:58px} #dmCall .lg{width:56px;height:56px;font-size:23px} #dmCall .ph b{font-size:19px} #dmCall .bt{bottom:34px} #dmCall .bt span{width:44px;height:44px}
+  #dmVoice b{font-size:14px} #dmVoice .av{width:40px;height:40px} }
+#dmAlarmB{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 18px);left:calc(max(18px,env(safe-area-inset-left,0px)) + 124px);display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 13px;border-radius:24px;font-weight:600;font-size:15px;color:#fff;transition:opacity .3s}
+.emb #dmAlarmB{top:max(22px,var(--ft,0px))}
+#dmAlarmB svg{width:21px;height:21px;color:#ff5a4f}
+#dmAlarmB[hidden]{display:none}
 #dmRed{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 min(160px,18vmin) min(30px,3vmin) rgba(255,36,24,.75)}
 #dmRed.on{opacity:1;animation:dmRedP 1.1s ease-in-out infinite}
 @keyframes dmRedP{50%{opacity:.35}}
@@ -223,7 +266,7 @@ body.dmMode #dmHud{opacity:0;pointer-events:none;transform:translateY(-10px)}
   .emb #dmPad{top:78px}
 }
 @media (max-width:560px){ body:not(.focus) #dmHud{top:calc(env(safe-area-inset-top,0px) + 64px)} .emb body:not(.focus) #dmHud{top:max(66px,var(--ft,0px))} body:not(.focus) #dmScenes{top:calc(env(safe-area-inset-top,0px) + 116px)} .emb body:not(.focus) #dmScenes{top:calc(max(66px,var(--ft,0px)) + 52px)} }
-@media (max-width:430px){ #dmCap .st{display:none} #dmPad .cd{display:none} }
+@media (max-width:430px){ #dmCap .st{display:none} #dmPad .cd{display:none} #dmCap .tt p{font-size:12.5px} }
 `; document.head.appendChild(css);
 
 const IC = {
@@ -250,6 +293,10 @@ const IC = {
   person:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.6"/><path d="M8.5 21l1.2-6.5L8 11.5c1-1.6 2.4-2.3 4-2.3s3 .7 4 2.3l-1.7 3L15.5 21"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  head:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.6"/><rect x="16.5" y="13" width="4" height="6" rx="1.6"/><path d="M18.5 19c0 1.5-2 2.5-5 2.5"/></svg>',
+  call:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
+  wifi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 15.5a5 5 0 0 1 7 0M5.5 12.5a9.5 9.5 0 0 1 13 0M2.5 9.5a14 14 0 0 1 19 0"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/></svg>',
+  siren:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-5a5 5 0 0 1 10 0v5"/><path d="M5 18h14v3H5zM12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4"/></svg>',
   spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>',
 };
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for(const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -257,18 +304,24 @@ const hud = el('div', { id:'dmHud' }, `<div id="dmArm" class="glass"><i></i><spa
   <button class="dmPill glass" id="dmHubB" aria-label="Use the Smart Hub">${IC.hub}<span>Smart Hub</span></button>
   <button class="dmPill glass" id="dmAppB" aria-label="Use the Vivint App">${IC.phone}<span>App</span></button>
   <button class="dmPill glass lbl" id="dmScB" aria-label="Scenes">${IC.spark}<span>Scenes</span></button>`);
-const SCN = [['away','Arm Away','Leaving home', IC.shield, '#ff9a3c'], ['welcome','Welcome Home','Code at the door', IC.home, '#05E5AF'],
-  ['night','Goodnight','Lock up for bed', IC.moon, '#8fa8ff'], ['smoke','Smoke Alarm','Fire safety', IC.fire, '#ff5a4a'], ['deter','Smart Deter','A visitor at night', IC.person, '#ff3b30']];
+const SCN = [['stay','Arm Stay','Someone is home', IC.shield, '#ff9a3c'], ['away','Arm Away','Leaving home', IC.shield, '#ff9a3c'],
+  ['welcome','Welcome Home','Code at the door', IC.home, '#05E5AF'], ['alarm','Trigger Alarm','Break-in response', IC.siren, '#ff3b30'],
+  ['smoke','Smoke Alarm','A pan catches fire on the stove', IC.fire, '#ff5a4a'],
+  ['deter','Smart Deter · Driveway','Spotlight Pro follows a prowler to the car', IC.person, '#ff3b30'], ['deterBack','Smart Deter · Backyard','Outdoor Camera Pro warns off a trespasser', IC.person, '#ff3b30']];
 const scenesEl = el('div', { id:'dmScenes', class:'glass off' }, '<h3>Automations</h3>' + SCN.map(([k, t, s, i, c]) =>
-  `<button class="dmSc${k === 'deter' ? ' wide' : ''}" data-sc="${k}" style="--c:${c}"><i>${i}</i><span>${t}<small>${s}</small></span></button>`).join(''));
+  `<button class="dmSc${/^deter|smoke/.test(k) ? ' wide' : ''}" data-sc="${k}" style="--c:${c}"><i>${i}</i><span>${t}<small>${s}</small></span></button>`).join(''));
 const hubEl = el('div', { id:'dmHub' });
+const mirEl = el('div', { id:'dmHubM', 'aria-hidden':'true' }, '<i>Smart Hub</i>');
+const voiceEl = el('div', { id:'dmVoice', class:'glass off' }, `<div class="av">${IC.head}</div><div><small>Vivint monitoring · through the Smart Hub</small><b></b></div><div class="vb"><i></i><i></i><i></i><i></i><i></i></div>`);
+const callEl = el('div', { id:'dmCall', class:'off', 'aria-hidden':'true' }, `<div class="ph"><div class="lg">V</div><small>Your phone</small><b>Vivint Monitoring</b><em>incoming call…</em></div><div class="bt"><span class="no">${IC.call}</span><span class="ok">${IC.call}</span></div>`);
+const alarmB = el('button', { id:'dmAlarmB', class:'glass', hidden:'' }, IC.siren + '<span>Trigger alarm</span>');
 const appEl = el('div', { id:'dmApp' });
 const tryApp = el('div', { id:'dmTryApp', class:'glass' }, '<b></b>Tap the phone');
 const tryEl = el('div', { id:'dmTry', class:'glass' }, '<b></b>Tap the screen');
 const doneB = el('button', { id:'dmDone', class:'glass', hidden:'' }, IC.back + '<span>Done</span>');
 const padEl = el('div', { id:'dmPad', class:'glass', hidden:'' }, '<div class="dots"><i></i><i></i><i></i><i></i></div><div class="cd">Code<b>1234</b></div><div class="ks"></div>');
 const actEl = el('div', { id:'dmAct', class:'glass off' });
-const capEl = el('div', { id:'dmCap', class:'glass off' }, '<div class="tt"><small></small><b></b></div><div class="st"></div><button id="dmSkip">Skip</button>');
+const capEl = el('div', { id:'dmCap', class:'glass off' }, '<div class="tt"><small></small><b></b><p></p></div><div class="st"></div><button id="dmSkip">Skip</button>');
 const runShield = el('div', { id:'dmShieldRun', hidden:'' });
 const redEl = el('div', { id:'dmRed' });
 document.body.appendChild(capEl);   // keep the caption above the run shield
@@ -306,6 +359,11 @@ const SH = {
   great:   () => ({ pos:V(2.5, 1.95, 4.6), target:V(-1, .9, -2.5) }),
   home:    () => { const HV = T.homeView(); return T.poseFor(HV); },
   plug:    () => { const c = P('plug').center; return shot(V(c.x + .2, c.y + .42, c.z - .3), V(-.35, .12, -1), 3.2); },   // the Smart Plug and the floor lamp it powers
+  sensor:  k => { const p = P(k), v = p.view || V(0, 0, 1); return shot(p.center.clone(), V(v.x, -.36, v.z), 1.3); },   // a sensor up close, from below (they sit high on the wall)
+  stove:   () => ({ pos:V(-4.75, 1.9, -2.15), target:V(-6.05, 1.3, -4.45) }),                                                     // the kitchen range, from by the island
+  fireMon: () => { const p = P('fire'); return shot(p.center.clone().add(V(-.45, -.35, 0)), V(-.6, -.18, 1), 2.6); },            // the Smoke & CO Monitor beside the smoke alarm
+  yard:    () => aspect() < 1 ? { pos:V(3, 9, -26.5), target:V(3, 1, -8.5) } : { pos:V(3, 6.5, -21), target:V(3, 1, -8.5) },   // the whole back of the house and the lawn
+  drive:   () => { const port = aspect() < 1; return { pos:port ? V(4.6, 7.4, 27) : V(3.4, 5.4, 24.2), target:port ? V(-7.4, .9, 16.6) : V(-7.2, 1, 16.4) }; },   // the driveway: Spotlight Pro over the garage, the sedan, the street
   back:    () => { const p = P('ocp'), v = p.view, tg = p.center.clone().addScaledVector(v, 2).setY(1.2); return shot(tg, V(v.x - v.z*.4, .5, v.z + v.x*.4), 8.5); },   // the backyard: the Outdoor Camera Pro on the back wall and the lawn it watches
   front:   () => { const port = aspect() < 1, tg = port ? V(-2.2, 2.2, 9.2) : V(-2.5, 1.9, 9.0), d = fitDist(port ? 11 : 15.6, 5.8, .92, .74);   // the whole street front: cones, door, visitor
     return { pos:tg.clone().addScaledVector(V(0, .44, 1).normalize(), d), target:tg }; },
@@ -409,16 +467,13 @@ const HUBSCR = (() => { let mesh = null; const p = P('hub'); if(!p) return { dra
   if(!mesh || !mesh.material.map) return { draw(){} };
   const c = document.createElement('canvas'); c.width = 1024; c.height = 620; const x = c.getContext('2d');
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  /* the real Smart Hub Pro 2 always-on display (Vivint brand photos "Armed stay / Ready - Always On Display"): the arm state in large
+     type on a diagonal gradient from the state colour into black (green disarmed, orange armed; red only while an alarm sounds) */
   const draw = () => { const W = 1024, Hh = 620, F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif';
-    const col = M.alarm ? '#ff3b30' : M.arm !== 'dis' ? '#ff8a1f' : '#05E5AF', lab = M.alarm ? 'Alarm' : M.arm === 'away' ? 'Armed Away' : M.arm === 'stay' ? 'Armed Stay' : 'Disarmed';
-    const g = x.createRadialGradient(0, 0, 0, 0, 0, 900); g.addColorStop(0, M.alarm ? '#3a0c08' : M.arm !== 'dis' ? '#3a1c08' : '#0b2a20'); g.addColorStop(.6, '#050807'); g.addColorStop(1, '#000');
+    const col = M.alarm ? '#ff3b30' : M.arm !== 'dis' ? '#ff8a1f' : '#05E5AF', lab = M.alarm ? 'Alarm in progress' : M.arm === 'away' ? 'Armed away' : M.arm === 'stay' ? 'Armed stay' : 'Disarmed';
+    const g = x.createLinearGradient(0, 0, W*.8, Hh); g.addColorStop(0, col); g.addColorStop(.5, M.alarm ? '#3a0905' : M.arm !== 'dis' ? '#3d1a03' : '#033a2b'); g.addColorStop(1, '#000');
     x.fillStyle = g; x.fillRect(0, 0, W, Hh);
-    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '300 210px ' + F; const hh = ((DEMO_TIME.h + 11) % 12) + 1, tm = hh + ':' + String(DEMO_TIME.m).padStart(2, '0');
-    x.fillText(tm, 80, 330); const tw = x.measureText(tm).width; x.font = '400 54px ' + F; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText(DEMO_TIME.h < 12 ? 'AM' : 'PM', 96 + tw, 330);
-    x.font = '400 40px ' + F; x.fillText(new Date().toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' }), 84, 140);
-    x.beginPath(); x.roundRect(80, 400, 380, 92, 46); x.fillStyle = col + '33'; x.fill(); x.strokeStyle = col; x.lineWidth = 3; x.stroke();
-    x.beginPath(); const sx = 128, sy = 446; x.moveTo(sx, sy - 22); x.lineTo(sx + 19, sy - 14); x.lineTo(sx + 19, sy + 2); x.quadraticCurveTo(sx + 17, sy + 18, sx, sy + 25); x.quadraticCurveTo(sx - 17, sy + 18, sx - 19, sy + 2); x.lineTo(sx - 19, sy - 14); x.closePath(); x.fillStyle = col; x.fill();
-    x.fillStyle = '#fff'; x.font = '500 44px ' + F; x.fillText(lab, 168, 461);
+    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = (M.alarm ? '500 96px ' : '500 120px ') + F; x.fillText(lab, 70, Hh - 90);
     t.needsUpdate = true; };
   const m = mesh.material; m.map = t; m.emissiveMap = t; draw(); document.fonts && document.fonts.ready.then(draw);
   return { draw }; })();
@@ -465,7 +520,7 @@ const HUBDO = {
     for(let i = 0; i < 4 && S.th.mode !== t.mode; i++) emuClick('[data-act="tmode"]');
     S.th.cur = t.cur; let n = 0; while(S.th.sp < t.sp && n++ < 40) emuClick('[data-act="tup"]'); while(S.th.sp > t.sp && n++ < 80) emuClick('[data-act="tdn"]');
     if(!n){ emuClick('[data-act="tup"]'); emuClick('[data-act="tdn"]'); } },
-  alarm(msg){ if(!EMU.UI) return; EMU.driving = true; EMU.UI.demo(3); EMU.driving = false; const s = q('#almS'); if(s) s.innerHTML = 'Enter PIN to silence alarm.<br>' + msg; },
+  alarm(msg){ if(!EMU.UI) return; EMU.driving = true; try { if(EMU.UI.alarm){ if(EMU.S.open && EMU.S.open !== 'alm') emuClick('[data-act="close"]'); EMU.UI.alarm(msg); } else { EMU.UI.demo(3); const s = q('#almS'); if(s) s.innerHTML = 'Enter PIN to silence alarm.<br>' + msg; } } finally { EMU.driving = false; } },   // the real alarm screen: "Alarm in progress / Enter PIN to silence alarm" + what set it off
   clearAlarm(){ if(!EMU.S || !EMU.S.alarm) return; if(SKIP.on){ EMU.driving = true; EMU.UI.demo(0); EMU.driving = false; return; }   // instant; a reconcile restores anything demo(0) reset
     for(const d of CODE) emuClick(`[data-pin="${d}"]`); },
   home(){ if(EMU.UI){ emuClick('[data-act="close"]'); } },
@@ -547,27 +602,42 @@ function showDock(on){ if(on){ emu(); clearTimeout(hubEl._pt); EMU.fade = 0; EMU
   else { hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); if(EMU.docked && PRE.has(dockStep)) EMU.fade = performance.now() + 480; else PRE.delete(dockStep); } }
 /* to the corner: the screen never slides off its device. It stays on the glass while the camera leaves, and once the camera lands
    on the device that acts it fades out there and fades back in as the corner picture-in-picture (pipLand, called by fly). */
-async function toPip(){ if(SKIP.on){ snapPip(hubEl, pipMatrix(), on => hubEl.classList.toggle('vis', on)); EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; return; }
-  hubEl.classList.remove('live'); EMU.pipWant = true; }
+/* the hub's screen never leaves the hub: it stays on the 3D glass (live) and the corner shows a DUPLICATE of it (MIR), a second frame
+   holding a copy of the live screen's DOM, refreshed whenever the live screen changes */
+const MIR = { f:null, doc:null, mo:null, want:false, t:0, raf:0,
+  build(){ if(this.doc) return true; if(!EMU.doc || !EMU.doc.body) return false;
+    const f = document.createElement('iframe'); f.tabIndex = -1; f.title = ''; mirEl.insertBefore(f, mirEl.firstChild); this.f = f;
+    const root = EMU.doc.documentElement.cloneNode(true); root.querySelectorAll('script,iframe').forEach(n => n.remove());
+    const d = f.contentDocument; d.open(); d.write('<!doctype html>' + root.outerHTML.replace(/<head([^>]*)>/i, `<head$1><base href="${EMU.doc.URL}">`)); d.close(); this.doc = d; return true; },
+  copy(){ this.raf = 0; const d = this.doc, src = EMU.doc; if(!d || !src || !d.documentElement) return; this.t = performance.now();
+    try { const nb = d.importNode(src.body, true); nb.querySelectorAll('script,iframe').forEach(n => n.remove());
+      const sc = []; src.body.querySelectorAll('[id]').forEach(e => { if(e.scrollLeft || e.scrollTop) sc.push([e.id, e.scrollLeft, e.scrollTop]); });
+      d.documentElement.className = src.documentElement.className; d.documentElement.setAttribute('style', src.documentElement.getAttribute('style') || '');
+      if(d.body) d.documentElement.replaceChild(nb, d.body); else d.documentElement.appendChild(nb);
+      for(const [id, l, t] of sc){ const e = d.getElementById(id); if(e){ e.scrollLeft = l; e.scrollTop = t; } } } catch(e){ console.warn('hub copy', e); } },
+  sched(){ if(this.raf || !this.want) return; const dt = performance.now() - this.t; this.raf = dt > 200 ? requestAnimationFrame(() => this.copy()) : setTimeout(() => { this.raf = 0; this.sched(); }, 200 - dt); },
+  show(on){ this.want = !!on;
+    if(on){ if(!this.build()) return; this.copy(); mirEl.style.transform = pipMatrix(); mirEl.classList.add('vis');
+      if(!this.mo){ this.mo = new MutationObserver(() => this.sched()); this.mo.observe(EMU.doc.documentElement, { subtree:true, childList:true, attributes:true, characterData:true }); } }
+    else { mirEl.classList.remove('vis'); if(this.mo){ this.mo.disconnect(); this.mo = null; } } } };
+async function toPip(){ hubEl.classList.remove('live'); if(MODE.viaApp) return; MIR.show(true); }
 function snapPip(el, mx, vis){ clearTimeout(el._pt); el.style.transition = 'none'; el.style.transform = mx; el.classList.add('pip'); void el.offsetWidth; el.style.transition = ''; vis(true); }
 function fadePip(el, mx, stop, vis){ stop(); clearTimeout(el._pt);
   if(SKIP.on){ snapPip(el, mx(), vis); return; }
   const was = el.classList.contains('vis'); vis(false);
   el._pt = setTimeout(() => snapPip(el, mx(), vis), was ? 650 : 250); }   // the device acts first, then its screen appears in the corner
 function pipLand(){
-  if(EMU.pipWant){ EMU.pipWant = false; fadePip(hubEl, pipMatrix, () => { EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; }, on => hubEl.classList.toggle('vis', on)); }
   if(APP.pipWant){ APP.pipWant = false; fadePip(appEl, appPip, () => { APP.docked = false; PRE.delete(appDockStep); APP.mx = ''; }, appVis); } }
 /* coming back to a device whose screen never left: just keep it there */
 function pipCancel(el, S){ clearTimeout(el._pt); if(S.pipWant){ S.pipWant = false; return S.docked; } return false; }
 /* end of an automation: pull back to the whole home, unless we are about to return to the hub or a product anyway */
-function finale(){ const b = MODE.back; if(b && (b.kind || b.focus)) return wait(.4); if(EMU.pipWant){ EMU.pipWant = false; showDock(false); }   // the run is over: the hub just fades on its glass, no corner picture
+function finale(){ const b = MODE.back; if(b && (b.kind || b.focus)) return wait(.4); MIR.show(false);   // the run is over: the corner copy goes, the hub keeps its own screen
   return fly(SH.home()); }
-async function atHub(){ pipCancel(hubEl, EMU); await fly(SH.hub()); if(!SKIP.on && EMU.S) await toDock(); }   // from the app with the hub never opened: its 3D glass shows the arm state (one emulator in memory)
-async function offHub(){ if(MODE.viaApp){ showDock(false); if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
-  if(EMU.docked && !SKIP.on) await toPip(); }
-async function toDock(){ if(pipCancel(hubEl, EMU)){ kick(); return; } const m = dockMatrix(); if(!m){ showDock(false); return; }
-  hubEl.classList.remove('vis'); await wait(.3); hubEl.style.transition = 'none'; hubEl.style.transform = m; EMU.mx = m; hubEl.classList.remove('pip'); void hubEl.offsetWidth;
-  hubEl.style.transition = ''; EMU.fade = 0; EMU.docked = true; PRE.add(dockStep); kick(); }
+/* to the hub: the live screen is on its glass, so the corner copy steps aside while we look at the real thing */
+async function atHub(pose){ if(EMU.S) showDock(true); const f = fly(pose || SH.hub()); await wait(.5); MIR.show(false); await f; if(!SKIP.on) await wait(.2); }
+async function offHub(){ if(MODE.viaApp){ if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
+  if(EMU.S) MIR.show(true); }
+async function toDock(){ MIR.show(false); showDock(true); kick(); }
 
 /* ------------------------------------------------------------------ the Vivint App emulator on the phone (../appemu, same-origin iframe)
    Works like the hub: docked on the phone's glass with a homography, live in a close-up looking down at the island, floating as
@@ -630,8 +700,7 @@ function fromApp(type, d){ if(MODE.run) return;
   if(type === 'sec'){ if(d.k !== M.arm) automation(d.k === 'dis' ? 'disarm' : d.k, { from:'app' }); }
   if(type === 'th' && d.k === 'hall'){ clearTimeout(appTh); appTh = setTimeout(() => { appTh = null; if(MODE.run) return;   /* something else started meanwhile: the app is put back in step when it ends */ if(d.mode === 'off'){ if(M.th.mode !== 'off') sequence('dev-therm', async () => { caption('Thermostat', 'Off', ['temp']); await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUDO_therm(); capDone('Thermostat off'); await wait(.8); }); return; }
       if(d.set !== M.th.sp || d.mode !== M.th.mode){ M.th.mode = d.mode; device('therm', d.set); } }, 900); }
-  if(type === 'light'){ const S = APP.api.state, on = !!(S.light[3] || S.light[4]); if(on === (M.lights > .5)) return;
-    sequence('dev-lights', async () => { caption('Lights', on ? 'Lights on' : 'Lights off', ['bulb']); await fly(SH.great()); await LIT.to(on ? 1 : .15, 1.4); capDone(on ? 'Lights on' : 'Lights off'); await wait(.8); }); }
+  /* (the app's light switches don't move the house: Vivint's only lighting products are the Smart Plug and the Spotlight Pro) */
   if(type === 'deter'){ const ks = (d.keys || []).map(k => FROMAPP[k]).filter(k => k && M.deter[k] !== !!d.on); if(!ks.length) return;
     sequence('dev-deter', async () => { caption('Smart Deter', d.on ? 'Turning deter on' : 'Turning deter off', ['eye']); await fly(ks.every(k => k === 'ocp') ? SH.back() : SH.front()); setDeter(ks, d.on);
       await wait(d.on ? 2.6 : 1.2); capDone(d.on ? 'Deter on · Scanning' : 'Deter off'); await wait(.8); }, { withHub:false }); }
@@ -722,7 +791,7 @@ function adoptTherm(){ const p = parts('therm'); if(!p.getState) return; const s
   if(st.mode) M.th.mode = st.mode; if(st.setpoint != null) M.th.sp = st.setpoint; if(st.current != null) M.th.cur = st.current; }
 const T_ = s => `<span class="t">${s}</span>`;
 function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.focus.k : null;
-  const want = ['lock', 'garage', 'therm', 'plug', 'keypad', 'hub', 'app', ...DCAM].includes(f) ? f : null;
+  const want = ['lock', 'garage', 'therm', 'plug', 'keypad', 'hub', 'app', 'smokeco', 'fire', ...DCAM].includes(f) ? f : null;
   if(!want){ if(actK){ actEl.classList.add('off'); tour.card.classList.remove('dmHas'); actK = null; } showTry(false); showTryApp(false); return; }
   if(want === 'therm') adoptTherm();
   const a = TH.active(), lab = a === 'cool' ? 'Cooling' : a === 'heat' ? 'Heating' : M.th.mode === 'off' ? 'Off' : 'Idle';
@@ -732,10 +801,12 @@ function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.foc
     therm:`<button class="rnd" data-a="tdn" aria-label="Cooler">${IC.down}</button><div class="tv">${M.th.sp}°<small class="${a || ''}">${lab}</small></div><button class="rnd" data-a="tup" aria-label="Warmer">${IC.up}</button>`,
     keypad:`<button class="pri" data-a="kpad" aria-label="Enter code">${IC.keys}${T_('Enter code')}</button><button data-a="away">Away</button><button data-a="stay">Stay</button>`,
     plug:`<button class="pri" data-a="lamp" aria-pressed="${M.lamp}">${IC.bulb}${T_(M.lamp ? 'Lamp off' : 'Lamp on')}</button><button class="tog${M.lampAuto ? ' on' : ''}" data-a="lampauto" aria-pressed="${M.lampAuto}" aria-label="Person detected turns the lamp on: ${M.lampAuto ? 'on' : 'off'}">${IC.person}${T_('Person → Lamp')}</button>`,
-    hub:`<button class="pri" data-a="panel">${IC.hub}${T_('Use the hub')}</button>`,
+    hub:`<button class="pri" data-a="panel">${IC.hub}${T_('Use the hub')}</button><button data-a="alarm" aria-label="Trigger an alarm">${IC.siren}${T_('Trigger alarm')}</button>`,
+    smokeco:`<button class="pri" data-a="smoke" aria-label="Trigger smoke">${IC.fire}${T_('Trigger smoke')}</button>`,
+    fire:`<button class="pri" data-a="smoke" aria-label="Trigger smoke">${IC.fire}${T_('Trigger smoke')}</button>`,
     app:`<button class="pri" data-a="app">${IC.phone}${T_('Use the app')}</button>`,
   }[want] ?? deterBar(want);
-  H = `<span class="nm">${{ lock:'Lock', garage:'Garage', therm:'Thermostat', plug:'Smart Plug', keypad:'Keypad', hub:'Smart Hub', app:'Vivint App', dbcp:'Doorbell', ocp:'Camera', ocspot:'Spotlight' }[want]}</span>` + H;
+  H = `<span class="nm">${{ lock:'Lock', garage:'Garage', therm:'Thermostat', plug:'Smart Plug', keypad:'Keypad', hub:'Smart Hub', app:'Vivint App', dbcp:'Doorbell', ocp:'Camera', ocspot:'Spotlight', smokeco:'Smoke & CO', fire:'Smoke Monitor' }[want]}</span>` + H;
   if(want === 'therm' && actEl.dataset.k === 'therm' && actEl.querySelector('.tv')){ const tv = actEl.querySelector('.tv'), t = H.match(/<div class="tv">(.*?)<\/div>/)[1]; if(tv.innerHTML !== t) tv.innerHTML = t; }   // keep the buttons under the finger
   else if(actEl.dataset.h !== H){ actEl.innerHTML = H; actEl.dataset.h = H; }
   actEl.dataset.k = want;
@@ -745,8 +816,7 @@ function syncAct(){ const f = !MODE.kind && !MODE.run && state.focus ? state.foc
 /* a camera's bar: Deter on/off; with deter on, "Visitor" plays the demo (and the Spotlight Pro sets its linger time) */
 function deterBar(k){ const on = M.deter[k];
   return (k === 'ocspot' ? `<button class="tog${SPOT.on ? ' on' : ''}" data-a="spot" aria-pressed="${SPOT.on}" aria-label="Spotlight ${SPOT.on ? 'on' : 'off'}">${IC.bulb}${T_(SPOT.on ? 'Light on' : 'Light')}</button>` : '') + `<button class="dtr${on ? ' on' : ''}" data-a="deter" aria-pressed="${on}" aria-label="Deter ${on ? 'on' : 'off'}">${IC.deter}${T_(on ? 'Deter on' : 'Deter off')}</button>`
-    + (on ? `<button class="pri" data-a="visit" aria-label="Simulate a visitor">${IC.person}${T_('Visitor')}</button>` : '')
-    + (on && k === 'ocspot' ? `<button class="lg" data-a="linger" aria-label="Strobe after lingering ${LINGER.get()} seconds">${IC.clock}<span>${LINGER.get()}s</span></button>` : ''); }
+    + `<button class="pri" data-a="visit" aria-label="Simulate a person">${IC.person}${T_(k === 'dbcp' ? 'Visitor' : 'Person')}</button>`; }
 { const p = parts('therm'); if(p.setState){ const set0 = p.setState; p.setState = o => { const r = set0(o); if(actK === 'therm') queueMicrotask(syncAct); return r; }; } }
 function showTryApp(on){ if(on){ appShowDock(true); tryApp.classList.add('vis'); } else { tryApp.classList.remove('vis'); if(!MODE.kind && !MODE.run && APP.docked) appShowDock(false); } }
 function showTry(on){ if(on){ showDock(true); tryEl.classList.add('vis'); } else { tryEl.classList.remove('vis'); if(!MODE.kind && !MODE.run && EMU.docked) showDock(false); } }
@@ -759,18 +829,21 @@ actEl.addEventListener('click', e => { const b = e.target.closest('button'); if(
   if(a === 'away' || a === 'stay') automation(a, { from:'keypad' });
   if(a === 'deter' && actK && !MODE.run){ WH.prime(); setDeter([actK], !M.deter[actK]); syncApp(); }
   if(a === 'spot') spotShow();
-  if(a === 'visit') visitor(); if(a === 'linger'){ LINGER.next(); syncAct(); } });
+  if(a === 'visit'){ if(actK === 'ocspot') deterCar(); else if(actK === 'ocp') deterBack(); else visitor(); }
+  if(a === 'smoke') automation('smoke', { src:actK }); if(a === 'alarm') automation('alarm'); });
 /* watch the tour's focus changes cheaply (it has no events): body class + data attribute */
 new MutationObserver(() => syncAct()).observe(document.body, { attributes:true, attributeFilter:['class', 'data-fk'] });
 
 /* ------------------------------------------------------------------ the caption + sequencer */
-const STEPI = { eye:IC.eye, person:IC.person, clock:IC.clock, spk:IC.spk, keys:IC.keys, lock:IC.lock, unlock:IC.unlock, garage:IC.garage, temp:IC.temp, shield:IC.shield, bulb:IC.bulb, door:IC.door, bell:IC.bell, fire:IC.fire, home:IC.home, moon:IC.moon };
-function caption(kicker, title, steps, alarm){ capEl.querySelector('small').textContent = kicker; capEl.querySelector('b').textContent = title;
+const STEPI = { head:IC.head, call:IC.call, wifi:IC.wifi, siren:IC.siren, eye:IC.eye, person:IC.person, clock:IC.clock, spk:IC.spk, keys:IC.keys, lock:IC.lock, unlock:IC.unlock, garage:IC.garage, temp:IC.temp, shield:IC.shield, bulb:IC.bulb, door:IC.door, bell:IC.bell, fire:IC.fire, home:IC.home, moon:IC.moon };
+/* every animation explains itself: what is happening and why (the caption's third line) */
+function capDesc(d){ const p = capEl.querySelector('p'); if(d == null || p.textContent === d) return; p.textContent = d; p.classList.remove('fresh'); void p.offsetWidth; p.classList.add('fresh'); }
+function caption(kicker, title, steps, alarm, desc){ capEl.querySelector('small').textContent = kicker; capEl.querySelector('b').textContent = title; capDesc(desc || '');
   capEl.querySelector('.st').innerHTML = (steps || []).map(s => `<i>${STEPI[s] || IC.check}</i>`).join(''); capEl.classList.toggle('alarm', !!alarm); capEl.classList.remove('off'); }
-function capStep(i, title){ const st = [...capEl.querySelectorAll('.st i')]; st.forEach((s, j) => { s.classList.toggle('done', j < i); s.classList.toggle('cur', j === i); }); if(title) capEl.querySelector('b').textContent = title; }
-function capDone(title){ capEl.querySelectorAll('.st i').forEach(s => { s.classList.add('done'); s.classList.remove('cur'); }); if(title) capEl.querySelector('b').textContent = title; }
+function capStep(i, title, desc){ const st = [...capEl.querySelectorAll('.st i')]; st.forEach((s, j) => { s.classList.toggle('done', j < i); s.classList.toggle('cur', j === i); }); if(title) capEl.querySelector('b').textContent = title; capDesc(desc); }
+function capDone(title, desc){ capEl.querySelectorAll('.st i').forEach(s => { s.classList.add('done'); s.classList.remove('cur'); }); if(title) capEl.querySelector('b').textContent = title; capDesc(desc); }
 function skip(){ if(!MODE.run || SKIP.on) return; if(performance.now() - MODE.runT0 < 800){ nudgeSkip(); return; } SKIP.on = true;
-  hubEl.style.transition = 'none'; if(hubEl.classList.contains('pip')) hubEl.style.transform = pipMatrix(); appEl.style.transition = 'none'; if(appEl.classList.contains('pip')) appEl.style.transform = appPip();   // no half-way hub UI left floating
+  appEl.style.transition = 'none'; if(appEl.classList.contains('pip')) appEl.style.transform = appPip();   // no half-way hub UI left floating
   try { WH.a && WH.a.pause(); } catch(e){}
   flushAll(); }
 function nudgeSkip(){ const b = $('#dmSkip'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
@@ -782,12 +855,12 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
   MODE.run = name; MODE.runT0 = performance.now(); MODE.lockCam = true; PAD.k = null; padEl.hidden = true; doneB.hidden = true; quietTour(); actEl.classList.add('off'); runShield.hidden = false; setFill(1.6);
   if(wasApp){ await app(); await appToPip(); }   // started on the phone: the app floats, the hub only shows when the camera is at it
   else { appShowDock(false); if(withHub){ await Promise.race([emu(), wait(3)]);   // a hub that will not load never holds the house up
-      if(EMU.S){ if(wasPanel && EMU.docked) await toPip(); else if(!hubEl.classList.contains('pip') || !hubEl.classList.contains('vis')) await toPip(); } } }
+      if(EMU.S){ hubEl.classList.remove('live'); showDock(true); if(wasPanel) setTimeout(() => { if(MODE.run === name && !atHubNow()) MIR.show(true); }, 900); else MIR.show(true); } } }
   try { await body(); } catch(e){ console.warn('demo', name, e); failed(); }
-  const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
+  const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); cleanup(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
   await wait(wasSkip ? .2 : 1.1); capEl.classList.add('off'); runShield.hidden = true; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; hudOn(); reconcile();
   if(wasPanel){ await restore({ kind:'panel' }); }
-  else { hubEl.classList.remove('vis'); setTimeout(() => { if(MODE.kind !== 'panel' && !MODE.run && !(state.focus && state.focus.k === 'hub')){ hubEl.classList.remove('pip'); showDock(false); } }, 500); await restore(back); }
+  else { MIR.show(false); setTimeout(() => { if(MODE.kind !== 'panel' && !MODE.run && !(state.focus && state.focus.k === 'hub')) showDock(false); }, 500); await restore(back); }
   syncAct(); }).catch(e => { console.warn('demo queue', e); bail(); }); return queue; }   // one failure never blocks every later sequence
 /* a sequence threw half-way: nothing is left ringing, open or scanning */
 function failed(){ if(M.alarm || redEl.classList.contains('on')){ SMOKE.off(); M.alarm = false; M.arm = 'dis'; try { HUBDO.clearAlarm(); } catch(e){} } M.door = 0;
@@ -824,56 +897,114 @@ function fromHub(k, v){ if(MODE.run && k !== 'arm') return;
   if(k === 'arm') automation(v === 'dis' ? 'disarm' : v, { from:'hub' }); }
 let thermTimer = null;
 
-/* ------------------------------------------------------------------ automations */
-const ECO = 78;
+/* ------------------------------------------------------------------ automations
+   Every run explains itself in the caption: a title (what) and a line under it (why). What the Smart Hub shows is only ever the real
+   hub UI (its screen on the 3D glass, duplicated in the corner); monitoring's voice and the call to your phone are drawn beside it,
+   never as made-up hub or app screens. Facts: vivint.com (Smart Deter, Spotlight Pro, Smoke & CO, Smart Locks, monitoring pages). */
+const ECO = 78, HOMET = 72, STAYT = 70;
+const SENS = { stay:['window', 'glass'], away:['window', 'glass', 'motion'] };   // motion sensors only count in Away
+const LINES = {
+  burglary:'“This is Vivint monitoring. We’re showing an alarm at your home. Is everyone okay?”',
+  fire:'“This is Vivint monitoring. We’re showing a fire alarm at your home. Is everyone okay?”' };
+/* the monitoring center reaches out: first through the Smart Hub (two-way voice), then by calling your cell */
+async function monitoring(kind, i){
+  capStep(i, 'Vivint, through the Smart Hub', 'Within seconds a Vivint monitoring specialist talks to you through the Smart Hub’s two-way voice to make sure everyone is okay.');
+  await atHub(); voiceEl.querySelector('b').textContent = LINES[kind]; voiceEl.classList.remove('off');
+  const spk = P('hub').model.localToWorld(V(.0356, -.075, .03));   // the hub's speaker, along its bottom edge
+  for(let n = 0; n < 5; n++){ wave(null, 0, { pos:spk, col:GREEN, size:.16, n:2, gap:.3, life:1.1, solid:true }); await wait(.75); }
+  voiceEl.classList.add('off');   // (we stay at the hub: no corner copy of the screen we are looking at)
+  capStep(i + 1, 'Calling your cell phone', 'Vivint also calls your phone, then your emergency contacts, so someone is reached even when you’re away from home.');
+  callEl.classList.remove('off', 'live'); await wait(3.6); callEl.classList.add('off'); await wait(.35); }
+/* outdoor cameras as siren extenders: the alarm sounds outside, from every camera */
+async function sirenOut(keys, sec){ const n = Math.max(1, Math.round(sec/.5));
+  for(let i = 0; i < n; i++){ const now = performance.now(); keys.forEach(k => { if(!P(k)) return; DT.alert[k] = now + 700; wave(k, 0, { size:3.2, n:2, gap:.18, life:1.1, depth:false }); }); await wait(.5); } }
+/* a sensor arming: signal rings radiate from it */
+const ping = (k, col = AMBER) => { const p = P(k); if(p) wave(null, 0, { pos:p.center.clone().addScaledVector(p.view || V(0, 0, 1), .03), col, size:.55, n:4, gap:.22, life:1.2, depth:false, solid:true }); };   // solid: reads on a light wall
+/* the burning pan (fire.js, loaded on first use) and the smoke that reaches the detector */
+let FIREMOD = null, FIRE = null;
+async function fireFx(){ if(FIRE) return FIRE;
+  try { FIREMOD = FIREMOD || await import('./fire.js?v=' + (T.TOURV || 1)); } catch(e){ console.warn('fire.js', e); return null; }
+  try { const det = (P('smokeco') || P('fire')).center;
+    const fire = FIREMOD.mkStoveFire(THREE, { pan:V(-6.2, .995, -4.35), ceilingY:2.85, drift:V(1, 0, .35).normalize() });
+    const haze = FIREMOD.mkHaze(THREE, { pos:V(det.x + .5, 2.55, det.z + .35), radius:1.8, ceilingY:2.8, room:new THREE.Box3(V(2.9, .15, -.4), V(9.8, 2.85, .7)) });
+    scene.add(fire.group, haze.group);
+    const st = now => { const a = fire.step(now), b = haze.step(now); if(FIRE && FIRE.stopping && !a && !b) dropFire(); };
+    FIRE = { fire, haze, st, stopping:false }; perFrame.add(st); kick(); return FIRE; } catch(e){ console.warn('fire fx', e); return null; } }
+function stopFire(){ if(!FIRE || FIRE.stopping) return; FIRE.stopping = true; try { FIRE.fire.stop(); FIRE.haze.stop(); } catch(e){ dropFire(); } }
+function dropFire(){ const F = FIRE; if(!F) return; FIRE = null; perFrame.delete(F.st); scene.remove(F.fire.group, F.haze.group); try { F.fire.dispose(); F.haze.dispose(); } catch(e){} }
+/* after any run: no card, call or alarm glow left on screen */
+function cleanup(){ voiceEl.classList.add('off'); callEl.classList.add('off'); if(!M.alarm) redEl.classList.remove('on'); if(FIRE && !FIRE.stopping) stopFire(); }
+const atHubNow = () => camera.position.distanceTo(P('hub').center) < 2.2;
+/* the house as nobody-home left it: armed Away, lamp off, thermostat on eco (silently, before a Welcome Home) */
+function awayState(){ if(M.arm === 'dis'){ M.arm = 'away'; paintArm(); HUBDO.home(); HUBDO.arm('away'); } if(M.lamp) LAMP.set(false, 0); if(M.th.sp !== ECO){ M.th.sp = ECO; M.th.mode = 'cool'; TH.paint(); HUBDO.therm(); } }
 function automation(name, o = {}){
-  if(name === 'deter') return visitor();
-  const S = () => EMU.S;
+  if(name === 'deter') return deterCar();
+  if(name === 'deterBack') return deterBack();
+  if(name === 'night') name = 'stay';
   if(name === 'away' || name === 'stay') return sequence(name, async () => {
-    const away = name === 'away';
-    caption('Automation', away ? 'Arm Away' : 'Arm Stay', away ? ['garage', 'lock', 'bulb', 'temp', 'shield'] : ['garage', 'lock', 'shield']);
-    M.arm = name; paintArm();
-    capStep(0, M.garageOpen ? 'Closing the garage' : 'Garage closed'); if(M.garageOpen){ await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); await wait(.3); } else await wait(.5);   // already shut: no trip outside
-    capStep(1, 'Locking the doors'); HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.3);
-    if(away){ capStep(2, 'Lights off'); if(M.lights > .2){ await fly(SH.great()); await LIT.to(.15, 1.6); } else await wait(.4);
-      capStep(3, `Eco mode ${ECO}°`); if(M.th.sp !== ECO || M.th.mode !== 'cool'){ await fly(SH.therm()); await TH.to(ECO, 'cool'); HUBDO.therm(); await wait(.5); } else await wait(.4); }
-    capStep(away ? 4 : 2, away ? 'Armed Away' : 'Armed Stay'); await atHub(); HUBDO.home(); HUBDO.arm(name); paintArm(); await wait(1.6);
-    capDone(away ? 'Armed Away' : 'Armed Stay'); await offHub(); await finale(); });
+    const away = name === 'away', SEN = SENS[name].filter(k => P(k));
+    caption('Automation', away ? 'Arm Away' : 'Arm Stay', ['shield', 'wifi', 'lock', 'garage', 'temp', 'bulb', 'eye'], false,
+      away ? 'Arming Away: everyone has left, so the whole house goes on guard with one tap.' : 'Arming Stay: you’re home, so the doors and windows are guarded while you move freely inside.');
+    capStep(0, away ? 'Armed Away' : 'Armed Stay', 'The Smart Hub arms. Its screen, copied in the corner, turns orange to show the system is armed.');
+    M.arm = name; paintArm(); HUBDO.home(); HUBDO.arm(name); await wait(1.4);
+    capStep(1, 'Sensors armed', away ? 'Away arms every sensor, including motion sensors, because no one should be walking around inside.' : 'Stay arms the door, window and glass-break sensors. Motion sensors stay off so you can move around the house.');
+    for(const k of SEN){ await fly(SH.sensor(k), 1.1); ping(k); await wait(.95); }
+    capStep(2, 'Front door locked', 'Arming locks the doors too, so you never wonder whether you locked up.');
+    HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.3);
+    capStep(3, M.garageOpen ? 'Closing the garage' : 'Garage closed', M.garageOpen ? 'An open garage is an easy way in, so it closes itself.' : 'The garage is already shut. Left open, it would close itself now.');
+    if(M.garageOpen){ const f = fly(SH.garage()); HUBDO.garage(false); await wait(.4); await Promise.all([f, GAR.set(false)]); } else await wait(1.3);
+    const sp = away ? ECO : STAYT;
+    capStep(4, away ? `Eco ${sp}°` : `Comfort ${sp}°`, away ? 'No one is home, so the thermostat eases off to save energy.' : 'The thermostat settles at a comfortable temperature for the night.');
+    await fly(SH.therm()); if(M.th.sp !== sp || M.th.mode !== 'cool'){ M.th.cur = Math.max(M.th.cur, 72); await TH.to(sp, 'cool'); HUBDO.therm(); await wait(.4); } else await wait(.9);
+    capStep(5, away ? 'Lamp on' : 'Lamp off', away ? 'The Smart Plug turns a lamp on, so the house looks like someone is home while you’re out.' : 'The Smart Plug switches the lamp off as the house settles in for the night.');
+    await fly(SH.plug()); await LAMP.set(away, 1); await wait(.7);
+    capStep(6, 'Smart Deter on', 'Smart Deter switches on with the alarm: every camera now warns off anyone who lingers with light and sound.');
+    await fly(SH.home()); setDeter(DCAM, true); syncApp(); DCAM.forEach((k, i) => { DT.alert[k] = performance.now() + 900; wave(k, .15*i, { size:2.4, n:2, gap:.3, life:1.3, depth:false }); }); await wait(2.8);
+    capDone(away ? 'Armed Away' : 'Armed Stay', away ? 'Locked, closed, armed and watched: all from one tap.' : 'Locked up and guarded, with you free to move around inside.'); await wait(1.2); await finale(); });
   if(name === 'welcome') return sequence('welcome', async () => {
-    const armed = M.arm !== 'dis';
-    caption('Automation', 'Welcome Home', ['keys', 'shield', 'unlock', 'bulb', 'temp']);
-    if(!o.typed){   // played from Scenes: the house is set as if nobody is home, then we walk up to the door and key in the code
-      if(!armed){ M.arm = 'away'; paintArm(); HUBDO.arm('away'); }
-      capStep(0, 'Code at the door'); const dim = M.lights > .5 ? LIT.to(.15, 1.2) : null; await fly(padPose('lock')); if(dim) await dim;
-      for(const d of CODE){ await wait(.45); pressKey((parts('lock').keys || []).find(m => digitOf(m) === d)); } await wait(.4); }
-    capStep(1, 'Alarm disarmed'); M.arm = 'dis'; paintArm(); HUBDO.home(); HUBDO.arm('dis'); await LOCK.flash(GREEN, 1);   // the hub card shows it disarm
-    capStep(2, 'Door unlocked'); HUBDO.lock(false); if(M.door) await DOOR.swing(false, 1.2);   // the door stays shut: swing round to the inside and watch the thumb-turn
-    await fly(SH.lock(), 1.9, { orbit:P('lock').center.clone(), via:-1 }); await wait(.25); await LOCK.set(false, 1.1); await wait(.5);
-    capStep(3, 'Lights on'); if(M.lights < .9 || !M.lamp){ await fly(SH.great()); await Promise.all([LIT.to(1, 1.4), LAMP.set(true, 1.2)]); }
-    capStep(4, 'Comfort 72°'); await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 74); await TH.to(72, 'cool'); HUBDO.therm(); await wait(.6);
-    capDone('Welcome home'); await wait(1.2); M.th.cur = 72; TH.paint(); });   // by now the room has reached 72°
+    caption('Automation', 'Welcome Home', ['keys', 'unlock', 'shield', 'bulb', 'temp'], false, 'Coming home: one code at the door and the whole house gets ready for you.');
+    awayState();
+    if(!o.typed){ capStep(0, 'Code at the door', 'Everyone gets their own lock code, so the system knows exactly who just got home.'); await fly(padPose('lock'));
+      for(const d of CODE){ await wait(.42); pressKey((parts('lock').keys || []).find(m => digitOf(m) === d)); } await wait(.35); }
+    capStep(1, 'Door unlocked', 'The Smart Lock accepts the code and unlocks.'); await LOCK.set(false, .9); await wait(.4);
+    capStep(2, 'Smart Hub disarms', 'Because a valid code unlocked the door, the Smart Hub disarms itself. No racing to the panel before the alarm goes off.');
+    await atHub(panelPose()); await wait(.5); M.arm = 'dis'; paintArm(); HUBDO.home(); HUBDO.arm('dis'); await wait(.9); HUBDO.lock(false); await wait(1.9);   // disarm first, then the lock (the hub would call an unlocked door while armed an alarm)
+    setDeter(DCAM, false); await offHub();
+    capStep(3, 'Lamp on', 'The Smart Plug turns on a lamp, so you never walk into a dark house.'); await fly(SH.plug()); await LAMP.set(true, 1); await wait(.7);
+    capStep(4, `Comfort ${HOMET}°`, 'The thermostat leaves eco mode and brings the house back to your comfort setting.');
+    await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 75); await TH.to(HOMET, 'cool'); HUBDO.therm(); await wait(.6);
+    capDone('Welcome home', 'Unlocked, disarmed, lamp on and comfortable: all from one code.'); await wait(1.2); M.th.cur = HOMET; TH.paint(); await finale(); });
   if(name === 'disarm' || name === 'kpok') return sequence('disarm', async () => {
-    caption('Security', name === 'kpok' ? 'Code accepted' : 'Disarmed', ['shield']);
-    M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
-    await Promise.all([LOCK.flash(GREEN, 1), M.lights < .9 ? LIT.to(1, 1.2) : null]); capDone('System disarmed'); await wait(.8); });
-  if(name === 'night') return sequence('night', async () => {
-    caption('Automation', 'Goodnight', ['garage', 'lock', 'bulb', 'temp', 'shield']);   // the garage first (the only stop outside), then everything indoors in one pass
-    capStep(0, M.garageOpen ? 'Closing the garage' : 'Garage closed'); if(M.garageOpen){ await fly(SH.garage()); HUBDO.garage(false); await GAR.set(false); await wait(.3); } else await wait(.5);
-    capStep(1, 'Doors locked'); HUBDO.lock(true); await fly(SH.lock()); if(M.door) await DOOR.swing(false, 1.4); await LOCK.set(true); await wait(.3);
-    capStep(2, 'Lights off'); if(M.lights > .2 || M.lamp){ await fly(SH.great()); await Promise.all([LIT.to(.15, 1.8), LAMP.set(false, 1.4)]); } else await wait(.4);
-    capStep(3, 'Sleep 68°'); if(M.th.sp !== 68 || M.th.mode !== 'cool'){ await fly(SH.therm()); M.th.cur = Math.max(M.th.cur, 72); await TH.to(68, 'cool'); HUBDO.therm(); await wait(.5); } else await wait(.4);
-    capStep(4, 'Armed Stay'); await atHub(); HUBDO.home(); M.arm = 'stay'; HUBDO.arm('stay'); paintArm(); await wait(1.6); await offHub();
-    capDone('Goodnight'); await finale(); });
+    caption('Security', name === 'kpok' ? 'Code accepted' : 'Disarmed', ['shield'], false, 'The system is disarmed, and Smart Deter turns off with it.');
+    M.arm = 'dis'; paintArm(); HUBDO.arm('dis'); setDeter(DCAM, false); if(o.from === 'keypad'){ await wait(.6); } else { await fly(SH.home()); }
+    await LOCK.flash(GREEN, 1); capDone('System disarmed'); await wait(.8); });
   if(name === 'smoke') return sequence('smoke', async () => {
-    caption('Life safety', 'Smoke detected', ['fire', 'bell', 'bulb', 'temp', 'unlock'], true);
-    capStep(0); setFill(1.4, RED); await fly(SH.smoke()); SMOKE.on(); await wait(1.6);
-    capStep(1, 'Fire dept. alerted'); await atHub(); M.alarm = true; HUBDO.alarm('Smoke detected in the hallway. The fire department has been requested.'); paintArm(); await wait(2);
-    await offHub(); capStep(2, 'Lights on'); await fly(SH.great()); await LIT.to(1, .8);
-    capStep(3, 'HVAC off'); await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(.7);
-    capStep(4, 'Doors unlock'); HUBDO.lock(false); await fly(SH.door()); await LOCK.set(false); await DOOR.swing(true, 1.8); await wait(.8);
-    capDone('Clear path out'); await wait(1.2);
-    /* reset: the alarm is silenced, the door closes, heating/cooling resumes */
-    SMOKE.off(); setFill(1.6); M.alarm = false; HUBDO.clearAlarm(); M.arm = 'dis'; paintArm(); await DOOR.swing(false, 1.6); await LOCK.set(true); M.th.mode = 'cool'; TH.paint(); }, {});   // reset: door shut and relocked, comfort back on (the hub follows when the run ends)
+    const src = o.src === 'fire' && P('fire') ? 'fire' : 'smokeco';
+    caption('Life safety', 'Fire on the stove', ['fire', 'bell', 'siren', 'temp', 'unlock', 'head', 'call'], true, 'A pan left on the stove catches fire. Smoke rises to the ceiling and starts to spread through the house.');
+    capStep(0); const F = fireFx(); setFill(1.1, AMBER); await fly(SH.stove()); const fx = await F; if(fx) fx.fire.start(); await wait(4);
+    capStep(1, src === 'fire' ? 'Smoke alarm heard' : 'Smoke detected', src === 'fire' ? 'The Smoke & CO Monitor listens for your existing smoke alarm. The moment it sounds, it tells the Smart Hub.' : 'The Smoke & CO Detector senses the smoke and sounds its own 85 dB siren.');
+    if(fx) fx.haze.start(); setFill(1.4, RED); await fly(src === 'fire' ? SH.fireMon() : SH.smoke()); SMOKE.on(); wave(src, 0, { pos:P(src).center.clone(), col:RED, size:.9, n:4, gap:.22, life:1.2 }); await wait(2.2);
+    capStep(2, 'Smart Hub alarm', 'The Smart Hub sounds the alarm through the house and sends it to Vivint’s monitoring center right away. Smoke and CO sensors are on 24/7, armed or not.');
+    M.alarm = true; HUBDO.alarm('Smoke detected in the great room.'); paintArm(); await wait(2.6);
+    capStep(3, 'HVAC off', 'The thermostat shuts heating and cooling off, so the system doesn’t blow smoke through the house or feed the fire.');
+    await fly(SH.therm()); await TH.to(M.th.sp, 'off'); HUBDO.therm(); await wait(1.1);
+    capStep(4, 'Front door unlocked', 'The doors unlock so your family can get out fast and firefighters can get straight in.');
+    await fly(SH.lock()); await LOCK.set(false); await wait(.9);
+    await monitoring('fire', 5);
+    capDone('Help is on the way', 'If you need help or can’t be reached, Vivint sends the fire department to your home.'); await wait(1.6);
+    stopFire(); SMOKE.off(); setFill(1.6); M.alarm = false; HUBDO.clearAlarm(); M.arm = 'dis'; paintArm(); await LOCK.set(true, .4); M.th.mode = 'cool'; TH.paint(); }, {});
+  if(name === 'alarm') return sequence('alarm', async () => {
+    caption('Security', 'Break-in', ['door', 'siren', 'spk', 'head', 'call'], true, 'The system is armed when the front door is forced open.');
+    if(M.arm === 'dis'){ M.arm = 'away'; paintArm(); HUBDO.home(); HUBDO.arm('away'); }
+    capStep(0, 'Front door opened', 'The system is armed Away. The door opens and no code is entered.');
+    await fly(SH.door()); await LOCK.set(false, .3); await DOOR.swing(true, 1.5);
+    capStep(1, 'Alarm', 'The Smart Hub sounds its siren and sends the alarm to Vivint’s monitoring center at once.');
+    M.alarm = true; HUBDO.alarm('The front door was opened.'); paintArm(); redEl.classList.add('on'); await wait(2.2);
+    capStep(2, 'Outdoor cameras sound the siren', 'Outdoor cameras double as siren extenders, so the alarm is loud outside too: the neighbors hear it and the intruder knows they’ve been caught.');
+    await fly(SH.home()); await sirenOut(['ocp', 'ocspot'], 3.6);
+    await monitoring('burglary', 3);
+    capDone('Help is on the way', 'If you need help or can’t be reached, Vivint dispatches the police to your home.'); await wait(1.6);
+    redEl.classList.remove('on'); M.alarm = false; HUBDO.clearAlarm(); M.arm = 'dis'; paintArm(); await DOOR.swing(false, 1.2); await LOCK.set(true, .4); }, {});
 }
 /* ------------------------------------------------------------------ Smart Deter (Doorbell Camera Pro, Outdoor Camera Pro, Spotlight Pro)
    Deter on: the camera's red light ring goes dark and an illustrative red cone sweeps the yard from it (the Vivint app's deter
@@ -946,45 +1077,123 @@ function ensureBeam(){ if(DT.beam || !P('ocspot')) return; const g = P('ocspot')
   const refl = [...new Set(Z.map(z => z.refl))].map(m => ({ m, e:m.emissive.getHex(), i:m.emissiveIntensity }));
   DT.beam = { zones, refl, act:-1, C:g.localToWorld(V(0, -.118, .05)) }; }
 /* sound waves: rings that open out from a whistling camera (also the visual when the audio can't play) */
-function wave(k, delay = 0){ const p = P(k); if(!p) return;
+/* o: col (hex), size (metres across at full spread), n (rings), gap (s between rings), life (s), pos (instead of a device) */
+function wave(k, delay = 0, o = {}){ const p = k && P(k); if(!p && !o.pos) return;
   if(!DT.wgeo) DT.wgeo = new THREE.RingGeometry(.86, 1, 40);
-  for(let i = 0; i < 3; i++){ const m = new THREE.Mesh(DT.wgeo, new THREE.MeshBasicMaterial({ color:0xff3b30, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, side:THREE.DoubleSide }));
-    m.renderOrder = 4; m.position.copy(k === 'ocspot' ? DT.cones.ocspot ? DT.cones.ocspot.A : p.center : apexOf(k)); m.visible = false; scene.add(m);
-    DT.waves.push({ m, t0:performance.now() + delay*1000 + i*260 }); } runDeter(); }
+  const at = o.pos ? o.pos.clone() : k === 'ocspot' ? (DT.cones.ocspot ? DT.cones.ocspot.A.clone() : p.center.clone()) : apexOf(k);
+  for(let i = 0; i < (o.n || 3); i++){ const m = new THREE.Mesh(DT.wgeo, new THREE.MeshBasicMaterial({ color:o.col ?? 0xff3b30, transparent:true, opacity:0, depthWrite:false, depthTest:o.depth !== false, blending:o.solid ? THREE.NormalBlending : THREE.AdditiveBlending, toneMapped:false, side:THREE.DoubleSide }));
+    m.renderOrder = 4; m.position.copy(at); m.visible = false; scene.add(m);
+    DT.waves.push({ m, t0:performance.now() + delay*1000 + i*(o.gap ?? .26)*1000, size:o.size || 1, life:(o.life || 1.2)*1000 }); } runDeter(); }
 /* someone was seen: rings blink, the whistle sounds, the app gets the event */
 function detect(keys, msg){ const now = performance.now(); keys.forEach(k => { DT.alert[k] = now + 2800; wave(k); }); WH.play();
   if(msg && APP.api) try { APP.api.apply({ toast:msg }); } catch(e){} }
-/* a simple low-poly visitor (capsules, a hood, a walk cycle) on a path from the street to the front door */
-const VPATH = [V(3.5, 0, 18.6), V(.2, 0, 17.4), V(-1.3, 0, 15.5), V(-1.3, 0, 9.0), V(-1.3, 0, 5.95)];
-function mkPerson(){ const mk = (c, e) => new THREE.MeshStandardMaterial({ color:c, roughness:.85, emissive:e, transparent:true, opacity:0 });
-  const top = mk(0x4b5563, 0x161a20), bot = mk(0x262b33, 0x0d0f13), skin = mk(0xc69c7e, 0x22170f), mats = [top, bot, skin], e0 = mats.map(m => m.emissive.clone()), geos = [];
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const mesh = (geo, m, x, y, z, par) => { geos.push(geo); const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; };
+/* the person the cameras see: a white illustrative silhouette (person.js, realistic proportions and gait), walked along a path.
+   Falls back to the simple capsule figure if person.js can't load. */
+let FIG = null; import('./person.js?v=' + (T.TOURV || 1)).then(m => { FIG = m.buildFigure; }).catch(e => console.warn('person.js', e));
+function capsuleFigure(){ const mk = () => new THREE.MeshStandardMaterial({ color:0xf2f4f6, roughness:.7, emissive:0x8c96a0, emissiveIntensity:.5, transparent:true, opacity:0 });
+  const m = mk(), geos = [], root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const mesh = (geo, x, y, z, par) => { geos.push(geo); const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; };
   const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 10);
-  mesh(cap(.155, .34), top, 0, 1.19, 0, body).scale.set(1, 1, .68);
-  mesh(new THREE.SphereGeometry(.1, 14, 10), skin, 0, 1.6, .012, body);
-  mesh(new THREE.SphereGeometry(.118, 14, 10, 0, Math.PI*2, 0, Math.PI*.6), top, 0, 1.61, -.014, body).rotation.x = -.35;   // hood
-  const limb = (x, y, r, l, m) => { const pv = new THREE.Group(); pv.position.set(x, y, 0); body.add(pv); mesh(cap(r, l), m, 0, -(l/2 + r), 0, pv); return pv; };
-  const legs = [limb(-.085, .86, .066, .66, bot), limb(.085, .86, .066, .66, bot)], arms = [limb(-.215, 1.42, .05, .5, top), limb(.215, 1.42, .05, .5, top)];
-  arms[0].rotation.z = -.08; arms[1].rotation.z = .08;
-  const curve = new THREE.CatmullRomCurve3(VPATH, false, 'centripetal'), len = curve.getLength(), N = 40, hy = new Float32Array(N + 1);
+  mesh(cap(.155, .34), 0, 1.19, 0, body).scale.set(1, 1, .68); mesh(new THREE.SphereGeometry(.1, 14, 10), 0, 1.6, .012, body);
+  const limb = (x, y, r, l) => { const pv = new THREE.Group(); pv.position.set(x, y, 0); body.add(pv); mesh(cap(r, l), 0, -(l/2 + r), 0, pv); return pv; };
+  const legs = [limb(-.085, .86, .066, .66), limb(.085, .86, .066, .66)], arms = [limb(-.215, 1.42, .05, .5), limb(.215, 1.42, .05, .5)];
+  let rk = 0, fk = 0;
+  return { root, chestY:1.05, aimY:.55,
+    pose(ph, gait){ const s = gait ? Math.sin(ph)*Math.min(1.3, gait) : 0; legs[0].rotation.x = s*.5; legs[1].rotation.x = -s*.5; arms[0].rotation.x = -s*.42; arms[1].rotation.x = s*.42 - 1.2*rk; body.position.y = gait ? Math.abs(Math.cos(ph))*.028 : 0; body.rotation.x = fk*.15; },
+    reach(k){ rk = k; }, flinch(k){ fk = k; },
+    setOpacity(o){ m.opacity = o; m.depthWrite = o > .98; }, setLight(v){ m.emissiveIntensity = .5 + .6*v; },
+    dispose(){ geos.forEach(g => g.dispose()); m.dispose(); } }; }
+const VPATH = [V(3.5, 0, 18.6), V(.2, 0, 17.4), V(-1.3, 0, 15.5), V(-1.3, 0, 9.0), V(-1.3, 0, 5.95)];   // street to the front door
+const VPATHS = { dbcp:VPATH,
+  ocspot:[V(-13.2, 0, 21.2), V(-11.2, 0, 20.4), V(-9.4, 0, 19.3), V(-8.1, 0, 17.9), V(-7.45, 0, 16.4)],    // along the street, then up to the sedan's driver door
+  ocp:[V(-5.5, 0, -10.6), V(-1.5, 0, -9.6), V(2.4, 0, -9.1), V(6.2, 0, -9.5), V(11.5, 0, -11.2)] };     // across the back lawn, through the camera's sweep
+function mkPerson(path = VPATH){ let f = null; try { f = FIG ? FIG(THREE) : null; } catch(e){ console.warn('person', e); } if(!f) f = capsuleFigure();
+  const g = f.root;
+  const curve = new THREE.CatmullRomCurve3(path, false, 'centripetal'), len = curve.getLength(), N = 40, hy = new Float32Array(N + 1);
   { const sh = []; scene.traverse(o => { if(o.isMesh && o.userData.shell) sh.push(o); }); const rc = new THREE.Raycaster(), dn = V(0, -1, 0), q = V(0, 0, 0);
     for(let i = 0; i <= N; i++){ curve.getPointAt(i/N, q); rc.set(q.set(q.x, 2.6, q.z), dn); const h = rc.intersectObjects(sh, false)[0]; hy[i] = h ? Math.min(.4, h.point.y) : GY; } }
   g.visible = false; scene.add(g);
-  const pos = V(0, 0, 0), tan = V(0, 0, 0), chest = V(0, 0, 0), aim = V(0, 0, 0); let rotY = null;
+  const pos = V(0, 0, 0), tan = V(0, 0, 0), chest = V(0, 0, 0), aim = V(0, 0, 0); let rotY = null, last = 0, gait = 1, backW = false, ph = 0, lastD = null;
+  const groundAt = (u, out) => { curve.getPointAt(Math.min(1, Math.max(0, u)), out); const fi = Math.min(1, Math.max(0, u))*N, i = Math.min(N - 1, Math.floor(fi)); out.y = hy[i] + (hy[i + 1] - hy[i])*(fi - i); return out; };
   const P_ = {
-    chest, aim, u:0,
-    at(u, back, moving = true){ P_.u = u; curve.getPointAt(Math.min(1, Math.max(0, u)), pos); curve.getTangentAt(Math.min(1, Math.max(0, u)), tan); if(back) tan.negate();
-      const f = u*N, i = Math.min(N - 1, Math.floor(f)); pos.y = hy[i] + (hy[i + 1] - hy[i])*(f - i); g.position.copy(pos);
+    chest, aim, u:0, len,
+    chestAt(u, out){ groundAt(u, out); out.y += f.chestY ?? 1.05; return out; },
+    at(u, back, moving = true){ P_.u = u; backW = !!back; groundAt(u, pos); curve.getTangentAt(Math.min(1, Math.max(0, u)), tan); if(back) tan.negate(); g.position.copy(pos);
       const want = Math.atan2(tan.x, tan.z); if(rotY == null) rotY = want; let d = want - rotY; d = Math.atan2(Math.sin(d), Math.cos(d)); rotY += d*(SKIP.on ? 1 : .18); g.rotation.y = rotY;
-      const ph = u*len/.74*Math.PI, s = moving ? Math.sin(ph) : 0;
-      legs[0].rotation.x = s*.5; legs[1].rotation.x = -s*.5; arms[0].rotation.x = -s*.42; arms[1].rotation.x = s*.42; body.position.y = moving ? Math.abs(Math.cos(ph))*.028 : 0;
-      chest.copy(pos).y += 1.05; aim.copy(pos).y += .55; },
-    walk(u0, u1, back){ return tween(Math.abs(u1 - u0)*len/1.15, e => P_.at(u0 + (u1 - u0)*e, back), t => t).then(() => P_.at(u1, back, false)); },
-    fade(o){ g.visible = o > .002; mats.forEach(m => { m.opacity = o; m.depthWrite = o > .98; }); },
-    light(v){ mats.forEach((m, i) => m.emissive.copy(e0[i]).lerp(WARM, v*.26)); },
-    dispose(){ scene.remove(g); geos.forEach(x => x.dispose()); mats.forEach(m => m.dispose()); } };
+      const now = performance.now(), dt = last ? Math.min(.1, (now - last)/1000) : 0; last = now;
+      const dd = u*len, sl = (f.stepLength && f.stepLength(gait)) || .74; if(lastD != null) ph += Math.abs(dd - lastD)/sl*Math.PI; lastD = dd;   // phase from distance walked: the planted foot stays put
+      f.pose(ph, moving ? gait : 0, dt);
+      chest.copy(pos).y += f.chestY ?? 1.05; aim.copy(pos).y += f.aimY ?? .55; },
+    walk(u0, u1, back, speed = 1.15){ gait = speed > 2 ? 1.7 : speed < .8 ? .7 : 1; return tween(Math.abs(u1 - u0)*len/speed, e => P_.at(u0 + (u1 - u0)*e, back), t => t).then(() => P_.at(u1, back, false)); },
+    hold(sec){ return tween(sec, () => P_.at(P_.u, backW, false), t => t); },
+    face(dir, sec = .5){ const r0 = rotY, r1 = Math.atan2(dir.x, dir.z); let d = r1 - r0; d = Math.atan2(Math.sin(d), Math.cos(d)); return tween(sec, e => { rotY = r0 + d*e; g.rotation.y = rotY; f.pose(0, 0, .016); }); },
+    reach(k){ f.reach(k); P_.at(P_.u, backW, false); }, flinch(k){ f.flinch(k); P_.at(P_.u, backW, false); },
+    fade(o){ g.visible = o > .002; f.setOpacity(o); },
+    light(v){ f.setLight(v*.6); },   // lit by the spotlight, but never blown out to a flat white shape
+    dispose(){ scene.remove(g); f.dispose(); } };
   P_.at(0); return P_; }
+/* first point along a path that a camera's sweep covers */
+function firstSeen(per, k, from = 0){ const q = V(0, 0, 0); for(let u = from; u <= 1; u += .01){ if(seesPt(k, per.chestAt(u, q))) return u; } return null; }
+/* after an outdoor camera deters someone, the house reacts: a lamp on inside, the garage shut if it was open, the doors locked */
+async function afterDeter(i){
+  capStep(i, 'Lamp on inside', 'Smart Deter also sets off your automations: the Smart Plug turns on a lamp so it looks like someone is up and home.');
+  await fly(SH.plug()); await LAMP.set(true, 1); await wait(.9);
+  capStep(i + 1, M.garageOpen ? 'Garage closing' : 'Garage already closed', M.garageOpen ? 'The garage was left open, so it closes itself: one less way in.' : 'The garage is already shut. Left open, it would close itself now.');
+  if(M.garageOpen){ HUBDO.garage(false); const f = fly(SH.garage()); await wait(.5); await Promise.all([f, GAR.set(false)]); } else await wait(1.5);
+  capStep(i + 2, 'Doors locked', 'The smart locks lock, so the house is sealed while someone is prowling outside.');
+  HUBDO.lock(true); await fly(SH.lock()); await LOCK.set(true); await wait(.6); }
+/* Driveway: someone walks up from the street toward the car. The Spotlight Pro's light follows them zone to zone; the moment they
+   reach the car it whistles and strobes, and they run. */
+function deterCar(){ if(MODE.run) return; spotOff(); WH.prime();
+  return sequence('deter', async () => {
+    const auto = DT.auto = !DCAM.some(k => M.deter[k]);
+    caption('Smart Deter · Spotlight Pro', 'Watching the driveway', ['eye', 'person', 'bulb', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Spotlight Pro over the garage watches the driveway for anyone who doesn’t belong.');
+    if(M.lamp) LAMP.set(false, 0);
+    const fl = fly(SH.drive()); await wait(.4); setDeter(auto ? DCAM : ['ocspot'], true); await fl; if(!SKIP.on) await wait(1.1);
+    const per = DT.person = mkPerson(VPATHS.ocspot); runDeter();
+    try {
+      const u1 = firstSeen(per, 'ocspot', .08) ?? .25;
+      await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, u1)]);
+      capStep(1, 'Person detected', 'Its AI picks out a person, not a passing car or an animal, even in the dark.');
+      DT.aim = per.aim; DT.track = per.chest; DT.spotOn = true; DT.alert.ocspot = performance.now() + 1400; runDeter();
+      await per.walk(u1, Math.max(u1 + .1, .55));
+      capStep(2, 'The spotlight follows them', 'Intelligent person tracking hands the light from zone to zone, so there’s nowhere to hide in the dark.');
+      await per.walk(per.u, .9); await per.walk(.9, 1, false, .7);
+      await tween(.55, e => per.reach(e));
+      capStep(3, 'At the car: whistle + strobe', 'The moment they reach the car, the camera whistles and the spotlight strobes. A loud, bright warning, before anything is taken.');
+      DT.strobe = performance.now() + 3000; detect(['ocspot'], 'Person detected near the car. Smart Deter whistle and strobe.');
+      await tween(.3, e => { per.reach(1 - e); per.flinch(e); }); await wait(.8);
+      await tween(.3, e => per.flinch(1 - e));
+      await per.walk(1, .35, true, 3.2); await Promise.all([tween(.5, e => per.fade(1 - e)), per.walk(.35, .15, true, 3.2)]);
+    } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
+    await afterDeter(4);
+    capDone('Prowler deterred', 'Seen, lit up, warned off, and the house locked up behind them.'); await wait(1.1);
+    if(auto){ DT.auto = false; setDeter(DCAM, false); }
+  }, { withHub:false }); }
+/* Backyard: someone crosses the lawn. The Outdoor Camera Pro's red light locks on, it whistles, and they run off. */
+function deterBack(){ if(MODE.run) return; spotOff(); WH.prime();
+  return sequence('deter', async () => {
+    const auto = DT.auto = !DCAM.some(k => M.deter[k]);
+    caption('Smart Deter · Outdoor Camera Pro', 'Watching the backyard', ['eye', 'person', 'siren', 'home', 'garage', 'lock'], false, 'Smart Deter is on: the Outdoor Camera Pro watches the backyard and its red light sweeps the lawn.');
+    if(M.lamp) LAMP.set(false, 0);
+    const fl = fly(SH.yard()); await wait(.4); setDeter(auto ? DCAM : ['ocp'], true); await fl; if(!SKIP.on) await wait(1.1);
+    const per = DT.person = mkPerson(VPATHS.ocp); runDeter();
+    try {
+      const u1 = firstSeen(per, 'ocp', .1) ?? .3;
+      await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, u1)]);
+      capStep(1, 'Person detected', 'Its AI picks out a person, not swaying branches or the neighbor’s cat, and the camera locks on.');
+      DT.track = per.chest; DT.alert.ocp = performance.now() + 1200; runDeter();
+      await per.walk(u1, Math.min(.62, u1 + .2));
+      capStep(2, 'Red light + whistle', 'The red light ring flashes and the camera whistles: a clear “you’ve been seen” before anything happens.');
+      detect(['ocp'], 'Person detected in the Backyard. Smart Deter whistle sounded.');
+      await tween(.3, e => per.flinch(e)); await wait(.7); await tween(.25, e => per.flinch(1 - e));
+      const u = per.u; await per.walk(u, .9, false, 3); await Promise.all([tween(.5, e => per.fade(1 - e)), per.walk(.9, 1, false, 3)]);
+    } finally { DT.track = null; per.dispose(); DT.person = null; runDeter(); }
+    await afterDeter(3);
+    capDone('Trespasser deterred', 'Caught on camera, warned off, and the house locked up.'); await wait(1.1);
+    if(auto){ DT.auto = false; setDeter(DCAM, false); }
+  }, { withHub:false }); }
+
 /* one step for everything above; it removes itself (and frees the GPU objects) once nothing is on */
 function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); DT.last = now; const t = now/1000; let busy = false;
   const blink = .5 + .5*Math.sin(now/62);
@@ -1017,9 +1226,9 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
     b.refl.forEach(({ m, e, i }) => { if(lit > .002){ m.emissive.copy(WARM); m.emissiveIntensity = .45*lit; } else { m.emissive.setHex(e); m.emissiveIntensity = i; } });
     if(DT.person) DT.person.light(lit);
     if(any) busy = true; else { b.zones.forEach(c => { c.z.die.emissive.setHex(c.e0); c.z.die.emissiveIntensity = c.i0; dropCone(c); }); DT.beam = null; } }
-  for(let i = DT.waves.length - 1; i >= 0; i--){ const w = DT.waves[i], e = (now - w.t0)/1200;
+  for(let i = DT.waves.length - 1; i >= 0; i--){ const w = DT.waves[i], e = (now - w.t0)/w.life;
     if(e >= 1){ scene.remove(w.m); w.m.material.dispose(); DT.waves.splice(i, 1); continue; } busy = true; if(e < 0) continue;
-    w.m.visible = true; w.m.quaternion.copy(camera.quaternion); w.m.scale.setScalar(.08 + .85*e); w.m.material.opacity = .9*Math.pow(1 - e, 1.6); }
+    w.m.visible = true; w.m.quaternion.copy(camera.quaternion); w.m.scale.setScalar(w.size*(.08 + .85*e)); w.m.material.opacity = .9*Math.pow(1 - e, 1.6); }
   if(DT.person) busy = true;
   if(!busy) stopDeter(); }
 /* does this camera's sweep cover a point? (the backyard camera never reports someone at the front door) */
@@ -1046,20 +1255,20 @@ function visitor(){ if(MODE.run) return; spotOff(); WH.prime();
   return sequence('deter', async () => {
     const auto = DT.auto = !DCAM.some(k => M.deter[k]), cams = () => DCAM.filter(k => M.deter[k]);
     const lamp = M.lampAuto;
-    caption('Smart Deter', 'Watching the yard', ['eye', 'person', 'bulb', 'clock', 'spk', ...(lamp ? ['home'] : [])]); capStep(0);
+    caption('Smart Deter · Doorbell', 'Watching the front yard', ['eye', 'person', 'bulb', 'clock', 'spk', ...(lamp ? ['home'] : [])], false, 'Smart Deter is on: the cameras out front watch for anyone coming up to the house.'); capStep(0);
     const f = fly(SH.front()); if(auto){ await wait(.5); setDeter(DCAM, true); } await f; if(!SKIP.on) await wait(1.2);
     const per = DT.person = mkPerson(); runDeter();
     try {
       await Promise.all([tween(.7, e => per.fade(e)), per.walk(0, .17)]);
-      DT.track = per.chest; capStep(1, 'Person detected · Whistle'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
-      await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows');
+      DT.track = per.chest; capStep(1, 'Person detected · Whistle', 'A person is spotted walking up. The red light ring flashes and the camera whistles.'); detect(cams().filter(k => seesPt(k, per.chest)), 'Person detected at the Front Door. Deter whistle sounded.' + (lamp ? ' Floor lamp turned on.' : '')); if(lamp) LAMP.set(true, 1);
+      await per.walk(.17, .32); DT.aim = per.aim; DT.spotOn = true; capStep(2, 'Spotlight follows', 'The Spotlight Pro’s light follows them up the walk.');
       await per.walk(.32, 1); per.at(1, false, false);
-      const n = LINGER.get(); for(let i = n; i > 0; i--){ capStep(3, `Lingering · ${i}s`); await wait(1); }
-      capStep(4, 'Strobe · Whistle'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
+      const n = LINGER.get(); for(let i = n; i > 0; i--){ capStep(3, `Lingering · ${i}s`, 'They hang around the door instead of leaving. Smart Deter counts how long they linger.'); await wait(1); }
+      capStep(4, 'Strobe · Whistle', 'Lingering too long sets off the strobe and another whistle: time to go.'); DT.strobe = performance.now() + 2600; detect([...new Set(['ocspot', ...cams().filter(k => seesPt(k, per.chest))])], `Person lingering over ${n}s. Spotlight Pro strobed.`); await wait(2.6); DT.strobe = 0;
       await per.walk(1, .1, true); await Promise.all([tween(.6, e => per.fade(1 - e)), per.walk(.1, 0, true)]);
     } finally { DT.track = null; DT.aim = null; DT.spotOn = false; DT.strobe = 0; per.dispose(); DT.person = null; runDeter(); }
-    if(lamp){ capStep(5, 'Automation · Lamp on'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }
-    capDone('Visitor deterred'); await wait(1);
+    if(lamp){ capStep(5, 'Automation · Lamp on', 'The Smart Plug turns on a lamp inside, so it looks like someone is home and awake.'); await fly(SH.plug()); if(!M.lamp) await LAMP.set(true, 1); await wait(1.6); }
+    capDone('Visitor deterred', 'Seen, lit up and warned off before they ever touched the door.'); await wait(1);
     if(auto){ DT.auto = false; setDeter(DCAM, false); }
   }, { withHub:false }); }
 /* scenes menu */
@@ -1070,11 +1279,12 @@ addEventListener('pointerdown', e => { if(!scenesEl.classList.contains('off') &&
 $('#dmHubB').addEventListener('click', () => { if(MODE.run) return; if(MODE.kind === 'panel') return leaveMode(); if(MODE.kind) leaveModeQuiet(); enterPanel(); });
 $('#dmAppB').addEventListener('click', () => { if(MODE.run) return; if(MODE.kind === 'app') return leaveMode(); if(MODE.kind) leaveModeQuiet(); enterApp(); });
 function leaveModeQuiet(){ clearTimeout(padT); padT = 0; hubEl.classList.remove('live'); appEl.classList.remove('live'); MODE.kind = null; MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hudOn(); }
-function hudOn(){ $('#dmHubB').classList.toggle('on', MODE.kind === 'panel'); $('#dmAppB').classList.toggle('on', MODE.kind === 'app'); }
+alarmB.addEventListener('click', () => { if(MODE.run) return; automation('alarm'); });
+function hudOn(){ alarmB.hidden = MODE.kind !== 'panel'; $('#dmHubB').classList.toggle('on', MODE.kind === 'panel'); $('#dmAppB').classList.toggle('on', MODE.kind === 'app'); }
 addEventListener('keydown', e => { if(e.key === 'Escape'){ if(MODE.run) skip(); else if(MODE.kind) leaveMode(); } });
 addEventListener('resize', () => { if((MODE.kind === 'panel' || MODE.kind === 'app') && !MODE.run){ const p = MODE.kind === 'app' ? appPose() : panelPose(); camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); kick(); }
   if(appEl.classList.contains('pip')) appEl.style.transform = appPip();
-  if(hubEl.classList.contains('pip')) hubEl.style.transform = pipMatrix(); });
+  if(mirEl.classList.contains('vis')) mirEl.style.transform = pipMatrix(); });
 
 /* ------------------------------------------------------------------ boot */
 DOOR.init(); GAR.init(); TH.paint(); paintArm(); syncAct();

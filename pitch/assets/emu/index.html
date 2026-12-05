@@ -30,6 +30,7 @@ body:not(.modes) #mode{opacity:0!important;pointer-events:none!important}
 #load i{width:28px;height:28px;border-radius:50%;border:2.5px solid #333;border-top-color:#05E5AF;animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 body.flat #gl{display:none}
+body.flat #alm small{display:none}   /* no 'Demo mode' line on the real alarm screen */
 body.flat #scr{position:fixed;transform-origin:0 0;border-radius:14px;box-shadow:0 0 0 14px #0c0c0c,0 0 0 16px #e9eae8}
 body.one #scr{box-shadow:none;border-radius:0}body.one #hint{display:none}
 /* ===== Smart Hub Pro 2 UI — 1280×750 design canvas ===== */
@@ -633,7 +634,9 @@ const greet = () => { const h = new Date().getHours(); return h<12?'Good morning
 function tick(){ $$('[data-clock]').forEach(e => e.textContent = clock(e.dataset.clock==='S'?'S':e.dataset.clock==='L')); const g=$('#gm'); if(g) g.textContent = greet()+', your home is'; }
 
 /* ---------- toast ---------- */
-let tT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),1800); }
+/* in the 3D Home (?flat) the hub shows only screens that match the real Smart Hub Pro: no demo toasts or exit-delay countdown (not verified) */
+const REAL = /flat/.test(location.search);
+let tT; function toast(msg){ if(REAL) return; const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),1800); }
 
 /* ================= DARK WORLD ================= */
 const camTile = (k, name, ago, x, y) => `<button class="tl ct tap" data-act="live" data-cam="${k}" style="left:${x}px;top:${y}px"><div class="im" style="background-image:url(${IMG[k]})"></div><div class="nm">${name}</div><div class="ft"><span>${ago}</span>${IC.clip(34)}</div></button>`;
@@ -809,7 +812,7 @@ function setArm(k){
   if(k!=='dis' && openN()>0 && pinArm!==k){ armPin(k); return; }
   if(pinArm){ pinArm=null; $('#alm').classList.remove('toarm'); if(openN()) setTimeout(()=>toast(`Bypassing ${openN()} open sensor${openN()>1?'s':''}`),900); }
   S.arm=k; renderArm();
-  if(k!=='dis' && !S.silent){ // brief exit-delay countdown, then home
+  if(k!=='dis' && !S.silent && !REAL){ // brief exit-delay countdown, then home
     const el=$('#arm'); let n=k==='away'?(S.silent?240:60):60; $('#cdn').textContent=n; el.classList.add('cd'); clearInterval(cdT);
     let shown=0; cdT=setInterval(()=>{ n--; shown++; $('#cdn').textContent=n; if(shown>=2){ clearInterval(cdT); el.classList.remove('cd'); closeOv(); toast(k==='away'?'Armed Away. Exit delay running':'Armed Stay. Exit delay running'); } },700);
   } else { setTimeout(closeOv,550); if(k==='dis') toast('System disarmed'); }
@@ -1168,7 +1171,7 @@ function demo(m){ cmClose(); edEnd(false); clearTimeout(pdT); clearInterval(svT)
   else if(m===4){ S.alarm=false; renderArm(); home(); openPD(); }
   else if(m===5){ S.alarm=false; renderArm(); home(); openSV(true); }
   poke(); }
-return { build, S, led, demo, loc:(e)=>({x:e.offsetX,y:e.offsetY}) };
+return { build, S, led, demo, alarm, loc:(e)=>({x:e.offsetX,y:e.offsetY}) };
 })();
 </script>
 <script type="module">
