@@ -39,27 +39,51 @@
   /* Home Screen app (iOS standalone): after the keyboard closes (sign-in, forms, search) iOS can leave the window short of the
      screen for the rest of the session, a dead black band along the bottom. Remember the tallest window seen for each
      orientation; when it comes back shorter, hide and re-show the page for one reflow (no visible flash), which makes WebKit
-     re-measure the full screen, then tell the page to re-fit. Standalone only, never inside a frame. */
+     re-measure the full screen, then tell the page to re-fit. Standalone only, never inside a frame.
+     iPhone Duo: leaving the app and coming back does the same (the window returns one status column, 84pt, short, which
+     also drops the open layout to the phone one), and its screen.* says nothing about the window. So there the full height
+     is the tallest window this device has shown at this exact width (kept in shp_duoh), and while healing the document is
+     held that tall (WebKit 301108 sizes the window to the whole screen for a document at least screen-tall). */
   (function () {
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
-    var best = {}, t = 0;
+    var best = {}, seen = {}, t = 0, left = 0;
+    if (DUO) try { seen = JSON.parse(localStorage.getItem('shp_duoh') || '{}') || {}; } catch (e) { seen = {}; }
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
-    function note() { var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; } }
+    function note() {
+      var o = k(); if (!best[o] || innerHeight > best[o] && Math.abs(innerWidth - best[o + 'w']) < 4) { best[o] = innerHeight; best[o + 'w'] = innerWidth; }
+      if (DUO && innerWidth > 0 && !(seen[innerWidth] >= innerHeight)) {
+        if (Object.keys(seen).length > 12) seen = {};
+        seen[innerWidth] = innerHeight; try { localStorage.setItem('shp_duoh', JSON.stringify(seen)); } catch (e) {}
+      }
+    }
+    /* how tall this window should be; 0 = can't say (a split / Stage Manager window) */
+    function full() {
+      if (DUO) return seen[innerWidth] || 0;
+      var o = k();
+      if (Math.abs(innerWidth - (o === 'P' ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))) > 4) return 0;
+      return Math.max(best[o] || 0, o === 'P' ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
+    }
     function heal() {
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
-      var o = k(), want = Math.max(best[o] || 0, o === 'P' ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
-      if (want - innerHeight <= 4 || Math.abs(innerWidth - (o === 'P' ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))) > 4) return;   /* full, or a split / Stage Manager window */
+      var want = full();
+      if (want - innerHeight <= 4) return;   /* full */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
+      if (DUO) H.style.setProperty('min-height', want + 'px', 'important');
       b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
-      setTimeout(function () { note(); try { dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+      setTimeout(function () {
+        note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
+        if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
+        else if (DUO) { H.style.removeProperty('min-height'); scrollTo(sx, sy); }
+      }, 60);
     }
-    function soon(ms) { clearTimeout(t); t = setTimeout(heal, ms); }
+    function soon(ms) { left = 3; clearTimeout(t); t = setTimeout(heal, ms); }
     note(); addEventListener('resize', note);
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
     addEventListener('pageshow', function () { soon(300); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(300); });
+    if (DUO) addEventListener('focus', function () { soon(300); });
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
