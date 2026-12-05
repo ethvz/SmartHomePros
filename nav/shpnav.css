@@ -120,6 +120,10 @@ html.shpn-recruit body .dw.shpn-dwc.drag .dw-scrim { transition: none; }
   opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .3s var(--m-ease), visibility 0s !important; }
 html.shpn-recruit body .dw.shpn-dwc.drag .dw-panel { opacity: 1; visibility: visible; transform: translateX(var(--tx, 0px)); transition: none !important; }
 :is(.shpn-card, #drawer, .dw-panel)::-webkit-scrollbar { display: none; }
+/* menus scroll up and down only: no sideways pan or bounce (iOS let the list be dragged side to side). Fast Recruit's swipe to close
+   still works: a sideways drag now reaches its own handler instead of panning the list */
+.shpn-card, html.shpn-pitch body #stage #drawer, html.shpn-recruit body .dw.shpn-dwc .dw-list {
+  overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y; }
 /* (the contents come with the card: no per-item animation) */
 .shpn-card > *, html.shpn-pitch body #drawer > *, html.shpn-recruit body .dw.shpn-dwc :is(.dw-in, .dw-head) { opacity: 1 !important; transform: none !important; transition: none !important; }
 
