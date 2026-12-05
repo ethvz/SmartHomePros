@@ -2766,7 +2766,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // into the space after the logo, and if that isn't enough its gaps close up
   function hdrRoom(layer) {
     if (!layer || !layer.isConnected) return;
-    { const R0 = document.documentElement; if (R0.classList.contains('tport') && R0.classList.contains('shpn-hasrail') && !R0.classList.contains('shpn-railon')) { layer.querySelectorAll('.board p.hot[data-l0]').forEach(e => { e.style.left = e.dataset.l0; }); return; } }   // (upright iPad, side bar hidden: hdrRow lays the row out)
+    { const R0 = document.documentElement; if ((R0.classList.contains('tport') || R0.classList.contains('shp-hrrow')) && R0.classList.contains('shpn-hasrail') && !R0.classList.contains('shpn-railon')) { layer.querySelectorAll('.board p.hot[data-l0]').forEach(e => { e.style.left = e.dataset.l0; }); return; } }   // (upright iPad, side bar hidden: hdrRow lays the row out)
     const links = [...layer.querySelectorAll('.board p.hot[data-name^="("]')].filter(e => e.offsetWidth && getComputedStyle(e).display !== 'none');
     links.forEach(e => { if (e.dataset.l0) e.style.left = e.dataset.l0; });
     const groups = new Map(); links.forEach(e => { const p = e.parentElement; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(e); });
@@ -6350,10 +6350,25 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       });
     });
   }
+  /* side bar hidden on a narrow landscape screen (iPhone Duo opened up): the board's links would run into the floating
+     show / Back / Vivint row, so they take the upright row layout instead. Measured from where the board puts them
+     (no translate / scale of ours, links at their own left before hdrRoom slid them); null while one is being pressed */
+  function tight(els, lg) {
+    var T = els.filter(function (e) { var k = e.closest('.layer'); return !(k && k.__ghost) && e.matches('[data-name^="("]'); });
+    if (T.some(function (e) { return e.getAnimations && e.getAnimations().length; })) return null;
+    var keep = T.map(function (e) { var o = { t: e.style.translate, s: e.style.scale, o: e.style.transformOrigin, tr: e.style.transition, l: e.style.left };
+      e.style.transition = 'none'; e.style.translate = ''; e.style.scale = ''; e.style.transformOrigin = ''; if (e.dataset.l0) e.style.left = e.dataset.l0; return o; });
+    var V = T.filter(function (e) { return e.getBoundingClientRect().width > 0; }), lr = lg.getBoundingClientRect().right + 14;
+    var hit = V.length ? Math.min.apply(null, V.map(function (e) { return box(e).left; })) < lr : false;
+    T.forEach(function (e, i) { var o = keep[i]; e.style.translate = o.t; e.style.scale = o.s; e.style.transformOrigin = o.o; e.style.transition = o.tr; e.style.left = o.l; });
+    return hit;
+  }
   function run() {
     var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
     var lg = document.querySelector('body > .shpn-rlg');
-    if (window.__noHR) { els.forEach(reset); return; }
+    if (window.__noHR) { els.forEach(reset); R.classList.remove('shp-hrrow'); return; }
+    if (!on && lg && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) { var t = tight(els, lg); if (t != null) on = t; else on = R.classList.contains('shp-hrrow'); }
+    R.classList.toggle('shp-hrrow', !!(on && lg) && !R.classList.contains('tport'));
     if (!on || !lg) { var tg = document.querySelector('body > .shpn-rtg'), tq = tg && tg.getBoundingClientRect();
       vert(els, R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && lg ? lg.offsetTop + lg.offsetHeight / 2 : R.classList.contains('shpn-railon') && tq && tq.height ? tq.top + tq.height / 2 : null); return; }   /* (side bar shown: on the glass show / hide button's line, clear of the clock) */
     var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
