@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-05', t: 'See who voted', s: 'In the Forum, tap the score on a post or comment to see who upvoted and downvoted it.', go: 'shp:forum' },
   { d: '2026-12-05', t: 'Forum notifications', s: 'Notifications has a Forum pill: answers to your questions, replies, upvotes and new questions. Turn each kind on or off in Settings.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Forum', s: 'Ask a question and get answers from everyone in Smart Home Pros. Vote answers up or down, tap a name for their profile, and flag anything that is off.', go: 'shp:forum' },
   { d: '2026-12-05', t: 'Screen stays on', s: 'The iPad and iPhone no longer dim or lock while the app is open, so a screen can sit through a presentation untouched. What you\'ve read in Notifications now follows you to every device.', go: 'shp:ann' },

@@ -1,5 +1,5 @@
 /* Forum (Dashboard > Forum, the side bar's Forum button, the Forum widget): questions and answers for everyone, Reddit style but simpler.
-   A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes, profiles (tap a name),
+   A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes (tap the score to see who voted), profiles (tap a name),
    Report on every post and comment (the reports are in the Admin dashboard), Delete for the author, and for admins and up on anyone's.
    Data: SHPData.forum* (connect/poc/shp-data.js; tables forum_* in supabase.sql). Styles: connect/forum.css.
    window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount(), notif } */
@@ -34,7 +34,7 @@
       (p.roleName && p.role !== 'rep' ? '<em class="fm-rl">' + esc(p.roleName) + '</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
   }
   function votes(kind, x) {
-    return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button><b>' + num(x.score) + '</b><button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
+    return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button><button type="button" class="fm-sc" aria-label="See who voted"><b>' + num(x.score) + '</b></button><button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
   }
   function tools(kind, x) {
     return '<span class="fm-sp"></span><button type="button" class="fm-ib fm-rp" data-kind="' + kind + '" data-id="' + x.id + '" aria-label="Report">' + ic('flag') + '</button>' +
@@ -69,7 +69,8 @@
         '<div class="fm-tp fm-wt" role="radiogroup" aria-label="Topic">' + D.FORUM_TOPICS.map(function (t, i) { return '<button type="button" role="radio" data-wtopic="' + t[0] + '" aria-checked="' + (i === 0) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<textarea class="fm-in fm-tx" name="body" rows="7" maxlength="4000" placeholder="Add details (optional)" aria-label="Details"></textarea></form></div></section>' +
       '</div>' +
-      '<div class="fm-as" aria-hidden="true"><div class="fm-asc"></div><div class="fm-asp" role="dialog" aria-label="Report"><h3>Report</h3><div class="fm-rs" role="radiogroup">' +
+      '<div class="fm-as" aria-hidden="true"><div class="fm-asc"></div><div class="fm-asp fm-vw" role="dialog" aria-label="Votes"><h3>Votes</h3><div class="fm-vl"></div><div class="fm-asb"><button type="button" class="fm-pl fm-asx">Done</button></div></div>' +
+      '<div class="fm-asp fm-rpp" role="dialog" aria-label="Report"><h3>Report</h3><div class="fm-rs" role="radiogroup">' +
         D.FORUM_REASONS.map(function (r) { return '<button type="button" role="radio" aria-checked="false" data-reason="' + r[0] + '"><i></i>' + r[1] + '</button>'; }).join('') +
         '</div><input class="fm-in fm-rn" maxlength="500" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off"><div class="fm-asb"><button type="button" class="fm-pl fm-asx">Cancel</button><button type="button" class="fm-go fm-rsend" disabled>Send report</button></div></div></div>';
     document.body.appendChild(root);
@@ -184,8 +185,19 @@
       else if (S.th) thread(S.th.post.id, true);
     }, function (e) { b.disabled = false; b.classList.remove('sure'); toast('Could not delete: ' + (e.message || 'try again')); });
   }
+  /* who voted: tap a score. Up and down lists, newest first; a name opens that profile */
+  function vRow(p) { return '<button type="button" class="fm-vr"' + (p.gone ? ' disabled' : ' data-u="' + esc(p.id) + '"') + '>' + av(p) + '<span><b>' + esc(p.n) + '</b>' + (p.teamName || (p.roleName && p.role !== 'rep') ? '<small>' + esc([p.role !== 'rep' ? p.roleName : '', p.teamName].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></button>'; }
+  function vGroup(k, name, l) { return l.length ? '<div class="fm-vh ' + k + '">' + ic(k) + '<b>' + name + '</b><span>' + l.length + '</span></div>' + l.map(vRow).join('') : ''; }
+  function voters(b) {
+    var w = b.closest('.fm-vt'), kind = w.dataset.kind, id = +w.dataset.id, as = $('.fm-as', root), box = $('.fm-vl', as), tag = kind + ':' + id;
+    RP = null; as.dataset.vw = tag; box.innerHTML = '<div class="fm-vr fm-sk"><i style="width:36px;height:36px;border-radius:50%"></i><i style="width:44%"></i></div>'.repeat(2); box.scrollTop = 0;
+    as.classList.add('v', 'on'); as.setAttribute('aria-hidden', 'false');
+    D.forumVoters(kind, id).then(function (o) { if (as.dataset.vw !== tag) return;
+      box.innerHTML = o.up.length + o.dn.length ? vGroup('up', 'Upvoted', o.up) + vGroup('dn', 'Downvoted', o.dn) : '<div class="fm-ve">' + ic('up') + '<b>No votes yet</b></div>';
+    }, function (e) { if (as.dataset.vw === tag) box.innerHTML = '<div class="fm-ve"><b>Could not load votes</b><small>' + esc(e.message || 'Try again') + '</small></div>'; });
+  }
   var RP = null;
-  function report(b) { RP = { kind: b.dataset.kind, id: +b.dataset.id }; var as = $('.fm-as', root); $$('[data-reason]', as).forEach(function (x) { x.setAttribute('aria-checked', 'false'); }); $('.fm-rn', as).value = ''; $('.fm-rsend', as).disabled = true; $('.fm-rsend', as).classList.remove('busy');
+  function report(b) { RP = { kind: b.dataset.kind, id: +b.dataset.id }; var as = $('.fm-as', root); as.classList.remove('v'); delete as.dataset.vw; $$('[data-reason]', as).forEach(function (x) { x.setAttribute('aria-checked', 'false'); }); $('.fm-rn', as).value = ''; $('.fm-rsend', as).disabled = true; $('.fm-rsend', as).classList.remove('busy');
     $('h3', as).textContent = 'Report this ' + RP.kind; as.classList.add('on'); as.setAttribute('aria-hidden', 'false'); }
   function asClose() { var as = $('.fm-as', root); as.classList.remove('on'); as.setAttribute('aria-hidden', 'true'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); RP = null; }
   function sendReport() {
@@ -198,6 +210,7 @@
     var t = e.target, b;
     if (t.closest('.fm-as')) {
       if (t.closest('.fm-asc, .fm-asx')) return asClose();
+      if ((b = t.closest('.fm-vr'))) { var u = b.dataset.u; if (u) { asClose(); if (!(S.pf && S.stack[S.stack.length - 1] === 'prof' && S.pf.p.id === u)) profile(u); } return; }
       if ((b = t.closest('[data-reason]'))) { $$('[data-reason]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); $('.fm-rsend', root).disabled = false; return; }
       if (t.closest('.fm-rsend')) return sendReport();
       return;
@@ -211,6 +224,7 @@
     if (t.closest('.fm-new, .fm-first')) return write();
     if (t.closest('.fm-me')) { if (me()) profile(me().id); return; }
     if ((b = t.closest('.fm-who'))) { if (b.dataset.u && !(S.pf && S.stack[S.stack.length - 1] === 'prof' && S.pf.p.id === b.dataset.u)) profile(b.dataset.u); return; }
+    if ((b = t.closest('.fm-sc'))) return voters(b);
     if ((b = t.closest('.fm-vt button'))) return vote(b);
     if ((b = t.closest('.fm-rp'))) return report(b);
     if ((b = t.closest('.fm-dl'))) return del(b);
@@ -290,7 +304,8 @@
   }
   var NV = { comment: ' commented on your post', reply: ' replied to you', post: ' asked a question', report: ' reported something' };
   function nRow(x, seen) {
-    var who = x.by ? esc(x.by.n) : '', head = x.kind === 'up' ? '<b>' + x.n + (x.n === 1 ? ' upvote' : ' upvotes') + '</b>' + (x.snip ? ' on your comment' : ' on your post') : '<b>' + who + '</b>' + NV[x.kind];
+    var who = x.by ? esc(x.by.n) : '', on = x.snip ? 'comment' : 'post', head = x.kind !== 'up' ? '<b>' + who + '</b>' + NV[x.kind] :
+      x.by ? '<b>' + who + '</b>' + (x.n > 1 ? ' and ' + (x.n - 1) + (x.n === 2 ? ' other' : ' others') : '') + ' upvoted your ' + on : '<b>' + x.n + (x.n === 1 ? ' upvote' : ' upvotes') + '</b> on your ' + on;
     return '<button type="button" class="fm-n' + (x.t > seen ? ' new' : '') + '" data-post="' + (+x.post || 0) + '" data-kind="' + x.kind + '">' +
       (x.by ? av(x.by, 'fm-nav') : '<span class="fm-nav fm-ni">' + ic(x.kind === 'up' ? 'up' : 'flag') + '</span>') +
       '<span class="fm-nt"><span class="fm-n1">' + head + '</span>' + (x.title ? '<span class="fm-n2">' + esc(x.title) + '</span>' : '') + (x.snip && x.kind !== 'post' ? '<span class="fm-n3">' + esc(x.snip) + '</span>' : '') + '</span>' +
