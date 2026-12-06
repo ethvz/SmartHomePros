@@ -25,6 +25,7 @@ DEVICES = [  # name, width, height, phone
     ('iPhone portrait', 390, 844, True),
     ('iPhone landscape', 844, 390, True),
     ('iPad mini portrait', 744, 1133, False),
+    ('iPhone Duo open', 867, 669, True),   # (an iPhone UA at iPad size: the iPad layout with an iPhone's memory)
 ]
 UA_IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 UA_PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'

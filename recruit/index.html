@@ -2060,7 +2060,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     return layer;
   }
   const lastTop = {};   // where you were on each page, for swiping back
-  const lowMem = () => SAFE || (upright && H !== 1024) || Math.min(innerWidth, innerHeight) < 600;
+  const lowMem = () => SAFE || (upright && H !== 1024) || Math.min(innerWidth, innerHeight) < 600 || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened: the iPad layout on an iPhone's memory)
   // iPad / touch tablets: Safari gives a Home Screen web app far less memory than a desktop browser, so keep fewer sections
   // loaded and never hold two pages at once during a page change
   const TOUCH = (() => { try { return navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
