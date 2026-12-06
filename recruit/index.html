@@ -270,8 +270,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.frplay .secdn { opacity: 0 !important; pointer-events: none !important; }   /* (the next-section arrow stays off the open player) */
   html.pph .board button[aria-label^="Watch the commercial"] { position: relative; }
   html.pph .board button[aria-label^="Watch the commercial"]::after { content: ''; position: absolute; left: -14px; right: -14px; top: -34px; bottom: -34px; }
-  /* a full-section dim inside the content (History) scrolls over the pinned photo: its edges are feathered, not hard */
-  .layer.pinon .board [data-name="Wheel backdrop"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.72) 16%, rgba(0,0,0,.72) 84%, rgba(0,0,0,0) 100%) !important; }
+  /* History's dim (Wheel backdrop) lives in its pinned background now, edge to edge */
+  .layer.pinon .board [data-name="Wheel backdrop"] { background: rgba(0,0,0,.72) !important; }   /* (History: one even shade over the whole photo, top to bottom; it sits in the pinned background) */
   /* iPad upright: the Hourly comparison rep's face stays on screen */
   html.tport .pinbg .pbsec[data-sid="sec-hourly-comparison"] img { object-position: 82% 30% !important; }
   /* iPads: the last section ends above the shared corner menu */
@@ -1372,7 +1372,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      even shade from edge to edge: no darker top, bottom or side */
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
-  html:not(.phone) .board section[id^="sec-"] > [data-name="Wheel backdrop"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+  html:not(.phone) .board :is(section[id^="sec-"], [data-name^="Background (stays"]) > [data-name="Wheel backdrop"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > div[style*="linear-gradient"]:not([data-name]) { display: none !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > [data-name="Destination backdrop"] { opacity: .7; }   /* (its bright photos sit under the title: a flat dim, not a fade) */
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is(.lbg-ph, .lbg-half, .pbx) { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -2483,7 +2483,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'sec-growth': ph => ({ lo: 1, hi: 8, fit: true, sel: '[data-name="Skill tile"]', cols: ph ? 2 : 3, span: ph ? null : { 0: 2 }, k: ph ? 0.6 : 0 }),
     'sec-matts-big-3': ph => ph ? { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 }, k: 0.5 } : { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 } },
     'sec-nrg': ph => ph ? { sel: '[data-name="NRG stock card"], [data-name="NRG fact"]', cols: 1 } : null,
-    'sec-housing': ph => ph ? { sel: '[data-name="Housing card"]', cols: 2, fit: true } : null,
+    'sec-housing': ph => ({ sel: '[data-name="Housing card"]', cols: ph ? 2 : 3, fit: true }),   // (iPads upright: the two rows of three, as sideways)
     // (phones: each package is two lines inside its tile, name and price over the equipment; the tiles fill the free height)
     'sec-package-costs': ph => ph ? { sel: '[data-name="Package rows"] > div', cols: 1, k: 0.42, lo: 1.75, hi: 3 } : null,
   };
