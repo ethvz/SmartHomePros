@@ -4,7 +4,7 @@ Vivint sales tools in one installable web app, served by GitHub Pages at https:/
 Owner: Ethan (Vivint sales manager). Used mostly on iPads (landscape + portrait), also iPhone.
 
 Design rules: simple, foolproof navigation with no training needed; premium feel with intuitive animations; few words,
-use graphics. It must behave like an app, not a website: no text selection, image dragging, callouts or browser zoom
+use graphics. It must behave like an app, not a website: no text selection, image dragging, callouts, browser zoom or rubber banding (overscroll-behavior none on everything)
 (the shared `appLock` block in every page). Vivint Sans font, Vivint green rgb(5,229,175), lime rgb(223,255,26).
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only

@@ -2,11 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../../../index.html?pick')}}catch(e){}</script>
 <meta name="viewport" content="width=440,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Vivint App</title>
-<style id="appLock">/* app, not a website: no text selection, callouts, image dragging or browser zoom */
+<style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}</style>
+img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
+html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
