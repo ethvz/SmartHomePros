@@ -983,6 +983,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }
   /* side bar hidden: the Vivint wordmark sits bottom left (nav/shpnav.css), so In loving memory starts right of it */
   html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: 100px !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
+  /* side bar hidden, iPad sideways and the Duo opened: In loving memory sits in the bottom centre of the screen (alignFlowRow sets --cmx) */
+  html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph):is(:not(.tport), .shp-duo-in) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: calc(100px + var(--cmx, 0px)) !important; text-align: center !important; }
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph { left: 0 !important; top: 0 !important; right: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -4654,7 +4656,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // side bar hidden: the corner Vivint wordmark (nav/shpnav.css puts it bottom left) on the same footer line
     const rl = document.querySelector('body > .shpn-rlg'); if (cy && rl && rl.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) nudgeVar(rl, '--fy', rl, r => r.top + r.height / 2, cy);
     (only ? [only] : document.querySelectorAll('.layer')).forEach(L => {
-      if (!cy) { ['--cfy', '--cfx', '--cmy'].forEach(v => L.style.removeProperty(v)); return; }
+      if (!cy) { ['--cfy', '--cfx', '--cmy', '--cmx'].forEach(v => L.style.removeProperty(v)); return; }
       const ref = [...L.querySelectorAll('.board .pgflow, .board [data-name="Group 6504 hotspot"]')].find(e => e.offsetHeight); if (!ref) return;
       const midY = r => r.top + r.height / 2;
       const d = nudgeVar(L, '--cfy', ref, midY, cy); if (d == null) return;
@@ -4671,17 +4673,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // Home: In loving memory on the same line
       const mem = L._fn === 'Main.dc.html' && L.querySelector('.board p[data-name="In memory"]');
       if (mem && mem.offsetHeight && pf) nudgeVar(L, '--cmy', mem, midY, midY(pf.getBoundingClientRect()));
+      const mid = mem && mem.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && !R.classList.contains('pph') && (!R.classList.contains('tport') || R.classList.contains('shp-duo-in'));
+      if (mid) { const lr2 = L.getBoundingClientRect(); nudgeVar(L, '--cmx', mem, r => r.left + r.width / 2, lr2.left + lr2.width / 2, 900); } else if (mem && L.style.getPropertyValue('--cmx')) L.style.removeProperty('--cmx');
     });
   }
   // Sets a CSS variable on a page (a shift in design pixels, used as a margin) so that pos(el's box) lands on `to` on screen.
   // Measured, so it holds whatever scaling sits in between, and solved in a few synchronous tries (each a layout read: the
   // second try learns how far one design pixel moves it on this screen), so it is exact before the page shows, not later.
-  function nudgeVar(L, v, el, pos, to) {
+  function nudgeVar(L, v, el, pos, to, max) {
     let r = el.getBoundingClientRect(); if (r.height < 2) return null;
     let cur = parseFloat(getComputedStyle(L).getPropertyValue(v)) || 0, p = pos(r), g = r.height / (el.offsetHeight || 1) || 1;
     for (let i = 0; i < 4; i++) {
       const d = Math.round((cur + (to - p) / g) * 2) / 2;
-      if (Math.abs(d) > 160 || d === cur) break;
+      if (Math.abs(d) > (max || 160) || d === cur) break;   // (max: how far it may go, in design px)
       L.style.setProperty(v, d + 'px'); const p2 = pos(el.getBoundingClientRect());
       if (Math.abs(p2 - p) > 0.05) g = (p2 - p) / (d - cur);
       cur = d; p = p2;
