@@ -1,6 +1,6 @@
 /* Forum (Dashboard > Forum, the side bar's Forum button, the Forum widget): questions and answers for everyone, Reddit style but simpler.
    A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes, profiles (tap a name),
-   Report on every post and comment (the reports are in the Admin dashboard), Delete for admins and up only.
+   Report on every post and comment (the reports are in the Admin dashboard), Delete for the author, and for admins and up on anyone's.
    Data: SHPData.forum* (connect/poc/shp-data.js; tables forum_* in supabase.sql). Styles: connect/forum.css.
    window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount() } */
 (function () {

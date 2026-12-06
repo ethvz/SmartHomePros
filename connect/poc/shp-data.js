@@ -582,15 +582,15 @@
     FORUM_TOPICS: [['general', 'General'], ['sales', 'Sales'], ['recruiting', 'Recruiting'], ['products', 'Products'], ['wins', 'Wins']],
     FORUM_REASONS: [['profanity', 'Profanity'], ['inappropriate', 'Inappropriate'], ['false', 'False claim'], ['other', 'Something else']],
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */
-    forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting a post or comment: admins and up only, not the author, not managers) */
+    forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting someone else's post or comment: admins and up only, not managers; everyone deletes their own) */
     _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },
     _fmVotes: function (v) { var o = {}; (v || []).forEach(function (x) { o[x.kind + ':' + x.target] = x.v; }); return o; },
     _fmPost: function (x, l, my) { return { id: x.id, t: Date.parse(x.created_at), topic: x.topic || 'general', title: x.title || '', body: x.body || '', score: +x.score || 0, n: +x.comments || 0, by: D._fmWho(l, x.author),
-      my: my['post:' + x.id] || 0, mine: x.author === me.id, canDel: D.forumDel() }; },
+      my: my['post:' + x.id] || 0, mine: x.author === me.id, canDel: x.author === me.id || D.forumDel() }; },
     forum: function () { return Promise.all([B().fmList(), rows()]).then(function (r) { var my = D._fmVotes(r[0].votes); return (r[0].posts || []).map(function (x) { return D._fmPost(x, r[1], my); }); }); },
     forumThread: function (id) { return Promise.all([B().fmThread(+id), rows()]).then(function (r) { if (!r[0].post) throw err('That post was removed'); var my = D._fmVotes(r[0].votes);
       return { post: D._fmPost(r[0].post, r[1], my), comments: (r[0].comments || []).map(function (c) { return { id: c.id, post: c.post, parent: c.parent || null, t: Date.parse(c.created_at), body: c.body || '', score: +c.score || 0, by: D._fmWho(r[1], c.author),
-        my: my['comment:' + c.id] || 0, mine: c.author === me.id, canDel: D.forumDel() }; }) }; }); },
+        my: my['comment:' + c.id] || 0, mine: c.author === me.id, canDel: c.author === me.id || D.forumDel() }; }) }; }); },
     forumPost: function (a) { var t = String(a.title || '').trim().replace(/\s+/g, ' '), b = String(a.body || '').trim();
       if (t.length < 3) return Promise.reject(err('Add a title')); if (t.length > 140) return Promise.reject(err('Keep the title under 140 characters')); if (b.length > 4000) return Promise.reject(err('That is too long'));
       var tp = D.FORUM_TOPICS.some(function (x) { return x[0] === a.topic; }) ? a.topic : 'general';
@@ -598,7 +598,7 @@
     forumComment: function (post, body, parent) { var b = String(body || '').trim(); if (!b) return Promise.reject(err('Write something first')); if (b.length > 2000) return Promise.reject(err('That is too long'));
       var row = { author: me.id, post: +post, body: b }; if (parent) row.parent = +parent; return B().fmComment(row).then(function (r) { D.track('forum-reply'); return r; }); },
     forumVote: function (kind, id, v) { return B().fmVote(kind === 'comment' ? 'comment' : 'post', +id, v > 0 ? 1 : v < 0 ? -1 : 0); },
-    forumRemove: function (kind, id) { if (!D.forumDel()) return Promise.reject(err('Only admins and up can delete')); return B().fmDel(kind === 'comment' ? 'comment' : 'post', +id).then(function () { D.track('forum-del'); }); },
+    forumRemove: function (kind, id) { return B().fmDel(kind === 'comment' ? 'comment' : 'post', +id).then(function () { D.track('forum-del'); }); },
     forumReport: function (kind, id, reason, note) { if (!D.FORUM_REASONS.some(function (x) { return x[0] === reason; })) return Promise.reject(err('Pick a reason'));
       return B().fmReport({ kind: kind === 'comment' ? 'comment' : 'post', target: +id, reason: reason, note: String(note || '').trim().slice(0, 500) }).then(function () { D.track('forum-report'); }); },
     forumReports: function () { if (!D.forumMod()) return Promise.resolve([]);

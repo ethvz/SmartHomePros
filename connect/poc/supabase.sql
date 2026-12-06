@@ -490,8 +490,8 @@ revoke all on function public.shp_feedback(jsonb) from public, anon;
 grant execute on function public.shp_feedback(jsonb) to authenticated;
 
 -- ---------- Forum (Dashboard > Forum): questions and answers for everyone, Reddit style ----------
--- Everyone signed in reads, posts, comments (one level of replies), votes up or down and reports. Only admins and up
--- delete posts and comments (not the author, not managers). Scores and comment counts are kept here by triggers, never taken from the device.
+-- Everyone signed in reads, posts, comments (one level of replies), votes up or down and reports. Authors delete their own;
+-- only admins and up delete someone else's (not managers). Scores and comment counts are kept here by triggers, never taken from the device.
 -- Reports (profanity, inappropriate, false claim, other) are read by managers and up in the Admin dashboard.
 create table if not exists public.forum_posts (
   id bigint generated always as identity primary key,
@@ -559,13 +559,13 @@ create policy "read forum posts" on public.forum_posts for select to authenticat
 drop policy if exists "add forum posts" on public.forum_posts;
 create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
 drop policy if exists "delete forum posts" on public.forum_posts;
-create policy "delete forum posts" on public.forum_posts for delete to authenticated using (public.my_role() in ('admin','owner'));
+create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "read forum comments" on public.forum_comments;
 create policy "read forum comments" on public.forum_comments for select to authenticated using (public.my_role() is not null);
 drop policy if exists "add forum comments" on public.forum_comments;
 create policy "add forum comments" on public.forum_comments for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
 drop policy if exists "delete forum comments" on public.forum_comments;
-create policy "delete forum comments" on public.forum_comments for delete to authenticated using (public.my_role() in ('admin','owner'));
+create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "own forum votes" on public.forum_votes;
 create policy "own forum votes" on public.forum_votes for all to authenticated using (user_id = auth.uid() and public.my_role() is not null) with check (user_id = auth.uid() and public.my_role() is not null);
 drop policy if exists "managers read forum reports" on public.forum_reports;
