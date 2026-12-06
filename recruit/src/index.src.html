@@ -2471,6 +2471,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'sec-rookie-scenarios': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
     'sec-preseason-projections': ph => ph ? { ...FILL, sel: '[data-name="Glass card"], [data-name="Blitz card"], [data-name="Home market card"]', cols: 2, span: { 0: 2 }, k: 0.56 } : null,
     'sec-averages': ph => ph ? { ...FILL, sel: '[data-name="Average cards"] > *' } : null,
+    'sec-actual-earnings': ph => ph ? { ...FILL, sel: '[data-name="Earnings card"]', cols: 1, k: 0.6 } : null,
     'sec-six-streams': ph => ph ? { ...FILL, gp: 40, sel: '[data-name="Stream detail"], [style*="width: 420px; height: 94px"]', cols: 1, k: 0.62, vs: true, small: { sel: '[style*="width: 420px; height: 94px"]', f: 0.62 } } : null,
     'sec-pay-scales': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
     'sec-override-calculator': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
