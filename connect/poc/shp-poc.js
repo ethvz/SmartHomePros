@@ -73,7 +73,7 @@
     { k: 'watch', n: 'Watch list', sz: 'm', i: 'eye', d: 'Reps you follow' },
     { k: 'ann', n: 'Announcements', sz: 'm', i: 'mega', d: 'From your leadership' },
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
-    { k: 'forum', n: 'Forum', sz: 'm', i: 'chat', d: 'Ask the team, answer each other' }
+    { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
   var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
