@@ -3,9 +3,10 @@
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
+     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-05', t: 'Forum', s: 'Ask a question and get answers from everyone in Smart Home Pros. Vote answers up or down, tap a name for their profile, and flag anything that is off.', go: 'shp:forum' },
   { d: '2026-12-05', t: 'Screen stays on', s: 'The iPad and iPhone no longer dim or lock while the app is open, so a screen can sit through a presentation untouched. What you\'ve read in Notifications now follows you to every device.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Notifications', s: 'The bell is now Notifications: announcements and What\'s new in one place, with pills on top to switch.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Simpler Back and logo', s: 'Back goes to the page you were on before, not a section of the same page. The Vivint logo takes you to the app\'s home page, then to the Dashboard. Apps always open on their home page, and the Dashboard has no Back.', go: 'pitch:home' },
