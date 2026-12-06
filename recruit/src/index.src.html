@@ -4623,9 +4623,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (!only && busy) return;   // (not while a page slides in: the timer would measure it mid-move)
     const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rme' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');   // (iPads: the footer line is the side bar's bottom button, your photo; its height is the same with the bar hidden)
     const lr = !off && lg.getBoundingClientRect(); let cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
-    // side bar hidden: the footer line drops to where Fast Pitch draws its own Vivint logo (its 1376x1032 stage, upright 1032x1376,
+    // side bar open or hidden: the footer line is where Fast Pitch draws its own Vivint logo with the bar hidden (the flow button stays put either way) (its 1376x1032 stage, upright 1032x1376,
     // scaled to fit and resting on the bottom; the logo's middle 34 design px up, 54 upright; the Duo's logo is 1.4x)
-    if (cy && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) { const w = innerWidth, h = innerHeight, land = w > h, k = R.classList.contains('shp-duo-in') ? 1.4 : 1,
+    if (cy && R.classList.contains('shpn-hasrail')) { const w = innerWidth, h = innerHeight, land = w > h, k = R.classList.contains('shp-duo-in') ? 1.4 : 1,
       sc = land ? Math.min(w / 1376, h / 1032) : Math.min(w / 1032, h / 1376); cy = h - ((land ? 0 : 20) + 12 + 22 * k) * sc; }
     if (!cy) frame.style.removeProperty('--cfy');
     // side bar hidden: the corner Vivint wordmark (nav/shpnav.css puts it bottom left) on the same footer line
