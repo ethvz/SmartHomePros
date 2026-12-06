@@ -568,9 +568,9 @@ drop policy if exists "delete forum comments" on public.forum_comments;
 create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "own forum votes" on public.forum_votes;
 create policy "own forum votes" on public.forum_votes for all to authenticated using (user_id = auth.uid() and public.my_role() is not null) with check (user_id = auth.uid() and public.my_role() is not null);
--- everyone signed in sees who voted (tap a score in the Forum); only your own votes are yours to change
+-- admins and up see who voted (tap a score in the Forum); everyone else only their own votes
 drop policy if exists "read forum votes" on public.forum_votes;
-create policy "read forum votes" on public.forum_votes for select to authenticated using (public.my_role() is not null);
+create policy "read forum votes" on public.forum_votes for select to authenticated using (public.my_role() in ('admin','owner'));
 drop policy if exists "managers read forum reports" on public.forum_reports;
 create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','admin','owner'));
 drop policy if exists "managers settle forum reports" on public.forum_reports;
@@ -691,13 +691,13 @@ language sql stable security definer set search_path = public as $$
       from public.forum_comments c join public.forum_posts p on p.id = c.post left join public.forum_comments par on par.id = c.parent, me, since
       where p.author = me.id and c.author <> me.id and (par.id is null or par.author <> me.id) and c.created_at > since.t
     union all
-    select 'up', max(v.created_at), (array_agg(v.user_id order by v.created_at desc))[1], p.id, p.title, '', count(*)::int      -- actor: the latest upvoter
+    select 'up', max(v.created_at), case when me.role in ('admin','owner') then (array_agg(v.user_id order by v.created_at desc))[1] end, p.id, p.title, '', count(*)::int      -- actor: the latest upvoter, named to admins and up only
       from public.forum_votes v join public.forum_posts p on v.kind = 'post' and p.id = v.target, me, since
-      where p.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by p.id, p.title
+      where p.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by p.id, p.title, me.role
     union all
-    select 'up', max(v.created_at), (array_agg(v.user_id order by v.created_at desc))[1], c.post, p.title, left(c.body, 160), count(*)::int
+    select 'up', max(v.created_at), case when me.role in ('admin','owner') then (array_agg(v.user_id order by v.created_at desc))[1] end, c.post, p.title, left(c.body, 160), count(*)::int
       from public.forum_votes v join public.forum_comments c on v.kind = 'comment' and c.id = v.target join public.forum_posts p on p.id = c.post, me, since
-      where c.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by c.id, c.post, p.title, c.body
+      where c.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by c.id, c.post, p.title, c.body, me.role
     union all
     select 'post', p.created_at, p.author, p.id, p.title, left(p.body, 160), 1
       from public.forum_posts p, me, since where p.author <> me.id and p.created_at > since.t

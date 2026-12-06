@@ -1,5 +1,5 @@
 /* Forum (Dashboard > Forum, the side bar's Forum button, the Forum widget): questions and answers for everyone, Reddit style but simpler.
-   A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes (tap the score to see who voted), profiles (tap a name),
+   A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes (admins and up tap the score to see who voted), profiles (tap a name),
    Report on every post and comment (the reports are in the Admin dashboard), Delete for the author, and for admins and up on anyone's.
    Data: SHPData.forum* (connect/poc/shp-data.js; tables forum_* in supabase.sql). Styles: connect/forum.css.
    window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount(), notif } */
@@ -34,7 +34,7 @@
       (p.roleName && p.role !== 'rep' ? '<em class="fm-rl">' + esc(p.roleName) + '</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
   }
   function votes(kind, x) {
-    return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button><button type="button" class="fm-sc" aria-label="See who voted"><b>' + num(x.score) + '</b></button><button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
+    return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button>' + (D.forumSeeVotes() ? '<button type="button" class="fm-sc" aria-label="See who voted"><b>' + num(x.score) + '</b></button>' : '<b>' + num(x.score) + '</b>') + '<button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
   }
   function tools(kind, x) {
     return '<span class="fm-sp"></span><button type="button" class="fm-ib fm-rp" data-kind="' + kind + '" data-id="' + x.id + '" aria-label="Report">' + ic('flag') + '</button>' +
@@ -185,7 +185,7 @@
       else if (S.th) thread(S.th.post.id, true);
     }, function (e) { b.disabled = false; b.classList.remove('sure'); toast('Could not delete: ' + (e.message || 'try again')); });
   }
-  /* who voted: tap a score. Up and down lists, newest first; a name opens that profile */
+  /* who voted (admins and up): tap a score. Up and down lists, newest first; a name opens that profile */
   function vRow(p) { return '<button type="button" class="fm-vr"' + (p.gone ? ' disabled' : ' data-u="' + esc(p.id) + '"') + '>' + av(p) + '<span><b>' + esc(p.n) + '</b>' + (p.teamName || (p.roleName && p.role !== 'rep') ? '<small>' + esc([p.role !== 'rep' ? p.roleName : '', p.teamName].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></button>'; }
   function vGroup(k, name, l) { return l.length ? '<div class="fm-vh ' + k + '">' + ic(k) + '<b>' + name + '</b><span>' + l.length + '</span></div>' + l.map(vRow).join('') : ''; }
   function voters(b) {

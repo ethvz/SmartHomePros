@@ -122,13 +122,13 @@ On `main` everything ships and auto-pushes as described below.
   Settings > Feedback (admins and owners) lists them; owners Approve builds. The scheduled task `shp-feedback` (hourly) fixes
   crashes and ships them, builds ideas on `feedback/<id>` branches, notifies Ethan, and ships only rows he approved.
   Forum: `connect/forum.js` + `forum.css` (`window.shpcForum`), a Reddit-style page for everyone: feed
-  (Hot / New / Top, topics), posts, comments with one level of replies, up / down votes (tap a score: who upvoted and downvoted, `D.forumVoters`, everyone sees it), profiles (karma, posts), report (profanity,
+  (Hot / New / Top, topics), posts, comments with one level of replies, up / down votes (admins and up tap a score: who upvoted and downvoted, `D.forumVoters` / `D.forumSeeVotes`), profiles (karma, posts), report (profanity,
   inappropriate, false claim, other). Authors delete their own posts and comments; only admins and up delete someone else's (not managers); managers and up see and dismiss reports in Admin > Reports
   (`shpcForum.reports`). Opens from the side bar's Forum button (`.shpn-rfm`, over the apps via `embed=forum`), the Dashboard menu and
   the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
-  upvotes (named: the latest voter and how many others), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
+  upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.

@@ -202,7 +202,7 @@
       f.v.forEach(function (v) { if (v.v !== 1 || v.user_id === me.id) return; var t = v.kind === 'post' ? pid[v.target] : cid[v.target]; if (!t || t.author !== me.id) return;
         var p = v.kind === 'post' ? t : pid[t.post]; if (!p) return; var k = v.kind + ':' + v.target, u = ups[k];
         if (!u) { u = ups[k] = { kind: 'up', at: v.created_at || p.created_at, actor: null, post: p.id, title: p.title, snip: v.kind === 'post' ? '' : t.body, n: 0 }; out.push(u); }
-        u.n++; if (!u.actor || (v.created_at && v.created_at >= u.at)) u.actor = v.user_id; if (v.created_at && v.created_at > u.at) u.at = v.created_at; });
+        u.n++; if (ROLES[me.role].lv >= 2 && (!u.actor || (v.created_at && v.created_at >= u.at))) u.actor = v.user_id; if (v.created_at && v.created_at > u.at) u.at = v.created_at; });
       f.p.forEach(function (p) { if (p.author !== me.id) out.push({ kind: 'post', at: p.created_at, actor: p.author, post: p.id, title: p.title, snip: p.body || '', n: 1 }); });
       if (ROLES[me.role].lv >= 1) f.r.forEach(function (r) { if (r.status === 'open' && r.reporter !== me.id) out.push({ kind: 'report', at: r.created_at, actor: r.reporter, post: r.post, title: (pid[r.post] || {}).title || '', snip: r.snap || '', n: 1 }); });
       return Promise.resolve(out); },
@@ -620,8 +620,9 @@
       return B().fmPost({ author: me.id, topic: tp, title: t, body: b }).then(function (r) { D.track('forum-post'); return r; }); },
     forumComment: function (post, body, parent) { var b = String(body || '').trim(); if (!b) return Promise.reject(err('Write something first')); if (b.length > 2000) return Promise.reject(err('That is too long'));
       var row = { author: me.id, post: +post, body: b }; if (parent) row.parent = +parent; return B().fmComment(row).then(function (r) { D.track('forum-reply'); return r; }); },
-    /* who voted on a post or comment, newest first: { up: [person], dn: [person] } */
-    forumVoters: function (kind, id) { return Promise.all([B().fmVoters(kind === 'comment' ? 'comment' : 'post', +id), rows()]).then(function (r) { var o = { up: [], dn: [] };
+    /* who voted on a post or comment, newest first: { up: [person], dn: [person] }. Admins and up only (the server refuses the rest) */
+    forumSeeVotes: function () { return !!me && ROLES[me.role].lv >= 2; },
+    forumVoters: function (kind, id) { if (!D.forumSeeVotes()) return Promise.reject(err('Admins only')); return Promise.all([B().fmVoters(kind === 'comment' ? 'comment' : 'post', +id), rows()]).then(function (r) { var o = { up: [], dn: [] };
       (r[0] || []).slice().sort(function (a, b) { return String(b.created_at || '') < String(a.created_at || '') ? -1 : 1; }).forEach(function (x) { (x.v > 0 ? o.up : o.dn).push(D._fmWho(r[1], x.user_id)); }); return o; }); },
     forumVote: function (kind, id, v) { return B().fmVote(kind === 'comment' ? 'comment' : 'post', +id, v > 0 ? 1 : v < 0 ? -1 : 0); },
     forumRemove: function (kind, id) { return B().fmDel(kind === 'comment' ? 'comment' : 'post', +id).then(function () { D.track('forum-del'); }); },
