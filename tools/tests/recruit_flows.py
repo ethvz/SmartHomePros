@@ -384,6 +384,44 @@ def test_rail_has_no_stars(page):
 PROTO = json.loads((ROOT / 'recruit' / 'proto.json').read_text())
 
 
+def test_home_keeps_the_flow_you_chose(page):
+    """The switcher's choice (a flow or All sections) stays until you change it: leaving the flow by going Home keeps it."""
+    one, two = make_flows(page, ('One', [A2, B]), ('Two', [A]))
+    goto(page, A); pick(page, 'Two'); assert page.evaluate("FR.flows.playing().name") == 'Two'
+    go_home(page)
+    assert page.evaluate("FR.get('flow')") == 'off' and label(page) == 'Two', 'Home still on Two'
+    open_menu(page)
+    assert page.evaluate("!document.querySelector('.dw').classList.contains('plain')"), "Home's menu shows Two, not All sections"
+    close_menu(page)
+    goto(page, PAGES[0]); pick(page, 'All sections'); go_home(page)
+    assert label(page) == 'All Sections', 'All sections, chosen, stays chosen on Home'
+    link = f"document.querySelector('.layer[data-fn=\"Main.dc.html\"] .hot[data-name=\"({board_name(PAGES[0])})\"]')"
+    tap(page, link, hidden_ok=True); idle(page, 900)
+    assert page.evaluate("FR.get('flow')") == 'off', 'a Home link opens every section'
+    assert page.evaluate("localStorage.getItem('fr_fon')") == '0'
+    reload(page); go_home(page)
+    assert label(page) == 'All Sections', 'and after a relaunch'
+
+
+def _chosen_elsewhere(p):
+    seed(p, {'fr_flows': {'v': 1, 't': 1, 'flows': [{'id': 'a', 'name': 'Alpha', 'favs': [A], 'mord': None}, {'id': 'b', 'name': 'Beta', 'favs': [B], 'mord': None}]}, 'fr_fsel': 'a', 'fr_flowt': '1'})
+    stub_prefs(p, {'fr_flows': {'v': 1, 't': int(time.time() * 1000) + 10**6, 'sel': 'b', 'on': True,
+                                'flows': [{'id': 'a', 'name': 'Alpha', 'favs': [A], 'mord': None}, {'id': 'b', 'name': 'Beta', 'favs': [B], 'mord': None}]}})
+
+
+@before(_chosen_elsewhere)
+def test_chosen_flow_follows_the_account(page):
+    idle(page, 2200)
+    assert page.evaluate("FR.flows.selected().id") == 'b', 'the account record picks Beta'
+    go_home(page); assert label(page) == 'Beta'
+    goto(page, A); pick(page, 'Alpha'); idle(page, 1000)
+    last = page.evaluate("window.__sets.filter(x => x[0] === 'fr_flows').pop()[1]")
+    assert last['sel'] == 'a' and last['on'] is True, last
+    pick(page, 'All sections'); idle(page, 1000)
+    last = page.evaluate("window.__sets.filter(x => x[0] === 'fr_flows').pop()[1]")
+    assert last['on'] is False, last
+
+
 def make_flows(page, *flows):
     """Create flows from (name, [section keys]) pairs, in order; returns their ids. The first one made is selected."""
     return page.evaluate("fl => fl.map(([n, ks]) => { const f = FR.flows.create(n); ks.forEach(k => FR.flows.toggle(f.id, k)); return f.id; })",

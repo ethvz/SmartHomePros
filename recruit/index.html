@@ -48,7 +48,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root { --bg: #000000; --fg: #ffffff; --accent: #05E5AF; --acr: 5,229,175; color-scheme: dark only; }   /* (the same in iOS light and dark mode) */
-  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }   /* (no rubber-banding the whole app) */
   /* no pinch-zoom: zooming makes Safari redraw the whole app at a much higher resolution and run out of memory */
   html, body { touch-action: pan-x pan-y; }
   body { font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: var(--fg); }
@@ -3161,6 +3161,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       return { flows, t: +o.t || 0 }; } catch (e) { return null; } }
   // where the flows came from at start: their own saved record ('local'), the single flow carried over ('carry'), or nothing yet ('none')
   let FLOWS = [], SEL = null, FSRC = 'none', FAVS = [], MORD = null;
+  // FON: your choice in the switcher, a flow (on) or All sections (off). It stays until you change it yourself: leaving a flow by going
+  // Home or to a page outside it doesn't change it, so Home, its links and the menu still follow the selected flow. Kept here (fr_fon)
+  // and in the account record (sel, on) with the flows, so every device opens on the same choice.
+  let FON = (() => { try { return localStorage.getItem('fr_fon') !== '0'; } catch (e) { return true; } })();
+  function setFon(on) { on = !!on; if (on === FON) return; FON = on; try { localStorage.setItem('fr_fon', on ? '1' : '0'); } catch (e) {} try { cloudPut(); syncPgFlow(); document.querySelectorAll('.layer[data-fn="Main.dc.html"]').forEach(fitCF); } catch (e) {} }
   const selFlow = () => FLOWS.find(f => f.id === SEL) || null, flowById = id => FLOWS.find(f => f.id === id) || null;
   function pointAt(f) { SEL = f ? f.id : null; FAVS = f ? f.favs : []; MORD = f ? f.mord : null; }
   function keep() { const f = selFlow(); if (f) { f.favs = FAVS; f.mord = MORD; } }   // (the live copies back into the selected flow's record)
@@ -3201,14 +3206,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function cloudPut() { if (cloudNewer) return;
     if (!cloudReady) { cloudWant = true; lsFlag(WANTK, true); if (Date.now() - (cloudGet.at || 0) > 30e3) cloudGet(); return; }
     clearTimeout(cloudPut.t); cloudPut.t = setTimeout(() => { cloudT = Date.now(); try { localStorage.setItem('fr_flowt', String(cloudT)); } catch (e) {} lsFlag(WANTK, false);
-      keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT }); } catch (e) {} }, 600); }
+      keep(); try { window.SHPPrefs && SHPPrefs.set(FLOWSK, { v: 1, flows: FLOWS, t: cloudT, sel: SEL, on: FON }); } catch (e) {} }, 600); }
   // (a failed read adopts nothing and leaves cloudReady false; a fault while taking in the record is a real error and is logged as one)
   function cloudGet() { const P = window.SHPPrefs; if (cloudReady || cloudGet.busy) return; cloudGet.at = Date.now();
     if (!P || typeof P.get !== 'function') return;   // (no account sync on this page: the flows stay on this device)
     let got = false; cloudGet.busy = true;
     const take = (o, old) => {
       if (o) { if (+o.v > 1) { cloudNewer = got = true; return; }
-        const r = flowsParse(o); if (r && (CARRIED || r.t > cloudT)) { got = true; adoptFlows(r.flows, r.t); } else if (!r && FLOWS.length) cloudWant = true; return; }
+        const r = flowsParse(o); if (r && (CARRIED || r.t > cloudT)) { got = true; adoptFlows(r.flows, r.t, o); } else if (!r && FLOWS.length) cloudWant = true; return; }
       const a = old && favParse(JSON.stringify(strs(old.favs)));
       if (a && a.length && +old.t > cloudT) { got = true; adoptFlows([{ id: FLOWS.length === 1 ? FLOWS[0].id : flowId(), name: 'My flow', favs: a, mord: mordOk(old.mord) }], +old.t); got = false; cloudWant = true; }   // (got only while adopting: if that throws, nothing held back is sent)
       else if (FLOWS.length) cloudWant = true; };
@@ -3221,9 +3226,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       .then(ok => { cloudGet.busy = false; if (ok) settle(); }); }
   // another device's record replaces these flows whole; if the selected flow is gone the first is selected, and if it was playing, the
   // flow is left right where you are (All Sections, same section)
-  function adoptFlows(flows, t) {
+  function adoptFlows(flows, t, o) {
     const was = SEL; FLOWS = flows; cloudT = t; try { localStorage.setItem('fr_flowt', String(t)); } catch (e) {}
-    pointAt(flowById(was) || FLOWS[0] || null); FSRC = 'local'; saveFlows(true);
+    // (the record's own choice of flow comes too, unless a flow is playing here: that one isn't switched under you)
+    const want = !FLOW && o && typeof o.sel === 'string' && flowById(o.sel) ? o.sel : was;
+    if (!FLOW && o && typeof o.on === 'boolean') { FON = o.on; try { localStorage.setItem('fr_fon', FON ? '1' : '0'); } catch (e) {} }
+    pointAt(flowById(want) || FLOWS[0] || null); try { if (SEL) localStorage.setItem(FSELK, SEL); } catch (e) {} FSRC = 'local'; saveFlows(true);
     if (FLOW && SEL !== was) exitFlowHere(true);
     try { syncStars(); updateFlowCount(); } catch (e) {} }
   setTimeout(cloudGet, 1200);
@@ -3292,7 +3300,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a section's readable name for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Why Vivint › Smart home"
   const favName = k => { const fn = fnOf(k), s = secList(fn)[secIdx(fn, k.slice(fn.length + 1))]; return (pageName(fn) || fn.replace(/\.dc\.html$/, '')) + (s && s.name ? ' › ' + s.name : ''); };
   // the flow store: choose, make, rename, copy and delete flows, and star sections into any of them (the selected one through FAVS)
-  function selectFlow(id) { const f = flowById(id); if (!f) return; keep(); pointAt(f); try { localStorage.setItem(FSELK, f.id); } catch (e) {} favsCookie(); try { syncStars(); updateFlowCount(); } catch (e) {} }
+  function selectFlow(id) { const f = flowById(id); if (!f) return; const was = SEL; keep(); pointAt(f); if (was !== SEL) try { cloudPut(); } catch (e) {} try { localStorage.setItem(FSELK, f.id); } catch (e) {} favsCookie(); try { syncStars(); updateFlowCount(); } catch (e) {} }
   function createFlow(name, copyId) { const n = cleanName(name); if (!n || FLOWS.length >= FLOW_MAX) return null; keep();
     const src = copyId == null ? null : flowById(copyId), f = { id: flowId(), name: n, favs: src ? src.favs.slice() : [], mord: src && src.mord ? JSON.parse(JSON.stringify(src.mord)) : null };
     FLOWS.push(f); if (!selFlow()) pointAt(f); saveFlows(); try { syncStars(); updateFlowCount(); } catch (e) {} return f; }
@@ -3311,7 +3319,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // for tests and the console: copies, so nothing outside can change a flow behind the store's back
   const flowCopy = f => f ? { id: f.id, name: f.name, favs: flowFavs(f).slice(), mord: f.id === SEL ? (MORD && JSON.parse(JSON.stringify(MORD))) : f.mord && JSON.parse(JSON.stringify(f.mord)), count: flowCount(f.id) } : null;
   FR.flows = { list: () => FLOWS.map(flowCopy), selected: () => flowCopy(selFlow()), playing: () => FLOW ? flowCopy(selFlow()) : null,
-    create: (name, copyId) => flowCopy(createFlow(name, copyId)), select: selectFlow, rename: renameFlow, duplicate: id => flowCopy(duplicateFlow(id)),
+    create: (name, copyId) => flowCopy(createFlow(name, copyId)), select: id => { selectFlow(id); if (flowById(id)) setFon(true); },   /* (as choosing it in the switcher) */ rename: renameFlow, duplicate: id => flowCopy(duplicateFlow(id)),
     remove: deleteFlow, toggle: flowToggle, has: flowHas };
   FR.provide('flowName', () => { const f = selFlow(); return f ? f.name : ''; });
   let toastT = 0;
@@ -3478,13 +3486,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // a page tapped on Home opens in the flow Home names (the selected one): it plays from that page's first section in the flow. A page with
   // none of the flow's sections, or no flow, opens as usual (All Sections).
   function homeFlowGo(aid) {
-    const t = P.artboards[aid]; if (FLOW || !onHome() || !t || t.board === 'Main.dc.html' || !selFlow() || !flowCount(SEL)) return false;
+    const t = P.artboards[aid]; if (FLOW || !FON || !onHome() || !t || t.board === 'Main.dc.html' || !selFlow() || !flowCount(SEL)) return false;
     const g = segs().find(x => x.fn === t.board); if (!g) return false;
-    playFlow(SEL, aidOf(g.fn, g.ids[0])); return true;
+    const sx = t.section ? secList(t.board)[t.section] : null, inF = sx && segs().some(x => x.fn === t.board && x.ids.indexOf(sx.sid) >= 0);   // (a section the flow has: there; else the flow's part of that page)
+    playFlow(SEL, inF ? aid : aidOf(g.fn, g.ids[0])); return true;
   }
   // the words: the playing flow's name, else on Home the selected flow's name, else All Sections; Create Custom Flow with no flows
-  function flowLabel(home) { const f = selFlow(); if (!FLOWS.length || !f) return 'Create Custom Flow'; if (FLOW) return f.name; return (home == null ? onHome() : home) ? f.name : 'All Sections'; }
-  function pgfMode(home) { return !FLOWS.length ? 'create' : FLOW ? 'flow' : home ? 'home' : 'all'; }
+  function flowLabel(home) { const f = selFlow(); if (!FLOWS.length || !f) return 'Create Custom Flow'; if (FLOW) return f.name; return (home == null ? onHome() : home) && FON ? f.name : 'All Sections'; }
+  function pgfMode(home) { return !FLOWS.length ? 'create' : FLOW ? 'flow' : home && FON ? 'home' : 'all'; }
   function pgfAria(m, t) { return m === 'create' ? 'Create a custom flow' : m === 'home' ? 'Start ' + t : t + ', choose a flow'; }
   const pgfPop = m => m === 'create' ? 'dialog' : m === 'home' ? 'false' : 'menu';
   function pgfAttr() { const m = pgfMode(false); return ' data-m="' + m + '" aria-haspopup="' + pgfPop(m) + '" aria-label="' + esc2(pgfAria(m, flowLabel(false))) + '"'; }
@@ -3557,7 +3566,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       noDrag(b); longPress(b, openEdit); b.setAttribute('role', 'button');
       const dd = document.createElement('span'); dd.className = 'cf-dd'; dd.setAttribute('role', 'button'); dd.tabIndex = 0; dd.setAttribute('aria-label', 'Choose a flow'); b.appendChild(dd);
       b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); haptic('select');
-        if (!FLOWS.length) newFlowSheet(); else if (e.target.closest('.cf-dd')) flowMenu(b); else { closeFlowMenu(); playFlow(SEL); } });
+        if (!FLOWS.length) newFlowSheet(); else if (e.target.closest('.cf-dd') || !FON) flowMenu(b); else { closeFlowMenu(); playFlow(SEL); } });
       dd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dd.click(); } }); });
     // holding the flow button (Home's or a page's) opens Edit for the selected flow
     layer.querySelectorAll('.board .pgflow').forEach(b => { if (!b.__lp) { b.__lp = 1; longPress(b, openEdit); } });
@@ -3609,7 +3618,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (k === 'new') newFlowSheet();
       else if (pick) pick(id);
       else if (id) playFlow(id);
-      else if (FLOW) exitFlowHere();
+      else if (setFon(false), FLOW) exitFlowHere();
       else if (onHome()) { const a = firstAid('Why-Vivint.dc.html'); if (a) go(a, 'slide-left', 0.3, 'ease-out'); } });
     return m;
   }
@@ -3647,7 +3656,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // the page for the new one: selectFlow only swaps the data.) aid: the section to judge by instead of the one on screen (a section tapped
   // in the menu just after choosing a flow there).
   function playFlow(id, aid) {
-    if (!flowById(id)) return; selectFlow(id); const S = segs();
+    if (!flowById(id)) return; selectFlow(id); setFon(true); const S = segs();
     if (!S.length) { if (FLOW) exitFlowHere(); openAdd(); return; }
     const a = aid || (!onHome() && current && currentAid()), ab = a && P.artboards[a], sx = ab && secList(ab.board)[ab.section || 0];
     let si = sx ? S.findIndex(g => g.fn === ab.board && g.ids.indexOf(sx.sid) >= 0) : -1;
@@ -4312,7 +4321,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     m.__was = m.__on = FLOW ? SEL : null;
     // All Sections is plain: every section, no stars, no filter, no Edit. Those come with a flow: the one playing, or one chosen (or sent
     // to Edit) in this menu (__tid).
-    m.__tid = opts.tid && flowById(opts.tid) ? opts.tid : FLOW || opts.edit ? SEL : null;
+    m.__tid = opts.tid && flowById(opts.tid) ? opts.tid : FLOW || opts.edit || (FON && onHome()) ? SEL : null;   // (Home: the flow you chose, even with none playing)
     const plain = () => !FLOWS.length || !(flowById(m.__on) || flowById(m.__tid));
     // a row star's name: the flow it adds to, by name ("Add to First meeting"); before any flow exists, the general words
     const stLabel = on => { const f = selFlow(); return f ? (on ? 'In ' : 'Add to ') + f.name : on ? 'In your Custom flow' : 'Add to your Custom flow'; };
@@ -4394,15 +4403,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const goTo = (aid, play) => { const on = m.__on, moved = on !== m.__was; m.__changed = false; m.__on = m.__was; closeMenu(true); if (overlay) closeOverlay(true);
       if (moved && play && on && flowCount(on)) { playFlow(on, aid); return; }
       if (moved && FLOW) endFlow(false);
+      if (play && !FLOW && m.__tid && homeFlowGo(aid)) return;   // (Home, the selected flow showing: a section opens in it, like Home's own links)
       go(aid, 'dissolve', 0.3, 'ease-out'); };
     const editOn = () => { m.classList.add('edit'); m.querySelector('.dw-ed span').textContent = 'Done'; setTimeout(rails, 300); };
     const redraw = () => { const sy = list.scrollTop; render(); list.scrollTop = sy; };
     // the switcher's choice: a flow is selected and the list redraws for it (an empty one: Edit, every section showing, to add some); on a
     // page it plays when the menu closes, on Home it is only selected (unless a flow just started there is still on its way). All sections keeps the menu open and plain; the flow is left where you are when it closes.
     const pickFlow = id => {
-      if (id == null) { m.__changed = false; m.__on = m.__tid = null; render(); start(); return; }   // (the menu stays open, plain; a flow playing ends where you are when it closes)
+      if (id == null) { setFon(false); m.__changed = false; m.__on = m.__tid = null; render(); start(); return; }   // (the menu stays open, plain; a flow playing ends where you are when it closes)
       if (!flowById(id)) return;
-      selectFlow(id); m.__changed = true; m.__tid = id; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
+      selectFlow(id); setFon(true); m.__changed = true; m.__tid = id; if (!onHome() || FLOW) m.__on = id;   // (Home with a flow on happens only while a flow started from Home is on its way: go() ends a flow on arriving at Home)
       if (!flowCount(id)) { MFILT = 'all'; editOn(); toast(ADD_HINT); }
       render(); start();
     };
@@ -4634,7 +4644,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function alignFlowRow(only) {
     if (!only && busy) return;   // (not while a page slides in: the timer would measure it mid-move)
     const R = document.documentElement, lg = document.querySelector(R.classList.contains('shpn-hasrail') ? '.shpn-rail .shpn-rme' : '.shpn-corner .shpn-logo'), off = !lg || R.classList.contains('pph') || R.classList.contains('shpn-top');   // (iPads: the footer line is the side bar's bottom button, your photo; its height is the same with the bar hidden)
-    const lr = !off && lg.getBoundingClientRect(), cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
+    const lr = !off && lg.getBoundingClientRect(); let cy = lr && lr.height ? lr.top + lr.height / 2 : 0;
+    // side bar hidden: the footer line drops to where Fast Pitch draws its own Vivint logo (its 1376x1032 stage, upright 1032x1376,
+    // scaled to fit and resting on the bottom; the logo's middle 34 design px up, 54 upright; the Duo's logo is 1.4x)
+    if (cy && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) { const w = innerWidth, h = innerHeight, land = w > h, k = R.classList.contains('shp-duo-in') ? 1.4 : 1,
+      sc = land ? Math.min(w / 1376, h / 1032) : Math.min(w / 1032, h / 1376); cy = h - ((land ? 0 : 20) + 12 + 22 * k) * sc; }
     if (!cy) frame.style.removeProperty('--cfy');
     // side bar hidden: the corner Vivint wordmark (nav/shpnav.css puts it bottom left) on the same footer line
     const rl = document.querySelector('body > .shpn-rlg'); if (cy && rl && rl.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon')) nudgeVar(rl, '--fy', rl, r => r.top + r.height / 2, cy);
@@ -5499,6 +5513,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sc.addEventListener('touchcancel', release, { passive: true });
     sc.addEventListener('wheel', () => { phHold = false; if (springing) stopSpring(); }, { passive: true });
     sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
+    // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
+    // browser, iOS panned the whole app (the side bar with it) and the page didn't move
+    let od = null;
+    layer.addEventListener('touchstart', e => { od = null; const t = e.target;
+      if (e.touches.length !== 1 || !t || !t.closest || sc.contains(t) || t.closest('.board nav, input, textarea, select')) return;
+      const p = e.touches[0]; od = { x: p.clientX, y: p.clientY, on: false }; }, { passive: true });
+    layer.addEventListener('touchmove', e => { const p = e.touches[0]; if (!od || !p) return; const dy = p.clientY - od.y, dx = p.clientX - od.x;
+      if (!od.on) { if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (Math.abs(dx) > Math.abs(dy) || sc.__scrub || layer.__gone) { od = null; return; }
+        od.on = true; phHold = false; landed = null; touching = true; stopSpring(); clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() }; od.top = sc.scrollTop; od.y = p.clientY; }
+      e.preventDefault(); sc.scrollTop = od.top - (p.clientY - od.y); }, { passive: false });
+    const oEnd = () => { const o = od; od = null; if (o && o.on) release(); };
+    layer.addEventListener('touchend', oEnd, { passive: true }); layer.addEventListener('touchcancel', oEnd, { passive: true });
   }
 
   // ---------------- next-section arrow ----------------
