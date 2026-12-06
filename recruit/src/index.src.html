@@ -432,6 +432,11 @@
   html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, rgba(0,0,0,.3) 94%, rgba(0,0,0,.45) 100%) !important; }
   html.pstack .board :is(#sec-why, #sec-experience, #sec-culture, #sec-opportunity) [data-pf="m"] { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%) !important; }
   html.pstack .board [data-pf="m"] { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%) !important; }
+  /* upright iPad, Opportunity: every section's photo fills the whole screen like Actual Earnings, with no fade at the bottom */
+  html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-name^="Background"] > :is([data-pb], [data-pf]) { height: calc(var(--SH, 2048px) * 1) !important; }
+  html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pb]::before { content: none !important; }
+  html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pf="g"] { background: none !important; }
+  html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pf="m"] { -webkit-mask-image: none !important; mask-image: none !important; }
   html.pph .board :has(> .pbgw)::after { display: none !important; }   /* (no side fades on iPhones upright) */
   /* iPhone upright: a photo that covered only part of the design (Hourly comparison's right half) spans the whole width */
   html.port:not(.pland) .board section:not(#sec-nrg) [data-name^="Background"] > :is([data-name="Photo"], [data-name="Photo fade"], [data-name$=" photo"]) { left: 0 !important; width: 100% !important; }
@@ -1886,6 +1891,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer.textContent = '';
     layer._inst = null; layer._ia = null; layer._rv = null; layer._vupdate = null;
   }
+  const CLEAN_BG = { e34b82d397ba79fb1ddf5160c815287c: 'img_12c880a04bc45bd5295bba6da7c4c811.webp', b0145f4c014443135ff90c7fec0d2a12: 'a_f9d6d41fd957efa1b2bebdc58f7d670f.webp', '1f3d709c32dbf093df6058f97a065641': 'a_2cf1141ea024d7b06156b9c1da976cdf.webp' };
   function instantiate(j) {
     const C = new Function('DCLogic', j.script.split('e.currentTarget.scrollTop').join('window.__vs(e.currentTarget)').split('el.scrollTo({ top: this.sections[i].top').join('el.scrollTo({ top: window.__rs(el, this.sections[i].top)').split('const nx = this.sections[i + 1];').join('const nx = this.__vnext ? this.__vnext(i) : this.sections[i + 1];').split('if (s >= sec.top) active = i;').join('if (s >= sec.top && sec.top >= this.sections[active].top) active = i;') + '\nreturn Component;')(DCLogic);
     const owner = { __ivs: [], __dead: false };
@@ -1897,6 +1903,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // upright iPad (touch tablet held upright): the landscape design is shown at ~70% size, so it needs even fewer pixels per
     // photo than a phone held sideways. Use the same smaller copies there; full-size photos on several loaded sections at once
     // were the heaviest part of Why Vivint › Package Costs when it crashed on an upright iPad in the Claude app.
+    // iPads: Opportunity photos whose file has black fades painted into it show the clean original instead (their photos fill
+    // the whole screen there; phones keep the faded copies their layouts were made for)
+    if (!PHONE) mk = mk.replace(/\ba_([0-9a-f]{32})\.webp/g, (m, h) => CLEAN_BG[h] || m);
     if (PHONE || (TOUCH && upright)) mk = mk.replace(/\b(?:a|img)([\/_])([0-9a-f]{32})\.(?:webp|png|jpg)/g, (m, sep, h) => PM.has(h) ? 'am' + sep + h + '.webp' : m);
     // header page titles: a small down arrow that opens that page's section menu
     mk = mk.replace(/(<p id="\w+" class="hot" data-name="\((?!FAQs\))[^)"]+\)"[^>]*>)([^<]+)<\/p>/g, (m, open, t) => open + t + '<span class="hchev" role="button" aria-label="' + t + ' sections"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>');
