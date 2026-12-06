@@ -127,6 +127,9 @@ On `main` everything ships and auto-pushes as described below.
   (`shpcForum.reports`). Opens from the side bar's Forum button (`.shpn-rfm`, over the apps via `embed=forum`), the Dashboard menu and
   the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
+  Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
+  upvotes (counted, never named), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
+  switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after

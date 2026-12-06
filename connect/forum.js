@@ -2,7 +2,7 @@
    A feed (Hot / New / Top, by topic), a post with its comments (one level of replies), up and down votes, profiles (tap a name),
    Report on every post and comment (the reports are in the Admin dashboard), Delete for the author, and for admins and up on anyone's.
    Data: SHPData.forum* (connect/poc/shp-data.js; tables forum_* in supabase.sql). Styles: connect/forum.css.
-   window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount() } */
+   window.shpcForum = { open(postId?), close(), isOpen(), reports(box), openCount(), notif } */
 (function () {
   'use strict';
   var D = window.SHPData; if (!D) return;
@@ -14,7 +14,7 @@
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>', flag: '<path d="M5.5 21V4M5.5 4.5H17l-2.2 4 2.2 4H5.5"/>',
     trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', send: '<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>', reply: '<path d="M9 7l-5 5 5 5M4 12h10a6 6 0 0 1 6 6v1"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7"/>', open: '<path d="M9 5l7 7-7 7"/>'
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>', bell: '<path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>', open: '<path d="M9 5l7 7-7 7"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; }
   function hue(s) { s = String(s || ''); var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
@@ -268,5 +268,65 @@
   function badge(box, l) { var n = l.filter(function (r) { return r.status === 'open'; }).length, sh = box.closest('.pz-sh'), tb = sh && sh.querySelector('[data-atab="rep"]'); if (tb) { if (n) tb.dataset.n = n > 99 ? '99+' : n; else delete tb.dataset.n; } }
   function openCount() { return D.forumReports().then(function (l) { return l.filter(function (r) { return r.status === 'open'; }).length; }, function () { return 0; }); }
 
-  window.shpcForum = { open: open, close: close, isOpen: isOpen, reports: reports, openCount: openCount };
+  /* ---------- notifications: what others did with your posts and comments. A Forum pill in Notifications (index.html .annx .fmp),
+     counted on the bell; Settings > Forum notifications turns each kind on or off (shpc_fmn, follows the account like the other settings).
+     New = after the last time the pill was opened (shpc_fmseen). ---------- */
+  var N = { list: [], timer: 0, busy: null };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function nPrefs() { var o = {}; try { o = JSON.parse(lsGet('shpc_fmn') || '{}') || {}; } catch (e) {} return o; }
+  function nOn(k) { return nPrefs()[k] !== 0; }   /* (every kind is on until turned off) */
+  function nTypes() { return D.FORUM_NOTIF.filter(function (t) { return t[0] !== 'report' || D.forumMod(); }); }
+  function nSeenAt() { return +lsGet('shpc_fmseen') || 0; }
+  function nShown() { return N.list.filter(function (x) { return nOn(x.kind); }); }
+  function nCount() { var s = nSeenAt(); return nShown().filter(function (x) { return x.t > s; }).length; }
+  function nTold() { if (window.__annUnread) try { window.__annUnread(); } catch (e) {} var p = $('.annx .fmp'); if (p && !p.hidden) nPaint(); }
+  function nLoad() {
+    if (!D.me()) { N.list = []; return Promise.resolve([]); }
+    if (N.busy) return N.busy;
+    if (lsGet('shpc_fmseen') === null) lsSet('shpc_fmseen', String(Date.now()));   /* (a new device starts with nothing new) */
+    N.busy = D.forumActivity().then(function (l) { N.busy = null; N.list = l; nTold(); return l; }, function () { N.busy = null; return N.list; });
+    return N.busy;
+  }
+  var NV = { comment: ' commented on your post', reply: ' replied to you', post: ' asked a question', report: ' reported something' };
+  function nRow(x, seen) {
+    var who = x.by ? esc(x.by.n) : '', head = x.kind === 'up' ? '<b>' + x.n + (x.n === 1 ? ' upvote' : ' upvotes') + '</b>' + (x.snip ? ' on your comment' : ' on your post') : '<b>' + who + '</b>' + NV[x.kind];
+    return '<button type="button" class="fm-n' + (x.t > seen ? ' new' : '') + '" data-post="' + (+x.post || 0) + '" data-kind="' + x.kind + '">' +
+      (x.by ? av(x.by, 'fm-nav') : '<span class="fm-nav fm-ni">' + ic(x.kind === 'up' ? 'up' : 'flag') + '</span>') +
+      '<span class="fm-nt"><span class="fm-n1">' + head + '</span>' + (x.title ? '<span class="fm-n2">' + esc(x.title) + '</span>' : '') + (x.snip && x.kind !== 'post' ? '<span class="fm-n3">' + esc(x.snip) + '</span>' : '') + '</span>' +
+      '<time>' + ago(x.t) + '</time></button>';
+  }
+  function nPaint() {
+    var box = $('.annx .fmp'); if (!box) return; var l = nShown().slice(0, 80), seen = +box.dataset.seen || nSeenAt();
+    box.innerHTML = l.length ? '<div class="fm-nl">' + l.map(function (x) { return nRow(x, seen); }).join('') + '</div>' :
+      '<div class="fm-ne"><span class="fm-nei">' + ic('chat') + '</span><b>Nothing yet</b><small>Answers, replies and upvotes on your posts show up here.</small><button type="button" class="fm-pl" data-nopen>Open the Forum</button></div>';
+  }
+  function nSeen() { var box = $('.annx .fmp'); if (box) box.dataset.seen = String(nSeenAt()); lsSet('shpc_fmseen', String(Date.now())); if (window.__annUnread) try { window.__annUnread(); } catch (e) {} }
+  function nGo(post, kind) {
+    var ax = $('.annx.on .x');
+    if (kind === 'report' && window.shpcGo) { if (ax) ax.click(); window.shpcGo('shp:reports'); return; }
+    open(post || undefined); if (ax) setTimeout(function () { ax.click(); }, 60);   /* (the Forum first: inside an app the frame closes once nothing is open) */
+  }
+  /* Settings > Forum notifications: one switch per kind */
+  function nSettings(box) {
+    if (!box) return; var lab = box.previousElementSibling, me = D.me(); box.parentNode.hidden = !me; if (!me) return;
+    box.innerHTML = nTypes().map(function (t) { return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + nOn(t[0]) + '" data-fmn="' + t[0] + '"><span class="ot"><b>' + esc(t[1]) + '</b><span class="st">' + esc(t[2]) + '</span></span><span class="tg" aria-hidden="true"></span></button>'; }).join('');
+    if (lab) lab.hidden = false;
+  }
+  function nWire() {
+    var ax = $('.annx'), st = $('#stFm');
+    if (ax && !ax.dataset.fmn) { ax.dataset.fmn = '1';
+      ax.addEventListener('axtab', function (e) { if (e.detail === 'fm') { nPaint(); nSeen(); nLoad(); } });
+      ax.addEventListener('click', function (e) { var b = e.target.closest('.fmp .fm-n'); if (b) return nGo(+b.dataset.post, b.dataset.kind); if (e.target.closest('.fmp [data-nopen]')) nGo(0, ''); }); }
+    if (st && !st.dataset.fmn) { st.dataset.fmn = '1';
+      st.addEventListener('click', function (e) { var b = e.target.closest('[data-fmn]'); if (!b) return; var p = nPrefs(), k = b.dataset.fmn, on = !nOn(k);
+        if (on) delete p[k]; else p[k] = 0; lsSet('shpc_fmn', JSON.stringify(p)); b.setAttribute('aria-checked', String(on)); nTold(); }); }
+    nSettings(st);
+  }
+  function nStart() { nWire(); nLoad(); clearInterval(N.timer); N.timer = setInterval(function () { if (!document.hidden) nLoad(); }, 120000); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && D.me() && N.timer) nLoad(); });
+  addEventListener('storage', function (e) { if (e.key === 'shpc_fmn' || e.key === 'shpc_fmseen') { nSettings($('#stFm')); nTold(); } });   /* (another tab, or the account's copy arriving) */
+
+  window.shpcForum = { open: open, close: close, isOpen: isOpen, reports: reports, openCount: openCount,
+    notif: { start: nStart, load: nLoad, count: nCount, paint: nPaint, seen: nSeen, settings: nSettings } };
 })();

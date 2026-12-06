@@ -179,7 +179,7 @@
       row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; f.c.push(row); po.comments = (po.comments || 0) + 1; put('fm', f); return Promise.resolve(row); },
     fmVote: function (kind, id, v) { var f = LOCAL.fm(), t = (kind === 'post' ? f.p : f.c).filter(function (x) { return x.id === id; })[0]; if (!t) return Promise.reject(err('That is gone'));
       var old = f.v.filter(function (x) { return x.user_id === me.id && x.kind === kind && x.target === id; })[0], was = old ? old.v : 0;
-      f.v = f.v.filter(function (x) { return x !== old; }); if (v) f.v.push({ user_id: me.id, kind: kind, target: id, v: v }); t.score = (t.score || 0) + v - was; put('fm', f); return Promise.resolve(); },
+      f.v = f.v.filter(function (x) { return x !== old; }); if (v) f.v.push({ user_id: me.id, kind: kind, target: id, v: v, created_at: new Date().toISOString() }); t.score = (t.score || 0) + v - was; put('fm', f); return Promise.resolve(); },
     fmDel: function (kind, id) { var f = LOCAL.fm(), gone = [];
       if (kind === 'post') { f.p = f.p.filter(function (x) { return x.id !== id; }); f.c = f.c.filter(function (x) { return x.post !== id; }); }
       else { var c = f.c.filter(function (x) { return x.id === id; })[0]; if (c) { gone = f.c.filter(function (x) { return x.id === id || x.parent === id; }).map(function (x) { return x.id; });
@@ -192,6 +192,19 @@
       put('fm', f); return Promise.resolve(); },
     fmReports: function () { return Promise.resolve(LOCAL.fm().r.slice().reverse()); },
     fmReportSet: function (id, status) { var f = LOCAL.fm(); f.r.forEach(function (r) { if (r.id === id) { r.status = status; r.handled_by = me.id; r.handled_at = new Date().toISOString(); } }); put('fm', f); return Promise.resolve(); },
+    /* what others did with your posts and comments (the server's shp_forum_activity, worked out here from this device's own record) */
+    fmActivity: function () { var f = LOCAL.fm(), out = [], pid = {}, cid = {}, ups = {};
+      f.p.forEach(function (p) { pid[p.id] = p; }); f.c.forEach(function (c) { cid[c.id] = c; });
+      f.c.forEach(function (c) { var p = pid[c.post], par = c.parent ? cid[c.parent] : null; if (!p || c.author === me.id) return;
+        if (par && par.author === me.id) out.push({ kind: 'reply', at: c.created_at, actor: c.author, post: p.id, title: p.title, snip: c.body, n: 1 });
+        else if (p.author === me.id) out.push({ kind: 'comment', at: c.created_at, actor: c.author, post: p.id, title: p.title, snip: c.body, n: 1 }); });
+      f.v.forEach(function (v) { if (v.v !== 1 || v.user_id === me.id) return; var t = v.kind === 'post' ? pid[v.target] : cid[v.target]; if (!t || t.author !== me.id) return;
+        var p = v.kind === 'post' ? t : pid[t.post]; if (!p) return; var k = v.kind + ':' + v.target, u = ups[k];
+        if (!u) { u = ups[k] = { kind: 'up', at: v.created_at || p.created_at, actor: null, post: p.id, title: p.title, snip: v.kind === 'post' ? '' : t.body, n: 0 }; out.push(u); }
+        u.n++; if (v.created_at && v.created_at > u.at) u.at = v.created_at; });
+      f.p.forEach(function (p) { if (p.author !== me.id) out.push({ kind: 'post', at: p.created_at, actor: p.author, post: p.id, title: p.title, snip: p.body || '', n: 1 }); });
+      if (ROLES[me.role].lv >= 1) f.r.forEach(function (r) { if (r.status === 'open' && r.reporter !== me.id) out.push({ kind: 'report', at: r.created_at, actor: r.reporter, post: r.post, title: (pid[r.post] || {}).title || '', snip: r.snap || '', n: 1 }); });
+      return Promise.resolve(out); },
     fmUser: function (uid) { var f = LOCAL.fm(); return Promise.resolve({ posts: f.p.filter(function (x) { return x.author === uid; }), comments: f.c.filter(function (x) { return x.author === uid; }) }); }
   };
 
@@ -314,6 +327,7 @@
     fmReport: function (o) { return SB.rest('rpc/shp_forum_report', { method: 'POST', body: { p_kind: o.kind, p_target: +o.target, p_reason: o.reason, p_note: o.note || '' } }).then(null, SB.fmMissing); },
     fmReports: function () { return SB.rest('forum_reports?select=*&order=created_at.desc&limit=300').then(function (r) { return r || []; }, SB.fmMissing); },
     fmReportSet: function (id, status) { return SB.rest('forum_reports?id=eq.' + (+id), { method: 'PATCH', body: { status: status }, prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Not allowed'); }); },
+    fmActivity: function () { return SB.rest('rpc/shp_forum_activity', { method: 'POST', body: {} }).then(function (r) { return r || []; }); },
     fmUser: function (uid) { return Promise.all([SB.rest('forum_posts?select=*&author=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=100'), SB.rest('forum_comments?select=id,score,post&author=eq.' + encodeURIComponent(uid) + '&limit=2000')]).then(function (r) { return { posts: r[0] || [], comments: r[1] || [] }; }, SB.fmMissing); },
     upload: function (f) {
       var ext = (/\.([A-Za-z0-9]{1,6})$/.exec(f.name || '') || [, f.type === 'image/jpeg' ? 'jpg' : 'bin'])[1].toLowerCase();
@@ -581,6 +595,13 @@
        Admin dashboard. Ids are numbers. */
     FORUM_TOPICS: [['general', 'General'], ['sales', 'Sales'], ['recruiting', 'Recruiting'], ['products', 'Products'], ['wins', 'Wins']],
     FORUM_REASONS: [['profanity', 'Profanity'], ['inappropriate', 'Inappropriate'], ['false', 'False claim'], ['other', 'Something else']],
+    /* forum notifications: the kinds a person can turn on or off in Settings ('report' is for managers and up) */
+    FORUM_NOTIF: [['comment', 'Comments on your posts', 'Someone answers a question you asked'], ['reply', 'Replies to your comments', 'Someone replies to something you wrote'],
+      ['up', 'Upvotes', 'Your post or comment gets upvoted'], ['post', 'New questions', 'Someone asks a new question'], ['report', 'Reports to review', 'Someone flags a post or comment']],
+    forumActivity: function () { if (!me) return Promise.resolve([]);
+      return Promise.all([B().fmActivity(), rows()]).then(function (r) { return (r[0] || []).filter(function (x) { return x.kind !== 'report' || D.forumMod(); }).map(function (x) {
+        return { kind: x.kind, t: Date.parse(x.at) || 0, by: x.actor ? D._fmWho(r[1], x.actor) : null, post: x.post, title: x.title || '', snip: String(x.snip || '').replace(/\s+/g, ' ').slice(0, 160), n: +x.n || 1 }; })
+        .sort(function (a, b) { return b.t - a.t; }); }); },
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */
     forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting someone else's post or comment: admins and up only, not managers; everyone deletes their own) */
     _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },

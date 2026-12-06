@@ -218,7 +218,7 @@
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
     return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([]), D.forum().then(null, function () { return []; })]).then(function (r) {
-      S.forum = r[4] || []; S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
+      S.forum = r[4] || []; if (window.shpcForumNotif) shpcForumNotif(); S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
       return Promise.all(r[1].map(function (id) { return Promise.all([D.person(id), D.stats(id)]); })).then(function (w) {
         S.watch = w.map(function (x) { return { p: x[0], s: x[1] }; }).filter(function (x) { return x.p; });
         var reps = r[3].filter(function (p) { return p.role === 'rep'; });
@@ -304,6 +304,7 @@
     forum: function () { return ''; }   /* (never enlarged: the widget opens the Forum page, index.html openOv) */
   };
   /* the Forum page loaded or changed its posts (connect/forum.js): the widget follows */
+  window.shpcForumNotif = function () { if (window.shpcForum && shpcForum.notif) shpcForum.notif.start(); };
   window.shpcForumChanged = function (l) { S.forum = l || []; if (window.SHPW) $$('.pzw[data-k="forum"]', grid).forEach(window.SHPW.render); };
 
   /* attachments on a post: photos as thumbnails, other files as chips; each opens in a new tab */

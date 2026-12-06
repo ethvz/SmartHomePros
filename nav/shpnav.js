@@ -139,7 +139,7 @@
      Every write to a synced key (whoever makes it) is noticed here and sent a moment later; the newer copy wins. On sign-in and
      when the app comes back, the account's copy is read and applied, then the page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(ST.getItem('shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }

@@ -672,3 +672,37 @@ begin
 end $$;
 drop trigger if exists forum_report_guard on public.forum_reports;
 create trigger forum_report_guard before update on public.forum_reports for each row execute function public.forum_report_guard();
+
+-- forum notifications (Notifications > Forum): what others did with your posts and comments in the last 21 days. Votes carry a time for it.
+alter table public.forum_votes add column if not exists created_at timestamptz not null default now();
+create or replace function public.shp_forum_activity() returns table (kind text, at timestamptz, actor uuid, post bigint, title text, snip text, n int)
+language sql stable security definer set search_path = public as $$
+  with me as (select id, role from public.profiles where id = auth.uid() and not disabled),
+  since as (select now() - interval '21 days' as t)
+  select * from (
+    select 'reply'::text, c.created_at, c.author, c.post, p.title, left(c.body, 160), 1
+      from public.forum_comments c join public.forum_comments par on par.id = c.parent join public.forum_posts p on p.id = c.post, me, since
+      where par.author = me.id and c.author <> me.id and c.created_at > since.t
+    union all
+    select 'comment', c.created_at, c.author, c.post, p.title, left(c.body, 160), 1
+      from public.forum_comments c join public.forum_posts p on p.id = c.post left join public.forum_comments par on par.id = c.parent, me, since
+      where p.author = me.id and c.author <> me.id and (par.id is null or par.author <> me.id) and c.created_at > since.t
+    union all
+    select 'up', max(v.created_at), null::uuid, p.id, p.title, '', count(*)::int      -- upvotes are counted, never named
+      from public.forum_votes v join public.forum_posts p on v.kind = 'post' and p.id = v.target, me, since
+      where p.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by p.id, p.title
+    union all
+    select 'up', max(v.created_at), null::uuid, c.post, p.title, left(c.body, 160), count(*)::int
+      from public.forum_votes v join public.forum_comments c on v.kind = 'comment' and c.id = v.target join public.forum_posts p on p.id = c.post, me, since
+      where c.author = me.id and v.user_id <> me.id and v.v = 1 and v.created_at > since.t group by c.id, c.post, p.title, c.body
+    union all
+    select 'post', p.created_at, p.author, p.id, p.title, left(p.body, 160), 1
+      from public.forum_posts p, me, since where p.author <> me.id and p.created_at > since.t
+    union all
+    select 'report', r.created_at, r.reporter, r.post, coalesce(p.title, ''), left(r.snap, 160), 1
+      from public.forum_reports r left join public.forum_posts p on p.id = r.post, me, since
+      where me.role in ('manager','admin','owner') and r.status = 'open' and r.reporter is distinct from me.id and r.created_at > since.t
+  ) x (kind, at, actor, post, title, snip, n) order by at desc limit 150;
+$$;
+revoke all on function public.shp_forum_activity() from public, anon;
+grant execute on function public.shp_forum_activity() to authenticated;

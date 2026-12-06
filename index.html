@@ -65,7 +65,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=4">
-<link rel="stylesheet" href="connect/forum.css?v=1">
+<link rel="stylesheet" href="connect/forum.css?v=2">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -530,8 +530,8 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .seg .pc { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; background: rgb(var(--g)); color: #04241e; transition: background-color .3s, color .3s; }
 .annx .seg .pc:empty { display: none; }
 .annx .seg button[aria-selected="true"] .pc { background: #000; color: rgb(var(--g)); }
-.annx :is(.wnp, .acp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
-.annx :is(.wnp, .acp)::-webkit-scrollbar { display: none; }
+.annx :is(.wnp, .acp, .fmp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
+.annx :is(.wnp, .acp, .fmp)::-webkit-scrollbar { display: none; }
 .annx [role=tabpanel] { touch-action: pan-y; }
 .annx [role=tabpanel].swl { animation: axin .42s var(--ease); }
 .annx [role=tabpanel].swr { animation: axinr .42s var(--ease); }
@@ -2196,7 +2196,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=7f6acb5c">
+<link rel="stylesheet" href="nav/shpnav.css?v=00e8be69">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2326,9 +2326,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
     <div class="hd"><h2 id="axT">Notifications</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
+    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="fm" aria-selected="false" tabindex="-1">Forum<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
     <div class="gr" role="tabpanel"></div>
     <div class="wnp" role="tabpanel" hidden></div>
+    <div class="fmp" role="tabpanel" hidden></div>
     <div class="acp" role="tabpanel" hidden><span class="aci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><b>Coming with Pulse</b><small>Get notified about your watch list’s production and more.</small></div>
   </div>
 </div>
@@ -2385,6 +2386,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     <div>
     <div class="lb">What’s new</div>
     <div class="grp wng" id="stWn"></div>
+    </div>
+    <div hidden>
+    <div class="lb">Forum notifications</div>
+    <div class="grp" id="stFm"></div>
     </div>
     </div>
 
@@ -2672,13 +2677,13 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">Notifications</span><i></i>';
-  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0;
-    window.__annNew = n; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || '';
-    if (window.__axThumb) __axThumb(); n += w; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0, f = window.shpcForum && shpcForum.notif ? shpcForum.notif.count() : 0;
+    window.__annNew = n; window.__fmNew = f; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || ''; $('.annx .seg [data-t="fm"] .pc').textContent = f ? (f > 99 ? '99+' : f) : '';
+    if (window.__axThumb) __axThumb(); n += w + f; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   /* the bell opens on Announcements, or on What's new when only it has something new */
-  function notifTab() { return !window.__annNew && window.__wnNew && __wnNew() ? 'wn' : 'ann'; }
+  function notifTab() { return window.__annNew ? 'ann' : window.__fmNew ? 'fm' : window.__wnNew && __wnNew() ? 'wn' : 'ann'; }   /* (the first pill with something new) */
   allBtn.addEventListener('click', function () { openGrid(allBtn, notifTab()); });
   /* Notifications on a pill ('ann' | 'wn' | 'act'); the side bar's bell, and in the apps through the embed frame */
   window.shpcNotif = function (t, from) { openGrid(from || document.querySelector('.shpn-rail .shpn-rann') || null, t); };
@@ -2838,13 +2843,13 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
-  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
+  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
     var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) t = 'ann';
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    ['ann', 'wn', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
+    ['ann', 'wn', 'fm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
     axPanel(t).scrollTop = 0; axThumb();
     ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
   }
@@ -3678,11 +3683,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/search.js?v=3" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=40" defer></script>
-<script src="connect/poc/shp-data.js?v=28" defer></script>
-<script src="connect/poc/shp-poc.js?v=45" defer></script>
-<script src="connect/forum.js?v=1" defer></script>
+<script src="connect/poc/shp-data.js?v=29" defer></script>
+<script src="connect/poc/shp-poc.js?v=46" defer></script>
+<script src="connect/forum.js?v=2" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=7f6acb5c" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=00e8be69" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
