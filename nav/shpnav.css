@@ -746,9 +746,12 @@ html.shpn-rlist .shpn-rscr { display: flex; flex-direction: column; align-items:
   -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 html.shpn-rlist .shpn-rscr::-webkit-scrollbar { display: none; }
 html.shpn-rlist .shpn-rscr > * { flex: none; }
-/* a thin line between the Dashboard and the scrolling list */
-html.shpn-rlist .shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 2px 0 -6px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
-html.shpn-rlist .shpn-rapps > .shpn-rscr { order: 2; }
+/* a thin line under the Dashboard, on every bar (column or scrolling list) */
+.shpn-rapps::after { content: ''; order: 1; flex: none; width: 32px; height: 1px; margin: 0 0 2px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
+.shpn-rapps > .shpn-rhome { order: 0; margin-bottom: 2px; }
+.shpn-rapps > .shpn-rscr, .shpn-rscr > * { order: 2; }
+.shpn-rapps:not(:has(> .shpn-rhome))::after { display: none; }
+html.shpn-rlist .shpn-rapps::after { margin: 2px 0 -6px; }
 
 /* bar hidden (Dec 4 2026): Back is a round button with just the arrow, right under the show button; the Vivint wordmark sits
    beside the show button and never moves (nothing to go back to: Back fades) */

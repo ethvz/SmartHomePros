@@ -1174,13 +1174,13 @@
     box.addEventListener('pointerdown', function (e) {
       var el = e.target.closest('.shpn-ra[data-ra]'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
       var r = el.getBoundingClientRect(); d = { el: el, id: e.pointerId, y0: e.clientY, y: e.clientY, oy: e.clientY - r.top, on: false,
-        t: setTimeout(function () { if (d && !d.on) start(); }, 380) };   /* hold, or start moving, to pick it up */
+        t: setTimeout(function () { if (d && !d.on) start(); }, 2000) };   /* only a 2 s hold picks it up (a quick hold or a slide moved apps by accident) */
     });
     function start() { d.on = true; clearTimeout(d.t); H.classList.add('shpn-rdrag'); d.el.classList.add('shpn-rlift'); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
       try { box.setPointerCapture(d.id); } catch (x) {} place(); }
     box.addEventListener('pointermove', function (e) {
       if (!d || e.pointerId !== d.id) return; d.y = e.clientY;
-      if (!d.on) { if (Math.abs(d.y - d.y0) > 8) { if (scrolls()) { clearTimeout(d.t); d = null; return; } start(); } else return; }
+      if (!d.on) { if (Math.abs(d.y - d.y0) > 10) { clearTimeout(d.t); d = null; } return; }   /* moved before the hold: not a pick-up */
       e.preventDefault();
       /* near the list's top or bottom edge, it scrolls along under the lifted app */
       if (scrolls()) { var br = box.getBoundingClientRect(), ed = 30, v = d.y < br.top + ed ? -1 : d.y > br.bottom - ed ? 1 : 0; cancelAnimationFrame(as);

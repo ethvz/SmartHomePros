@@ -49,7 +49,7 @@ On `main` everything ships and auto-pushes as described below.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
   the left edge. Top: hamburger (this page's menu), back (only when there is somewhere to go back to: the exact last place, see
   below). Centred: Dashboard, then the four apps, Contacts and Calendar in one order (`shpc_order.rail`; the apps keep the Dashboard tiles' order
-  `shpc_order.apps` among their spots, shared both ways; hold one and drag to reorder) (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
+  `shpc_order.apps` among their spots, shared both ways; hold one 2 s, then drag, to reorder; a thin line sits under Dashboard on every bar) (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
   app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the Notifications bell
   (count of new announcements + new What's new entries from `shpc_annn`; opens Notifications, `embed=ann` / `shpcAnn` / `shpcNotif(tab)`), then your photo
   = Settings (one button: the account row at the top of Settings opens Account settings). On the Dashboard the bar replaces the header's
