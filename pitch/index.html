@@ -2857,8 +2857,10 @@ window.duoHome=function(){ if(window.__pnavX) __pnavX(); if(window.gtPlace) gtPl
 function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$('#gTitle');
   document.querySelectorAll('.dbai.aiorb').forEach(o=>{ o.style.translate=''; if(!o.offsetWidth||R.classList.contains('pp')) return;
     const r=o.getBoundingClientRect(), k=r.width/o.offsetWidth||1; let cy=ly;
-    if(!row){ const sp=g&&(g.querySelector('span')||g); if(!sp||!g.textContent.trim()) return; const q=sp.getBoundingClientRect(); if(!q.height) return; cy=q.top+q.height/2; }
-    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; }); }
+    const band=R.classList.contains('ipp')&&(window.__satPx||0)>=60;   /* upright Duo: in the status band, left of the clock */
+    if(band){ const tg=row&&document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&tg.getBoundingClientRect(); cy=b&&b.height?b.top+b.height/2:42; }
+    else if(!row){ const sp=g&&(g.querySelector('span')||g); if(!sp||!g.textContent.trim()) return; const q=sp.getBoundingClientRect(); if(!q.height) return; cy=q.top+q.height/2; }
+    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-(band?128:20)-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; }); }
 window.orbPlace=orbPlace; [600,1500,3500].forEach(t=>setTimeout(()=>window.gtPlace&&gtPlace(),t));   /* (the AI button is built after the first layout) */
 new MutationObserver(()=>requestAnimationFrame(gtPlace)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 addEventListener('hashchange',()=>{ setTimeout(gtPlace,80); setTimeout(gtPlace,700); }); { const gt=$('#gTitle'); if(gt) new MutationObserver(()=>requestAnimationFrame(gtPlace)).observe(gt,{childList:true,subtree:true,characterData:true}); }
@@ -6909,10 +6911,14 @@ html.pp #pEb,#stage.phl #pEb{display:none}
     const g=document.querySelector('#gTitle span'); if(g&&g.textContent.trim()) names[pg.id]=g.textContent.trim(); const name=names[pg.id]; if(!name) return hide(); const key=pg.id+'|'+name;
     const sb=scr.getBoundingClientRect(), k=sb.width/scr.offsetWidth||1, vb=lp.getBoundingClientRect(), cy=vb.top+vb.height/2;
     if(g){ const gb=g.getBoundingClientRect(); if(gb.width>2) slot={x:(gb.left-sb.left)/k,y:(gb.top+gb.height/2-sb.top)/k-8}; }
-    /* upright iPad and opened Duo (html.ipp): the name rests at the top right of every section, on the header row */
-    if(document.documentElement.classList.contains('ipp')){ const gt=document.querySelector('#gTitle'), tb=gt&&gt.getBoundingClientRect(); if(!tb||tb.width<2) return hide();
-      el.textContent=name; const snap=!shown||key!==lastKey; lastKey=key; el.classList.toggle('snap',snap);
-      el.style.transform='translate('+((tb.right-sb.left)/k-el.offsetWidth+2.4).toFixed(1)+'px,'+((tb.top+tb.height/2-sb.top)/k-8).toFixed(1)+'px)';
+    /* upright iPad and opened Duo (html.ipp): the name rests at the top right of every section. Side bar shown: on the header row; hidden: on the
+       show / Back row. Upright Duo (a tall status band with the clock at its right end): inside that band, left of the clock. It stops left of the AI button. */
+    if(document.documentElement.classList.contains('ipp')){ const R=document.documentElement, band=(window.__satPx||0)>=60, off=R.classList.contains('shpn-hasrail')&&!R.classList.contains('shpn-railon');
+      const tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), rb=tg&&tg.getBoundingClientRect(), gt=document.querySelector('#gTitle'), tb=gt&&gt.getBoundingClientRect();
+      let cy=43, rx=innerWidth-(band?128:29); if(off&&rb&&rb.height) cy=rb.top+rb.height/2; else if(band) cy=42; else if(tb&&tb.height>2) cy=tb.top+tb.height/2;
+      el.textContent=name; const eh=8*k+4; for(const o of pg.querySelectorAll('.aiorb')){ const b=vis(o); if(b&&b.top<cy+eh&&b.bottom>cy-eh&&b.left>innerWidth/2) rx=Math.min(rx,b.left-14); }
+      const snap=!shown||key!==lastKey; lastKey=key; el.classList.toggle('snap',snap);
+      el.style.transform='translate('+((rx-sb.left)/k-el.offsetWidth+2.4).toFixed(1)+'px,'+((cy-sb.top)/k-8).toFixed(1)+'px)';
       if(snap) void el.offsetWidth; shown=true; el.classList.add('on'); return; }
     let sec=null, best=1e9; pg.querySelectorAll('.otab,.psec').forEach(t=>{ const b=t.getBoundingClientRect(); if(b.height<2) return; const d=cy<b.top?b.top-cy:cy>b.bottom?cy-b.bottom:0; if(d<best){ best=d; sec=t; } });
     if(!sec) return hide();
@@ -6955,6 +6961,9 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
 <style id="duoFix">
 /* opened Duo: the sidebar button sat on the first letters of the page label */
 html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
+/* opened Duo, upright, side bar hidden: the show / Back row moves up into the status band (the clock only takes its right end),
+   so it no longer sits on a product page's headline and the band is not left empty */
+html.shp-duo-in.ipp.shpn-hasrail:not(.shpn-railon){--shpn-rt:14px}
 </style>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
 <link rel="stylesheet" href="lp/lp.css?v=7">
