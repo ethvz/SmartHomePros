@@ -460,6 +460,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pb]::before { content: none !important; }
   html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pf="g"] { background: none !important; }
   html.pstack:not(.phone) .layer[data-fn="Opportunity.dc.html"] .board [data-pf="m"] { -webkit-mask-image: none !important; mask-image: none !important; }
+  /* Opportunity, every size and orientation: each section's photo fills the whole screen (fitPpl covers it and centres the
+     people), with no fades, masks, blends or glows over it. One flat, even dim sits on every photo, the same in all 16
+     sections. The only other shade is the iPads' soft one behind the section menu (the Background's ::after, further down).
+     (:not(#_) only lifts these above the per-section rules; the rules reach the pinned copies and the sections alike) */
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] > :not(:has(> img[data-ppl])) { display: none !important; }
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] > :has(> img[data-ppl]) { display: block !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; opacity: 1 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] > :has(> img[data-ppl])::before { content: '' !important; display: block !important; position: absolute !important; inset: 0 !important; z-index: 1 !important; pointer-events: none; background: rgba(0,0,0,.5) !important; opacity: 1 !important; }
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] > :has(> img[data-ppl])::after { content: none !important; }
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] img[data-ppl] { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"] img[data-ppl][style*="brightness"] { filter: none !important; }   /* (5 Streams darkened its own photo: the shared dim does that now) */
+  html.phone .layer[data-fn="Opportunity.dc.html"]:not(#_):not(#_) [data-name^="Background (stays"]::after { content: none !important; }
   html.pph .board :has(> .pbgw)::after { display: none !important; }   /* (no side fades on iPhones upright) */
   /* iPhone upright: a photo that covered only part of the design (Hourly comparison's right half) spans the whole width */
   html.port:not(.pland) .board section:not(#sec-nrg) [data-name^="Background"] > :is([data-name="Photo"], [data-name="Photo fade"], [data-name$=" photo"]) { left: 0 !important; width: 100% !important; }
@@ -1916,37 +1927,32 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer.textContent = '';
     layer._inst = null; layer._ia = null; layer._rv = null; layer._vupdate = null;
   }
-  const CLEAN_BG = { e34b82d397ba79fb1ddf5160c815287c: 'img_12c880a04bc45bd5295bba6da7c4c811.webp', b0145f4c014443135ff90c7fec0d2a12: 'a_f9d6d41fd957efa1b2bebdc58f7d670f.webp', '1f3d709c32dbf093df6058f97a065641': 'a_2cf1141ea024d7b06156b9c1da976cdf.webp' };
-  // Opportunity background photos: where the people are in each one (left, top, right, bottom as a share of the photo), the
-  // photo's width / height, and a tiny dark blurred copy for any room the photo leaves (none for photos that already end
-  // in black). Every orientation and size: the photo covers the screen when that keeps everyone whole; otherwise it shrinks
-  // just enough to show them all and the blurred copy fills the rest (no gradient fades).
-  const PPL = { '2eab26d6191eb75606adaa42923a536a': '0.21,0.12,0.65,0.97,0.6670,img_face03813f865198da15b8e887d5e02f.webp', '12c880a04bc45bd5295bba6da7c4c811': '0.26,0.13,0.54,1,1.4988,img_36de35cb33aa178b7571425b8d2f7ef0.webp', 'e34b82d397ba79fb1ddf5160c815287c': '0.22,0.11,0.5,1,1.4312', 'b23e0c00eb3fa1c96f93c6adf72230ea': '0.28,0.24,0.89,1,1.5009,img_586925843fa420ea632f62723ef85c16.webp', 'c4153cc59dcd5b3845cfdc97dd908f19': '0.07,0.15,0.99,1,1.5000,img_6781abd8f99ed7c996d68f81210796e1.webp', '703e423ff80101dab818d16f2eff4e12': '0.47,0.1,0.95,1,1.4991,img_95bd1e6647f5cfd1ac86341cdcaf4d83.webp', '623129128d2c0c71a36aa8cc1e636f1d': '0.1,0.11,0.9,0.95,0.6836', '971f9d9f94efd2f4bd9a233f51926f6d': '0.04,0.12,0.9,1,0.7422', 'f9d6d41fd957efa1b2bebdc58f7d670f': '0.39,0.39,0.55,0.76,1.4991,img_b43e1f6378a884c434f9a02f630812f1.webp', 'b0145f4c014443135ff90c7fec0d2a12': '0.39,0.39,0.55,0.76,1.4312', '6c29f25842e1f7717406736e1e091fda': '0.5,0.24,0.74,1,1.4995,img_851961ef96b93c68fcc867809d34b2fa.webp', 'de9eed867877409028061b22235fb468': '0.1,0.2,1,1,0.8789', '2cf1141ea024d7b06156b9c1da976cdf': '0.15,0.1,0.89,1,0.6664,img_b7c2772a492af7a4219b57847dd35ed1.webp', '1f3d709c32dbf093df6058f97a065641': '0.15,0.12,0.89,1,0.6836', 'fb737a5fe9ec3193ba239f5a589dcb66': '0.18,0.42,0.84,0.82,0.6836', '6721230c3ebd9ae91f943e5d829309b0': '0.29,0.31,0.39,0.67,1.4988,img_10cf15f5090b115701094adb7b3c5a63.webp', 'bba15889688ee105fc0410405a8166f8': '0.31,0.27,0.76,1,1.4988,img_a5240414fc771366a249d22eee478806.webp', '52eac5d62e395739f7b8e3b9c2b70515': '0.17,0.15,0.6,1,0.8008', 'c4514d8bae30da00c9166cc05f0ff764': '0.38,0.05,0.79,1,1.5278,img_42860dc189fe1577ff9e991c622b2604.webp' };
+  const CLEAN_BG = { e34b82d397ba79fb1ddf5160c815287c: 'img_12c880a04bc45bd5295bba6da7c4c811.webp', b0145f4c014443135ff90c7fec0d2a12: 'a_f9d6d41fd957efa1b2bebdc58f7d670f.webp', '1f3d709c32dbf093df6058f97a065641': 'a_2cf1141ea024d7b06156b9c1da976cdf.webp',
+    '623129128d2c0c71a36aa8cc1e636f1d': 'a_f6fd4a97a792c6c571f512c72e5949f7.webp', '971f9d9f94efd2f4bd9a233f51926f6d': 'a_148a5196e8d0aebf44aa8a6a7b7a2389.webp', de9eed867877409028061b22235fb468: 'a_a5e40b16988afc285b2fca98513efc2e.webp',
+    fb737a5fe9ec3193ba239f5a589dcb66: 'a_e6ca90f8c8503af205a84db216d5d3a1.webp', '52eac5d62e395739f7b8e3b9c2b70515': 'a_0a7b17c73e613a22ecd0ff3b5047d8cc.webp', bba15889688ee105fc0410405a8166f8: 'a_a77d547cdc0f16c4249cdc92d96394b0.webp' };   /* (clean photos from the Charleston 2025 and 2026 Social Tour shoots: no painted-in fades, no solar) */
+  // Opportunity background photos: where the people are in each one (left, top, right, bottom as a share of the photo) and
+  // the photo's width / height. Every orientation and size: the photo always covers its whole screen (never shrunk, nothing
+  // drawn around it) and is slid so the people sit in the middle of what you can see; when they are taller than the screen
+  // their heads stay in view.
+  const PPL = { f6fd4a97a792c6c571f512c72e5949f7: '0.09,0.17,0.9,1,0.6668', '148a5196e8d0aebf44aa8a6a7b7a2389': '0.46,0.19,0.81,1,1.4997', e6ca90f8c8503af205a84db216d5d3a1: '0.03,0.19,0.61,1,1.4997', '0a7b17c73e613a22ecd0ff3b5047d8cc': '0.41,0.23,0.58,0.92,1.4997', a5e40b16988afc285b2fca98513efc2e: '0.43,0.3,0.53,0.74,1.4985', a77d547cdc0f16c4249cdc92d96394b0: '0.2,0.12,0.37,0.97,1.4993', '2eab26d6191eb75606adaa42923a536a': '0.21,0.12,0.65,0.97,0.6670', '12c880a04bc45bd5295bba6da7c4c811': '0.26,0.13,0.54,1,1.4988', 'e34b82d397ba79fb1ddf5160c815287c': '0.22,0.11,0.5,1,1.4312', 'b23e0c00eb3fa1c96f93c6adf72230ea': '0.28,0.24,0.89,1,1.5009', 'c4153cc59dcd5b3845cfdc97dd908f19': '0.07,0.15,0.99,1,1.5000', '703e423ff80101dab818d16f2eff4e12': '0.47,0.1,0.95,1,1.4991', '623129128d2c0c71a36aa8cc1e636f1d': '0.1,0.11,0.9,0.95,0.6836', '971f9d9f94efd2f4bd9a233f51926f6d': '0.04,0.12,0.9,1,0.7422', 'f9d6d41fd957efa1b2bebdc58f7d670f': '0.39,0.39,0.55,0.76,1.4991', 'b0145f4c014443135ff90c7fec0d2a12': '0.39,0.39,0.55,0.76,1.4312', '6c29f25842e1f7717406736e1e091fda': '0.5,0.24,0.74,1,1.4995', 'de9eed867877409028061b22235fb468': '0.1,0.2,1,1,0.8789', '2cf1141ea024d7b06156b9c1da976cdf': '0.15,0.1,0.89,1,0.6664', '1f3d709c32dbf093df6058f97a065641': '0.15,0.12,0.89,1,0.6836', 'fb737a5fe9ec3193ba239f5a589dcb66': '0.18,0.42,0.84,0.82,0.6836', '6721230c3ebd9ae91f943e5d829309b0': '0.29,0.31,0.39,0.67,1.4988', 'bba15889688ee105fc0410405a8166f8': '0.31,0.27,0.76,1,1.4988', '52eac5d62e395739f7b8e3b9c2b70515': '0.17,0.15,0.6,1,0.8008', 'c4514d8bae30da00c9166cc05f0ff764': '0.38,0.05,0.79,1,1.5278' };
   const pplRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => { const b = e.target; if (!b.isConnected) { pplRO.unobserve(b); return; } const im = b.querySelector(':scope > img[data-ppl]'); if (im) fitPpl(im); })) : null;
   function fitPpl(im) {
-    const box = im.parentElement; if (!box || !im.closest('[data-name^="Background (stays"]')) return;
+    const box = im.parentElement; if (!box || !im.closest('.layer[data-fn="Opportunity.dc.html"] [data-name^="Background (stays"]')) return;   // (Opportunity only: Experience shares three of these photos and keeps its own layout)
     if (pplRO && !box.__ppl) { box.__ppl = 1; pplRO.observe(box); }
     const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-    const [x0, y0, x1, y1, ar] = im.dataset.ppl.split(',').map(Number), thumb = im.dataset.ppl.split(',')[5];
-    // the part of the box you can see: phones show only a slice of a wider box (measured against the page, which moves with it)
+    const [x0, y0, x1, y1, ar] = im.dataset.ppl.split(',').map(Number);
+    // the part of the box you can see: a box wider than the screen shows only a slice (measured against the page, which moves with it)
     let F0 = 0, F1 = W; const L = box.closest('.layer'), br = box.getBoundingClientRect();
     if (L && br.width) { const lr = L.getBoundingClientRect(), k = br.width / W; F0 = Math.max(0, (lr.left - br.left) / k); F1 = Math.min(W, (lr.left + innerWidth - br.left) / k); if (F1 - F0 < W * .2) { F0 = 0; F1 = W; } }
-    const FW = F1 - F0, FC = (F0 + F1) / 2;
-    // displayed photo height s: as for "cover", but small enough that the people fit (a little room at the sides)
-    // (upright photos always reach edge to edge: zoomed to cover, keeping the people's heads in view)
-    const port = ar < 1, cover = Math.max(W / ar, H);
-    const s = port ? cover : Math.min(cover, FW * .96 / ((x1 - x0) * ar), H / Math.max(.01, y1 - y0)), dw = s * ar, dh = s;
-    const clamp = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
-    let left = clamp(FC - (x0 + x1) / 2 * dw, 0, W - dw);
-    const top = port && (y1 - y0) * dh > H * .96 ? clamp(H * .04 - y0 * dh, 0, H - dh) : clamp(H / 2 - (y0 + y1) / 2 * dh, 0, H - dh);
-    if (!port && (left + x0 * dw < F0 - 1 || left + x1 * dw > F1 + 1)) left = FC - (x0 + x1) / 2 * dw;   // (covering the whole box would push them out of sight)
+    const FC = (F0 + F1) / 2;
+    const dh = Math.max(W / ar, H), dw = dh * ar;   // "cover"
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const left = clamp(FC - (x0 + x1) / 2 * dw, W - dw, 0);
+    const top = (y1 - y0) * dh > H * .92 ? clamp(H * (PHONE && innerWidth > innerHeight ? .18 : .04) - y0 * dh, H - dh, 0) : clamp(H / 2 - (y0 + y1) / 2 * dh, H - dh, 0);
     const set = (el, k, v) => el.style.setProperty(k, v, 'important');
     set(im, 'transform', 'none'); set(im, 'animation', 'none');   // (no slow zoom or drift: it would crop them again)
     set(im, 'position', 'absolute'); set(im, 'left', left.toFixed(1) + 'px'); set(im, 'top', top.toFixed(1) + 'px');
     set(im, 'width', dw.toFixed(1) + 'px'); set(im, 'height', dh.toFixed(1) + 'px'); set(im, 'max-width', 'none'); set(im, 'object-fit', 'fill');
-    const gap = left > .5 || left + dw < W - .5 || top > .5 || top + dh < H - .5; let bk = box.querySelector(':scope > img.pplbg');
-    if (gap && thumb && !bk) { bk = document.createElement('img'); bk.className = 'pplbg'; bk.alt = ''; bk.setAttribute('aria-hidden', 'true'); bk.decoding = 'async'; bk.src = thumb; box.insertBefore(bk, box.firstChild); }
-    if (bk) { bk.style.cssText = 'position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.08)!important;pointer-events:none;filter:' + (getComputedStyle(im).filter || 'none') + ';display:' + (gap ? 'block' : 'none') + '!important'; }
   }
   document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.dataset && im.dataset.ppl) fitPpl(im); }, true);
   function instantiate(j) {
@@ -1960,9 +1966,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // upright iPad (touch tablet held upright): the landscape design is shown at ~70% size, so it needs even fewer pixels per
     // photo than a phone held sideways. Use the same smaller copies there; full-size photos on several loaded sections at once
     // were the heaviest part of Why Vivint › Package Costs when it crashed on an upright iPad in the Claude app.
-    // iPads: Opportunity photos whose file has black fades painted into it show the clean original instead (their photos fill
-    // the whole screen there; phones keep the faded copies their layouts were made for)
-    if (!PHONE) mk = mk.replace(/\ba_([0-9a-f]{32})\.webp/g, (m, h) => CLEAN_BG[h] || m);
+    // Opportunity photos whose file has black fades painted into it show the clean original instead (every photo fills the
+    // whole screen, on every size)
+    mk = mk.replace(/\b(?:a|img)_([0-9a-f]{32})\.webp/g, (m, h) => CLEAN_BG[h] || m);
     if (PHONE || (TOUCH && upright)) mk = mk.replace(/\b(?:a|img)([\/_])([0-9a-f]{32})\.(?:webp|png|jpg)/g, (m, sep, h) => PM.has(h) ? 'am' + sep + h + '.webp' : m);
     // background photos with people in them carry where those people are, so fitPpl keeps them whole on screen
     mk = mk.replace(/<img\b[^>]*?\bsrc="(?:[^"]*\/)?(?:a|am|img)_([0-9a-f]{32})\.webp"/g, (m, h) => PPL[h] ? m + ' data-ppl="' + PPL[h] + '"' : m);
@@ -2354,7 +2360,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const ts = [...w.querySelectorAll(o.t)].filter(e => e.offsetWidth); if (!ts.length) return;
       // fill: the panel reaches the free room's right and bottom edges, more opaque; each of its pages scrolls inside if long
       if (o.op === 'fill') { const e = ts[0], q = pos(e);
-        rules += sel(e) + '{width:' + (pk.R - 8 - q.x).toFixed(1) + 'px !important;height:' + (pk.B - 4 - q.y).toFixed(1) + 'px !important;background:rgba(10,14,13,.86) !important;}\n'
+        rules += sel(e) + '{width:' + (pk.R - 8 - q.x).toFixed(1) + 'px !important;height:' + (pk.B - 4 - q.y).toFixed(1) + 'px !important;background-color:rgba(14,20,18,.78) !important;}\n'
           + sel(e) + ' > div{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}\n' + (o.inner ? sel(e) + ' > div > div{height:auto !important;min-height:100%;width:auto !important;padding-right:30px !important;}\n' : '') + big(e, o.f); return; }
       if (o.op === 'font') { ts.forEach(e => { rules += big(e, o.f) + (o.bg ? sel(e) + '{height:auto !important;background:rgba(10,14,13,.8);border-style:solid !important;}\n' : ''); }); return; }
       const par = ts[0].offsetParent, pp = par === w ? { x: 0, y: 0 } : pos(par), P = ts.map(e => ({ e, x: e.offsetLeft, y: e.offsetTop, h: e.offsetHeight }));
