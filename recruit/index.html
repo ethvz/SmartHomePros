@@ -5294,7 +5294,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const reels = [...bg.querySelectorAll('video[data-name="Hero reel"]')], creels = [...cl.querySelectorAll('video[data-name="Hero reel"]')];
     cl.querySelectorAll('video, script').forEach(v => { if (!creels.includes(v)) v.remove(); });
     creels.forEach((cv, i) => { const ov = reels[i]; cv.muted = true; cv.defaultMuted = true; cv.playsInline = true; cv.loop = true; cv.removeAttribute('ref');
-      if (ov) { try { ov.pause(); } catch (e) {} ov.play = () => { cv.muted = true; return cv.play(); }; ov.pause = () => cv.pause(); } });
+      if (ov) { const was = !ov.paused; try { ov.pause(); } catch (e) {} ov.play = () => { cv.muted = true; return cv.play(); }; ov.pause = () => cv.pause();
+        if (was) { const pr = cv.play(); if (pr && pr.catch) pr.catch(() => {}); } } });   // (already started before this copy existed: carry on here)
     cl.querySelectorAll('img').forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); im.removeAttribute('data-vsrc'); im.removeAttribute('loading'); im.removeAttribute('src');
       im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src');   // (the claude.ai copy's image loader notes the original path there; the copy starts empty)
       if (u && u !== BLANK) im.dataset.psrc = u; im.decoding = 'async'; });
