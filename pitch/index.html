@@ -6471,7 +6471,7 @@ body.hd3 #bar #hmode button:not(.on),body.hd3 #bar.home #barRight.pnav .bbtn:not
 /* Tiles | 3D Home: the chosen side gets a glowing green underline (no pill), on the tiles and on the 3D Home alike */
 #bar #hmode i{top:auto!important;bottom:4px!important;left:27px!important;width:28px!important;height:3px!important;border-radius:2px!important;background:#05E5AF!important;box-shadow:0 0 6px rgba(5,229,175,.95), 0 0 16px rgba(5,229,175,.6)!important}
 html.pp body #bar #hmode i{left:30px!important;width:28px!important;height:3px!important;border-radius:2px!important;top:auto!important;bottom:4px!important}
-#bar #hmode button.on{color:#fff!important;text-shadow:0 0 12px rgba(5,229,175,.55)}
+#bar #hmode button.on{color:#fff!important}
 /* the home category menu (tiles and 3D Home, every size): plain words like Tiles | 3D Home, never a pill: no backing, no highlight behind the picked one; it is mint */
 html body #bar.home #barRight.pnav,html body.hd3 #bar.home #barRight.pnav{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
 html body #bar.home #barRight.pnav .bbtn,html body #bar.home #barRight.pnav .bbtn.on{background:none!important;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
@@ -6615,7 +6615,7 @@ html:not(.pp) #stage:not(.phl) #screen>#p-home.page.d3{translate:none!important;
 .cmx-l{transition:opacity .25s,background .25s;z-index:3}.cmx.pf .cmx-l{background:rgba(12,12,12,.94);-webkit-backdrop-filter:none;backdrop-filter:none}.cmx.pfw .cmx-l{opacity:0}   /* (over a proof: solid, covering the picture's own half-cut tag; one-picture proofs carry their own) */
 html.pp .cmx-why,#stage.phl .cmx-why{padding-bottom:96px}
 </style>
-<link rel="stylesheet" href="pp/shell.css?v=26"><script src="pp/shell.js?v=11" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=27"><script src="pp/shell.js?v=11" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=22"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
@@ -6901,7 +6901,7 @@ body.hd3 #bar #hmode button{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(
 body.hd3 #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 /* product pages: the Tiles | 3D Home menu looks exactly like the landing page's (same word and icon sizes, spacing, picked colour and glow; tbLook copies the live values) */
 #tourBack.fm button{color:var(--fmOff,rgba(255,255,255,.62))!important;text-shadow:var(--fmOffTs,0 1px 8px rgba(0,0,0,.75))!important}
-#tourBack.fm button.on{color:var(--fmOn,#fff)!important;text-shadow:var(--fmOnTs,0 0 12px rgba(5,229,175,.55))!important}
+#tourBack.fm button.on{color:var(--fmOn,#fff)!important;text-shadow:var(--fmOnTs,0 1px 8px rgba(0,0,0,.75))!important}
 #bar #tourBack.fm:not(.tbTop) button{padding:0 11px!important;gap:6px!important;font-weight:400}
 #bar #tourBack.fm:not(.tbTop) button svg{width:15px!important;height:15px!important}
 #tourBack.fm button span{font-size:12px;line-height:12px;font-weight:500;letter-spacing:.1px}
@@ -6912,6 +6912,9 @@ html.pp #tourBack.fm button span{font-size:13px}
    held sideways the section menu starts right of it */
 html.shp-duo-in:not(.pp) #stage:not(.phl) #bar #tourBack.fm{scale:1.4;transform-origin:100% 50%}
 html #stage.phl #bar:not(.home) #barRight.pnav{left:var(--tbpn,calc(50% - 96px))!important}
+/* the format menu, the same on every page and size (owner, Dec 7 2026): the picked format has white words and a green underline, never green words or a green glow */
+html body #bar #hmode i,html.pp body #bar #hmode i,html body #tourBack.fm i,html body #tourBack.fm.tbTop i{display:block!important;top:auto!important;bottom:4px!important;height:2.5px!important;border-radius:2px!important;background:#05E5AF!important;box-shadow:0 0 6px rgba(5,229,175,.95),0 0 16px rgba(5,229,175,.6)!important;pointer-events:none}
+html body #bar #hmode button.on,html.pp body #bar #hmode button.on,html body.hd3 #bar #hmode button.on{color:#fff!important}
 </style>
 <style id="pEbCss">
 /* product pages (iPad / Duo): the product-name eyebrow leaves the header and rests right above the section's headline (pEb) */
