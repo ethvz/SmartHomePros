@@ -825,6 +825,7 @@
      to the right of it (Fast Pitch: its safe-area probe; Fast Recruit: fit() subtracts SHPNav.railW(); SHP page: shpnav.css). */
   var RW = 76, rail = null, railTg = null;
   var RI = {
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5.5" cy="12" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="18.5" cy="12" r="1.9"/></svg>',
     side: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M14.5 4.5v15"/><path class="rf" d="M14.5 4.5h2.5a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-2.5z"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -859,6 +860,16 @@
     o = o && typeof o === 'object' ? o : {}; o.rail = keys; o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
     if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
+  /* pages taken off the bar (shpc_order.railoff, follows the account): they wait under More, keeping their spot for when they come back */
+  function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX);
+    return (o && Array.isArray(o.railoff) ? o.railoff : []).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
+  function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
+    try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
+  function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0; }); }
+  function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 ? k : vis[i++]; })); }
+  var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
+  function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -896,7 +907,7 @@
     var n = h('.shpn-rapps'); if (!n || !tp || !bt) return;
     /* the apps stay centred; the bell sits as far below Calendar as each app's icon sits below the name above it (and the
        back button as far above Dashboard), so the bar reads as one even column */
-    var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(vis), g = 14;
+    var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(function (e) { return vis(e) && !e.classList.contains('shpn-rmore'); }), g = 14;   /* (Dashboard to the list: not More, at the end) */
     if (A.length > 1) { var i1 = A[1].querySelector('svg'); if (i1) g = (i1.getBoundingClientRect().top - A[0].getBoundingClientRect().bottom) / cur; }
     var off = function (box) { var e = [].slice.call(box.children).filter(vis), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(); return (box === bt ? q.top - r.top : r.bottom - q.bottom) / cur; };
     var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2;
@@ -1079,7 +1090,71 @@
   }
   function railGate() { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return G; }
   /* the Dashboard, Contacts and Calendar: the same look as the apps, fixed in place (only the four apps reorder) */
-  function fixBtn(cls, n, label, ic, ra) { return '<button type="button" class="shpn-ra shpn-rfix ' + cls + '"' + (ra ? ' data-ra="' + ra + '"' : '') + ' aria-label="' + label + '"><span class="shpn-ri">' + ic + '</span><span class="shpn-rn">' + n + '</span></button>'; }
+  var RDEL = '<i class="shpn-rdel" aria-hidden="true"></i>';   /* (edit mode: the - in the corner takes it off the bar) */
+  function fixBtn(cls, n, label, ic, ra) { return '<button type="button" class="shpn-ra shpn-rfix ' + cls + '"' + (ra ? ' data-ra="' + ra + '"' : '') + ' aria-label="' + label + '"><span class="shpn-ri">' + ic + '</span><span class="shpn-rn">' + n + '</span>' + (ra ? RDEL : '') + '</button>'; }
+  function railItem(k, G) {
+    if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
+    if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
+    if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
+    var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
+    return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
+      + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
+  }
+  /* the list again (a page taken off or put back, or the order changed elsewhere) */
+  function railFill() { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return; var G = railGate();
+    sc.innerHTML = railVis().map(function (k) { return railItem(k, G); }).join(''); [].forEach.call(sc.children, press);
+    sc.__dl = 0; if (H.classList.contains('shpn-railon')) duoZoom(); else duoList(); railCache(); homeLit(); }
+  /* ... with the buttons that stay sliding to their new places, and a new one popping in */
+  function flipFill() {
+    var key = function (x) { return x.dataset.ra || (x.classList.contains('shpn-rmore') ? 'more' : x.classList.contains('shpn-rhome') ? 'home' : ''); };
+    var all = function () { return [].slice.call(rail.querySelectorAll('.shpn-rapps .shpn-ra')); }, r0 = {};
+    all().forEach(function (x) { r0[key(x)] = x.getBoundingClientRect().top; }); railFill();
+    all().forEach(function (x) { var k = key(x); if (!(k in r0)) { x.classList.add('shpn-rnew'); setTimeout(function () { x.classList.remove('shpn-rnew'); }, 420); return; }
+      var dy = r0[k] - x.getBoundingClientRect().top; if (!dy) return; x.style.transition = 'none'; x.style.transform = 'translateY(' + dy + 'px)';
+      x.getBoundingClientRect(); x.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; setTimeout(function () { x.style.transition = ''; }, 320); }); }
+  function railHide(k, el) { if (!k) return; var off = railOff(); if (off.indexOf(k) < 0) off.push(k);
+    el.classList.add('shpn-rgone'); setTimeout(function () { setOff(off); flipFill(); }, 170); }
+  function railShow(k) { setOff(railOff().filter(function (x) { return x !== k; })); flipFill(); }
+  /* edit mode (hold an icon 2 s): the icons wiggle, each with a - to take it off the bar, and move with a drag; a tap anywhere
+     else ends it */
+  function railEdit(on) { if (!rail || H.classList.contains('shpn-redit') === on) return; H.classList.toggle('shpn-redit', on);
+    if (on) { moreClose(); try { navigator.vibrate && navigator.vibrate(10); } catch (x) {} } }
+  /* More (always last, never moves): the pages taken off the bar; a tap opens one, + puts it back */
+  var more = null;
+  function moreClose() { if (!more) return; var m = more; more = null; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 240);
+    var b = rail && rail.querySelector('.shpn-rmore'); if (b) b.classList.remove('shpn-rlit'); }
+  function moreOpen(b) {
+    if (more) return moreClose();
+    var off = railOff(), plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+    var row = function (k) { var a = rInfo(k);
+      return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
+        + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
+    var none = '<p class="shpn-mnone">Hold an icon to take it off the bar</p>';
+    more = document.createElement('div'); more.className = 'shpn-rmp'; more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More');
+    more.innerHTML = '<div class="shpn-ml">' + (off.length ? off.map(row).join('') : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
+    document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
+    var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
+    more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
+    b.classList.add('shpn-rlit'); var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+    more.addEventListener('click', function (e) { var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
+      if (t.classList.contains('shpn-medit')) { moreClose(); railEdit(true); return; }
+      var k = t.dataset.k; if (!k) return;
+      if (t.classList.contains('shpn-madd')) { var rw = t.parentNode, l = rw.parentNode; rw.remove(); if (!l.children.length) l.innerHTML = none; railShow(k); return; }
+      if (t.tagName === 'A') { moreClose(); return; }   /* (the link opens it outside the app) */
+      e.preventDefault(); moreClose(); railGo(k, null);
+    });
+  }
+  /* open a page from the bar or from More */
+  function railGo(k, t) {
+    if (RDK[k]) { if (APP === 'home') homePg(RDK[k]); else embOpen(RDK[k]); return; }   /* Contacts / Calendar / Forum open over the app (the Dashboard's own pages); tap again to close */
+    var a = rInfo(k); if (!a) return; embClose();
+    if (k === APP) { appHome(); return; }   /* the app you are in: back to its own home */
+    var G = railGate(); if (G && G.apps && G.apps[k] === false) { toast(a.full + ' is off for you. Ask your manager.'); return; }
+    try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
+    /* the bar already looks like the next app's (its icon lit, no back), so nothing changes when it opens */
+    [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
+    leave(landing(a), t);
+  }
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
@@ -1092,14 +1167,8 @@
     var G = railGate();
     rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
-      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railKeys().map(function (k) {
-          if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
-          if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
-          if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
-          var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
-          return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
-            + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + (a.ext ? '</a>' : '</button>');
-        }).join('') + '</div></div>'
+      + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
+        + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
       + '<div class="shpn-rbot">' + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
@@ -1116,24 +1185,21 @@
     railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
+      if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
+      if (H.classList.contains('shpn-redit')) { e.preventDefault(); return; }   /* (editing: the icons don't open) */
+      if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
-      var dk = t.classList.contains('shpn-rcal') ? 'cal' : t.classList.contains('shpn-rcon') ? 'calls' : t.classList.contains('shpn-rfm') ? 'forum' : t.classList.contains('shpn-rann') ? 'ann' : '';
-      if (dk) { e.preventDefault(); if (APP === 'home') homePg(dk); else embOpen(dk); return; }   /* Contacts / Calendar / Announcements open over the app (the Dashboard's own pages); tap again to close */
+      var k = t.dataset.ra;
+      if (k && RDK[k]) { e.preventDefault(); railGo(k, t); return; }
+      if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
       if (t.classList.contains('shpn-rhome')) return railHome();
       if (t.classList.contains('shpn-rmenu')) return railMenu();
-      var k = t.dataset.ra; if (!k) return;
-      var a = RAPPS.filter(function (x) { return x.k === k; })[0];
-      if (a.ext) { close(); return; }   /* the link opens it outside the app */
-      e.preventDefault();
-      if (k === APP) { appHome(); return; }   /* the app you are in: back to its own home */
-      if (t.classList.contains('shpn-roff')) { toast(a.full + ' is off for you. Ask your manager.'); return; }
-      try { localStorage.setItem('shpc_last', k); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (x) {}
-      /* the bar already looks like the next app's (its icon lit, no back), so nothing changes when it opens */
-      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
-      leave(landing(a), t);
+      if (!k) return;
+      if (rInfo(k).ext) { close(); return; }   /* the link opens it outside the app */
+      e.preventDefault(); railGo(k, t);
     });
     railDrag();
     railMe();
@@ -1141,8 +1207,9 @@
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
   /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
-  function railReorder() { var box = rail && (rail.querySelector('.shpn-rscr') || rail.querySelector('.shpn-rapps')); if (!box) return;
-    railKeys().forEach(function (k) { var el = box.querySelector('[data-ra="' + k + '"]'); if (el) box.appendChild(el); }); railCache(); }
+  function railReorder() { if (!rail || H.classList.contains('shpn-rdrag')) return; var sc = rail.querySelector('.shpn-rscr'); if (!sc) return;
+    var now = [].map.call(sc.querySelectorAll('[data-ra]'), function (x) { return x.dataset.ra; }).join(), want = railVis().join();
+    if (now !== want) railFill(); }
   /* the Dashboard itself: Contacts, Calendar and Announcements open its own pages right here (tap again to close) */
   function homeNow() { return document.querySelector('.annx.on') ? 'ann' : document.querySelector('.fm.on') ? 'forum' : document.querySelector('.mc.on') ? 'calls' : document.querySelector('.wov.on[data-k="cal"]') ? 'cal' : ''; }
   function homePg(k) {
@@ -1172,15 +1239,27 @@
         x.getBoundingClientRect(); x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; }); }
     function place() { var r = d.el.getBoundingClientRect(); d.el.style.transform = ''; var base = d.el.getBoundingClientRect().top; d.el.style.transform = 'translateY(' + (d.y - d.oy - base) + 'px) scale(1.08)'; void r; }
     box.addEventListener('pointerdown', function (e) {
-      var el = e.target.closest('.shpn-ra[data-ra]'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      var r = el.getBoundingClientRect(); d = { el: el, id: e.pointerId, y0: e.clientY, y: e.clientY, oy: e.clientY - r.top, on: false,
-        t: setTimeout(function () { if (d && !d.on) start(); }, 2000) };   /* only a 2 s hold picks it up (a quick hold or a slide moved apps by accident) */
+      var el = e.target.closest('.shpn-ra[data-ra]'); if (!el || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.shpn-rdel')) return;
+      /* a 2 s hold starts editing and picks the icon up (a quick hold or a slide moved apps by accident); while editing, a drag
+         moves one at once (in the Duo's scrolling list, a short hold first, so a swipe still scrolls it) */
+      var ed = H.classList.contains('shpn-redit'), r = el.getBoundingClientRect();
+      d = { el: el, id: e.pointerId, y0: e.clientY, y: e.clientY, oy: e.clientY - r.top, on: false, ed: ed,
+        t: ed && !scrolls() ? 0 : setTimeout(function () { if (d && !d.on) { railEdit(true); start(); } }, ed ? 260 : 2000) };
     });
+    /* a tap anywhere but an icon ends editing (and does nothing else); a tap outside More folds it away */
+    var eat = 0;
+    document.addEventListener('pointerdown', function (e) { var tg = e.target && e.target.closest ? e.target : null;
+      if (more && !(tg && (more.contains(tg) || tg.closest('.shpn-rmore')))) moreClose();
+      if (!H.classList.contains('shpn-redit') || (tg && tg.closest('.shpn-rscr .shpn-ra'))) return;
+      railEdit(false); eat = Date.now(); }, true);
+    document.addEventListener('click', function (e) { if (Date.now() - eat < 600) { eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') { railEdit(false); moreClose(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { railEdit(false); moreClose(); } });
     function start() { d.on = true; clearTimeout(d.t); H.classList.add('shpn-rdrag'); d.el.classList.add('shpn-rlift'); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
       try { box.setPointerCapture(d.id); } catch (x) {} place(); }
     box.addEventListener('pointermove', function (e) {
       if (!d || e.pointerId !== d.id) return; d.y = e.clientY;
-      if (!d.on) { if (Math.abs(d.y - d.y0) > 10) { clearTimeout(d.t); d = null; } return; }   /* moved before the hold: not a pick-up */
+      if (!d.on) { if (Math.abs(d.y - d.y0) <= (d.ed ? 6 : 10)) return; if (!d.ed || scrolls()) { clearTimeout(d.t); d = null; return; } start(); }   /* moved before the hold: not a pick-up */
       e.preventDefault();
       /* near the list's top or bottom edge, it scrolls along under the lifted app */
       if (scrolls()) { var br = box.getBoundingClientRect(), ed = 30, v = d.y < br.top + ed ? -1 : d.y > br.bottom - ed ? 1 : 0; cancelAnimationFrame(as);
@@ -1196,7 +1275,7 @@
       if (!was) return;
       ate = Date.now(); H.classList.remove('shpn-rdrag'); el.classList.remove('shpn-rlift');
       el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 260);
-      saveOrder(sibs().map(function (x) { return x.dataset.ra; })); railCache();
+      saveVis(sibs().map(function (x) { return x.dataset.ra; })); railCache();
     }
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     /* the tap that ends a drag doesn't open the app */
