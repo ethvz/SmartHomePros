@@ -1917,6 +1917,35 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     layer._inst = null; layer._ia = null; layer._rv = null; layer._vupdate = null;
   }
   const CLEAN_BG = { e34b82d397ba79fb1ddf5160c815287c: 'img_12c880a04bc45bd5295bba6da7c4c811.webp', b0145f4c014443135ff90c7fec0d2a12: 'a_f9d6d41fd957efa1b2bebdc58f7d670f.webp', '1f3d709c32dbf093df6058f97a065641': 'a_2cf1141ea024d7b06156b9c1da976cdf.webp' };
+  // Opportunity background photos: where the people are in each one (left, top, right, bottom as a share of the photo), the
+  // photo's width / height, and a tiny dark blurred copy for any room the photo leaves (none for photos that already end
+  // in black). Every orientation and size: the photo covers the screen when that keeps everyone whole; otherwise it shrinks
+  // just enough to show them all and the blurred copy fills the rest (no gradient fades).
+  const PPL = { '2eab26d6191eb75606adaa42923a536a': '0.21,0.12,0.65,0.97,0.6670,img_face03813f865198da15b8e887d5e02f.webp', '12c880a04bc45bd5295bba6da7c4c811': '0.26,0.13,0.54,1,1.4988,img_36de35cb33aa178b7571425b8d2f7ef0.webp', 'e34b82d397ba79fb1ddf5160c815287c': '0.22,0.11,0.5,1,1.4312', 'b23e0c00eb3fa1c96f93c6adf72230ea': '0.28,0.24,0.89,1,1.5009,img_586925843fa420ea632f62723ef85c16.webp', 'c4153cc59dcd5b3845cfdc97dd908f19': '0.07,0.15,0.99,1,1.5000,img_6781abd8f99ed7c996d68f81210796e1.webp', '703e423ff80101dab818d16f2eff4e12': '0.47,0.1,0.95,1,1.4991,img_95bd1e6647f5cfd1ac86341cdcaf4d83.webp', '623129128d2c0c71a36aa8cc1e636f1d': '0.1,0.11,0.9,0.95,0.6836', '971f9d9f94efd2f4bd9a233f51926f6d': '0.04,0.12,0.9,1,0.7422', 'f9d6d41fd957efa1b2bebdc58f7d670f': '0.39,0.39,0.55,0.76,1.4991,img_b43e1f6378a884c434f9a02f630812f1.webp', 'b0145f4c014443135ff90c7fec0d2a12': '0.39,0.39,0.55,0.76,1.4312', '6c29f25842e1f7717406736e1e091fda': '0.5,0.24,0.74,1,1.4995,img_851961ef96b93c68fcc867809d34b2fa.webp', 'de9eed867877409028061b22235fb468': '0.1,0.2,1,1,0.8789', '2cf1141ea024d7b06156b9c1da976cdf': '0.15,0.1,0.89,1,0.6664,img_b7c2772a492af7a4219b57847dd35ed1.webp', '1f3d709c32dbf093df6058f97a065641': '0.15,0.12,0.89,1,0.6836', 'fb737a5fe9ec3193ba239f5a589dcb66': '0.18,0.42,0.84,0.82,0.6836', '6721230c3ebd9ae91f943e5d829309b0': '0.29,0.31,0.39,0.67,1.4988,img_10cf15f5090b115701094adb7b3c5a63.webp', 'bba15889688ee105fc0410405a8166f8': '0.31,0.27,0.76,1,1.4988,img_a5240414fc771366a249d22eee478806.webp', '52eac5d62e395739f7b8e3b9c2b70515': '0.17,0.15,0.6,1,0.8008', 'c4514d8bae30da00c9166cc05f0ff764': '0.38,0.05,0.79,1,1.5278,img_42860dc189fe1577ff9e991c622b2604.webp' };
+  const pplRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => { const b = e.target; if (!b.isConnected) { pplRO.unobserve(b); return; } const im = b.querySelector(':scope > img[data-ppl]'); if (im) fitPpl(im); })) : null;
+  function fitPpl(im) {
+    const box = im.parentElement; if (!box || !im.closest('[data-name^="Background (stays"]')) return;
+    if (pplRO && !box.__ppl) { box.__ppl = 1; pplRO.observe(box); }
+    const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+    const [x0, y0, x1, y1, ar] = im.dataset.ppl.split(',').map(Number), thumb = im.dataset.ppl.split(',')[5];
+    // the part of the box you can see: phones show only a slice of a wider box (measured against the page, which moves with it)
+    let F0 = 0, F1 = W; const L = box.closest('.layer'), br = box.getBoundingClientRect();
+    if (L && br.width) { const lr = L.getBoundingClientRect(), k = br.width / W; F0 = Math.max(0, (lr.left - br.left) / k); F1 = Math.min(W, (lr.left + innerWidth - br.left) / k); if (F1 - F0 < W * .2) { F0 = 0; F1 = W; } }
+    const FW = F1 - F0, FC = (F0 + F1) / 2;
+    // displayed photo height s: as for "cover", but small enough that the people fit (a little room at the sides)
+    const s = Math.min(Math.max(W / ar, H), FW * .96 / ((x1 - x0) * ar), H / Math.max(.01, y1 - y0)), dw = s * ar, dh = s;
+    const clamp = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
+    let left = clamp(FC - (x0 + x1) / 2 * dw, 0, W - dw); const top = clamp(H / 2 - (y0 + y1) / 2 * dh, 0, H - dh);
+    if (left + x0 * dw < F0 - 1 || left + x1 * dw > F1 + 1) left = FC - (x0 + x1) / 2 * dw;   // (covering the whole box would push them out of sight)
+    const set = (el, k, v) => el.style.setProperty(k, v, 'important');
+    set(im, 'transform', 'none'); set(im, 'animation', 'none');   // (no slow zoom or drift: it would crop them again)
+    set(im, 'position', 'absolute'); set(im, 'left', left.toFixed(1) + 'px'); set(im, 'top', top.toFixed(1) + 'px');
+    set(im, 'width', dw.toFixed(1) + 'px'); set(im, 'height', dh.toFixed(1) + 'px'); set(im, 'max-width', 'none'); set(im, 'object-fit', 'fill');
+    const gap = left > .5 || left + dw < W - .5 || top > .5 || top + dh < H - .5; let bk = box.querySelector(':scope > img.pplbg');
+    if (gap && thumb && !bk) { bk = document.createElement('img'); bk.className = 'pplbg'; bk.alt = ''; bk.setAttribute('aria-hidden', 'true'); bk.decoding = 'async'; bk.src = thumb; box.insertBefore(bk, box.firstChild); }
+    if (bk) { bk.style.cssText = 'position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.08)!important;pointer-events:none;filter:' + (getComputedStyle(im).filter || 'none') + ';display:' + (gap ? 'block' : 'none') + '!important'; }
+  }
+  document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.dataset && im.dataset.ppl) fitPpl(im); }, true);
   function instantiate(j) {
     const C = new Function('DCLogic', j.script.split('e.currentTarget.scrollTop').join('window.__vs(e.currentTarget)').split('el.scrollTo({ top: this.sections[i].top').join('el.scrollTo({ top: window.__rs(el, this.sections[i].top)').split('const nx = this.sections[i + 1];').join('const nx = this.__vnext ? this.__vnext(i) : this.sections[i + 1];').split('if (s >= sec.top) active = i;').join('if (s >= sec.top && sec.top >= this.sections[active].top) active = i;') + '\nreturn Component;')(DCLogic);
     const owner = { __ivs: [], __dead: false };
@@ -1932,6 +1961,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // the whole screen there; phones keep the faded copies their layouts were made for)
     if (!PHONE) mk = mk.replace(/\ba_([0-9a-f]{32})\.webp/g, (m, h) => CLEAN_BG[h] || m);
     if (PHONE || (TOUCH && upright)) mk = mk.replace(/\b(?:a|img)([\/_])([0-9a-f]{32})\.(?:webp|png|jpg)/g, (m, sep, h) => PM.has(h) ? 'am' + sep + h + '.webp' : m);
+    // background photos with people in them carry where those people are, so fitPpl keeps them whole on screen
+    mk = mk.replace(/<img\b[^>]*?\bsrc="(?:[^"]*\/)?(?:a|am|img)_([0-9a-f]{32})\.webp"/g, (m, h) => PPL[h] ? m + ' data-ppl="' + PPL[h] + '"' : m);
     // header page titles: a small down arrow that opens that page's section menu
     mk = mk.replace(/(<p id="\w+" class="hot" data-name="\((?!FAQs\))[^)"]+\)"[^>]*>)([^<]+)<\/p>/g, (m, open, t) => open + t + '<span class="hchev" role="button" aria-label="' + t + ' sections"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>');
     // pages: the flow button in the bottom row, in the (hidden) next-page button's place, its right edge on ONBOARD NOW's (1438); syncPgFlow keeps its words
