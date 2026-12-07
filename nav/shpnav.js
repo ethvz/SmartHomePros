@@ -132,37 +132,64 @@
       set: function (k, v) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
-  /* SHPSync: your settings follow you to every device (one user_prefs row, key 'settings': { v: { key: value }, t: changed at }).
-     Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, hidden widgets, the side bar shown or
-     hidden, Fast Recruit's menu previews, calendar view and hidden events, Admin sorting and filters. NOT synced: automatic downloads
-     (shpc_autodl, per device on purpose) and what a device remembers for itself (last app, photo cache, pop-ups seen).
-     Every write to a synced key (whoever makes it) is noticed here and sent a moment later; the newer copy wins. On sign-in and
-     when the app comes back, the account's copy is read and applied, then the page is told (storage events) so it repaints. */
+  /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
+     { v: { key: value }, kt: { key: changed at }, t: last change }).
+     Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
+     off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
+     Admin sorting and filters. NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     itself (last app, photo cache, pop-ups seen).
+     Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
+     changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
+     doesn't change the value is not a change. Changes go up a moment later (merged with the account's copy first); on sign-in,
+     when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
+     page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, busy = 0, t = 0, pullAt = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
-    function uid() { try { var s = JSON.parse(ST.getItem('shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
-    function stampK() { return 'shps_t_' + (uid() || ''); }
-    function snap() { var o = {}; for (var i = 0; i < ST.length; i++) { var k = ST.key(i); if (KEYS.test(k)) o[k] = ST.getItem(k); } return o; }
-    function push() { clearTimeout(t); t = setTimeout(function () { if (!uid() || !window.SHPPrefs) return; var at = +ST.getItem(stampK()) || Date.now();
-      SHPPrefs.set('settings', { v: snap(), t: at }).catch(function () {}); }, 1200); }
-    function changed(k) { if (busy || !KEYS.test(k)) return; if (uid()) oSet.call(ST, stampK(), String(Date.now())); push(); }
-    P.setItem = function (k, v) { var r = oSet.apply(this, arguments); if (this === ST) { if (KEYS.test(k)) changed(k); else if (k === 'shpd_sb' && !pullAt) setTimeout(pull, 400); } return r; };
-    P.removeItem = function (k) { var r = oDel.apply(this, arguments); if (this === ST) changed(k); return r; };
-    function apply(v) { var mine = snap(), hit = [], k; busy = 1;
-      try { for (k in v) if (KEYS.test(k) && typeof v[k] === 'string' && mine[k] !== v[k]) { oSet.call(ST, k, v[k]); hit.push(k); }
-        for (k in mine) if (!(k in v)) { oDel.call(ST, k); hit.push(k); } } catch (e) {}
+    function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
+    function stampK() { return 'shps_t_' + (uid() || ''); }   /* (the time this device last synced the whole copy: settings older than the per-setting times) */
+    function ktK() { return 'shps_kt_' + (uid() || ''); }
+    function ktGet() { try { return JSON.parse(oGet.call(ST, ktK()) || '{}') || {}; } catch (e) { return {}; } }
+    function snap() { var o = {}; for (var i = 0; i < ST.length; i++) { var k = ST.key(i); if (KEYS.test(k)) o[k] = oGet.call(ST, k); } return o; }
+    function push(now) { clearTimeout(t); t = 0; if (now) return sync(true); t = setTimeout(function () { t = 0; sync(true); }, 1200); }
+    function changed(k) { if (busy || !KEYS.test(k) || !uid()) return; var kt = ktGet(); kt[k] = Date.now(); try { oSet.call(ST, ktK(), JSON.stringify(kt)); } catch (e) {} push(); }
+    P.setItem = function (k, v) { var same = this === ST && KEYS.test(k) && oGet.call(this, k) === String(v), r = oSet.apply(this, arguments);
+      if (this === ST) { if (KEYS.test(k)) { if (!same) changed(k); } else if (k === 'shpd_sb' && !pullAt) setTimeout(pull, 400); } return r; };
+    P.removeItem = function (k) { var had = this === ST && oGet.call(this, k) !== null, r = oDel.apply(this, arguments); if (had) changed(k); return r; };
+    /* put the account's newer settings on this device (null: taken away) and tell the page */
+    function apply(m) { var hit = [], k; busy = 1;
+      try { for (k in m) { if (!KEYS.test(k)) continue; var cur = oGet.call(ST, k);
+        if (m[k] === null) { if (cur !== null) { oDel.call(ST, k); hit.push(k); } } else if (typeof m[k] === 'string' && cur !== m[k]) { oSet.call(ST, k, m[k]); hit.push(k); } } } catch (e) {}
       busy = 0;
-      hit.forEach(function (k) { try { dispatchEvent(new StorageEvent('storage', { key: k, newValue: ST.getItem(k) })); } catch (e) {} });
+      hit.forEach(function (k) { try { dispatchEvent(new StorageEvent('storage', { key: k, newValue: oGet.call(ST, k) })); } catch (e) {} });
       if (hit.length) try { dispatchEvent(new CustomEvent('shp-sync', { detail: hit })); } catch (e) {} }
-    /* read the account's copy: newer than this device's last change -> use it; this device newer (or nothing saved yet) -> send ours */
-    function pull() { if (window.top !== window || !uid() || !window.SHPPrefs || Date.now() - pullAt < 30e3) return; pullAt = Date.now();
-      SHPPrefs.get('settings').then(function (r) { var mine = +ST.getItem(stampK()) || 0;
-        if (r && r.v && typeof r.v === 'object' && (+r.t || 0) > mine) { apply(r.v); oSet.call(ST, stampK(), String(+r.t)); }
-        else if (!r || mine > (+r.t || 0) || !mine) { if (!mine) oSet.call(ST, stampK(), String(Date.now())); push(); } }).catch(function () { pullAt = 0; }); }
+    /* read the account's copy, keep the newer of each setting on both sides, and send the result back if this device had anything newer */
+    function sync(up) {
+      if (!uid() || !window.SHPPrefs) return; if (going) { again = again || (up ? 2 : 1); return; } going = 1;
+      var done = function () { going = 0; var a = again; again = 0; if (a) sync(a === 2); };
+      SHPPrefs.get('settings').then(function (r) {
+        var mine = snap(), kt = ktGet(), base = +oGet.call(ST, stampK()) || 0, fresh = !base && !Object.keys(kt).length;
+        var rv = r && r.v && typeof r.v === 'object' ? r.v : null, rkt = r && r.kt && typeof r.kt === 'object' ? r.kt : {}, rt = +(r && r.t) || 0;
+        var lt = function (k) { return +kt[k] || base; }, rtk = function (k) { return rv ? (+rkt[k] || rt) : -1; };
+        var out = { v: {}, kt: {}, t: 0 }, take = {}, send = !rv || !r.kt, all = {}, k;   /* (an older copy without per-setting times: send it back with them) */
+        for (k in mine) all[k] = 1; for (k in kt) if (KEYS.test(k)) all[k] = 1; if (rv) { for (k in rv) all[k] = 1; for (k in rkt) all[k] = 1; }
+        for (k in all) { if (!KEYS.test(k)) continue;
+          var L = k in mine ? mine[k] : null, Rv = rv && k in rv ? rv[k] : null, a = lt(k), b = rtk(k);
+          /* a device that never synced with this account takes the account's copy as it is (a new sign-in on a shared iPad) */
+          var remote = rv && (fresh || b > a);
+          var val = remote ? Rv : L, at = remote ? b : Math.max(a, 0);
+          if (remote) { if (Rv !== L) take[k] = Rv; } else if (L !== Rv) send = true;
+          if (val !== null) out.v[k] = val; out.kt[k] = at; if (at > out.t) out.t = at; }
+        if (Object.keys(take).length) apply(take);
+        var nk = {}; for (k in out.kt) nk[k] = out.kt[k]; try { oSet.call(ST, ktK(), JSON.stringify(nk)); oSet.call(ST, stampK(), String(Math.max(out.t, base, 1))); } catch (e) {}
+        if (send) return SHPPrefs.set('settings', out);
+      }).then(done, done);
+    }
+    function pull() { if (window.top !== window || !uid() || !window.SHPPrefs || Date.now() - pullAt < 30e3) return; pullAt = Date.now(); sync(false); }
     pull();
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); else if (t) push(true); });   /* (hidden: send what's waiting now) */
+    setInterval(function () { if (!document.hidden) { pullAt = 0; pull(); } }, 120e3);
     return { pull: pull, push: push, keys: KEYS };
   })();
   /* the screen stays on while the app is open: a presentation can sit on one screen for minutes with nobody touching it, and the
