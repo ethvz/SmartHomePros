@@ -1354,7 +1354,7 @@ const fadeM = new THREE.ShaderMaterial({ uniforms:{ a:{ value:rtA.texture }, b:{
   fragmentShader:'uniform sampler2D a; uniform sampler2D b; uniform float m; varying vec2 vU;\nvoid main(){ vec3 A = sqrt(max(texture2D(a, vU).rgb, 0.)), B = sqrt(max(texture2D(b, vU).rgb, 0.)); vec3 c = mix(A, B, m); gl_FragColor = vec4(c*c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 const fadeS = new THREE.Scene(), fadeC = new THREE.OrthographicCamera(-1,1,1,-1,0,1), fadeQ = new THREE.Mesh(new THREE.PlaneGeometry(2,2), fadeM); fadeQ.frustumCulled = false; fadeS.add(fadeQ);
 const dbs = new THREE.Vector2();
-function renderRooms(){ const t = Math.max(0, Math.min(1, (FR.p-.2)/.6)), m = t*t*(3-2*t);
+function renderRooms(){ const m = 1;   /* Modes sits in the booth too (owner, Dec 7 2026): the living room is no longer shown; it was m = smoothstep((FR.p-.2)/.6) */
   if(m < .002 || m > .998){ if(rtA.width > 4){ rtA.setSize(4,4); rtB.setSize(4,4); } LIV.visible = m < .5; BOOTH.visible = !LIV.visible; renderer.render(scene, cam); return; }
   renderer.getDrawingBufferSize(dbs); if(rtA.width !== dbs.x || rtA.height !== dbs.y){ rtA.setSize(dbs.x, dbs.y); rtB.setSize(dbs.x, dbs.y); }
   LIV.visible = true; BOOTH.visible = false; renderer.setRenderTarget(rtA); renderer.render(scene, cam);
@@ -1480,7 +1480,7 @@ function loop(){
   if(FR.follow){ const v = want(); const k = snap ? 1 : .2; snap = false;
     if(cam.position.distanceTo(P0) > 1e-5 || ctl.target.distanceTo(Pt) > 1e-5){ cam.position.lerp(P0, k); ctl.target.lerp(Pt, k); cam.lookAt(ctl.target); dirty = 2; }
     const ht = (v.w/1.44)/2; modeEl.style.left = v.cx+'px'; modeEl.style.top = Math.max(innerHeight<760?50:118, v.cy - ht - (innerHeight<760?62:92))+'px';   /* phone landscape: a short frame, the Hub sits higher */
-    dimEl.style.opacity = (FR.p*.92).toFixed(3); dimEl.style.background = `radial-gradient(ellipse ${(v.w*.78)|0}px ${(v.w*.6)|0}px at ${v.cx|0}px ${v.cy|0}px, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%)`; }
+    dimEl.style.opacity = (.92*(1 - .55*Math.max(0, Math.min(1, MODE.t||0))*(1-FR.p))).toFixed(3);   /* the same soft vignette on Modes as on Specs (lighter over the tabletop, where it read as a spotlight ring) */ dimEl.style.background = `radial-gradient(ellipse ${(v.w*.78)|0}px ${(v.w*.6)|0}px at ${v.cx|0}px ${v.cy|0}px, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%)`; }
   if(!FR.follow && ctl.update()) dirty = 2;
   if(ledPulse && ledOn){ const k = .5+.5*Math.sin(performance.now()/170); ledM.color.copy(LEDC).multiplyScalar(.35+.65*k); down.intensity = .8+2.6*k; dirty = 1; } else down.intensity = 2.4;
   if(!dirty) return; dirty--;
