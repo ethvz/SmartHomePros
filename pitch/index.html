@@ -6899,7 +6899,7 @@ html.pp #pEb,#stage.phl #pEb{display:none}
 <script>
 /* product-name eyebrow: pinned on screen while the page scrolls; when a section lands it glides to just above that section's headline
    and stays there. A section that already has its own eyebrow shows only that one; a section with no headline keeps it in the header slot.
-   Upright iPad / opened Duo: it stays at the top right instead. */
+   Upright iPad / opened Duo: not shown. */
 (function(){ const IDS=['p-ocp','p-dbcp','p-hub','p-therm','p-prod']; const scr=document.querySelector('#screen'); if(!scr) return;
   const el=document.createElement('div'); el.id='pEb'; scr.appendChild(el);
   const names={}; let shown=false, lastKey='', t1=0, t2=0, slot=null;
@@ -6911,15 +6911,8 @@ html.pp #pEb,#stage.phl #pEb{display:none}
     const g=document.querySelector('#gTitle span'); if(g&&g.textContent.trim()) names[pg.id]=g.textContent.trim(); const name=names[pg.id]; if(!name) return hide(); const key=pg.id+'|'+name;
     const sb=scr.getBoundingClientRect(), k=sb.width/scr.offsetWidth||1, vb=lp.getBoundingClientRect(), cy=vb.top+vb.height/2;
     if(g){ const gb=g.getBoundingClientRect(); if(gb.width>2) slot={x:(gb.left-sb.left)/k,y:(gb.top+gb.height/2-sb.top)/k-8}; }
-    /* upright iPad and opened Duo (html.ipp): the name rests at the top right of every section. Side bar shown: on the header row; hidden: on the
-       show / Back row. Upright Duo (a tall status band with the clock at its right end): inside that band, left of the clock. It stops left of the AI button. */
-    if(document.documentElement.classList.contains('ipp')){ const R=document.documentElement, band=(window.__satPx||0)>=60, off=R.classList.contains('shpn-hasrail')&&!R.classList.contains('shpn-railon');
-      const tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), rb=tg&&tg.getBoundingClientRect(), gt=document.querySelector('#gTitle'), tb=gt&&gt.getBoundingClientRect();
-      let cy=43, rx=innerWidth-(band?128:29); if(off&&rb&&rb.height) cy=rb.top+rb.height/2; else if(band) cy=42; else if(tb&&tb.height>2) cy=tb.top+tb.height/2;
-      el.textContent=name; const eh=8*k+4; for(const o of pg.querySelectorAll('.aiorb')){ const b=vis(o); if(b&&b.top<cy+eh&&b.bottom>cy-eh&&b.left>innerWidth/2) rx=Math.min(rx,b.left-14); }
-      const snap=!shown||key!==lastKey; lastKey=key; el.classList.toggle('snap',snap);
-      el.style.transform='translate('+((rx-sb.left)/k-el.offsetWidth+2.4).toFixed(1)+'px,'+((cy-sb.top)/k-8).toFixed(1)+'px)';
-      if(snap) void el.offsetWidth; shown=true; el.classList.add('on'); return; }
+    /* upright iPad and opened Duo (html.ipp): no product name at all (owner, Dec 6 2026) */
+    if(document.documentElement.classList.contains('ipp')){ lastKey=''; return hide(); }
     let sec=null, best=1e9; pg.querySelectorAll('.otab,.psec').forEach(t=>{ const b=t.getBoundingClientRect(); if(b.height<2) return; const d=cy<b.top?b.top-cy:cy>b.bottom?cy-b.bottom:0; if(d<best){ best=d; sec=t; } });
     if(!sec) return hide();
     let H=null, hb=null;
