@@ -2612,7 +2612,7 @@ body.hd3 #gTitle{opacity:0!important}
       </div>
       <div class="otab hum" data-t="spin"><div class="hum-st"><canvas id="humV" data-seq="assets/seq/oc-frames.jpg?v=217" width="1376" height="1032"></canvas></div></div>
       <div class="otab dbm ocm" data-t="feat">
-        <div class="ocm-card" id="ocmCard"></div><div class="ocm-svw" id="ocmSvw"><video class="ocm-sv" id="ocmSv" data-lsrc="assets/ocm/spotv2.mp4" muted playsinline loop preload="auto"></video></div><div class="dbm-cap ocm-cap" id="ocmCap"></div><div class="ocm-bv" id="ocmBv"><video id="ocmBvV" data-lsrc="assets/ocm/radar.mp4?v=1" poster="assets/ocm/radar.jpg?v=1" muted playsinline loop preload="auto"></video></div>
+        <div class="ocm-card" id="ocmCard"></div><div class="ocm-svw" id="ocmSvw"><video class="ocm-sv" id="ocmSv" data-lsrc="assets/ocm/spotv3.mp4" muted playsinline loop preload="auto"></video></div><div class="dbm-cap ocm-cap" id="ocmCap"></div><div class="ocm-bv" id="ocmBv"><video id="ocmBvV" data-lsrc="assets/ocm/radar.mp4?v=1" poster="assets/ocm/radar.jpg?v=1" muted playsinline loop preload="auto"></video></div>
         <div class="ocm-phone" id="ocmPhone"><video id="ocmPv" playsinline loop preload="auto"></video><video id="ocmPv2" playsinline loop preload="auto"></video></div>
         <div class="ocm-fade"></div>
         <div class="dbm-col ocm-col"><h2 class="dbm-h" id="ocmH"></h2><div class="dbm-list" id="ocmList"></div></div>
@@ -3274,7 +3274,7 @@ function ocRender(){
   }
   {
     const i=g2?0:OC.phone; $('#ocPhoneImg').src='assets/oc/'+(g2?'g2_phone':'p'+i)+'.webp?v=110'; tileGlass($('#ocPhoneImg'));
-    const v=$('#ocPhoneVid'); if(g2) vid(v,null); else vid(v,'ph'+i,i===7?[440,108,504,664]:[112,156,1152,568]);
+    const v=$('#ocPhoneVid'); if(g2) vid(v,null); else vid(v,'ph'+(i===1?'1s':i),i===7?[440,108,504,664]:[112,156,1152,568]);
     v.loop=true;
     $('#ocPhoneHot').innerHTML='<svg class="sdico" style="left:751px;top:794px" viewBox="0 0 28 28" fill="none" stroke="'+(OC.phone==4?'#ff3b30':'#fff')+'" stroke-width="2.4"><rect x="3" y="3" width="22" height="22" rx="6.5"/></svg>'+PH.map(([k,n])=>H(126+k*159.7-75,770,150,146,g2&&k?`data-toast="${n} (Gen 2)"`:`data-ph="${k}"`,16)).join('');
   }
@@ -5241,7 +5241,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
 
 /* Instant video switching: each product page's clips are pulled into memory when the page opens, and any video
    pointed at one of them plays from memory (no network/disk wait). Keeps the two most recent pages' clips. */
-{ const VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
+{ const VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1s.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
   const key=u=>{ try{ return new URL(u,location.href).pathname.replace(/^.*?(assets\/)/,'assets/'); }catch(e){ return u; } };
   const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
   Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },
@@ -5917,11 +5917,11 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     { const vm=mode==='vid', bv=$('#ocmBvV'); sec.classList.toggle('vidm',vm); if(vm&&live()){ bv.currentTime=0; bv.play().catch(()=>{}); } else bv.pause(); }
     $$('#ocmList button').forEach((b,i)=>b.classList.toggle('on',i===m));
     if(H.dataset.i!==String(m)){ H.classList.add('swap'); setTimeout(()=>{ H.innerHTML=`${h}<small>${line}</small>`; H.classList.remove('swap'); },H.dataset.i?140:0); H.dataset.i=m; }
-    $$('#ocmCard img').forEach(x=>x.classList.toggle('on',x.dataset.im===im)); { const sv=$('#ocmSv'), on=im==='ocm/spotv'; sv.classList.toggle('on',on); if(on&&live()){ sv.play().catch(()=>{}); if(!sv.__sync){ const tick=()=>{ if(!sv.classList.contains('on')){ sv.__sync=0; return; } const ref=[pv,pv2].find(v=>v.__u&&/ph1\.mp4/.test(v.__u)&&v.classList.contains('top'))||[pv,pv2].find(v=>v.__u&&/ph1\.mp4/.test(v.__u)); if(ref&&ref.readyState>1&&sv.readyState>1){ const d=ref.currentTime-sv.currentTime; if(Math.abs(d)>.08&&Math.abs(d)<sv.duration-.2) sv.currentTime=ref.currentTime; if(ref.paused!==sv.paused){ ref.paused?sv.pause():sv.play().catch(()=>{}); } } sv.__sync=requestAnimationFrame(tick); }; sv.__sync=requestAnimationFrame(tick); } } else sv.pause(); }
+    $$('#ocmCard img').forEach(x=>x.classList.toggle('on',x.dataset.im===im)); { const sv=$('#ocmSv'), on=im==='ocm/spotv'; sv.classList.toggle('on',on); if(on&&live()){ sv.play().catch(()=>{}); if(!sv.__sync){ const tick=()=>{ if(!sv.classList.contains('on')){ sv.__sync=0; return; } const ref=[pv,pv2].find(v=>v.__u&&/ph1s\.mp4/.test(v.__u)&&v.classList.contains('top'))||[pv,pv2].find(v=>v.__u&&/ph1s\.mp4/.test(v.__u)); if(ref&&ref.readyState>1&&sv.readyState>1){ const d=ref.currentTime-sv.currentTime; if(Math.abs(d)>.08&&Math.abs(d)<sv.duration-.2) sv.currentTime=ref.currentTime; if(ref.paused!==sv.paused){ ref.paused?sv.pause():sv.play().catch(()=>{}); } } sv.__sync=requestAnimationFrame(tick); }; sv.__sync=requestAnimationFrame(tick); } } else sv.pause(); }
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); return; }
     const port=clip===7; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/oc/ph${clip}.mp4?v=56`;
+    const u=`assets/oc/ph${clip===1?'1s':clip}.mp4?v=56`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
