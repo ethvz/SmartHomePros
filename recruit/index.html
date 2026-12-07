@@ -1933,10 +1933,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (L && br.width) { const lr = L.getBoundingClientRect(), k = br.width / W; F0 = Math.max(0, (lr.left - br.left) / k); F1 = Math.min(W, (lr.left + innerWidth - br.left) / k); if (F1 - F0 < W * .2) { F0 = 0; F1 = W; } }
     const FW = F1 - F0, FC = (F0 + F1) / 2;
     // displayed photo height s: as for "cover", but small enough that the people fit (a little room at the sides)
-    const s = Math.min(Math.max(W / ar, H), FW * .96 / ((x1 - x0) * ar), H / Math.max(.01, y1 - y0)), dw = s * ar, dh = s;
+    // (upright photos always reach edge to edge: zoomed to cover, keeping the people's heads in view)
+    const port = ar < 1, cover = Math.max(W / ar, H);
+    const s = port ? cover : Math.min(cover, FW * .96 / ((x1 - x0) * ar), H / Math.max(.01, y1 - y0)), dw = s * ar, dh = s;
     const clamp = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
-    let left = clamp(FC - (x0 + x1) / 2 * dw, 0, W - dw); const top = clamp(H / 2 - (y0 + y1) / 2 * dh, 0, H - dh);
-    if (left + x0 * dw < F0 - 1 || left + x1 * dw > F1 + 1) left = FC - (x0 + x1) / 2 * dw;   // (covering the whole box would push them out of sight)
+    let left = clamp(FC - (x0 + x1) / 2 * dw, 0, W - dw);
+    const top = port && (y1 - y0) * dh > H * .96 ? clamp(H * .04 - y0 * dh, 0, H - dh) : clamp(H / 2 - (y0 + y1) / 2 * dh, 0, H - dh);
+    if (!port && (left + x0 * dw < F0 - 1 || left + x1 * dw > F1 + 1)) left = FC - (x0 + x1) / 2 * dw;   // (covering the whole box would push them out of sight)
     const set = (el, k, v) => el.style.setProperty(k, v, 'important');
     set(im, 'transform', 'none'); set(im, 'animation', 'none');   // (no slow zoom or drift: it would crop them again)
     set(im, 'position', 'absolute'); set(im, 'left', left.toFixed(1) + 'px'); set(im, 'top', top.toFixed(1) + 'px');
