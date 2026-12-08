@@ -5387,6 +5387,19 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
 .ocm-phone.port{width:556px;height:732px;top:150px}
 .ocm-phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .35s ease}
 .ocm-phone video.rdy{opacity:1}.ocm-phone video.top{z-index:2}
+/* the clips carry their own phone bezel: round the video to the bezel's outer edge so no square corner shows past it */
+.ocm-phone video{clip-path:inset(1.3% .5% round 6.2% / 12.6%)}
+.ocm-phone video[src*="oc/ph7."]{clip-path:inset(1.3% 2.1% round 14.5% / 11%)}
+.ocm-phone video[src*="icph3."]{clip-path:inset(1.2% .3% round 13.4% / 9.6%)}
+/* phone clips: tap to pause / play, hold for 2x (back to 1x on release) */
+.vtp-ind,.vtp-2x{position:absolute;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+.vtp-ind{left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;transform:scale(.8)}
+.vtp-ind svg{width:38px;height:38px;fill:#fff;margin-left:6px}
+.vtp-p .vtp-ind{opacity:1;transform:none}
+.vtp-2x{left:50%;top:9%;display:flex;align-items:center;gap:6px;padding:8px 16px 8px 12px;border-radius:20px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:18px;font-weight:600;transform:translate(-50%,-6px)}
+.vtp-2x svg{width:20px;height:20px;fill:rgb(5,229,175)}
+.vtp-f .vtp-2x{opacity:1;transform:translate(-50%,0)}
+
 .ocm-card{position:absolute;z-index:1;top:0;height:964px;left:900px;width:600px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
 .ocm-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0;transform:scale(1.03);transition:opacity .45s ease,transform .7s cubic-bezier(.22,1,.36,1)}
 .ocm-card img.on{opacity:1;transform:none}
@@ -5953,7 +5966,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); return; }
     const port=clip===7; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=57`;
+    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=58`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
@@ -7050,6 +7063,31 @@ document.addEventListener('click',function(e){
    setTimeout(function(){go.classList.remove('done');sp.textContent='Copy link';close(g);},1300);return;}
   setTimeout(function(){close(g)},400);}
 },true);
+})();
+</script>
+
+<script id="vidTap">/* every phone clip (Outdoor Camera, Indoor Camera, Doorbell): tap to pause / play, hold to watch at 2x until you let go */
+(function(){
+var SEL='#ocmPhone,#icmPhone,#dbmPhone,#dbPhone',st=null;
+function vids(c){return [...c.querySelectorAll('video')];}
+function active(c){var v=vids(c);return v.find(function(x){return x.classList.contains('top')})||v.find(function(x){return !x.paused})||v[0];}
+function ui(c){if(c.__vtp)return;c.__vtp=1;c.insertAdjacentHTML('beforeend','<div class="vtp-ind"><svg viewBox="0 0 24 24"><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11.4-7.5a1 1 0 0 0 0-1.6L8.6 3.7C7.9 3.2 7 3.7 7 4.5z"/></svg></div><div class="vtp-2x"><svg viewBox="0 0 24 24"><path d="M3 6.2v11.6c0 .8.9 1.2 1.5.8L12 13v4.8c0 .8.9 1.2 1.5.8l8.1-5.8a1 1 0 0 0 0-1.6l-8.1-5.8c-.6-.4-1.5 0-1.5.8V11L4.5 5.4C3.9 5 3 5.4 3 6.2z"/></svg>2×</div>');}
+function speed(c,r){vids(c).forEach(function(v){v.playbackRate=r;});var sv=c.id==='ocmPhone'&&document.querySelector('#ocmSv.on');if(sv)sv.playbackRate=r;c.classList.toggle('vtp-f',r>1);}
+function end(cancel){if(!st)return;var s=st;st=null;clearTimeout(s.t);
+ if(s.hold){speed(s.c,1);return;}
+ if(cancel)return;
+ var v=active(s.c);if(!v)return;
+ if(v.paused){s.c.classList.remove('vtp-p');var p=v.play();if(p)p.catch(function(){v.muted=true;v.play().catch(function(){});});}
+ else{v.pause();s.c.classList.add('vtp-p');}}
+document.addEventListener('pointerdown',function(e){
+ if(e.button>0||!e.isPrimary)return;var c=e.target.closest&&e.target.closest(SEL);if(!c||!active(c))return;
+ ui(c);st={c:c,x:e.clientX,y:e.clientY,hold:false,t:setTimeout(function(){if(!st)return;var v=active(st.c);if(!v||v.paused)return;st.hold=true;speed(st.c,2);},300)};},true);
+document.addEventListener('pointermove',function(e){if(st&&!st.hold&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12)end(true);},true);
+document.addEventListener('pointerup',function(){end(false);},true);
+document.addEventListener('pointercancel',function(){end(true);},true);
+/* the app starts a clip again (new tab, back on screen): drop the paused sign; any clip loaded fresh plays at 1x */
+document.addEventListener('play',function(e){var c=e.target.closest&&e.target.closest(SEL);if(c)c.classList.remove('vtp-p');},true);
+document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e.target.closest(SEL);if(c&&!c.classList.contains('vtp-f'))e.target.playbackRate=1;},true);
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
