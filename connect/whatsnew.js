@@ -6,7 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
-  { d: '2026-12-08', t: 'Download ring on the side bar', s: 'In Fast Pitch and Fast Recruit a download button sits above the bell while the app is not saved for offline use: its green ring fills as it downloads, then it goes away.', go: 'pitch:home' },
+  { d: '2026-12-08', t: 'Download ring on the side bar', s: 'A download button sits above the bell while an app is not saved for offline use: its green ring fills as it downloads, then it goes away. On the Dashboard it opens a small menu to pick Fast Pitch or Fast Recruit.', go: 'pitch:home' },
   { d: '2026-12-08', t: 'Commercials in Fast Pitch', s: 'Outdoor Camera Pro 3 and Smart Hub Pro 2 end with their commercial: it plays quietly, tap it for full screen with sound. The Video Library now has these plus Big Dom and Ty Burrell.', go: 'pitch:videos' },
   { d: '2026-12-08', t: 'Doorbell highlights with sound', s: 'Doorbell Camera Pro > Highlights: HDR, 2-Way Talk, Smart Deter, Package Detect, 24/7 Playback, Light Integration and Customize play the new clips with their sound.', go: 'pitch:dbcp/feat' },
   { d: '2026-12-08', t: 'Highlights with sound', s: 'Outdoor Camera Pro > Highlights: 4K HDR, 24/7 Playback, Zoom, Smart Deter, Vehicle Detection and 2-Way Talk now play the new clips with their sound.', go: 'pitch:ocp/feat' },

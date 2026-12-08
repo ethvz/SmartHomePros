@@ -514,6 +514,28 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rdl.shpn-rdlno { animation: shpn-rdln .4s ease; }
 @keyframes shpn-rdln { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
 @media (prefers-reduced-motion: reduce) { .shpn-rdl.shpn-rdlbusy .shpn-rda { animation: none; } }
+/* the Dashboard's download ring: a small menu, one row per app (its own ring, or a check once saved) */
+.shpn-dlm { min-width: 268px; }
+.shpn-dlm .shpn-mi { height: 60px; gap: 12px; text-align: left; }
+.shpn-dlm .shpn-dli { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+.shpn-dln { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shpn-dln b { font-size: 15px; font-weight: 600; }
+.shpn-dls { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, .55); white-space: nowrap; }
+.shpn-dlg { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; color: rgba(255, 255, 255, .82); }
+.shpn-dlm .shpn-dlg svg.shpn-dlr { position: absolute; inset: 0; width: 34px; height: 34px; transform: rotate(-90deg); fill: none; stroke-width: 3.4; }
+.shpn-dlt { stroke: rgba(255, 255, 255, .14); }
+.shpn-dlp { stroke: rgb(var(--shpn-g)); stroke-linecap: round; transition: stroke-dashoffset .45s ease; }
+.shpn-dlm .shpn-dlg .shpn-rda { width: 16px; height: 16px; }
+.shpn-dlm .shpn-dlg .shpn-dlc { display: none; width: 18px; height: 18px; stroke-width: 2.4; }
+.shpn-dlm .shpn-dlbusy .shpn-dlg { color: rgb(var(--shpn-g)); }
+.shpn-dlm .shpn-dlbusy .shpn-rda { animation: shpn-rdlb 1.6s ease-in-out infinite; }
+.shpn-dlm .shpn-dlok .shpn-dlg { color: rgb(var(--shpn-g)); }
+.shpn-dlm .shpn-dlok .shpn-rda { display: none; }
+.shpn-dlm .shpn-dlok .shpn-dlc { display: block; }
+.shpn-dlm .shpn-dlok .shpn-dls { color: rgb(var(--shpn-g)); }
+.shpn-dlm .shpn-dlok { cursor: default; }
+.shpn-dlm .shpn-mi.shpn-rdlno { animation: shpn-rdln .4s ease; }
+@media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
 html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }

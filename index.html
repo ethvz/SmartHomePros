@@ -2197,7 +2197,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=d4b1f347">
+<link rel="stylesheet" href="nav/shpnav.css?v=811190b0">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2451,6 +2451,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       r.className = 'dlrow' + (d.st === 'busy' ? ' busy' : d.st === 'ready' ? ' ready' : '');
       r.querySelector('.st').textContent = t; r.querySelector('.pct').textContent = p; r.querySelector('.bar i').style.width = (d.f * 100).toFixed(1) + '%';
     });
+    try { dispatchEvent(new CustomEvent('shpc-dl')); } catch (e) {}
     document.getElementById('dlNote').textContent = OK ? 'Every page, photo and video is saved so the apps work with no signal. Automatic downloads keep it up to date in the background.' : 'Add Smart Home Pros to your Home Screen and open it from there: the apps then save themselves for use with no signal.';
   }
   var REG = {};
@@ -2465,17 +2466,17 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function fpPaint() { if (D.pitch.st === 'busy') return; D.pitch.st = fpHave ? (fpLatest && String(fpLatest) !== fpHave ? 'update' : 'ready') : (D.pitch.st === 'error' ? 'error' : 'idle'); D.pitch.f = 0; paintDl(); }
   if (OK) {
     navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {};
-      if (d.t === 'dlp') { var was = D.recruit.st; D.recruit.f = d.total ? d.done / d.total : 0; D.recruit.st = d.busy ? 'busy' : d.ready ? 'ready' : D.recruit.st === 'busy' && !d.ready ? 'error' : 'idle'; paintDl(); if (autoBusy && was === 'busy' && D.recruit.st !== 'busy') setTimeout(autoNext, 1500); }
-      else if (d.type === 'status') { fpHave = d.done; fpPaint(); }
+      if (d.t === 'dlp') { D.recruit.k = 1; var was = D.recruit.st; D.recruit.f = d.total ? d.done / d.total : 0; D.recruit.st = d.busy ? 'busy' : d.ready ? 'ready' : D.recruit.st === 'busy' && !d.ready ? 'error' : 'idle'; paintDl(); if (autoBusy && was === 'busy' && D.recruit.st !== 'busy') setTimeout(autoNext, 1500); }
+      else if (d.type === 'status') { D.pitch.k = 1; fpHave = d.done; fpPaint(); }
       else if (d.type === 'progress') { D.pitch.st = 'busy'; D.pitch.f = d.N ? d.n / d.N : 0; paintDl(); }
-      else if (d.type === 'done') { fpHave = String(d.v); fpLatest = fpLatest || d.v; D.pitch.st = 'idle'; fpPaint(); if (!autoBusy) toast('Fast Pitch is ready to use offline'); else setTimeout(autoNext, 1500); }
+      else if (d.type === 'done') { D.pitch.k = 1; fpHave = String(d.v); fpLatest = fpLatest || d.v; D.pitch.st = 'idle'; fpPaint(); if (!autoBusy) toast('Fast Pitch is ready to use offline'); else setTimeout(autoNext, 1500); }
       else if (d.type === 'error') { D.pitch.st = 'error'; D.pitch.f = 0; paintDl(); }
     });
     navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
   }
   function refreshDl() { paintDl(); if (!OK) return;
     fetch('pitch/offline.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { fpLatest = j.v; fpPaint(); }).catch(function () {});
-    ['pitch', 'recruit'].forEach(function (k) { navigator.serviceWorker.getRegistration(k + '/').then(function (r) { if (r && r.scope.indexOf('/' + k + '/') > 0) ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' }); }); });
+    ['pitch', 'recruit'].forEach(function (k) { navigator.serviceWorker.getRegistration(k + '/').then(function (r) { if (r && r.scope.indexOf('/' + k + '/') > 0) ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' }); else if (!D[k].k) { D[k].k = 1; paintDl(); } });   /* (never opened here: nothing saved yet) */ });
   }
   function start(k) {
     if (!navigator.onLine) { toast('Connect to the internet to download'); return; }
@@ -2511,6 +2512,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     if (k) { autoBusy = true; start(k); }
   }
   autoDl(false);
+  /* the side bar's download ring on the Dashboard (nav/shpnav.js railDl): each app's state, and a tap on its row starts it */
+  window.shpcDl = { ok: OK, state: function () { return D; }, start: function (k) { start(k); }, settings: function () { window.shpcSettings && window.shpcSettings(); } };
+  if (OK && window.top === window && !document.documentElement.classList.contains('shp-embed') && !document.documentElement.classList.contains('shp-peek')) refreshDl();
   addEventListener('online', function () { autoDl(false); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { clearTimeout(autoDl._t); autoDl._t = setTimeout(function () { autoDl(false); }, 4000); } });
   /* the page's one toast: toast(msg) or toast(msg, 'Undo', fn) */
@@ -3683,12 +3687,12 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=4" defer></script>
 <script src="connect/search.js?v=3" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=49" defer></script>
+<script src="connect/whatsnew.js?v=50" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
 <script src="connect/poc/shp-poc.js?v=48" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=d4b1f347" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=811190b0" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

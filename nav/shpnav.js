@@ -1197,7 +1197,7 @@
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1243,6 +1243,7 @@
   var dlMsg = null;
   function railDl() {
     var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
+    if (APP === 'home') return homeDl(b);
     var P = APP === 'pitch', st = { busy: false, f: 0, need: false }, latest = null, have = null, fin = 0, autoT = 0, C = 2 * Math.PI * 20;
     var ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
     var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
@@ -1292,6 +1293,58 @@
     addEventListener('online', autoGo);
   }
   /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
+  /* the Dashboard's download ring: both apps' offline copies (the Dashboard's own download manager, index.html shpcDl);
+     a tap opens a small menu, one row per app: tap a row to save it (while it downloads, the row opens Settings) */
+  var dlPop = null;
+  function dlPopClose() { if (!dlPop) return; var m = dlPop; dlPop = null; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 240);
+    var b = rail && rail.querySelector('.shpn-rdl'); if (b) b.classList.remove('shpn-rlit'); }
+  function homeDl(b) {
+    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'), shown = false, wasBusy = false, fin = 0;
+    var A = [['pitch', 'Fast Pitch', 'pitch/assets/icon-192.png'], ['recruit', 'Fast Recruit', 'recruit/icon.png']];
+    ring.style.strokeDasharray = C.toFixed(2);
+    var api = function () { return window.shpcDl && window.shpcDl.ok ? window.shpcDl : null; };
+    var need = function (d) { return d.k && (d.st === 'idle' || d.st === 'update' || d.st === 'error'); };
+    function txt(d) { return d.st === 'busy' ? 'Downloading ' + Math.round((d.f || 0) * 100) + '%' : d.st === 'ready' ? 'Ready offline' : d.st === 'update' ? 'Update ready. Tap to save' : d.st === 'error' ? 'Download failed. Tap to try again' : 'Tap to download'; }
+    function popPaint() {
+      var x = api(); if (!dlPop || !x) return; var D = x.state();
+      A.forEach(function (a) { var r = dlPop.querySelector('[data-k="' + a[0] + '"]'), d = D[a[0]]; if (!r) return;
+        r.querySelector('.shpn-dls').textContent = d.k ? txt(d) : 'Checking…';
+        r.classList.toggle('shpn-dlbusy', d.st === 'busy'); r.classList.toggle('shpn-dlok', d.st === 'ready');
+        r.querySelector('.shpn-dlp').style.strokeDashoffset = (C * (1 - (d.st === 'busy' ? Math.max(.04, d.f || 0) : d.st === 'ready' ? 1 : 0))).toFixed(2); });
+    }
+    function paint() {
+      var x = api(); if (!x) return; var D = x.state(), busy = null, any = false;
+      A.forEach(function (a) { var d = D[a[0]]; if (d.st === 'busy') busy = d; if (need(d)) any = true; });
+      if (wasBusy && !busy) { fin = 1; setTimeout(function () { fin = 0; paint(); }, 1100); }
+      wasBusy = !!busy;
+      var f = busy ? Math.max(.04, Math.min(1, busy.f || 0)) : fin ? 1 : 0, on = !!busy || any || fin > 0 || !!dlPop;
+      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
+      b.classList.toggle('shpn-rdlbusy', !!busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
+      b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
+      if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }
+      popPaint();
+    }
+    function open() {
+      if (dlPop) return dlPopClose();
+      var ic = '<svg class="shpn-dlr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-dlt" cx="24" cy="24" r="20"/><circle class="shpn-dlp" cx="24" cy="24" r="20" style="stroke-dasharray:' + C.toFixed(2) + '"/></svg>' + RI.dl
+        + '<svg class="shpn-dlc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      dlPop = document.createElement('div'); dlPop.className = 'shpn-rmp shpn-dlm'; dlPop.setAttribute('role', 'dialog'); dlPop.setAttribute('aria-label', 'Download for offline use');
+      dlPop.innerHTML = '<div class="shpn-ml">' + A.map(function (a) { return '<button type="button" class="shpn-mi" data-k="' + a[0] + '"><img class="shpn-dli" src="' + a[2] + '" alt=""><span class="shpn-dln"><b>' + a[1] + '</b><span class="shpn-dls"></span></span><span class="shpn-dlg">' + ic + '</span></button>'; }).join('') + '</div>';
+      document.body.appendChild(dlPop); [].forEach.call(dlPop.querySelectorAll('button'), press); popPaint();
+      var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = dlPop.offsetHeight;
+      dlPop.style.left = rr.right + 10 + 'px'; dlPop.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
+      b.classList.add('shpn-rlit'); var m = dlPop; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+      dlPop.addEventListener('click', function (e) { var t = e.target.closest('[data-k]'), x = api(); if (!t || !x) return; e.preventDefault(); e.stopPropagation();
+        var d = x.state()[t.dataset.k];
+        if (d.st === 'busy') { dlPopClose(); paint(); x.settings(); return; }   /* (watch it in Settings > Offline downloads) */
+        if (d.st === 'ready') return;
+        if (!navigator.onLine) { t.classList.remove('shpn-rdlno'); void t.offsetWidth; t.classList.add('shpn-rdlno'); }
+        x.start(t.dataset.k); paint(); });
+    }
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (api()) open(); });
+    document.addEventListener('pointerdown', function (e) { if (dlPop && !dlPop.contains(e.target) && !b.contains(e.target)) { dlPopClose(); setTimeout(paint, 250); } }, true);
+    addEventListener('shpc-dl', paint); paint();
+  }
   function railReorder() { if (!rail || H.classList.contains('shpn-rdrag')) return; var sc = rail.querySelector('.shpn-rscr'); if (!sc) return;
     var now = [].map.call(sc.querySelectorAll('[data-ra]'), function (x) { return x.dataset.ra; }).join(), want = railVis().join();
     if (now !== want) railFill(); }
