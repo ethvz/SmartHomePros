@@ -5120,6 +5120,7 @@ const LI={
  hd:'<rect x="2" y="6" width="14" height="12" rx="2.2"/><path d="M16 10.4l5.5-3.2v9.6L16 13.6"/><text x="9" y="14.4" font-size="6.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Vivint Sans,Helvetica,Arial,sans-serif">HD</text>',
  loop:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',
  mic:'<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+ farmic:'<rect x="9.5" y="3" width="5" height="10" rx="2.5"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0M12 16v4.5M9 20.5h6M4 6.5a9 9 0 0 0 0 7M20 6.5a9 9 0 0 1 0 7"/>',
  sliders:'<path d="M4 6h3M11 6h9M4 12h9M17 12h3M4 18h5M13 18h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>',
  box:'<path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/>',
  ring:'<circle cx="12" cy="12" r="8.5"/>', square:'<rect x="4" y="4" width="16" height="16" rx="4.5"/>',
@@ -5271,7 +5272,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
 
 /* Instant video switching: each product page's clips are pulled into memory when the page opens, and any video
    pointed at one of them plays from memory (no network/disk wait). Keeps the two most recent pages' clips. */
-{ const VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
+{ const VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/ph8.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
   const key=u=>{ try{ return new URL(u,location.href).pathname.replace(/^.*?(assets\/)/,'assets/'); }catch(e){ return u; } };
   const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
   Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },
@@ -5936,6 +5937,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
    [['car'],'Vehicle Detection','A Shield Around Your Car','Get alerted the moment someone gets too close to your parked car.','och/c1',5],
    [['expand'],'140° Lens','Everything in View','A 140° lens covers your yard from corner to corner.','ocm/fov',0],
    [['mic'],'2-Way Talk','Speak Up From Anywhere','High-fidelity 2-way audio lets you talk to anyone on your property.','ocm/spk',6],
+   [['farmic'],'Far-Field Mic','Hear Every Word','A far-field mic picks up voices clearly, even from the end of the driveway.','ocm/spk',8],
    [['wifi'],'Online, All the Time','Stay Connected','A dual-band Wi-Fi bridge gives up to 2X stronger signal than other wireless cameras.','ocm/stay',null],
    [['weather'],'Weather Resistant','Built to Last','An automotive-grade housing stands up to heat, cold, rain and snow, year after year.','ocm/rain',null,'bleed'],
    [['sliders'],'Customize Everything','Make It Yours','Set detection zones, schedules and alerts exactly the way you want.','och/c0',7]];
