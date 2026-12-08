@@ -5410,6 +5410,8 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
 /* the clips carry their own phone bezel: round the video to the bezel's outer edge so no square corner shows past it */
 .ocm-phone video{clip-path:inset(1.3% .5% round 6.2% / 12.6%)}
 .ocm-phone video[src*="oc/ph7."]{clip-path:inset(1.3% 2.1% round 14.5% / 11%)}
+/* Far-Field Mic clip: its bezel runs to the frame edge with ~82px corners */
+.ocm-phone video[src*="oc/ph8."]{clip-path:inset(.45% .1% round 7% / 14.2%)}
 .ocm-phone video[src*="icph3."]{clip-path:inset(1.2% .3% round 13.4% / 9.6%)}
 /* phone clips: tap to pause / play, hold for 2x (back to 1x on release) */
 .vtp-ind,.vtp-2x{position:absolute;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
@@ -5986,7 +5988,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); return; }
     const port=clip===7; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=58`;
+    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=59`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
