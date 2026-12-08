@@ -474,8 +474,8 @@ html.pp #ocArlo .dbwc-x{right:16px!important;top:16px!important;width:46px;heigh
 html.pp #ocArlo .ocar-w span[data-ocw]{height:auto!important;min-height:52px;padding:10px 20px!important}
 /* compare views (Doorbell + Outdoor): footage stacked full width, then the Why We Win list (cmxFit stacks below 760 wide) */
 html.pp #stage :is(#ocArlo,#dbVs) .cmx{left:24px!important;right:24px!important;top:calc(var(--ppNavT) + 20px)!important;bottom:120px!important}   /* (clears the section bar at the bottom: the column never runs under it) */
-html.pp .cmx-hd{gap:18px}
-html.pp .cmx-h{font-size:40px;gap:16px;letter-spacing:-1px}html.pp .cmx-h i{width:46px}
+html.pp .cmx-hd{gap:14px}
+html.pp .cmx-h{font-size:32px;gap:12px;letter-spacing:-.8px}html.pp .cmx-h i{width:28px}
 html.pp .cmx-win{--rh:56px;--rf:21px;--rg:7px;--hf:28px;--bf:20px;--bg:12px}   /* (this canvas is drawn at about 0.65: the column's density steps, a size up) */
 html.pp .cmx-win[data-d="1"]{--rh:50px;--rf:20px;--rg:6px;--hf:26px;--bf:19px;--bg:10px}
 html.pp .cmx-win[data-d="2"]{--rh:46px;--rf:19px;--rg:6px;--hf:24px;--bf:18px;--bg:9px}
