@@ -858,6 +858,7 @@
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/><rect x="13" y="10.5" width="7.5" height="10" rx="2"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
+    dl: '<svg class="shpn-rda" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7.5 11.5L12 16l4.5-4.5M7 19.5h10"/></svg>',
     ann: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
@@ -918,7 +919,7 @@
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
     if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg');
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b/g, '');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
@@ -1196,7 +1197,7 @@
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1231,7 +1232,64 @@
     railDrag();
     railMe();
     annBadge();
+    railDl();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
+  }
+  /* offline download (Fast Pitch, Fast Recruit): a download button right above the bell while this app's offline copy is missing,
+     out of date or downloading, with a green ring for its progress; once it is all saved the ring fills and the button goes away.
+     Progress comes from the app's own offline helper (pitch/sw.js: progress / done / error / status; recruit/sw.js: dlp), the same
+     messages the Dashboard's Settings > Offline downloads reads. A tap starts it; with automatic downloads on it starts by itself.
+     Home Screen app only (the only copy that is saved). */
+  var dlMsg = null;
+  function railDl() {
+    var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
+    var P = APP === 'pitch', st = { busy: false, f: 0, need: false }, latest = null, have = null, fin = 0, autoT = 0, C = 2 * Math.PI * 20;
+    var ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
+    var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    var OK = window.__shpnDlTest || (SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
+    var shown = false;
+    function paint() {
+      var on = st.busy || st.need || fin > 0, f = Math.max(st.busy ? .04 : 0, Math.min(1, st.f));
+      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
+      b.classList.toggle('shpn-rdlbusy', st.busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
+      b.setAttribute('aria-label', st.busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
+      if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }   /* (the bar's column re-fits once it has grown or shrunk) */
+    }
+    function finish() { st.busy = false; st.f = 1; st.need = false; fin = 1; paint(); setTimeout(function () { fin = 0; paint(); }, 1100); }
+    function needNow() { st.need = P ? !have || (latest != null && have !== String(latest)) : st.need; }
+    function go() {
+      if (!OK || st.busy) return;
+      if (!navigator.onLine) { b.classList.remove('shpn-rdlno'); void b.offsetWidth; b.classList.add('shpn-rdlno'); return; }
+      st.busy = true; st.f = 0; paint();
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      navigator.serviceWorker.ready.then(function (r) { r.active.postMessage(P ? { type: 'download' } : { t: 'dl' }); }).catch(function () { st.busy = false; paint(); });
+    }
+    function autoGo() {   /* automatic downloads on (Settings, shpc_autodl): a missing or old copy starts saving a few seconds after the app opens */
+      clearTimeout(autoT); var on = true; try { on = localStorage.getItem('shpc_autodl') !== '0'; } catch (e) {}
+      if (on && st.need && !st.busy && navigator.onLine) autoT = setTimeout(function () { if (st.need && !st.busy) go(); }, 6000);
+    }
+    dlMsg = function (d) { d = d || {};
+      if (P) {
+        if (d.type === 'status') { have = d.done; if (!st.busy) { needNow(); paint(); autoGo(); } }
+        else if (d.type === 'progress') { st.busy = true; st.need = true; st.f = d.N ? d.n / d.N : 0; paint(); }
+        else if (d.type === 'done') { have = String(d.v); if (latest == null) latest = d.v; finish(); }
+        else if (d.type === 'error') { st.busy = false; st.f = 0; st.need = true; paint(); }
+      } else if (d.t === 'dlp') {
+        var was = st.busy; st.f = d.total ? d.done / d.total : 0;
+        if (d.busy) { st.busy = true; st.need = true; paint(); }
+        else if (d.ready) { if (was || st.need) finish(); else { st.busy = false; st.need = false; paint(); } }
+        else { st.busy = false; st.need = true; paint(); if (!was) autoGo(); }
+      }
+    };
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); go(); });
+    if (!OK || window.__shpnDlTest) return;
+    navigator.serviceWorker.addEventListener('message', function (e) { dlMsg(e.data); });
+    navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
+    navigator.serviceWorker.ready.then(function (r) {
+      if (P) fetch('offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (!st.busy) { needNow(); paint(); } }).catch(function () {}).then(function () { r.active.postMessage({ type: 'status' }); });
+      else r.active.postMessage({ t: 'dlq' });
+    }).catch(function () {});
+    addEventListener('online', autoGo);
   }
   /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
   function railReorder() { if (!rail || H.classList.contains('shpn-rdrag')) return; var sc = rail.querySelector('.shpn-rscr'); if (!sc) return;
@@ -1640,6 +1698,6 @@
   })();
 
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
-    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); },
+    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();
