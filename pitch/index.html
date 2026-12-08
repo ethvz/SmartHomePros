@@ -3661,7 +3661,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[dat
 
 /* ===== Smart Hub Pro 2 logic ===== */
 const HB={m:0,tab:'hero',noted:false}; const HBV='?v=58';
-const HBM=['Disarmed','Armed Away','Panic','Alarm','Cameras','Always On'];
+const HBM=['Disarmed','Armed Away','Panic','Alarm','Cameras','Always On','Photo Frame'];
 const YES=(d)=>`<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg>`;
 const NO='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#777" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>';
 function hbCell(v,me){ if(v===1) return YES(me); if(v===0) return NO; if(Array.isArray(v)) return (v[0]===1?YES(me):NO)+`<small>${v[1]}</small>`; return v; }
@@ -4920,7 +4920,7 @@ $$('.hcat .ht[data-k=shp2]').forEach(t=>{ if(t.querySelector('img[src*="scr.webp
 
 /* ===== Product photo galleries ===== */
 IP.gal='<rect x="6.5" y="3.5" width="14" height="11" rx="2"/><path d="M3.5 7.5v10a2 2 0 0 0 2 2h11"/><path d="M20.5 11.5l-3.5-3.5-6.5 6.5"/>'; NLAB.gal='Gallery';
-{ const GN={ocp:7,hub:9,icp:7,dbcp:7,lock:9,therm:4,garage:4};
+{ const GN={ocp:7,hub:14,icp:7,dbcp:7,lock:9,therm:4,garage:4};
   const html=k=>`<div class="gal" data-t="gal" data-gal="${k}"><div class="gal-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${i}.webp?v=196" alt="" loading="${i?'lazy':'eager'}" decoding="async"></figure>`).join('')}</div><div class="gal-dots">${Array.from({length:GN[k]},(_,i)=>`<i class="${i?'':'on'}" data-gi="${i}"></i>`).join('')}</div></div>`;
   const wire=g=>{ const tr=g.querySelector('.gal-tr'), ds=g.querySelectorAll('.gal-dots i'); let t;
     tr.addEventListener('scroll',()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(()=>{ const i=Math.round(tr.scrollLeft/tr.clientWidth); ds.forEach((d,j)=>d.classList.toggle('on',j===i)); }); },{passive:true});
@@ -5118,6 +5118,7 @@ $$('.lpage').forEach(box=>{ let t=0, touching=false, lastY=box.scrollTop, dir=1,
 /* ===== Live feature icons + labels on product pages (replaces icons and text that were baked into screenshots / PNGs) ===== */
 const LI={
  hd:'<rect x="2" y="6" width="14" height="12" rx="2.2"/><path d="M16 10.4l5.5-3.2v9.6L16 13.6"/><text x="9" y="14.4" font-size="6.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Vivint Sans,Helvetica,Arial,sans-serif">HD</text>',
+ frame:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-4.5-4.5L8 19.5"/>',
  loop:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',
  mic:'<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
  farmic:'<rect x="9.5" y="3" width="5" height="10" rx="2.5"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0M12 16v4.5M9 20.5h6M4 6.5a9 9 0 0 0 0 7M20 6.5a9 9 0 0 1 0 7"/>',
@@ -5169,7 +5170,7 @@ const LV={
  lock:[['touch','One Touch<br>Lock and Arm'],['lock','Unlock to<br>Disarm'],['remote','Remote<br>Control'],['calendar','Smart<br>Actions']],
  gph:[['remote','Control'],['sliders','Rules'],['bell','Notifications']],
  dbf:['hd','mic','sd','expand',['ring','red'],'chip'], dbt:['hd','loop','box',['ring','red'],'bulb','mic','expand','sliders','hub'],
- hbm:['shieldx','shieldok','speaker','bell','hd','sun'], wi:['cmd','alert','installer','flame','battery','agent']
+ hbm:['shieldx','shieldok','speaker','bell','hd','sun','frame'], wi:['cmd','alert','installer','flame','battery','agent']
 };
 const lvMask=(x,y,w,h)=>`<div class="lvmask" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
 const lvList=(set,x,y,attr,act)=>lvMask(x-12,y-16,540,set.length*60+40)+`<div class="lvl" style="left:${x}px;top:${y}px">${set.map(([ic,t,c],i)=>`<button class="${i===act?'on':''}" ${attr}="${i}">${LSV(ic,30,c||'')}<span>${t}</span></button>`).join('')}</div>`;

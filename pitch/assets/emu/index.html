@@ -356,6 +356,10 @@ body.one #scr{box-shadow:none;border-radius:0}body.one #hint{display:none}
 #sv .fr .hi{font-size:44px;width:100px}
 #sv .fr .lo{font-size:26px;color:#9a9a9a;align-self:flex-end;margin-bottom:38px}
 #pd{background:#000}
+/* photo frame: the always-on display shows the family's own photos, one after another */
+#pf{background:#000;overflow:hidden}
+#pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+#pf img.on{opacity:1}
 #pd .vid{position:absolute;left:0;top:0;width:795px;height:750px;overflow:hidden;background:#000}
 #pd video{width:100%;height:100%;object-fit:cover;display:block}
 #pd .rc{position:absolute;left:795px;right:0;top:0;bottom:0;text-align:center}
@@ -756,6 +760,7 @@ function darkHTML(){ return `
       <div class="fc" id="svF"></div>
     </div></div>
   </div>
+  <div class="ov" id="pf"><img data-pf="0" alt=""><img data-pf="1" alt=""><img data-pf="2" alt=""><img data-pf="3" alt=""><img data-pf="4" alt=""><img data-pf="5" alt=""></div>
   <div class="ov" id="pd">
     <div class="vid"><video id="pdV" muted playsinline loop preload="none" poster="img/ev_person.webp"></video></div>
     <div class="rc"><div class="d1" id="pdD"></div><div class="t1" data-clock="S"></div><div class="d2">Person detected</div>
@@ -846,6 +851,9 @@ function svCycle(){ clearInterval(svT); svT=setInterval(()=>{ if(S.open!=='sv'){
 function openSV(quiet){ renderSV(); svPage('a'); openOv('sv'); clearTimeout(pdT); clearInterval(svT);
   setTimeout(()=>{ if(S.open==='sv') svPage('b'); svCycle(); },4500);                       // clock page, then it glides to the forecast
   if(!pdOnce && !quiet){ pdT=setTimeout(()=>{ if(S.open==='sv'){ pdOnce=true; openPD(); } },11000); } }
+let pfT=null, pfI=0;
+function pfShow(i){ $$('#pf img').forEach((m,j)=>{ if(!m.getAttribute('src')&&(j===i||j===(i+1)%6)) m.src='img/pf'+j+'.webp?v=1'; m.classList.toggle('on',j===i); }); }
+function openPF(){ clearInterval(pfT); pfI=0; pfShow(0); openOv('pf'); pfT=setInterval(()=>{ if(S.open!=='pf'){ clearInterval(pfT); return; } pfI=(pfI+1)%6; pfShow(pfI); },5000); }
 function openPD(){ $('#pdD').textContent = dayStr(true); PD.mute=true; renderPD(); openOv('pd'); const v=$('#pdV'); if(!v.src) v.src='img/ev_person.mp4'; v.currentTime=0; v.play().catch(()=>{}); }
 const PD={mute:true};
 function renderPD(){ $('#pdLk').innerHTML = S.locks.front?IC.lockC(40):IC.lockO(40); $('#pdLkT').textContent = S.locks.front?'Unlock door':'Lock door'; $('#pdLk').parentElement.classList.toggle('on',S.locks.front);
@@ -970,6 +978,7 @@ function onClick(e){
   const ch=t.closest('[data-chime]'); if(ch){ S.chime=ch.dataset.chime; $$('[data-chime]').forEach(r=>r.querySelector('.v').innerHTML=S.chime===r.dataset.chime?IC.check(28):''); $$('[data-chv]').forEach(x=>x.textContent=S.chime); return; }
   const gon=t.closest('[data-go]'); if(gon){ const id=gon.dataset.go; if(dyn(id)) push(id); return; }
   const pk=t.closest('[data-pin]'); if(pk){ pinKey(pk.dataset.pin); return; }
+  if(S.open==='pf'){ clearInterval(pfT); closeOv(); setTab('home'); return; }
   if(S.open==='sv' && !t.closest('.rh')){ if(svSw){ svSw=false; return; } svSlide(false); return; }
   const pp=t.closest('[data-pop]'); if(pp){ openPop(pp.dataset.pop, pp); return; }
   if(!t.closest('#pop')) closePop();
@@ -1063,7 +1072,7 @@ function build(){
   $('#live').addEventListener('pointerup',e=>{ const p=UI.loc(e); if(sx!=null&&p&&p.x-sx>120) closeOv(); sx=null; });
   document.addEventListener('touchstart',()=>{}, {passive:true});
 }
-/* Fast Pitch's Modes buttons drive the screen: Disarmed, Armed Away, Panic, Alarm, Cameras, Always On */
+/* Fast Pitch's Modes buttons drive the screen: Disarmed, Armed Away, Panic, Alarm, Cameras, Always On, Photo Frame */
 /* ---- corner menu: rearrange / show-hide devices ---- */
 const HID={}; let ED=null, ORDER=DEVS.map(d=>d[0]); const BIG=new Set();
 const GX0=658, GS=318, TS=286, tileOf=k=>$(`#hm .tl[data-dev=${k}]`);
@@ -1162,7 +1171,7 @@ function swipes(){ const sv=$('#sv'), dk=$('#dk'); let G=null;
     setTimeout(()=>{ if(go) svPage(g.mode); [inc,out].forEach(clr); svCycle(); },500); };
   window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
   dk.querySelector('.edgeL').addEventListener('click',e=>{ e.stopPropagation(); if(!svSw&&!S.open) svSlide(true); }); }
-function demo(m){ cmClose(); edEnd(false); clearTimeout(pdT); clearInterval(svT); clearInterval(cdT); $('#arm').classList.remove('cd'); scr.classList.remove('set'); closeOv(); closePop();
+function demo(m){ clearInterval(pfT); cmClose(); edEnd(false); clearTimeout(pdT); clearInterval(svT); clearInterval(cdT); $('#arm').classList.remove('cd'); scr.classList.remove('set'); closeOv(); closePop();
   const home=()=>{ setTab('home'); $('#hm').scrollTo({left:0}); };
   if(m===0){ S.alarm=false; S.arm='dis'; if(S.garage==='open'){ S.garage='closed'; const g=$('#gB'); $('#gT').textContent='Closed'; g.querySelector('.ico').innerHTML=ICX.garage(44); g.classList.remove('on'); } renderArm(); home(); }
   else if(m===1){ S.alarm=false; S.arm='away'; renderArm(); home(); }
@@ -1170,6 +1179,7 @@ function demo(m){ cmClose(); edEnd(false); clearTimeout(pdT); clearInterval(svT)
   else if(m===3){ S.arm='away'; renderArm(); home(); alarm('The front door was opened.'); }
   else if(m===4){ S.alarm=false; renderArm(); home(); openPD(); }
   else if(m===5){ S.alarm=false; renderArm(); home(); openSV(true); }
+  else if(m===6){ S.alarm=false; renderArm(); home(); openPF(); }
   poke(); }
 return { build, S, led, demo, alarm, loc:(e)=>({x:e.offsetX,y:e.offsetY}) };
 })();

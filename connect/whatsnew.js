@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-07', t: 'Smart Hub Photo Frame', s: 'Smart Hub Pro 2 > Modes has a Photo Frame button: the always-on display shows the family\'s own photos. New lifestyle photos in the Overview too.', go: 'pitch:hub/modes' },
   { d: '2026-12-07', t: 'Far-Field Mic demo', s: 'Outdoor Camera Pro > Highlights has a Far-Field Mic tab: a real clip, with sound, of the camera hearing someone clearly from the end of the driveway.', go: 'pitch:ocp/feat' },
   { d: '2026-12-07', t: 'Make the side bar yours', s: 'Hold any icon in the side bar for 2 seconds: the icons wiggle, drag them into your order or tap - to take one off. Everything you take off waits under More.' },
   { d: '2026-12-05', t: 'Forum notifications', s: 'Notifications has a Forum pill: answers to your questions, replies, upvotes and new questions. Turn each kind on or off in Settings.', go: 'shp:ann' },
