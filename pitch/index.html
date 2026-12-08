@@ -4920,8 +4920,13 @@ $$('.hcat .ht[data-k=shp2]').forEach(t=>{ if(t.querySelector('img[src*="scr.webp
 
 /* ===== Product photo galleries ===== */
 IP.gal='<rect x="6.5" y="3.5" width="14" height="11" rx="2"/><path d="M3.5 7.5v10a2 2 0 0 0 2 2h11"/><path d="M20.5 11.5l-3.5-3.5-6.5 6.5"/>'; NLAB.gal='Gallery';
-{ const GN={ocp:7,hub:14,icp:7,dbcp:7,lock:9,therm:4,garage:4};
-  const html=k=>`<div class="gal" data-t="gal" data-gal="${k}"><div class="gal-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${i}.webp?v=196" alt="" loading="${i?'lazy':'eager'}" decoding="async"></figure>`).join('')}</div><div class="gal-dots">${Array.from({length:GN[k]},(_,i)=>`<i class="${i?'':'on'}" data-gi="${i}"></i>`).join('')}</div></div>`;
+{ /* Smart Hub gallery: a fresh random order each time Fast Pitch opens, the five Photo Frame shots (hub_9..13) spread evenly through it */
+  const GO={hub:(()=>{ const sh=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+    const o=sh([0,1,2,3,4,5,6,7,8]), n=sh([9,10,11,12,13]), N=14, at=new Set(n.map((_,j)=>Math.floor((j+.5)*N/n.length))), out=[];
+    for(let i=0;i<N;i++) out.push(at.has(i)?n.shift():o.shift()); return out; })()};
+  const GI=(k,i)=>GO[k]?GO[k][i]:i;
+  const GN={ocp:7,hub:14,icp:7,dbcp:7,lock:9,therm:4,garage:4};
+  const html=k=>`<div class="gal" data-t="gal" data-gal="${k}"><div class="gal-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${GI(k,i)}.webp?v=196" alt="" loading="${i?'lazy':'eager'}" decoding="async"></figure>`).join('')}</div><div class="gal-dots">${Array.from({length:GN[k]},(_,i)=>`<i class="${i?'':'on'}" data-gi="${i}"></i>`).join('')}</div></div>`;
   const wire=g=>{ const tr=g.querySelector('.gal-tr'), ds=g.querySelectorAll('.gal-dots i'); let t;
     tr.addEventListener('scroll',()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(()=>{ const i=Math.round(tr.scrollLeft/tr.clientWidth); ds.forEach((d,j)=>d.classList.toggle('on',j===i)); }); },{passive:true});
     g.querySelector('.gal-dots').addEventListener('click',e=>{ const d=e.target.closest('[data-gi]'); if(d) tr.scrollTo({left:+d.dataset.gi*tr.clientWidth,behavior:'smooth'}); }); };
@@ -4932,7 +4937,7 @@ IP.gal='<rect x="6.5" y="3.5" width="14" height="11" rx="2"/><path d="M3.5 7.5v1
     const t=L.firstElementChild; t.style.transition=anim?'transform .5s cubic-bezier(.22,1,.36,1)':'none'; t.style.transform=`translate3d(${(1-p)*W}px,0,0)`;
     const i=Math.round(Math.max(0,Math.min(n,p))); h.querySelectorAll('.hg-dots i').forEach((d,j)=>d.classList.toggle('on',j===i)); h.classList.toggle('hg-away',p>.5); };
   const hgAdd=(box,k)=>{ if(!box||!GN[k]) return; const h=box.querySelector(':scope>[data-t=hero]'); if(!h||h.querySelector(':scope>.hgl')) return;
-    h.insertAdjacentHTML('beforeend',`<div class="hgl" data-n="${GN[k]}"><div class="hgl-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${i}.webp?v=196" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div></div><div class="hg-dots">${Array.from({length:GN[k]+1},(_,i)=>`<i class="${i?'':'on'}" data-hgi="${i}"></i>`).join('')}</div>`);
+    h.insertAdjacentHTML('beforeend',`<div class="hgl" data-n="${GN[k]}"><div class="hgl-tr">${Array.from({length:GN[k]},(_,i)=>`<figure><img src="assets/gal/${k}_${GI(k,i)}.webp?v=196" alt="" loading="lazy" decoding="async"></figure>`).join('')}</div></div><div class="hg-dots">${Array.from({length:GN[k]+1},(_,i)=>`<i class="${i?'':'on'}" data-hgi="${i}"></i>`).join('')}</div>`);
     h.classList.add('hgw'); hgSet(h,0,false);
     if(h.__hgBound) return; h.__hgBound=1; let d=null;
     h.addEventListener('pointerdown',e=>{ if(e.target.closest('.hg-dots')) return; d={x:e.clientX,y:e.clientY,t:Date.now(),p0:h.__hp||0,axis:null,sc:h.getBoundingClientRect().width/h.offsetWidth}; },{passive:true});
