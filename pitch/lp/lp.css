@@ -99,11 +99,9 @@
 #stage.phl #dbGrid .dbcard .nm .dbbadge{margin-bottom:6px}
 #stage.phl #dbGrid .dbc-vs{left:560px}
 /* compare views: heading row tighter, clips side by side (cmxFit), readable list and labels */
-#stage.phl .cmx{top:40px!important;bottom:84px}
+#stage.phl .cmx{top:40px!important;bottom:140px}   /* (the list stays clear of the section bar) */
 #stage.phl .cmx-h{font-size:52px}
 #stage.phl .cmx-hd .dbback{height:56px;font-size:19px}
-#stage.phl button.cmx-li{font-size:20px;min-height:60px}
-#stage.phl .cmx-win>b{font-size:28px;margin-bottom:12px}
 #stage.phl .cmx-l{font-size:16px;height:36px}
 /* Outdoor compare picker: same frame as the Doorbell one, eight cards in four short rows */
 #stage.phl .ocpk h2{left:62px;top:40px;font-size:46px}
