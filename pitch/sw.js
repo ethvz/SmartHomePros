@@ -34,6 +34,14 @@ async function rangeFrom(res, req) {
   });
 }
 
+/* A clip not stored yet: its Range requests go straight to the network so it starts at once (waiting for the whole file before
+   answering, once per request, made the camera comparisons slow to start), and one copy of the whole file is stored in the background. */
+const filling = new Map();
+function fillLater(c, plain) {
+  if (filling.has(plain.url)) return filling.get(plain.url);
+  return filling.set(plain.url, fetch(plain).then(r => r && r.ok ? c.put(plain, r) : 0).catch(() => {}).finally(() => filling.delete(plain.url))).get(plain.url);
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -64,6 +72,11 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     const plain = new Request(req.url, { headers: {} });
     let hit = await c.match(plain);
+    if (!hit && req.headers.get('range')) {
+      try { const r = await fetch(req); if (r && (r.status === 206 || r.ok)) { e.waitUntil(fillLater(c, plain)); return r; } } catch (err) {}
+      hit = await c.match(bare(req.url), { ignoreSearch: true });
+      return hit ? rangeFrom(hit, req) : Response.error();
+    }
     if (!hit) {
       try {
         const r = await fetch(plain);

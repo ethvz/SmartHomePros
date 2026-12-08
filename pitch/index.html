@@ -1340,7 +1340,8 @@ button.cmx-li .dbci svg{width:12px;height:12px}
 .cmx-vids{display:flex;flex-direction:column;gap:16px}
 .cmx-v{position:relative;overflow:hidden;border-radius:22px;background:#111;flex:none}
 .cmx-v video{position:absolute;max-width:none;object-fit:fill;opacity:0;transition:opacity .4s}.cmx-v video.rdy{opacity:1}
-.cmx.pf .cmx-v>video{visibility:hidden;transition:opacity .4s,visibility 0s .36s}   /* a proof is up: the full comparison clips can never show through it (iOS paints a playing video over its siblings) */
+.cmx-v canvas.cmx-m{position:absolute;max-width:none;opacity:0;transition:opacity .4s}.cmx-v canvas.cmx-m.rdy{opacity:1}
+.cmx.pf .cmx-v>canvas.cmx-m,.cmx.pf .cmx-v>video{visibility:hidden;transition:opacity .4s,visibility 0s .36s}   /* a proof is up: the full comparison clips can never show through it (iOS paints a playing video over its siblings) */
 .cmx-l{position:absolute;left:14px;top:14px;height:34px;padding:0 15px;border-radius:17px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#fff}
 .cmx-v:first-child .cmx-l::before{content:'';width:8px;height:8px;border-radius:50%;background:rgb(5,229,175)}
 body.wcOn #barRight,body.wcOn #bar #hmode{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
@@ -3207,12 +3208,20 @@ function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', v=OC.hist, I=
    picture (CMXC: x, y, w, h in source pixels, measured so no beige band, label pill or white gutter shows), the lower copy kept in step */
 const CMXC={oc:{W:1600,H:496,v:[6,80,780,410],c:[812,80,780,410]},db:{W:1240,H:592,v:[3,3,586,585],c:[651,3,586,585]}};
 function cmxCrop(v,r,W,H){ const s=v.style; s.width=(W/r[2]*100)+'%'; s.height=(H/r[3]*100)+'%'; s.left=(-r[0]/r[2]*100)+'%'; s.top=(-r[1]/r[3]*100)+'%'; }
-function cmxSet(x,kind,u,poster){ const C=CMXC[kind], [a,b]=x.querySelectorAll('.cmx-v video'); [[a,C.v],[b,C.c]].forEach(([v,r])=>cmxCrop(v,r,C.W,C.H));
-  [a,b].forEach(v=>{ if(!v.__pg){ v.__pg=1; v.addEventListener('play',()=>{ if(x.classList.contains('pf')) v.pause(); }); }   /* while a proof is up, nothing may resume the full comparison */
-    if(v.__src===u) return; v.__src=u; if(poster){ v.poster=poster; v.classList.add('rdy'); } else { v.removeAttribute('poster'); v.classList.remove('rdy'); v.addEventListener('playing',()=>v.classList.add('rdy'),{once:true}); } v.src=u; });
-  if(!b.__sync){ b.__sync=1; const f=()=>{ if(Math.abs(b.currentTime-a.currentTime)>.1){ try{ b.currentTime=a.currentTime; }catch(e){} } if(a.paused!==b.paused) a.paused?b.pause():b.play().catch(()=>{}); };
-    ['play','pause','seeked','timeupdate'].forEach(ev=>a.addEventListener(ev,f)); }
-  cmxFit(x); }
+/* one decoder for both boxes: the lower box is a canvas that paints every frame of the upper video (one download, always in step;
+   two videos kept together by seeking stuttered and loaded the clip twice on iPad) */
+function cmxDraw(a){ const cv=a.__mir; if(!cv||a.readyState<2||!a.videoWidth) return; try{ cv.getContext('2d').drawImage(a,0,0,cv.width,cv.height); cv.classList.add('rdy'); }catch(e){} }
+function cmxMirror(a,cv){ a.__mir=cv; if(a.__mirOn){ cmxDraw(a); if(!a.paused&&!a.__mf) a.__ml(); return; } a.__mirOn=1;
+  const loop=a.__ml=()=>{ a.__mf=0; if(!a.__mir) return; cmxDraw(a); if(!a.paused&&!a.ended) a.__mf=a.requestVideoFrameCallback?a.requestVideoFrameCallback(loop):requestAnimationFrame(loop); };
+  ['play','playing'].forEach(ev=>a.addEventListener(ev,()=>{ if(!a.__mf) loop(); })); ['loadeddata','seeked','pause'].forEach(ev=>a.addEventListener(ev,()=>cmxDraw(a))); loop(); }
+function cmxCanvas(W,H,still){ const cv=document.createElement('canvas'); cv.className='cmx-m'; cv.width=W; cv.height=H; cv.setAttribute('aria-hidden','true');
+  if(still){ const im=new Image(); im.onload=()=>{ if(!cv.classList.contains('rdy')){ try{ cv.getContext('2d').drawImage(im,0,0,W,H); cv.classList.add('rdy'); }catch(e){} } }; im.src=still; } return cv; }
+function cmxSet(x,kind,u,poster){ const C=CMXC[kind], [a,b]=x.querySelectorAll('.cmx-v video'); b.hidden=true; b.removeAttribute('src');
+  let cv=b.parentNode.querySelector('canvas.cmx-m'); if(!cv||cv.__u!==u){ const n=cmxCanvas(C.W,C.H,poster); n.__u=u; if(cv) cv.replaceWith(n); else b.after(n); cv=n; }
+  cmxCrop(a,C.v,C.W,C.H); cmxCrop(cv,C.c,C.W,C.H);
+  if(!a.__pg){ a.__pg=1; a.addEventListener('play',()=>{ if(x.classList.contains('pf')) a.pause(); }); }   /* while a proof is up, nothing may resume the full comparison */
+  if(a.__src!==u){ a.__src=u; if(poster){ a.poster=poster; a.classList.add('rdy'); } else { a.removeAttribute('poster'); a.classList.remove('rdy'); a.addEventListener('playing',()=>a.classList.add('rdy'),{once:true}); } a.src=u; }
+  cmxMirror(a,cv); cmxFit(x); }
 function cmxVids(x){ return x?[...x.querySelectorAll('.cmx-v>video')]:[]; }   /* the main clips only, never a proof's own video */
 function cmxPause(x){ cmxVids(x).forEach(v=>{ v.__k=v.__u; v.__u=''; v.pause(); }); }
 function cmxPlay(x,k){ cmxVids(x).forEach(v=>{ v.__u=k||v.__k||v.__u; if(v.__u&&x.closest('[data-vis="1"]')) v.play().catch(()=>{}); }); }
@@ -3248,15 +3257,14 @@ function cmxProof(x,still,clip,alt){
   if(!still){ x.classList.remove('pf','pfw'); cmxPlay(x); return; }
   if(!x.classList.contains('pf')) cmxPause(x); x.classList.add('pf');   /* (pause once: a second pause would forget which clip to resume) */
   const key=still.replace(/^assets\//,'').replace(/\.webp.*$/,''), c=PFC[key]; x.classList.toggle('pfw',!c);
-  const mk=()=>{ if(clip){ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto'; v.poster=still; v.src=clip; v.setAttribute('aria-label',alt); return v; }
+  const mk=()=>{ if(clip){ const v=document.createElement('video'); v.className='rdy'; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto'; v.poster=still; v.src=clip; v.setAttribute('aria-label',alt); return v; }
     const i=new Image(); i.src=still; i.alt=alt; i.draggable=false; return i; };
   const add=[];
   if(c){ x.querySelectorAll('.cmx-v').forEach((b,i)=>{ const p=document.createElement('div'); p.className='cmx-p'; const cc=document.createElement('div'); cc.className='cmx-pc';
-      cc.__r=c[2+i]; cc.__W=c[0]; cc.__H=c[1]; cc.appendChild(mk()); { const k=new Image(); k.src='assets/'+key+'_m.png?v=1'; k.alt=''; k.draggable=false; k.className='cmx-pm'; cc.appendChild(k); }   /* covers the picture's white margins in the box colour, so call-outs that hang outside the footage stay whole */ p.appendChild(cc); b.appendChild(p); add.push(p); pfPlace(cc); }); }
+      cc.__r=c[2+i]; cc.__W=c[0]; cc.__H=c[1]; cc.appendChild(clip&&i?cmxCanvas(c[0],c[1],still):mk()); { const k=new Image(); k.src='assets/'+key+'_m.png?v=1'; k.alt=''; k.draggable=false; k.className='cmx-pm'; cc.appendChild(k); }   /* covers the picture's white margins in the box colour, so call-outs that hang outside the footage stay whole */ p.appendChild(cc); b.appendChild(p); add.push(p); pfPlace(cc); }); }
   else { const p=document.createElement('div'); p.className='cmx-p cmx-pw'; p.appendChild(mk()); x.querySelector('.cmx-vids').appendChild(p); add.push(p); }
   const vv=add.map(p=>p.querySelector('video')).filter(Boolean);
-  if(vv.length){ const a=vv[0], b=vv[1]; if(b){ const f=()=>{ if(Math.abs(b.currentTime-a.currentTime)>.1){ try{ b.currentTime=a.currentTime; }catch(e){} } if(a.paused!==b.paused) a.paused?b.pause():b.play().catch(()=>{}); };
-      ['play','pause','seeked','timeupdate'].forEach(ev=>a.addEventListener(ev,f)); } vv.forEach(v=>v.play().catch(()=>{})); }
+  if(vv.length){ const cv=add[1]&&add[1].querySelector('canvas.cmx-m'); if(cv) cmxMirror(vv[0],cv); vv.forEach(v=>v.play().catch(()=>{})); }
   requestAnimationFrame(()=>requestAnimationFrame(()=>add.forEach(p=>p.classList.add('on')))); }
 /* the list: which row is chosen, the explanation under it, and the column scrolled so the explanation shows */
 function cmxPick(x,i,html){ if(!x) return; const win=x.querySelector('.cmx-win'), why=x.querySelector('.cmx-why');
