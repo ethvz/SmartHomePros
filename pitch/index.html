@@ -3613,7 +3613,7 @@ const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['
  ['simpli','SimpliSafe','SimpliSafe Video Doorbell Pro','wired',['Wider field of view (FOV)','More detail at night','Softer contrast & accurate color representation','Earlier recording']],
  ['wyze','Wyze','Wyze Wired Video Doorbell V2','wired',['Wider field of view (FOV)','Sharper image','Softer contrast & accurate color representation','Balanced IR night vision']],
  ['nest','Nest','Nest Doorbell (wired, 3rd Gen)','wired',['Wider field of view (FOV)','Fewer dark blind spots and bright image','Color accuracy']]];
-const DBV='?v=56';
+const DBV='?v=62';
 /* Why We Win cards per competitor, pill by pill (title, bold-lead bullets, footnote); the frames are assets/db/cw_<k>_<i>.webp */
 const DBF1='Images are the first frames of each of the videos with detection sensitivity set to medium on both devices, and no detection zone specified.', DBF2='These images have been cropped to emphasize a specific area.';
 const DBK={
@@ -5305,7 +5305,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
 /* Instant video switching: each product page's clips are pulled into memory when the page opens, and any video
    pointed at one of them plays from memory (no network/disk wait). Keeps the two most recent pages' clips. */
 /* VGV: bump whenever a clip listed here changes, or iPads keep playing the copy stored under the old version */
-{ const VGV='?v=61', VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/ph8.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
+{ const VGV='?v=62', VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/ph8.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
   const key=u=>{ try{ return new URL(u,location.href).pathname.replace(/^.*?(assets\/)/,'assets/'); }catch(e){ return u; } };
   const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
   Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },
@@ -5590,7 +5590,7 @@ window.DBCH=(()=>{ const D={"secs": [["Standard chimes", 5], ["April Fools’", 
    [['chip'],'Smart Processing','Next Level Processing','A dedicated on-board chip processes video fast, so alerts arrive sooner.','chipz',2],
    [['sliders'],'Customize Everything','Make It Yours','Set zones, alerts and schedules so you only hear about what matters.',null,7],
    [['hub'],'View on Smart Hub','Answer at Your Smart Hub','See and talk to visitors right from the Smart Hub inside your home.',null,'hub']];
-  let m=0, cv=null; const V='?v=55';
+  let m=0, cv=null; const V='?v=62';
   const L=$('#dbmList'), card=$('#dbmCard'), pv=$('#dbmPv'), pv2=$('#dbmPv2'), hv=$('#dbmHv'), ph=$('#dbmPhone'), hb=$('#dbmHub'), H=$('#dbmH');
   L.innerHTML=M.map(([ic,t],i)=>`<button class="${i?'':'on'}" data-dbm="${i}">${LSV(ic[0],28,ic[1]||'')}<span>${t}</span></button>`).join('');
   card.innerHTML=['lens','speaker','redring','blue34','whitering','scanz','sdz','chipz'].map(k=>`<img class="rr" src="assets/dbr/${k}.webp?v=277" alt="" data-fv="${k}">`).join('')+`<img src="assets/dbr/red34.webp?v=270" alt="" data-fv="d" class="dflt rr">`;

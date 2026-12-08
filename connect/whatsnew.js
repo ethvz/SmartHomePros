@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-08', t: 'Doorbell highlights with sound', s: 'Doorbell Camera Pro > Highlights: HDR, 2-Way Talk, Smart Deter, Package Detect, 24/7 Playback, Light Integration and Customize play the new clips with their sound.', go: 'pitch:dbcp/feat' },
   { d: '2026-12-08', t: 'Highlights with sound', s: 'Outdoor Camera Pro > Highlights: 4K HDR, 24/7 Playback, Zoom, Smart Deter, Vehicle Detection and 2-Way Talk now play the new clips with their sound.', go: 'pitch:ocp/feat' },
   { d: '2026-12-07', t: 'Scan to download the app', s: 'The Vivint App page has a QR button next to share: App Store and Google Play codes a customer can scan right off your screen.', go: 'pitch:app' },
   { d: '2026-12-07', t: 'Smart Hub Photo Frame', s: 'Smart Hub Pro 2 > Modes has a Photo Frame button: the always-on display shows the family\'s own photos. New lifestyle photos in the Overview too.', go: 'pitch:hub/modes' },
