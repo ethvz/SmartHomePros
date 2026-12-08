@@ -5921,7 +5921,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); return; }
     const port=clip===7; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=56`;
+    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=57`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
