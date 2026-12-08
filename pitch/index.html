@@ -6921,48 +6921,45 @@ html body #bar #hmode i,html.pp body #bar #hmode i,html body #tourBack.fm i,html
 html body #bar #hmode button.on,html.pp body #bar #hmode button.on,html body.hd3 #bar #hmode button.on{color:#05E5AF!important}
 </style>
 <style id="pEbCss">
-/* product pages (iPad / Duo): the product-name eyebrow leaves the header and rests right above the section's headline (pEb) */
+/* product pages (iPad / Duo): the product-name eyebrow leaves the header and sits at the top of the page, scrolling with it (pEb) */
 html:not(.pp) #stage:not(.phl) #screen:has(:is(#p-ocp,#p-dbcp,#p-hub,#p-therm,#p-prod).on) #gTitle span{opacity:0!important}
 #pEb{position:absolute;left:0;top:0;z-index:7;pointer-events:none;white-space:nowrap;font-size:14px;line-height:16px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--vg);
- text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .3s ease;will-change:transform}
+ text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);opacity:0;transition:opacity .3s ease}
 #pEb.snap{transition:opacity .3s ease}
 #pEb.on{opacity:1}
 html.pp #pEb,#stage.phl #pEb{display:none}
+html .lpage>#pEb{width:auto!important;height:auto!important;margin:0!important;padding:0!important;opacity:0;scroll-snap-align:none!important}
+html .lpage>#pEb.on{opacity:1}
 </style>
 <script>
-/* product-name eyebrow: pinned on screen while the page scrolls; when a section lands it glides to just above that section's headline
-   and stays there. A section that already has its own eyebrow shows only that one; a section with no headline keeps it in the header slot.
-   Upright iPad / opened Duo: not shown. */
+/* product-name eyebrow: sits once at the top of the product page, right above the first section's headline (or in the header slot
+   when it has none), inside the scrolling page, so it scrolls away with it like any other text (owner, Dec 7 2026: not pinned).
+   A first section that already has its own eyebrow shows only that one. Upright iPad / opened Duo: not shown. */
 (function(){ const IDS=['p-ocp','p-dbcp','p-hub','p-therm','p-prod']; const scr=document.querySelector('#screen'); if(!scr) return;
   const el=document.createElement('div'); el.id='pEb'; scr.appendChild(el);
-  const names={}; let shown=false, lastKey='', t1=0, t2=0, slot=null;
+  const names={}; let shown=false, t1=0, t2=0;
   const vis=e=>{ const b=e.getBoundingClientRect(); if(b.width<2||b.height<2) return null; const c=getComputedStyle(e); if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.05) return null; return b; };
-  const hide=()=>{ shown=false; el.classList.remove('on'); };
+  const hide=()=>{ shown=false; if(el.classList.contains('on')) el.classList.remove('on'); };
   function place(){ const pg=IDS.map(i=>document.getElementById(i)).find(x=>x&&x.classList.contains('on'));
-    const st=document.querySelector('#stage'); if(!pg||document.documentElement.classList.contains('pp')||(st&&st.classList.contains('phl'))){ lastKey=''; return hide(); }
+    const st=document.querySelector('#stage'); if(!pg||document.documentElement.classList.contains('pp')||(st&&st.classList.contains('phl'))) return hide();
+    if(document.documentElement.classList.contains('ipp')) return hide();
     const lp=pg.querySelector('.lpage'); if(!lp) return hide();
-    const g=document.querySelector('#gTitle span'); if(g&&g.textContent.trim()) names[pg.id]=g.textContent.trim(); const name=names[pg.id]; if(!name) return hide(); const key=pg.id+'|'+name;
-    const sb=scr.getBoundingClientRect(), k=sb.width/scr.offsetWidth||1, vb=lp.getBoundingClientRect(), cy=vb.top+vb.height/2;
-    if(g){ const gb=g.getBoundingClientRect(); if(gb.width>2) slot={x:(gb.left-sb.left)/k,y:(gb.top+gb.height/2-sb.top)/k-8}; }
-    /* upright iPad and opened Duo (html.ipp): no product name at all (owner, Dec 6 2026) */
-    if(document.documentElement.classList.contains('ipp')){ lastKey=''; return hide(); }
-    let sec=null, best=1e9; pg.querySelectorAll('.otab,.psec').forEach(t=>{ const b=t.getBoundingClientRect(); if(b.height<2) return; const d=cy<b.top?b.top-cy:cy>b.bottom?cy-b.bottom:0; if(d<best){ best=d; sec=t; } });
-    if(!sec) return hide();
-    let H=null, hb=null;
-    for(const h of sec.querySelectorAll('h1,h2')){ const b=vis(h); if(b&&b.bottom>vb.top&&b.top<vb.bottom&&b.left<vb.right&&b.right>vb.left){ H=h; hb=b; break; } }
-    let x,y,own=false;
-    if(H){ /* an eyebrow of its own: small spaced capitals sitting just above the headline */
-      for(const e of sec.querySelectorAll('div,span,p,b,i,small')){ if(e.childElementCount||!e.textContent.trim()) continue; const c=getComputedStyle(e); if(c.textTransform!=='uppercase'||parseFloat(c.letterSpacing)<1.4) continue;
-        const b=vis(e); if(!b) continue; if(b.bottom>hb.top-70*k&&b.bottom<hb.top+6*k&&b.left<hb.right&&b.right>hb.left&&b.height<30*k){ own=true; break; } }
-      const ta=getComputedStyle(H).textAlign; el.textContent=name;
-      x=(hb.left-sb.left)/k; if(ta==='center') x=(hb.left+hb.width/2-sb.left)/k-el.offsetWidth/2; y=(hb.top-sb.top)/k-12-16; if(y<8) y=8; }
-    else if(slot){ x=slot.x; y=slot.y; el.textContent=name; } else return hide();
-    if(own) return hide();
-    const snap=!shown||key!==lastKey; lastKey=key;
-    el.classList.toggle('snap',snap); el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
-    if(snap) void el.offsetWidth; shown=true; el.classList.add('on'); }
+    const g=document.querySelector('#gTitle span'); if(g&&g.textContent.trim()) names[pg.id]=g.textContent.trim(); const name=names[pg.id]; if(!name) return hide();
+    const sec=[...lp.children].find(t=>t.matches('.otab,.psec')&&t.getBoundingClientRect().height>=2); if(!sec) return hide();
+    const lb=lp.getBoundingClientRect(), k=lb.width/(lp.offsetWidth||1)||1, cy=v=>(v-lb.top)/k+lp.scrollTop, cx=v=>(v-lb.left)/k+lp.scrollLeft;
+    const secTop=cy(sec.getBoundingClientRect().top);
+    let H=null, hb=null; for(const h of sec.querySelectorAll('h1,h2')){ const b=vis(h); if(b){ H=h; hb=b; break; } }
+    if(el.parentNode!==lp) lp.appendChild(el); if(el.textContent!==name) el.textContent=name;
+    let x,y;
+    if(H){ for(const e of sec.querySelectorAll('div,span,p,b,i,small')){ if(e.childElementCount||!e.textContent.trim()) continue; const c=getComputedStyle(e); if(c.textTransform!=='uppercase'||parseFloat(c.letterSpacing)<1.4) continue;
+        const b=vis(e); if(!b) continue; if(b.bottom>hb.top-70*k&&b.bottom<hb.top+6*k&&b.left<hb.right&&b.right>hb.left&&b.height<30*k) return hide(); }
+      x=cx(hb.left); if(getComputedStyle(H).textAlign==='center') x=cx(hb.left+hb.width/2)-el.offsetWidth/2; y=Math.max(secTop+8,cy(hb.top)-12-16); }
+    else if(g){ const gb=g.getBoundingClientRect(); if(gb.width<2) return hide(); x=(gb.left-lb.left)/k; y=secTop+(gb.top+gb.height/2-lb.top)/k-8; }
+    else return hide();
+    const tf='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; if(el.style.transform!==tf) el.style.transform=tf;
+    shown=true; if(!el.classList.contains('on')) el.classList.add('on'); }
   const later=()=>{ clearTimeout(t1); clearTimeout(t2); t1=setTimeout(place,140); t2=setTimeout(place,760); };
-  document.addEventListener('scroll',later,true); addEventListener('resize',later); addEventListener('hashchange',()=>{ hide(); later(); });
+  addEventListener('resize',later); addEventListener('hashchange',()=>{ hide(); later(); });
   new MutationObserver(later).observe(scr,{subtree:true,attributes:true,attributeFilter:['class']});
   new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   window.__pEb=place; later();
