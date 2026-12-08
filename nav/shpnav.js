@@ -1281,7 +1281,7 @@
         else { st.busy = false; st.need = true; paint(); if (!was) autoGo(); }
       }
     };
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); go(); });
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (st.busy) { close(); embOpen('appset'); return; } go(); });   /* while downloading: the Dashboard's Settings (Offline downloads) over the app */
     if (!OK || window.__shpnDlTest) return;
     navigator.serviceWorker.addEventListener('message', function (e) { dlMsg(e.data); });
     navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();

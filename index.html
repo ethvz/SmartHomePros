@@ -2197,7 +2197,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=152b91d5">
+<link rel="stylesheet" href="nav/shpnav.css?v=d4b1f347">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2425,7 +2425,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var l = null; try { l = localStorage.getItem('shpc_last'); } catch (e) {} document.getElementById('stLast').textContent = NAMES[l] ? 'Right now: ' + NAMES[l] : 'Whichever app you had open'; }
   function open() { paint(); paintTh(); sh.classList.add('on'); setTimeout(function () { var c = sh.querySelector('.opt[aria-checked="true"]'); (c || sh.querySelector('.x')).focus(); }, 50); }
   function close() { sh.classList.remove('on'); document.querySelector('.gear').focus(); }
-  window.shpcSettings = function () { open(); refreshDl(); };
+  window.shpcSettings = function () { open(); refreshDl(); if (OK && AUTO_ON() && navigator.onLine) { clearTimeout(autoDl._n); autoDl._n = setTimeout(autoNext, 1500); } };
   sh.querySelector('.x').addEventListener('click', close); sh.querySelector('.scrim').addEventListener('click', close);
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('on')) { close(); } });
   sh.querySelectorAll('.opt[data-v]').forEach(function (o) { o.addEventListener('click', function () { try { localStorage.setItem('shpc_launch', o.dataset.v); } catch (e) {} paint(); }); });
@@ -2445,7 +2445,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       if (!OK) t = 'Available in the Home Screen app';
       else if (d.st === 'busy') { t = 'Downloading…'; p = Math.round(d.f * 100) + '%'; }
       else if (d.st === 'ready') t = 'Ready offline';
-      else if (d.st === 'update') t = AUTO_ON() ? 'Update waiting for WiFi' : 'Update ready. Tap to save';
+      else if (d.st === 'update') t = !AUTO_ON() ? 'Update ready. Tap to save' : navigator.onLine ? 'Update ready. Saving on its own' : 'Update saves once you are online';
       else if (d.st === 'error') t = 'Download failed. Tap to try again';
       else t = AUTO_ON() ? 'Saves on its own' : 'Tap to download';
       r.className = 'dlrow' + (d.st === 'busy' ? ' busy' : d.st === 'ready' ? ' ready' : '');
@@ -2478,7 +2478,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     ['pitch', 'recruit'].forEach(function (k) { navigator.serviceWorker.getRegistration(k + '/').then(function (r) { if (r && r.scope.indexOf('/' + k + '/') > 0) ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' }); }); });
   }
   function start(k) {
-    if (!navigator.onLine) { toast('Connect to WiFi to download'); return; }
+    if (!navigator.onLine) { toast('Connect to the internet to download'); return; }
     if (D[k].st === 'ready' || D[k].st === 'busy') return;
     D[k].st = 'busy'; D[k].f = 0; paintDl();
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
@@ -3685,10 +3685,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=49" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
-<script src="connect/poc/shp-poc.js?v=47" defer></script>
+<script src="connect/poc/shp-poc.js?v=48" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=152b91d5" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=d4b1f347" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

@@ -1526,6 +1526,7 @@
       if (gy) window.shpcEmbGy = gy;
       if (k === 'account') { if (!$('.pz-sh.on.acct')) { if ($('.gmenu.on')) window.shpcGear(); accountPage(); } }
       else if (k === 'settings') { if (!$('.gmenu.on')) window.shpcGear(); }
+      else if (k === 'appset') { if ($('.gmenu.on')) window.shpcGear(); if (!document.querySelector('.sheet.on') && window.shpcSettings) window.shpcSettings(); }   /* the side bar's download ring while it downloads */
       else if (k === 'feedback') { if (!$('.pz-sh.on.fbs')) { if ($('.gmenu.on')) window.shpcGear(); feedbackSheet(); } }
       else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
       else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: the Dashboard's own full pages */
