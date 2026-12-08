@@ -3267,7 +3267,14 @@ const PFC={"db/cw_arlo_0":[1400,713,[5,4,669,704],[726,4,669,693]],"db/cw_arlo_1
 function pfPlace(c){ const b=c.parentNode, r0=c.__r, t=Math.round(r0[3]*.09), r=[r0[0]+3,r0[1]+3+t,r0[2]-6,r0[3]-9-t],   /* (3px in from the measured edge: no hairline of the white gutter; the top 9% holds the picture's own VIVINT / brand tag, the box has its own) */ W=c.__W, H=c.__H, bw=b.clientWidth, bh=b.clientHeight, m=c.firstChild; if(!bw||!bh||!m) return;
   const ca=r[2]/r[3], ba=bw/bh, s=Math.abs(Math.log(ca/ba))<.25?Math.max(bw/r[2],bh/r[3]):Math.min(bw/r[2],bh/r[3]);   /* close in shape: fill the box; else show all of it */
   const cw=Math.min(bw,r[2]*s), ch=Math.min(bh,r[3]*s); Object.assign(c.style,{width:cw+'px',height:ch+'px',left:(bw-cw)/2+'px',top:(bh-ch)/2+'px'});
-  [...c.children].forEach(m=>Object.assign(m.style,{width:W*s+'px',height:H*s+'px',left:((cw-r[2]*s)/2-r[0]*s)+'px',top:((ch-r[3]*s)/2-r[1]*s)+'px'})); }
+  const il=(cw-r[2]*s)/2-r[0]*s, it=(ch-r[3]*s)/2-r[1]*s;
+  [...c.children].forEach(m=>Object.assign(m.style,{width:W*s+'px',height:H*s+'px',left:il+'px',top:it+'px'}));
+  /* overhang: the same picture, cut out, shown only below the footage's bottom edge (zoom call-outs that hang under the footage) */
+  const oh=c.__oh, o=c.__o; if(oh&&o){ const ox=(bw-cw)/2+il, oy=(bh-ch)/2+it, y0=r0[1]+r0[3], y1=o[1]>=y0-2?o[1]:H;   /* only the strip under this camera's footage, never the other camera's */
+    let x0=r0[0]-24, x1=r0[0]+r0[2]+24; if(o[1]<y0-2){ if(o[0]>=r0[0]+r0[2]-2) x1=Math.min(x1,o[0]); else if(o[0]+o[2]<=r0[0]+2) x0=Math.max(x0,o[0]+o[2]); }
+    const T=Math.max(oy+y0*s,(bh-ch)/2+ch)-1, B=oy+y1*s, L=ox+x0*s, Rr=ox+x1*s;
+    Object.assign(oh.style,{left:b.offsetLeft+'px',top:b.offsetTop+'px',width:bw+'px',height:bh+'px',clipPath:B>T+2?`inset(${T}px ${bw-Rr}px ${bh-B}px ${L}px)`:'inset(100%)'});
+    Object.assign(oh.firstChild.style,{width:W*s+'px',height:H*s+'px',left:ox+'px',top:oy+'px'}); } }
 function cmxProof(x,still,clip,alt){
   if(!x) return; const old=[...x.querySelectorAll('.cmx-p')]; old.forEach(e=>{ e.classList.remove('on'); e.classList.add('out'); e.querySelectorAll('video').forEach(v=>v.pause()); setTimeout(()=>e.remove(),400); });
   if(!still){ x.classList.remove('pf','pfw'); cmxPlay(x); return; }
@@ -3277,11 +3284,19 @@ function cmxProof(x,still,clip,alt){
     const i=new Image(); i.src=still; i.alt=alt; i.draggable=false; return i; };
   const add=[];
   if(c){ x.querySelectorAll('.cmx-v').forEach((b,i)=>{ const p=document.createElement('div'); p.className='cmx-p'; const cc=document.createElement('div'); cc.className='cmx-pc';
-      cc.__r=c[2+i]; cc.__W=c[0]; cc.__H=c[1]; cc.appendChild(clip&&i?cmxCanvas(c[0],c[1],still):mk()); { const k=new Image(); k.src='assets/'+key+'_m.png?v=1'; k.alt=''; k.draggable=false; k.className='cmx-pm'; cc.appendChild(k); }   /* covers the picture's white margins in the box colour, so call-outs that hang outside the footage stay whole */ p.appendChild(cc); b.appendChild(p); add.push(p); pfPlace(cc); }); }
-  else { const p=document.createElement('div'); p.className='cmx-p cmx-pw'; p.appendChild(mk()); x.querySelector('.cmx-vids').appendChild(p); add.push(p); }
+      cc.__r=c[2+i]; cc.__W=c[0]; cc.__H=c[1]; const pic=cc.appendChild(clip&&i?cmxCanvas(c[0],c[1],still):mk()); pfMask(pic,key);   /* the picture's white margins are cut away, so only footage and call-outs show */
+      const oh=document.createElement('div'); oh.className='cmx-p cmx-oh'; const oi=new Image(); oi.src=still; oi.alt=''; oi.draggable=false; pfMask(oi,key); oh.appendChild(oi); cc.__oh=oh; cc.__o=c[3-i]; x.querySelector('.cmx-vids').appendChild(oh); add.push(oh);
+      p.appendChild(cc); b.appendChild(p); add.push(p); pfPlace(cc); }); }
+  else { const p=document.createElement('div'); p.className='cmx-p cmx-pw'; const pic=p.appendChild(mk()); pfMask(pic,key,1); x.querySelector('.cmx-vids').appendChild(p); add.push(p); }
   const vv=add.map(p=>p.querySelector('video')).filter(Boolean);
   if(vv.length){ const cv=add[1]&&add[1].querySelector('canvas.cmx-m'); if(cv) cmxMirror(vv[0],cv); vv.forEach(v=>v.play().catch(()=>{})); }
-  requestAnimationFrame(()=>requestAnimationFrame(()=>add.forEach(p=>p.classList.add('on')))); }
+  /* show once the cut-out masks are in (never the white card behind them), or after 1.5 s at the latest */
+  const go=()=>{ if(go.d) return; go.d=1; add.forEach(p=>p.classList.add('on')); };
+  Promise.all([...new Set(add.flatMap(p=>[...p.querySelectorAll('[data-pk]')].map(e=>e.dataset.pk)))].map(pfMaskReady)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(go))); setTimeout(go,1500); }
+/* cut-out masks (_k.png: opaque over footage and call-outs, clear over the white card) */
+const PFK={}; const pfMaskReady=u=>PFK[u]||(PFK[u]=new Promise(res=>{ const i=new Image(); i.onload=i.onerror=()=>res(); i.src=u; }));
+function pfMask(el,key,contain){ const u='assets/'+key+'_k.png?v=1'; el.dataset.pk=u; pfMaskReady(u);
+  const st=el.style, sz=contain?'contain':'100% 100%'; st.webkitMaskImage=st.maskImage=`url("${u}")`; st.webkitMaskSize=st.maskSize=sz; st.webkitMaskRepeat=st.maskRepeat='no-repeat'; st.webkitMaskPosition=st.maskPosition='center'; }
 /* the list: which row is chosen, the explanation under it, and the column scrolled so the explanation shows */
 function cmxPick(x,i,html){ if(!x) return; const win=x.querySelector('.cmx-win'), why=x.querySelector('.cmx-why');
   win.querySelector('.cmx-all').classList.toggle('on',i<0); win.querySelectorAll('.cmx-list .cmx-li').forEach((b,j)=>{ b.classList.toggle('on',j===i); b.setAttribute('aria-pressed',String(j===i)); });
@@ -3297,7 +3312,7 @@ const OCV='?v=2'; let OCJ=null;
 const ocJ=()=>OCJ?Promise.resolve(OCJ):fetch('assets/oc/oc.json'+OCV).then(r=>r.json()).then(j=>(OCJ=j));
 function ocVs(J,k){ const b=J[k]; if(!b||OC.arlo!==k) return; const x=$('#ocArlo .cmx'), u='assets/oc/'+b.main.v+OCV;
   $('#ocVsN').textContent=b.name; x.querySelectorAll('.cmx-l')[1].textContent=b.name; cmxWatch(x);
-  const w=$('#ocWin'); if(w.dataset.k!==k){ ocCardX(); w.dataset.k=k; w.innerHTML=b.pills.map((p,i)=>`<button class="dbchip cmx-li" data-ocw="${i}">${p.t}${CMXPLUS}</button>`).join(''); } b.pills.forEach(p=>{ const c=p.card||{}; [c.ref,...(c.pages||[]).map(g=>g.p)].forEach(f=>{ if(f){ const im=new Image(); im.src='assets/oc/'+f+OCV; } }); }); /* proof card stills ready before a pill is tapped */
+  const w=$('#ocWin'); if(w.dataset.k!==k){ ocCardX(); w.dataset.k=k; w.innerHTML=b.pills.map((p,i)=>`<button class="dbchip cmx-li" data-ocw="${i}">${p.t}${CMXPLUS}</button>`).join(''); } b.pills.forEach(p=>{ const c=p.card||{}; [c.ref,...(c.pages||[]).map(g=>g.p)].forEach(f=>{ if(f){ const im=new Image(); im.src='assets/oc/'+f+OCV; if(PFC['oc/'+f.replace(/\.webp$/,'')]) pfMaskReady('assets/oc/'+f.replace(/\.webp$/,'')+'_k.png?v=1'); } }); }); /* proof card stills ready before a pill is tapped */
   cmxSet(x,'oc',u,'assets/oc/'+b.main.p+OCV);
   if(OC.ocw<0) cmxPlay(x,k); else cmxVids(x).forEach(v=>v.__k=k); }
 const OCAR='<svg viewBox="0 0 12 18"><path d="M9 2L3 9l6 7"/></svg>';
@@ -3685,7 +3700,7 @@ function dbRender(){
   if(live){ if(hub){ v.pause(); hv.currentTime=0; hv.play().catch(()=>{}); } else { hv.pause(); v.play().catch(()=>{}); } }
   const vs=$('#dbVs'), g=$('#dbGrid');
   if(DB.c===null){ vs.classList.remove('on'); g.classList.remove('off'); vs.querySelectorAll('video').forEach(v=>v.pause()); }
-  else { const [k,s,,,w]=DBC[DB.c]; w.forEach((_,i)=>{ const im=new Image(); im.src=`assets/db/cw_${k}_${i}.webp${DBV}`; }); /* proof cards ready before a pill is tapped */
+  else { const [k,s,,,w]=DBC[DB.c]; w.forEach((_,i)=>{ const im=new Image(); im.src=`assets/db/cw_${k}_${i}.webp${DBV}`; pfMaskReady(`assets/db/cw_${k}_${i}_k.png?v=1`); }); /* proof cards ready before a pill is tapped */
     vs.innerHTML=`<div class="cmx" data-ar="${(586/585).toFixed(4)}"><div class="cmx-hd"><button class="dbback" data-dbx="1"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button><div class="cmx-h" role="heading" aria-level="2">Vivint<i></i><span>${s}</span></div></div>
       <div class="cmx-win"><button class="dbchip cmx-li cmx-all on" data-cmxall="1"><span class="cmx-ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span><span class="cmx-at">Full comparison</span></button><b>Why we win</b><div class="cmx-list">${w.map((x,i)=>`<button class="dbchip cmx-li" data-dbw="${i}">${x}${CMXPLUS}</button>`).join('')}</div><div class="cmx-why" aria-live="polite"></div></div>
       <div class="cmx-vids" aria-label="Vivint and ${s} doorbell cameras recording the same delivery"><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">Vivint</span></div><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">${s}</span></div></div></div>`;
@@ -6724,7 +6739,8 @@ html:not(.pp) #stage:not(.phl) #screen>#p-home.page.d3{translate:none!important;
 .cmx-pg button:active{transform:scale(.9)}.cmx-pg button[disabled]{opacity:.3}
 .cmx-pg button svg{width:10px;height:16px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cmx-p{position:absolute;inset:0;z-index:2;background:#111;opacity:0;transition:opacity .35s}.cmx-p.on{opacity:1}.cmx-p.out{z-index:1}
-.cmx-pc{position:absolute;overflow:hidden}.cmx-pc>*{position:absolute;display:block;max-width:none}.cmx-pm{pointer-events:none;z-index:1}
+.cmx-pc{position:absolute;overflow:hidden}.cmx-pc>*{position:absolute;display:block;max-width:none}
+.cmx-p.cmx-oh{inset:auto;background:none;z-index:4;pointer-events:none;overflow:visible}.cmx-oh>img{position:absolute;display:block;max-width:none}.cmx-p.cmx-oh.out{z-index:3}
 .cmx-pw{border-radius:22px;overflow:hidden}.cmx-pw>*{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .cmx-l{transition:opacity .25s,background .25s;z-index:3}.cmx.pf .cmx-l{background:rgba(12,12,12,.94);-webkit-backdrop-filter:none;backdrop-filter:none}.cmx.pfw .cmx-l{opacity:0}   /* (over a proof: solid, covering the picture's own half-cut tag; one-picture proofs carry their own) */
 html.pp .cmx-why,#stage.phl .cmx-why{padding-bottom:96px}
