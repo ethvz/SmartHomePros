@@ -103,3 +103,4 @@ html.ipp #p-install .lh-media,html.ipp #p-install .lh-scrim{left:0!important;wid
 html.ipp #p-install .lh-ph{width:100%!important;height:100%!important;object-position:58% 40%!important}
 html.ipp #p-install .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 66%,rgba(0,0,0,.88) 100%)!important}
 html.ipp #p-install .lh-txt{left:64px;right:64px;width:auto;bottom:calc(var(--ippFoot,84px) + 72px)}
+html.ipp #p-videos .vl2-c.wide{grid-column:1/-1;aspect-ratio:16/9}

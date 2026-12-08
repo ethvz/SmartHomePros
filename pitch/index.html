@@ -1531,6 +1531,21 @@ body.psopen #prodBtn{opacity:0}
 .vl2-c .mt b{display:block;margin-top:6px;font-size:21px;line-height:1.15;font-weight:500;color:#fff;letter-spacing:-.3px}
 .vl2-c.big .mt{left:36px;bottom:32px}.vl2-c.big .mt b{font-size:40px;letter-spacing:-1px}
 .vl2-c.hide{display:none}
+.vl2-c.wide{grid-column:span 2;aspect-ratio:auto}
+/* product page Videos section (Outdoor Camera Pro 3, Smart Hub Pro 2) */
+.xvid{container-type:size}
+.xv-card{position:absolute;left:72px;right:72px;top:250px;aspect-ratio:16/9;max-height:calc(100% - 300px);margin:0 auto;border-radius:32px;overflow:hidden;background:#111;cursor:pointer;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .6s ease .1s,transform .7s cubic-bezier(.22,.9,.2,1) .1s}
+.xvid[data-vis="1"] .xv-card{opacity:1;transform:none}
+.xv-card:active{transform:scale(.985)!important;transition:transform .15s}
+.xv-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xv-card .sc{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.72))}
+.xv-card .pl{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(40,40,42,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding-left:5px;box-sizing:border-box}
+.xv-card .pl svg{width:28px;height:30px}
+.xv-card .mt{position:absolute;left:36px;bottom:30px;right:260px}
+.xv-card .mt em{display:block;font-style:normal;font-size:13px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.66);font-weight:600}
+.xv-card .mt b{display:block;margin-top:8px;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.6px;color:#fff}
+.xv-snd{position:absolute;right:28px;bottom:30px;height:46px;padding:0 20px 0 16px;border-radius:23px;display:flex;align-items:center;gap:8px;background:rgba(40,40,42,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:15px;font-weight:500}
+.xv-snd svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== Yard sign: full-bleed, scroll between the two shots ===== */
 #p-sign{overflow:visible!important;background:#000}
@@ -2618,11 +2633,14 @@ body.hd3 #gTitle{opacity:0!important}
 
     <!-- VIDEOS -->
     <section class="page" id="p-videos"><div class="vl2">
-      <div class="vl2-h"><div class="eb">Video Library</div><h2>Watch it work.</h2><div class="vl2-chips"><b class="on" data-vlf="All">All</b><b class="" data-vlf="Products">Products</b><b class="" data-vlf="App">App</b><b class="" data-vlf="Installation">Installation</b><b class="" data-vlf="Monitoring">Monitoring</b><b class="" data-vlf="Customer stories">Customer stories</b></div></div>
+      <div class="vl2-h"><div class="eb">Video Library</div><h2>Watch it work.</h2><div class="vl2-chips"><b class="on" data-vlf="All">All</b><b class="" data-vlf="Products">Products</b><b class="" data-vlf="Brand">Brand</b></div></div>
       <div class="vl2-g">
-        <div class="vl2-c big" data-cat="Products" data-vid="assets/vl/imagine.mp4?v=2" data-vt="Imagine"><img src="assets/vl/imagine.webp?v=1" alt=""><video class="vl2-pv" data-lsrc="assets/vl/imagine_loop.mp4?v=1" muted playsinline loop autoplay preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Commercial · 0:30</em><b>Imagine</b></div></div>
-        <div class="vl2-c" data-cat="Installation" data-toast="Video coming soon"><img src="assets/ph/install.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Installation · Coming soon</em><b>What install day looks like</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/hubtouch.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Smart Hub Pro 2 tour</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/dusk.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Outdoor Camera Pro 3 at night</b></div></div><div class="vl2-c" data-cat="App" data-toast="Video coming soon"><img src="assets/ph/lock.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>App · Coming soon</em><b>Locks & garage from the app</b></div></div><div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/kitchen.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Coming soon</em><b>Smoke, CO & water protection</b></div></div><div class="vl2-c" data-cat="Customer stories" data-toast="Video coming soon"><img src="assets/ph/delivery.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Customer stories · Coming soon</em><b>Package protection</b></div></div><div class="vl2-c" data-cat="Monitoring" data-toast="Video coming soon"><img src="assets/ph/office.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Monitoring · Coming soon</em><b>24/7 monitoring, behind the scenes</b></div></div>
-      <div class="vl2-c" data-cat="Products" data-toast="Video coming soon"><img src="assets/ph/couch.webp?v=87" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Coming soon</em><b>The Vivint Smart Home</b></div></div></div></div>
+        <div class="vl2-c big" data-cat="Brand" data-vid="assets/vl/imagine.mp4?v=2" data-vt="Imagine"><img src="assets/vl/imagine.webp?v=1" alt=""><video class="vl2-pv" data-lsrc="assets/vl/imagine_loop.mp4?v=1" muted playsinline loop autoplay preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Featured · Commercial · 0:30</em><b>Imagine</b></div></div>
+        <div class="vl2-c" data-cat="Products" data-vid="assets/vl/ocp_ad.mp4?v=1" data-vt="Outdoor Camera Pro 3"><img src="assets/vl/ocp_ad.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Commercial · 1:18</em><b>Outdoor Camera Pro 3</b></div></div>
+        <div class="vl2-c" data-cat="Products" data-vid="assets/vl/hub_ad.mp4?v=1" data-vt="Smart Hub Pro 2"><img src="assets/vl/hub_ad.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Products · Commercial · 1:05</em><b>Smart Hub Pro 2</b></div></div>
+        <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/bigdom.mp4?v=1" data-vt="Big Dom × Comfort IQ"><img src="assets/vl/bigdom.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · 0:15</em><b>Big Dom × Comfort IQ</b></div></div>
+        <div class="vl2-c wide" data-cat="Brand" data-vid="assets/vl/ty.mp4?v=1" data-vt="Ty Burrell · D.I.Why?"><img src="assets/vl/ty.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · 0:30</em><b>Ty Burrell · D.I.Why?</b></div></div>
+      </div></div>
     </section>
 
     <!-- AI -->
@@ -2692,9 +2710,7 @@ body.hd3 #gTitle{opacity:0!important}
       <div class="otab" data-t="hist">
         <div id="ocHist" class="hx"></div>
       </div>
-      <div class="otab tall" data-t="videos" style="background:#000" hidden>
-        <div id="ocVlib"></div>
-      </div>
+      <div class="otab xs xvid" data-t="videos" data-vis="0"><div id="ocVlib"></div></div>
     </div><div class="ptitle">Vivint Outdoor Camera Pro 3</div></section>
     <!-- DOORBELL CAMERA PRO (GEN 2) — fully live build -->
     <section class="page" id="p-dbcp"><div class="lpage" id="dbScroll">
@@ -2744,7 +2760,7 @@ body.hd3 #gTitle{opacity:0!important}
       <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=20"></iframe></div></div>
       <div class="otab hb" data-t="hist"><div class="hx3" id="hbX"><div class="hbpane" id="hbHist"></div><div class="hbpane" id="hbNew"></div><div class="hbpane" id="hbOut"></div></div><div class="hb3pill" id="hb3"><i class="ind"></i><button class="on" data-hb3="0">Historical</button><button data-hb3="1">What’s New</button><button data-hb3="2">Internet Outage</button></div></div>
       <div class="otab hb" data-t="cmp"><div id="hbCmp"></div></div>
-      <div class="otab tall hb" data-t="videos" hidden><div id="hbVlib"></div></div>
+      <div class="otab hb xs xvid" data-t="videos" data-vis="0"><div id="hbVlib"></div></div>
     </div><div class="ptitle">Vivint Smart Hub Pro 2</div></section>
 
 
@@ -2979,9 +2995,9 @@ function barFor(p){
   if(p==='buyouts') r.innerHTML=`<button class="bbtn${big?' on':''}" id="amtBtn" style="width:96px"><svg width="24" height="34" viewBox="0 0 24 34" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2v30M19 9c0-3-3-4.5-7-4.5S5 6.5 5 10s3.5 4.5 7 5.5 7.5 2 7.5 6-3.5 6-7.5 6S4 25.5 4 22"/></svg></button>`;
   /* packages: no pricing button */
   if(p==='monitoring') r.innerHTML=[0,1,2,3,4,5].map(i=>`<button class="bbtn${i===monTab?' on':''}" data-mon="${i}"><img src="assets/icons/mon${i}.png" alt=""></button>`).join('');
-  if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
+  if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
-  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
+  if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
   if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','act','with','faq'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
@@ -3303,7 +3319,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-ocw],[dat
     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5) ocPage(OC.ocpg+(dx<0?1:-1)); },{passive:true}); }
 function ocRender(){
   const g2=OC.mode==='g2';
-  $$('#p-ocp .otab').forEach(t=>{t.hidden=t.dataset.t==='videos'||t.dataset.t==='featold'||t.dataset.t==='phoneold'||(g2&&!['hero','feat'].includes(t.dataset.t));});
+  $$('#p-ocp .otab').forEach(t=>{t.hidden=t.dataset.t==='featold'||t.dataset.t==='phoneold'||(g2&&!['hero','feat'].includes(t.dataset.t));});
   {
     let img, hot='';
     const SP=TOG('spot',358,732,322,['w/ Spotlight','data-hero="spot1"','bulb'],['w/o Spotlight','data-hero="spot0"'],OC.spot?0:1);
@@ -3347,7 +3363,7 @@ function ocRender(){
       if(!sec.__drag) stripSet(sec,OC.spec==='s'?1:0,false); }
     if(inH) histRender();
   }
-  if(cur==='ocp'){const want=OC.mode==='p3'?8:2;const bs=$$('#barRight [data-octab]');if(bs.length!==want)barFor('ocp');else bs.forEach(b=>b.classList.toggle('on',b.dataset.octab===OC.tab||(b.dataset.octab==='play'&&OC.tab==='videos')));}
+  if(cur==='ocp'){const want=OC.mode==='p3'?9:2;const bs=$$('#barRight [data-octab]');if(bs.length!==want)barFor('ocp');else bs.forEach(b=>b.classList.toggle('on',b.dataset.octab===OC.tab||(b.dataset.octab==='play'&&OC.tab==='videos')));}
 }
 function ocTab(k){ if(k==='cube') return; if(k==='play'){ if(OC.mode==='g2') return toast('Gen 2 videos'); k='videos'; }
   if(k==='cmp'){ OC.arlo=false; ocRender();  }
@@ -3367,7 +3383,11 @@ function prBar(){const set=(SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='c
   return set.map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="${ICO(ic)}" alt="PreView"></a>`:`<button class="bbtn${(k===PR.tab||(k==='play'&&PR.tab==='videos'))?' on':''}" data-prtab="${k}"><img src="${ICO(ic)}" alt=""></button>`).join('');}
 const VLIB=n=>`<div class="vlib"><div class="eb">Video Library</div><h2>${n} <span>· Coming soon</span></h2><div class="vfil"><b class="on">All</b><b>Features</b><b>Setup</b><b>Demos</b></div><div class="vgrid">`+
  [0,1,2,3,4,5].map(i=>`<div class="vcard" data-toast="Video coming soon"><div class="vthumb"><div class="vplay"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M3 2l15 9-15 9z" fill="#fff"/></svg></div><span class="vdur">0:00</span></div><div class="vmeta"><i></i><i></i></div></div>`).join('')+`</div></div>`;
-$('#ocVlib').outerHTML=VLIB('Vivint Outdoor Camera Pro 3');
+/* product page Videos section: the commercial loops silently while it is on screen; a tap grows it to full screen and restarts it with sound */
+const XVID=(k,n,d)=>{ const u=`assets/vl/${k}_ad.mp4?v=1`; return `<div class="xeb">Videos</div><h2 class="xh">See it in action.</h2>`+
+  `<div class="xv-card" data-vid="${u}" data-vt="${n}"><video class="xv-v" data-lsrc="${u}" poster="assets/vl/${k}_ad.webp?v=1" muted playsinline loop preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · ${d}</em><b>${n}</b></div><span class="xv-snd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>Tap for sound</span></div>`; };
+{ const xv=(id,k,n,d)=>{ const e=$(id); e.outerHTML=XVID(k,n,d); }; xv('#ocVlib','ocp','Vivint Outdoor Camera Pro 3','1:18'); xv('#hbVlib','hub','Vivint Smart Hub Pro 2','1:05');
+  $$('.xvid video').forEach(v=>{ v.__u=v.dataset.lsrc; }); }
 function prSecs(){ const set=(SENS.includes(PR.id)?((PR.id==='smokeco'||PR.id==='chime')?PRB.sensorv:PRB.sensor):PRB[PR.id])||[];
   return set.map(x=>x[0]).filter(k=>k!=='cube').map(k=>k==='play'?'videos':k); }
 function secRender(id,t,S){ let src,hot='',clip=null,box=null,tip=null; const door=PR.door;
@@ -3723,7 +3743,6 @@ function hbBuild(){
   $('#hbCmp').innerHTML=`<h2 class="hbH">Competitive Comparison</h2>`+hbTable([{img:'c0',n:'Vivint Smart Hub Pro 2',well:1},{img:'c1',n:'ADT Base',well:1},{img:'c2',n:'Ring Alarm Pro Base Station',well:1},{img:'c3',n:'Nest Hub Max',well:1},{img:'c4',n:'SimpliSafe Base Station',well:1},{img:'c5',n:'IQ Panel (Brinks, Alarm.com, etc.)',well:1}],[
    ['Smart home + security on one screen',1,0,0,0,0,1],['Live camera video on the main hub',1,0,0,1,0,1],['Two-way talk through cameras',1,0,0,1,0,1],['Direct two-way talk with monitoring',1,0,0,0,0,1],['Always-on touchscreen',1,0,0,0,0,0],
    ['Customizable dashboard',1,0,0,0,0,0],['Built-in cellular backup',1,1,'w/ subscription',0,'w/ subscription',1],['Built-in battery backup',1,1,1,0,1,1],['Modern, easy-to-use design',1,0,0,0,0,0]],190).replace('top:190px','top:170px');
-  $('#hbVlib').outerHTML=VLIB('Vivint Smart Hub Pro 2');
   bindStrips($('#hbScroll'));
 }
 function hbRender(){ if(!$('#hbModes').children.length) hbBuild();
@@ -6595,11 +6614,22 @@ html:not(.pp):not(.ipp) #screen:has(#p-about.on,#p-monitoring.on) #gTitle span{o
 </style>
 <script>
 /* video library player: a tile with data-vid opens it full screen, with sound */
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#p-videos [data-vid]'); if(!t) return; e.preventDefault(); e.stopPropagation();
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-vid]'); if(!t||!t.closest('#p-videos,.xvid')) return; e.preventDefault(); e.stopPropagation();
   let o=document.getElementById('vlp'); if(!o){ o=document.createElement('div'); o.id='vlp'; o.innerHTML='<video playsinline controls preload="auto"></video><button class="x" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; document.body.appendChild(o);
-    const v=o.querySelector('video'), close=()=>{ o.classList.remove('on'); v.pause(); };
-    o.querySelector('.x').addEventListener('click',close); v.addEventListener('ended',close); addEventListener('keydown',k=>{ if(k.key==='Escape'&&o.classList.contains('on')) close(); }); }
-  const v=o.querySelector('video'); if(v.getAttribute('src')!==t.dataset.vid) v.src=t.dataset.vid; v.currentTime=0; v.muted=false; o.classList.add('on'); v.play().catch(()=>{}); },true);
+    const v=o.querySelector('video'), close=()=>{ o.style.cssText=''; v.style.cssText=''; o.classList.remove('on'); v.pause(); const src=o.__from; o.__from=null;
+      if(src){ const pv=src.querySelector('video'); if(pv&&src.closest('[data-vis="1"]')&&src.closest('.page.on')) pv.play().catch(()=>{}); } };
+    o.__close=close; o.querySelector('.x').addEventListener('click',close); v.addEventListener('ended',close);
+    v.addEventListener('error',()=>{ if(!o.classList.contains('on')) return; close(); if(typeof toast==='function') toast('This video plays in the Smart Home Pros app'); });
+    addEventListener('keydown',k=>{ if(k.key==='Escape'&&o.classList.contains('on')) close(); }); }
+  const v=o.querySelector('video'); if(v.getAttribute('src')!==t.dataset.vid) v.src=t.dataset.vid; v.currentTime=0; v.muted=false;
+  const pv=t.querySelector('video'); if(pv) pv.pause(); o.__from=t;
+  /* grow out of the tapped card: start the (16:9) picture over the card, then let it fill the screen */
+  const r=t.getBoundingClientRect(), W=innerWidth, H=innerHeight, vw=Math.min(W,H*16/9), sc=Math.max(r.width/vw,.05);
+  o.style.transition='none'; o.style.opacity='1'; o.style.visibility='visible'; o.style.background='rgba(0,0,0,0)';
+  v.style.transition='none'; v.style.background='transparent'; v.style.transform=`translate(${r.left+r.width/2-W/2}px,${r.top+r.height/2-H/2}px) scale(${sc})`;
+  o.classList.add('on'); o.getBoundingClientRect();
+  o.style.transition='background .45s ease'; o.style.background='#000'; v.style.transition='transform .55s cubic-bezier(.22,1,.36,1)'; v.style.transform='none';
+  v.play().catch(()=>{}); },true);
 </script>
 <!-- iPhone portrait layouts (html.pp), one file per section group -->
 <style>html.pp #stage{height:var(--H)}</style>
@@ -6704,7 +6734,7 @@ html.pp .cmx-why,#stage.phl .cmx-why{padding-bottom:96px}
 <link rel="stylesheet" href="pp/prodB.css?v=22"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
-<link rel="stylesheet" href="pp/brand.css?v=4"><script src="pp/brand.js?v=1" defer></script>
+<link rel="stylesheet" href="pp/brand.css?v=5"><script src="pp/brand.js?v=1" defer></script>
 <!-- iPhone portrait top bar (after the pp files so it wins): the page eyebrow sits in the top-RIGHT corner, centred on the Vivint
      logo, right edge on the 28px content margin (x 572). Page headlines start below the bar, left edge on the logo wordmark (x 94).
      Stage px: the logo image (#barlogo content box) spans x 94-, y 29-60 (middle 44.5). -->
@@ -6751,7 +6781,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
-<link rel="stylesheet" href="ipp/brand.css?v=4"><script src="ipp/brand.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=2" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=6"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=2"><script src="ipp/protect.js?v=1" defer></script>

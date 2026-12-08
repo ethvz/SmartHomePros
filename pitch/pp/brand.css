@@ -153,3 +153,8 @@ html.pp #p-history .hyx{transform:scale(.8)!important;left:calc(300px - 1466px*.
 @media (max-height:700px){
   html.pp #p-about .nrgt .nl{top:14px;width:62px}
   html.pp #p-about .nrgt h3{font-size:20px}}
+html.pp #p-videos .vl2-c.wide{grid-column:span 2;aspect-ratio:16/11}
+html.pp .xv-card{left:36px;right:36px;top:230px;border-radius:26px}
+html.pp .xv-card .mt{left:24px;bottom:22px;right:24px}
+html.pp .xv-card .mt b{font-size:26px}
+html.pp .xv-snd{top:20px;right:20px;bottom:auto}
