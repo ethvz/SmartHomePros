@@ -96,10 +96,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"] + svg + p,
   .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"] + svg + p + svg,
   .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"] + svg + p + svg + .hot { visibility: hidden !important; pointer-events: none !important; }
-  /* the home page's theme is yellow: its page pill follows it */
+  /* the home page pill follows the green theme */
   /* Home's Begin: the same frosted white button as the back / next buttons on the other pages (same spot, same size) */
-  .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { border-color: transparent !important; background: #DFFF1A !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 0 0 6px rgba(223,255,26,.16), 0 0 34px rgba(223,255,26,.5), 0 10px 26px rgba(0,0,0,.3) !important; animation: cfGlow 2.8s ease-in-out infinite; }
-  @keyframes cfGlow { 0%, 100% { box-shadow: 0 0 0 5px rgba(223,255,26,.14), 0 0 26px rgba(223,255,26,.42), 0 10px 26px rgba(0,0,0,.3); } 50% { box-shadow: 0 0 0 9px rgba(223,255,26,.08), 0 0 44px rgba(223,255,26,.6), 0 10px 26px rgba(0,0,0,.3); } }
+  .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { border-color: transparent !important; background: #05E5AF !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 0 0 6px rgba(5,229,175,.16), 0 0 34px rgba(5,229,175,.5), 0 10px 26px rgba(0,0,0,.3) !important; animation: cfGlow 2.8s ease-in-out infinite; }
+  @keyframes cfGlow { 0%, 100% { box-shadow: 0 0 0 5px rgba(5,229,175,.14), 0 0 26px rgba(5,229,175,.42), 0 10px 26px rgba(0,0,0,.3); } 50% { box-shadow: 0 0 0 9px rgba(5,229,175,.08), 0 0 44px rgba(5,229,175,.6), 0 10px 26px rgba(0,0,0,.3); } }
   html.still .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { animation: none; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] { visibility: hidden; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { display: none; }
@@ -111,7 +111,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      which has All sections, so Home has no separate All Sections link) */
   html .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"] { background: none !important; border-color: transparent !important; box-shadow: none !important; animation: none !important; }
   html .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"] { color: #fff !important; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
-  html .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { background: #DFFF1A; }
+  html .layer[data-fn="Main.dc.html"] .board p[data-name="Begin"]::before { background: #05E5AF; }
   html .layer[data-fn="Main.dc.html"] .board svg[data-name="Group 6502"] path { fill: #fff !important; }
   html.cf-empty .layer[data-fn="Main.dc.html"] .board [data-name="Glass arrow pill"]::after { background: linear-gradient(#fff, #fff) center / 16px 2.6px no-repeat, linear-gradient(#fff, #fff) center / 2.6px 16px no-repeat; }
   html .layer[data-fn="Main.dc.html"] .board [data-x="All sections"] { visibility: hidden !important; pointer-events: none !important; }
@@ -124,11 +124,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .cfm { position: fixed; z-index: 9000; min-width: 230px; padding: 6px; border-radius: 20px; background: rgba(28,30,32,.94); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 18px 50px rgba(0,0,0,.55); transform-origin: 100% 100%; animation: cfmIn .22s cubic-bezier(.2,.8,.2,1); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
   .cfm.out { animation: cfmOut .16s ease-in forwards; } @keyframes cfmIn { from { opacity: 0; transform: scale(.9) translateY(6px); } } @keyframes cfmOut { to { opacity: 0; transform: scale(.94) translateY(4px); } }
   .cfm button { width: 100%; height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; border-radius: 14px; background: none; color: #fff; font: 600 16px/1 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; }
-  .cfm button:active { background: rgba(255,255,255,.1); } .cfm button + button { margin-top: 2px; } .cfm button:focus { outline: none; } .cfm button:focus-visible { box-shadow: inset 0 0 0 2px rgba(223,255,26,.6); }
-  .cfm .ci { width: 20px; height: 20px; flex: none; display: grid; place-items: center; } .cfm .ci i { width: 17px; height: 17px; background: #DFFF1A; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
+  .cfm button:active { background: rgba(255,255,255,.1); } .cfm button + button { margin-top: 2px; } .cfm button:focus { outline: none; } .cfm button:focus-visible { box-shadow: inset 0 0 0 2px rgba(5,229,175,.6); }
+  .cfm .ci { width: 20px; height: 20px; flex: none; display: grid; place-items: center; } .cfm .ci i { width: 17px; height: 17px; background: #05E5AF; -webkit-mask: var(--navstar) center/contain no-repeat; mask: var(--navstar) center/contain no-repeat; }
   .cfm .ci svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .cfm .ct { flex: 1; } .cfm small { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.5); }
-  .cfm .ck { width: 18px; height: 18px; flex: none; fill: none; stroke: #DFFF1A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } .cfm button[aria-checked="true"] .ck { opacity: 1; }
+  .cfm .ck { width: 18px; height: 18px; flex: none; fill: none; stroke: #05E5AF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } .cfm button[aria-checked="true"] .ck { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .cfm, .cfm.out { animation: none; } }
   /* the flow switcher: never wider or taller than the screen (a long list scrolls inside), names cut with "…"; a flow's row with its
      own ⋯ beside it (a 44px target of its own); a line above New custom flow, and the quiet line that takes its place at 10 flows */
@@ -1119,7 +1119,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .dw.short .dw-s { min-height: 26px; font-size: 12.5px; }
   /* header pills, every page, size and orientation: Onboard now is solid Vivint green with black text; Guide and FAQs are
      clear with a white outline and white text */
-  .layer[data-fn="Main.dc.html"] .board [data-x="Onboard button"] { background: #DFFF1A !important; }   /* (Home: NOT LIKE US yellow) */
+  .layer[data-fn="Main.dc.html"] .board [data-x="Onboard button"] { background: #05E5AF !important; }   /* (Home: green) */
   .board [data-x="Onboard button"] { background: #05E5AF !important; border-color: transparent !important; color: #000000 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .board :is([data-x="Guide button"], [data-x="FAQs button"]) { background: transparent !important; border: 1.5px solid #ffffff !important; color: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   #phdr .ph-p { background: transparent !important; border: 1px solid #ffffff !important; color: #ffffff !important; }
@@ -1282,7 +1282,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .fb-body textarea { min-height: 110px; resize: none; }
   .fb-body textarea:focus, .fb-body input:focus { border-color: rgba(var(--acr),0.7); }
   /* (the flow name sheets open with the field focused: a lime ring inside, like the switcher rows, never a border on the filled field) */
-  .fsheet.fname .fb-body input:focus { border-color: transparent; box-shadow: inset 0 0 0 2px rgba(223,255,26,.6); }
+  .fsheet.fname .fb-body input:focus { border-color: transparent; box-shadow: inset 0 0 0 2px rgba(5,229,175,.6); }
   .fb-body ::placeholder { color: rgba(255,255,255,0.4); }
   .fb-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 2px 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); font-size: 12px; line-height: 1.35; }
   .fb-meta dt { color: rgba(255,255,255,0.45); } .fb-meta dd { margin: 0; color: rgba(255,255,255,0.85); }
@@ -1566,7 +1566,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .fj-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: 0; border-radius: 12px; background: none; color: rgba(255,255,255,0.75); font: 500 15px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; }
   .fj-it i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.55); }
   .fj-it.on { color: #fff; font-weight: 600; background: rgba(255,255,255,0.06); } .fj-it.on i { background: rgb(var(--acr)); border-color: rgb(var(--acr)); }
-  .board p[data-name="Begin"] .cf-n { display: inline-block; vertical-align: 1px; margin-left: 8px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #000; color: #DFFF1A; font-size: 13px; line-height: 22px; text-align: center; }
+  .board p[data-name="Begin"] .cf-n { display: inline-block; vertical-align: 1px; margin-left: 8px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #000; color: #05E5AF; font-size: 13px; line-height: 22px; text-align: center; }
   /* (Home's big button on upright iPhones: the flow's name cut with "…" at the width "Switch to Custom Flow" took, so a long name never pushes
      the pill further left; .cf-dd is the arrow end's own finger-sized target, which opens the switcher) */
   .board p[data-name="Begin"] .cf-t { display: inline-block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
@@ -3052,7 +3052,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sc && H !== 1024) sc.dispatchEvent(new Event('scroll'));   // portrait: sync the board with the mapped position
       current = { board: t.board, layer };
       try { phdrSync(); } catch (e) {}
-      { const AC = { 'Main.dc.html': '223,255,26' };   /* Home in NOT LIKE US yellow; every other page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
+      { const AC = { 'Main.dc.html': '5,229,175' };   /* every page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
       await settle(layer, booted ? 450 : 1500);
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
