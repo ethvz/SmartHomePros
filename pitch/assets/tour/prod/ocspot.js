@@ -25,7 +25,7 @@ export default H => {
   const Wb = 77, zTg = 80, rTg = 4;
   const yT = -62.5, yB = -127.3, zF = 104.3, lean = 0, leanW = 0, wing = V2(Math.sin(58.8*Math.PI/180), Math.cos(58.8*Math.PI/180)), xC = 57.1, cW = wing.x*xC + wing.y*zF;   // wings 58.8 deg back from the front face; virtual corners x +-57.1
   const yc = (yT + yB)/2;
-  const REND = 7;
+  const REND = 10;   // wing ends round into the back
   const zBack = y => 28.8 + 5.5e-4*Math.abs(y + 97.5)**3.05;
 
   // ---------------------------------------------------------------- bracket (side render, 19.25 px/mm): a 13 mm band flat on the wall,
@@ -58,7 +58,7 @@ export default H => {
   // ---------------------------------------------------------------- light bar housing
   const lines = (d, y) => [ [wing.x, wing.y, cW - d[1]], [0, 1, zF - d[0]], [-wing.x, wing.y, cW - d[1]], [0, -1, -zBack(y)] ];   // d = [centre inset, wing inset]   // CCW by normal angle
   const RC = [12, 12, REND, REND];                                // broad front-to-wing curves (the glass sweeps round them), rounded wing/back ends
-  const nC = 10, nE = 14, B = nC + nE, NP = 4*B, GW = 0;   // the window stops where the wing end rounds off (white end cap behind it)        // GW: arc points the glass wraps round each wing end
+  const nC = 10, nE = 36, B = nC + nE, NP = 4*B, GW = 0;   // the window stops where the wing end rounds off (white end cap behind it)        // GW: arc points the glass wraps round each wing end
   const outline = (d, y) => {                                 // rounded convex polygon from half-planes n.p <= c, fixed topology
     const L = lines(d, y), P = [];
     const isect = (a, b) => { const det = a[0]*b[1] - a[1]*b[0]; return [(a[2]*b[1] - b[2]*a[1])/det, (a[0]*b[2] - b[0]*a[2])/det]; };
@@ -73,20 +73,28 @@ export default H => {
   const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t*t*(3 - 2*t);
   // the window runs the full length of each wing and wraps on round its rounded end (owner: "the glass curves around and goes to
   // the edge on the sides"): full recess through the wing/back corner arcs' first half, fading out before the back proper
-  const FL = 2, recessW = i => { const a = 2*B + GW, b = 3*B + nC - GW;   // full under the window, stopping within 2 points of its ends
-    if(i <= a || i >= b) return 1; if(i < a + FL) return sm(1 - (i - a)/FL); if(i > b - FL) return sm(1 - (b - i)/FL); return 0; };
+  // the recess follows the window's own outline: it stops 2 mm before each wing's end round, with the window's R11 corners, so
+  // no step or wedge shows outside the glass
+  const RWIN = 11, recessW = (i, y, P) => {
+    let dist; if(i <= B + nC) return 1;
+    if(i > B + nC && i <= 2*B) dist = Math.hypot(P[i][0] - P[2*B][0], P[i][1] - P[2*B][1]);
+    else if(i >= 3*B + nC) dist = Math.hypot(P[i][0] - P[3*B + nC][0], P[i][1] - P[3*B + nC][1]);
+    else return 0;
+    const dy = Math.max(0, Math.min(wY0 - y, y - wY1)), c = dy < RWIN ? RWIN - Math.sqrt(RWIN*RWIN - (RWIN - dy)**2) : 0;
+    return sm((dist - 2 - c)/.8 + .5); };
   const LA = (y, e = 0) => { const t = (yT - y)/(yT - yB); return [lean*t + e, leanW*t + e]; };   // insets [centre, wing] at height y
   const dGlass = .6, dPlate = 1.6, band = 4.8;   // soft LED pockets ~3 mm deep                 // window 0.6 under the lip, reflector face 1 mm behind it, housing behind the plates
   const rTop = 6.5, dTop = 3.5, rBot = 2.5, wY0 = yT - 7, wY1 = yB + 3;
   const levels = [];                                          // [y, extra inset, recessed band?]
   for(let i=0;i<=10;i++){ const a = i/10*Math.PI/2; levels.push([yT - rTop + rTop*Math.cos(a), dTop - dTop*Math.sin(a), 0]); }      // top edge: a soft 6.5 x 3.5 round, thin lip over the glass
   levels.push([wY0 + .3, 0, 0], [wY0 + .15, .3, 2], [wY0, band, 1]);   // flag 2 = window-edge step: fades out with the recess (no fin at the rear)
-  for(let y = wY0 - 4; y > wY1 + 1; y -= 4) levels.push([y, band, 1]);
+  { const ys = []; for(let k = 1; k <= 12; k++) ys.push(wY0 - k, wY1 + k); for(let y = wY0 - 14; y > wY1 + 13; y -= 4) ys.push(y);   // fine rows through the window's rounded corners
+    ys.sort((a, b) => b - a); for(const y of ys) levels.push([y, band, 1]); }
   levels.push([wY1, band, 1], [wY1 - .15, .3, 2], [wY1 - .3, 0, 0]);
   for(let i=0;i<=8;i++){ const a = i/8*Math.PI/2; levels.push([yB + rBot - rBot*Math.sin(a), rBot - rBot*Math.cos(a), 0]); }      // bottom edge R2.5
   const pos = [], idxA = [], idxB = [];
   for(const [y, d, f] of levels){ const P0 = outline(LA(y), y), P1 = outline(LA(y, d), y);
-    for(let i=0;i<NP;i++){ const w = f ? recessW(i) : 1;   // f 1/2 = recess rows
+    for(let i=0;i<NP;i++){ const w = f ? recessW(i, y, P0) : 1;   // f 1/2 = recess rows
       const q = d ? [P0[i][0] + (P1[i][0]-P0[i][0])*(f ? w : 1), P0[i][1] + (P1[i][1]-P0[i][1])*(f ? w : 1)] : P0[i];
       pos.push(q[0], y, q[1]); } }
   for(let r=0;r<levels.length-1;r++){ const into = (levels[r][2] === 1 && levels[r+1][2] === 1) ? idxB : idxA;
@@ -106,10 +114,10 @@ export default H => {
   const domeGeo = new THREE.SphereGeometry(5.85, 40, 16, 0, Math.PI*2, 0, Math.PI/2); domeGeo.scale(1, .78, 1.1);   // lens a touch oval up the face (renders)
   const coneGeo = new THREE.ConeGeometry(3.6, 2.2, 32, 1, true);   // reflector inside the lens
   const wallM = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.7});          // capsule walls shaded floor -> lip
-  const sW = 37.5, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
+  const sW = 35, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
     { n: V2(0, 1), p: V2(0, zF), w: 99, cols: [-27.9, 0, 27.9], ln: lean },
-    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 59, cols: [-14.5, 3, 20.5], ln: leanW },
-    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 59, cols: [-14.5, 3, 20.5], ln: leanW } ];
+    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 54, cols: [-17, 0, 17], ln: leanW },
+    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 54, cols: [-17, 0, 17], ln: leanW } ];
   /* five light zones, as on the real Spotlight Pro (Timeline 1.MOV): left wing, the front panel's three columns, right wing. Each has its own
      LED material and a fixed aim (g-local metres; the model is authored in mm), so demo.js can hand the light from zone to zone. */
   const zones = [];
