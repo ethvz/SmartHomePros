@@ -5848,7 +5848,7 @@ html.pp .mz-play{left:40px;top:auto;bottom:calc(var(--prB,76px) + 40px)}
 #p-monitoring .mz-split .mz-v{-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 16%,#000 40%),linear-gradient(0deg,transparent 0,#000 24%),linear-gradient(180deg,rgba(0,0,0,.45) 0,#000 16%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 16%,#000 40%),linear-gradient(0deg,transparent 0,#000 24%),linear-gradient(180deg,rgba(0,0,0,.45) 0,#000 16%);-webkit-mask-composite:source-in,source-in;mask-composite:intersect}
 html.ipp #p-monitoring .mz-split .mz-v,html.pp #p-monitoring .mz-split .mz-v{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 32%),linear-gradient(180deg,rgba(0,0,0,.4) 0,#000 24%);mask-image:linear-gradient(0deg,transparent 0,#000 32%),linear-gradient(180deg,rgba(0,0,0,.4) 0,#000 24%);-webkit-mask-composite:source-in;mask-composite:intersect}
 #p-monitoring .mz-bg>i{z-index:0;transform:translateZ(0);-webkit-transform:translateZ(0)}
-#p-monitoring .mz>:not(.mz-bg):not(.mz-v){z-index:3}
+#p-monitoring .mz>:not(.mz-bg):not(.mz-v){z-index:3;will-change:transform}   /* (its own layer for good: once its rise-in ended, iPad drew the zooming photo's shade over the text) */
 #p-monitoring .mz-v img,#p-monitoring .mz-bg img{z-index:0}
 #p-monitoring .mz5 .xv-card{left:24px;right:auto;width:calc(var(--W,1376px) - var(--gx,0px) - 48px);top:28px;bottom:28px;height:auto;aspect-ratio:auto;max-height:none;border-radius:34px}
 #p-monitoring .mz5 .xv-card img.xv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
