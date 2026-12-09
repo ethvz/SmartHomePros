@@ -34,20 +34,18 @@ export default H => {
   const Ro = 24, Ri = 15.5, Tb = 12.8, Yo = -57, vTg = -61.5, yTop = -49.4;
   const uO = Ro*cT - Yo*sT, vO = Ro*sT + Yo*cT;                // outer bend centre in the bar frame
   const Zi = Tb + Ri, Yi = (vTg + Ri - Zi*sT)/cT;              // inner bend centre: tangent to the band front and the tongue top
-  { const s = new THREE.Shape(), aE = 1.5*Math.PI - TH;
-    s.moveTo(0, yTop); s.lineTo(0, Yo);
-    for(let k=1;k<=24;k++){ const a = Math.PI + (aE - Math.PI)*k/24; s.lineTo(Ro + Ro*Math.cos(a), Yo + Ro*Math.sin(a)); }
-    { const [z, y] = W2(uO + 26, vO - Ro); s.lineTo(z, y); }   // tongue underside runs on into the bar
+  // one long plate down the wall (rear render): flush with the mount's back and sides, straight down and round the bend into the
+  // tongue; no extra block or fillet under the mount
+  const aE = 1.5*Math.PI - TH;
+  const bShape = dw => { const s = new THREE.Shape();
+    s.moveTo(dw, yTop); s.lineTo(dw, Yo);
+    for(let k=1;k<=24;k++){ const a = Math.PI + (aE - Math.PI)*k/24; s.lineTo(Ro + (Ro - dw)*Math.cos(a), Yo + (Ro - dw)*Math.sin(a)); }
+    { const [z, y] = W2(uO + 26, vO - Ro + dw); s.lineTo(z, y); }
     { const [z, y] = W2(uO + 26, vTg); s.lineTo(z, y); }
     for(let k=0;k<=24;k++){ const a = aE + (Math.PI - aE)*k/24; s.lineTo(Zi + Ri*Math.cos(a), Yi + Ri*Math.sin(a)); }
-    s.lineTo(Tb, yTop); s.lineTo(0, yTop);
-    const j = ext(s, Wb, 2, white);
+    s.lineTo(Tb, yTop); s.lineTo(dw, yTop); return s; };
+  { const j = ext(bShape(0), Wb, 1.5, white);                 // one solid plate, flat on the wall, full mount width
     j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true; }
-  add(M, H.rslab(77, 7, Tb - 1, 3, 1, white), 0, -53, (Tb - 1)/2);   // transition block under the mount: R1 wall-side edges like the plate
-  { const f7 = new THREE.Shape(), r7 = 5; f7.moveTo(Tb - .5, -49.4); f7.lineTo(Tb + r7, -49.4);   // R5 concave fillet: band front meets the mount's bottom end
-    for(let k=1;k<=10;k++){ const a = Math.PI/2*k/10; f7.lineTo(Tb + r7 - r7*Math.sin(a), -49.4 - r7 + r7*Math.cos(a)); }
-    f7.lineTo(Tb - .5, -49.4 - r7); f7.lineTo(Tb - .5, -49.4);
-    const g7 = new THREE.ExtrudeGeometry(f7, {depth:Wb - 2, bevelEnabled:false, curveSegments:12}); g7.rotateY(-Math.PI/2); g7.translate((Wb - 2)/2, 0, 0); M.add(new THREE.Mesh(g7, white)); }
   // the tongue: a plate as wide as the band on the bar top, 1 mm proud, rounded front corners, stopping short of the front edge
   { const t = ext(rr4(Wb, zTg - uO, [rTg, rTg, 0, 0], 0, (zTg + uO)/2), 3, .6, white);
     t.geometry.rotateX(Math.PI/2); t.geometry.translate(0, vTg, 0); SG.add(t); t.castShadow = t.receiveShadow = true; }
@@ -74,9 +72,9 @@ export default H => {
     if(i <= a || i >= b) return 1; if(i < a + FL) return sm(1 - (i - a)/FL); if(i > b - FL) return sm(1 - (b - i)/FL); return 0; };
   const LA = (y, e = 0) => { const t = (yT - y)/(yT - yB); return [lean*t + e, leanW*t + e]; };   // insets [centre, wing] at height y
   const dGlass = .6, dPlate = 1.6, band = 4.8;   // soft LED pockets ~3 mm deep                 // window 0.6 under the lip, reflector face 1 mm behind it, housing behind the plates
-  const rTop = 12, dTop = 8, rBot = 2.5, wY0 = yT - 12, wY1 = yB + 3;
+  const rTop = 6.5, dTop = 3.5, rBot = 2.5, wY0 = yT - 7, wY1 = yB + 3;
   const levels = [];                                          // [y, extra inset, recessed band?]
-  for(let i=0;i<=10;i++){ const a = i/10*Math.PI/2; levels.push([yT - rTop + rTop*Math.cos(a), dTop - dTop*Math.sin(a), 0]); }      // top edge: a soft 12 x 8 round (side render)
+  for(let i=0;i<=10;i++){ const a = i/10*Math.PI/2; levels.push([yT - rTop + rTop*Math.cos(a), dTop - dTop*Math.sin(a), 0]); }      // top edge: a soft 6.5 x 3.5 round, thin lip over the glass
   levels.push([wY0 + .3, 0, 0], [wY0 + .15, .3, 2], [wY0, band, 1]);   // flag 2 = window-edge step: fades out with the recess (no fin at the rear)
   for(let y = wY0 - 4; y > wY1 + 1; y -= 4) levels.push([y, band, 1]);
   levels.push([wY1, band, 1], [wY1 - .15, .3, 2], [wY1 - .3, 0, 0]);
@@ -99,14 +97,14 @@ export default H => {
   const lensM = new THREE.MeshPhysicalMaterial({color:0xc8cdd0, roughness:.06, metalness:.05, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.72, specularIntensity:1, envMapIntensity:2, depthWrite:false});   // clear grey glass
   const coreM = new THREE.MeshPhysicalMaterial({color:0x9ba1a6, roughness:.2, metalness:.3, clearcoat:1});
   const die = mat(0xefe9da, {r:.4, x:{emissive:0x2a2822}});
-  const LY = 2.5;   // the LEDs sit high in the window
+  const LY = 0;   // LED rows centred on the bar, ~13 mm under the window top
   const domeGeo = new THREE.SphereGeometry(5.85, 40, 16, 0, Math.PI*2, 0, Math.PI/2); domeGeo.scale(1, .78, 1.1);   // lens a touch oval up the face (renders)
   const coneGeo = new THREE.ConeGeometry(3.6, 2.2, 32, 1, true);   // reflector inside the lens
   const wallM = new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:.7});          // capsule walls shaded floor -> lip
-  const sW = 34.5, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
+  const sW = 37.5, fc = V2(xC, zF), wd = V2(wing.y, -wing.x), faces = [
     { n: V2(0, 1), p: V2(0, zF), w: 99, cols: [-27.9, 0, 27.9], ln: lean },
-    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 57, cols: [-19.3, 0, 19.3], ln: leanW },
-    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 57, cols: [-19.3, 0, 19.3], ln: leanW } ];
+    { n: V2(wing.x, wing.y), p: V2(fc.x + wd.x*sW, fc.y + wd.y*sW), w: 59, cols: [-14.5, 3, 20.5], ln: leanW },
+    { n: V2(-wing.x, wing.y), p: V2(-fc.x - wd.x*sW, fc.y + wd.y*sW), w: 59, cols: [-14.5, 3, 20.5], ln: leanW } ];
   /* five light zones, as on the real Spotlight Pro (Timeline 1.MOV): left wing, the front panel's three columns, right wing. Each has its own
      LED material and a fixed aim (g-local metres; the model is authored in mm), so demo.js can hand the light from zone to zone. */
   const zones = [];
@@ -162,14 +160,14 @@ export default H => {
     sheet(span, dGlass, glass, U).renderOrder = 2;
     { // smooth bends (owner: no hard lines round the bend): the white reflector face follows the bar's round front-to-wing corners. The flat
       // LED plates stop where the curve starts; a curved strip just proud of them (it hides their end walls) carries the face round the corner.
-      const cov = (x, z, m = 3) => faces.some(F => { const n = F.n, dx = x - F.p.x, dz = z - F.p.y; return Math.abs(dx*n.y - dz*n.x) < F.w/2 - m && Math.abs(dx*n.x + dz*n.y) < 20; });
+      const cov = (x, z, m = 1) => faces.some(F => { const n = F.n, dx = x - F.p.x, dz = z - F.p.y; return Math.abs(dx*n.y - dz*n.x) < F.w/2 - m && Math.abs(dx*n.x + dz*n.y) < 20; });
       const rows = []; for(let k = 0; k <= 16; k++) rows.push(wY0 + .3 + (wY1 - .3 - wY0 - .3)*k/16);
       const at = (y, e = -.12) => chainAt(LA(y, dPlate + e), y), mid = at((wY0 + wY1)/2), runs = []; let r0 = -1;
       mid.forEach((p, i) => { const c = cov(p[0], p[1]); if(!c && r0 < 0) r0 = i; if(c && r0 >= 0){ runs.push([r0, i - 1]); r0 = -1; } }); if(r0 >= 0) runs.push([r0, mid.length - 1]);
       faces.forEach(F => { F.refl.side = THREE.DoubleSide; });
       for(let [a, b] of runs){ const isEnd = a === 0 || b === mid.length - 1;
         if(isEnd){ while(a < b && cov(mid[a][0], mid[a][1], -.4)) a++; while(b > a && cov(mid[b][0], mid[b][1], -.4)) b--; }   // wing ends: start just past the plate's edge, clear of its outer LED capsules
-        const i0 = isEnd ? Math.max(0, a - (a ? 1 : 0)) : Math.max(0, a - 2), i1 = isEnd ? Math.min(mid.length - 1, b + (b < mid.length - 1 ? 1 : 0)) : Math.min(mid.length - 1, b + 2)   /* also round each wing's end: white behind the glass there, never a see-through bubble */, nc = i1 - i0 + 1, pos = [], idx = [];   // 2 points of overlap onto each plate
+        const i0 = isEnd ? Math.max(0, a - (a ? 1 : 0)) : Math.max(0, a - 1), i1 = isEnd ? Math.min(mid.length - 1, b + (b < mid.length - 1 ? 1 : 0)) : Math.min(mid.length - 1, b + 1)   /* also round each wing's end: white behind the glass there, never a see-through bubble */, nc = i1 - i0 + 1, pos = [], idx = [];   // 2 points of overlap onto each plate
         const end = i0 === 0 || i1 === mid.length - 1;   // wing ends: just behind the plate, so it never covers the outer LEDs
         for(const y of rows){ const C = at(y, end ? .3 : .08); for(let i = i0; i <= i1; i++) pos.push(C[i][0], y, C[i][1]); }
         for(let r = 0; r < rows.length - 1; r++) for(let c = 0; c < nc - 1; c++){ const p = r*nc + c, q = p + 1, s = p + nc, t = s + 1; idx.push(p, s, q, q, s, t); }
@@ -192,24 +190,22 @@ export default H => {
       SG.add(new THREE.Mesh(ge, smoke)); }
   }
 
-  // ---------------------------------------------------------------- saddle: the band's foot wraps 2.5 mm thick over the bar's rounded upper
-  // back, a little wider than the band; recessed grey screw panel with two flush caps and a small slot below it (detail_backbar)
-  { const Ws = 85, pT = -79, pB = -91, wP = 62, y0 = -71, y1 = -95;   // saddle starts just below the bar's top edge (no corner poking above it)
+  // ---------------------------------------------------------------- the plate lands on the bar's rounded upper back on one grey pad as
+  // wide as the plate, two round caps near its foot and a small slot below it (rear render)
+  { const pT = -79, pB = -91, wP = 68, y0 = -69, y1 = -91;
     const prof = (ya, yb, off) => { const sd = new THREE.Shape(), n = Math.max(4, Math.round((ya - yb)/1.2));
       for(let i=0;i<=n;i++){ const y = ya + (yb-ya)*i/n; i ? sd.lineTo(zBack(y) - off, y) : sd.moveTo(zBack(y) - off, y); }
       for(let i=n;i>=0;i--){ const y = ya + (yb-ya)*i/n; sd.lineTo(zBack(y) + .4, y); } return sd; };
     const piece = (sh, w, xc, m, b = 1.2) => { const e = ext(sh, w, b, m); e.geometry.rotateY(-Math.PI/2); e.geometry.translate(w/2 + xc, 0, 0); SG.add(e); e.castShadow = true; return e; };
-    piece(prof(y0, pT, .6), Ws, 0, white, .3); piece(prof(pB, y1, .6), Ws, 0, white, .3);
-    const sw = (Ws - wP)/2; for(const sg of [-1, 1]) piece(prof(pT, pB, .6), sw, sg*(wP/2 + sw/2), white, .3);
-    piece(prof(pT + .2, pB - .2, .1), wP - .4, 0, mat(0xaeb1b4, {r:.55}), .05);              // grey screw panel, 1 mm below the saddle skin
-    const yP = (pT + pB)/2, slope = (zBack(yP + .5) - zBack(yP - .5)), th = Math.atan2(-slope, 1);
-    const pnl = new THREE.Group(); SG.add(pnl); pnl.position.set(0, yP, zBack(yP) - .1); pnl.rotation.x = Math.PI - th;   // +z of pnl = out of the saddle
-    for(const sx of [-24, 24]) add(pnl, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .2, 32), mat(0xc3c6c8, {r:.45}))), sx, 0, .02);
+    piece(prof(y0, y1, .1), wP, 0, mat(0xc9ccce, {r:.5}), .3);              // one grey pad on the bar's upper back where the plate lands
+    const yP = -86, slope = (zBack(yP + .5) - zBack(yP - .5)), th = Math.atan2(-slope, 1);
+    const pnl = new THREE.Group(); SG.add(pnl); pnl.position.set(0, yP, zBack(yP) - .2); pnl.rotation.x = Math.PI - th;   // +z of pnl = out of the saddle
+    for(const sx of [-28, 28]) add(pnl, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .2, 32), mat(0xc3c6c8, {r:.45}))), sx, 0, .02);
     { const ys = -93, ths = Math.atan2(-(zBack(ys + .5) - zBack(ys - .5)), 1), q = new THREE.Group(); SG.add(q); q.position.set(0, ys, zBack(ys) - .6); q.rotation.x = Math.PI - ths;
       add(q, H.rslab(10, 1.5, .4, .7, .1, mat(0x2c2e30, {r:.8})), 0, 0, -.1); }            // small slot below the panel
     // two Phillips wall screws on the band's back
     const scr = mat(0xb9bbbd, {r:.35, m:.6});
-    for(const sx of [-27, 27]){ add(M, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .6, 24), scr)), sx, -56, -.2);
+    for(const sx of [-31, 31]){ add(M, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .6, 24), scr)), sx, -56, -.2);
       for(const r of [0, Math.PI/2]){ const sl = add(M, new THREE.Mesh(new THREE.BoxGeometry(2.6, .45, .2), mat(0x55585b,{r:.6})), sx, -56, -.55); sl.rotation.z = r; } }
   }
   zones.sort((a, b) => a.pos.x - b.pos.x); g.userData.spotZones = zones;   // demo.js lights one zone at a time to follow someone
