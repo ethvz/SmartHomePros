@@ -1442,6 +1442,11 @@ body.wcOn #barRight,body.wcOn #bar #hmode{opacity:0!important;pointer-events:non
 #prodBtn:active{transform:scale(.95)}
 #prodBtn svg{width:20px;height:20px}#prodBtn{font-size:17px!important}
 #bar.home #prodBtn{display:none}
+#xBtn{position:absolute;right:190px;bottom:7px;height:54px;padding:0 24px 0 20px;border:0;border-radius:27px;background:#1c1c1c;color:#fff;display:flex;align-items:center;gap:9px;font:500 17px/1 inherit;font-family:inherit;z-index:31;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s ease,transform .25s var(--ease)}
+#xBtn.on{opacity:1;pointer-events:auto;transform:none}
+#xBtn.on:active{transform:scale(.95)}
+#xBtn svg{width:20px;height:20px}
+#bar.home #xBtn,body.psopen #xBtn,html.pp #bar #xBtn,#stage.phl #bar #xBtn{opacity:0!important;pointer-events:none!important}
 html.pp #bar #prodBtn,#stage.phl #bar #prodBtn{visibility:hidden!important;pointer-events:none!important}   /* (iPhone: no All Products button) */
 #bar:not(.home) #barRight.pnav{top:-498px!important}
 #psheet{position:absolute;left:0;right:0;bottom:0;height:356px;z-index:40;pointer-events:none}
@@ -4569,6 +4574,19 @@ let LH=id=>{ const [ph,h,p,x]=LHERO[id]; return `<div class="psec lhero" data-t=
   /* opening the page starts each tab row on its first tab */
   const _g=go; go=function(q){ if(q==='monitoring') $$('.mz-split',box).forEach(x=>setTab(x,0)); return _g.apply(this,arguments); }; }
 
+/* ===== Monitoring <-> Smart Hub: a pill left of All Products (and left of the Tiles | 3D Home menu when it shows) ===== */
+{ const X={monitoring:['hub','Smart Hub','<rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M6 15h12"/>'],
+           hub:['monitoring','Monitoring','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.6"/><rect x="17" y="13.5" width="4" height="6" rx="1.6"/>']};
+  $('#bar').insertAdjacentHTML('beforeend','<button id="xBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></svg><span></span></button>');
+  const b=$('#xBtn');
+  const place=()=>{ const x=X[cur], pb=$('#prodBtn'); if(!x||!pb||!pb.offsetWidth){ b.classList.remove('on'); return; }
+    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth) left=Math.min(left,tb.offsetLeft);
+    b.style.right=(b.parentNode.clientWidth-left+12)+'px'; { const c=getComputedStyle(pb); b.style.fontWeight=c.fontWeight; b.style.fontSize=c.fontSize; b.style.height=c.height; } b.style.bottom=pb.style.bottom||''; b.classList.add('on'); };
+  const set=()=>{ const x=X[cur]; if(!x){ b.classList.remove('on'); return; } b.dataset.to=x[0]; b.querySelector('svg').innerHTML=x[2]; b.querySelector('span').textContent=x[1]; b.setAttribute('aria-label','Open '+x[1]);
+    place(); requestAnimationFrame(place); setTimeout(place,350); setTimeout(place,900); };
+  b.addEventListener('click',()=>{ const to=b.dataset.to; if(to) go(to); });
+  const _bf=barFor; barFor=function(){ const r=_bf.apply(this,arguments); set(); return r; };
+  addEventListener('resize',()=>setTimeout(place,60)); set(); }
 /* ===== About: live bento with count-up stats ===== */
 { const AR='<span class="arr"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3M4.5 3H11v6.5"/></svg></span>';
   const stat=(x,y,n,pre,suf,dec,lab,go,d)=>`<div class="ab pv d${d}" style="left:${x}px;top:${y}px;width:312px;height:207px" data-go="${go}">${AR}<div class="bx"><div class="num" data-n="${n}" data-pre="${pre}" data-suf="${suf}" data-dec="${dec}">${pre}${n}${suf}</div><div class="lab">${lab}</div></div></div>`;
