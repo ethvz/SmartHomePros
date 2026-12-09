@@ -96,7 +96,7 @@ self.addEventListener('fetch', e => {
 let running = null;
 self.addEventListener('message', e => {
   const d = e.data || {};
-  if (d.type === 'download') { if (!running) running = download().finally(() => running = null); e.waitUntil(running); }
+  if (d.type === 'download') { if (!running) running = download().finally(() => { running = null; prog = null; }); e.waitUntil(running); }
   if (d.type === 'status') e.waitUntil(status());
 });
 async function post(msg) { for (const cl of await self.clients.matchAll({ includeUncontrolled: true })) cl.postMessage(msg); }
@@ -107,10 +107,18 @@ async function list() {
   for (const f in (j.h || {})) h[f === 'index.html' ? SCOPE : new URL(f, SCOPE).href] = j.h[f];
   return { v: j.v, files: j.files.map(f => new URL(f, SCOPE).href), h };
 }
+/* the saved copy for any page that asks: its version, how many of today's files are saved (n of N), or the running download's progress */
+let prog = null;
 async function status() {
+  if (running && prog) return post({ type: 'progress', n: prog.n, N: prog.N });
   try {
     const c = await caches.open(CACHE); const done = await (await c.match(SCOPE + '__offline'))?.text();
-    await post({ type: 'status', done: done || null });
+    let n = 0, N = 0;
+    try {
+      const { files, h } = await list(), m = await c.match(SCOPE + '__hashes'), got = m ? await m.json() : {};
+      N = files.length + 1; for (const u of [SCOPE, ...files]) if (h[u] && got[u === SCOPE ? SCOPE : bare(u)] === h[u]) n++;
+    } catch (err) {}
+    await post({ type: 'status', done: done || null, n, N });
   } catch (err) { await post({ type: 'status', done: null }); }
 }
 async function download() {
@@ -123,7 +131,7 @@ async function download() {
     let got = {}; try { const m = await c.match(SCOPE + '__hashes'); if (m) got = await m.json(); } catch (err) {}
     const keep = () => c.put(SCOPE + '__hashes', new Response(JSON.stringify(got)));
     let n = 0, fail = 0, fresh = 0; const N = all.length;
-    await post({ type: 'progress', n, N });
+    prog = { n, N }; await post({ type: 'progress', n, N });
     const q = all.slice();
     const worker = async () => {
       while (q.length) {
@@ -140,7 +148,7 @@ async function download() {
             else fail++;
           }
         } catch (err) { fail++; }
-        n++; if (n % 4 === 0 || n === N) await post({ type: 'progress', n, N });
+        n++; prog = { n, N }; if (n % 4 === 0 || n === N) await post({ type: 'progress', n, N });
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));

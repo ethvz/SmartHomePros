@@ -1297,37 +1297,48 @@
     railDl();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
-  /* offline download, the whole app at once: one ring on the bar for both apps' offline copies (Fast Pitch: pitch/sw.js, Fast Recruit:
-     recruit/sw.js), the same in the Dashboard and in every app. It shows while either copy is missing, out of date or downloading, its
-     ring the share saved of both; once both are saved it fills and goes away until an update brings something new. Any page can reach
-     both apps' helpers, so switching apps carries the same download on instead of each app starting its own (which cut the other one
-     off). A tap starts what is missing (while it runs: Settings > Offline downloads); with automatic downloads on (shpc_autodl) the apps
-     start it by themselves (the Dashboard's own download manager does it there, index.html). Home Screen app only (the only saved copy). */
-  var dlMsg = null;
+  /* offline download, the whole app at once (SHPDl): one status for both apps' offline copies (Fast Pitch: pitch/sw.js, Fast Recruit:
+     recruit/sw.js), the one the side bar's ring and Settings > Offline downloads both show, in the Dashboard and in every app. Every page
+     asks both apps' helpers (any page of the site can reach both), each answers with how much of its copy is saved (or its running
+     download's progress), and the share is files saved of all files. The last status is kept (shpc_dls), so the next page opens on it
+     instead of on nothing. A download runs one app after the other and carries on whichever page is open; with automatic downloads on
+     (shpc_autodl) the top page starts it by itself. Home Screen app only (the only saved copy). */
+  var dlMsg = null, DLC = null;
   function dlMem() { try { return localStorage.getItem('shpc_rdl') === '1'; } catch (e) { return false; } }
   function dlSave(on) { try { if (dlMem() !== on) { localStorage.setItem('shpc_rdl', on ? '1' : '0'); railCache(); } } catch (e) {} }
-  function railDl() {
-    var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
-    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
+  function dlCore() {
+    if (DLC) return DLC;
     var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches), T = !!window.__shpnDlTest;
-    var OK = T || (SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
+    var OK = T || !!window.__shpnDlReal || !!(SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
     var TOP = window.top === window && !H.classList.contains('shp-embed') && !H.classList.contains('shp-peek');
-    var D = { pitch: { st: '', f: 0 }, recruit: { st: '', f: 0 } }, latest = null, have = null, fin = 0, was = false, autoT = 0, queue = false, started = false, REG = {};
-    if (OK && !T && dlMem()) b.classList.add('shpn-rdlon');   /* (as last time until both copies are checked: it does not grow in on every launch) */
-    function need(d) { return d.st === 'idle' || d.st === 'update' || d.st === 'error'; }
-    function busyNow() { return D.pitch.st === 'busy' || D.recruit.st === 'busy'; }
-    function paint() {
-      var known = !!(D.pitch.st && D.recruit.st), busy = busyNow(), any = need(D.pitch) || need(D.recruit);
-      if (was && !busy && !any && !fin) { fin = 1; setTimeout(function () { fin = 0; paint(); }, 1100); }
-      was = busy;
-      var part = function (d) { return d.st === 'ready' ? 1 : Math.min(1, d.f || 0); };
-      var f = fin ? 1 : Math.max(busy ? .04 : 0, (part(D.pitch) + part(D.recruit)) / 2), on = OK && (known ? busy || any || fin > 0 : dlMem());
-      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
-      b.classList.toggle('shpn-rdlbusy', busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
-      b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
-      if (known && !T) dlSave(busy || any);   /* (no re-fit: the button floats, its spot always counted) */
+    var P = { st: '', n: 0, N: 0, have: null }, R = { st: '', done: 0, total: 0 }, latest = null, subs = [], autoT = 0, queue = false, started = false, REG = {}, fin = 0, wasBusy = false;
+    var last = null; try { last = JSON.parse(localStorage.getItem('shpc_dls') || 'null'); } catch (e) {}
+    var going = !!(last && last.st === 'busy');   /* (a download that was running when the last page closed carries straight on here) */
+    function need(x) { return x.st === 'idle' || x.st === 'update' || x.st === 'error'; }
+    function state() {
+      var known = !!(P.st && R.st);
+      if (!OK) return { ok: false, known: false, st: '', f: 0, on: false };
+      if (!known) { var l = last || { st: '', f: 0 }; return { ok: true, known: false, st: l.st, f: l.f || 0, on: l.st ? l.st !== 'ready' : dlMem() }; }
+      var busy = P.st === 'busy' || R.st === 'busy', N = (P.N || 0) + (R.total || 0);
+      var n = (P.st === 'ready' ? P.N : P.n) + (R.st === 'ready' ? R.total : R.done), f = N ? Math.min(1, n / N) : (busy ? 0 : 1);
+      var cont = (queue || going || started) && navigator.onLine && (need(P) || need(R)) && P.st !== 'error' && R.st !== 'error';
+      var st = busy || cont ? 'busy' : P.st === 'error' || R.st === 'error' ? 'error' : P.st === 'ready' && R.st === 'ready' ? 'ready' : (P.have || R.done > 0) ? 'update' : 'idle';
+      if (st === 'ready') f = 1;
+      return { ok: true, known: true, st: st, f: f, fin: fin > 0, on: st !== 'ready' || fin > 0 };
     }
-    function autoOn() { var on = true; try { on = localStorage.getItem('shpc_autodl') !== '0'; } catch (e) {} return on && TOP && APP !== 'home'; }
+    function emit() {
+      var x = state();
+      if (x.known) {
+        if (wasBusy && x.st === 'ready' && !fin) { fin = 1; setTimeout(function () { fin = 0; emit(); }, 1100); x = state(); }
+        wasBusy = x.st === 'busy';
+        var k = { st: x.st, f: +x.f.toFixed(4) }; last = k;
+        try { var j = JSON.stringify(k); if (localStorage.getItem('shpc_dls') !== j) localStorage.setItem('shpc_dls', j); } catch (e) {}
+        if (!T) dlSave(x.st !== 'ready');
+      }
+      subs.forEach(function (fn) { try { fn(x); } catch (e) {} });
+      go();
+    }
+    function autoOn() { var on = true; try { on = localStorage.getItem('shpc_autodl') !== '0'; } catch (e) {} return on && TOP; }
     function reg(k) {   /* the same helper each app registers for itself (same file, same scope), from whichever page is open */
       if (!REG[k]) REG[k] = navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
         return r && r.scope === ROOT + k + '/' ? r : navigator.serviceWorker.register(ROOT + k + '/sw.js', { scope: ROOT + k + '/', updateViaCache: 'none' }); })
@@ -1336,44 +1347,72 @@
       return REG[k];
     }
     function ask(k, m) { return reg(k).then(function (w) { w.postMessage(m); }); }
-    function start(k) {
-      D[k].st = 'busy'; D[k].f = 0; started = true; paint();
+    function startOne(k) {
+      var x = k === 'pitch' ? P : R; x.st = 'busy'; started = true; emit();
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-      if (!T) ask(k, k === 'pitch' ? { type: 'download' } : { t: 'dl' }).catch(function () { D[k].st = 'error'; paint(); });
+      if (!T) ask(k, k === 'pitch' ? { type: 'download' } : { t: 'dl' }).catch(function () { x.st = 'error'; emit(); });
     }
-    function next(ms) {   /* one app at a time: Fast Recruit, then Fast Pitch */
+    function go() {   /* one app at a time: Fast Recruit, then Fast Pitch */
+      if (!OK || !P.st || !R.st || P.st === 'busy' || R.st === 'busy' || !(need(P) || need(R))) { if (P.st && R.st && !need(P) && !need(R)) queue = going = false; return; }
+      if (!queue && !going && !autoOn()) return;
       clearTimeout(autoT); autoT = setTimeout(function () {
-        if (busyNow() || !navigator.onLine) return;
-        var k = ['recruit', 'pitch'].filter(function (k) { return need(D[k]); })[0];
-        if (k) start(k); else queue = false;
-      }, ms);
+        if (P.st === 'busy' || R.st === 'busy' || !navigator.onLine) return;
+        if (need(R)) startOne('recruit'); else if (need(P)) startOne('pitch');
+      }, queue || going || started ? 300 : 4000);
     }
-    function go() { if (!busyNow() && (need(D.pitch) || need(D.recruit)) && (queue || autoOn())) next(queue ? 300 : started ? 1500 : 6000); }
-    function fpSt() { if (D.pitch.st === 'busy') return; D.pitch.st = have ? (latest != null && String(latest) !== have ? 'update' : 'ready') : (D.pitch.st === 'error' ? 'error' : 'idle'); D.pitch.f = 0; }
+    function pSt() { if (P.st === 'busy') return; P.st = P.have ? (latest != null && String(latest) !== P.have ? 'update' : 'ready') : (P.st === 'error' ? 'error' : 'idle'); }
     dlMsg = function (d) { d = d || {};
-      if (d.t === 'dlp') { var R = D.recruit; R.f = d.total ? d.done / d.total : 0; R.st = d.busy ? 'busy' : d.ready ? 'ready' : R.st === 'busy' ? 'error' : 'idle'; }
-      else if (d.type === 'status') { have = d.done; fpSt(); }
-      else if (d.type === 'progress') { D.pitch.st = 'busy'; D.pitch.f = d.N ? d.n / d.N : 0; }
-      else if (d.type === 'done') { have = String(d.v); if (latest == null) latest = d.v; D.pitch.st = ''; fpSt(); }
-      else if (d.type === 'error') { D.pitch.st = 'error'; D.pitch.f = 0; }
+      if (d.t === 'dlp') { R.done = d.done || 0; R.total = d.total || R.total; R.st = d.busy ? 'busy' : d.ready ? 'ready' : R.st === 'busy' ? 'error' : 'idle'; }
+      else if (d.type === 'status') { P.have = d.done || null; if (d.N) { P.n = d.n || 0; P.N = d.N; } if (P.st === 'busy') P.st = ''; pSt(); }
+      else if (d.type === 'progress') { P.st = 'busy'; P.n = d.n || 0; P.N = d.N || P.N; }
+      else if (d.type === 'done') { P.have = String(d.v); if (latest == null) latest = d.v; P.n = P.N; P.st = ''; pSt(); }
+      else if (d.type === 'error') { P.st = 'error'; }
       else return;
-      paint(); go();
+      emit();
     };
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();
-      if (busyNow()) { if (APP === 'home' && window.shpcSettings) window.shpcSettings(); else { close(); embOpen('appset'); } return; }   /* while downloading: Settings (Offline downloads) */
-      if (!navigator.onLine) { b.classList.remove('shpn-rdlno'); void b.offsetWidth; b.classList.add('shpn-rdlno'); return; }
-      queue = true; go(); });
+    function refresh() {
+      if (!OK || T) return;
+      fetch(ROOT + 'pitch/offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (!P.N) P.N = j.files.length + 1; if (P.st) { pSt(); emit(); } }).catch(function () {});
+      ['pitch', 'recruit'].forEach(function (k) {   /* ask each app's saved copy; an app never opened here has none yet */
+        navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
+          if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' });
+          else { (k === 'pitch' ? P : R).st = 'idle'; emit(); } }).catch(function () {});
+      });
+    }
+    DLC = {
+      ok: OK, state: state, refresh: refresh,
+      on: function (fn) { subs.push(fn); fn(state()); },
+      /* a tap: save what is missing now, whatever the automatic setting */
+      start: function () { if (!OK) return false; if (!navigator.onLine) return false; queue = true; go(); return true; },
+      busy: function () { return P.st === 'busy' || R.st === 'busy'; }
+    };
+    window.SHPDl = DLC;
     if (T && typeof window.__shpnDlTest === 'object') window.__shpnDlTest.msg = function (d) { dlMsg(d); };   /* (tests feed it the helpers' messages) */
-    if (!OK || T) return;
-    navigator.serviceWorker.addEventListener('message', function (e) { dlMsg(e.data); });
-    navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
-    fetch(ROOT + 'pitch/offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (D.pitch.st) { fpSt(); paint(); go(); } }).catch(function () {});
-    ['pitch', 'recruit'].forEach(function (k) {   /* ask each app's saved copy; an app never opened here has none yet */
-      navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
-        if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' });
-        else { D[k].st = 'idle'; paint(); go(); } }).catch(function () {});
+    if (OK && !T) {
+      navigator.serviceWorker.addEventListener('message', function (e) { dlMsg(e.data); });
+      navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
+      refresh();
+      addEventListener('online', go);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
+    }
+    try { dispatchEvent(new CustomEvent('shpdl-ready')); } catch (e) {}
+    return DLC;
+  }
+  setTimeout(function () { dlCore(); }, 0);   /* (every page has it, with or without the bar: Settings shows it too) */
+  /* the side bar's ring: the whole app's download (SHPDl) */
+  function railDl() {
+    var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
+    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
+    var M = dlCore();
+    M.on(function (x) {
+      var busy = x.st === 'busy', f = x.fin ? 1 : Math.max(busy ? .04 : 0, x.f || 0);
+      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
+      b.classList.toggle('shpn-rdlbusy', busy || !!x.fin); b.classList.toggle('shpn-rdlon', !!(x.ok && x.on));
+      b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
     });
-    addEventListener('online', go);
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();
+      if (M.busy()) { if (APP === 'home' && window.shpcSettings) window.shpcSettings(); else { close(); embOpen('appset'); } return; }   /* while downloading: Settings (Offline downloads) */
+      if (!M.start()) { b.classList.remove('shpn-rdlno'); void b.offsetWidth; b.classList.add('shpn-rdlno'); } });
   }
   function railReorder() { if (!rail || H.classList.contains('shpn-rdrag')) return; var sc = rail.querySelector('.shpn-rscr'); if (!sc) return;
     var now = [].map.call(sc.querySelectorAll('[data-ra]'), function (x) { return x.dataset.ra; }).join(), want = railVis().join();
