@@ -102,8 +102,10 @@ self.addEventListener('message', e => {
 async function post(msg) { for (const cl of await self.clients.matchAll({ includeUncontrolled: true })) cl.postMessage(msg); }
 async function list() {
   const r = await fetch(SCOPE + 'offline.json', { cache: 'no-store' });
-  const j = await r.json();
-  return { v: j.v, files: j.files.map(f => new URL(f, SCOPE).href) };
+  const j = await r.json(), h = {};
+  /* h: each file's content fingerprint (tools/navstamp.py): a file saved with the same one is current and is not asked for again */
+  for (const f in (j.h || {})) h[f === 'index.html' ? SCOPE : new URL(f, SCOPE).href] = j.h[f];
+  return { v: j.v, files: j.files.map(f => new URL(f, SCOPE).href), h };
 }
 async function status() {
   try {
@@ -114,27 +116,35 @@ async function status() {
 async function download() {
   try {
     const c = await caches.open(CACHE);
-    const { v, files } = await list();
+    const { v, files, h } = await list();
     const all = [SCOPE, ...files];
-    let n = 0, fail = 0; const N = all.length;
+    /* what is saved, by fingerprint (__hashes): an update fetches only new and changed files, and a download that was cut off (the
+       app closed, or another app opened) picks up where it stopped instead of starting again */
+    let got = {}; try { const m = await c.match(SCOPE + '__hashes'); if (m) got = await m.json(); } catch (err) {}
+    const keep = () => c.put(SCOPE + '__hashes', new Response(JSON.stringify(got)));
+    let n = 0, fail = 0, fresh = 0; const N = all.length;
     await post({ type: 'progress', n, N });
     const q = all.slice();
     const worker = async () => {
       while (q.length) {
-        const u = q.shift();
+        const u = q.shift(), key = u === SCOPE ? SCOPE : bare(u), want = h[u];
         try {
-          /* an update fetches only what changed: a file already saved is asked for with its ETag / Last-Modified, and a 304
-             (unchanged) keeps the saved copy. (Each new version used to fetch every file again, videos and all.) */
-          const key = u === SCOPE ? SCOPE : bare(u), old = await c.match(key), h = {};
-          const et = old && old.headers.get('ETag'), lm = old && old.headers.get('Last-Modified');
-          if (et) h['If-None-Match'] = et; else if (lm) h['If-Modified-Since'] = lm;
-          const r = await fetch(u, old && (et || lm) ? { cache: 'no-store', headers: h } : { cache: 'reload' });
-          if (r.status === 304) {} else if (r.ok) await c.put(key, r); else fail++;
+          const old = await c.match(key);
+          if (want && got[key] === want && old) {}   // saved and unchanged: nothing to fetch
+          else {
+            /* a file saved before fingerprints were kept is asked for with its ETag / Last-Modified; a 304 (unchanged) keeps the copy */
+            const et = old && !got[key] && old.headers.get('ETag'), lm = old && !got[key] && old.headers.get('Last-Modified'), hd = {};
+            if (et) hd['If-None-Match'] = et; else if (lm) hd['If-Modified-Since'] = lm;
+            const r = await fetch(u, et || lm ? { cache: 'no-store', headers: hd } : { cache: 'reload' });
+            if (r.status === 304 || r.ok) { if (r.ok) await c.put(key, r); if (want) { got[key] = want; if (++fresh % 25 === 0) await keep(); } }
+            else fail++;
+          }
         } catch (err) { fail++; }
         n++; if (n % 4 === 0 || n === N) await post({ type: 'progress', n, N });
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));
+    await keep();
     if (fail > N * 0.02) { await post({ type: 'error', fail, N }); return; }
     await c.put(SCOPE + '__offline', new Response(String(v)));
     await post({ type: 'done', v, fail });

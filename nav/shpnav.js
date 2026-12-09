@@ -929,7 +929,7 @@
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
     if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), mn = document.querySelector('body > .shpn-rmn'), dl = rail.querySelector('.shpn-rdl');
-    if (dl) { var don = ['home', 'pitch', 'recruit'].filter(function (a) { try { return localStorage.getItem('shpc_rdl_' + a) === '1'; } catch (e) { return false; } }).join(' ');
+    if (dl) { var don = dlMem() ? '1' : '';
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
     var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
@@ -951,13 +951,13 @@
     /* how far the buttons may grow (>1) or must shrink (<1) for the page buttons, as laid out now, to fit */
     var g = 14, off = function (box) { var e = [].slice.call(box.children).filter(function (x) { return vis(x) && !x.classList.contains('shpn-rdl'); }), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(), u = r.height ? k.offsetHeight / r.height : 1;   /* (unscaled: the Dashboard shrinks its unused Back away) */
       return box === bt ? (q.top - r.top) * u : (r.bottom - q.bottom) * u; };
-    /* the download button floats above the bottom group (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted,
+    /* the download button floats under the top group (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted,
        shown or not, so the bar is the same size in every app and never re-fits when an app has something to download */
-    var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2, DL = bt.querySelector('.shpn-rdl') ? 58 : 0,
-      gT = Math.max(0, g - off(tp)), gB = Math.max(0, g - (DL ? 4 : off(bt)));
+    var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2, DL = tp.querySelector('.shpn-rdl') ? 58 : 0,
+      gT = Math.max(0, g - (DL ? 4 : off(tp))), gB = Math.max(0, g - off(bt));
     /* the page buttons are always centred on the bar, the bottom group at least as far below the last one as each icon sits below the
        name above it (and the back button as far above Dashboard): how far the buttons may grow (>1) or must shrink (<1) for that */
-    var fit = function () { var n = ap.getBoundingClientRect().height; return n ? Math.min((H2 - (innerHeight - br.bottom)) / (n / 2 + gB + br.height + DL), (H2 - tr.top) / (n / 2 + gT + tr.height)) : 0; };
+    var fit = function () { var n = ap.getBoundingClientRect().height; return n ? Math.min((H2 - (innerHeight - br.bottom)) / (n / 2 + gB + br.height), (H2 - tr.top) / (n / 2 + gT + tr.height + DL)) : 0; };
     var cnt = sc ? [].slice.call(sc.children).filter(function (e) { return e.classList.contains('shpn-ra') && getComputedStyle(e).display !== 'none'; }).length : 0;
     duoList(0); var f = fit(), k = 0;
     /* too many to show at once: the list shows as many as fit at full size; with no room for even 2, 2 and every button shrinks */
@@ -1253,10 +1253,10 @@
     /* iPads (Dec 9 2026): the hide / show button takes the top spot (.shpn-rsp, the button itself sits over it, fixed) and the menu
        button sits at the bottom, under Settings (.shpn-rmb); the upright iPhone's menu bar keeps its menu (X) at the top (.shpn-rmt) */
     rail.innerHTML = '<div class="shpn-rtop"><i class="shpn-rsp" aria-hidden="true"></i>' + btn('shpn-rmenu shpn-rmt', 'Menu', MN)
-      + btn('shpn-rback', 'Back', RI.back) + '</div>'
+      + btn('shpn-rback', 'Back', RI.back) + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1297,122 +1297,83 @@
     railDl();
     addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
-  /* offline download (Fast Pitch, Fast Recruit): a download button right above the bell while this app's offline copy is missing,
-     out of date or downloading, with a green ring for its progress; once it is all saved the ring fills and the button goes away.
-     Progress comes from the app's own offline helper (pitch/sw.js: progress / done / error / status; recruit/sw.js: dlp), the same
-     messages the Dashboard's Settings > Offline downloads reads. A tap starts it; with automatic downloads on it starts by itself.
-     Home Screen app only (the only copy that is saved). */
+  /* offline download, the whole app at once: one ring on the bar for both apps' offline copies (Fast Pitch: pitch/sw.js, Fast Recruit:
+     recruit/sw.js), the same in the Dashboard and in every app. It shows while either copy is missing, out of date or downloading, its
+     ring the share saved of both; once both are saved it fills and goes away until an update brings something new. Any page can reach
+     both apps' helpers, so switching apps carries the same download on instead of each app starting its own (which cut the other one
+     off). A tap starts what is missing (while it runs: Settings > Offline downloads); with automatic downloads on (shpc_autodl) the apps
+     start it by themselves (the Dashboard's own download manager does it there, index.html). Home Screen app only (the only saved copy). */
   var dlMsg = null;
-  /* the download button's last state per app (shpc_rdl_<app>): the live bar and the first-frame copy (data-on, nav/shpnav.css)
-     open with it, instead of the button growing in (and the column re-fitting) a moment after every launch */
-  function dlMem(b, ok) { var on = false; try { on = !!ok && localStorage.getItem('shpc_rdl_' + APP) === '1'; } catch (e) {} if (on) b.classList.add('shpn-rdlon'); return on; }
-  function dlSave(on) { try { var k = 'shpc_rdl_' + APP; if ((localStorage.getItem(k) === '1') !== on) { localStorage.setItem(k, on ? '1' : '0'); railCache(); } } catch (e) {} }
+  function dlMem() { try { return localStorage.getItem('shpc_rdl') === '1'; } catch (e) { return false; } }
+  function dlSave(on) { try { if (dlMem() !== on) { localStorage.setItem('shpc_rdl', on ? '1' : '0'); railCache(); } } catch (e) {} }
   function railDl() {
     var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
-    if (APP === 'home') return homeDl(b);
-    var P = APP === 'pitch', st = { busy: false, f: 0, need: false }, latest = null, have = null, fin = 0, autoT = 0, C = 2 * Math.PI * 20;
-    var ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
-    var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
-    var OK = window.__shpnDlTest || (SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
-    var shown = dlMem(b, OK && !window.__shpnDlTest);   /* (the state it had last time: it does not grow in on every launch) */
+    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
+    var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches), T = !!window.__shpnDlTest;
+    var OK = T || (SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
+    var TOP = window.top === window && !H.classList.contains('shp-embed') && !H.classList.contains('shp-peek');
+    var D = { pitch: { st: '', f: 0 }, recruit: { st: '', f: 0 } }, latest = null, have = null, fin = 0, was = false, autoT = 0, queue = false, started = false, REG = {};
+    if (OK && !T && dlMem()) b.classList.add('shpn-rdlon');   /* (as last time until both copies are checked: it does not grow in on every launch) */
+    function need(d) { return d.st === 'idle' || d.st === 'update' || d.st === 'error'; }
+    function busyNow() { return D.pitch.st === 'busy' || D.recruit.st === 'busy'; }
     function paint() {
-      var on = st.busy || st.need || fin > 0, f = Math.max(st.busy ? .04 : 0, Math.min(1, st.f));
+      var known = !!(D.pitch.st && D.recruit.st), busy = busyNow(), any = need(D.pitch) || need(D.recruit);
+      if (was && !busy && !any && !fin) { fin = 1; setTimeout(function () { fin = 0; paint(); }, 1100); }
+      was = busy;
+      var part = function (d) { return d.st === 'ready' ? 1 : Math.min(1, d.f || 0); };
+      var f = fin ? 1 : Math.max(busy ? .04 : 0, (part(D.pitch) + part(D.recruit)) / 2), on = OK && (known ? busy || any || fin > 0 : dlMem());
       ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
-      b.classList.toggle('shpn-rdlbusy', st.busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
-      b.setAttribute('aria-label', st.busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
-      shown = on;   /* (the bar never re-fits for it: it floats above the bell, its spot always counted) */
-      dlSave(on);
+      b.classList.toggle('shpn-rdlbusy', busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
+      b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
+      if (known && !T) dlSave(busy || any);   /* (no re-fit: the button floats, its spot always counted) */
     }
-    function finish() { st.busy = false; st.f = 1; st.need = false; fin = 1; paint(); setTimeout(function () { fin = 0; paint(); }, 1100); }
-    function needNow() { st.need = P ? !have || (latest != null && have !== String(latest)) : st.need; }
-    function go() {
-      if (!OK || st.busy) return;
-      if (!navigator.onLine) { b.classList.remove('shpn-rdlno'); void b.offsetWidth; b.classList.add('shpn-rdlno'); return; }
-      st.busy = true; st.f = 0; paint();
+    function autoOn() { var on = true; try { on = localStorage.getItem('shpc_autodl') !== '0'; } catch (e) {} return on && TOP && APP !== 'home'; }
+    function reg(k) {   /* the same helper each app registers for itself (same file, same scope), from whichever page is open */
+      if (!REG[k]) REG[k] = navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
+        return r && r.scope === ROOT + k + '/' ? r : navigator.serviceWorker.register(ROOT + k + '/sw.js', { scope: ROOT + k + '/', updateViaCache: 'none' }); })
+        .then(function (r) { if (r.active) return r.active; var w = r.waiting || r.installing;
+          return new Promise(function (res) { w.addEventListener('statechange', function () { if (w.state === 'activated') res(w); }); }); });
+      return REG[k];
+    }
+    function ask(k, m) { return reg(k).then(function (w) { w.postMessage(m); }); }
+    function start(k) {
+      D[k].st = 'busy'; D[k].f = 0; started = true; paint();
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-      navigator.serviceWorker.ready.then(function (r) { r.active.postMessage(P ? { type: 'download' } : { t: 'dl' }); }).catch(function () { st.busy = false; paint(); });
+      if (!T) ask(k, k === 'pitch' ? { type: 'download' } : { t: 'dl' }).catch(function () { D[k].st = 'error'; paint(); });
     }
-    function autoGo() {   /* automatic downloads on (Settings, shpc_autodl): a missing or old copy starts saving a few seconds after the app opens */
-      clearTimeout(autoT); var on = true; try { on = localStorage.getItem('shpc_autodl') !== '0'; } catch (e) {}
-      if (on && st.need && !st.busy && navigator.onLine) autoT = setTimeout(function () { if (st.need && !st.busy) go(); }, 6000);
+    function next(ms) {   /* one app at a time: Fast Recruit, then Fast Pitch */
+      clearTimeout(autoT); autoT = setTimeout(function () {
+        if (busyNow() || !navigator.onLine) return;
+        var k = ['recruit', 'pitch'].filter(function (k) { return need(D[k]); })[0];
+        if (k) start(k); else queue = false;
+      }, ms);
     }
+    function go() { if (!busyNow() && (need(D.pitch) || need(D.recruit)) && (queue || autoOn())) next(queue ? 300 : started ? 1500 : 6000); }
+    function fpSt() { if (D.pitch.st === 'busy') return; D.pitch.st = have ? (latest != null && String(latest) !== have ? 'update' : 'ready') : (D.pitch.st === 'error' ? 'error' : 'idle'); D.pitch.f = 0; }
     dlMsg = function (d) { d = d || {};
-      if (P) {
-        if (d.type === 'status') { have = d.done; if (!st.busy) { needNow(); paint(); autoGo(); } }
-        else if (d.type === 'progress') { st.busy = true; st.need = true; st.f = d.N ? d.n / d.N : 0; paint(); }
-        else if (d.type === 'done') { have = String(d.v); if (latest == null) latest = d.v; finish(); }
-        else if (d.type === 'error') { st.busy = false; st.f = 0; st.need = true; paint(); }
-      } else if (d.t === 'dlp') {
-        var was = st.busy; st.f = d.total ? d.done / d.total : 0;
-        if (d.busy) { st.busy = true; st.need = true; paint(); }
-        else if (d.ready) { if (was || st.need) finish(); else { st.busy = false; st.need = false; paint(); } }
-        else { st.busy = false; st.need = true; paint(); if (!was) autoGo(); }
-      }
+      if (d.t === 'dlp') { var R = D.recruit; R.f = d.total ? d.done / d.total : 0; R.st = d.busy ? 'busy' : d.ready ? 'ready' : R.st === 'busy' ? 'error' : 'idle'; }
+      else if (d.type === 'status') { have = d.done; fpSt(); }
+      else if (d.type === 'progress') { D.pitch.st = 'busy'; D.pitch.f = d.N ? d.n / d.N : 0; }
+      else if (d.type === 'done') { have = String(d.v); if (latest == null) latest = d.v; D.pitch.st = ''; fpSt(); }
+      else if (d.type === 'error') { D.pitch.st = 'error'; D.pitch.f = 0; }
+      else return;
+      paint(); go();
     };
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (st.busy) { close(); embOpen('appset'); return; } go(); });   /* while downloading: the Dashboard's Settings (Offline downloads) over the app */
-    if (!OK || window.__shpnDlTest) return;
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();
+      if (busyNow()) { if (APP === 'home' && window.shpcSettings) window.shpcSettings(); else { close(); embOpen('appset'); } return; }   /* while downloading: Settings (Offline downloads) */
+      if (!navigator.onLine) { b.classList.remove('shpn-rdlno'); void b.offsetWidth; b.classList.add('shpn-rdlno'); return; }
+      queue = true; go(); });
+    if (T && typeof window.__shpnDlTest === 'object') window.__shpnDlTest.msg = function (d) { dlMsg(d); };   /* (tests feed it the helpers' messages) */
+    if (!OK || T) return;
     navigator.serviceWorker.addEventListener('message', function (e) { dlMsg(e.data); });
     navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
-    navigator.serviceWorker.ready.then(function (r) {
-      if (P) fetch('offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (!st.busy) { needNow(); paint(); } }).catch(function () {}).then(function () { r.active.postMessage({ type: 'status' }); });
-      else r.active.postMessage({ t: 'dlq' });
-    }).catch(function () {});
-    addEventListener('online', autoGo);
-  }
-  /* put the app, Contacts and Calendar buttons in the saved order (another tab or the Dashboard changed it) */
-  /* the Dashboard's download ring: both apps' offline copies (the Dashboard's own download manager, index.html shpcDl);
-     a tap opens a small menu, one row per app: tap a row to save it (while it downloads, the row opens Settings) */
-  var dlPop = null;
-  function dlPopClose() { if (!dlPop) return; var m = dlPop; dlPop = null; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 240);
-    var b = rail && rail.querySelector('.shpn-rdl'); if (b) b.classList.remove('shpn-rlit'); }
-  function homeDl(b) {
-    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'), shown = dlMem(b, !!(window.shpcDl && window.shpcDl.ok)), wasBusy = false, fin = 0;
-    var A = [['pitch', 'Fast Pitch', 'pitch/assets/icon-192.png'], ['recruit', 'Fast Recruit', 'recruit/icon.png']];
-    ring.style.strokeDasharray = C.toFixed(2);
-    var api = function () { return window.shpcDl && window.shpcDl.ok ? window.shpcDl : null; };
-    var need = function (d) { return d.k && (d.st === 'idle' || d.st === 'update' || d.st === 'error'); };
-    function txt(d) { return d.st === 'busy' ? 'Downloading ' + Math.round((d.f || 0) * 100) + '%' : d.st === 'ready' ? 'Ready offline' : d.st === 'update' ? 'Update ready. Tap to save' : d.st === 'error' ? 'Download failed. Tap to try again' : 'Tap to download'; }
-    function popPaint() {
-      var x = api(); if (!dlPop || !x) return; var D = x.state();
-      A.forEach(function (a) { var r = dlPop.querySelector('[data-k="' + a[0] + '"]'), d = D[a[0]]; if (!r) return;
-        r.querySelector('.shpn-dls').textContent = d.k ? txt(d) : 'Checking…';
-        r.classList.toggle('shpn-dlbusy', d.st === 'busy'); r.classList.toggle('shpn-dlok', d.st === 'ready');
-        r.querySelector('.shpn-dlp').style.strokeDashoffset = (C * (1 - (d.st === 'busy' ? Math.max(.04, d.f || 0) : d.st === 'ready' ? 1 : 0))).toFixed(2); });
-    }
-    function paint() {
-      var x = api(); if (!x) return; var D = x.state(), busy = null, any = false;
-      A.forEach(function (a) { var d = D[a[0]]; if (d.st === 'busy') busy = d; if (need(d)) any = true; });
-      if (wasBusy && !busy) { fin = 1; setTimeout(function () { fin = 0; paint(); }, 1100); }
-      wasBusy = !!busy;
-      var f = busy ? Math.max(.04, Math.min(1, busy.f || 0)) : fin ? 1 : 0, on = !!busy || any || fin > 0 || !!dlPop;
-      var known = A.some(function (a) { return D[a[0]] && D[a[0]].k; }); if (!known && !on) on = shown;   /* (until the apps' copies are checked: as last time) */
-      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
-      b.classList.toggle('shpn-rdlbusy', !!busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
-      b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
-      shown = on;   /* (no re-fit: the button floats, its spot always counted) */
-      if (known) dlSave(on);
-      popPaint();
-    }
-    function open() {
-      if (dlPop) return dlPopClose();
-      var ic = '<svg class="shpn-dlr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-dlt" cx="24" cy="24" r="20"/><circle class="shpn-dlp" cx="24" cy="24" r="20" style="stroke-dasharray:' + C.toFixed(2) + '"/></svg>' + RI.dl
-        + '<svg class="shpn-dlc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      dlPop = document.createElement('div'); dlPop.className = 'shpn-rmp shpn-dlm'; dlPop.setAttribute('role', 'dialog'); dlPop.setAttribute('aria-label', 'Download for offline use');
-      dlPop.innerHTML = '<div class="shpn-ml">' + A.map(function (a) { return '<button type="button" class="shpn-mi" data-k="' + a[0] + '"><img class="shpn-dli" src="' + a[2] + '" alt=""><span class="shpn-dln"><b>' + a[1] + '</b><span class="shpn-dls"></span></span><span class="shpn-dlg">' + ic + '</span></button>'; }).join('') + '</div>';
-      document.body.appendChild(dlPop); [].forEach.call(dlPop.querySelectorAll('button'), press); popPaint();
-      var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = dlPop.offsetHeight;
-      dlPop.style.left = rr.right + 10 + 'px'; dlPop.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
-      b.classList.add('shpn-rlit'); var m = dlPop; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
-      dlPop.addEventListener('click', function (e) { var t = e.target.closest('[data-k]'), x = api(); if (!t || !x) return; e.preventDefault(); e.stopPropagation();
-        var d = x.state()[t.dataset.k];
-        if (d.st === 'busy') { dlPopClose(); paint(); x.settings(); return; }   /* (watch it in Settings > Offline downloads) */
-        if (d.st === 'ready') return;
-        if (!navigator.onLine) { t.classList.remove('shpn-rdlno'); void t.offsetWidth; t.classList.add('shpn-rdlno'); }
-        x.start(t.dataset.k); paint(); });
-    }
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (api()) open(); });
-    document.addEventListener('pointerdown', function (e) { if (dlPop && !dlPop.contains(e.target) && !b.contains(e.target)) { dlPopClose(); setTimeout(paint, 250); } }, true);
-    addEventListener('shpc-dl', paint); paint();
+    fetch(ROOT + 'pitch/offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (D.pitch.st) { fpSt(); paint(); go(); } }).catch(function () {});
+    ['pitch', 'recruit'].forEach(function (k) {   /* ask each app's saved copy; an app never opened here has none yet */
+      navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
+        if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' });
+        else { D[k].st = 'idle'; paint(); go(); } }).catch(function () {});
+    });
+    addEventListener('online', go);
   }
   function railReorder() { if (!rail || H.classList.contains('shpn-rdrag')) return; var sc = rail.querySelector('.shpn-rscr'); if (!sc) return;
     var now = [].map.call(sc.querySelectorAll('[data-ra]'), function (x) { return x.dataset.ra; }).join(), want = railVis().join();

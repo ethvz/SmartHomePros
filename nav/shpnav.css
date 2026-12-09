@@ -515,10 +515,15 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rb.shpn-rdl { position: relative; height: 0; margin-bottom: -10px; opacity: 0; transform: scale(.5); overflow: hidden; pointer-events: none; color: rgba(255, 255, 255, .82);
   transition: height .38s var(--shpn-e), margin-bottom .38s var(--shpn-e), opacity .25s ease, transform .38s var(--shpn-e); }
 .shpn-rb.shpn-rdl.shpn-rdlon { height: 48px; margin-bottom: 0; opacity: 1; transform: none; pointer-events: auto; }
-html.shpn-hasrail .shpn-rbot { position: relative; }
-html.shpn-hasrail .shpn-rb.shpn-rdl { position: absolute; left: 50%; bottom: calc(100% + 10px); margin: 0 0 0 -24px; height: 48px; overflow: visible; transition: opacity .25s ease, transform .38s var(--shpn-e); }
+/* iPads: the ring floats under the top buttons: under Back, or under hide / show where there is no Back (it moves up into Back's spot) */
+html.shpn-hasrail .shpn-rtop { position: relative; }
+html.shpn-hasrail .shpn-rb.shpn-rdl { position: absolute; left: 50%; top: calc(100% + 10px); margin: 0 0 0 -24px; height: 48px; overflow: visible;
+  transition: opacity .25s ease, transform .38s var(--shpn-e), translate .3s var(--shpn-e); }
+html.shpn-hasrail.shpn-noback .shpn-rb.shpn-rdl { translate: 0 -58px; }
+/* your photo (Settings) is the ring's size */
+html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 /* the first-frame copy of the bar (the shprail scripts): the download button as this app left it (data-on, nav/shpnav.js dlSave) */
-html.shpn-home .shpn-pre .shpn-rdl[data-on~="home"], html.shpn-pitch .shpn-pre .shpn-rdl[data-on~="pitch"], html.shpn-recruit .shpn-pre .shpn-rdl[data-on~="recruit"] {
+.shpn-pre .shpn-rdl[data-on="1"] {
   height: 48px; margin-bottom: 0; opacity: 1; transform: none; }
 .shpn-rdl .shpn-rdr { position: absolute; left: 4px; top: 4px; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 3; }
 .shpn-rdl .shpn-rdt { stroke: rgba(255, 255, 255, .14); }

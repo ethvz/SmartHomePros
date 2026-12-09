@@ -16,7 +16,7 @@ Patches (all idempotent, applied on every run):
   * the offline helpers only clear their own caches (they used to clear everything that wasn't theirs)
   * Fast Pitch's art-board edits live in fp_layout / fp_nav (Fast Recruit already uses layout / nav)
 """
-import hashlib, os, re, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FR = os.environ.get('FR_REPO', os.path.join(os.path.dirname(ROOT), 'Fast-Recruit'))   # local checkout of ethvz/Fast-Recruit, branch connect-source
@@ -122,7 +122,26 @@ def patch_recruit():
     m = re.search(r"const V = '(fast-recruit-[0-9a-f]+)(?:-n[0-9a-f]+)?', PRE = \[(?:\"\.\./nav/shpnav\.css\", \"\.\./nav/shpnav\.js\", )?", s)
     assert m, 'patch target missing: fr sw nav'
     s = s[:m.start()] + "const V = '%s-n%s', PRE = [\"../nav/shpnav.css\", \"../nav/shpnav.js\", " % (m.group(1), nv) + s[m.end():]
-    # the shared navigation is fetched fresh when online (it was served from the saved copy first, so a nav update could stay hidden)
+    # each saved file's content fingerprint (HS): an update keeps every saved picture that did not change instead of fetching them all
+    # again (the cache name changes with every build and every nav change, and the old cache used to be thrown away whole)
+    pre = json.loads(re.search(r"PRE = (\[.*?\])", s).group(1)); hs = {}
+    for f in pre:
+        q = os.path.normpath(os.path.join(ROOT, 'recruit', f))
+        if os.path.isfile(q): hs[f] = hashlib.sha1(open(q, 'rb').read()).hexdigest()[:10]
+    hl = 'const HS = %s;' % json.dumps(hs, separators=(',', ':'))
+    if re.search(r'^const HS = .*;$', s, re.M): s = re.sub(r'^const HS = .*;$', lambda m: hl, s, count=1, flags=re.M)
+    else: i = s.index('\n', s.index("const V = '")) + 1; s = s[:i] + hl + '\n' + s[i:]
+    if 'const carry = ' not in s:
+        s = sub(s, "self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));",
+                "// an update first carries over every saved file whose fingerprint did not change (__hs, kept with each copy), then fetches the rest\n"
+                "const carry = async () => { const c = await caches.open(V), got = {};\n"
+                "  for (const k of await caches.keys()) { if (k === V || !k.startsWith('fast-recruit-')) continue;\n"
+                "    const o = await caches.open(k), m = await o.match('__hs'); if (!m) continue; let oh = {}; try { oh = await m.json(); } catch (err) {}\n"
+                "    for (const f of PRE) if (!got[f] && HS[f] && oh[f] === HS[f]) { const r = await o.match(f, { ignoreSearch: true }); if (r) { await c.put(f, r); got[f] = 1; } } }\n"
+                "  await c.put('__hs', new Response(JSON.stringify(HS)));\n"
+                "  return c.addAll(CORE.filter(f => !got[f])); };\n"
+                "self.addEventListener('install', e => e.waitUntil(carry().then(() => self.skipWaiting())));", 'fr sw carry')
+
     if "u.pathname.includes('/nav/')" not in s:
         s = sub(s, "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname)) {",
                 "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')) {", 'fr sw nav fresh')

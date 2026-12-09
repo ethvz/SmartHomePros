@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-09', t: 'One download for the whole app', s: 'The download ring at the top of the side bar saves Fast Pitch and Fast Recruit together, the same in every app. Switching apps carries it on, and updates only fetch what changed, so it stays saved.', go: 'shp:settings' },
   { d: '2026-12-09', t: 'Menu button stays put', s: 'The menu button sits in one spot whether the side bar is open or hidden, level with All Products and the Vivint logo, and turns into the X while the menu is open. Opening the menu brings the side bar with it. The full-size Calendar has an expand button.', go: 'shp:cal' },
   { d: '2026-12-09', t: 'Contacts, Calendar and Forum pages', s: 'Contacts, Calendar and Forum are now full pages of their own, opened from the side bar like the apps. The bar starts with Fast Pitch and Fast Recruit; add the rest from More. Notifications live on the Dashboard.', go: 'shp:cal' },
   { d: '2026-12-09', t: 'Side bar: menu at the bottom', s: 'On iPads the side bar\'s show / hide button is now at the top and the menu button sits under your photo. With the bar hidden, the menu button is in the bottom left corner beside the Vivint logo. On smaller screens the app buttons scroll instead of shrinking.', go: 'pitch:home' },
