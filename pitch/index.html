@@ -1843,6 +1843,7 @@ body.pcoll #gTitle{opacity:0!important;transition:opacity .2s}
 #screen .page.pcol{z-index:5!important;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #screen #p-home.pbg{display:block;z-index:1!important;animation:none!important;transform:scale(.96);transform-origin:50% 50%;pointer-events:none}
 #screen #p-home.pbg-go{transition:opacity .32s ease,transform .32s ease;transform:scale(1)}
+html #stage #screen>#p-home.pbg-go{transition:opacity .32s ease,transform .32s ease,translate .35s cubic-bezier(.22,1,.36,1),scale .35s cubic-bezier(.22,1,.36,1)!important}   /* (the topband rule outranks the line above and dropped its transform transition: Home snapped from .96 to full size after a pinch) */
 #screen .page.zm-anim{transition:transform .35s cubic-bezier(.22,1,.36,1)}
 #zoomOut{position:absolute;left:50%;top:18px;z-index:70;transform:translate(-50%,-14px) scale(.9);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:rgba(28,28,30,.92);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:500;transition:opacity .25s ease,transform .35s cubic-bezier(.22,1,.36,1)}
 #zoomOut.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1)}
