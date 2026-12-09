@@ -969,6 +969,10 @@
         change(uid, { disabled: true }, first(p.n) + ' can no longer sign in');
       }
     });
+    /* the six number tiles and the sort button at their final size while the list loads (they used to appear with it and push the list down) */
+    kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
+      return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
+    $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
     load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
@@ -1082,7 +1086,7 @@
 
   /* ---------- Account settings (tap your name in the gear menu): profile photo, email, password ---------- */
   /* the iPad side bar (nav/shpnav.js) shows your photo in every app: a small copy of who you are */
-  function cacheMe() { if (!ME) return; var mb = $('.brand .meb'); if (mb) mb.innerHTML = av(ME); ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
+  function cacheMe() { if (!ME) return; var mb = $('.brand .meb'), h = av(ME); if (mb && mb.innerHTML !== h) mb.innerHTML = h; ls('shpc_me', JSON.stringify({ id: ME.id, n: ME.n, av: ME.av || '' })); ls('shpc_meb', h);   /* (shpc_meb: the header's first frame draws it, index.html) */ try { window.SHPNav && SHPNav.me && SHPNav.me(); } catch (e) {} }
   function paintWho(w) { w = w || $('.gmenu .pz-who'); if (w) w.innerHTML = av(ME) + '<span class="pz-wn"><b>' + esc(ME.n) + '</b><small>' + esc(ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '')) + '</small></span><span class="cv">' + ic('chev') + '</span>'; }
   /* a square, small JPEG of the middle of the photo (about 30 KB) */
   function squarePhoto(file) {
@@ -1212,7 +1216,7 @@
       else if (b.dataset.pm === 'a2hs') setTimeout(homeScreen, 120);
       else if (b.dataset.pm === 'admin') setTimeout(adminPage, 120);
       else if (b.dataset.pm === 'fb') setTimeout(feedbackPage, 120);
-      else { ls('shpc_me', null); D.signOut().then(function () { (EMB ? top : window).location.reload(); }); }
+      else { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { (EMB ? top : window).location.reload(); }); }
     });
   }
 
@@ -1647,7 +1651,7 @@
     var f = $('form', s), b = $('.pz-go', f), er = $('.pz-err', f);
     f.addEventListener('input', function () { er.classList.remove('on'); });
     f.addEventListener('click', function (e) { var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; } });
-    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); D.signOut().then(function () { location.reload(); }); });
+    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Switching…';
       D.changeEmail(f.elements.email.value, f.elements.password.value).then(function (x) {

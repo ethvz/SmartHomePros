@@ -144,8 +144,13 @@ html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { --m-o: 0 0; top: var(--
 html.shpn-recruit body .dw.shpn-dwc.shpn-dock .dw-panel { --m-o: 0 0; left: 10px !important; top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px)) !important;
   bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important; height: auto !important; width: 440px !important; min-width: 0; }
 html.shpn-hasrail .dw.shpn-dock { overflow: hidden; }
-/* while a menu is open the side bar's floating hide/show + back step aside (they would sit on the card's header) */
-html:is(.shpn-open, :has(body.menu)) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease !important; }
+/* while a menu is open the side bar's floating hide/show, back and wordmark step aside without a fade (a fade read as a blink on
+   every open): each is clipped away the moment the menu's edge, unrolling left to right, reaches it, and comes back as the
+   closing edge passes it again (their base rules carry the matching clip-path delay); opacity never changes */
+html.shpn-hasrail :is(.shpn-rtg, .shpn-rlg) { clip-path: inset(-40px); }   /* (open, a clip that takes in their shadows; an inset to an inset can wait out a delay) */
+html.shpn-hasrail:is(.shpn-open, :has(body.menu)) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg) { pointer-events: none !important; clip-path: inset(-40px -40px -40px calc(100% + 40px)); transition: clip-path .01s linear .02s !important; }
+html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rbk { transition: clip-path .01s linear .03s !important; }
+html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rlg { transition: clip-path .01s linear .05s !important; }
 
 /* ---------- header: brand mark, app name, close ---------- */
 .shpn-h, html.shpn-pitch body #drawer .m2-h, html.shpn-recruit body .dw.shpn-dwc .shpn-dwb {
@@ -504,6 +509,9 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rb.shpn-rdl { position: relative; height: 0; margin-bottom: -10px; opacity: 0; transform: scale(.5); overflow: hidden; pointer-events: none; color: rgba(255, 255, 255, .82);
   transition: height .38s var(--shpn-e), margin-bottom .38s var(--shpn-e), opacity .25s ease, transform .38s var(--shpn-e); }
 .shpn-rb.shpn-rdl.shpn-rdlon { height: 48px; margin-bottom: 0; opacity: 1; transform: none; pointer-events: auto; }
+/* the first-frame copy of the bar (the shprail scripts): the download button as this app left it (data-on, nav/shpnav.js dlSave) */
+html.shpn-home .shpn-pre .shpn-rdl[data-on~="home"], html.shpn-pitch .shpn-pre .shpn-rdl[data-on~="pitch"], html.shpn-recruit .shpn-pre .shpn-rdl[data-on~="recruit"] {
+  height: 48px; margin-bottom: 0; opacity: 1; transform: none; }
 .shpn-rdl .shpn-rdr { position: absolute; left: 4px; top: 4px; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 3; }
 .shpn-rdl .shpn-rdt { stroke: rgba(255, 255, 255, .14); }
 .shpn-rdl .shpn-rdp { stroke: rgb(var(--shpn-g)); stroke-linecap: round; transition: stroke-dashoffset .45s ease; }
@@ -569,7 +577,7 @@ html.shpn-hasrail .shpn-rtg.shpn-rbk svg { width: 19px; height: 19px; margin-lef
 .shpn-rlg { display: none; }
 html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(176px + env(safe-area-inset-left, 0px)); height: 44px; padding: 0 8px;
   border: 0; margin: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .3)); transition: opacity .2s ease, transform .3s var(--shpn-e); }
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .3)); transition: opacity .2s ease, transform .3s var(--shpn-e), clip-path .01s linear .15s; }
 .shpn-rlg svg, html body > .shpn-rlg svg.lg { display: block; position: static !important; inset: auto !important; margin: 0 !important; height: 19px !important; width: auto !important; fill: currentColor; transform: none !important; }
 .shpn-rlg svg * { fill: currentColor; }
 .shpn-rlg svg, .shpn-rlg svg::before { background: none !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; }   /* the wordmark alone, nothing behind it */
@@ -578,7 +586,7 @@ html.shpn-hasrail .shpn-rlg { display: grid; place-items: center; position: fixe
 html.shpn-noback .shpn-rlg { transform: translateX(-106px); }   /* nowhere to go back to: the logo takes back's place */
 html.shpn-railon :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
 html.shpn-railon .shpn-rbk { transform: translateX(-8px); }
-html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rbk { transition: opacity .2s ease .12s, transform .3s var(--shpn-e) .12s, clip-path .01s linear .18s; }
 html.shpn-home .shpn-rlg { display: none !important; }   /* (the Dashboard's header has its own brand) */
 /* back only when there is somewhere to go back to (nav/shpnav.js canBack): it fades, the bar keeps its spacing */
 .shpn-rback { transition: opacity .2s ease, transform .25s var(--shpn-e); }
@@ -645,7 +653,7 @@ html.shpn-hasrail .shpn-rapps { position: absolute; left: env(safe-area-inset-le
 /* hide/show: a liquid-glass bubble just outside the bar's top right (level with the menu button); hidden, it slides to the top left */
 html.shpn-railon .shpn-rtg:not(.shpn-rbk) { left: calc(var(--shpn-rw) + env(safe-area-inset-left, 0px) + 10px); top: calc(var(--shpn-rt) + 4px); width: 40px !important; height: 40px !important; }
 html.shpn-railon .shpn-rtg:not(.shpn-rbk) svg { width: 19px !important; height: 19px !important; }
-html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e), top .38s var(--shpn-e), width .38s var(--shpn-e), height .38s var(--shpn-e), background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e); }
+html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e), top .38s var(--shpn-e), width .38s var(--shpn-e), height .38s var(--shpn-e), background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e), clip-path .01s linear .19s; }
 /* drag an app up or down the bar to reorder it */
 .shpn-rapps { touch-action: none; }
 .shpn-ra { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }

@@ -782,6 +782,10 @@
       m.classList.add('shpn-rv');
       requestAnimationFrame(function () { fromBurger(pn); });
     }
+    /* Fast Recruit lays the menu out before this runs (one frame as its own menu): start the card and its contents from their
+       closed look at once, not with a fade down to it, so the unroll that follows is the only motion */
+    if (!m.classList.contains('on')) { var snap = [pn, inn, m.querySelector('.dw-head')].filter(Boolean);
+      snap.forEach(function (x) { x.style.setProperty('transition', 'none', 'important'); }); void m.offsetWidth; snap.forEach(function (x) { x.style.removeProperty('transition'); }); }
     H.classList.add('shpn-open'); corner && corner.querySelector('.shpn-burger').setAttribute('aria-expanded', 'true');
   }
   /* Recruit's Social media link: the shared library, Recruiting first */
@@ -918,7 +922,9 @@
   }
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
-    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg');
+    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), dl = rail.querySelector('.shpn-rdl');
+    if (dl) { var don = ['home', 'pitch', 'recruit'].filter(function (a) { try { return localStorage.getItem('shpc_rdl_' + a) === '1'; } catch (e) { return false; } }).join(' ');
+      if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
     var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
@@ -1241,6 +1247,10 @@
      messages the Dashboard's Settings > Offline downloads reads. A tap starts it; with automatic downloads on it starts by itself.
      Home Screen app only (the only copy that is saved). */
   var dlMsg = null;
+  /* the download button's last state per app (shpc_rdl_<app>): the live bar and the first-frame copy (data-on, nav/shpnav.css)
+     open with it, instead of the button growing in (and the column re-fitting) a moment after every launch */
+  function dlMem(b, ok) { var on = false; try { on = !!ok && localStorage.getItem('shpc_rdl_' + APP) === '1'; } catch (e) {} if (on) b.classList.add('shpn-rdlon'); return on; }
+  function dlSave(on) { try { var k = 'shpc_rdl_' + APP; if ((localStorage.getItem(k) === '1') !== on) { localStorage.setItem(k, on ? '1' : '0'); railCache(); } } catch (e) {} }
   function railDl() {
     var b = rail && rail.querySelector('.shpn-rdl'); if (!b) return;
     if (APP === 'home') return homeDl(b);
@@ -1248,13 +1258,14 @@
     var ring = b.querySelector('.shpn-rdp'); ring.style.strokeDasharray = C.toFixed(2);
     var SA = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     var OK = window.__shpnDlTest || (SA && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname));
-    var shown = false;
+    var shown = dlMem(b, OK && !window.__shpnDlTest);   /* (the state it had last time: it does not grow in on every launch) */
     function paint() {
       var on = st.busy || st.need || fin > 0, f = Math.max(st.busy ? .04 : 0, Math.min(1, st.f));
       ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
       b.classList.toggle('shpn-rdlbusy', st.busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
       b.setAttribute('aria-label', st.busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
       if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }   /* (the bar's column re-fits once it has grown or shrunk) */
+      dlSave(on);
     }
     function finish() { st.busy = false; st.f = 1; st.need = false; fin = 1; paint(); setTimeout(function () { fin = 0; paint(); }, 1100); }
     function needNow() { st.need = P ? !have || (latest != null && have !== String(latest)) : st.need; }
@@ -1299,7 +1310,7 @@
   function dlPopClose() { if (!dlPop) return; var m = dlPop; dlPop = null; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 240);
     var b = rail && rail.querySelector('.shpn-rdl'); if (b) b.classList.remove('shpn-rlit'); }
   function homeDl(b) {
-    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'), shown = false, wasBusy = false, fin = 0;
+    var C = 2 * Math.PI * 20, ring = b.querySelector('.shpn-rdp'), shown = dlMem(b, !!(window.shpcDl && window.shpcDl.ok)), wasBusy = false, fin = 0;
     var A = [['pitch', 'Fast Pitch', 'pitch/assets/icon-192.png'], ['recruit', 'Fast Recruit', 'recruit/icon.png']];
     ring.style.strokeDasharray = C.toFixed(2);
     var api = function () { return window.shpcDl && window.shpcDl.ok ? window.shpcDl : null; };
@@ -1318,10 +1329,12 @@
       if (wasBusy && !busy) { fin = 1; setTimeout(function () { fin = 0; paint(); }, 1100); }
       wasBusy = !!busy;
       var f = busy ? Math.max(.04, Math.min(1, busy.f || 0)) : fin ? 1 : 0, on = !!busy || any || fin > 0 || !!dlPop;
+      var known = A.some(function (a) { return D[a[0]] && D[a[0]].k; }); if (!known && !on) on = shown;   /* (until the apps' copies are checked: as last time) */
       ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
       b.classList.toggle('shpn-rdlbusy', !!busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
       b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
       if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }
+      if (known) dlSave(on);
       popPaint();
     }
     function open() {
@@ -1481,7 +1494,7 @@
          A spacer keeps the header's place in the hero so nothing below moves. */
       var brand = document.querySelector('.hero .brand');
       if (brand) {
-        var sp = document.createElement('div'); sp.className = 'shpn-hdrsp'; sp.setAttribute('aria-hidden', 'true'); brand.parentNode.insertBefore(sp, brand);
+        var sp = brand.previousElementSibling; if (!sp || !sp.classList.contains('shpn-hdrsp')) { sp = document.createElement('div'); sp.className = 'shpn-hdrsp'; sp.setAttribute('aria-hidden', 'true'); brand.parentNode.insertBefore(sp, brand); }   /* (index.html makes it, and pins the header, in its first frame) */
         var fitH = function () { var h = brand.offsetHeight + 'px'; if (sp.style.height !== h) { sp.style.height = h; H.style.setProperty('--shpn-hh', h); } };
         H.classList.add('shpn-float', 'shpn-notr'); fitH();
         requestAnimationFrame(function () { requestAnimationFrame(function () { H.classList.remove('shpn-notr'); }); });   /* pinned in place at once, no slide in */ if (window.ResizeObserver) new ResizeObserver(fitH).observe(brand); addEventListener('resize', fitH);

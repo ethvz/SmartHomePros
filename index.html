@@ -62,6 +62,12 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   window.shpcTheme = function (v) { if (v === undefined) return pref(); try { localStorage.setItem('shpc_theme', v); } catch (e) {} apply(); };
 })();
 </script>
+<!-- the four weights load with the page and text waits for them (font-display: block): no text re-flowing from a stand-in font -->
+<link rel="preload" href="pitch/assets/fonts/VivintSans-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="pitch/assets/fonts/VivintSans-Medium.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="pitch/assets/fonts/VivintSans-Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="pitch/assets/fonts/VivintSans-Light.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="connect/shp-mark.png?v=3" as="image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
@@ -98,10 +104,10 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 })();
 </script>
 <style>
-@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Light.woff) format('woff'); font-weight: 300; font-display: swap; }
-@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Regular.woff) format('woff'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Medium.woff) format('woff'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Bold.woff) format('woff'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Light.woff) format('woff'); font-weight: 300; font-display: block; }
+@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Regular.woff) format('woff'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Medium.woff) format('woff'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Vivint Sans'; src: url(pitch/assets/fonts/VivintSans-Bold.woff) format('woff'); font-weight: 700; font-display: block; }
 :root { color-scheme: dark only; --g: 5, 229, 175; --y: 223, 255, 26; --pk: 255, 102, 204; --or: 255, 135, 54;
   --ink: #0d1114; --dusk: 16, 20, 24;
   --pad: clamp(16px, 3vmin, 36px); --gap: clamp(10px, 1.8vmin, 18px); --ease: cubic-bezier(.2, .8, .2, 1);
@@ -703,10 +709,10 @@ html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto .
 .hbm:active, .meb:active { transform: scale(.92); background-color: rgba(255,255,255,.2); }
 .meb { overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.28); }
 .meb .pz-av { width: 100% !important; height: 100% !important; font-size: clamp(14px, 1.9vmin, 17px) !important; border-radius: 50%; }
-body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the bell and gear never shift when it appears */
+html:not(.shp-in) body:not(.pz-in-ok) .brand .meb { visibility: hidden; }   /* keeps its spot: the bell and gear never shift when it appears */
 /* every size: the gear folds into your photo (one button opens Settings; your name at its top opens Account settings), as on the
    iPad side bar; a new What's New entry rings the photo */
-body.pz-in-ok .brand .gear { display: none; }
+body.pz-in-ok .brand .gear, html.shp-in .brand .gear { display: none; }   /* (html.shp-in: signed in on this device, set in the header's first frame) */
 .gear[aria-expanded="true"] { background: rgba(255,255,255,.2); } .gear[aria-expanded="true"] svg { transform: rotate(60deg); }
 
 /* ---- widgets: the sections under the apps are iOS-style tiles on a square grid. Sizes in grid units:
@@ -1073,6 +1079,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 .hfeat .fs.on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease), visibility 0s, transform .35s var(--ease); z-index: 1; }
 .hfeat .fs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); }
 .hfeat .fs.on img { animation: fkb 9s linear forwards, fin .8s var(--ease); }
+.hfeat .fs img:not(.ok) { opacity: 0; } .hfeat .fs img.ok { transition: opacity .5s var(--ease); }   /* (shown once decoded: buildFeat) */
 @keyframes fkb { from { transform: scale(1.04); } to { transform: scale(1.1); } }   /* a slow push in while it shows */
 @keyframes fin { from { translate: var(--fx, 0) 0; } to { translate: 0 0; } }
 .hfeat.paused .fs.on img { animation-play-state: paused; }
@@ -2197,7 +2204,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=811190b0">
+<link rel="stylesheet" href="nav/shpnav.css?v=f4c31fe1">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2206,11 +2213,26 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   <div class="hero">
   <header class="brand">
     <button class="hbm" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b></div>
+    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" width="177" height="300" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b></div>
     <nav class="news" aria-label="New announcements"></nav>
+    <button type="button" class="srp" aria-label="Search or ask" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search or ask</span></button>
     <button class="gear" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg></button>
     <button class="meb" aria-label="Account settings"></button>
   </header>
+  <script>/* the pinned header (nav/shpnav.css shpn-float) from the first frame, with its spacer: before, it lay in the page until
+     nav/shpnav.js arrived and then jumped to its pinned place (nav/shpnav.js keeps this spacer) */
+  (function () { if (/[?&]embed=/.test(location.search)) return; var h = document.documentElement, b = document.querySelector('.hero .brand'); if (!b) return;
+    var sp = document.createElement('div'); sp.className = 'shpn-hdrsp'; sp.setAttribute('aria-hidden', 'true'); b.parentNode.insertBefore(sp, b);
+    h.classList.add('shpn-home', 'shpn-float', 'shpn-notr');
+    /* signed in on this device (shp_gate): your photo in place of the gear from the first frame (connect/poc/shp-poc.js keeps the
+       copy in shpc_meb); upright phone: the hero's final height (nav/shpnav.js topMode) */
+    try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'), mb = localStorage.getItem('shpc_meb'), me = b.querySelector('.meb');
+      if (g && g.u && !g.off && mb && me && !/[?&]peek\b/.test(location.search)) { h.classList.add('shp-in'); me.innerHTML = mb; } } catch (e) {}
+    var iph = /iPhone|Android/.test(navigator.userAgent), mn = Math.min(innerWidth, innerHeight);
+    if ((mn < 500 || (!iph && Math.min(screen.width || 9999, screen.height || 9999) < 500)) && innerHeight > innerWidth) h.classList.add('shpn-top');
+    var fit = function () { var x = b.offsetHeight + 'px'; if (sp.style.height !== x) { sp.style.height = x; h.style.setProperty('--shpn-hh', x); } }; fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(b);
+    var im = b.querySelector('.mk'); if (im && !(im.complete && im.naturalWidth)) { im.style.opacity = '0'; var on = function () { im.style.transition = 'opacity .3s'; im.style.opacity = ''; }; im.addEventListener('load', on); im.addEventListener('error', on); } })();   /* (its circles and photo arrive below: re-fitted before the first paint) */</script>
   <div class="spacer"></div>
   <section class="cards" aria-label="Apps">
     <button class="card pitch" data-k="pitch" data-app="pitch" aria-label="Open Fast Pitch">
@@ -2598,9 +2620,13 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var all = DBP.concat(STATIC);
     POSTS = all.filter(function (p) { return !AREM[p.id] && !AARC[p.id]; });
     ARCH = ANNADM ? all.filter(function (p) { return AARC[p.id] && !AREM[p.id]; }) : [];
+    /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
+       nothing blinks or swaps; only the counts update */
+    var sg = annSig(); if (sg === applyAnn.sg) { unread(); return; } applyAnn.sg = sg;
     buildCircles(); buildGrid(); unread(); buildFeat();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
+  function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM; }
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
   var ICONS = { mega: '<path d="M4 10v4h3l6 4V6l-6 4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' };
@@ -2696,7 +2722,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   $('.gear').parentNode.insertBefore(allBtn, $('.gear'));
   $('.brand .hbm').addEventListener('click', function (e) { e.stopPropagation(); if (window.SHPNav) SHPNav.open(); });
   /* phones: your photo is the one button (Settings, with your name at its top opening Account settings), as on the iPad side bar */
-  var mebOne = function () { return document.body.classList.contains('pz-in-ok'); };
+  var mebOne = function () { return document.body.classList.contains('pz-in-ok') || document.documentElement.classList.contains('shp-in'); };
   var mebLabel = function () { $('.brand .meb').setAttribute('aria-label', mebOne() ? 'Settings' : 'Account settings'); };
   mebLabel(); addEventListener('resize', mebLabel); new MutationObserver(mebLabel).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   $('.brand .meb').addEventListener('click', function (e) { e.stopPropagation(); if (mebOne()) { $('.gear').click(); return; } if (window.shpcAccount) shpcAccount(); });
@@ -2763,13 +2789,14 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   /* ---------- top of the page: the five newest announcements, one at a time, edge to edge (like a streaming preview) ----------
      each one shows for 6.5 s (its dot is the long bar, filling), swipe sideways for the next, tap to open it full screen.
      Paused while held, while it is off screen, while an announcement is open, and for reduced motion. */
-  var heroEl = $('.hero'), feat = document.createElement('div'), FE = [], fcur = 0, fDrag = false;
+  var heroEl = $('.hero'), feat = document.createElement('div'), FE = [], fcur = 0, fDrag = false, POSTS0 = [];
   feat.className = 'hfeat'; feat.setAttribute('role', 'region'); feat.setAttribute('aria-roledescription', 'carousel'); feat.setAttribute('aria-label', 'Latest announcements');
   feat.innerHTML = '<div class="fsl"></div><div class="fdots" role="tablist" aria-label="Choose an announcement"></div>';
   heroEl.insertBefore(feat, heroEl.firstChild);
   var fsl = $('.fsl', feat), fdots = $('.fdots', feat), fRM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   function buildFeat() {
-    FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0;
+    var was = FE.length && POSTS0[FE[fcur]] ? POSTS0[FE[fcur]].id : null;
+    FE = POSTS.map(function (_, i) { return i; }).slice(0, 5); fcur = 0; POSTS0 = POSTS;
     fsl.innerHTML = FE.map(function (k, j) {
       var p = POSTS[k], u = p.db ? p.img : big(p), f = p.f || [.5, .5];
       return '<button type="button" class="fs" data-j="' + j + '" aria-label="' + esc(p.t) + '">' + (u
@@ -2777,7 +2804,11 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
         : '<span class="ft"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.mega + '</svg><b>' + esc(p.t) + '</b></span>') + '</button>';
     }).join('');
     fdots.innerHTML = FE.length > 1 ? FE.map(function (k, j) { return '<button type="button" role="tab" data-j="' + j + '" aria-label="' + esc(POSTS[k].t) + '"><i><b></b></i></button>'; }).join('') : '';
-    fShow(0, 0);
+    /* a picture shows once it has loaded and decoded (no black box, then a pop); a cached one shows at once */
+    $$('.fs img', fsl).forEach(function (im) { var ok = function () { im.classList.add('ok'); };
+      if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', function () { (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); }); im.addEventListener('error', ok); } });
+    var keep = 0; if (was) FE.forEach(function (k, j) { if (POSTS[k].id === was) keep = j; });   /* (a rebuild keeps the slide that was showing) */
+    fShow(keep, 0);
   }
   function fShow(j, dir) {
     if (!FE.length) return;
@@ -2822,7 +2853,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     /* a picture that filling the space would crop by more than about 40% (iPhone upright; the posts are flyers with words on them) shows whole,
        big in the middle, over a blurred copy of itself that fills the space */
     var bw = hr.width, bh = Math.max(1, ft + 70);
-    $$('.fs img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1); if (!im.naturalWidth) { im.onload = fLater; return; }
+    $$('.fs img', fsl).forEach(function (im) { var r = im.naturalWidth / (im.naturalHeight || 1); if (!im.naturalWidth) { if (!im.__fl) { im.__fl = 1; im.addEventListener('load', fLater); } return; }
       /* portrait flyers always fill the banner edge to edge (Ethan's call), anchored near their top where the headline is */
       im.parentNode.classList.toggle('pt', r < 1);
       im.parentNode.classList.remove('ct'); });   /* landscape ones fill it too (Ethan's call), on their focus point; .ct (whole over a blur) is off */
@@ -2842,9 +2873,20 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
         files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };
     });
     var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
+    if (!annC.boot) annCPut({ db: list || [], adm: ANNADM });
     if (sig === window.__annSig) return; window.__annSig = sig;
     DBP = dbp; applyAnn();
   };
+  /* the last announcements this person saw (posted ones and the admins' hides), kept on this device: the header circles, the
+     top banner and the grid open with them, so the server's copy arriving a moment later changes nothing on screen */
+  function annCKey() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.u ? String(g.u) : ''; } catch (e) { return ''; } }
+  function annC() { try { var c = JSON.parse(localStorage.getItem('shpc_annc') || 'null'); return c && c.u && c.u === annCKey() ? c : null; } catch (e) { return null; } }
+  function annCPut(o) { if (/[?&](embed=|peek\b)/.test(location.search)) return; var u = annCKey(); if (!u) return; var c = annC() || { u: u }; for (var k in o) c[k] = o[k];
+    try { localStorage.setItem('shpc_annc', JSON.stringify(c)); } catch (e) {} }
+  (function () { var c = annC(); if (!c) { applyAnn.sg = annSig(); return; } annC.boot = 1;   /* (what is on screen now) */
+    try { if (c.ar || c.rm) { AARC = c.ar || {}; AREM = c.rm || {}; ASIG = JSON.stringify([AARC, AREM]); }
+      if (c.db) window.__annDb(c.db, !!c.adm); else applyAnn(); } catch (e) {}
+    annC.boot = 0; })();
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
@@ -3147,7 +3189,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   buildEV();
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
     ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; var m = /^ann([rh]):(.+)$/.exec(k); if (m) (m[1] === 'r' ? rm : ar)[m[2]] = 1; });
-    var sg = JSON.stringify([ar, rm]); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
+    var sg = JSON.stringify([ar, rm]); annCPut({ ar: ar, rm: rm }); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
   /* for the search / ask pill (connect/search.js): announcements, coming events and quick links in words, and opening an announcement */
   window.__shpSearch = function () {
     if (!EV.length) buildEV();
@@ -3685,14 +3727,14 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=4" defer></script>
-<script src="connect/search.js?v=3" defer></script>
+<script src="connect/search.js?v=4" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=51" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
-<script src="connect/poc/shp-poc.js?v=48" defer></script>
+<script src="connect/poc/shp-poc.js?v=49" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=811190b0" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=f4c31fe1" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

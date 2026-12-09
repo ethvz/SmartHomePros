@@ -21,8 +21,9 @@
   var COL = { 'Fast Pitch': '5,229,175', 'Fast Recruit': '223,255,26', Dashboard: '150,190,255', Announcement: '255,135,54', Contact: '5,229,175' };
 
   /* ---------- the pill ---------- */
-  var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'srp'; pill.setAttribute('aria-label', 'Search or ask'); pill.setAttribute('aria-haspopup', 'dialog');
-  pill.innerHTML = IC.find + '<span>Search or ask</span>';
+  /* (index.html has it in the header from the first frame, so the header never shifts when this file arrives) */
+  var pill = $('.brand .srp') || document.createElement('button'); pill.type = 'button'; pill.className = 'srp'; pill.setAttribute('aria-label', 'Search or ask'); pill.setAttribute('aria-haspopup', 'dialog');
+  if (!pill.firstChild) pill.innerHTML = IC.find + '<span>Search or ask</span>';
   /* always just left of All announcements (or the admins' + before it), whichever order they are added in */
   function place() { var t = $('.brand .annp') || $('.brand .annb') || $('.brand .gear'); if (t && pill.nextElementSibling !== t) t.parentNode.insertBefore(pill, t); else if (!t && !pill.parentNode) brand.appendChild(pill); }
   place(); new MutationObserver(place).observe(brand, { childList: true });

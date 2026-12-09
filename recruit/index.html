@@ -45,6 +45,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="a_c3ee80b47f4cefa711e4ae8388f7d600.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_18cbdd108bdf9f60674f40f456e7f375.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_dd647bf93d36575ec782f453f0193f8e.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_3bbe4390dbec137628c1521f6b657ab5.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <style>
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -422,6 +423,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .favw { right: calc(var(--isc, 1) * 12px) !important; transform-origin: 100% 0; }
   /* product tiles re-cut shorter in portrait: their pictures shrink to fit */
   html.pstack .pdtile img { height: auto !important; max-height: 100% !important; }
+  .board img[alt="Brands that work with Vivint"] { aspect-ratio: 1750 / 122; }   /* (Products' Works with strip, the one picture sized by its own shape: its height is known before it loads, so the section is laid out once, not again when it arrives) */
   /* portrait: background photos keep only a short bottom blend into the black below (side and top fades go; a faint even dim stays for the text) */
   html.port:not(.pland) .board section[id^="sec-"] [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Fade to black"], [data-name="Scrim"], [data-name="Sky shade"], [data-name="Photo fade"]) {
     background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.1) 76%, rgba(0,0,0,.5) 92%, rgba(0,0,0,.85) 100%) !important; }
@@ -483,7 +485,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPhone upright, Package costs: each package is two lines, name and price over the equipment */
   html.pph #sec-package-costs [data-name="Package rows"] > div { flex-wrap: wrap !important; align-content: center !important; row-gap: 14px; padding: 16px 24px !important; }
   html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child { order: 3; width: 100% !important; display: flex; justify-content: flex-start; padding-left: 4px; box-sizing: border-box; }
-  html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child img { width: auto !important; max-width: 100% !important; height: auto !important; max-height: 112px; }
+  html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child img { width: auto !important; max-width: 100% !important; height: 112px !important; object-fit: contain; }   /* (112 tall from the start, as they come out once loaded: with height auto each row grew when its picture arrived and the rows below jumped down) */
   html.pph #sec-package-costs [data-name="Package rows"] > div > div:nth-child(2) { padding-left: 4px !important; }
   /* landscape, Sales tools: the tilted iPads are scaled down as one piece (same 3D look) and centred in the free area right of
      the copy, clear of the title, the star / Sales rules buttons and the bottom row; every iPad stays fully on screen */
@@ -1601,8 +1603,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=811190b0">
-<script src="../nav/shpnav.js?v=811190b0" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=76320a62">
+<script src="../nav/shpnav.js?v=76320a62" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1868,7 +1870,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const keyOf = list => JSON.stringify(list, (k, v) => (typeof v === 'function' ? undefined : v));
   function apply(binds, sc) {
     for (const b of binds) {
-      if (b.k === 'attr') { let v = fill(b.tpl, sc); if (b.name === 'style' && isLite()) v = flat3d(v); if (WHEELVAR && b.name === 'style' && b.el.getAttribute('data-name') === 'Wheel') v = wheelVar(v); if (b.el.getAttribute(b.name) !== v) b.el.setAttribute(b.name, v); }
+      if (b.k === 'attr') { let v = fill(b.tpl, sc); if (b.name === 'style' && isLite()) v = flat3d(v); if (WHEELVAR && b.name === 'style' && b.el.getAttribute('data-name') === 'Wheel') v = wheelVar(v); if (b.el.getAttribute(b.name) !== v) { b.el.setAttribute(b.name, v); if (b.name === 'style' && b.el.dataset.ppl && b.el.isConnected) try { fitPpl(b.el); } catch (e) {} } }   // (a re-draw rewrote an Opportunity photo's crop: put back at once, it used to jump to the board's crop and back)
       else if (b.k === 'text') { const v = fill(b.tpl, sc); if (b.node.data !== v) b.node.data = v; }
       else if (b.k === 'evt') {
         b.el.__sc = sc;
@@ -2101,6 +2103,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     addStars(layer); setupFlowBtn(layer); buildFlowNav(layer);
     // sideways galleries (Swag) scroll on their own: a sideways swipe there moves the photos, not the page
     layer.querySelectorAll('[data-hscroll]').forEach(h => { if (h._hs) return; h._hs = 1; noDrag(h); h.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation(); }, { passive: true }); });
+    layer.querySelectorAll('video[data-name="Hero reel"]').forEach(reelFade);
     setupScrollGroups(layer);
     setupVirtual(layer);
     setupCardSwipe(layer);
@@ -2498,7 +2501,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (best) (best.fl = best.fl || []).push(f); });
     // pictures sized by their own shape measure wrong until they've loaded (an unloaded section holds blank stand-ins):
     // measure again once they arrive
-    if (!sec.__stkImgW) { const pend = [...sec.querySelectorAll('img')].filter(im => !/height:\s*\d/.test(im.getAttribute('style') || '') && (!im.complete || im.naturalWidth <= 1));
+    if (!sec.__stkImgW) { const pend = [...sec.querySelectorAll('img')].filter(im => !/height:\s*\d/.test(im.getAttribute('style') || '') && !/\//.test(getComputedStyle(im).aspectRatio || '') && (!im.complete || im.naturalWidth <= 1));
       if (pend.length) { sec.__stkImgW = 1; let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => { if (!sec.isConnected || sec.__vout || pend.some(im => !im.complete || im.naturalWidth <= 1)) return;
           pend.forEach(im => im.removeEventListener('load', again));   // (once: images that are unloaded off-screen and come back must not set off another re-measure)
           const st = sec.__stk && sec.__stk.style; if (st) st.disabled = true; sec.__stk = null; stackSection(sec); if (st) st.disabled = false; if (sec.__stk) sec.__stk.style = st; fitSection(sec); try { if (current) { const sc = scrollerOf(current.layer); if (sc) sc.dispatchEvent(new Event('scroll')); } } catch (e) {} }, 120); };
@@ -3043,6 +3046,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (sc) { sc.style.scrollBehavior = 'auto'; sc.scrollTop = restore ? (restore.v != null ? rScroll(sc, restore.v) : restore.top) : rScroll(sc, sectionTop(t.board, t.section)); requestAnimationFrame(() => { sc.style.scrollBehavior = ''; }); }
       if (typeof layer._vupdate === 'function') layer._vupdate();
       layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
+      layer.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (photos cropped around their people before they load, not when they do)
       navFor(layer);
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} try { alignFlowRow(layer); } catch (e) {}   // (laid out before it shows, not after it lands)
       if (sc && H !== 1024) sc.dispatchEvent(new Event('scroll'));   // portrait: sync the board with the mapped position
@@ -3050,11 +3054,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       try { phdrSync(); } catch (e) {}
       { const AC = { 'Main.dc.html': '223,255,26' };   /* Home in NOT LIKE US yellow; every other page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
       try { evenHeader(layer); } catch (e) {}
-      await settle(layer);
+      await settle(layer, booted ? 450 : 1500);
       // laid out again now that it has settled (the side list centres once it can be measured), then everything the page sets up on
       // arrival (backgrounds, copy reveal, pinned header band, side-rail scrubber, down arrow), all before it is seen
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {}
       prepScreen(layer, true);
+      await pinPics(layer);   // (the pinned photo copy gets its picture in prepScreen: decoded before the page shows, never black then popping in)
       setHash(restore ? (currentAid() || aid) : aid);
       try { if (window.__hdrRow) window.__hdrRow(); } catch (e) {}   // header links on their line before the page shows (not on the next 1.5 s check)
       layer.classList.remove('fr-prep');
@@ -3096,22 +3101,29 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     return Promise.all(a.map(x => x.finished.catch(() => {})));
   }
   // wait (briefly) until a page just added has settled: nothing in it changed for two frames (it re-draws itself once it is
-  // scrolled into place) and its first pictures are decoded, so it never comes in half-built or half-painted. At most ~300 ms.
-  function settle(layer) {
+  // scrolled into place), its pictures in view are decoded and its fonts are in, so it never comes in half-built or half-painted. At most ~450 ms.
+  function settle(layer, capMs) {
     return new Promise(res => {
       let quiet = -1, n = 0, pics = false, fin = false, raf = 0;
       const mo = new MutationObserver(() => { quiet = 0; });
       mo.observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
       const end = () => { if (fin) return; fin = true; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(cap); res(); };
-      const cap = setTimeout(end, 300);
+      const cap = setTimeout(end, capMs || 450);   // (first screen: the loading screen is still up, so its pictures get longer)
       try {
         const box = layer.getBoundingClientRect();
-        const ims = [...layer.querySelectorAll('img')].filter(i => { if (!i.src || i.loading === 'lazy') return false; const r = i.getBoundingClientRect(); return r.width > 20 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; }).slice(0, 8);
+        const ims = [...layer.querySelectorAll('img')].filter(i => { if (!i.src) return false; const r = i.getBoundingClientRect(); return r.width > 20 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; }).slice(0, 16);   // (lazy ones in view too: they load just the same)
         Promise.all(ims.map(i => (i.complete ? (i.decode ? i.decode() : Promise.resolve()) : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })).catch(() => {}))).then(() => { pics = true; });
       } catch (e) { pics = true; }
-      const tick = () => { if (fin) return; n++; quiet++; if (n >= 2 && quiet >= 2 && pics) return end(); raf = requestAnimationFrame(tick); };
+      const fontsOk = () => { try { return document.fonts.status !== 'loading'; } catch (e) { return true; } };
+      const tick = () => { if (fin) return; n++; quiet++; if (n >= 2 && quiet >= 2 && pics && fontsOk()) return end(); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     });
+  }
+  // the photo on the pinned background layer (setupPin) for the section a page opens on: wait (briefly) until it is decoded
+  function pinPics(layer) {
+    const x = layer && layer.__pin && layer.__pin.cur; if (!x) return Promise.resolve();
+    const ims = [...x.querySelectorAll('img[src]')]; if (!ims.length) return Promise.resolve();
+    return Promise.race([Promise.all(ims.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))), new Promise(r => setTimeout(r, 450))]);
   }
   function animate(layer, old, tr, ms, ease, dir) {
     const T = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
@@ -3155,10 +3167,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       layer.classList.add('overlay');
       const root = layer.querySelector('.board > div'); if (root) root.style.background = 'transparent';
       layer.style.left = ((pos && pos.x) || 0) + 'px'; layer.style.top = ((pos && pos.y) || 0) + 'px';
+      layer.classList.add('fr-prep');   // (built, laid out and its pictures decoded unseen, as a page is in go)
       frame.appendChild(layer);
       overlay = { board: t.board, layer };
-      if (aid === GUIDE_AID && openPGuide(layer)) { layer.style.visibility = 'hidden'; layer.style.pointerEvents = 'none'; return; }
-      layer.classList.add('rv-now'); prepScreen(layer, true);   // (set up before it shows, not after it lands)
+      if (aid === GUIDE_AID && openPGuide(layer)) { layer.classList.remove('fr-prep'); layer.style.visibility = 'hidden'; layer.style.pointerEvents = 'none'; return; }
+      layer.classList.add('rv-now');
+      await settle(layer);
+      if (overlay && overlay.layer === layer) { prepScreen(layer, true); layer.classList.remove('fr-prep'); }   // (set up before it shows, not after it lands)
+      else { layer.classList.remove('fr-prep'); return; }
       await animate(layer, null, tr, (dur || 0.3) * 1000, EASE[ease] || EASE['ease-out']);
       layer.classList.remove('rv-now');
       startScreen(layer);
@@ -4744,7 +4760,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }
   setInterval(() => { try { alignFlowRow(); } catch (e) {} }, 500); addEventListener('resize', () => setTimeout(() => { try { alignFlowRow(); } catch (e) {} }, 120));
   function phHome() {
-    { const L0 = frame.querySelector('.layer[data-fn="Main.dc.html"]'); if (L0 && !L0.__cf) { L0.__cf = 1; fitCF(L0); return; } }   // (size the Custom Flow button first)
+    { const L0 = frame.querySelector('.layer[data-fn="Main.dc.html"]'); if (L0 && !L0.__cf) { L0.__cf = 1; fitCF(L0); } }   // (size the Custom Flow button first, then lay Home out in the same call: it used to wait for the next call, after Home had shown)
     if (!phHomeSt) { phHomeSt = document.createElement('style'); phHomeSt.id = 'phHome'; document.head.appendChild(phHomeSt); }
     const L = frame.querySelector('.layer[data-fn="Main.dc.html"]');
     if (!pphOn() || !L) { phHomeSt.textContent = ''; return; }
@@ -4865,6 +4881,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     try { frDock(layer); } catch (e) {}
     setupDownArrow(layer);
     fitSideNav(layer);
+    try { vStart(layer); } catch (e) {}   // (inner lists opened part-way down: scrolled there before the page shows, not after it lands)
   }
   function startScreen(layer) {
     prepScreen(layer);
@@ -5233,7 +5250,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (el.__frag) { el.appendChild(el.__frag); el.__frag = null; el.querySelectorAll('.hsc').forEach(h => { if (h.__sl) { h.scrollLeft = h.__sl; h.dispatchEvent(new Event('scroll')); } }); }
       el.__vout = false; restoreImgs(el); try { landSec(el); } catch (e) {}
       vStart(el);
-      if (layer.isConnected) { fitSection(el); navSec(layer, el); }
+      if (layer.isConnected) { fitSection(el); navSec(layer, el); el.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} }); }   // (Opportunity photos cropped as the section comes back, not when each one loads)
       if (layer._rv) layer._rv(el);
       if (layer.isConnected) startVideos(el);
     };
@@ -5282,6 +5299,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     [...document.styleSheets].forEach(sh => { try { if (!sh.href && sh.ownerNode && sh.ownerNode.id !== 'pinCss') walk(sh.cssRules, '', ''); } catch (e) {} });
     const st = document.createElement('style'); st.id = 'pinCss'; st.textContent = out; document.head.appendChild(st);
   }
+  // the silent background reel has no poster: it fades in once it plays, instead of the black box popping into the film
+  function reelFade(v) {
+    if (!v.dataset.op) v.dataset.op = v.style.opacity || '1';
+    if (v.readyState >= 3 && !v.paused) return; v.style.opacity = '0'; v.style.transition = 'opacity .6s cubic-bezier(.2,.8,.2,1)';
+    v.addEventListener('playing', () => { v.style.opacity = v.dataset.op; }, { once: true });
+  }
   function pinSlot(P, sec) {
     if (P.slots.has(sec)) return P.slots.get(sec);
     if (PIN_OWN.has(sec.id)) { P.slots.set(sec, null); return null; }
@@ -5294,13 +5317,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const reels = [...bg.querySelectorAll('video[data-name="Hero reel"]')], creels = [...cl.querySelectorAll('video[data-name="Hero reel"]')];
     cl.querySelectorAll('video, script').forEach(v => { if (!creels.includes(v)) v.remove(); });
     creels.forEach((cv, i) => { const ov = reels[i]; cv.muted = true; cv.defaultMuted = true; cv.playsInline = true; cv.loop = true; cv.removeAttribute('ref');
+      reelFade(cv);
       if (ov) { const was = !ov.paused; try { ov.pause(); } catch (e) {} ov.play = () => { cv.muted = true; return cv.play(); }; ov.pause = () => cv.pause();
         if (was) { const pr = cv.play(); if (pr && pr.catch) pr.catch(() => {}); } } });   // (already started before this copy existed: carry on here)
     cl.querySelectorAll('img').forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); im.removeAttribute('data-vsrc'); im.removeAttribute('loading'); im.removeAttribute('src');
       im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src');   // (the claude.ai copy's image loader notes the original path there; the copy starts empty)
       if (u && u !== BLANK) im.dataset.psrc = u; im.decoding = 'async'; });
     const slot = document.createElement('section'); slot.className = 'pbsec'; slot.dataset.sid = sec.id; slot.appendChild(cl);
-    P.box.appendChild(slot); P.slots.set(sec, slot); sec.classList.add('pinned'); return slot;
+    P.box.appendChild(slot); P.slots.set(sec, slot); sec.classList.add('pinned');
+    cl.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (Opportunity's people-centred crop set now, not when the photo loads: it jumped into place on screen)
+    return slot;
   }
   function setupPin(layer) {
     if (layer.__pin || SAFE) return; const sc = scrollerOf(layer); if (!sc || !sc.parentElement) return;
@@ -6078,7 +6104,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const home = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home');
     const h = decodeURIComponent(location.hash.slice(1));
     let start = Object.keys(P.artboards).find(k => slug(P.artboards[k].name) === h) || home;
-    try { await document.fonts.load("400 16px 'Vivint Sans'"); } catch (e) {}
+    // every weight the pages use (600 and 800 draw with the 700 and 900 files): a weight first met on a later page was
+    // invisible (font-display: block) until its file loaded, then the words popped in after the page had shown
+    try { await Promise.race([Promise.all([400, 500, 700, 900].map(w => document.fonts.load(w + " 16px 'Vivint Sans'"))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
     // coming back after a refresh / crash: same page, same scroll position
     let pos = null; try { pos = SIM ? null : JSON.parse(ssGet('fr_pos') || 'null'); } catch (e) {}
     // opened fresh with no address (the Claude preview reloads the page whenever a new version is published): pick up where
