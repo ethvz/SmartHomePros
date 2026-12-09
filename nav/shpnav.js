@@ -307,7 +307,7 @@
     addEventListener('pointerup', later, { capture: true, passive: true }); addEventListener('hashchange', later); addEventListener('popstate', later);
     /* (not counted: noise with nothing to fix - "Script error." from scripts the browser hides, ResizeObserver notes, wallet / extension
        scripts that in-app browsers inject - and errors from files that aren't the app's own) */
-    var ENOISE = /^Script error\.?$|ResizeObserver loop|ethereum|web3|chrome-extension|safari-extension|webkit-masked-url/i;
+    var ENOISE = /^Script error\.?$|ResizeObserver loop|ethereum|web3|chrome-extension|safari-extension|webkit-masked-url|__firefox__|ServiceWorker/i;
     addEventListener('error', function (e) { if (errs >= 5 || !e || !e.message || ENOISE.test(e.message)) return; var fn = String(e.filename || ''); if (fn && fn.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(fn)) return; errs++; add('err', e.message + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0), 0, 1); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hidAt = Date.now(); flush(true); }
@@ -450,15 +450,17 @@
       if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
       send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: pl });
     }
-    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError/i;
+    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError|__firefox__|__gCrWeb|__edgeTrackingPrevention|(?:update|register) a ServiceWorker/i;   /* (the last four: scripts the Firefox / Chrome / Edge iPhone browsers add to every page, and an offline update check - reports #18-#29) */
+    var EXT = /(?:chrome|safari|moz|webkit)-extension:|webkit-masked-url:|MetaMask/i;
     function onErr(e) {
       var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
       var f = String(e.filename || ''); if (f && f.indexOf(location.origin) !== 0 && !/^blob:|^about:/.test(f)) return;
+      if (EXT.test(String((e.error && e.error.stack) || ''))) return;
       crash(m, f.split('/').slice(-2).join('/').split('?')[0] + ':' + (e.lineno || 0) + ':' + (e.colno || 0), { stack: String((e.error && e.error.stack) || '').slice(0, 4000), name: (e.error && e.error.name) || '', src: f.split('?')[0].slice(-160) });
     }
     function onRej(e) {
       var r = e && e.reason, m = r && (r.message || (typeof r === 'string' ? r : '')); if (!m || NOISE.test(m) || (r && r.name === 'AbortError')) return;
-      var st = String((r && r.stack) || ''); if (/(?:chrome|safari|moz|webkit)-extension:|MetaMask/i.test(st + ' ' + m)) return;   /* a browser extension's own failure, not the app's */
+      var st = String((r && r.stack) || ''); if (EXT.test(st + ' ' + m)) return;   /* a browser extension's own failure, not the app's (webkit-masked-url: Safari hides an extension's address - report #30) */
       var at = (st.match(/[\w.-]+\.(?:js|html)(?:\?[^:]*)?:\d+:\d+/) || [''])[0].replace(/\?[^:]*/, '');
       crash('Unhandled: ' + m, at, { stack: st.slice(0, 4000), name: (r && r.name) || '' });
     }
@@ -471,7 +473,7 @@
       /* the app closed while it was on screen: the next open reports it (Fast Recruit has its own report for this, FR.crash) */
       var A = 'shpf_alive', prev = lsg(A), T0 = Date.now();
       var SA = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 120e3 && (prev.sa == null || prev.sa === SA) && (prev.s == null || prev.t - prev.s >= 3000))   /* (open under 3 s: a reload or redirect as the page opened, not a crash - report #9) */
+      if (APP !== 'recruit' && prev && prev.ok === false && prev.app === APP && Date.now() - prev.t < 25e3 && (prev.sa == null || prev.sa === SA) && (prev.s == null || prev.t - prev.s >= 3000))   /* (open under 3 s: a reload or redirect as the page opened, not a crash - report #9; iOS reloads a page that ran out of memory at once, so one that comes back later than 25 s was closed in the background or by hand - reports #17, #31) */
         setTimeout(function () { crash('The app closed by itself and reopened (likely out of memory)', prev.app + ':reload', { place: prev.p, closedAt: new Date(prev.t).toISOString(), trail: prev.tr, mediaBefore: prev.m || null }); }, 3000);
       var held = function () { var g = function (t) { return document.getElementsByTagName(t).length; }, v = document.getElementsByTagName('video'), pl = 0, ld = 0;
         for (var i = 0; i < v.length; i++) { if (!v[i].paused) pl++; if (v[i].readyState > 0) ld++; } return { video: v.length, loaded: ld, playing: pl, img: g('img'), iframe: g('iframe'), canvas: g('canvas') }; };
@@ -479,7 +481,7 @@
       alive(false); setInterval(function () { if (!document.hidden) { step(); alive(false); } }, 5000);
       var stT = 0; addEventListener('pointerup', function () { clearTimeout(stT); stT = setTimeout(step, 700); }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', function () { alive(document.hidden); });
-      addEventListener('pagehide', function () { alive(true); });
+      addEventListener('pagehide', function () { alive(true); }); document.addEventListener('freeze', function () { alive(true); });
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
     /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
