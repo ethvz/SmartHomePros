@@ -6,6 +6,8 @@
 # Pushing to main updates the live GitHub Pages site.
 cd "$(dirname "$0")/.." || exit 0
 mode="$1"
+# the side bar guard (tools/githooks/pre-push -> tools/railcheck.py) on every checkout and worktree
+[ "$(git config core.hooksPath)" = "tools/githooks" ] || git config core.hooksPath tools/githooks
 branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 say() { printf '{"systemMessage": "%s"}\n' "$1"; }
 # The Dev branch (`dev`, worktree .claude/worktrees/dev): concept work that never auto-pushes. Each session start and each
@@ -48,6 +50,8 @@ case "$mode" in
     pull || exit 0
     if git push -q origin HEAD:main 2>/tmp/shpc-sync.err; then
       say "Git sync: pushed to GitHub."
+    elif grep -q "PUSH BLOCKED" /tmp/shpc-sync.err; then
+      say "Git sync: NOT pushed - the side bar check failed (it moved or blinked between apps). Ask Claude to fix the bar; details: tools/railcheck.py."
     else
       say "Git sync: push to GitHub failed. Ask Claude to check."
     fi

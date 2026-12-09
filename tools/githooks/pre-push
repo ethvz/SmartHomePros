@@ -1,0 +1,24 @@
+#!/bin/bash
+# Smart Home Pros: never push a side bar that moves, resizes or blinks between the apps (tools/railcheck.py).
+# Runs only when the push touches the bar or the pages that draw it. Installed by `git config core.hooksPath tools/githooks`
+# (tools/git-sync.sh sets it at every session start, so it survives fresh clones and worktrees).
+# Emergency bypass (only if Ethan says so): SHP_SKIP_RAILCHECK=1 git push
+[ "$SHP_SKIP_RAILCHECK" = "1" ] && exit 0
+cd "$(git rev-parse --show-toplevel)" || exit 0
+PY="$HOME/.shp-sweep/bin/python"; [ -x "$PY" ] || { echo "railcheck: $PY missing, side bar not checked" >&2; exit 0; }
+WATCH='^(nav/|index\.html$|pitch/index\.html$|recruit/index\.html$|recruit/src/|connect/poc/|connect/.*\.css$|tools/build\.py$|tools/railcheck\.py$)'
+need=0; z=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$z" ] && continue
+  if [ "$rsha" = "$z" ]; then base=$(git merge-base "$lsha" origin/main 2>/dev/null || echo ""); else base="$rsha"; fi
+  if [ -z "$base" ]; then need=1; continue; fi
+  git diff --name-only "$base" "$lsha" 2>/dev/null | grep -Eq "$WATCH" && need=1
+done
+[ $need = 1 ] || exit 0
+echo "Checking the side bar across the apps (tools/railcheck.py --quick)…" >&2
+if ! "$PY" tools/railcheck.py --quick >&2; then
+  echo "" >&2
+  echo "PUSH BLOCKED: the side bar is not identical in every app on every frame. Fix it (see above), then push again." >&2
+  exit 1
+fi
+exit 0

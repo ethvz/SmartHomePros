@@ -937,10 +937,13 @@
   function duoZoom() {
     var di = duoIn();
     if (!rail) { H.style.removeProperty('--shpn-dz'); H.style.removeProperty('--shpn-rz'); return; }
-    var cur = parseFloat(H.style.getPropertyValue('--shpn-rz')) || 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
+    /* always measured at full size (the zoom lifted for the measuring, inside this one task, so nothing paints): measuring the
+       zoomed bar and dividing gave 0.890 in one app and 0.891 in another after turning the iPad, a 1px shift (railcheck) */
+    var z0 = H.style.getPropertyValue('--shpn-rz'); if (z0) H.style.removeProperty('--shpn-rz');
+    var cur = 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
     duoList();
     var ap = rail.querySelector('.shpn-rapps'), tp = rail.querySelector('.shpn-rtop'), bt = rail.querySelector('.shpn-rbot');
-    var n = h('.shpn-rapps'); if (!n || !tp || !bt) return;
+    var n = h('.shpn-rapps'); if (!n || !tp || !bt) { if (z0) H.style.setProperty('--shpn-rz', z0); return; }
     /* the apps stay centred; the bell sits as far below Calendar as each app's icon sits below the name above it (and the
        back button as far above Dashboard), so the bar reads as one even column */
     var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(function (e) { return vis(e) && !e.classList.contains('shpn-rmore'); }), g = 14;   /* (Dashboard to the list: not More, at the end) */

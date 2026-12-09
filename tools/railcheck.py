@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Side bar guard: the iPad side bar must look exactly the same in the Dashboard, Fast Pitch and Fast Recruit, on every frame,
+in both orientations. Ethan has had to re-fix bar stutter several times (Dec 2026); this check makes a regression fail loudly
+before it ships (tools/githooks/pre-push runs it when nav/ or an app page changes; the demo sweep runs it too).
+
+It opens the app in WebKit at several iPad sizes, switches Dashboard -> Pitch -> Recruit -> Dashboard -> Recruit -> Pitch by
+tapping the bar, and records the bar on every animation frame from the first one of each page (its early copy included).
+Every frame is compared with the settled bar: its box, every button's box, the label font (weight, size, and whether the
+font file is loaded, since an unloaded font draws the labels invisible) and the button zoom. Any frame that differs, or a
+frame with no bar at all, fails. The lit button, a pressed button and the download button (it floats and only shows in an app
+that has something to download) are left out on purpose.
+
+Run:  ~/.shp-sweep/bin/python tools/railcheck.py            (all sizes)
+      ~/.shp-sweep/bin/python tools/railcheck.py --quick    (one landscape + one portrait size)
+Exit code 0 = pass, 1 = the bar moved / blinked, 2 = the check itself could not run.
+"""
+import json, os, socket, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SIZES = [(1180, 820), (820, 1180), (1366, 1024), (1024, 1366), (1133, 744), (744, 1133)]
+QUICK = [(1180, 820), (820, 1180)]
+ROUTE = ['pitch', 'recruit', 'home', 'recruit', 'pitch', 'home']
+
+# runs in every page before its own scripts: keeps the test-only ?art sign-in across bar taps, then samples the bar every frame
+INIT = r"""(() => { if (window !== top) return;
+  if (!/[?&]art\b/.test(location.search) && /\/(index\.html)?$|\/(pitch|recruit)\//.test(location.pathname))
+    history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&art' : '?art') + location.hash);
+  const page = (location.pathname.match(/\/(pitch|recruit)\//) || [0, 'home'])[1];
+  const sig = () => {
+    const rs = [...document.querySelectorAll('.shpn-rail')].filter(r => { const cs = getComputedStyle(r); const b = r.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01 && b.width > 0 && b.right > 1; });
+    if (rs.length !== 1) return { bars: rs.length };
+    const r = rs[0], R = v => Math.round(v), bx = e => { const q = e.getBoundingClientRect(); return [R(q.left), R(q.top), R(q.width), R(q.height)].join(','); };
+    const items = {};
+    r.querySelectorAll('.shpn-rtop > *, .shpn-rapps .shpn-ra, .shpn-rbot > *').forEach(e => {
+      if (e.classList.contains('shpn-rdl') || /\bpressed\b/.test(e.className) || e.getBoundingClientRect().height === 0) return;
+      if (e.closest('.shpn-rscr') && getComputedStyle(e.closest('.shpn-rscr')).overflowY !== 'visible') return;   // (scrolling list: its own scroll)
+      const k = e.getAttribute('data-ra') || e.getAttribute('aria-label') || e.className.split(' ').filter(c => c !== 'shpn-ron').join('.');
+      items[k] = bx(e); });
+    const rn = r.querySelector('.shpn-rn'); let font = '';
+    if (rn) { const cs = getComputedStyle(rn); let ok = true; try { ok = document.fonts.check(cs.fontWeight + ' ' + cs.fontSize + ' "Vivint Sans"'); } catch (e) {}
+      font = cs.fontWeight + ' ' + cs.fontSize + (ok ? '' : ' NOT-LOADED'); }
+    // the labels as drawn: the same weight can come from a different font file in each app (thin in one, bold in another)
+    r.querySelectorAll('.shpn-rapps .shpn-ra .shpn-rn').forEach(e => { const q = e.getBoundingClientRect(); if (q.height) items['label:' + e.textContent] = (Math.round(q.width * 4) / 4) + 'w'; });
+    return { bars: 1, rail: bx(r), items, font, rz: getComputedStyle(document.documentElement).getPropertyValue('--shpn-rz').trim() || '1' };
+  };
+  const t0 = performance.now(); let n = 0;
+  const tick = () => { n++; try { window.__rcFrame && window.__rcFrame(JSON.stringify({ page, t: Math.round(performance.now() - t0), s: sig() })); } catch (e) {}
+    if (n < 600) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  window.__rcSig = sig;
+})();"""
+
+
+def free_port():
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+def diff(ref, s):
+    if s.get('bars') != 1: return 'no bar on screen' if not s.get('bars') else '%d bars on screen at once' % s['bars']
+    out = []
+    if s['rail'] != ref['rail']: out.append('bar box %s (should be %s)' % (s['rail'], ref['rail']))
+    if s['font'] != ref['font']: out.append('labels %s (should be %s)' % (s['font'] or 'none', ref['font']))
+    if s['rz'] != ref['rz']: out.append('zoom %s (should be %s)' % (s['rz'], ref['rz']))
+    for k, v in ref['items'].items():
+        if k in s['items'] and s['items'][k] != v and not k.startswith('Back'):
+            out.append('%s at %s (should be %s)' % (k, s['items'][k], v))
+    for k in ref['items']:
+        if k not in s['items'] and not k.startswith('Back'): out.append('%s missing' % k)
+    for k in s['items']:
+        if k not in ref['items'] and not k.startswith('Back'): out.append('%s extra' % k)
+    return '; '.join(out)
+
+
+def main():
+    quick = '--quick' in sys.argv
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print('railcheck: needs Playwright (~/.shp-sweep/bin/python)'); return 2
+    port = free_port()
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    B = 'http://127.0.0.1:%d/' % port
+    fails = []; refs = {}
+    try:
+        time.sleep(0.6)
+        with sync_playwright() as pw:
+            br = pw.webkit.launch()
+            for (w, h) in (QUICK if quick else SIZES):
+                c = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, service_workers='block',
+                                   user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+                frames = []
+                c.expose_function('__rcFrame', lambda j: frames.append(json.loads(j)))
+                p = c.new_page()
+                errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+                p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(2500)
+                p.evaluate("()=>{localStorage.setItem('shpc_dlsig','x');localStorage.setItem('shpc_a2hs','1');localStorage.setItem('shpc_rail','on');localStorage.setItem('shpc_autodl','0')}")
+                # warm every page once so each has saved its layout for this size (a first-ever visit has nothing to copy)
+                for u in ['pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art']:
+                    p.goto(B + u); p.wait_for_timeout(3000)
+                c.add_init_script(INIT)
+                p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(3000)
+                ref = json.loads(json.dumps(p.evaluate('() => window.__rcSig()')))
+                if ref.get('bars') != 1:
+                    fails.append('%dx%d: no bar on the Dashboard to compare with' % (w, h)); c.close(); continue
+                frames.clear()
+                bad = []
+                for tgt in ROUTE:
+                    sel = '.shpn-rhome' if tgt == 'home' else '[data-ra="%s"]' % tgt
+                    ok = p.evaluate("(s)=>{const e=document.querySelector('body > .shpn-rail '+s); if(!e) return false; e.click(); return true}", sel)
+                    if not ok: bad.append('could not tap %s' % tgt); break
+                    p.wait_for_timeout(3200)
+                    if ('/%s/' % tgt) not in p.url and not (tgt == 'home' and '/pitch/' not in p.url and '/recruit/' not in p.url):
+                        bad.append('tapping %s landed on %s' % (tgt, p.url)); break
+                for f in frames:
+                    d = diff(ref, f['s'])
+                    if d: bad.append('%s +%dms: %s' % (f['page'], f['t'], d))
+                refs[(w, h)] = ref
+                # turning the iPad on each page: once settled, the bar matches the other orientation's bar exactly
+                if (h, w) in refs:
+                    for u in ['index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art']:
+                        p.goto(B + u); p.wait_for_timeout(2500)
+                        for (vw, vh, rr) in [(h, w, refs[(h, w)]), (w, h, ref)]:
+                            p.set_viewport_size({'width': vw, 'height': vh}); p.wait_for_timeout(1400)
+                            d = diff(rr, p.evaluate('() => window.__rcSig()'))
+                            if d: bad.append('%s turned to %dx%d: %s' % (u.split('/')[0].split('?')[0] or 'home', vw, vh, d))
+                pages = sorted(set(f['page'] for f in frames))
+                print('%dx%d: %d frames over %s, %s' % (w, h, len(frames), '/'.join(pages), 'OK' if not bad else '%d bad' % len(bad)))
+                seen = set()
+                for b in bad:
+                    k = b.split(': ', 1)[-1]
+                    if k in seen: continue
+                    seen.add(k); fails.append('%dx%d %s' % (w, h, b))
+                for e in errs[:3]: print('  page error:', e)
+                c.close()
+            br.close()
+    finally:
+        srv.terminate()
+    if fails:
+        print('\nSIDE BAR CHECK FAILED: the bar moved, resized or blinked while switching apps:')
+        for f in fails[:40]: print('  ' + f)
+        return 1
+    print('SIDE BAR CHECK PASSED')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

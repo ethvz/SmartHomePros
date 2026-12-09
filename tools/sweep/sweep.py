@@ -224,6 +224,14 @@ def main():
         print('chromium · iPad landscape (memory) …', flush=True); runs.append(one(pw, 'chromium', DEVICES[0], apps, a.quick))
     srv.shutdown()
     issues = [i for r, _ in runs for i in r.issues]
+    # the side bar must be identical in every app on every frame (tools/railcheck.py): Ethan kept having to re-fix bar stutter
+    if not a.only or a.only == 'dash':
+        import subprocess
+        print('side bar check …', flush=True)
+        rc = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / 'railcheck.py')] + (['--quick'] if a.quick else []), capture_output=True, text=True)
+        if rc.returncode != 0:
+            issues.append({'kind': 'SIDE BAR', 'where': 'Dashboard / Pitch / Recruit switches', 'device': 'iPads', 'engine': 'webkit',
+                           'msg': ' | '.join((rc.stdout + rc.stderr).strip().splitlines()[-12:])[:1500]})
     rep = {'at': time.strftime('%Y-%m-%d %H:%M'), 'minutes': round((time.time() - t0) / 60, 1), 'ok': not issues,
            'steps': sum(r.steps for r, _ in runs), 'runs': [{'engine': r.engine, 'device': r.dev[0], 'steps': r.steps, 'heap': r.heap, **c} for r, c in runs],
            'issues': issues}

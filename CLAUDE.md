@@ -158,6 +158,19 @@ crashes, errors, missing files, broken images, blank screens, safe mode and list
 The scheduled task `shp-demo-sweep` runs it every 2 hours and ships fixes that make it pass. Pages must remove their window
 listeners when they close (Recruit: `layer._off` / an AbortController), or every visited page stays in memory.
 
+## Side bar guard (never regress)
+
+Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
+on every frame of every app switch, in both orientations: same box, same button spots, same label font file, same zoom, never missing.
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes; `--quick` = 1180x820 + 820x1180). It runs from the git pre-push
+  hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
+  connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
+  (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.
+- Rules that keep it true: anything that sizes the bar must give the same answer in every app (the download button floats and its
+  spot is always counted); bar text uses weight 700 (each app maps 600 to a different font file); the first-frame copy (`shprail`
+  in each page) must match the live bar (it reads `shpc_railz` / `shpc_railh`); the bar keeps its full height while a page loads
+  (`--shpn-rh`). Run railcheck after any change to nav/ or the page heads.
+
 ## Open items (waiting on Ethan)
 
 - SHP page: real links for the quick links (most show "link coming soon"), confirmed story copy (promo amounts,
