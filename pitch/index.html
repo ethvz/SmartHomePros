@@ -2642,6 +2642,7 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/ty.mp4?v=1" data-vt="Ty Burrell · D.I.Why?"><img src="assets/vl/ty.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · 0:30</em><b>Ty Burrell · D.I.Why?</b></div></div>
         <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/ty2.mp4?v=1" data-vt="Ty Burrell · Chores"><img src="assets/vl/ty2.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · 0:30</em><b>Ty Burrell · Chores</b></div></div>
         <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/crime.mp4?v=1" data-vt="The Crime That Never Happened"><img src="assets/vl/crime.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Commercial · 0:31</em><b>The Crime That Never Happened</b></div></div>
+        <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/housefire.mp4?v=1" data-vt="House Fire · Angelo Peralta"><img src="assets/vl/housefire.webp?v=2" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Customer story · 1:01</em><b>House Fire · Angelo Peralta</b></div></div>
         <div class="vl2-c" data-cat="Brand" data-vid="assets/vl/jammers.mp4?v=1" data-vt="Wi-Fi Jammers on Fox &amp; Friends"><img src="assets/vl/jammers.webp?v=1" alt=""><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Fox &amp; Friends · 1:50</em><b>Wi-Fi Jammers on Fox &amp; Friends</b></div></div>
       </div></div>
     </section>
@@ -3083,7 +3084,7 @@ function cov(on){$('#covTbl').style.display=on?'block':'none';$('.ptab').style.d
 
 /* ---------- monitoring ---------- */
 let monTab=0;
-function mon(i,noJump){ if(i===5){$('#m-video').classList.add('on');return;} monTab=i; if(!noJump) jump($('#monScroll'),String(i)); $$('#barRight [data-mon]').forEach(b=>b.classList.toggle('on',+b.dataset.mon===i)); }
+function mon(i,noJump){ monTab=i; if(!noJump) jump($('#monScroll'),String(i)); $$('#barRight [data-mon]').forEach(b=>b.classList.toggle('on',+b.dataset.mon===i)); }
 const monSpy=spy($('#monScroll'),t=>{ monTab=+t; $$('#barRight [data-mon]').forEach(b=>b.classList.toggle('on',+b.dataset.mon===monTab)); });
 function sub(el,i){const t=el.closest('.mtab');$$('.sub',t).forEach(s=>s.hidden=+s.dataset.s!==i)}
 
@@ -4135,7 +4136,7 @@ const IP={
  mon4:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
  mon5:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'};
 const SVGI=(k,sz=24)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${IP[k]||''}</svg>`;
-const NLAB={cube:'PreView',hero:'Overview',feat:'Highlights',phone:'App',cmp:'Compare',specs:'Specs',hist:'History',play:'Videos',videos:'Videos',modes:'Modes',hubemu:'Emulator',lock:'Lock',garage:'Garage',gphone:'App',build:'Build',mon0:'Overview',mon1:'Response',mon2:'Insurance',mon3:'Emergencies',mon4:'Trusted',mon5:'Video'};
+const NLAB={cube:'PreView',hero:'Overview',feat:'Highlights',phone:'App',cmp:'Compare',specs:'Specs',hist:'History',play:'Videos',videos:'Videos',modes:'Modes',hubemu:'Emulator',lock:'Lock',garage:'Garage',gphone:'App',build:'Build',mon0:'Overview',mon1:'Response',mon2:'Insurance',mon3:'Emergencies',mon4:'Trusted',mon5:'Videos'};
 function navify(){ const r=$('#barRight'); if(!r) return; const items=[...r.children].filter(e=>e.matches('.bbtn'));
   if(!items.length){ r.classList.remove('pnav'); return; }
   r.classList.add('pnav');
@@ -4555,7 +4556,9 @@ let LH=id=>{ const [ph,h,p,x]=LHERO[id]; return `<div class="psec lhero" data-t=
   /* 4 trusted */
   `<div class="otab mz mz4" data-t="4"><div class="mz-h"><div class="eb2">Award-winning monitoring</div><h2>Most trusted in the industry.</h2><p>More “Monitoring Center of the Year” awards since 2012 than any other company.</p></div>
     <div class="mz-aw">${[['aw0','Five Diamond Monitoring Center','The Monitoring Association recognizes only the nation’s top monitoring centers.'],['aw1','UL Certified','Our monitoring center meets the standards set by Underwriters Laboratories.'],['aw2','Monitoring Center of Excellence','TMA consistently recognizes Vivint monitoring for security, service and innovation.'],['aw3','ASAP-to-PSAP','Our specialists follow ASAP protocols for a faster, more accurate emergency response.']].map(([f,t,d])=>`<div><div class="mzl"><img src="${A}${f}.webp${V}" alt="${t}" draggable="false"></div><b>${t}</b><span>${d}</span></div>`).join('')}</div>
-    <button class="mz-play" data-mon="5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#000"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Hear from a customer</button></div>`;
+    <button class="mz-play" data-mon="5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#000"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Watch Angelo’s story</button></div>`+
+  `<div class="otab mz xs xvid" data-t="5" data-vis="0"><div class="xeb">Videos</div><h2 class="xh">Real families. Real help.</h2><div class="xv-card" data-vid="assets/vl/housefire.mp4?v=1" data-vt="House Fire · Angelo Peralta"><video class="xv-v" data-lsrc="assets/vl/housefire_pv.mp4?v=1" poster="assets/vl/housefire.webp?v=2" muted playsinline loop preload="metadata"></video><i class="sc"></i><span class="pl"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 2.5l13.5 8.5L4 19.5z" fill="#fff"/></svg></span><div class="mt"><em>Customer story · 1:01</em><b>House Fire · Angelo Peralta</b></div><span class="xv-snd"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>Tap for sound</span></div></div>`;
+  $$('.xvid video',box).forEach(v=>{ v.__u=v.dataset.lsrc; });
 
   const setTab=(sec,i)=>{ $$('.mz-tabs button',sec).forEach(b=>b.classList.toggle('on',+b.dataset.mzs===i)); $$('.mz-p',sec).forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); $$('.mz-v img',sec).forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); };
   box.addEventListener('click',e=>{ const b=e.target.closest('[data-mzs]'); if(!b) return; e.stopPropagation(); setTab(b.closest('.mz'),+b.dataset.mzs); });
@@ -5680,7 +5683,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
 #p-monitoring .mz-bg i{position:absolute;inset:0}
 #p-monitoring .eb2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--vg,#05E5AF);font-weight:500}
 #p-monitoring h1{margin:18px 0 0;font-size:76px;line-height:1.02;letter-spacing:-2.4px;font-weight:500}
-#p-monitoring h2{margin:16px 0 0;font-size:58px;line-height:1.04;letter-spacing:-1.8px;font-weight:500}
+#p-monitoring .mz h2:not(.xh){margin:16px 0 0;font-size:58px;line-height:1.04;letter-spacing:-1.8px;font-weight:500}
 #p-monitoring p{margin:0}
 /* overview */
 .mz0 .mz-bg img{object-position:72% 40%}
@@ -5774,7 +5777,7 @@ html.ipp .mz-play{top:auto;left:124px;bottom:calc(var(--ippFoot,84px) + 70px)}
 html.pp #p-monitoring .mz{width:600px!important;margin-left:0!important;height:var(--H,1300px)}
 html.pp #p-monitoring .mz-bg{left:0;width:600px}
 html.pp #p-monitoring h1{font-size:52px;letter-spacing:-1.6px}
-html.pp #p-monitoring h2{font-size:42px;letter-spacing:-1.2px;margin-top:10px}
+html.pp #p-monitoring .mz h2:not(.xh){font-size:42px;letter-spacing:-1.2px;margin-top:10px}
 html.pp .mz0 .mz-bg img{object-position:68% 40%}
 html.pp .mz0 .mz-bg i,html.pp .mz2 .mz-bg i{background:linear-gradient(0deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.62) 46%,rgba(0,0,0,0) 72%)}
 html.pp .mz0 .mz-c{top:auto;bottom:calc(var(--prB,76px) + 200px);left:40px;width:520px}
@@ -5815,6 +5818,12 @@ html.pp .mz-aw .mzl img{max-height:92px}
 html.pp .mz-aw b{font-size:17px;margin:14px 6px 0}
 html.pp .mz-aw span{font-size:13px;margin:6px 6px 0}
 html.pp .mz-play{left:40px;top:auto;bottom:calc(var(--prB,76px) + 40px)}
+html.pp #p-monitoring .mz.xvid .xeb{left:40px;top:calc(var(--prT,96px) + 16px)}
+html.pp #p-monitoring .mz.xvid .xh{left:40px;right:40px;top:calc(var(--prT,96px) + 42px);font-size:44px}
+html.pp #p-monitoring .mz.xvid .xv-card{left:28px;right:28px;top:calc(var(--prT,96px) + 130px)}
+html.ipp #p-monitoring .mz.xvid .xeb{left:124px;top:calc(var(--ippT,96px) + 40px)}
+html.ipp #p-monitoring .mz.xvid .xh{left:124px;top:calc(var(--ippT,96px) + 68px)}
+html.ipp #p-monitoring .mz.xvid .xv-card{left:124px;right:72px;top:calc(var(--ippT,96px) + 170px)}
 
 /* product pages: vertical section rail on the left */
 #stage.lnav #bar:not(.home) #barRight.pnav{right:auto!important;left:18px!important}
