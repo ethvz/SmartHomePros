@@ -5113,6 +5113,7 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     if(gg.c<.84){ /* commit: finish collapsing into the home screen behind it */
       P.classList.add('pcol','pcol-go'); P.style.transform='scale(.2)'; P.style.opacity='0'; P.style.clipPath=P.style.webkitClipPath='inset(0 round 220px)';
       if(hm){ hm.classList.add('pbg-go'); hm.style.opacity='1'; }
+      try{ barFor('home'); }catch(e){}   /* the footer (All Products, the section pill) switches to the tiles' at once, not after the shrink */
       setTimeout(()=>{ try{closeMenu();closeModals();}catch(e){} stack=['home']; if(hm) hm.style.animation='none'; window.__ptOff=1; try{ show('home'); } finally{ window.__ptOff=0; } if(hm){ hm.classList.add('hxno'); hm.classList.remove('pbg','pbg-go'); hm.style.opacity=''; hm.style.transform='none'; hm.style.animation=''; }
         /* stays on the category page the product was opened from */
         if(hm){ const fin=()=>{ try{ hm.getAnimations({subtree:true}).forEach(a=>a.finish()); $$('#lpT,#gTitle,#bar').forEach(x=>x.getAnimations({subtree:true}).forEach(a=>a.finish())); }catch(e){} };
