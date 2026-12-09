@@ -123,8 +123,13 @@ async function download() {
       while (q.length) {
         const u = q.shift();
         try {
-          const r = await fetch(u, { cache: 'reload' });
-          if (r.ok) await c.put(u === SCOPE ? SCOPE : bare(u), r); else fail++;
+          /* an update fetches only what changed: a file already saved is asked for with its ETag / Last-Modified, and a 304
+             (unchanged) keeps the saved copy. (Each new version used to fetch every file again, videos and all.) */
+          const key = u === SCOPE ? SCOPE : bare(u), old = await c.match(key), h = {};
+          const et = old && old.headers.get('ETag'), lm = old && old.headers.get('Last-Modified');
+          if (et) h['If-None-Match'] = et; else if (lm) h['If-Modified-Since'] = lm;
+          const r = await fetch(u, old && (et || lm) ? { cache: 'no-store', headers: h } : { cache: 'reload' });
+          if (r.status === 304) {} else if (r.ok) await c.put(key, r); else fail++;
         } catch (err) { fail++; }
         n++; if (n % 4 === 0 || n === N) await post({ type: 'progress', n, N });
       }
