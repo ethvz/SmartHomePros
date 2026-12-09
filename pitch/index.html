@@ -2904,7 +2904,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:1032;
+  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&pg==='home'?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
   st.classList.toggle('phl',phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
@@ -5494,6 +5494,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
   /* a tab you switch away from is a step back */
   document.addEventListener('click',e=>{ if(restoring) return; const b=e.target.closest&&e.target.closest('#barRight button'); const k=tabKey(b); if(!k) return;
     const on=document.querySelector('#barRight button.on'), v=on&&on.dataset[k]; if(v&&v!==b.dataset[k]) TH.push({n:stack.length,p:cur,k,v}); },true);
+  { const _s3=show; show=function(p){ const h=(()=>{ try{ return cur==='home'; }catch(e){ return false; } })(); _s3(p); if(h!==(p==='home')) fit(); }; }   /* the home page's stage can be taller (fit): refit going to or from it */
   const _s2=show; show=function(p){ _s2(p); for(let i=TH.length-1;i>=0;i--) if(TH[i].n>stack.length||(TH[i].n===stack.length&&TH[i].p!==cur)) TH.splice(i,1); };
   new MutationObserver(()=>{ const now=document.body.classList.contains('hd3'); if(now!==hd3){ hd3=now; h3=now&&cur==='home'; } }).observe(document.body,{attributes:true,attributeFilter:['class']});
   const tw=()=>{ const f=document.querySelector('#tour3d iframe'); try{ return f&&f.contentWindow&&f.contentWindow.document?f.contentWindow:null; }catch(e){ return null; } };
