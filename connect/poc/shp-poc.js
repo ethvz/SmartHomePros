@@ -1622,7 +1622,9 @@
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
     wnSetup();
-    if (EMB) { embed(); return; }
+    /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
+       and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
+    if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); }, function () {}); embed(); return; }
     /* just signed in and the Dashboard is off for this person: on to their app */
     if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
