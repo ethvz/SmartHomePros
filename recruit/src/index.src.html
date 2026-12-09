@@ -45,7 +45,7 @@
   .board { text-wrap: pretty; }   /* no one-word last lines in captions and card copy */
   /* only interactive things take the pointer; artwork lets clicks fall through */
   .board [data-name], .board p, .board svg, .board img { pointer-events: none; }
-  .board .hot, .board svg .hot, .board svg .hot *, .board button, .board a, .board video, .board .sg, .board .tlw, .board .awc, .board input, .board select { pointer-events: auto; }
+  .board .hot, .board svg .hot, .board svg .hot *, .board button, .board a, .board a[href], .board video, .board .sg, .board .tlw, .board .awc, .board input, .board select { pointer-events: auto; }
   .board input::-webkit-outer-spin-button, .board input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .board input::placeholder { color: rgba(17,17,17,0.4); }
   .board .hot { cursor: pointer; }
