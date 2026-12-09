@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
-<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script>
+<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script>
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
@@ -2204,7 +2204,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=9fa59f51">
+<link rel="stylesheet" href="nav/shpnav.css?v=4c0328e4">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -3710,12 +3710,12 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=4" defer></script>
 <script src="connect/search.js?v=4" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=52" defer></script>
+<script src="connect/whatsnew.js?v=53" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
 <script src="connect/poc/shp-poc.js?v=52" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=9fa59f51" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=4c0328e4" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

@@ -472,6 +472,10 @@ html.shpn-hasrail .shpn-rail { position: fixed; top: 0; left: 0; bottom: 0; z-in
   background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .38s var(--shpn-e), visibility 0s; }
 html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); visibility: hidden; transition: transform .38s var(--shpn-e), visibility 0s .38s; }
+/* the bar keeps its full height while a page loads: iPadOS lays a new page out against a viewport ~20pt short for a frame or two, which
+   pulled the bell and photo up (and the apps half as far) on every app switch. --shpn-rh is the window's settled height at this width
+   (the shprail scripts, nav/shpnav.js railH); a window that really is shorter follows the window (Dec 9 2026) */
+html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0px)); }
 .shpn-rtop, .shpn-rbot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .shpn-rsp { width: 44px; height: 44px; flex: none; }   /* the hide/show button's spot (it sits outside the bar, fixed) */
 .shpn-rapps { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
@@ -493,7 +497,7 @@ html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transform: translateX(-100%); v
 .shpn-ra svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .shpn-ra svg .f { fill: currentColor; stroke: none; }
 .shpn-ra[data-ra="pulse"] svg { width: 21px; height: 21px; }
-.shpn-ra .shpn-rn { font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.shpn-ra .shpn-rn { font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
 .shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }

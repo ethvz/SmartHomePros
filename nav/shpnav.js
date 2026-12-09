@@ -977,8 +977,19 @@
     try { var m = JSON.parse(localStorage.getItem('shpc_railz') || '{}') || {}; if (JSON.stringify(m[innerWidth]) === JSON.stringify(g)) return;
       m[innerWidth] = g; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railz', JSON.stringify(m)); } catch (e) {}
   }
+  /* the window's settled height at this width, for the bar's first frames in the next page (--shpn-rh, nav/shpnav.css): kept once the
+     page has settled, never from its first moments (iPadOS reports a short viewport then). A window that really got shorter drops it */
+  var RH0 = Date.now();
+  function railH() {
+    if (!TOPWIN || EMBED) return;
+    var ok = Date.now() - RH0 > 1500, cur = parseFloat(H.style.getPropertyValue('--shpn-rh')) || 0;
+    if (cur && ok && innerHeight < cur - 1) H.style.removeProperty('--shpn-rh');
+    if (!ok || Math.min(innerWidth, innerHeight) < 600) return;
+    try { var m = JSON.parse(localStorage.getItem('shpc_railh') || '{}') || {}; if (m[innerWidth] === innerHeight) return;
+      m[innerWidth] = innerHeight; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railh', JSON.stringify(m)); } catch (e) {}
+  }
   function railSync() {
-    RW = duoIn() ? 84 : 76;
+    RW = duoIn() ? 84 : 76; railH();
     var want = railWanted(), on = want && railOpen();
     if (on) duoZoom(); else duoList();
     railGeo();
@@ -1446,7 +1457,7 @@
       [].forEach.call(document.querySelectorAll('.shpn-pre'), function (e) { e.remove(); }); H.classList.add('shpn-rbuilt'); H.classList.remove('shpn-rpre'); requestAnimationFrame(refit); };
     /* (the bar's fit is measured again once its live buttons show and the font has loaded: at first they may not be laid out yet) */
     var refit = function () { if (H.classList.contains('shpn-railon')) { duoZoom(); railGeo(); } };
-    setTimeout(refit, 700); try { document.fonts.ready.then(refit); } catch (e) {}
+    setTimeout(refit, 700); setTimeout(railH, 1600); try { document.fonts.ready.then(refit); } catch (e) {}
     var im = rail.querySelector('.shpn-rme img');
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
