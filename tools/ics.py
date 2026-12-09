@@ -26,6 +26,14 @@ for src in (block, posts):
         seen.add(key); events.append((a, b, m.group('t'), m.group('k')))
         pid = [i for at, i in ids if at < m.start()][-1:] if src is posts else []
         base.append({'s': a, 'e': b, 't': m.group('t'), 'k': m.group('k'), **({'a': pid[0]} if pid else {})})
+# Constructors races: cal: race(n, [[start, end], ...]) -> 'Race n · Qj' weeks (as race() in index.html)
+for m in re.finditer(r"cal: race\((\d+), \[(.*?)\]\) \}", posts):
+    pid = [i for at, i in ids if at < m.start()][-1:]
+    for j, w in enumerate(re.findall(r"\['([\d-]+)', '([\d-]+)'\]", m.group(2))):
+        t = 'Race %s \u00b7 Q%d' % (m.group(1), j + 1); key = (w[0], w[1], t)
+        if key in seen: continue
+        seen.add(key); events.append((w[0], w[1], t, 'race'))
+        base.append({'s': w[0], 'e': w[1], 't': t, 'k': 'race', **({'a': pid[0]} if pid else {})})
 # the live feed (Supabase function shp-ics) reads these built-in dates and adds what admins add or remove in the app
 import json
 json.dump(base, open(os.path.join(ROOT, 'connect', 'cal-base.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
