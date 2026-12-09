@@ -1111,7 +1111,7 @@ function ensureBeam(){ if(DT.beam || !P('ocspot')) return; const g = P('ocspot')
   const zones = Z.map(z => { const c = mkCone(0xfff0d2, .3, .55, .2); c.A = g.localToWorld(z.pos.clone()); const d = z.dir.clone().transformDirection(g.matrixWorld);
     c.yaw = c.y0 = Math.atan2(d.x, d.z); c.pitch = c.p0 = .42; c.z = z; c.e0 = z.die.emissive.getHex(); c.i0 = z.die.emissiveIntensity; return c; });
   const refl = [...new Set(Z.map(z => z.refl))].map(m => ({ m, e:m.emissive.getHex(), i:m.emissiveIntensity }));
-  DT.beam = { zones, refl, act:-1, C:g.localToWorld(V(0, -.118, .05)), D:V(0, 0, 0) }; if(T.SPL){ T.SPL.prep(P('ocspot').center); T.SPL.n(zones.length); } }
+  DT.beam = { zones, refl, act:-1, C:g.localToWorld(V(0, -.112, .068)), D:V(0, 0, 0) }; if(T.SPL){ T.SPL.prep(P('ocspot').center); T.SPL.n(zones.length); } }
 /* sound waves: rings that open out from a whistling camera (also the visual when the audio can't play) */
 /* o: col (hex), size (metres across at full spread), n (rings), gap (s between rings), life (s), pos (instead of a device) */
 function wave(k, delay = 0, o = {}){ const p = k && P(k); if(!p && !o.pos) return;
