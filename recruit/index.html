@@ -4851,7 +4851,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // bottom only (the old fades on the left, top and right are taken away). Upright photos instead fill the right half of the
   // screen to its edge, fading in from the left. (Portrait screens keep their own layout.)
   const LBG_HALF = new Set(['opportunity', 'environment', 'swag', 'rookie-scenarios', 'preseason-projections', 'six-streams', 'pay-scales', 'override-calculator', 'positions']);
-  const LBG_SKIP = new Set(['awards', 'nrg', 'marketing', 'products', 'package-costs', 'sales-tools', 'schedule', 'vs-pest-control', 'vs-life-insurance']);
+  const LBG_SKIP = new Set(['awards', 'nrg', 'marketing', 'products', 'package-costs', 'sales-tools', 'schedule', 'vs-pest-control', 'vs-solar', 'vs-life-insurance']);
   const LBG_KEEP = new Set(['incentive-trips']);   // (its own sliding destination photos: only the fades change)
   const LBG_OV = /^(Scrim|Fade to black|Blend to black|Sky shade|Photo fade|Seam)$/;
   function landSec(sec) {
