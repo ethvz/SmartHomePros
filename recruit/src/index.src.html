@@ -4785,8 +4785,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // page menu on the left, NOT LIKE US on the right: side by side, the same height, centred on each other
     const tb = box(G.title), mv = box([q('Home dot'), ...labs].filter(Boolean)), mb = box(G.menu);
     if (tb && mv && mb) {
-      // (the title's letters, not its line boxes: each 178px line has ~28% empty space above and below the capitals)
-      const lh = vis.get(G.title[0]) ? vis.get(G.title[0]).h : tb.h / 3, th = tb.h - 0.28 * lh, mw = Math.max(...labs.map(e => txt(e).r)) - mv.x, avail = W - 2 * M - Math.round(W * 0.04);
+      // (the title's letters, not its line boxes: each tight Duster line has ~20% empty space below the capitals)
+      const lh = vis.get(G.title[0]) ? vis.get(G.title[0]).h : tb.h / 3, th = tb.h - 0.2 * lh, mw = Math.max(...labs.map(e => txt(e).r)) - mv.x, avail = W - 2 * M - Math.round(W * 0.04);
       const st = avail / (tb.w + mw * th / mv.h), sm = st * th / mv.h, cy = lr.top + lr.height * 0.555;
       place(G.menu, mv, M, cy - mv.h * sm / 2, sm);
       place(G.title, tb, W - M - tb.w * st, cy - tb.h * st / 2, st);
