@@ -126,10 +126,20 @@ export default H => {
   // ---------------------------------------------------------------- head shell (head-local mm: face at z = 0, +z out of the glass)
   const Zb = -43.5, Rt = 16, Rs = 17, Rbt = 22, Rc = 17;   // plan corner R17: the corner close-up reads rounder than the R13 spec
   const hwS = z => 42 - .16*Math.max(0, -z-2);
-  const yTs = z => 42 - .16*Math.max(0, -z-2);
-  const yBs = z => -(42 - .12*Math.max(0, -z-2));
+  // side profile (top and bottom) measured off the official side render (ODCP Gen 3 + Spotlight, face 84 tall): the top runs almost
+  // level back and rolls into the back over ~20 mm; the bottom stays level two thirds of the way, then a long slant into the neck.
+  // [depth behind the face, inset from the face edge] in mm, smoothed with a monotone cubic
+  const mono = (X, Y) => { const n = X.length, d = [], m = []; for(let i=0;i<n-1;i++) d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));
+    m.push(d[0]); for(let i=1;i<n-1;i++) m.push(d[i-1]*d[i] <= 0 ? 0 : 3*(X[i+1]-X[i-1])/((2*X[i+1]-X[i]-X[i-1])/d[i-1] + (X[i+1]+X[i]-2*X[i-1])/d[i])); m.push(d[n-2]);
+    return x => { if(x <= X[0]) return Y[0]; if(x >= X[n-1]) return Y[n-1]; let i = 0; while(x > X[i+1]) i++;
+      const h = X[i+1]-X[i], t = (x-X[i])/h, t2 = t*t, t3 = t2*t;
+      return (2*t3-3*t2+1)*Y[i] + (t3-2*t2+t)*h*m[i] + (-2*t3+3*t2)*Y[i+1] + (t3-t2)*h*m[i+1]; }; };
+  const fT = mono([2, 12, 21, 24, 27, 30, 33, 36, 39, 42, 43.5], [0, .2, .7, 1, 1.5, 2.2, 3.3, 4.9, 7.5, 13, 18]);
+  const fB = mono([2, 21, 24, 27, 30, 33, 36, 39, 42, 43.5], [0, 1, 1.4, 1.9, 2.6, 3.9, 9.2, 14.7, 20.1, 25]);
+  const yTs = z => 42 - fT(-z);
+  const yBs = z => -(42 - fB(-z));
   const ins = (R, z) => z >= Zb+R ? 0 : R - Math.sqrt(Math.max(0, R*R - (z-(Zb+R))**2));
-  const sec = z => { const s = ins(Rs, z), t = ins(Rt, z), b = ins(Rbt, z); return {z, hw: hwS(z)-s, yT: yTs(z)-t, yB: yBs(z)+b, r: Math.max(.6, Rc - s)}; };
+  const sec = z => { const s = ins(Rs, z); return {z, hw: hwS(z)-s, yT: yTs(z), yB: yBs(z), r: Math.max(.6, Math.min(Rc - s, (yTs(z) - yBs(z))/2 - .5))}; };
   const nA = 16, nS = 32;
   const ringPts = ({z, hw, yT, yB, r}) => {           // rounded rect, fixed topology: 4 x (arc nA + side nS) points, CCW from +x
     const cy = (yT+yB)/2, w2 = hw, h2 = (yT-yB)/2; r = Math.min(r, w2-.01, h2-.01);
@@ -144,7 +154,7 @@ export default H => {
   rings.push(R_(-3, 37.3, 13.8), R_(-3, 37.3, 13.8), R_(-.02, 37.5, 14), R_(-.02, 37.5, 14), R_(0, 37.6, 14.1), R_(0, 40, 15));   // recess floor, lip, front flat
   for(let i=1;i<=6;i++){ const a = i/6*Math.PI/2; const hw = 40 + 2*Math.sin(a); rings.push(R_(-2 + 2*Math.cos(a), hw, 15 + 2*Math.sin(a))); }  // R2 front edge
   rings.push(sec(-2.5)); split = rings.length - 1;                                                 // flush black/white colour split
-  const zs = new Set(); for(let z=-3.5; z>Zb+Rbt; z-=1.6) zs.add(+z.toFixed(3));
+  const zs = new Set(); for(let z=-3.5; z>-24; z-=1.6) zs.add(+z.toFixed(3)); for(let z=-24; z>Zb; z-=.4) zs.add(+z.toFixed(3));
   for(const R of [Rt, Rs, Rbt]) for(let i=0;i<=60;i++){ const a = i/60*Math.PI/2; zs.add(+(Zb + R*Math.cos(a)).toFixed(3)); }
   [...zs].sort((a,b) => b-a).forEach(z => { if(z < -2.6 && z >= Zb) rings.push(sec(z)); });
   const last = sec(Zb), yc = (last.yT + last.yB)/2;
@@ -159,7 +169,6 @@ export default H => {
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   hg.setIndex([...idxK, ...idxW]); hg.addGroup(0, idxK.length, 0); hg.addGroup(idxK.length, idxW.length, 1);
   hg.computeVertexNormals();
-  const cyB = yBs(Zb+Rbt) + Rbt, czB = Zb + Rbt;
   const head = G();
   const shell = add(head, new THREE.Mesh(hg, [bezelK, shellW])); shell.castShadow = shell.receiveShadow = true;
 
@@ -184,8 +193,8 @@ export default H => {
 
   // ---------------------------------------------------------------- ball, neck and pose
   const B = V3(0, C.y, 49.5), rBall = 12.2, up = 15*Math.PI/180, tilt = +(new URLSearchParams(location.search).get('ocppitch') || 30)*Math.PI/180;   // studio-only ?ocppitch= to match posed photos
-  const aT = .62, Th = V3(0, cyB - Rbt*Math.sin(aT), czB - Rbt*Math.cos(aT));              // neck target on the slot floor (head-local)
-  const nT = V3(0, -Math.sin(aT), -Math.cos(aT)); Th.addScaledVector(nT, -2);
+  const dN = 39.3, slN = (fB(dN + .2) - fB(dN - .2))/.4, Th = V3(0, yBs(-dN), -dN);              // neck target on the lower-back slant (head-local)
+  const nT = V3(0, -1, -slN).normalize(); Th.addScaledVector(nT, -2);
   const u = V3(0, Math.sin(up), Math.cos(up)), Dn = rBall + 8 + 2, Tm = B.clone().addScaledVector(u, Dn);
   head.rotation.x = tilt; head.updateMatrix();
   const Gp = Tm.clone().sub(Th.clone().applyEuler(head.rotation));

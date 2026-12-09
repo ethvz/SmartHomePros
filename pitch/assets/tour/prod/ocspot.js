@@ -41,6 +41,9 @@ export default H => {
     j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true;
     { const bp = new THREE.Shape(), w = 38.5, r = 10, yt = 44, yb = -56;   // backing plate behind the mount: the band's back face carried up to the mount's top, R10 top corners like the mount
       bp.moveTo(-w, yb); bp.lineTo(w, yb); bp.lineTo(w, yt - r); bp.absarc(w - r, yt - r, r, 0, Math.PI/2, false); bp.lineTo(-w + r, yt); bp.absarc(-w + r, yt - r, r, Math.PI/2, Math.PI, false); bp.lineTo(-w, yb);
+      { const hw = 35.5, hy0 = -2.75 - 43.75, hy1 = -2.75 + 43.75, hr = 7, h = new THREE.Path();   // open in the middle like the mount's back (the cavity with the screw panel shows from behind)
+        h.moveTo(-hw + hr, hy0); h.absarc(-hw + hr, hy0 + hr, hr, -Math.PI/2, -Math.PI, true); h.lineTo(-hw, hy1 - hr); h.absarc(-hw + hr, hy1 - hr, hr, Math.PI, Math.PI/2, true);
+        h.lineTo(hw - hr, hy1); h.absarc(hw - hr, hy1 - hr, hr, Math.PI/2, 0, true); h.lineTo(hw, hy0 + hr); h.absarc(hw - hr, hy0 + hr, hr, 0, -Math.PI/2, true); bp.holes.push(h); }
       const pe = ext(bp, TP - .3, .3, white); M.add(pe); pe.castShadow = pe.receiveShadow = true; }
     add(M, H.rslab(77, 7, 7, 3, 1, white), 0, -53, 3.5);   // transition block under the mount: R1 wall-side edges like the plate, so no notch where band and mount meet
     { const f7 = new THREE.Shape(), r7 = 7; f7.moveTo(Tb - .5, -49.4); f7.lineTo(Tb + r7, -49.4);   // R7 concave fillet: band front meets the mount's bottom end
