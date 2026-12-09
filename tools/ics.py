@@ -3,6 +3,7 @@
 
 It reads the same events the SHP page shows (EVENTS and the announcements' cal dates in index.html), so after
 editing the calendar run:  python3 tools/ics.py
+(it also writes connect/cal-base.json, the built-in dates the live feed reads: Supabase function shp-ics, see supabase/functions/shp-ics)
 Titles with a time ("TNT 8pm", "Sales Training 10am") become 1-hour events in Mountain time; the rest are all-day.
 Subscribed calendars refresh on their own (Outlook and Apple every few hours), so changes reach everyone."""
 import hashlib, os, re, datetime
@@ -16,12 +17,18 @@ ev_re = re.compile(r"\{\s*(?:d:\s*'(?P<d>[\d-]+)'|s:\s*'(?P<s>[\d-]+)',\s*e:\s*'
 start = html.index('var EVENTS = [')
 block = html[start:html.index('];', start)]
 posts = html[html.index('var POSTS'):start] if 'var POSTS' in html[:start] else ''
-events, seen = [], set()
+events, seen, base = [], set(), []
+ids = [(m.start(), m.group(1)) for m in re.finditer(r"\{ id: '([^']+)'", posts)]
 for src in (block, posts):
     for m in ev_re.finditer(src):
         a = m.group('d') or m.group('s'); b = m.group('d') or m.group('e'); key = (a, b, m.group('t'))
         if key in seen: continue
         seen.add(key); events.append((a, b, m.group('t'), m.group('k')))
+        pid = [i for at, i in ids if at < m.start()][-1:] if src is posts else []
+        base.append({'s': a, 'e': b, 't': m.group('t'), 'k': m.group('k'), **({'a': pid[0]} if pid else {})})
+# the live feed (Supabase function shp-ics) reads these built-in dates and adds what admins add or remove in the app
+import json
+json.dump(base, open(os.path.join(ROOT, 'connect', 'cal-base.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 def esc(s): return s.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
 def fold(line):
