@@ -486,13 +486,17 @@ const HUBSCR = (() => { let mesh = null; const p = P('hub'); if(!p) return { dra
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   /* the real Smart Hub Pro 2 always-on display (Vivint brand photos "Armed stay / Ready - Always On Display"): the arm state in large
      type on a diagonal gradient from the state colour into black (green disarmed, orange armed; red only while an alarm sounds) */
+  let blank = false;   // the live hub screen sits on the glass: the glass goes black, so its own picture never peeks out round the edges
   const draw = () => { const W = 1024, Hh = 620, F = '"Vivint Sans",-apple-system,Helvetica,Arial,sans-serif';
+    if(blank){ x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); t.needsUpdate = true; return; }
     const col = M.alarm ? '#ff3b30' : M.arm !== 'dis' ? '#ff8a1f' : '#05E5AF', lab = M.alarm ? 'Alarm in progress' : M.arm === 'away' ? 'Armed away' : M.arm === 'stay' ? 'Armed stay' : 'Disarmed';
     const g = x.createLinearGradient(0, 0, W*.8, Hh); g.addColorStop(0, col); g.addColorStop(.5, M.alarm ? '#3a0905' : M.arm !== 'dis' ? '#3d1a03' : '#033a2b'); g.addColorStop(1, '#000');
     x.fillStyle = g; x.fillRect(0, 0, W, Hh);
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = (M.alarm ? '500 96px ' : '500 120px ') + F; x.fillText(lab, 70, Hh - 90);
     t.needsUpdate = true; };
   const m = mesh.material; m.map = t; m.emissiveMap = t; draw(); document.fonts && document.fonts.ready.then(draw);
+  new MutationObserver(() => { const on = hubEl.classList.contains('vis') && !hubEl.classList.contains('pip'); if(on !== blank){ blank = on; draw(); kick(); } })
+    .observe(hubEl, { attributes:true, attributeFilter:['class'] });
   return { draw }; })();
 /* the floor lamp on the Smart Plug (dining corner) */
 const LAMP = { k:0, apply(k){ this.k = k; const L = HOUSE.plugLamp; if(L) L.set(k); kick(); },
