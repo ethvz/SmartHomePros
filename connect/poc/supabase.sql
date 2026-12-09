@@ -709,3 +709,12 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.shp_forum_activity() from public, anon;
 grant execute on function public.shp_forum_activity() to authenticated;
+
+-- the public calendar feed (Supabase function shp-ics, "Add to my calendar"): only the calendar's own fields, no authors
+create or replace function public.shp_cal_feed()
+returns table (id bigint, title text, kind text, s date, e date, st text, et text, divs jsonb, hides text)
+language sql stable security definer set search_path = public as $$
+  select id, title, kind, s, e, st, et, divs, hides from public.cal_events order by id limit 5000
+$$;
+revoke all on function public.shp_cal_feed() from public;
+grant execute on function public.shp_cal_feed() to anon, authenticated;

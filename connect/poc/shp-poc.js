@@ -45,15 +45,17 @@
   function wt(i, t) { return '<div class="wt">' + ic(i) + '<span>' + esc(t) + '</span>' + demoTag() + '</div>'; }
   var APPN = { pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour', home: 'Dashboard', signin: 'Sign-in', post: 'Announcement' };
 
-  /* ---------- calendar: Subscribe (real, for everyone; the feed is connect/shp.ics, built by tools/ics.py) ---------- */
+  /* ---------- calendar: Subscribe (real, for everyone). The feed is live: Supabase function shp-ics = the built-in dates
+     (connect/cal-base.json, tools/ics.py) + what admins add or remove in the app; ?div= adds your division's events ---------- */
   (function () {
     var lg = $('#secCal .lg'); if (!lg) return;
-    var base = live ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://ethvz.github.io/SmartHomePros/', FEED = base + 'connect/shp.ics', WC = FEED.replace(/^https?:/, 'webcal:');
+    var FEED0 = 'https://clnfoxrdymusstlmiepi.supabase.co/functions/v1/shp-ics', FEED = FEED0, WC = '';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-sub-b'; b.innerHTML = ic('plus') + '<span>Add to my calendar</span>'; lg.parentNode.insertBefore(b, lg.nextSibling);
     var row = function (k, i, t, s) { return '<button type="button" data-cs="' + k + '"><span class="gi">' + i + '</span><span class="gt"><b>' + t + '</b><small>' + s + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; };
     b.addEventListener('click', function (e) {
       e.stopPropagation();
-      var s = sheet('Subscribe', '<p class="pz-note" style="margin:0 4px 14px">Season dates, trainings, blitzes and pay dates in your own calendar. Updates on its own.</p><div class="pz-gal">' +
+      var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && m.team ? '?div=' + encodeURIComponent(m.team) : ''); WC = FEED.replace(/^https?:/, 'webcal:');
+      var s = sheet('Subscribe', '<p class="pz-note" style="margin:0 4px 14px">Season dates, incentives, blitzes and pay dates in your own calendar. Anything added here shows there too.</p><div class="pz-gal">' +
         row('o365', ic('cal'), 'Outlook', 'Work or school account') + row('apple', ic('cal'), 'iPhone, iPad or Mac', 'Apple Calendar') + row('google', ic('cal'), 'Google Calendar', 'Gmail account') +
         row('outlook', ic('cal'), 'Outlook.com', 'Personal Microsoft account') + row('copy', ic('copy'), 'Copy link', 'For any other calendar app') + '</div>', 'sm');
       s.addEventListener('click', function (ev) {

@@ -5,7 +5,12 @@
      an announcement's own dates).
    ?div=evolution|puma|coalition|triumph|corporate: also that division's events (without it, only events for everyone).
    Public (calendar apps send no sign-in): deployed with verify_jwt off. Redeploy with the Supabase MCP / CLI after editing. */
-import { createClient } from "jsr:@supabase/supabase-js@2";
+/* rows come from rpc shp_cal_feed (supabase.sql: security definer, calendar fields only), called with the app's public key */
+const API = "https://clnfoxrdymusstlmiepi.supabase.co/rest/v1/rpc/shp_cal_feed", KEY = "sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G";
+async function rows(): Promise<any[]> {
+  const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" });
+  if (!r.ok) throw new Error(await r.text()); return await r.json();
+}
 
 const BASE = "https://ethvz.github.io/SmartHomePros/connect/cal-base.json";
 const KIND: Record<string, string> = { post: "Posts", due: "Deadlines", race: "Incentives & competitions", inc: "Incentives & competitions", comp: "Incentives & competitions", blitz: "Blitz", tnt: "Training", train: "Training", event: "Events", pay: "Pay & key dates", hol: "Holidays" };
@@ -36,11 +41,10 @@ async function base(): Promise<any[]> {
 
 Deno.serve(async (req) => {
   const div = new URL(req.url).searchParams.get("div") || "";
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const [b, { data: rows, error }] = await Promise.all([base(), sb.from("cal_events").select("id,title,kind,s,e,st,et,divs,hides").limit(5000)]);
-  if (error) return new Response("Calendar unavailable", { status: 503 });
+  let b: any[], rs: any[];
+  try { [b, rs] = await Promise.all([base(), rows()]); } catch (_) { return new Response("Calendar unavailable", { status: 503 }); }
 
-  const hides = new Set((rows || []).filter((r) => r.hides).map((r) => r.hides as string));
+  const hides = new Set((rs || []).filter((r) => r.hides).map((r) => r.hides as string));
   const evs: Ev[] = [];
   for (const x of b) {
     if (hides.has(`b:${x.s}:${x.t}`)) continue;
@@ -50,7 +54,7 @@ Deno.serve(async (req) => {
     if (m) { st = hhmm((+m[1] % 12) + (m[3].toLowerCase() === "pm" ? 12 : 0), +(m[2] || 0)); t = x.t.slice(0, m.index); }
     evs.push({ s: x.s, e: x.e, t, k: x.k, st, et: st ? plus1h(st) : null, uid: await hash(`${x.s}|${x.e}|${x.t}`) });
   }
-  for (const r of rows || []) {
+  for (const r of rs || []) {
     if (r.hides || !r.s) continue;
     const dv: string[] = Array.isArray(r.divs) ? r.divs : [];
     if (dv.length && !(DIVS.includes(div) && dv.includes(div))) continue;

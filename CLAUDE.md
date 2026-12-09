@@ -132,8 +132,10 @@ On `main` everything ships and auto-pushes as described below.
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
-- `connect/shp.ics` - subscribable calendar feed (Calendar > Add to my calendar). Rebuild with `python3 tools/ics.py` after
-  editing EVENTS in `index.html`.
+- Calendar > Add to my calendar subscribes to a live feed: Supabase edge function `shp-ics` (source `supabase/functions/shp-ics`,
+  public, verify_jwt off; `?div=` adds that division's events) = the built-in dates in `connect/cal-base.json` + events admins
+  add in the app, minus ones removed there (rpc `shp_cal_feed`). After editing EVENTS in `index.html` run `python3 tools/ics.py`
+  (writes cal-base.json and the old static `connect/shp.ics`).
 - `tools/art.py` - builds the packed copy published as the private claude.ai artifact "Smart Home Pros App" (titled from <title>)
   (https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63; images are bundled into packs/*.json). The owner wants every change
   mirrored there: `tools/artifact-sync.sh` (a Stop hook in `.claude/settings.json`) blocks the end of a turn while the
