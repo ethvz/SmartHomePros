@@ -85,7 +85,7 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #railIn .pi:active{transform:scale(.96)}
 #railIn .pi[aria-current="true"]{background:rgba(72,72,74,.72);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 #railIn .pi[hidden]{display:none}
-#railIn .pi img{width:84px;height:84px;object-fit:contain;margin-bottom:auto;margin-top:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+#railIn .pi img{width:84px;height:84px;min-height:0;flex:0 1 auto;object-fit:contain;margin-bottom:auto;margin-top:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 
 /* detail card */
 #card{position:fixed;z-index:7;right:max(18px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 86px);
@@ -438,6 +438,7 @@ html.rl #railIn .grp>span{width:auto;min-width:0;white-space:normal;padding-left
 html.rl #railIn .row{flex-direction:column;gap:8px}
 html.rl #railIn .pi{width:112px;height:118px}
 html.rl #railIn .pi img{width:62px;height:62px;margin-top:9px}
+html.rl #railIn .pi.lg{height:auto;min-height:118px}   /* three or four lines of name: the tile grows, the picture keeps its size */
 html.rl body #card{left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--fb, 0px) + 16px)!important;margin-bottom:0}
 html.rl #hint{left:calc(50% + var(--railW)/2);bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 html.rl body.focus #hint{display:none}
@@ -447,6 +448,7 @@ html.rl body.focus #hint{display:none}
   html.rl #railIn{padding:4px 8px 12px;gap:12px}
   html.rl #railIn .pi{width:88px;height:92px;border-radius:18px}
   html.rl #railIn .pi img{width:46px;height:46px;margin-top:7px}
+  html.rl #railIn .pi.lg{height:auto;min-height:92px}
   html body #cFeats{width:min(250px,30vw);gap:14px;transform:translate(var(--fx, 0px), -50%)}
   html body #cFeats .feat{grid-template-columns:28px 1fr;column-gap:10px}
   html body #cFeats .feat i{width:28px;height:28px} html body #cFeats .feat i svg{width:15px;height:15px}
@@ -1935,7 +1937,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 87;
+const TOURV = 88;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2271,7 +2273,7 @@ for(const p of PRODUCTS){
   b.addEventListener('click', e => { e.stopPropagation(); focus(p); });
   spotsEl.appendChild(b); p.el = b;
   const c = document.createElement('button');
-  c.className = 'pi'; c.dataset.k = p.k; c.setAttribute('aria-current','false');
+  c.className = 'pi' + ((RLAB[p.k]||p.name).length > 24 ? ' lg' : ''); c.dataset.k = p.k;   // lg: a long name gets a taller tile in the side rail c.setAttribute('aria-current','false');
   c.innerHTML = `<img src="${PK(p.k==='app'?'chip/app.webp':'cat/'+(p.k==='hub'?'shp2_home':p.k)+'.webp')}" alt="">${RLAB[p.k]||p.name}`;
   c.addEventListener('click', () => focus(p));
   p.chip = c;
@@ -2394,7 +2396,21 @@ canvas.addEventListener('pointerup', e => {
     for(const h of hits){ const d = raycaster.ray.distanceSqToPoint(h.object.position); if(d < bd){ bd = d; best = h.object.userData.p; } }
     if(best !== state.focus) focus(best); }
 });
-controls.addEventListener('start', () => { state.idleAt = performance.now(); controls.autoRotate = false; state.touching = true; });
+/* double tap: the camera eases a little closer (a quarter of the way to what it looks at). iOS must never act on it itself:
+   its second tap is swallowed, and the page can never be left scrolled out of place */
+const DTZ = { on:null, last:null,
+  go(){ if(state.fly || state.walk || !controls.enabled) return; const t = controls.target, L = camera.position.distanceTo(t), to = Math.max(controls.minDistance, L*.75);
+    if(to < L - 1e-3) this.on = { t0:performance.now(), from:L, to }; state.idleAt = performance.now(); controls.autoRotate = false; },
+  step(now){ const z = this.on; if(!z) return; if(state.fly || state.walk){ this.on = null; return; } const k = Math.min(1, (now - z.t0)/380), e = 1 - Math.pow(1 - k, 3), t = controls.target;
+    const dv = camera.position.clone().sub(t); camera.position.copy(t).addScaledVector(dv, (z.from + (z.to - z.from)*e)/dv.length()); if(k >= 1) this.on = null; } };
+canvas.addEventListener('touchend', e => { if(e.touches.length || e.changedTouches.length !== 1){ DTZ.last = null; return; } const p = e.changedTouches[0], now = performance.now(), l = DTZ.last;
+  if(l && now - l.t < 320 && Math.hypot(p.clientX - l.x, p.clientY - l.y) < 40){ e.preventDefault(); DTZ.last = null; DTZ.go(); return; }
+  DTZ.last = { t:now, x:p.clientX, y:p.clientY }; }, { passive:false });
+canvas.addEventListener('touchmove', () => { DTZ.last = null; }, { passive:true });
+canvas.addEventListener('dblclick', e => { e.preventDefault(); if(!(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) DTZ.go(); });
+{ const keep = () => { if(scrollX || scrollY) scrollTo(0, 0); const d = document.scrollingElement; if(d && (d.scrollTop || d.scrollLeft)){ d.scrollTop = 0; d.scrollLeft = 0; } if(document.body.scrollTop) document.body.scrollTop = 0; };
+  addEventListener('scroll', keep, { passive:true }); if(window.visualViewport) visualViewport.addEventListener('scroll', keep); }
+controls.addEventListener('start', () => { state.idleAt = performance.now(); controls.autoRotate = false; state.touching = true; DTZ.on = null; });
 controls.addEventListener('end', () => { state.touching = false; });
 /* on a product, pinch (or scroll) out far enough and the camera lets go of it and flies back to the whole home */
 controls.addEventListener('change', () => { const f = state.focus; if(!f || state.fly || !state.touching || !f.outAt) return;
@@ -2819,7 +2835,7 @@ function frame(now){   /* nothing that goes wrong inside one frame may stop the 
 }
 function frame0(now){
   const dt = Math.min(.05,(now-last)/1000); last = now;
-  stepFly(now); stepWalk(now); fxStep(now);
+  stepFly(now); stepWalk(now); fxStep(now); DTZ.step(now);
   if(!state.fly && !state.walk){
     if(!state.focus && !reduceMotion && now - state.idleAt > 8000){ controls.autoRotate = true; controls.autoRotateSpeed = .35; }
     controls.update();

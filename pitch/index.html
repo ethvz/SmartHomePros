@@ -6057,9 +6057,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
     if(d3) mk(); };
-  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=91&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); };
+  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=92&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
+  /* the 3D Home never leaves the page scrolled out of place (a double tap on iOS could push it up, with no way back) */
+  document.addEventListener('scroll',e=>{ if(!document.body.classList.contains('hd3')) return; const t=e.target===document?document.scrollingElement:e.target;
+    if(t&&t.contains&&t.contains(box)&&(t.scrollTop||t.scrollLeft)){ t.scrollTop=0; t.scrollLeft=0; } },true);
   /* the view pill sits in a bottom corner; the category pill stays centred unless that would touch it,
      then it moves to the middle of the room beside the view pill */
   /* iPad / Duo: the format menu's top-right spot (also used off the home page: a product page's own Tiles | 3D Home menu, #tourBack,
