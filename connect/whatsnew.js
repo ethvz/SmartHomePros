@@ -6,7 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
-  { d: '2026-12-09', t: 'Monitoring, rebuilt', s: 'Fast Pitch Monitoring is now a live page with real photos of our agents: tap through what we protect against and how we respond to each emergency, watch the 20% insurance savings count up, and see the awards. Its section menu sits on the left like the product pages.', go: 'pitch:monitoring' },
+  { d: '2026-12-09', t: 'Monitoring, rebuilt', s: 'Fast Pitch Monitoring is now a live page with real photos of our agents: tap through what we protect against and how we respond to each emergency, watch the 20% insurance savings count up, see the awards, and watch Angelo’s house fire story (also in the Video Library). Its section menu sits on the left like the product pages.', go: 'pitch:monitoring' },
   { d: '2026-12-08', t: 'Announcement pictures on the calendar', s: 'An announcement on the calendar now shows its picture, and tapping it opens the announcement.', go: 'shp:cal' },
   { d: '2026-12-08', t: 'Spotlight Pro lights the house', s: 'In the 3D Home the Spotlight Pro now really shines: each light zone glows and throws its beam onto the driveway, the lawn, the garage and the car, sweeping and strobing like the demo video.', go: 'pitch:3d' },
   { d: '2026-12-08', t: 'Videos on more product pages', s: 'Indoor Camera Pro, Doorbell Camera Pro, Smart Thermostat, Smoke & CO and Chime Extender end with a Videos tab playing their commercial. The Video Library grew to 17, with Welcome to Vivint in Spanish and the Wi-Fi jammers story.', go: 'pitch:videos' },
