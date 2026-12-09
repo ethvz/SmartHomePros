@@ -3513,7 +3513,9 @@ function ocRender(){
     v.loop=true;
     $('#ocPhoneHot').innerHTML='<svg class="sdico" style="left:751px;top:794px" viewBox="0 0 28 28" fill="none" stroke="'+(OC.phone==4?'#ff3b30':'#fff')+'" stroke-width="2.4"><rect x="3" y="3" width="22" height="22" rx="6.5"/></svg>'+PH.map(([k,n])=>H(126+k*159.7-75,770,150,146,g2&&k?`data-toast="${n} (Gen 2)"`:`data-ph="${k}"`,16)).join('');
   }
-  { const k=OC.arlo, x=$('#ocArlo .cmx'), open=()=>{ $('#ocPick').hidden=!!k; $('#ocArlo').hidden=!k; window.__pglide&&__pglide.kick($('#ocScroll')); };   /* the picker's product glide lets go of its picture (it would stay over the brand view) */
+  { const k=OC.arlo, x=$('#ocArlo .cmx'), open=()=>{ const sh=$(k?'#ocArlo':'#ocPick'), was=sh.hidden; $('#ocPick').hidden=!!k; $('#ocArlo').hidden=!k; window.__pglide&&__pglide.kick($('#ocScroll'));
+      /* un-hiding restarts the tab's 44px rise on it (.lpage>.in>*): on a real iPad the brand view (and the picker on the way back) drifted up after it showed */
+      if(was&&sh.parentNode.classList.contains('in')) try{ sh.getAnimations({subtree:true}).forEach(a=>{ if(/^(rise|riseAdd|fadeUp)$/.test(a.animationName)) a.finish(); }); }catch(e){} };   /* the picker's product glide lets go of its picture (it would stay over the brand view) */
     /* a brand view shows only once it holds that brand's reasons and is laid out for them (it used to show the last brand's
        column for a frame, then re-fit and snap); the brands' data is fetched as the page opens, so this is normally at once */
     if(!k){ open(); ocCardX(); cmxVids(x).forEach(v=>{ v.pause(); v.__u=''; v.__k=''; }); try{ ocJ().catch(()=>{}); }catch(e){} }
@@ -3865,13 +3867,14 @@ function dbRender(){
   const live=v.closest('[data-vis="1"]');
   if(live){ if(hub){ v.pause(); hv.currentTime=0; hv.play().catch(()=>{}); } else { hv.pause(); v.play().catch(()=>{}); } }
   const vs=$('#dbVs'), g=$('#dbGrid');
-  if(DB.c===null){ vs.__c=null; vs.classList.remove('on'); g.classList.remove('off'); vs.querySelectorAll('video').forEach(v=>v.pause()); }
+  if(DB.c===null){ if(!dbRender.__pf){ dbRender.__pf=1; DBC.forEach(([k])=>{ const im=new Image(); im.src=`assets/db/cmp_${k}.webp${DBV}`; }); }   /* each brand's first-frame still is ready before it is tapped */
+    vs.__c=null; vs.classList.remove('on'); g.classList.remove('off'); vs.querySelectorAll('video').forEach(v=>v.pause()); }
   else if(vs.__c===DB.c&&vs.classList.contains('on')&&vs.querySelector('.cmx')){}   /* this brand is already up (a tap elsewhere on the page re-renders): leave it as it is, no rebuild, reload or re-fit */
   else { vs.__c=DB.c; const [k,s,,,w]=DBC[DB.c]; w.forEach((_,i)=>{ const im=new Image(); im.src=`assets/db/cw_${k}_${i}.webp${DBV}`; }); /* proof cards ready before a pill is tapped */
     vs.innerHTML=`<div class="cmx" data-ar="1.05"><div class="cmx-hd"><button class="dbback" data-dbx="1"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg>Compare others</button><div class="cmx-h" role="heading" aria-level="2">Vivint<i></i><span>${s}</span></div></div>
       <div class="cmx-win"><button class="dbchip cmx-li cmx-all on" data-cmxall="1"><span class="cmx-ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span><span class="cmx-at">Full comparison</span></button><b>Why we win</b><div class="cmx-list">${w.map((x,i)=>`<button class="dbchip cmx-li" data-dbw="${i}">${x}${CMXPLUS}</button>`).join('')}</div><div class="cmx-why" aria-live="polite"></div></div>
       <div class="cmx-vids" aria-label="Vivint and ${s} doorbell cameras recording the same delivery"><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">Vivint</span></div><div class="cmx-v"><video muted playsinline loop preload="auto"></video><span class="cmx-l">${s}</span></div></div></div>`;
-    const x=vs.querySelector('.cmx'); vs.classList.add('on'); g.classList.add('off'); const c=DB.c; x.__n=w.length; x.__why=i=>dbWhy(c,i); x.__live=()=>DB.c===c; x.__wk='db:'+k; window.__pglide&&__pglide.kick($('#dbScroll')); cmxWatch(x); cmxSet(x,'db',`assets/db/cmp_${k}.mp4${DBV}`,null,k); cmxPlay(x,k);
+    const x=vs.querySelector('.cmx'); vs.classList.add('on'); g.classList.add('off'); const c=DB.c; x.__n=w.length; x.__why=i=>dbWhy(c,i); x.__live=()=>DB.c===c; x.__wk='db:'+k; window.__pglide&&__pglide.kick($('#dbScroll')); cmxWatch(x); cmxSet(x,'db',`assets/db/cmp_${k}.mp4${DBV}`,`assets/db/cmp_${k}.webp${DBV}`,k); cmxPlay(x,k);
     if(DB.wc===DB.c&&DB.w>=0){ const i=DB.w; DB.w=-1; dbCard(DB.c,i); } else { DB.w=-1; DB.wc=DB.c; } }
 }
 function dbTab(k){ if(k==='cube') return; if(k==='play') k='videos'; jump($('#dbScroll'),k); }
