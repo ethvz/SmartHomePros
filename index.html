@@ -319,11 +319,11 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .dc .n { position: absolute; top: 6px; left: 50%; margin-left: -15px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .dc.out .n { color: rgba(255,255,255,.26); }
 .dc.today .n { background: rgb(var(--g)); color: #000; font-weight: 700; box-shadow: 0 0 0 4px rgba(var(--g), .18); }
-.bar { position: absolute; z-index: 1; pointer-events: none; top: calc(40px + var(--l) * 22px); left: calc(var(--c0) * 100% / 7 + 3px); width: calc(var(--sp) * 100% / 7 - 6px); height: 19px; padding: 0 7px; border-radius: 7px; display: block; line-height: 19px; font-size: 11.5px; font-weight: 700; color: #0b0f12; background: rgb(var(--c)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.bar { position: absolute; z-index: 1; cursor: pointer; top: calc(40px + var(--l) * 22px); left: calc(var(--c0) * 100% / 7 + 3px); width: calc(var(--sp) * 100% / 7 - 6px); height: 19px; padding: 0 7px; border-radius: 7px; display: block; line-height: 19px; font-size: 11.5px; font-weight: 700; color: #0b0f12; background: rgb(var(--c)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .bar.cl { border-top-left-radius: 0; border-bottom-left-radius: 0; left: calc(var(--c0) * 100% / 7); width: calc(var(--sp) * 100% / 7 - 3px); }
 .bar.cr { border-top-right-radius: 0; border-bottom-right-radius: 0; width: calc(var(--sp) * 100% / 7 - 3px); }
 .bar.cl.cr { width: calc(var(--sp) * 100% / 7); }
-.pl { pointer-events: none; display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 3px; border-radius: 6px; font-size: 12px; line-height: 1.2; color: rgba(255,255,255,.86); cursor: pointer; }
+.pl { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 3px; border-radius: 6px; font-size: 12px; line-height: 1.2; color: rgba(255,255,255,.86); cursor: pointer; }
 .pl i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: rgb(var(--c)); }
 .pl span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc .mo { padding: 0 3px; font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,.5); }
@@ -387,7 +387,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
   .dc .n { top: 4px; width: 26px; height: 26px; margin-left: -13px; font-size: 14px; }
   .bar { top: calc(34px + var(--l) * 17px); height: 15px; line-height: 15px; padding: 0 4px; font-size: 9.5px; border-radius: 5px; }
   .dc .ev { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding-top: 2px; }
-  .pl { padding: 0; } .pl span { display: none; } .pl i { width: 6px; height: 6px; }
+  .pl { padding: 0; pointer-events: none; } .pl span { display: none; } .pl i { width: 6px; height: 6px; }   /* (just dots here: a tap opens the day) */
   .dc .mo { font-size: 10px; padding: 0; line-height: 6px; }
   .mh { font-size: 11px; letter-spacing: .04em; }
   .dstrip { padding: 6px; gap: 2px; } .dstrip button { height: 54px; }
@@ -3296,10 +3296,13 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var k = b.dataset.k; if (hide[k]) delete hide[k]; else hide[k] = 1; b.classList.toggle('off', !!hide[k]); b.setAttribute('aria-pressed', String(!hide[k]));
     try { localStorage.setItem('shpc_calhide', JSON.stringify(Object.keys(hide))); } catch (e) {} calRender(0); SHPW.render($('#secCal'));
   }); });
-  /* taps: an event opens its detail, a day opens the day view; swipe sideways to move */
+  /* taps: an event (in Month too: its bar or its line) opens its detail and keeps the view; an empty part of a day opens the day view; swipe sideways to move */
   var swiped = false, cx = 0, cy = 0, cdown = false;
   calv.addEventListener('pointerdown', function (e) { cx = e.clientX; cy = e.clientY; cdown = true; swiped = false; });
-  calv.addEventListener('pointerup', function (e) { if (!cdown) return; cdown = false; var dx = e.clientX - cx, dy = e.clientY - cy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; calNav(dx < 0 ? 1 : -1); } });
+  /* (an event is opened where the finger lifts: iPhone moves a tap on a thin Month bar to the bigger day square beside it) */
+  var evUp = 0;
+  calv.addEventListener('pointerup', function (e) { if (!cdown) return; cdown = false; var dx = e.clientX - cx, dy = e.clientY - cy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; calNav(dx < 0 ? 1 : -1); return; }
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && e.target.closest && e.target.closest('[data-e]')) { evUp = Date.now(); calTap(e.target); } });
   calv.addEventListener('pointercancel', function () { cdown = false; });
   function calTap(t) {
     var ev = t.closest('[data-e]'), go = t.closest('[data-go]'), d = t.closest('[data-d]');
@@ -3308,6 +3311,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     if (d) calGo(+d.dataset.d, 'day');
   }
   calv.addEventListener('click', function (e) { if (swiped) { swiped = false; return; } calTap(e.target); });
+  document.addEventListener('click', function (e) { if (Date.now() - evUp < 700) { evUp = 0; e.stopPropagation(); e.preventDefault(); } }, true);   /* (the click after that lift: not a second tap, and not on the card's backdrop) */
   calv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); calTap(e.target); } });
   $('.ongo').addEventListener('click', function (e) { var b = e.target.closest('[data-e]'); if (b) openEv(+b.dataset.e, b); });
   addEventListener('resize', function () { clearTimeout(calRender._r); calRender._r = setTimeout(function () { calRender(0); }, 150); });
