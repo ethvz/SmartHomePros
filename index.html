@@ -2626,7 +2626,8 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     buildCircles(); buildGrid(); unread(); buildFeat();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
-  function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM; }
+  function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
+  window.__annRe = function () { applyAnn(); };   /* (shp-poc.js, when it learns who may post) */
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
   var ICONS = { mega: '<path d="M4 10v4h3l6 4V6l-6 4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' };
@@ -3731,7 +3732,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=51" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
-<script src="connect/poc/shp-poc.js?v=49" defer></script>
+<script src="connect/poc/shp-poc.js?v=50" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/shpnav.js?v=f4c31fe1" data-app="home" defer></script>

@@ -482,6 +482,7 @@
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
     window.shpcNewAnn = lv() >= 1 ? function () { newAnn(); } : null;
+    if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   function pickRender(box) {
     D.candidates().then(function (ps) {
