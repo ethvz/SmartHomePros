@@ -552,7 +552,7 @@ html.shpn-home .shpn-pre .shpn-rdl[data-on~="home"], html.shpn-pitch .shpn-pre .
 .shpn-dlm .shpn-dlok { cursor: default; }
 .shpn-dlm .shpn-mi.shpn-rdlno { animation: shpn-rdln .4s ease; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
-html.shpn-embon:is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
@@ -568,9 +568,9 @@ html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hi
 /* the SHP page and its full-screen layers sit left of the bar; its header gear is the bar's gear now */
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
 html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .drawer) { left: var(--shpn-rx) !important; }   /* (its full pages open beside the bar, as in the apps) */
-html.shpn-home:has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
-html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb, .annb) { display: none !important; }   /* (menu, announcements and your photo = Settings are in the bar) */
+html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb) { display: none !important; }   /* (menu and your photo = Settings are in the bar; Notifications keep the header's bell, the Dashboard only) */
 html.shpn-home.shpn-hasrail .hero .brand .hbm { display: none !important; }   /* (the menu opens from the bar only: with the bar hidden the header has no menu button; phones, which have no bar, keep theirs) */
 /* Fast Recruit: its stage ends at the bar (fit() measures the room left) */
 html.shpn-recruit.shpn-railon #stage { width: auto; left: var(--shpn-rx); right: 0; }
@@ -910,6 +910,20 @@ html.shp-duo-in { --shpn-lk: 1.4; }
 /* the wordmark steps right of the button: Fast Recruit's (the bar's own), Fast Pitch's footer one (Pitch's fit, --fpLgL) */
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
 
-/* a scrolling list sits in the middle of the room between the top and bottom buttons (--shpn-ray, nav/shpnav.js duoZoom; set only while
-   the buttons are full size), not of the screen: the bottom group is taller */
-html.shpn-hasrail.shpn-rlist .shpn-rapps { top: var(--shpn-ray, 50%); }
+/* the hide / show icon, turned 180 degrees */
+html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) svg { rotate: 180deg; }
+
+/* the page buttons' pages (Contacts, Calendar, Forum) are full pages of their own on iPads (index.html?pg=calls|cal|forum, nav/shpnav.js):
+   they fill the screen beside the bar, nothing behind shows, no close (the bar is the way out), and they fade in rather than slide up */
+html.shpn-home.shpn-hasrail { --shpn-pgbg: #0b0c0d; }
+html.shpn-home.shpn-hasrail.lt { --shpn-pgbg: #f2f4f7; }
+html.shpn-home.shpn-hasrail .mc-pn { inset: 0 !important; border-radius: 0 !important; background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; transform: none !important; opacity: 0; transition: opacity .22s ease !important; }
+html.shpn-home.shpn-hasrail .mc.on .mc-pn { opacity: 1; }
+html.shpn-home.shpn-hasrail :is(.mc-grab, .mc-x, .wov.page[data-k="cal"] .wp > .x, .fm-hd .fm-x) { display: none !important; }
+html.shpn-home.shpn-hasrail :is(.mc-scrim, .wov.page[data-k="cal"] .scrim) { background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wp { background: var(--shpn-pgbg) !important; }
+html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
+/* arriving straight on one (?pg=): the Dashboard stays hidden under it until it is open, and it shows without its opening animation */
+html.shp-pgld body::after { content: ''; position: fixed; inset: 0; z-index: 33; background: var(--shpn-pgbg, #0b0c0d); pointer-events: none; }
+html.shp-pgld :is(.mc, .mc *, .wov, .wov *, .fm, .fm *) { transition: none !important; }

@@ -7,7 +7,7 @@
 html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.46); --fl: rgba(14,18,22,.08); --up: rgb(0, 150, 113); --dn: rgb(214, 66, 52); }
 html.shpn-railon:not(.shp-embed) .fm { left: var(--shpn-rx, 0px); }
 /* the side bar's hide / show bubble, Back pill and wordmark would sit on the page's title: away while the Forum is open */
-html:has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
+html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:has(.fm.on) :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
 .fm.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .fm-pn { position: absolute; inset: 0; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s; }
 .fm.on .fm-pn { transform: none; opacity: 1; }

@@ -537,7 +537,7 @@
   var leaving = false;
   function leave(url, el) {
     if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
-    if (url === PICK) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
+    if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
@@ -892,12 +892,15 @@
     var ap = appOrder().map(function (a) { return a.k; }), i = 0;
     return r.map(function (k) { return RFIX.indexOf(k) >= 0 ? k : ap[i++]; }); }
   function saveOrder(keys) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
-    o = o && typeof o === 'object' ? o : {}; o.rail = keys; o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
+    o = o && typeof o === 'object' ? o : {}; if (!Array.isArray(o.railoff)) o.railoff = railOff();   /* (the first edit keeps what was off) */
+    o.rail = keys; o.apps = keys.filter(function (k) { return RFIX.indexOf(k) < 0; });
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {}
     if (APP === 'home' && window.shpcOrder) try { window.shpcOrder(o); } catch (e) {} }   /* (the Dashboard's tiles follow at once) */
   /* pages taken off the bar (shpc_order.railoff, follows the account): they wait under More, keeping their spot for when they come back */
+  /* never edited (no shpc_order.rail or .railoff yet): only Fast Pitch and Fast Recruit on the bar, the rest under More */
+  var ROFF0 = ['pulse', 'book', 'con', 'cal', 'forum'];
   function railOff() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX);
-    return (o && Array.isArray(o.railoff) ? o.railoff : []).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
+    return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
   function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0; }); }
@@ -948,22 +951,17 @@
     /* how far the buttons may grow (>1) or must shrink (<1) for the page buttons, as laid out now, to fit */
     var g = 14, off = function (box) { var e = [].slice.call(box.children).filter(function (x) { return vis(x) && !x.classList.contains('shpn-rdl'); }), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(), u = r.height ? k.offsetHeight / r.height : 1;   /* (unscaled: the Dashboard shrinks its unused Back away) */
       return box === bt ? (q.top - r.top) * u : (r.bottom - q.bottom) * u; };
-    /* the download button floats above the bell (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted, shown
-       or not, so the bar is the same size in every app and never re-fits when an app has something to download */
+    /* the download button floats above the bottom group (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted,
+       shown or not, so the bar is the same size in every app and never re-fits when an app has something to download */
     var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2, DL = bt.querySelector('.shpn-rdl') ? 58 : 0,
-      gT = Math.max(0, g - off(tp)), gB = Math.max(0, g - (DL ? 4 : off(bt))), lo = tr.bottom + gT, hi = br.top - DL - gB;
-    /* the page buttons stay centred on the screen, the bell as far below the last one as each app's icon sits below the name above it
-       (and the back button as far above Dashboard): how far the buttons may grow (>1) or must shrink (<1) for that to fit */
+      gT = Math.max(0, g - off(tp)), gB = Math.max(0, g - (DL ? 4 : off(bt)));
+    /* the page buttons are always centred on the bar, the bottom group at least as far below the last one as each icon sits below the
+       name above it (and the back button as far above Dashboard): how far the buttons may grow (>1) or must shrink (<1) for that */
     var fit = function () { var n = ap.getBoundingClientRect().height; return n ? Math.min((H2 - (innerHeight - br.bottom)) / (n / 2 + gB + br.height + DL), (H2 - tr.top) / (n / 2 + gT + tr.height)) : 0; };
     var cnt = sc ? [].slice.call(sc.children).filter(function (e) { return e.classList.contains('shpn-ra') && getComputedStyle(e).display !== 'none'; }).length : 0;
-    duoList(0); var f = fit(), k = 0, ay = '';
-    if (f < 1 && cnt > 2) {
-      /* too many to show at once: the list shows as many as fit at full size in the room between the top and bottom buttons (centred
-         in that room, --shpn-ray); with no room for even 2, 2 and every button shrinks (centred on the screen) */
-      for (k = cnt - 1; k >= 2; k--) { duoList(k); var n = ap.getBoundingClientRect().height; if (n <= hi - lo) { f = 1; ay = Math.round(lo + (hi - lo) / 2) + 'px'; break; } }
-      if (k < 2) { duoList(2); f = fit(); }
-    }
-    if (H.style.getPropertyValue('--shpn-ray') !== ay) { if (ay) H.style.setProperty('--shpn-ray', ay); else H.style.removeProperty('--shpn-ray'); }
+    duoList(0); var f = fit(), k = 0;
+    /* too many to show at once: the list shows as many as fit at full size; with no room for even 2, 2 and every button shrinks */
+    if (f < 1 && cnt > 2) { for (k = cnt - 1; k >= 2; k--) { duoList(k); f = fit(); if (f >= 1) { f = 1; break; } } if (k < 2) { duoList(2); f = fit(); } }
     f = Math.max(.7, Math.min(di ? 1.15 : 1, f || 1)); var z = f.toFixed(3);
     if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
     var d = di ? Math.max(1, f).toFixed(3) : '';
@@ -992,7 +990,7 @@
      height and the button size. Without it the copy showed every button for a moment before the Duo's list took over */
   function railGeo() {
     if (APP === 'home' || !TOPWIN || !rail) return;
-    var sc = rail.querySelector('.shpn-rscr'), g = { l: H.classList.contains('shpn-rlist') ? 1 : 0, ay: H.style.getPropertyValue('--shpn-ray'), rz: H.style.getPropertyValue('--shpn-rz'), dz: H.style.getPropertyValue('--shpn-dz'), sh: H.style.getPropertyValue('--shpn-rsh') };
+    var sc = rail.querySelector('.shpn-rscr'), g = { l: H.classList.contains('shpn-rlist') ? 1 : 0, rz: H.style.getPropertyValue('--shpn-rz'), dz: H.style.getPropertyValue('--shpn-dz'), sh: H.style.getPropertyValue('--shpn-rsh') };
     try { var m = JSON.parse(localStorage.getItem('shpc_railz') || '{}') || {}; if (JSON.stringify(m[innerWidth]) === JSON.stringify(g)) return;
       m[innerWidth] = g; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railz', JSON.stringify(m)); } catch (e) {}
   }
@@ -1072,6 +1070,7 @@
      fpCanBack / fpBack; Fast Recruit's pages, sections and overlays: FRNAV), then across apps. Every app notes its exact place
      (shpn_last) as you leave it; arriving somewhere new adds that to a trail (this tab's session), and Back with nothing left
      inside the app returns to the last place on the trail. It shows only when there is somewhere to go back to. */
+  var PGS = /^(calls|cal|forum)$/, PGK = APP === 'home' ? ((location.search.match(/[?&]pg=(calls|cal|forum)\b/) || [])[1] || '') : '';
   var TOPWIN = (function () { try { return window.top === window; } catch (e) { return false; } })() && !EMBED && !/[?&]peek\b/.test(location.search);
   function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
@@ -1081,7 +1080,7 @@
     var p = location.pathname, q = location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '');
     if (APP === 'pitch') { var w = ''; try { w = window.fpHere ? window.fpHere() : ''; } catch (e) {} return p + q + (w && w !== 'home' ? '#go=' + w : ''); }
     if (APP === 'recruit') return p + q + location.hash;
-    return PICK;
+    var pk = APP === 'home' ? homeNow() : ''; return PICK + (PGS.test(pk) ? (PICK.indexOf('?') < 0 ? '?' : '&') + 'pg=' + pk : '');
   }
   function noteHere() { if (TOPWIN) ssSet('shpn_last', JSON.stringify({ a: APP, u: here(), t: Date.now() })); }
   if (TOPWIN) {
@@ -1099,7 +1098,7 @@
     return !!((dw && dw.classList.contains('on')) || document.querySelector('.pz-sh.on, .sheet.on') || homeNow());
   }
   function canBack() { return embOn() || appCan() || (APP !== 'home' && TOPWIN && trail().length > 0); }
-  if (APP === 'home' && TOPWIN) ssSet('shpn_trail', null);   /* the Dashboard starts fresh: no Back to where you were */
+  if (APP === 'home' && TOPWIN && !PGK) ssSet('shpn_trail', null);   /* the Dashboard starts fresh: no Back to where you were (but one of its pages, ?pg=, is a place like any app) */
   function trailBack() {
     var t = trail(), u = t.pop();
     if (!u) { if (APP !== 'home' && !NODASH) leave(PICK); return; }
@@ -1124,6 +1123,7 @@
     }
     if (dw && dw.classList.contains('on')) { shpClose(); return; }
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
+    if (PGS.test(homeNow()) && trail().length) { trailBack(); return; }   /* (a page reached from an app: back to that app) */
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
   }
   function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
@@ -1136,7 +1136,7 @@
   }
   function railHome() {
     /* the Vivint logo: inside an app, that app's home page first; on its home page, the Dashboard (none for people without one) */
-    if (APP === 'home') { shpClose(); toTop(); return; }
+    if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
     embClose(true); close();
     if (!atAppHome()) { appHome(); return; }
     if (NODASH) return;
@@ -1215,7 +1215,10 @@
   }
   /* open a page from the bar or from More */
   function railGo(k, t) {
-    if (RDK[k]) { if (APP === 'home') homePg(RDK[k]); else embOpen(RDK[k]); return; }   /* Contacts / Calendar / Forum open over the app (the Dashboard's own pages); tap again to close */
+    /* Contacts / Calendar / Forum: full pages of their own (the Dashboard's, index.html?pg=), opened like another app; on the Dashboard in place */
+    if (RDK[k]) { if (APP === 'home') { if (homeNow() !== RDK[k]) homePg(RDK[k]); return; }
+      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
+      leave(PICK + (PICK.indexOf('?') < 0 ? '?' : '&') + 'pg=' + RDK[k], t); return; }
     var a = rInfo(k); if (!a) return; embClose();
     if (k === APP) { appHome(); return; }   /* the app you are in: back to its own home */
     var G = railGate(); if (G && G.apps && G.apps[k] === false) { toast(a.full + ' is off for you. Ask your manager.'); return; }
@@ -1241,7 +1244,7 @@
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + btn('shpn-rmenu shpn-rmb', 'Menu', MN) + '</div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + btn('shpn-rmenu shpn-rmb', 'Menu', MN) + '</div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1413,8 +1416,15 @@
     if (now === k) return;
     setTimeout(function () { if (k === 'ann') { if (window.shpcAnn) shpcAnn(); } else if (window.shpcPage) shpcPage.open(k); }, now ? 380 : 0);
   }
-  function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow();
-    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm'], ['ann', '.shpn-rann']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) b.classList.toggle('shpn-rlit', k === p[0]); }); }
+  var pgWas = PGK;
+  function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow(), pg = PGS.test(k) ? k : '';
+    if (pg !== pgWas && !H.classList.contains('shp-pgld')) { if (!pg && pgWas) trailSet([]); pgWas = pg;   /* (back on the Dashboard itself: nothing to go back to) */
+      try { var u = new URL(location.href); if (pg) u.searchParams.set('pg', pg); else u.searchParams.delete('pg'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {} }
+    var hm = rail.querySelector('.shpn-rhome'); if (hm && hm.classList.contains('shpn-ron') === !!pg) hm.classList.toggle('shpn-ron', !pg);
+    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } }); }
+  /* a scrolling list keeps the lit button in view */
+  function litInView(b) { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc || !H.classList.contains('shpn-rlist') || !sc.contains(b)) return;
+    var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: H.classList.contains('shp-pgld') ? 'auto' : 'smooth' }); }
   /* new announcements: a count on the bell (the Dashboard keeps shpc_annn) */
   function annBadge() { if (!rail) return; var n = 0; try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
     var b = rail.querySelector('.shpn-rann'), i = b && b.querySelector('.shpn-rbdg'); if (!i) return; var t = n ? (n > 9 ? '9+' : String(n)) : '';
@@ -1474,6 +1484,21 @@
     box.addEventListener('click', function (e) { if (Date.now() - ate < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
     box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
+  /* arriving on one of the Dashboard's pages (?pg=calls|cal|forum, from a page button in an app or Back): open it at once, without its
+     opening animation, the Dashboard kept hidden under it (html.shp-pgld) until it shows */
+  function pgArrive() {
+    if (!PGK || !TOPWIN) return; H.classList.add('shp-pgld'); var t0 = Date.now();
+    var done = function () { try { document.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} }); } catch (e) {}
+      requestAnimationFrame(function () { requestAnimationFrame(function () { H.classList.remove('shp-pgld'); }); }); };
+    var tick = function () {
+      if (homeNow() === PGK) { done(); return; }
+      if (Date.now() - t0 > 8000) { H.classList.remove('shp-pgld'); return; }
+      var ready = window.shpcPage && (PGK !== 'calls' || window.shpcContacts) && (PGK !== 'forum' || window.shpcForum) && document.body.classList.contains('pz-in-ok');
+      if (ready && !homeNow()) try { if (PGK === 'forum') shpcForum.open(); else shpcPage.open(PGK); } catch (e) {}
+      setTimeout(tick, 120);
+    };
+    tick();
+  }
   function railInit() {
     makeRail(); railSync(); backSync();
     /* swap the early copy for the live bar only once the live one's photo has decoded, so the bar never flickers (nav/shpnav.css
@@ -1488,6 +1513,7 @@
     else swap();
     railCache();
     setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } }, 250);   /* (cheap class checks; apps change pages many ways) */
+    pgArrive();
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
        Fast Recruit calls SHPNav.backSync when it sets the page's address) */
