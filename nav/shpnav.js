@@ -945,9 +945,12 @@
        back button as far above Dashboard), so the bar reads as one even column */
     var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(function (e) { return vis(e) && !e.classList.contains('shpn-rmore'); }), g = 14;   /* (Dashboard to the list: not More, at the end) */
     if (A.length > 1) { var i1 = A[1].querySelector('svg'); if (i1) g = (i1.getBoundingClientRect().top - A[0].getBoundingClientRect().bottom) / cur; }
-    var off = function (box) { var e = [].slice.call(box.children).filter(vis), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(); return (box === bt ? q.top - r.top : r.bottom - q.bottom) / cur; };
+    var off = function (box) { var e = [].slice.call(box.children).filter(function (x) { return vis(x) && !x.classList.contains('shpn-rdl'); }), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(); return (box === bt ? q.top - r.top : r.bottom - q.bottom) / cur; };
     var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2;
-    var zb = (H2 - (innerHeight - br.bottom)) / (n / 2 + Math.max(0, g - off(bt)) + br.height / cur), zt = (H2 - tr.top) / (n / 2 + Math.max(0, g - off(tp)) + tr.height / cur);
+    /* the download button floats above the bell (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted, shown
+       or not, so the bar is the same size in every app and never re-fits when an app has something to download */
+    var DL = bt.querySelector('.shpn-rdl') ? 58 : 0, ob = DL ? 4 : off(bt);
+    var zb = (H2 - (innerHeight - br.bottom)) / (n / 2 + Math.max(0, g - ob) + br.height / cur + DL), zt = (H2 - tr.top) / (n / 2 + Math.max(0, g - off(tp)) + tr.height / cur);
     var f = Math.max(.7, Math.min(di ? 1.15 : 1, zb, zt)), z = f.toFixed(3);
     if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
     var d = di ? Math.max(1, f).toFixed(3) : '';
@@ -1266,7 +1269,7 @@
       ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
       b.classList.toggle('shpn-rdlbusy', st.busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
       b.setAttribute('aria-label', st.busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
-      if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }   /* (the bar's column re-fits once it has grown or shrunk) */
+      shown = on;   /* (the bar never re-fits for it: it floats above the bell, its spot always counted) */
       dlSave(on);
     }
     function finish() { st.busy = false; st.f = 1; st.need = false; fin = 1; paint(); setTimeout(function () { fin = 0; paint(); }, 1100); }
@@ -1335,7 +1338,7 @@
       ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
       b.classList.toggle('shpn-rdlbusy', !!busy || fin > 0); b.classList.toggle('shpn-rdlon', on);
       b.setAttribute('aria-label', busy ? 'Downloading for offline use, ' + Math.round(f * 100) + '%' : 'Download for offline use');
-      if (on !== shown) { shown = on; setTimeout(function () { try { railSync(); } catch (e) {} }, 420); }
+      shown = on;   /* (no re-fit: the button floats, its spot always counted) */
       if (known) dlSave(on);
       popPaint();
     }

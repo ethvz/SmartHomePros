@@ -506,9 +506,13 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rann .shpn-rbdg:empty { display: none; }
 /* offline download: right above the bell while this app's offline copy is missing, old or downloading; a green ring shows how much is
    saved, and once it is all saved the ring fills and the button shrinks away (nav/shpnav.js railDl) */
+/* (iPad bar: it floats above the bell and takes no room in the column, and shpnav.js duoZoom always counts its spot: the bar is the same
+   size in every app whether or not that app has something to download, Dec 9 2026) */
 .shpn-rb.shpn-rdl { position: relative; height: 0; margin-bottom: -10px; opacity: 0; transform: scale(.5); overflow: hidden; pointer-events: none; color: rgba(255, 255, 255, .82);
   transition: height .38s var(--shpn-e), margin-bottom .38s var(--shpn-e), opacity .25s ease, transform .38s var(--shpn-e); }
 .shpn-rb.shpn-rdl.shpn-rdlon { height: 48px; margin-bottom: 0; opacity: 1; transform: none; pointer-events: auto; }
+html.shpn-hasrail .shpn-rbot { position: relative; }
+html.shpn-hasrail .shpn-rb.shpn-rdl { position: absolute; left: 50%; bottom: calc(100% + 10px); margin: 0 0 0 -24px; height: 48px; overflow: visible; transition: opacity .25s ease, transform .38s var(--shpn-e); }
 /* the first-frame copy of the bar (the shprail scripts): the download button as this app left it (data-on, nav/shpnav.js dlSave) */
 html.shpn-home .shpn-pre .shpn-rdl[data-on~="home"], html.shpn-pitch .shpn-pre .shpn-rdl[data-on~="pitch"], html.shpn-recruit .shpn-pre .shpn-rdl[data-on~="recruit"] {
   height: 48px; margin-bottom: 0; opacity: 1; transform: none; }
