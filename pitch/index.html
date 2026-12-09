@@ -2885,8 +2885,8 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(pg==='home'||pg==='monitoring')?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
-  st.classList.toggle('phl',phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
+  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
+  st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
@@ -5860,6 +5860,12 @@ html.ipp #p-monitoring .mz.xvid .xeb{left:124px;top:calc(var(--ippT,96px) + 40px
 html.ipp #p-monitoring .mz.xvid .xh{left:124px;top:calc(var(--ippT,96px) + 68px)}
 html.ipp #p-monitoring .mz.xvid .xv-card{left:124px;right:72px;top:calc(var(--ippT,96px) + 170px)}
 
+/* product pages beside the open side bar, on a screen narrower than 4:3: the stage grows taller (fit, #stage.tallH) instead of black bands;
+   the full-picture sections stretch to the new height, and the card sections keep one section per screen (black space under each card) */
+#stage.lnav.tallH .page:not(#p-monitoring) .lpage>:is([data-t=hero],.gal,.hum,.fb,.lvon,[data-t=featold],[data-t=phone]){height:var(--H)!important}
+#stage.lnav.tallH .page:not(#p-monitoring) .lpage>.hum :is(.hum-st,.hum-st canvas){height:var(--H)!important;object-fit:cover}
+#stage.lnav.tallH .page:not(#p-monitoring) :is(.dbh-vid,.ich-vid,.hbh-vid,.ochx,.lh-media,.lh-scrim,.dbh-scrim,.hbh-scrim,.ich-scrim,.hbh-sc,.ich-sc){height:var(--H)!important;bottom:auto!important}
+#stage.lnav.tallH .page:not(#p-monitoring) .lpage>:is(.otab,.psec):not([data-t=hero]):not(.hum):not(.gal):not(.fb):not(.lvon):not([data-t=featold]):not([data-t=phone]){margin-bottom:calc(var(--H) - 1032px)}
 /* product pages: vertical section rail on the left */
 #stage.lnav #bar:not(.home) #barRight.pnav{right:auto!important;left:18px!important}
 html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--barT,964px))!important}   /* product rail: centred top to bottom on every screen */
