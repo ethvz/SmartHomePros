@@ -2623,7 +2623,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
        nothing blinks or swaps; only the counts update */
     var sg = annSig(); if (sg === applyAnn.sg) { unread(); return; } applyAnn.sg = sg;
-    buildCircles(); buildGrid(); unread(); buildFeat();
+    buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
   function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
@@ -3178,16 +3178,20 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function tfmt(v, noAp) { var x = hm(v); if (!x) return ''; return (x.h % 12 || 12) + (x.m ? ':' + (x.m < 10 ? '0' : '') + x.m : '') + (noAp ? '' : x.h < 12 ? 'am' : 'pm'); }
   function tl(e) { if (!hm(e.tm)) return ''; var a = hm(e.tm), b = hm(e.te); if (!b) return tfmt(e.tm); return tfmt(e.tm, (a.h < 12) === (b.h < 12)) + '\u2013' + tfmt(e.te); }   /* 8pm, 6\u20138pm, 10am\u20132pm */
   window.shpcTl = tl;
+  function annT(t) { return String(t || '').toLowerCase().replace(/[\s\u2013\u2014-]+/g, ' ').trim(); }
   function buildEV() {
     EV.length = 0;
     EVENTS.forEach(function (e) { var x = tmOf(e.t); EV.push({ t: x ? x.t : e.t, ot: e.t, tm: x && x.tm, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d }); });
     POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName }); });
+    /* an added event with an announcement's title is that announcement on the calendar: it shows its picture and opens it */
+    var pt = {}; POSTS.forEach(function (p, i) { var k = annT(p.t); if (k && !(k in pt)) pt[k] = i; });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, p: pt[annT(e.t)] }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
     EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
   }
   buildEV();
+  window.__calRe = function () { buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };   /* (applyAnn: the announcements changed) */
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
     ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; var m = /^ann([rh]):(.+)$/.exec(k); if (m) (m[1] === 'r' ? rm : ar)[m[2]] = 1; });
     var sg = JSON.stringify([ar, rm]); annCPut({ ar: ar, rm: rm }); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
@@ -3262,7 +3266,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     for (var d = ws; d < ws + 7; d++) h += '<button class="' + (d === cd ? 'on' : '') + (d === TODAY ? ' td' : '') + '" data-go="' + d + '" aria-label="' + DAYL[dow(d)] + ' ' + dt(d).getUTCDate() + '"><small>' + DAYS[dow(d)].slice(0, narrowDay()) + '</small><b>' + dt(d).getUTCDate() + '</b><i class="' + (on(d, d, false).length ? '' : 'no') + '"></i></button>';
     var evs = on(cd, cd, false);
     h += '</div><div class="dv">' + (evs.length ? evs.map(function (e) {
-      var p = e.p != null ? POSTS[e.p] : null;
+      var p = e.p != null ? POSTS[e.p] : null; if (p && !small(p)) p = null;
       return '<span class="ec" data-e="' + e.i + '"' + cs(e) + ' role="button" tabindex="0">' + (p ? '<span class="im" style="background-image:url(' + small(p) + ')"></span>' : '') + '<span class="tx">' + esc(e.t) + '<small>' + esc(e.s === e.e ? (tl(e) ? tl(e) + ' \u00b7 ' : '') + KINDS[e.k][0] : span(e.ss, e.es) + (tl(e) ? ' \u00b7 ' + tl(e) : '')) + '</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
     }).join('') : '<div class="none"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Nothing on this day</div>') + '</div>';
     return { h: h, a: cd, b: cd, ttl: (cd === TODAY ? 'Today' : DAYL[dow(cd)]) + ' <small>' + MO[dd.getUTCMonth()] + ' ' + dd.getUTCDate() + '</small>', has: cd === TODAY };
@@ -3273,7 +3277,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     calv.innerHTML = '<div class="pg' + (dir < 0 ? ' l' : dir > 0 ? ' r' : '') + '">' + r.h + '</div>';
     $('.calbar .ttl').innerHTML = r.ttl; $('.tdy').classList.toggle('on', r.has);
     $('.ongo').innerHTML = on(r.a, r.b, true).map(function (e) {
-      var p = e.p != null ? POSTS[e.p] : null;
+      var p = e.p != null ? POSTS[e.p] : null; if (p && !small(p)) p = null;
       return '<button class="og" data-e="' + e.i + '"' + cs(e) + '><i' + (p ? ' style="background-image:url(' + small(p) + ')"' : '') + '></i>' + esc(e.t) + ' <small>' + (e.s > r.b ? 'from ' + span(e.ss) : 'to ' + span(e.es)) + '</small></button>';
     }).join('');
     $$('button', seg).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === calV)); });
@@ -3317,7 +3321,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   var evp = $('.evp'), evpOpener = null;
   function openEv(i, from) {
     var e = EV.filter(function (x) { return x.i === i; })[0], p = e.p != null ? POSTS[e.p] : null; evpOpener = from || null;
-    $('.pn', evp).innerHTML = (p ? '<button class="im" style="background-image:url(' + small(p) + ')" aria-label="Open ' + esc(p.t) + '"></button>' : '') +
+    $('.pn', evp).innerHTML = (p && small(p) ? '<button class="im" style="background-image:url(' + small(p) + ')" aria-label="Open ' + esc(p.t) + '"></button>' : '') +
       '<div class="row"><div><span class="kd"' + cs(e) + '><i></i>' + KINDS[e.k][0] + '</span><h3 id="evT">' + esc(e.t) + '</h3><div class="when">' + esc(whenEv(e) + (tl(e) ? ' \u00b7 ' + tl(e) : '')) + (p && p.t !== e.t ? ' · ' + esc(p.t) : '') + '</div></div>' +
       '<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '') +
@@ -3330,7 +3334,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       var x = e.id != null ? CALX.filter(function (c) { return c.id === e.id; })[0] : null;
       if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [] }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
-    if (p) { $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
+    if (p) { if ($('.im', evp)) $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
     evp.classList.add('on'); setTimeout(function () { $('.x', evp).focus({ preventScroll: true }); }, 60);
   }
@@ -3730,7 +3734,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 <script src="connect/contacts.js?v=4" defer></script>
 <script src="connect/search.js?v=4" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=51" defer></script>
+<script src="connect/whatsnew.js?v=52" defer></script>
 <script src="connect/poc/shp-data.js?v=31" defer></script>
 <script src="connect/poc/shp-poc.js?v=50" defer></script>
 <script src="connect/forum.js?v=4" defer></script>
