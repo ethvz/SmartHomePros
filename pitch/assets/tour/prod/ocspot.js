@@ -5,6 +5,9 @@
 export default H => {
   const { THREE, G, add, mat, ext, rr4 } = H;
   const g = H.models.ocp();                                  // identical camera + mount
+  // the Spotlight's backing runs straight up behind the camera mount (product renders): the camera sits 4 mm forward on it
+  const TP = 4; for(const c of g.children) c.position.z += TP/1000;
+  { const hp = g.userData.headPose; if(hp){ hp.ball.z += TP/1000; hp.glass.z += TP/1000; } }
   const M = add(g, G()); M.scale.setScalar(.001);
   const V2 = (x, y) => new THREE.Vector2(x, y);
 
@@ -36,6 +39,9 @@ export default H => {
     s.lineTo(Tb, yTop); s.lineTo(0, yTop);
     const j = ext(s, Wb, 3, white);
     j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true;
+    { const bp = new THREE.Shape(), w = 38.5, r = 10, yt = 44, yb = -56;   // backing plate behind the mount: the band's back face carried up to the mount's top, R10 top corners like the mount
+      bp.moveTo(-w, yb); bp.lineTo(w, yb); bp.lineTo(w, yt - r); bp.absarc(w - r, yt - r, r, 0, Math.PI/2, false); bp.lineTo(-w + r, yt); bp.absarc(-w + r, yt - r, r, Math.PI/2, Math.PI, false); bp.lineTo(-w, yb);
+      const pe = ext(bp, TP - .3, .3, white); M.add(pe); pe.castShadow = pe.receiveShadow = true; }
     add(M, H.rslab(77, 7, 7, 3, 1, white), 0, -53, 3.5);   // transition block under the mount: R1 wall-side edges like the plate, so no notch where band and mount meet
     { const f7 = new THREE.Shape(), r7 = 7; f7.moveTo(Tb - .5, -49.4); f7.lineTo(Tb + r7, -49.4);   // R7 concave fillet: band front meets the mount's bottom end
       for(let k=1;k<=10;k++){ const a = Math.PI/2*k/10; f7.lineTo(Tb + r7 - r7*Math.sin(a), -49.4 - r7 + r7*Math.cos(a)); }
@@ -169,14 +175,16 @@ export default H => {
     sheet(span, dGlass, glass, U).renderOrder = 2;
     { // smooth bends (owner: no hard lines round the bend): the white reflector face follows the bar's round front-to-wing corners. The flat
       // LED plates stop where the curve starts; a curved strip just proud of them (it hides their end walls) carries the face round the corner.
-      const cov = (x, z) => faces.some(F => { const n = F.n, dx = x - F.p.x, dz = z - F.p.y; return Math.abs(dx*n.y - dz*n.x) < F.w/2 - 3 && Math.abs(dx*n.x + dz*n.y) < 20; });
+      const cov = (x, z, m = 3) => faces.some(F => { const n = F.n, dx = x - F.p.x, dz = z - F.p.y; return Math.abs(dx*n.y - dz*n.x) < F.w/2 - m && Math.abs(dx*n.x + dz*n.y) < 20; });
       const rows = []; for(let k = 0; k <= 16; k++) rows.push(wY0 + .3 + (wY1 - .3 - wY0 - .3)*k/16);
-      const at = y => chainAt(LA(y, dPlate - .12), y), mid = at((wY0 + wY1)/2), runs = []; let r0 = -1;
+      const at = (y, e = -.12) => chainAt(LA(y, dPlate + e), y), mid = at((wY0 + wY1)/2), runs = []; let r0 = -1;
       mid.forEach((p, i) => { const c = cov(p[0], p[1]); if(!c && r0 < 0) r0 = i; if(c && r0 >= 0){ runs.push([r0, i - 1]); r0 = -1; } }); if(r0 >= 0) runs.push([r0, mid.length - 1]);
       faces.forEach(F => { F.refl.side = THREE.DoubleSide; });
-      for(const [a, b] of runs){ const i0 = Math.max(0, a - 2), i1 = Math.min(mid.length - 1, b + 2), nc = i1 - i0 + 1, pos = [], idx = [];   // 2 points of overlap onto each plate
-        if(i0 === 0 || i1 === mid.length - 1) continue;   // only the bends between plates (the wing ends already wrap)
-        for(const y of rows){ const C = at(y); for(let i = i0; i <= i1; i++) pos.push(C[i][0], y, C[i][1]); }
+      for(let [a, b] of runs){ const isEnd = a === 0 || b === mid.length - 1;
+        if(isEnd){ while(a < b && cov(mid[a][0], mid[a][1], -.4)) a++; while(b > a && cov(mid[b][0], mid[b][1], -.4)) b--; }   // wing ends: start just past the plate's edge, clear of its outer LED capsules
+        const i0 = isEnd ? Math.max(0, a - (a ? 1 : 0)) : Math.max(0, a - 2), i1 = isEnd ? Math.min(mid.length - 1, b + (b < mid.length - 1 ? 1 : 0)) : Math.min(mid.length - 1, b + 2)   /* also round each wing's end: white behind the glass there, never a see-through bubble */, nc = i1 - i0 + 1, pos = [], idx = [];   // 2 points of overlap onto each plate
+        const end = i0 === 0 || i1 === mid.length - 1;   // wing ends: just behind the plate, so it never covers the outer LEDs
+        for(const y of rows){ const C = at(y, end ? .3 : -.12); for(let i = i0; i <= i1; i++) pos.push(C[i][0], y, C[i][1]); }
         for(let r = 0; r < rows.length - 1; r++) for(let c = 0; c < nc - 1; c++){ const p = r*nc + c, q = p + 1, s = p + nc, t = s + 1; idx.push(p, s, q, q, s, t); }
         const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals();
         const m2 = new THREE.Mesh(ge, faces[0].refl); m2.receiveShadow = true; SG.add(m2); } }
