@@ -760,10 +760,15 @@ html.shpn-recruit:not(.shpn-railon) body .dw.shpn-dwc .dw-panel { padding-left: 
   html:not(.shpn-hasrail) body :is(.shpn-dw .shpn-x, #drawer .m2-x, .dw.shpn-dwc .dw-x) { display: none !important; }   /* (the bar's X closes it) */
 }
 html { --shpn-pw: 64px; }
-/* the menu button turns into an X while a menu is open */
-.shpn-rmenu .shpn-mx { display: none; width: 19px; height: 19px; }
-html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rmenu svg:not(.shpn-mx) { display: none; }
-html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-rmenu .shpn-mx { display: block; }
+/* the menu button: its three lines turn into an X while a menu is open (the top and bottom lines meet in the middle and cross, the middle
+   one fades) and back */
+.shpn-mb path { transition: transform .34s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; transform-box: view-box; transform-origin: 12px 12px; }
+html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-mb .l1 { transform: rotate(45deg) translateY(5.5px); }
+html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-mb .l2 { opacity: 0; transform: scaleX(.2); }
+html:is(.shpn-open, :has(body.menu), :has(.dw.shpn-dwc.on)) .shpn-mb .l3 { transform: rotate(-45deg) translateY(-5.5px); }
+@media (prefers-reduced-motion: reduce) { .shpn-mb path { transition: opacity .15s ease; } }
+/* iPads: the menus lose their own X (top right): the menu button in the bottom left corner is the X */
+html.shpn-hasrail body :is(.shpn-dw .shpn-x, #drawer .m2-x, .dw.shpn-dwc .dw-x) { display: none !important; }
 html.shpn-pitch.pp body #stage #drawer { width: auto !important; left: calc(var(--shpn-pw) / var(--sc, 1)) !important; right: 0 !important; top: 0 !important; bottom: 0 !important; max-height: none !important; z-index: 2147483000 !important; box-shadow: none !important; }
 html.shpn-recruit.shpn-top body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; top: 0 !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -891,21 +896,19 @@ html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e)
 /* (iPhone Duo: the button is zoomed by --shpn-dz, which also zooms its left / top, and the bar's buttons by the same amount) */
 html.shp-duo-in.shpn-railon body > .shpn-rtg:not(.shpn-rbk) { left: calc((var(--shpn-rw) / var(--shpn-dz, 1) - 44px) / 2); top: calc(var(--shpn-rt) / var(--shpn-dz, 1)); scale: 1; }
 .shpn-rmn { display: none; }
-html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { display: grid; place-items: center; position: fixed; z-index: 99991; left: calc(16px + env(safe-area-inset-left, 0px));
+html.shpn-hasrail .shpn-rmn { display: grid; place-items: center; position: fixed; z-index: 2147483002; left: calc(16px + env(safe-area-inset-left, 0px));
   bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff;
   cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; clip-path: inset(-40px); transition: opacity .15s ease; }
-html.shpn-hasrail .shpn-rmn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
-html.shpn-hasrail .shpn-rmn svg.shpn-mx { width: 21px; height: 21px; }
+html.shpn-hasrail .shpn-rmn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
 html.shpn-hasrail .shpn-rmn:active, html.shpn-hasrail .shpn-rmn.pressed { opacity: .6; }
 html.shpn-hasrail .shpn-rmn:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
-html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmn { pointer-events: none !important; clip-path: inset(-40px -40px -40px calc(100% + 40px)); transition: clip-path .01s linear .02s !important; }
 html.shpn-rpre body > .shpn-rmn { visibility: hidden; }
 html.shp-duo-in body > .shpn-rmn { zoom: var(--shpn-dz, 1); }
 /* its middle on the footer line, in every app from the first frame: where Fast Pitch draws its Vivint wordmark, 34 design px up from the
    bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
    its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */
-html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { bottom: auto; top: calc((100dvh - (12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032)) / var(--shpn-dz, 1) - 22px); }
-@media (orientation: portrait) { html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { top: calc((100dvh - (32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376)) / var(--shpn-dz, 1) - 22px); } }
+html.shpn-hasrail .shpn-rmn { bottom: auto; top: calc((100dvh - (12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032)) / var(--shpn-dz, 1) - 22px); }
+@media (orientation: portrait) { html.shpn-hasrail .shpn-rmn { top: calc((100dvh - (32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376)) / var(--shpn-dz, 1) - 22px); } }
 html.shp-duo-in { --shpn-lk: 1.4; }
 /* the wordmark steps right of the button: Fast Recruit's (the bar's own), Fast Pitch's footer one (Pitch's fit, --fpLgL) */
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
@@ -927,3 +930,12 @@ html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
 /* arriving straight on one (?pg=): the Dashboard stays hidden under it until it is open, and it shows without its opening animation */
 html.shp-pgld body::after { content: ''; position: fixed; inset: 0; z-index: 33; background: var(--shpn-pgbg, #0b0c0d); pointer-events: none; }
 html.shp-pgld :is(.mc, .mc *, .wov, .wov *, .fm, .fm *) { transition: none !important; }
+
+/* one menu button, in the same spot with the bar open or hidden (.shpn-rmn, on the footer line, level with Fast Pitch's All Products pill and
+   the Vivint wordmark): open, the bar keeps its spot free under your photo (.shpn-rmsp; the bar's bottom padding puts it on that line) */
+.shpn-rmsp { display: none; }
+html.shpn-hasrail .shpn-rmsp { display: block; width: 44px; height: 44px; flex: none; }
+html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032) - 22px * var(--shpn-rz, 1))); }
+@media (orientation: portrait) { html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376) - 22px * var(--shpn-rz, 1))); } }
+/* Fast Pitch with the bar open, upright: its stage is narrower, so its footer row (#bar) is moved onto the same line (--fpBarY, its fit()) */
+html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }

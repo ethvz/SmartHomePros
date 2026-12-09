@@ -615,7 +615,7 @@
   }
   /* clip-path start: the card opens out of the hamburger */
   function fromBurger(card) {
-    var bb = H.classList.contains('shpn-hasrail') ? (H.classList.contains('shpn-railon') && rail ? rail.querySelector('.shpn-rmb') : document.querySelector('body > .shpn-rmn'))
+    var bb = H.classList.contains('shpn-hasrail') ? document.querySelector('body > .shpn-rmn')
       : APP === 'home' ? document.querySelector('.brand .hbm') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
     var b = bb.getBoundingClientRect(), r = card.getBoundingClientRect();
     if (!r.width) return;
@@ -915,7 +915,7 @@
   var T0 = Date.now();
   function homeSoon() { if (Date.now() - T0 > 6000) return false; try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.u && !g.off); } catch (e) { return false; } }
   if (APP === 'home' && !EMBED) setTimeout(function () { try { if (railSync()) dispatchEvent(new Event('resize')); } catch (e) {} }, 6100);
-  function railOpen() { try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
+  function railOpen() { if (railTmp) return true; try { return localStorage.getItem('shpc_rail') !== 'off'; } catch (e) { return true; } }
   function railMe() {
     if (!rail) return;
     var m = null; try { m = JSON.parse(localStorage.getItem('shpc_me') || 'null'); } catch (e) {}
@@ -1146,13 +1146,24 @@
     if (APP === 'home') { shpClose(); if (window.shpcGear) window.shpcGear(); else { var g = document.querySelector('.gear'); if (g) g.click(); } return; }
     close(); embOpen('settings');
   }
+  /* opening the menu with the bar hidden brings the bar out with it, for as long as the menu is open (shpc_rail stays as it was) */
+  var railTmp = false, tmpT = 0;
+  function menuOn() { return H.classList.contains('shpn-open') || document.body.classList.contains('menu') || !!document.querySelector('.dw.shpn-dwc.on'); }
+  function railTmpOn() {
+    if (railTmp || !railWanted() || railOpen()) return; railTmp = true; railKick();
+    clearInterval(tmpT); var seen = false, n = 0;   /* (back out once the menu has closed; if it never opened, after 3 s) */
+    tmpT = setInterval(function () { if (menuOn()) { seen = true; return; } if (seen || ++n > 25) { clearInterval(tmpT); railTmp = false; railKick(); } }, 120);
+  }
+  function railKick() { if (railSync()) { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); } }
   function railMenu() {
+    if (!menuOn()) railTmpOn();
     if (APP === 'home') { shpOpen(); return; }
     if (APP === 'recruit') { frMenu(); return; }
     if (document.body.classList.contains('menu')) { if (typeof window.closeMenu === 'function') window.closeMenu(); }
     else if (typeof window.openMenu === 'function') window.openMenu();
   }
   function railToggle() {
+    if (railTmp) { railTmp = false; clearInterval(tmpT); }
     var on = !railOpen(); try { localStorage.setItem('shpc_rail', on ? 'on' : 'off'); } catch (e) {}
     railTg.setAttribute('aria-expanded', String(on)); railTg.setAttribute('aria-label', on ? 'Hide the side bar' : 'Show the side bar');
     if (railSync()) { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); }
@@ -1237,14 +1248,15 @@
     rail = document.createElement('nav'); rail.className = 'shpn-rail'; rail.setAttribute('aria-label', 'Smart Home Pros');
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
-    var MN = IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" ');   /* (an X while a menu is open: tap it to close) */
+    /* the menu button: three lines that turn into an X while a menu is open (tap it to close; nav/shpnav.css .shpn-mb) */
+    var MN = '<svg class="shpn-mb" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 6.5h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17.5h16"/></svg>';
     /* iPads (Dec 9 2026): the hide / show button takes the top spot (.shpn-rsp, the button itself sits over it, fixed) and the menu
        button sits at the bottom, under Settings (.shpn-rmb); the upright iPhone's menu bar keeps its menu (X) at the top (.shpn-rmt) */
     rail.innerHTML = '<div class="shpn-rtop"><i class="shpn-rsp" aria-hidden="true"></i>' + btn('shpn-rmenu shpn-rmt', 'Menu', MN)
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + btn('shpn-rmenu shpn-rmb', 'Menu', MN) + '</div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
