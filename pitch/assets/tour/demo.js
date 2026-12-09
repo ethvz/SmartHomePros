@@ -1102,16 +1102,16 @@ function placeCone(c, maxLen){ const A = c.A, sp = Math.max(Math.sin(c.pitch), .
 function apexOf(k){ const p = P(k), g = p.model; g.updateMatrixWorld(true); const hp = g.userData.headPose;
   if(k === 'dbcp') return p.center.clone().add(V(0, .06, .04));         // lens at the top of the doorbell
   return hp ? g.localToWorld(hp.glass.clone()) : p.center.clone(); }
-function ensureCone(k){ if(DT.cones[k] || !P(k)) return; const c = mkCone(0xff2a1f, .27, .62, .5), cf = DCFG[k], v = P(k).view;
+function ensureCone(k){ if(DT.cones[k] || !P(k)) return; if(k === 'ocspot' && T.SPL) T.SPL.prep(P(k).center);   /* its real light: ready the shaders before it is needed */ const c = mkCone(0xff2a1f, .27, .62, .5), cf = DCFG[k], v = P(k).view;
   c.A = apexOf(k); c.base = Math.atan2(v.x, v.z) + cf.yaw; c.p0 = Math.atan2(c.A.y - GY, cf.reach); c.yaw = c.base; c.pitch = c.p0; DT.cones[k] = c;
   if(renderer.compileAsync) renderer.compileAsync(c.piv, camera, scene).catch(() => {}); }
 /* Spotlight Pro: five fixed light zones (left wing, three front columns, right wing; see prod/ocspot.js). Tracking = the lit zone hands off
    to whichever zone faces the person (as in Timeline 1.MOV); lingering = every zone strobes. DT.beam = { zones:[cone...], act } */
 function ensureBeam(){ if(DT.beam || !P('ocspot')) return; const g = P('ocspot').model; g.updateMatrixWorld(true); const Z = g.userData.spotZones || [];
-  const zones = Z.map(z => { const c = mkCone(0xfff0d2, .3, .42, .55); c.A = g.localToWorld(z.pos.clone()); const d = z.dir.clone().transformDirection(g.matrixWorld);
-    c.yaw = Math.atan2(d.x, d.z); c.pitch = .42; c.z = z; c.e0 = z.die.emissive.getHex(); c.i0 = z.die.emissiveIntensity; return c; });
+  const zones = Z.map(z => { const c = mkCone(0xfff0d2, .3, .55, .2); c.A = g.localToWorld(z.pos.clone()); const d = z.dir.clone().transformDirection(g.matrixWorld);
+    c.yaw = c.y0 = Math.atan2(d.x, d.z); c.pitch = c.p0 = .42; c.z = z; c.e0 = z.die.emissive.getHex(); c.i0 = z.die.emissiveIntensity; return c; });
   const refl = [...new Set(Z.map(z => z.refl))].map(m => ({ m, e:m.emissive.getHex(), i:m.emissiveIntensity }));
-  DT.beam = { zones, refl, act:-1, C:g.localToWorld(V(0, -.118, .05)) }; }
+  DT.beam = { zones, refl, act:-1, C:g.localToWorld(V(0, -.118, .05)), D:V(0, 0, 0) }; if(T.SPL){ T.SPL.prep(P('ocspot').center); T.SPL.n(zones.length); } }
 /* sound waves: rings that open out from a whistling camera (also the visual when the audio can't play) */
 /* o: col (hex), size (metres across at full spread), n (rings), gap (s between rings), life (s), pos (instead of a device) */
 function wave(k, delay = 0, o = {}){ const p = k && P(k); if(!p && !o.pos) return;
@@ -1253,17 +1253,22 @@ function dtStep(now){ const dt = Math.min(.05, (now - (DT.last || now))/1000); D
     const strobe = DT.strobe > now, sf = strobe ? (Math.floor(now/(reduce ? 250 : 83)) % 2 ? 1 : .04) : 1;   // 6 flashes a second (2 with reduced motion)
     if(DT.spotOn && DT.man > 0) b.act = -1;
     else if(DT.spotOn && DT.aim){ tmpD.copy(DT.aim).sub(b.C); const ya = Math.atan2(tmpD.x, tmpD.z); let best = -1, bd = 9;
-      b.zones.forEach((c, i) => { let d = ya - c.yaw; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) - (i === b.act ? .12 : 0); if(d < bd){ bd = d; best = i; } });   // a little hysteresis
+      b.zones.forEach((c, i) => { let d = ya - c.y0; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) - (i === b.act ? .12 : 0); if(d < bd){ bd = d; best = i; } });   // a little hysteresis
       b.act = best; } else b.act = -1;
     let any = false, lit = 0; const rk = 1 - Math.exp(-dt*(SKIP.on ? 60 : 9));
     b.zones.forEach((c, i) => { const want = DT.spotOn ? (strobe || DT.all ? 1 : DT.man > 0 ? (i < DT.man ? 1 : 0) : i === b.act ? 1 : 0) : 0; c.vis += (want - c.vis)*rk; if(Math.abs(want - c.vis) < .004) c.vis = want;
-      placeCone(c, 7); const v = c.vis*sf; c.mat.uniforms.uO.value = c.op*v; c.sm.opacity *= sf;
+      const trk = i === b.act && DT.aim && !strobe; let ty = c.y0, tp = c.p0;   // the zone that has the visitor swings its beam onto them
+      if(trk){ tmpD.copy(DT.aim).sub(c.A); ty = Math.atan2(tmpD.x, tmpD.z); tp = Math.atan2(c.A.y - GY, Math.hypot(tmpD.x, tmpD.z)); }
+      { let dy = ty - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const s = SKIP.on ? 1 : 1 - Math.exp(-dt*6); c.yaw += dy*s; c.pitch += (tp - c.pitch)*s; }
+      placeCone(c, trk ? c.A.distanceTo(DT.aim) + .3 : 7); const v = c.vis*sf; c.mat.uniforms.uO.value = c.op*v; c.sm.opacity *= sf;
       if(i === b.act && DT.aim && !strobe && c.vis > .001){ c.spot.position.set(DT.aim.x, GY + .02, DT.aim.z); c.spot.scale.set(1.9, 1, 1.9); c.sm.opacity = c.gop*c.vis; }   // pool at the visitor's feet
-      const m = c.z.die; if(v > .002){ m.emissive.copy(WARM); m.emissiveIntensity = 1 + 5*v; } else { m.emissive.setHex(c.e0); m.emissiveIntensity = c.i0; }
+      if(T.SPL){ const D = b.D, cp = Math.cos(c.pitch);   // the real light on the house, the drive and the car (follows the visitor's pool when tracking)
+        D.set(Math.sin(c.yaw)*cp, -Math.sin(c.pitch), Math.cos(c.yaw)*cp); T.SPL.set(i, c.A, D, (trk ? 15 : 10)*v); }
+      if(c.z.glow) c.z.glow(v); const m = c.z.die; if(v > .002){ m.emissive.copy(WARM); m.emissiveIntensity = 1 + 5*v; } else { m.emissive.setHex(c.e0); m.emissiveIntensity = c.i0; }
       lit = Math.max(lit, v); if(c.vis > 0 || want) any = true; });
     b.refl.forEach(({ m, e, i }) => { if(lit > .002){ m.emissive.copy(WARM); m.emissiveIntensity = .45*lit; } else { m.emissive.setHex(e); m.emissiveIntensity = i; } });
     if(DT.person) DT.person.light(lit);
-    if(any) busy = true; else { b.zones.forEach(c => { c.z.die.emissive.setHex(c.e0); c.z.die.emissiveIntensity = c.i0; dropCone(c); }); DT.beam = null; } }
+    if(any) busy = true; else { b.zones.forEach(c => { if(c.z.glow) c.z.glow(0); c.z.die.emissive.setHex(c.e0); c.z.die.emissiveIntensity = c.i0; dropCone(c); }); DT.beam = null; if(T.SPL) T.SPL.off(); } }
   for(let i = DT.waves.length - 1; i >= 0; i--){ const w = DT.waves[i], e = (now - w.t0)/w.life;
     if(e >= 1){ scene.remove(w.m); w.m.material.dispose(); DT.waves.splice(i, 1); continue; } busy = true; if(e < 0) continue;
     w.m.visible = true; w.m.quaternion.copy(camera.quaternion); w.m.scale.setScalar(w.size*(.08 + .85*e)); w.m.material.opacity = .9*Math.pow(1 - e, 1.6); }

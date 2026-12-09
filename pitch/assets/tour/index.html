@@ -1923,7 +1923,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 79;
+const TOURV = 80;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2762,11 +2762,13 @@ const FXD = {
 /* Spotlight Pro: its own LED zones light (and a soft beam leaves each); lvl(zone, i, t, n) = 0..1 */
 function spotRun(p, R, lvl, dur = 2.9, red = false){ R.dur = dur; const Z = (p.model.userData.spotZones || []), n = Z.length;
   const geo = new THREE.ConeGeometry(1, 1, 28, 1, true); geo.translate(0, -.5, 0);
-  const zs = Z.map(z => { const d = z.die, s = [d.emissive.getHex(), d.emissiveIntensity]; R.undo(() => { d.emissive.setHex(s[0]); d.emissiveIntensity = s[1]; });
+  const zs = Z.map(z => { const d = z.die, s = [d.emissive.getHex(), d.emissiveIntensity]; R.undo(() => { d.emissive.setHex(s[0]); d.emissiveIntensity = s[1]; if(z.glow) z.glow(0); });
     const m = R.add(new THREE.Mesh(geo, fxMat(0xfff0d2, 'beam')), true); const dir = z.dir.clone().setY(z.dir.y - .55).normalize(); m.position.copy(z.pos); m.quaternion.setFromUnitVectors(V(0, -1, 0), dir); m.scale.set(.32, .9, .32); m.renderOrder = 5; return { z, d, m }; });
   if(n) R.undo(() => geo.dispose());
   const ring = red ? fxRing(R, p) : null;
-  R.on(t => { zs.forEach(({ z, d, m }, i) => { const k = Math.max(0, Math.min(1, lvl(z, i, t, n))); d.emissive.setHex(0xfff2dc); d.emissiveIntensity = .2 + 3.2*k; m.material.opacity = .3*k; m.visible = k > .01; });
+  const g = p.model; g.updateMatrixWorld(true); SPL.prep(p.center); SPL.n(n); R.undo(() => SPL.off());
+  const LA = zs.map(({ z }) => g.localToWorld(z.pos.clone())), LD = zs.map(({ z }) => z.dir.clone().setY(z.dir.y - .55).normalize().transformDirection(g.matrixWorld));
+  R.on(t => { zs.forEach(({ z, d, m }, i) => { const k = Math.max(0, Math.min(1, lvl(z, i, t, n))); d.emissive.setHex(0xfff2dc); d.emissiveIntensity = .2 + 3.2*k; if(z.glow) z.glow(k); m.material.opacity = .3*k; m.visible = k > .01; SPL.set(i, LA[i], LD[i], 11*k); });
     if(ring) ring(t < dur - .2 ? (Math.floor(t*12) % 2 ? 1 : .05) : 0); }); }
 function fxStop(){ const R = FX.run; if(!R) return; FX.run = null;
   for(const f of R.undos.reverse()) try { f(); } catch(e){}
@@ -2916,10 +2918,48 @@ Promise.all(MODEL_P).then(() => { try {
     const ys = byKey.ysign; if(ys) soft(ys.pos.x - .05, ys.pos.z - .05, ys.pos.x + .05, ys.pos.z + .05, .14, .6); });
 } catch(e){ console.warn('contact', e); } });
 
+/* Spotlight Pro light that really lands on the house, the driveway and the car (as in "Outdoor Camera Pro Spotlight Deter Demo.MOV").
+   The house is baked and drawn unlit, so three.js lights can't touch it: instead the surfaces near the Spotlight Pro get up to six
+   soft cones of light added in their shaders (one per light zone). Off (sN = 0) it costs one uniform test.
+   SPL.prep(centre) patches the surfaces within 13 m once; SPL.set(i, apex, dir, k) per zone each frame; SPL.n(count); SPL.off(). */
+const SPL = (() => {
+  const NZ = 6, U = { sN:{value:0}, sP:{value:[...Array(NZ)].map(() => new THREE.Vector3())}, sD:{value:[...Array(NZ)].map(() => new THREE.Vector3(0, -1, 0))},
+    sK:{value:new Array(NZ).fill(0)}, sC:{value:new THREE.Color(0xfff1da)} };
+  const done = new WeakSet(); let center = null;
+  const FS = `if(sN > 0){ vec3 Nf = normalize(cross(dFdx(vSW), dFdy(vSW))); if(dot(Nf, cameraPosition - vSW) < 0.) Nf = -Nf; vec3 acc = vec3(0.);
+    for(int i = 0; i < ${NZ}; i++){ if(i >= sN) break; if(sK[i] <= 0.) continue; vec3 L = sP[i] - vSW; float d = max(length(L), .05); L /= d;
+      float c = dot(-L, sD[i]); float beam = smoothstep(.80, .985, c)*(.55 + .45*smoothstep(.93, 1., c)) + .06*smoothstep(.2, .8, c);
+      acc += vec3(sK[i]*beam*max(dot(Nf, L), 0.)/(1. + .09*d*d)); }
+    outgoingLight += diffuseColor.rgb*sA*sC*acc; }
+  #include <opaque_fragment>`;
+  function patch(m){ if(done.has(m)) return false; done.add(m);
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey && m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? m.customProgramCacheKey : null;
+    const mx = Math.max(m.color.r, m.color.g, m.color.b), sA = { value:m.isMeshBasicMaterial && !m.lightMap ? Math.min(14, Math.max(1, .55/Math.max(mx, .01))) : 1 };   // unbaked dark-tinted surfaces: light their real albedo
+    m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r); Object.assign(sh.uniforms, U, { sA });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 sw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n sw = instanceMatrix*sw;\n#endif\n vSW = (modelMatrix*sw).xyz; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSW; uniform int sN; uniform vec3 sP[${NZ}]; uniform vec3 sD[${NZ}]; uniform float sK[${NZ}]; uniform vec3 sC; uniform float sA;`)
+        .replace('#include <opaque_fragment>', FS); };
+    m.customProgramCacheKey = function(){ return (key ? key.call(this) : '') + '|spl'; }; m.needsUpdate = true; return true; }
+  const ok = m => m && !m.transparent && m.blending === THREE.NormalBlending && !m.isShaderMaterial && m.color &&
+    (m.isMeshStandardMaterial || m.isMeshLambertMaterial || (m.isMeshBasicMaterial && Math.max(m.color.r, m.color.g, m.color.b) <= 1.05 && m.toneMapped !== false));
+  const prodRoots = () => new Set(PRODUCTS.map(p => p.model).filter(Boolean));
+  const sph = new THREE.Sphere();
+  return {
+    prep(c, R = 13){ if(center && center.distanceTo(c) < .01) return; center = c.clone(); const skip = prodRoots(), mats = new Set();
+      scene.traverse(o => { if(!o.isMesh || o.userData.noSpl) return; for(let a = o; a; a = a.parent) if(skip.has(a)) return;
+        if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sph.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        if(sph.center.distanceTo(c) - sph.radius > R && !o.isInstancedMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(ok(m) && patch(m)) mats.add(m); }); });
+      if(mats.size && renderer.compileAsync) renderer.compileAsync(scene, camera).catch(() => {}); },
+    set(i, P, D, k){ if(i >= NZ) return; U.sP.value[i].copy(P); U.sD.value[i].copy(D).normalize(); U.sK.value[i] = k; },
+    n(c){ U.sN.value = Math.min(NZ, c); },
+    off(){ U.sN.value = 0; U.sK.value.fill(0); } }; })();
+
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
-Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH });   // for the live demo
+Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a

@@ -136,12 +136,14 @@ export default H => {
       pg.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     const pm = add(f, new THREE.Mesh(pg, [F.refl, wallM]), 0, 0, zfl - .2); pm.receiveShadow = true;
     for(const cx of F.cols) for(const cy of [-12, 12]){
-      const dmesh = add(f, new THREE.Mesh(domeGeo, lensM), cx, cy, zfl + .05); dmesh.rotation.x = Math.PI/2; dmesh.renderOrder = 1;
-      add(f, new THREE.Mesh(coneGeo, coreM), cx, cy, zfl + 1.0).rotation.x = Math.PI/2;   // faceted core, apex up inside the dome
       const zk = F === faces[0] ? cx : 'w';
       if(!F.zone[zk]){ const front = F === faces[0], a = front ? cx/28*.45 : 0;   // front columns fan out ~26 deg; wings aim along their face
         const dir = front ? new THREE.Vector3(Math.sin(a), 0, Math.cos(a)) : new THREE.Vector3(F.n.x, 0, F.n.y);
-        F.zone[zk] = { die:die.clone(), refl:F.refl, pos:new THREE.Vector3((front ? cx : F.p.x)/1000, (yT + yB)/2000, (front ? zF : F.p.y)/1000), dir }; zones.push(F.zone[zk]); }
+        F.zone[zk] = { die:die.clone(), refl:F.refl, pos:new THREE.Vector3((front ? cx : F.p.x)/1000, (yT + yB)/2000, (front ? zF : F.p.y)/1000), dir }; zones.push(F.zone[zk]);
+        const Z = F.zone[zk], lens = Z.lens = lensM.clone(), core = Z.core = coreM.clone(), W = new THREE.Color(0xfff4e2);
+        Z.glow = v => { lens.emissive.copy(W); lens.emissiveIntensity = 3.4*v; lens.opacity = .4 + .55*v; core.emissive.copy(W); core.emissiveIntensity = 7*v; }; }   // lit: the whole lens glows white (the demo video)
+      const dmesh = add(f, new THREE.Mesh(domeGeo, F.zone[zk].lens), cx, cy, zfl + .05); dmesh.rotation.x = Math.PI/2; dmesh.renderOrder = 1;
+      add(f, new THREE.Mesh(coneGeo, F.zone[zk].core), cx, cy, zfl + 1.0).rotation.x = Math.PI/2;   // faceted core, apex up inside the dome
       add(f, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .2, 16), F.zone[zk].die)), cx, cy, zfl + .1); }
   }
 
@@ -165,6 +167,19 @@ export default H => {
     const U = []; for(let i=0;i<=K;i++){ const v = i/K; U.push(.5 - .5*Math.cos(v*Math.PI)); }
     const span = s => { const t = yTopAt(s), b = 2*yMid - t; return [t, (t + yMid)/2, yMid, (b + yMid)/2, b]; };
     sheet(span, dGlass, glass, U).renderOrder = 2;
+    { // smooth bends (owner: no hard lines round the bend): the white reflector face follows the bar's round front-to-wing corners. The flat
+      // LED plates stop where the curve starts; a curved strip just proud of them (it hides their end walls) carries the face round the corner.
+      const cov = (x, z) => faces.some(F => { const n = F.n, dx = x - F.p.x, dz = z - F.p.y; return Math.abs(dx*n.y - dz*n.x) < F.w/2 - 3 && Math.abs(dx*n.x + dz*n.y) < 20; });
+      const rows = []; for(let k = 0; k <= 16; k++) rows.push(wY0 + .3 + (wY1 - .3 - wY0 - .3)*k/16);
+      const at = y => chainAt(LA(y, dPlate - .12), y), mid = at((wY0 + wY1)/2), runs = []; let r0 = -1;
+      mid.forEach((p, i) => { const c = cov(p[0], p[1]); if(!c && r0 < 0) r0 = i; if(c && r0 >= 0){ runs.push([r0, i - 1]); r0 = -1; } }); if(r0 >= 0) runs.push([r0, mid.length - 1]);
+      faces.forEach(F => { F.refl.side = THREE.DoubleSide; });
+      for(const [a, b] of runs){ const i0 = Math.max(0, a - 2), i1 = Math.min(mid.length - 1, b + 2), nc = i1 - i0 + 1, pos = [], idx = [];   // 2 points of overlap onto each plate
+        if(i0 === 0 || i1 === mid.length - 1) continue;   // only the bends between plates (the wing ends already wrap)
+        for(const y of rows){ const C = at(y); for(let i = i0; i <= i1; i++) pos.push(C[i][0], y, C[i][1]); }
+        for(let r = 0; r < rows.length - 1; r++) for(let c = 0; c < nc - 1; c++){ const p = r*nc + c, q = p + 1, s = p + nc, t = s + 1; idx.push(p, s, q, q, s, t); }
+        const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals();
+        const m2 = new THREE.Mesh(ge, faces[0].refl); m2.receiveShadow = true; SG.add(m2); } }
     { // smoky cut edge: one closed 2 mm ribbon swept round the window outline (straight runs, R10 corners, vertical ends)
       const L2 = [], push = (a, y) => { const q = L2[L2.length - 1]; if(!q || Math.hypot(q[0] - a, q[1] - y) > 1e-3) L2.push([a, y]); };
       const Ks = 160, vv = i => .5 - .5*Math.cos(Math.PI*i/Ks), bot = s2 => 2*yMid - yTopAt(s2);
