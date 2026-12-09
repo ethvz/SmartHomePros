@@ -10,7 +10,7 @@ export default H => {
 
   const white = new THREE.MeshPhysicalMaterial({color:0xecedee, roughness:.6, clearcoat:.08, clearcoatRoughness:.6, sheen:.3, sheenRoughness:.8, sheenColor:0xffffff});
   const barW = new THREE.MeshPhysicalMaterial({color:0xeeeff0, roughness:.5, clearcoat:.15, clearcoatRoughness:.45, sheen:.3, sheenRoughness:.7, sheenColor:0xffffff});
-  const refl = new THREE.MeshPhysicalMaterial({color:0xf3f3f4, roughness:.7, sheen:.2, sheenColor:0xffffff});
+  const refl = new THREE.MeshPhysicalMaterial({color:0xe3e6e8, roughness:.7, sheen:.2, sheenColor:0xffffff});
   const capWall = new THREE.MeshPhysicalMaterial({color:0x8f9396, roughness:.7});
   const capFloor = new THREE.MeshPhysicalMaterial({color:0xe6e8e9, roughness:.7});   // housing behind the glass: white, so the curved corners read as one sweep (no seams)
 
@@ -44,7 +44,12 @@ export default H => {
     { const [z, y] = W2(uO + 26, vTg); s.lineTo(z, y); }
     for(let k=0;k<=24;k++){ const a = aE + (Math.PI - aE)*k/24; s.lineTo(Zi + Ri*Math.cos(a), Yi + Ri*Math.sin(a)); }
     s.lineTo(Tb, yTop); s.lineTo(dw, yTop); return s; };
-  { const j = ext(bShape(0), Wb, 1.5, white);                 // one solid plate, flat on the wall, full mount width
+  // the plate runs the full height behind the camera: the mount's wall-plate layer (z 0-7) becomes the top of one long plate, its
+  // bottom corners square so its sides run straight on down into the bracket (side and front renders)
+  { const wp = g.userData.wallPlate; if(wp) wp.visible = false;
+    const s = H.rr4(77, 94.4, [10, 10, 0, 0], 0, (44 + yTop - 1)/2); s.holes.push(H.rr4(71, 87.5, [7, 7, 7, 7], 0, -2.75));
+    const p = ext(s, 6.85, 1, white); M.add(p); p.castShadow = p.receiveShadow = true; }
+  { const j = ext(bShape(0), Wb, 1, white);                 // one solid plate, flat on the wall, full mount width
     j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true; }
   // the tongue: a plate as wide as the band on the bar top, 1 mm proud, rounded front corners, stopping short of the front edge
   { const t = ext(rr4(Wb, zTg - uO, [rTg, rTg, 0, 0], 0, (zTg + uO)/2), 3, .6, white);
@@ -94,8 +99,8 @@ export default H => {
 
   // ---------------------------------------------------------------- LED faces: white reflector plate 1 mm behind the window with 3 real
   // capsule recesses (2.5 deep, darker walls, grey floor) x 2 clear TIR domes with a faceted core
-  const lensM = new THREE.MeshPhysicalMaterial({color:0xc8cdd0, roughness:.06, metalness:.05, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.72, specularIntensity:1, envMapIntensity:2, depthWrite:false});   // clear grey glass
-  const coreM = new THREE.MeshPhysicalMaterial({color:0x9ba1a6, roughness:.2, metalness:.3, clearcoat:1});
+  const lensM = new THREE.MeshPhysicalMaterial({color:0x8e959b, roughness:.08, metalness:.1, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.85, specularIntensity:1, envMapIntensity:2, depthWrite:false});   // clear grey glass
+  const coreM = new THREE.MeshPhysicalMaterial({color:0x5d6268, roughness:.2, metalness:.3, clearcoat:1});
   const die = mat(0xefe9da, {r:.4, x:{emissive:0x2a2822}});
   const LY = 0;   // LED rows centred on the bar, ~13 mm under the window top
   const domeGeo = new THREE.SphereGeometry(5.85, 40, 16, 0, Math.PI*2, 0, Math.PI/2); domeGeo.scale(1, .78, 1.1);   // lens a touch oval up the face (renders)
@@ -121,7 +126,7 @@ export default H => {
     const plate = new THREE.Shape(); { const w = F.w/2, h = hW/2; plate.moveTo(-w, -h); plate.lineTo(w, -h); plate.lineTo(w, h); plate.lineTo(-w, h); plate.lineTo(-w, -h); }
     for(const cx of F.cols){ const p = new THREE.Path(); p.absarc(cx, LY + 12, 7.75, 0, Math.PI, false); p.absarc(cx, LY - 12, 7.75, Math.PI, 2*Math.PI, false); p.closePath(); plate.holes.push(p); }
     const pg = new THREE.ExtrudeGeometry(plate, {depth:zp - zfl - 2*.5 + .2, bevelEnabled:true, bevelThickness:.5, bevelSize:.5, bevelOffset:-.5, bevelSegments:3, curveSegments:24});
-    { const P = pg.attributes.position, col = new Float32Array(P.count*3), D = zp - zfl + .2, a = new THREE.Color(0xb9bcbf), b = new THREE.Color(0xe6e7e8), c = new THREE.Color();
+    { const P = pg.attributes.position, col = new Float32Array(P.count*3), D = zp - zfl + .2, a = new THREE.Color(0x9da1a5), b = new THREE.Color(0xe6e7e8), c = new THREE.Color();
       for(let i=0;i<P.count;i++){ c.copy(a).lerp(b, Math.max(0, Math.min(1, P.getZ(i)/D))); col[3*i] = c.r; col[3*i+1] = c.g; col[3*i+2] = c.b; }
       pg.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     const pm = add(f, new THREE.Mesh(pg, [F.refl, wallM]), 0, 0, zfl - .2); pm.receiveShadow = true;
@@ -131,7 +136,7 @@ export default H => {
         const dir = front ? new THREE.Vector3(Math.sin(a), 0, Math.cos(a)) : new THREE.Vector3(F.n.x, 0, F.n.y);
         F.zone[zk] = { die:die.clone(), refl:F.refl, pos:new THREE.Vector3(front ? cx : F.p.x, (yT + yB)/2, front ? zF : F.p.y).applyMatrix4(SG.matrix).multiplyScalar(.001), dir:dir.transformDirection(SG.matrix) }; zones.push(F.zone[zk]);   // bar frame -> model (tipped with the bar)
         const Z = F.zone[zk], lens = Z.lens = lensM.clone(), core = Z.core = coreM.clone(), W = new THREE.Color(0xfff4e2);
-        Z.glow = v => { lens.emissive.copy(W); lens.emissiveIntensity = 3.4*v; lens.opacity = .72 + .25*v; core.emissive.copy(W); core.emissiveIntensity = 7*v; }; }   // lit: the whole lens glows white (the demo video)
+        Z.glow = v => { lens.emissive.copy(W); lens.emissiveIntensity = 3.4*v; lens.opacity = .85 + .15*v; core.emissive.copy(W); core.emissiveIntensity = 7*v; }; }   // lit: the whole lens glows white (the demo video)
       const dmesh = add(f, new THREE.Mesh(domeGeo, F.zone[zk].lens), cx, cy, zfl + .05); dmesh.rotation.x = Math.PI/2; dmesh.renderOrder = 1;
       add(f, new THREE.Mesh(coneGeo, F.zone[zk].core), cx, cy, zfl + 1.0).rotation.x = Math.PI/2;   // faceted core, apex up inside the dome
       add(f, H.faceZ(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .2, 16), F.zone[zk].die)), cx, cy, zfl + .1); }
@@ -148,7 +153,7 @@ export default H => {
     const UW = (Ly, v) => Math.min(1 - 2/Ly, Math.max(2/Ly, .5 + (v - .5)*Ltot/Ly));   // window spot v (0..1) on a row's chain
     const yTopAt = s => wY0 + .2 - (s < Rw ? Rw - Math.sqrt(Rw*Rw - (Rw - s)**2) : 0), yMid = (wY0 + wY1)/2;
     const glass = new THREE.MeshPhysicalMaterial({color:0xeef2f5, roughness:.03, metalness:0, transparent:true, opacity:.3, clearcoat:1, clearcoatRoughness:.02, specularIntensity:1, envMapIntensity:2.5, side:THREE.DoubleSide, depthWrite:false});
-    const smoke = new THREE.MeshPhysicalMaterial({color:0xcfd2d5, roughness:.25, metalness:.35, clearcoat:.8, side:THREE.DoubleSide});   // bright silver cut edge (renders)
+    const smoke = new THREE.MeshPhysicalMaterial({color:0x5c6064, roughness:.35, metalness:.1, clearcoat:.6, side:THREE.DoubleSide});   // smoky grey cut edge that rings the whole window (renders)
     const sheet = (rows, d, m, cols) => { const pos = [], idx = []; let R = 0;
       for(const v of cols){ const s = Math.min(v, 1 - v)*Ltot, ys = rows(s); R = ys.length;
         for(const y of ys){ const C = chainAt(LA(y, d), y), Ly = sample(C, 1)[2], u = UW(Ly, v); const [x, z] = sample(C, u); pos.push(x, y, z); } }   // ends 8 mm from the wing's rear edge on every row
@@ -184,7 +189,7 @@ export default H => {
       const pos = [], idx = [];
       for(let i=0;i<n2;i++){ const a = L2[(i - 1 + n2) % n2], b = L2[(i + 1) % n2], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
         const nx = ty/tl, ny = -tx/tl, P = L2[i];                                            // inward normal of the clockwise loop
-        pos.push(...map(P[0], P[1]), ...map(P[0] + 1.2*nx, P[1] + 1.2*ny)); }
+        pos.push(...map(P[0], P[1]), ...map(P[0] + 2*nx, P[1] + 2*ny)); }
       for(let i=0;i<n2;i++){ const o = 2*i, o2 = 2*((i + 1) % n2); idx.push(o, o2, o + 1, o2, o2 + 1, o + 1); }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals();
       SG.add(new THREE.Mesh(ge, smoke)); }
