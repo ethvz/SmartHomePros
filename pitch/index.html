@@ -1979,7 +1979,8 @@ html #stage #screen>#p-home:is(.pbg,.pbg-go){transition:opacity .32s ease!import
 /* About / Videos / Yard Sign pill: sliding highlight, stays put between its pages */
 #homeX{--hxi:0}
 #homeX .hxi{position:absolute;left:5px;top:5px;width:72px;height:44px;border-radius:22px;background:rgba(5,229,175,.16);transform:translateX(calc(var(--hxi)*74px));transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .25s;opacity:0;pointer-events:none}
-#bar.hx-ctr #homeX .hxi{opacity:1}
+#bar.hx-own #homeX .hxi{opacity:1}
+#bar.hx-own #prodBtn{display:none!important}
 #bar #homeX .bbtn.on{background-color:transparent!important}
 #bar #homeX .bbtn{position:relative;z-index:1}
 
@@ -4893,7 +4894,7 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-vlf]'); i
 { const HX=['about','videos','sign'];
   const _bf=barFor; barFor=function(p){ _bf(p); const bar=$('#bar'), hx=$('#homeX'); if(!hx) return;
     const show=p==='home'||HX.includes(p); bar.classList.toggle('hx-show',show);
-    requestAnimationFrame(()=>bar.classList.toggle('hx-ctr',HX.includes(p)));
+    bar.classList.toggle('hx-own',HX.includes(p));   /* (its own pages: it stays where Home has it, bottom right, and All Products goes) */
     $$('#homeX [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p)); }; }
 
 IP.nrg='<path d="M13 2.5L5.5 13.5H11L10 21.5l8-11.5h-5.5z"/>';
