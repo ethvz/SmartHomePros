@@ -29,8 +29,13 @@ INIT = r"""(() => { if (window !== top) return;
   const sig = () => {
     const rs = [...document.querySelectorAll('.shpn-rail')].filter(r => { const cs = getComputedStyle(r); const b = r.getBoundingClientRect();
       return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01 && b.width > 0 && b.right > 1; });
+    const R = v => Math.round(v), bx = e => { const q = e.getBoundingClientRect(); return [R(q.left), R(q.top), R(q.width), R(q.height)].join(','); };
+    // the bar's own controls that live outside it: hide / show (in the bar's top spot when open) and the corner menu button (bar hidden)
+    const out = (sel) => [...document.querySelectorAll(sel)].filter(e => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01 && e.getBoundingClientRect().width > 0; }).map(bx).join(' + ') || 'none';
+    const ctl = { toggle: out(':is(body, html) > .shpn-rtg:not(.shpn-rbk)'), menu: out(':is(body, html) > .shpn-rmn') };
+    if (rs.length === 0) return { bars: 0, ctl };
     if (rs.length !== 1) return { bars: rs.length };
-    const r = rs[0], R = v => Math.round(v), bx = e => { const q = e.getBoundingClientRect(); return [R(q.left), R(q.top), R(q.width), R(q.height)].join(','); };
+    const r = rs[0];
     const items = {};
     r.querySelectorAll('.shpn-rtop > *, .shpn-rapps .shpn-ra, .shpn-rbot > *').forEach(e => {
       if (e.classList.contains('shpn-rdl') || /\bpressed\b/.test(e.className) || e.getBoundingClientRect().height === 0) return;
@@ -42,7 +47,7 @@ INIT = r"""(() => { if (window !== top) return;
       font = cs.fontWeight + ' ' + cs.fontSize + (ok ? '' : ' NOT-LOADED'); }
     // the labels as drawn: the same weight can come from a different font file in each app (thin in one, bold in another)
     r.querySelectorAll('.shpn-rapps .shpn-ra .shpn-rn').forEach(e => { const q = e.getBoundingClientRect(); if (q.height) items['label:' + e.textContent] = (Math.round(q.width * 4) / 4) + 'w'; });
-    return { bars: 1, rail: bx(r), items, font, rz: getComputedStyle(document.documentElement).getPropertyValue('--shpn-rz').trim() || '1' };
+    return { bars: 1, ctl, rail: bx(r), items, font, rz: getComputedStyle(document.documentElement).getPropertyValue('--shpn-rz').trim() || '1' };
   };
   const t0 = performance.now(); let n = 0;
   const tick = () => { n++; try { window.__rcFrame && window.__rcFrame(JSON.stringify({ page, t: Math.round(performance.now() - t0), s: sig() })); } catch (e) {}
@@ -57,8 +62,11 @@ def free_port():
 
 
 def diff(ref, s):
+    if ref.get('bars') == 0:   # (bar hidden: no bar, and its show button and corner menu button in the same spots)
+        if s.get('bars') != 0: return 'the hidden bar shows (%s)' % s.get('bars')
+        return '; '.join('%s at %s (should be %s)' % (k, s['ctl'].get(k), v) for k, v in ref['ctl'].items() if s['ctl'].get(k) != v)
     if s.get('bars') != 1: return 'no bar on screen' if not s.get('bars') else '%d bars on screen at once' % s['bars']
-    out = []
+    out = ['%s at %s (should be %s)' % (k, s['ctl'].get(k), v) for k, v in ref['ctl'].items() if s['ctl'].get(k) != v]
     if s['rail'] != ref['rail']: out.append('bar box %s (should be %s)' % (s['rail'], ref['rail']))
     if s['font'] != ref['font']: out.append('labels %s (should be %s)' % (s['font'] or 'none', ref['font']))
     if s['rz'] != ref['rz']: out.append('zoom %s (should be %s)' % (s['rz'], ref['rz']))
@@ -86,7 +94,7 @@ def main():
         time.sleep(0.6)
         with sync_playwright() as pw:
             br = pw.webkit.launch()
-            for (w, h) in (QUICK if quick else SIZES):
+            for (w, h, mode) in [(w, h, m) for (w, h) in (QUICK if quick else SIZES) for m in ('on', 'off')]:
                 c = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, service_workers='block',
                                    user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
                 frames = []
@@ -94,20 +102,20 @@ def main():
                 p = c.new_page()
                 errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
                 p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(2500)
-                p.evaluate("()=>{localStorage.setItem('shpc_dlsig','x');localStorage.setItem('shpc_a2hs','1');localStorage.setItem('shpc_rail','on');localStorage.setItem('shpc_autodl','0')}")
+                p.evaluate("()=>{localStorage.setItem('shpc_dlsig','x');localStorage.setItem('shpc_a2hs','1');localStorage.setItem('shpc_rail','%s');localStorage.setItem('shpc_autodl','0')}" % mode)
                 # warm every page once so each has saved its layout for this size (a first-ever visit has nothing to copy)
                 for u in ['pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art']:
                     p.goto(B + u); p.wait_for_timeout(3000)
                 c.add_init_script(INIT)
                 p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(3000)
                 ref = json.loads(json.dumps(p.evaluate('() => window.__rcSig()')))
-                if ref.get('bars') != 1:
-                    fails.append('%dx%d: no bar on the Dashboard to compare with' % (w, h)); c.close(); continue
+                if ref.get('bars') != (1 if mode == 'on' else 0):
+                    fails.append('%dx%d bar %s: the Dashboard has no bar to compare with' % (w, h, mode)); c.close(); continue
                 frames.clear()
                 bad = []
                 for tgt in ROUTE:
                     sel = '.shpn-rhome' if tgt == 'home' else '[data-ra="%s"]' % tgt
-                    ok = p.evaluate("(s)=>{const e=document.querySelector('body > .shpn-rail '+s); if(!e) return false; e.click(); return true}", sel)
+                    ok = p.evaluate("(s)=>{const e=document.querySelector('body > .shpn-rail '+s); if(!e) return false; e.click(); return true}", sel)   # (works with the bar hidden too: a scripted tap)
                     if not ok: bad.append('could not tap %s' % tgt); break
                     p.wait_for_timeout(3200)
                     if ('/%s/' % tgt) not in p.url and not (tgt == 'home' and '/pitch/' not in p.url and '/recruit/' not in p.url):
@@ -115,22 +123,22 @@ def main():
                 for f in frames:
                     d = diff(ref, f['s'])
                     if d: bad.append('%s +%dms: %s' % (f['page'], f['t'], d))
-                refs[(w, h)] = ref
+                refs[(w, h, mode)] = ref
                 # turning the iPad on each page: once settled, the bar matches the other orientation's bar exactly
-                if (h, w) in refs:
+                if (h, w, mode) in refs:
                     for u in ['index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art']:
                         p.goto(B + u); p.wait_for_timeout(2500)
-                        for (vw, vh, rr) in [(h, w, refs[(h, w)]), (w, h, ref)]:
+                        for (vw, vh, rr) in [(h, w, refs[(h, w, mode)]), (w, h, ref)]:
                             p.set_viewport_size({'width': vw, 'height': vh}); p.wait_for_timeout(1400)
                             d = diff(rr, p.evaluate('() => window.__rcSig()'))
                             if d: bad.append('%s turned to %dx%d: %s' % (u.split('/')[0].split('?')[0] or 'home', vw, vh, d))
                 pages = sorted(set(f['page'] for f in frames))
-                print('%dx%d: %d frames over %s, %s' % (w, h, len(frames), '/'.join(pages), 'OK' if not bad else '%d bad' % len(bad)))
+                print('%dx%d bar %s: %d frames over %s, %s' % (w, h, mode, len(frames), '/'.join(pages), 'OK' if not bad else '%d bad' % len(bad)))
                 seen = set()
                 for b in bad:
                     k = b.split(': ', 1)[-1]
                     if k in seen: continue
-                    seen.add(k); fails.append('%dx%d %s' % (w, h, b))
+                    seen.add(k); fails.append('%dx%d bar %s: %s' % (w, h, mode, b))
                 for e in errs[:3]: print('  page error:', e)
                 c.close()
             br.close()

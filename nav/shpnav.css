@@ -791,12 +791,15 @@ html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /*
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }
 html.shp-duo-out.shpn-pitch #barlogo { transform-origin: left center; }
 
-/* iPhone Duo, open and held sideways, and the upright iPhone's menu bar (html.shpn-rlist): the apps, Contacts and Calendar scroll under the
-   Dashboard, 3 at a time (duoList sets the height), fading at both ends; everywhere else the list is just part of the column */
+/* a bar too short for every microapp button (and the upright iPhone's menu bar) (html.shpn-rlist): the apps, Contacts, Calendar and Forum
+   scroll under the Dashboard, as many at a time as fit (duoZoom / duoList set the height), fading at the ends with more; otherwise the list
+   is just part of the column */
 .shpn-rscr { display: contents; }
-html.shpn-rlist .shpn-rscr { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; align-self: stretch; box-sizing: border-box; padding: 14px 0;
+html.shpn-rlist .shpn-rscr { height: var(--shpn-rsh, auto); display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; align-self: stretch; box-sizing: border-box; padding: 14px 0;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+  --fu: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); }
+/* the fade only at an end with more to scroll to (shpn-rsu: more above, shpn-rsd: more below) */
+html.shpn-rlist .shpn-rscr.shpn-rsu { --fu: 26px; } html.shpn-rlist .shpn-rscr.shpn-rsd { --fd: 26px; }
 html.shpn-rlist .shpn-rscr::-webkit-scrollbar { display: none; }
 html.shpn-rlist .shpn-rscr > * { flex: none; }
 /* a thin line under the Dashboard, on every bar (column or scrolling list) */
@@ -871,3 +874,42 @@ html.shp-duo.shpn-recruit .shpn-rlg svg, html.shp-duo.shpn-recruit body > .shpn-
 .shpn-zout svg { width: 20px; height: 20px; stroke: rgb(5, 229, 175); }
 .shpn-zout.on { opacity: 1; translate: -50% 0; scale: 1; pointer-events: auto; }
 .shpn-zout:active { scale: .96; }
+
+/* ======================= Dec 9 2026: hide / show at the top of the bar, the menu under Settings =======================
+   Bar open: the hide / show button sits in the bar's top spot (.shpn-rsp keeps its room; the button itself is fixed so it stays put
+   while the bar slides away) and shrinks with the bar's buttons (--shpn-rz); the menu button is the last one at the bottom, under
+   Settings (.shpn-rmb). Bar hidden: the menu button sits in the bottom left corner, level with the Vivint wordmark, which steps right
+   of it (.shpn-rmn). The upright iPhone's menu bar keeps its menu / X at the top (.shpn-rmt). */
+html:not(.shpn-hasrail) .shpn-rsp, html:not(.shpn-hasrail) .shpn-rmb, html.shpn-hasrail .shpn-rail .shpn-rmt { display: none !important; }
+/* (its size never animates: the bar measures itself unzoomed for a moment, nav/shpnav.js duoZoom, and a transition would show that) */
+html.shpn-railon .shpn-rtg:not(.shpn-rbk) { left: calc((var(--shpn-rw) - 44px) / 2 + env(safe-area-inset-left, 0px)); top: var(--shpn-rt); width: 44px !important; height: 44px !important;
+  scale: var(--shpn-rz, 1); transform-origin: 50% 0; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  opacity: 1 !important; pointer-events: auto !important; clip-path: none !important; }
+html.shpn-railon .shpn-rtg:not(.shpn-rbk) svg { width: 21px !important; height: 21px !important; }
+html.shpn-railon .shpn-rtg:not(.shpn-rbk):active { background: rgba(255, 255, 255, .14) !important; }
+html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) { transition: left .38s var(--shpn-e), top .38s var(--shpn-e), background-color .25s ease, box-shadow .25s ease, transform .3s var(--shpn-e), clip-path .01s linear .19s; }
+/* (iPhone Duo: the button is zoomed by --shpn-dz, which also zooms its left / top, and the bar's buttons by the same amount) */
+html.shp-duo-in.shpn-railon body > .shpn-rtg:not(.shpn-rbk) { left: calc((var(--shpn-rw) / var(--shpn-dz, 1) - 44px) / 2); top: calc(var(--shpn-rt) / var(--shpn-dz, 1)); scale: 1; }
+.shpn-rmn { display: none; }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { display: grid; place-items: center; position: fixed; z-index: 99991; left: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; clip-path: inset(-40px); transition: opacity .15s ease; }
+html.shpn-hasrail .shpn-rmn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
+html.shpn-hasrail .shpn-rmn svg.shpn-mx { width: 21px; height: 21px; }
+html.shpn-hasrail .shpn-rmn:active, html.shpn-hasrail .shpn-rmn.pressed { opacity: .6; }
+html.shpn-hasrail .shpn-rmn:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
+html.shpn-hasrail:is(.shpn-open, :has(body.menu)) .shpn-rmn { pointer-events: none !important; clip-path: inset(-40px -40px -40px calc(100% + 40px)); transition: clip-path .01s linear .02s !important; }
+html.shpn-rpre body > .shpn-rmn { visibility: hidden; }
+html.shp-duo-in body > .shpn-rmn { zoom: var(--shpn-dz, 1); }
+/* its middle on the footer line, in every app from the first frame: where Fast Pitch draws its Vivint wordmark, 34 design px up from the
+   bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
+   its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */
+html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { bottom: auto; top: calc((100dvh - (12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032)) / var(--shpn-dz, 1) - 22px); }
+@media (orientation: portrait) { html.shpn-hasrail:not(.shpn-railon) .shpn-rmn { top: calc((100dvh - (32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376)) / var(--shpn-dz, 1) - 22px); } }
+html.shp-duo-in { --shpn-lk: 1.4; }
+/* the wordmark steps right of the button: Fast Recruit's (the bar's own), Fast Pitch's footer one (Pitch's fit, --fpLgL) */
+html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
+
+/* a scrolling list sits in the middle of the room between the top and bottom buttons (--shpn-ray, nav/shpnav.js duoZoom; set only while
+   the buttons are full size), not of the screen: the bottom group is taller */
+html.shpn-hasrail.shpn-rlist .shpn-rapps { top: var(--shpn-ray, 50%); }

@@ -47,15 +47,15 @@ On `main` everything ships and auto-pushes as described below.
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
   The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
-  the left edge. Top: hamburger (this page's menu), back (only when there is somewhere to go back to: the exact last place, see
-  below). Centred: Dashboard, then the four apps, Contacts and Calendar in one order (`shpc_order.rail`; the apps keep the Dashboard tiles' order
-  `shpc_order.apps` among their spots, shared both ways). Hold an icon 2 s for edit mode (`shpn-redit`): the icons wiggle, drag to reorder, the - in each corner takes it off the bar (`shpc_order.railoff`); a tap elsewhere ends it. More (three dots, last, fixed) lists what was taken off: tap to open, + to put back, Edit bar. A thin line sits under Dashboard on every bar (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
+  the left edge. Top: hide/show (the side-panel icon, fixed in the bar's top spot `.shpn-rsp`), back (only when there is somewhere to go back to: the exact last place, see
+  below). Centred: the page buttons (Dashboard to More; the microapp buttons are the ones between them): Dashboard, then the four apps, Contacts and Calendar in one order (`shpc_order.rail`; the apps keep the Dashboard tiles' order
+  `shpc_order.apps` among their spots, shared both ways). Hold an icon 2 s for edit mode (`shpn-redit`): the icons wiggle, drag to reorder, the - in each corner takes it off the bar (`shpc_order.railoff`); a tap elsewhere ends it. More (three dots, last, fixed) lists what was taken off: tap to open, + to put back, Edit bar. Buttons stay full size: when the microapp buttons don't all fit between the top and bottom buttons, they scroll in a list showing as many as fit (min 2, `duoZoom`/`duoList`, `--shpn-rsh` height, `--shpn-ray` centred in the free room), fading only at an end with more; only a screen too short for 2 shrinks them (`--shpn-rz`). A thin line sits under Dashboard on every bar (all the same icon + name look; Contacts / Calendar open the Dashboard's own pages over the
   app through the embed frame, `index.html?embed=calls|cal`, and light up while open; tap again to close). Bottom: the Notifications bell
   (count of new announcements + new What's new entries from `shpc_annn`; opens Notifications, `embed=ann` / `shpcAnn` / `shpcNotif(tab)`), then your photo
-  = Settings (one button: the account row at the top of Settings opens Account settings). On the Dashboard the bar replaces the header's
-  menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. The Dashboard's menu opens from the bar only: with the bar hidden the header shows no menu button (`html.shpn-home.shpn-hasrail .hbm`); phones keep theirs. Hide/show is a glass bubble just outside the
-  bar's top right. Hidden, the app is
-  full width again with a row top left: show, a Back pill, then the Vivint wordmark (`.shpn-rlg`: the app's home, then the Dashboard).
+  = Settings (one button: the account row at the top of Settings opens Account settings), then the hamburger (this page's menu, `.shpn-rmb`). On the Dashboard the bar replaces the header's
+  menu, bell, gear and photo, and its Contacts / Calendar / bell open the Dashboard's pages in place. The Dashboard's menu opens from the bar only: with the bar hidden the header shows no menu button (`html.shpn-home.shpn-hasrail .hbm`); phones keep theirs. Hidden, the app is
+  full width again: top left the show button (glass) and Back; bottom left the hamburger (`.shpn-rmn`, on the footer line where Fast Pitch
+  draws its wordmark, pure CSS from the screen size) with the Vivint wordmark right of it (Recruit `.shpn-rlg`, Pitch's own `#barlogo` via `--fpLgL`; the Dashboard has no wordmark there).
   Back steps through the exact places you were: in the app first (Pitch `fpCanBack`/`fpBack`: Products card, 3D close-up, Why We Win proof,
   compare brand, tabs, pages, 3D -> tiles; Recruit `FRNAV`: overlays, pages, section jumps), then across apps: each app notes its place
   (`shpn_last`, Pitch `fpHere()` -> `#go=`) and arriving adds it to `shpn_trail` (sessionStorage). Every Vivint logo goes straight to the
@@ -161,7 +161,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 ## Side bar guard (never regress)
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
-on every frame of every app switch, in both orientations: same box, same button spots, same label font file, same zoom, never missing.
+on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
 - `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes; `--quick` = 1180x820 + 820x1180). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it

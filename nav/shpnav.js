@@ -615,7 +615,8 @@
   }
   /* clip-path start: the card opens out of the hamburger */
   function fromBurger(card) {
-    var bb = APP === 'home' ? document.querySelector('.brand .hbm') : H.classList.contains('shpn-railon') && rail ? rail.querySelector('.shpn-rmenu') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
+    var bb = H.classList.contains('shpn-hasrail') ? (H.classList.contains('shpn-railon') && rail ? rail.querySelector('.shpn-rmb') : document.querySelector('body > .shpn-rmn'))
+      : APP === 'home' ? document.querySelector('.brand .hbm') : corner && corner.querySelector('.shpn-burger'); if (!bb) return;
     var b = bb.getBoundingClientRect(), r = card.getBoundingClientRect();
     if (!r.width) return;
     card.style.setProperty('--ct', Math.max(0, b.top - r.top) + 'px'); card.style.setProperty('--cl', Math.max(0, b.left - r.left) + 'px');
@@ -924,59 +925,74 @@
   }
   /* a copy of the bar for the next app page to draw before its first frame (the shprail script in each app page) */
   function railCache() {
-    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), dl = rail.querySelector('.shpn-rdl');
+    if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), mn = document.querySelector('body > .shpn-rmn'), dl = rail.querySelector('.shpn-rdl');
     if (dl) { var don = ['home', 'pitch', 'recruit'].filter(function (a) { try { return localStorage.getItem('shpc_rdl_' + a) === '1'; } catch (e) { return false; } }).join(' ');
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
-  /* the bar's buttons fit the screen's height (--shpn-rz, from 70% up): an iPad keeps them at 100% when there is room; the opened
-     iPhone Duo makes them up to 15% bigger (and its floating show / Back / Vivint row too: --shpn-dz). A short screen (the Duo
-     held sideways) shrinks them instead of letting the bell run into Calendar */
+  /* the bar's buttons keep their full size (the opened iPhone Duo makes them up to 15% bigger, and its floating show / Back / Vivint row
+     too: --shpn-dz). The page buttons (Dashboard to More) are centred; when the microapp buttons between them do not all fit between the
+     top and bottom buttons, they scroll in a list (html.shpn-rlist) that shows as many as fit, never fewer than 2, fading at its ends.
+     Only a screen too short for even 2 shrinks the buttons (--shpn-rz, down to 70%) */
   function duoZoom() {
     var di = duoIn();
     if (!rail) { H.style.removeProperty('--shpn-dz'); H.style.removeProperty('--shpn-rz'); return; }
     /* always measured at full size (the zoom lifted for the measuring, inside this one task, so nothing paints): measuring the
        zoomed bar and dividing gave 0.890 in one app and 0.891 in another after turning the iPad, a 1px shift (railcheck) */
     var z0 = H.style.getPropertyValue('--shpn-rz'); if (z0) H.style.removeProperty('--shpn-rz');
-    var cur = 1, h = function (s) { var e = rail.querySelector(s); return e ? e.getBoundingClientRect().height / cur : 0; };
-    duoList();
-    var ap = rail.querySelector('.shpn-rapps'), tp = rail.querySelector('.shpn-rtop'), bt = rail.querySelector('.shpn-rbot');
-    var n = h('.shpn-rapps'); if (!n || !tp || !bt) { if (z0) H.style.setProperty('--shpn-rz', z0); return; }
-    /* the apps stay centred; the bell sits as far below Calendar as each app's icon sits below the name above it (and the
-       back button as far above Dashboard), so the bar reads as one even column */
-    var vis = function (e) { return e && e.getBoundingClientRect().height > 0; }, A = [].slice.call(ap.children).filter(function (e) { return vis(e) && !e.classList.contains('shpn-rmore'); }), g = 14;   /* (Dashboard to the list: not More, at the end) */
-    if (A.length > 1) { var i1 = A[1].querySelector('svg'); if (i1) g = (i1.getBoundingClientRect().top - A[0].getBoundingClientRect().bottom) / cur; }
-    var off = function (box) { var e = [].slice.call(box.children).filter(function (x) { return vis(x) && !x.classList.contains('shpn-rdl'); }), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(); return (box === bt ? q.top - r.top : r.bottom - q.bottom) / cur; };
-    var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2;
+    var ap = rail.querySelector('.shpn-rapps'), tp = rail.querySelector('.shpn-rtop'), bt = rail.querySelector('.shpn-rbot'), sc = rail.querySelector('.shpn-rscr');
+    if (!ap || !tp || !bt) { if (z0) H.style.setProperty('--shpn-rz', z0); return; }
+    var vis = function (e) { return e && e.getBoundingClientRect().height > 0; };
+    /* how far the buttons may grow (>1) or must shrink (<1) for the page buttons, as laid out now, to fit */
+    var g = 14, off = function (box) { var e = [].slice.call(box.children).filter(function (x) { return vis(x) && !x.classList.contains('shpn-rdl'); }), k = box === bt ? e[0] : e[e.length - 1], sv = k && k.querySelector('svg'); if (!sv) return 0; var r = k.getBoundingClientRect(), q = sv.getBoundingClientRect(), u = r.height ? k.offsetHeight / r.height : 1;   /* (unscaled: the Dashboard shrinks its unused Back away) */
+      return box === bt ? (q.top - r.top) * u : (r.bottom - q.bottom) * u; };
     /* the download button floats above the bell (nav/shpnav.css): its spot (48 + the 10 gap, its ring 4 in) is always counted, shown
        or not, so the bar is the same size in every app and never re-fits when an app has something to download */
-    var DL = bt.querySelector('.shpn-rdl') ? 58 : 0, ob = DL ? 4 : off(bt);
-    var zb = (H2 - (innerHeight - br.bottom)) / (n / 2 + Math.max(0, g - ob) + br.height / cur + DL), zt = (H2 - tr.top) / (n / 2 + Math.max(0, g - off(tp)) + tr.height / cur);
-    var f = Math.max(.7, Math.min(di ? 1.15 : 1, zb, zt)), z = f.toFixed(3);
+    var tr = tp.getBoundingClientRect(), br = bt.getBoundingClientRect(), H2 = innerHeight / 2, DL = bt.querySelector('.shpn-rdl') ? 58 : 0,
+      gT = Math.max(0, g - off(tp)), gB = Math.max(0, g - (DL ? 4 : off(bt))), lo = tr.bottom + gT, hi = br.top - DL - gB;
+    /* the page buttons stay centred on the screen, the bell as far below the last one as each app's icon sits below the name above it
+       (and the back button as far above Dashboard): how far the buttons may grow (>1) or must shrink (<1) for that to fit */
+    var fit = function () { var n = ap.getBoundingClientRect().height; return n ? Math.min((H2 - (innerHeight - br.bottom)) / (n / 2 + gB + br.height + DL), (H2 - tr.top) / (n / 2 + gT + tr.height)) : 0; };
+    var cnt = sc ? [].slice.call(sc.children).filter(function (e) { return e.classList.contains('shpn-ra') && getComputedStyle(e).display !== 'none'; }).length : 0;
+    duoList(0); var f = fit(), k = 0, ay = '';
+    if (f < 1 && cnt > 2) {
+      /* too many to show at once: the list shows as many as fit at full size in the room between the top and bottom buttons (centred
+         in that room, --shpn-ray); with no room for even 2, 2 and every button shrinks (centred on the screen) */
+      for (k = cnt - 1; k >= 2; k--) { duoList(k); var n = ap.getBoundingClientRect().height; if (n <= hi - lo) { f = 1; ay = Math.round(lo + (hi - lo) / 2) + 'px'; break; } }
+      if (k < 2) { duoList(2); f = fit(); }
+    }
+    if (H.style.getPropertyValue('--shpn-ray') !== ay) { if (ay) H.style.setProperty('--shpn-ray', ay); else H.style.removeProperty('--shpn-ray'); }
+    f = Math.max(.7, Math.min(di ? 1.15 : 1, f || 1)); var z = f.toFixed(3);
     if (z === '1.000') { if (H.style.getPropertyValue('--shpn-rz')) H.style.removeProperty('--shpn-rz'); } else if (H.style.getPropertyValue('--shpn-rz') !== z) H.style.setProperty('--shpn-rz', z);
     var d = di ? Math.max(1, f).toFixed(3) : '';
     if (!d) { if (H.style.getPropertyValue('--shpn-dz')) H.style.removeProperty('--shpn-dz'); } else if (H.style.getPropertyValue('--shpn-dz') !== d) H.style.setProperty('--shpn-dz', d);
   }
-  /* iPhone Duo, open and held sideways: the four apps, Contacts and Calendar scroll in a list under the Dashboard, 3 at a time, fading out at its
-     top and bottom; it opens with this app's own button in view */
-  /* (the upright iPhone's menu bar works the same way, Dec 5 2026) */
-  function listMode() { return (duoIn() && innerWidth > innerHeight) || (!railWanted() && matchMedia('(orientation: portrait) and (max-width: 599px)').matches); }
-  function duoList() {
+  /* the microapp buttons in a scrolling list under the Dashboard, k at a time (k 0: one column, every button showing), fading at whichever
+     end has more to scroll to; it opens with this app's own button in view. With no k: the upright iPhone's menu bar, 3 at a time */
+  function listMode() { return !railWanted() && matchMedia('(orientation: portrait) and (max-width: 599px)').matches; }
+  function rEnds(sc) { var t = sc.scrollTop > 1, b = sc.scrollTop < sc.scrollHeight - sc.clientHeight - 1;
+    if (sc.classList.contains('shpn-rsu') !== t) sc.classList.toggle('shpn-rsu', t); if (sc.classList.contains('shpn-rsd') !== b) sc.classList.toggle('shpn-rsd', b); }
+  function duoList(k) {
     var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return;
-    var lm = listMode(); if (H.classList.contains('shpn-rlist') !== lm) H.classList.toggle('shpn-rlist', lm);
-    if (!lm) { if (sc.style.height) sc.style.height = ''; sc.__dl = 0; return; }   /* (Duo upright / iPads: there is room for all of them) */
-    var it = [].slice.call(sc.children).filter(function (e) { return e.offsetHeight; }); if (it.length < 4) { sc.style.height = ''; return; }
+    if (k === undefined) k = listMode() ? 3 : 0;
+    if (!sc.__ends) { sc.__ends = 1; sc.addEventListener('scroll', function () { rEnds(sc); }, { passive: true }); }
+    var it = [].slice.call(sc.children).filter(function (e) { return e.classList.contains('shpn-ra') && getComputedStyle(e).display !== 'none'; });
+    var lm = k > 0 && it.length > k; if (H.classList.contains('shpn-rlist') !== lm) H.classList.toggle('shpn-rlist', lm);
+    if (sc.style.height) sc.style.height = '';
+    if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
+    /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * 3 + g * 2 + pd * 2 + 'px'; if (sc.style.height !== hh) sc.style.height = hh;
+    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
+    rEnds(sc);
   }
   /* the live bar's layout at this width, for the apps' first-frame copy (the inline shprail script): list or column, the list's
      height and the button size. Without it the copy showed every button for a moment before the Duo's list took over */
   function railGeo() {
     if (APP === 'home' || !TOPWIN || !rail) return;
-    var sc = rail.querySelector('.shpn-rscr'), g = { l: H.classList.contains('shpn-rlist') ? 1 : 0, rz: H.style.getPropertyValue('--shpn-rz'), dz: H.style.getPropertyValue('--shpn-dz'), sh: sc ? sc.style.height : '' };
+    var sc = rail.querySelector('.shpn-rscr'), g = { l: H.classList.contains('shpn-rlist') ? 1 : 0, ay: H.style.getPropertyValue('--shpn-ray'), rz: H.style.getPropertyValue('--shpn-rz'), dz: H.style.getPropertyValue('--shpn-dz'), sh: H.style.getPropertyValue('--shpn-rsh') };
     try { var m = JSON.parse(localStorage.getItem('shpc_railz') || '{}') || {}; if (JSON.stringify(m[innerWidth]) === JSON.stringify(g)) return;
       m[innerWidth] = g; var k = Object.keys(m); if (k.length > 8) delete m[k[0]]; localStorage.setItem('shpc_railz', JSON.stringify(m)); } catch (e) {}
   }
@@ -1218,11 +1234,14 @@
     rail = document.createElement('nav'); rail.className = 'shpn-rail'; rail.setAttribute('aria-label', 'Smart Home Pros');
     var btn = function (cls, label, inner) { return '<button type="button" class="shpn-rb ' + cls + '" aria-label="' + label + '">' + inner + '</button>'; };
     var G = railGate();
-    rail.innerHTML = '<div class="shpn-rtop">' + btn('shpn-rmenu', 'Menu', IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" '))   /* (an X while a menu is open: tap it to close) */
+    var MN = IC.burger + IC.x.replace('<svg ', '<svg class="shpn-mx" ');   /* (an X while a menu is open: tap it to close) */
+    /* iPads (Dec 9 2026): the hide / show button takes the top spot (.shpn-rsp, the button itself sits over it, fixed) and the menu
+       button sits at the bottom, under Settings (.shpn-rmb); the upright iPhone's menu bar keeps its menu (X) at the top (.shpn-rmt) */
+    rail.innerHTML = '<div class="shpn-rtop"><i class="shpn-rsp" aria-hidden="true"></i>' + btn('shpn-rmenu shpn-rmt', 'Menu', MN)
       + btn('shpn-rback', 'Back', RI.back) + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button></div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + btn('shpn-rann', 'Notifications', RI.ann + '<i class="shpn-rbdg"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + btn('shpn-rmenu shpn-rmb', 'Menu', MN) + '</div>';   /* announcements right above Settings */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1234,8 +1253,11 @@
     /* and right of it the Vivint wordmark: this app's home page (already there: the Dashboard) */
     var rlg = document.createElement('button'); rlg.type = 'button'; rlg.className = 'shpn-rlg'; rlg.setAttribute('aria-label', 'Dashboard'); rlg.innerHTML = (DUO && APP !== 'recruit' ? LOGO.replace('viewBox="20 4 1620 380"', 'viewBox="1296 38 352 350"') : LOGO).replace('class="lg"', 'class="shpn-wm"');   /* (iPhone Duo: just the Vivint house icon) */   /* (not .lg: Fast Pitch paints a dark tile behind .lg) */
     document.body.appendChild(rlg); press(rlg); rlg.addEventListener('click', function (e) { e.stopPropagation(); close(); railHome(); });
+    /* bar hidden: the menu button in the bottom left corner, left of (and level with) the Vivint wordmark (Dec 9 2026) */
+    var rmn = document.createElement('button'); rmn.type = 'button'; rmn.className = 'shpn-rmenu shpn-rmn'; rmn.setAttribute('aria-label', 'Menu'); rmn.innerHTML = MN;
+    document.body.appendChild(rmn); press(rmn); rmn.addEventListener('click', function (e) { e.stopPropagation(); railMenu(); });
     [].forEach.call(rail.querySelectorAll('button, a'), press); press(railTg);
-    railTg.addEventListener('click', function (e) { e.stopPropagation(); railToggle(); });
+    railTg.addEventListener('click', function (e) { e.stopPropagation(); close(); railToggle(); });
     rail.addEventListener('click', function (e) {
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
