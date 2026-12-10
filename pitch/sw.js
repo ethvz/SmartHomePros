@@ -9,6 +9,7 @@ const SCOPE = self.registration.scope;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('fp-')) await caches.delete(k);
+  try { await (await caches.open(CACHE)).delete(SCOPE + 'offline.json', { ignoreSearch: true }); } catch (err) {}   // (a stale saved list)
   await self.clients.claim();
 })()));
 
@@ -55,6 +56,8 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  /* the offline list is always the network's (never a saved copy): a stale one made a saved app look out of date, and download again and again */
+  if (bare(req.url) === SCOPE + 'offline.json') return;
   if (isPage(req)) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
@@ -113,12 +116,13 @@ async function status() {
   if (running && prog) return post({ type: 'progress', n: prog.n, N: prog.N });
   try {
     const c = await caches.open(CACHE); const done = await (await c.match(SCOPE + '__offline'))?.text();
-    let n = 0, N = 0;
+    let n = 0, N = 0, v = null;
     try {
-      const { files, h } = await list(), m = await c.match(SCOPE + '__hashes'), got = m ? await m.json() : {};
+      const L = await list(), { files, h } = L; v = L.v;
+      const m = await c.match(SCOPE + '__hashes'), got = m ? await m.json() : {};
       N = files.length + 1; for (const u of [SCOPE, ...files]) if (h[u] && got[u === SCOPE ? SCOPE : bare(u)] === h[u]) n++;
     } catch (err) {}
-    await post({ type: 'status', done: done || null, n, N });
+    await post({ type: 'status', done: done || null, n, N, v });
   } catch (err) { await post({ type: 'status', done: null }); }
 }
 async function download() {

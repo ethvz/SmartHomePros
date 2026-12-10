@@ -1363,16 +1363,17 @@
     function pSt() { if (P.st === 'busy') return; P.st = P.have ? (latest != null && String(latest) !== P.have ? 'update' : 'ready') : (P.st === 'error' ? 'error' : 'idle'); }
     dlMsg = function (d) { d = d || {};
       if (d.t === 'dlp') { R.done = d.done || 0; R.total = d.total || R.total; R.st = d.busy ? 'busy' : d.ready ? 'ready' : R.st === 'busy' ? 'error' : 'idle'; }
-      else if (d.type === 'status') { P.have = d.done || null; if (d.N) { P.n = d.n || 0; P.N = d.N; } if (P.st === 'busy') P.st = ''; pSt(); }
+      else if (d.type === 'status') { P.have = d.done || null; if (d.v != null) latest = d.v;   /* (the helper's own fresh read of the list wins) */
+        if (d.N) { P.n = d.n || 0; P.N = d.N; } if (P.st === 'busy') P.st = ''; pSt(); }
       else if (d.type === 'progress') { P.st = 'busy'; P.n = d.n || 0; P.N = d.N || P.N; }
-      else if (d.type === 'done') { P.have = String(d.v); if (latest == null) latest = d.v; P.n = P.N; P.st = ''; pSt(); }
+      else if (d.type === 'done') { P.have = String(d.v); latest = d.v;   /* (it just read the list fresh: what it saved is current) */ P.n = P.N; P.st = ''; pSt(); }
       else if (d.type === 'error') { P.st = 'error'; }
       else return;
       emit();
     };
     function refresh() {
       if (!OK || T) return;
-      fetch(ROOT + 'pitch/offline.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { latest = j.v; if (!P.N) P.N = j.files.length + 1; if (P.st) { pSt(); emit(); } }).catch(function () {});
+      fetch(ROOT + 'pitch/offline.json?t=' + Date.now(), { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { if (latest == null) latest = j.v; if (!P.N) P.N = j.files.length + 1; if (P.st) { pSt(); emit(); } }).catch(function () {});
       ['pitch', 'recruit'].forEach(function (k) {   /* ask each app's saved copy; an app never opened here has none yet */
         navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
           if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' });
