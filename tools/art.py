@@ -29,12 +29,12 @@ def files_under(d):
 
 
 # one artifact version holds at most 256 MiB, so the heaviest videos stay on GitHub Pages only: in the artifact the outdoor
-# comparison clips show their still frames (poster) and the recruiting site's product film is left out
+# and doorbell comparison clips show their still frames (poster) and the recruiting site's product film is left out
 # a version also holds at most 512 files: Fast Recruit's social posts (recruit/social_*) are byte-for-byte copies of the
 # Dashboard's (connect/social/fr_*), so the artifact's recruit/social.html reads those instead; Marketing's full commercials
 # stay on GitHub Pages too (in the artifact their buttons show the YouTube link), and so do Fast Pitch's commercials
 # (product page Videos sections and the video library show their posters there)
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine)[a-z0-9_]+\.mp4)$')
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine)[a-z0-9_]+\.mp4)$')
 def copy(rel):
     r = rel.replace(os.sep, '/')
     if ART_SKIP.match(r): return
