@@ -3937,7 +3937,7 @@ const hbDemo=(()=>{ let A=null, b=null;
     b.innerHTML='<svg viewBox="0 0 16 16"><path d="M4 2.2v11.6c0 .6.6.9 1.1.6l9-5.8c.4-.3.4-.9 0-1.2l-9-5.8C4.6 1.3 4 1.6 4 2.2z"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span><span>Demo</span>';
     ['pointerdown','touchstart','mousedown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));   /* never starts a drag of the Modes menu */
     b.addEventListener('click',e=>{ e.stopPropagation(); if(b.classList.contains('pl')) return stop();
-      if(!A){ A=new Audio('assets/hb/alarm_demo.m4a?v=1'); A.preload='auto'; A.playsInline=true; A.addEventListener('ended',stop); }
+      if(!A){ A=new Audio('assets/hb/alarm_demo.mp4?v=1'); A.preload='auto'; A.playsInline=true; A.addEventListener('ended',stop); }
       try{ A.currentTime=0; }catch(e){} b.classList.add('pl'); const p=A.play(); if(p) p.catch(()=>b.classList.remove('pl')); });
     hm.appendChild(b); return b; };
   const sync=()=>{ const on=HB.m===3; const p=on?pill():b; if(p) p.classList.toggle('on',on); if(!on) stop(); };
