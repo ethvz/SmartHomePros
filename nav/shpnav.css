@@ -515,6 +515,8 @@ html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: r
 .shpn-rb.shpn-rdl { position: relative; height: 0; margin-bottom: -10px; opacity: 0; transform: scale(.5); overflow: hidden; pointer-events: none; color: rgba(255, 255, 255, .82);
   transition: height .38s var(--shpn-e), margin-bottom .38s var(--shpn-e), opacity .25s ease, transform .38s var(--shpn-e); }
 .shpn-rb.shpn-rdl.shpn-rdlon { height: 48px; margin-bottom: 0; opacity: 1; transform: none; pointer-events: auto; }
+/* once the whole app is saved the download button is gone from the bar (not only faded out): hidden once its fade ends */
+.shpn-rail:not(.shpn-pre) .shpn-rb.shpn-rdl:not(.shpn-rdlon) { visibility: hidden; transition-property: height, margin-bottom, opacity, transform, translate, visibility; transition-delay: 0s, 0s, 0s, 0s, 0s, .4s; }
 /* iPads: the ring floats under the top buttons: under Back, or under hide / show where there is no Back (it moves up into Back's spot) */
 html.shpn-hasrail .shpn-rtop { position: relative; }
 html.shpn-hasrail .shpn-rb.shpn-rdl { position: absolute; left: 50%; top: calc(100% + 10px); margin: 0 0 0 -24px; height: 48px; overflow: visible;
