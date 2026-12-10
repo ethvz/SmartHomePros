@@ -1,0 +1,176 @@
+-- Smart Home Pros Dashboard: tables for Pulse (Snowflake). A DRAFT for Coco to adapt to Pulse's database, schema, warehouse
+-- and role names. Column names and meanings must stay exactly as written: the page reads them by these names.
+-- Who may read or change what is in DATA_CONTRACT.md. Enforce it in the stored procedures or API behind shp-backend.js
+-- (or with row access policies); never only in the page.
+-- Hybrid tables suit this (many small reads and writes, primary keys enforced). If Pulse uses standard tables, keep the same
+-- columns and enforce the keys in the procedures.
+-- Ids: profiles.id is the person's stable id in Pulse (a UUID string is fine). Other ids are numbers from a sequence.
+-- JSON columns are VARIANT holding real arrays/objects. Times are TIMESTAMP_TZ, shown to the page as ISO 8601 UTC strings.
+
+CREATE SEQUENCE IF NOT EXISTS shp_ids;
+
+CREATE HYBRID TABLE IF NOT EXISTS profiles (
+  id          VARCHAR(64) PRIMARY KEY,                  -- stable person id from Pulse sign-in
+  email       VARCHAR(320) NOT NULL DEFAULT '',
+  name        VARCHAR(60)  NOT NULL DEFAULT '',
+  phone       VARCHAR(20)  NOT NULL DEFAULT '',
+  badge       VARCHAR(20)  NOT NULL DEFAULT '',         -- Vivint badge ID
+  division    VARCHAR(20)  NOT NULL DEFAULT 'corporate',-- evolution | puma | coalition | triumph | corporate
+  role        VARCHAR(10)  NOT NULL DEFAULT 'rep',      -- rep | manager | admin | owner
+  promoted    BOOLEAN      NOT NULL DEFAULT FALSE,      -- made owner by another owner (false on the founding owner)
+  apps        VARIANT,                                  -- {"pitch":true,"recruit":true,"pulse":true,"book":true}
+  disabled    BOOLEAN      NOT NULL DEFAULT FALSE,
+  watch       VARIANT,                                  -- [profile id, ...]
+  avatar      VARCHAR(160000) NOT NULL DEFAULT '',      -- data:image/jpeg;base64,... (under 150 KB)
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  last_seen   TIMESTAMP_TZ
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS announcements (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  author      VARCHAR(64)  NOT NULL,
+  aud         VARCHAR(10)  NOT NULL,                    -- all | division
+  division    VARCHAR(20),
+  title       VARCHAR(120) NOT NULL,
+  body        VARCHAR(2000) NOT NULL,
+  urgent      BOOLEAN      NOT NULL DEFAULT FALSE,
+  files       VARIANT,                                  -- [{ n, u, ty, sz }]
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS cal_events (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  author      VARCHAR(64)  NOT NULL,
+  title       VARCHAR(120) NOT NULL DEFAULT '',
+  kind        VARCHAR(20)  NOT NULL DEFAULT 'event',
+  s           DATE, e DATE,
+  st          VARCHAR(5), et VARCHAR(5),                -- 'HH:MM' or null
+  divs        VARIANT,                                  -- [] = everyone, else division ids
+  hides       VARCHAR(200),                             -- set: this row hides a built-in event (its key)
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS social_posts (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  author      VARCHAR(64)  NOT NULL,
+  lib         VARCHAR(10)  NOT NULL,                    -- recruit | sell
+  caption     VARCHAR(2000) NOT NULL DEFAULT '',
+  files       VARIANT,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS social_layout (
+  lib         VARCHAR(10) PRIMARY KEY,
+  hide        VARIANT, ord VARIANT,
+  updated_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS social_shares (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  user_id     VARCHAR(64)  NOT NULL,
+  lib         VARCHAR(20)  NOT NULL DEFAULT '',
+  k           VARCHAR(300) NOT NULL,
+  th          VARCHAR(500) NOT NULL DEFAULT '',
+  cap         VARCHAR(140) NOT NULL DEFAULT '',
+  act         VARCHAR(5)   NOT NULL,                    -- share | save | copy
+  at          TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS usage (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  user_id     VARCHAR(64) NOT NULL,
+  a           VARCHAR(40) NOT NULL,
+  t           TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS usage_daily (
+  user_id     VARCHAR(64) NOT NULL,
+  day         DATE        NOT NULL,
+  app         VARCHAR(10) NOT NULL,                     -- home | pitch | recruit
+  kind        VARCHAR(10) NOT NULL,                     -- time sec flow sess open hour tap err scr ver crash cscr cver
+  k           VARCHAR(80) NOT NULL DEFAULT '',
+  ms          NUMBER      NOT NULL DEFAULT 0,
+  n           NUMBER      NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day, app, kind, k)
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS usage_batches (
+  user_id     VARCHAR(64) NOT NULL,
+  id          VARCHAR(40) NOT NULL,
+  at          TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (user_id, id)
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS user_prefs (
+  user_id     VARCHAR(64) NOT NULL,
+  k           VARCHAR(40) NOT NULL,
+  v           VARIANT,
+  updated_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (user_id, k)
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS feedback (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  last_at     TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  author      VARCHAR(64), name VARCHAR(80), email VARCHAR(320), role VARCHAR(10), division VARCHAR(20),
+  kind        VARCHAR(10)  NOT NULL,                    -- idea | bug | content | other | crash
+  body        VARCHAR(4000) NOT NULL DEFAULT '',
+  app VARCHAR(20), place VARCHAR(200), model VARCHAR(120), device VARCHAR(300), screen VARCHAR(60), orientation VARCHAR(30), version VARCHAR(60),
+  info        VARIANT,
+  sig         VARCHAR(300),
+  n           NUMBER NOT NULL DEFAULT 1,
+  status      VARCHAR(10) NOT NULL DEFAULT 'new',       -- new working ready approved fixed done declined
+  note        VARCHAR(2000), branch VARCHAR(100)
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS forum_posts (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  author      VARCHAR(64)  NOT NULL,
+  topic       VARCHAR(12)  NOT NULL DEFAULT 'general',  -- general sales recruiting products wins
+  title       VARCHAR(140) NOT NULL,
+  body        VARCHAR(4000) NOT NULL DEFAULT '',
+  score       NUMBER NOT NULL DEFAULT 0,
+  comments    NUMBER NOT NULL DEFAULT 0
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS forum_comments (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  post        NUMBER NOT NULL,                          -- deleting the post deletes these
+  parent      NUMBER,                                   -- a first-level comment, or null
+  author      VARCHAR(64) NOT NULL,
+  body        VARCHAR(2000) NOT NULL,
+  score       NUMBER NOT NULL DEFAULT 0
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS forum_votes (
+  user_id     VARCHAR(64) NOT NULL,
+  kind        VARCHAR(7)  NOT NULL,                     -- post | comment
+  target      NUMBER      NOT NULL,
+  v           NUMBER(1)   NOT NULL,                     -- 1 | -1
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (user_id, kind, target)
+);
+
+CREATE HYBRID TABLE IF NOT EXISTS forum_reports (
+  id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  reporter    VARCHAR(64),
+  kind        VARCHAR(7)  NOT NULL,
+  target      NUMBER      NOT NULL,
+  post        NUMBER,
+  about       VARCHAR(64),
+  reason      VARCHAR(15) NOT NULL,                     -- profanity inappropriate false other
+  note        VARCHAR(500) NOT NULL DEFAULT '',
+  snap        VARCHAR(600) NOT NULL DEFAULT '',
+  status      VARCHAR(10) NOT NULL DEFAULT 'open',      -- open removed dismissed
+  handled_by  VARCHAR(64),
+  handled_at  TIMESTAMP_TZ
+);
+
+-- The founding owner (fill in the id Pulse gives Ethan's sign-in):
+-- INSERT INTO profiles (id, email, name, role, promoted, division, apps, watch)
+--   SELECT '<ETHAN_PULSE_ID>', '<ETHAN_VIVINT_EMAIL>', 'Ethan', 'owner', FALSE, 'corporate',
+--          PARSE_JSON('{"pitch":true,"recruit":true,"pulse":true,"book":true}'), PARSE_JSON('[]');

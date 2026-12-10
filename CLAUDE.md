@@ -171,6 +171,10 @@ On `main` everything ships and auto-pushes as described below.
   those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
   Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
+- `port/pulse/` - kit for moving the app into Pulse (Snowflake, built with Coco), one part at a time; the Dashboard first. The page goes over
+  unchanged and Coco writes only `shp-backend.js` (`window.SHPBackend`: when present, `SHPData`, `SHPPrefs`, `SHPTrack` and `SHPFeedback` use it
+  instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
+  `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).
 
 The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies.
 

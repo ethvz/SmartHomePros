@@ -128,8 +128,8 @@
       return fetch(a.c.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, keepalive: !!opt.keepalive }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); }); }
     return {
       _tok: tok, _req: req, _cfg: function () { return ls('cfg'); },
-      get: function (k) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
-      set: function (k, v) { return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
+      get: function (k) { if (window.SHPBackend) return SHPBackend.prefGet(k).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
+      set: function (k, v) { if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
   /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
@@ -284,12 +284,13 @@
       var old = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
       FLY = FLY.filter(function (f) { f.rows = (f.rows || []).filter(function (r) { return r.day >= old; }); return f.rows.length; }).slice(-200); flySave();
       if (!FLY.length) return;
-      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      var cfg = window.SHPBackend || (window.SHPPrefs && SHPPrefs._cfg());
       if (!cfg) { FLY.forEach(function (f) { local(f.rows); }); FLY = []; flySave(); return; }
       var go = FLY.slice(0, bye ? 2 : 6), ids = go.map(function (f) { return f.id; });
       sending = true;
+      (window.SHPBackend ? Promise.all(go.map(function (f) { return SHPBackend.track(f.rows, f.id); })) :
       SHPPrefs._tok().then(function (a) { if (!a) throw new Error('signed out');
-        return Promise.all(go.map(function (f) { return SHPPrefs._req(a, 'rpc/shp_track', { method: 'POST', body: { rows: f.rows, batch: f.id }, keepalive: !!bye }); })); })
+        return Promise.all(go.map(function (f) { return SHPPrefs._req(a, 'rpc/shp_track', { method: 'POST', body: { rows: f.rows, batch: f.id }, keepalive: !!bye }); })); }))
         .then(function () { sending = false; FLY = FLY.filter(function (f) { return ids.indexOf(f.id) < 0; }); flySave(); },
           function () { sending = false; /* not sent (offline): they wait in shpt_fly and go next time */ });
     }
@@ -415,6 +416,7 @@
     function who() { var m = lsg('shpc_me') || {}, g = lsg('shp_gate') || {}; return { id: g.u || m.id || null, name: m.n || '', role: g.role || '' }; }
     /* send one report; true once it is up (or safely kept to send later) */
     function post(row) {
+      if (window.SHPBackend) return SHPBackend.feedback(row).then(function () { return true; }, function () { var q = lsg('shpf_q') || []; row._t = Date.now(); q.push(row); lss('shpf_q', q.slice(-20)); return false; });
       var cfg = window.SHPPrefs && SHPPrefs._cfg();
       if (!cfg) { var l = lsg('shpf_local') || []; row.id = Date.now(); row.created_at = new Date().toISOString(); row.status = 'new'; row.n = 1; row.author = me();
         if (row.kind === 'crash') { var d = l.filter(function (x) { return x.kind === 'crash' && x.sig === row.sig && x.status === 'new'; })[0]; if (d) { d.n++; lss('shpf_local', l); return Promise.resolve(true); } }

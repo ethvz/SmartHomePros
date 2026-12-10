@@ -14,7 +14,10 @@
   var config = {
     supabase: { url: 'https://clnfoxrdymusstlmiepi.supabase.co', key: 'sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
   };
-  var SERVER = function () { return !!(config.supabase.url && config.supabase.key); };
+  /* window.SHPBackend (optional, loaded before this file): a host's own server in place of Supabase, e.g. Pulse on Snowflake
+     (port/pulse/). It implements the same methods as SB below; when it is there, Supabase is never called. */
+  var EXT = window.SHPBackend || null;
+  var SERVER = function () { return !!EXT || !!(config.supabase.url && config.supabase.key); };
   /* the claude.ai artifact copy (tools/art.py): no sign-in there. It opens as an owner kept in that browser only (accounts on
      this device), so every screen can be seen without the server. ?art does the same anywhere (for testing). */
   var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
@@ -36,7 +39,7 @@
   var NS = 'shpd_';
   function get(k, d) { try { var v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(NS + k); else localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
-  put('cfg', SERVER() && !ART ? { url: config.supabase.url, key: config.supabase.key } : null);   /* for the apps' SHPPrefs (nav/shpnav.js): your settings on every device */
+  put('cfg', SERVER() && !ART && !EXT ? { url: config.supabase.url, key: config.supabase.key } : null);   /* for the apps' SHPPrefs (nav/shpnav.js): your settings on every device */
 
   /* ---------- dates (local, weeks start Monday) ---------- */
   function dayNum(d) { d = d || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
@@ -342,7 +345,7 @@
         function (e) { if (e.shp) throw e; throw err('No connection. Check your signal and try again.'); });
     }
   };
-  function B() { return SERVER() && !ART ? SB : LOCAL; }
+  function B() { return EXT || (SERVER() && !ART ? SB : LOCAL); }
 
   /* ---------- session ---------- */
   var me = null, ROWS = null;
@@ -430,6 +433,7 @@
   var D = window.SHPData = {
     config: config, ROLES: ROLES, APPS: APPS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
     server: SERVER, art: ART, recovering: false,
+    sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* the founding owner's role preview: 'rep' | 'manager' | 'admin', or 'owner' for their own view again (the page reloads) */
