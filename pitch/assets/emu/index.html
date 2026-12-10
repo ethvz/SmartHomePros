@@ -1200,15 +1200,18 @@ const PHONE = Math.min(screen.width, screen.height) < 600;
 /* (crash report #17) iOS closed the app with this 3D hub loaded (out of memory): for a month this device draws it lighter (1x pixels, small shadows),
    and after a second time shows the hub's screen without the 3D model. 'fpEmuOpen' is set only while this page is loaded and on screen. */
 const LSG = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, LSS = (k, v) => { try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} };
-let DIED = 0; { const d = (LSG('fpEmuDied') || '').split('|'); if(Date.now() - (+d[1] || 0) < 30*864e5) DIED = +d[0] || 0;
+/* (Dec 10) only time the 3D hub is actually on screen counts ('vis' from the page), and the flat fallback lasts one visit: the next one tries 3D
+   again, lighter. While flat, the page shows its own Hub videos and spec pictures instead of this frame (it is told with {fpEmu:'flat'}). */
+let DIED = 0, SEEN = false, mark = () => {}; { const d = (LSG('fpEmuDied') || '').split('|'); if(Date.now() - (+d[1] || 0) < 30*864e5) DIED = +d[0] || 0;
   if(+LSG('fpEmuOpen') > 0){ DIED++; LSS('fpEmuDied', DIED + '|' + Date.now()); }
-  const mark = () => LSS('fpEmuOpen', document.hidden ? null : String(Date.now())); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => LSS('fpEmuOpen', null)); }
-if(/flat/.test(location.search)) flat(1); else if(DIED >= 2) flat(); else try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: !PHONE, alpha: false, powerPreference: PHONE ? 'default' : 'high-performance' }); }
+  mark = () => LSS('fpEmuOpen', (document.hidden || !SEEN) ? null : String(Date.now())); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => LSS('fpEmuOpen', null)); }
+if(/flat/.test(location.search)) flat(1); else if(DIED >= 2){ LSS('fpEmuDied', '1|' + Date.now()); flat(); } else try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: !PHONE, alpha: false, powerPreference: PHONE ? 'default' : 'high-performance' }); }
 catch(e){ flat(); }
 function flat(one){ document.body.classList.add('flat'); if(one) document.body.classList.add('one');
   const fit = () => { const s = one?1:Math.min(innerWidth*.86/W, innerHeight*.8/H); scr.style.transform=`scale(${s})`; scr.style.left=one?'0':(innerWidth-W*s)/2+'px'; scr.style.top=one?'0':(innerHeight-H*s)/2+'px'; };
   fit(); addEventListener('resize', fit); document.getElementById('load').style.opacity = 0; UI.loc = e => { const r = scr.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H }; }; }
 
+{ const FLAT = document.body.classList.contains('flat') && !document.body.classList.contains('one'), tell = () => { try{ parent.postMessage({ fpEmu:'flat', on:FLAT }, '*'); }catch(_){} }; tell(); addEventListener('load', tell); }
 if(renderer){
 renderer.setPixelRatio(Math.min(devicePixelRatio, DIED ? 1 : PHONE ? 1.5 : 2)); renderer.shadowMap.enabled = true;
 /* a lost GL context (iOS frees GPU memory under pressure) made three.js read a null shader log and throw: skip that check, and when
@@ -1488,7 +1491,7 @@ addEventListener('wheel', e => { e.stopImmediatePropagation(); e.preventDefault(
 let dirty = 3, run = true;
 const modeEl = document.getElementById('mode'), dimEl = document.getElementById('dim');
 function setFrame(d){ if(d.p!=null) FR.p = +d.p; if(d.q!=null) FR.q = +d.q; if(d.pre) FR.pre = d.pre; FR.follow = true; document.body.classList.toggle('modes', FR.p < .35); dirty = 2; }
-addEventListener('message', e => { const d = e.data||{}; if(d.fpEmu==='frame') setFrame(d); if(d.fpEmu==='mode') UI.demo(+d.m); if(d.fpEmu==='vis'){ run = !!d.on; if(run){ dirty=2; loop(); } } });
+addEventListener('message', e => { const d = e.data||{}; if(d.fpEmu==='frame') setFrame(d); if(d.fpEmu==='mode') UI.demo(+d.m); if(d.fpEmu==='vis'){ run = !!d.on; SEEN = run; mark(); if(run){ dirty=2; loop(); } } });
 function loop(){
   if(!run) return; requestAnimationFrame(loop);
   if(MODE.t !== MODE.to){ const k = Math.min(1,(performance.now()-MODE.t0)/1700); MODE.t = MODE.from + (MODE.to-MODE.from)*k; applyMode(MODE.t); }
