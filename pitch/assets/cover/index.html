@@ -1,0 +1,325 @@
+<!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="dark only">
+<script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../../../index.html?pick')}}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bird’s-eye view</title>
+<!-- Fast Pitch > Bird's-eye view: plan camera coverage on a satellite picture of the customer's home.
+     Find the home (address or where you are), drop cameras, drag to move, drag the dot to aim and set the range; Blind spots dims
+     everything no camera sees. Plans save by themselves: on this device (shpcov_plans) and to the account (SHPPrefs 'cov_plans'),
+     so they are there again on install day, on any device.
+     Map: Leaflet 1.9.4 (BSD-2, LEAFLET-LICENSE.txt); imagery and address search: Esri World Imagery / World Geocoding (needs a connection).
+     Opened by Fast Pitch in a frame (#p-birdseye); ?fb=N keeps its floating footer's N px clear. -->
+<style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+*,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
+html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
+<script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
+document.addEventListener('selectstart',function(e){if(!ed(e.target))e.preventDefault()},true);
+document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault()},true);
+addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)$/.test(e.key))e.preventDefault()});})();</script>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+@font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Medium.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Vivint Sans";src:url(../fonts/VivintSans-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+:root{color-scheme:dark only;--mint:rgb(5,229,175);--lime:rgb(223,255,26);--fb:0px;--ft:92px;--ease:cubic-bezier(.2,.8,.2,1);--glass:rgba(18,22,23,.86)}
+html,body{margin:0;height:100%;background:#0b0f0f;color:#fff;font-family:"Vivint Sans",Helvetica,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#map{position:absolute;inset:0;background:#0b0f0f}
+.leaflet-container{font-family:inherit;background:#0b0f0f}
+.leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.6)!important;font-size:9.5px!important;padding:1px 6px!important;border-radius:6px 0 0 0;margin-bottom:var(--fb)!important}
+.leaflet-control-attribution a{color:rgba(255,255,255,.75)!important}
+.leaflet-control-zoom{display:none}
+#mask{position:absolute;inset:0;z-index:420;pointer-events:none;opacity:0;transition:opacity .3s}
+body.blind #mask{opacity:1}
+/* top: address search (left), Blind spots and Plans (right), all on one line just under Fast Pitch's page title */
+#top{position:absolute;left:18px;right:18px;top:var(--ft);z-index:600;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#top > *{pointer-events:auto}
+#find{position:relative;flex:0 1 420px;min-width:0}
+#find form{display:flex;align-items:center;height:48px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#find svg.s{flex:none;width:20px;height:20px;margin:0 8px 0 16px;color:rgba(255,255,255,.6)}
+#q{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#fff;font-family:inherit;font-size:16px;font-weight:500;-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+#q::placeholder{color:rgba(255,255,255,.5)}
+#qx{flex:none;width:36px;height:36px;margin-right:6px;border-radius:50%;display:none;place-items:center}
+#qx svg{width:14px;height:14px}
+#find.has #qx{display:grid}
+#sug{position:absolute;left:0;right:0;top:56px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;display:none;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#sug.on{display:block}
+#sug button{display:flex;width:100%;gap:10px;align-items:center;padding:13px 16px;text-align:left;font-size:15px;line-height:1.25}
+#sug button + button{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+#sug button:active{background:rgba(255,255,255,.08)}
+#sug svg{flex:none;width:16px;height:16px;color:var(--mint)}
+.rb{flex:none;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:15px;font-weight:700;white-space:nowrap;transition:transform 120ms var(--ease),background 160ms,color 160ms}
+.rb:active{transform:scale(.95)}
+.rb svg{width:20px;height:20px;flex:none}
+#me{width:48px;padding:0;justify-content:center}
+#me.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp{flex:1 1 0}
+#blind.on{background:var(--mint);color:#062a20}
+/* bottom: the cameras to add, and the chosen one's card */
+#tray{position:absolute;left:50%;bottom:calc(var(--fb) + 16px);transform:translateX(-50%);z-index:600;display:flex;gap:8px;padding:8px;border-radius:30px;
+  background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
+#tray button{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px 0 6px;border-radius:26px;background:rgba(255,255,255,.07);font-size:14.5px;font-weight:700;white-space:nowrap;transition:transform 120ms var(--ease),background 160ms}
+#tray button:active{transform:scale(.95);background:rgba(5,229,175,.22)}
+#tray img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#tray .pl{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#062a20;margin-left:-2px}
+#tray .pl svg{width:12px;height:12px}
+body.sel #tray{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
+#card{position:absolute;left:50%;bottom:calc(var(--fb) + 16px);transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:610;display:flex;align-items:center;gap:12px;
+  padding:8px 8px 8px 8px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
+body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#card img{width:44px;height:44px;object-fit:contain;margin-left:4px}
+#card .n b{display:block;font-size:15px;font-weight:700;white-space:nowrap}
+#card .n span{display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.62);white-space:nowrap}
+#card .cb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:transform 120ms var(--ease)}
+#card .cb:active{transform:scale(.93)}
+#card .cb svg{width:20px;height:20px}
+#card #cDel{color:#ff6b6b}
+#card #cDone{background:var(--mint);color:#062a20}
+/* the hint on an empty map */
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;text-align:center;padding:16px 22px;border-radius:20px;background:rgba(0,0,0,.55);
+  font-size:16px;font-weight:500;line-height:1.35;max-width:min(420px,80vw);transition:opacity .3s}
+#hint b{display:block;font-size:19px;font-weight:700;margin-bottom:4px}
+#hint.gone{opacity:0}
+/* map pins: a camera is a round dark puck with the product in it; its aim dot sits at the middle of the far edge of its view */
+.cam{width:46px;height:46px;border-radius:50%;background:#101415;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:transform 120ms var(--ease)}
+.cam img{width:34px;height:34px;object-fit:contain;pointer-events:none}
+.cam.on{box-shadow:0 0 0 6px rgba(5,229,175,.35),0 4px 14px rgba(0,0,0,.55)}
+.aim{width:30px;height:30px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 7px rgba(5,229,175,.28),0 3px 10px rgba(0,0,0,.45);display:grid;place-items:center}
+.aim svg{width:16px;height:16px;color:#062a20}
+.dist{background:#101415;color:#fff;font:700 13px/1 "Vivint Sans",sans-serif;padding:6px 9px;border-radius:12px;white-space:nowrap;transform:translate(-50%,-150%);display:inline-block}
+/* Plans sheet */
+#plans{position:absolute;right:18px;top:calc(var(--ft) + 58px);z-index:700;width:min(340px,calc(100vw - 36px));max-height:calc(100% - var(--ft) - var(--fb) - 90px);overflow-y:auto;
+  border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
+#plans.on{opacity:1;transform:none;pointer-events:auto}
+#plans .new{display:flex;align-items:center;gap:10px;width:100%;padding:16px 18px;font-size:15.5px;font-weight:700;color:var(--mint)}
+#plans .new svg{width:20px;height:20px}
+.pi{display:flex;align-items:center;gap:6px;box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.pi.cur{background:rgba(5,229,175,.1)}
+.pi .o{flex:1;min-width:0;text-align:left;padding:13px 4px 13px 18px}
+.pi .o b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi .o span{display:block;margin-top:3px;font-size:12.5px;color:rgba(255,255,255,.55)}
+.pi .d{flex:none;width:44px;height:44px;margin-right:8px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.5)}
+.pi .d svg{width:18px;height:18px}
+.pi .d:active{color:#ff6b6b}
+#plans .none{padding:6px 18px 18px;font-size:14px;color:rgba(255,255,255,.55)}
+#toast{position:absolute;left:50%;top:calc(var(--ft) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:800;padding:12px 18px;border-radius:16px;
+  background:#262c2d;font-size:14.5px;font-weight:600;transition:opacity .25s,transform .35s var(--ease);white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* phones and narrow frames: labels give way to icons, the tray shows pictures only */
+@media (max-width:700px){ #blind span,#plansB span{display:none} #blind,#plansB{width:48px;padding:0;justify-content:center} #tray button{padding:0 8px 0 6px} #tray button span{display:none} }
+@media (max-width:420px){ #top{left:10px;right:10px;gap:6px} #find{flex-basis:auto} }
+@media (prefers-reduced-motion:reduce){ #tray,#card,#plans,#toast,#mask,#hint{transition:none} }
+</style></head><body>
+<div id="map"></div>
+<canvas id="mask"></canvas>
+<div id="top">
+  <div id="find"><form autocomplete="off"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" enterkeyhint="search" placeholder="Customer’s address" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button type="button" id="qx" aria-label="Clear"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></form>
+    <div id="sug"></div></div>
+  <button class="rb" id="me" aria-label="Where I am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L4 10.5l7 2.5 2.5 7z"/></svg></button>
+  <div class="sp"></div>
+  <button class="rb" id="blind" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z"/><path d="M4 20L20 4"/></svg><span>Blind spots</span></button>
+  <button class="rb" id="plansB" aria-label="Plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Plans</span></button>
+</div>
+<div id="plans"></div>
+<div id="hint"><b>Find the home</b>Type the address, or tap the arrow if you’re there.</div>
+<div id="tray"></div>
+<div id="card"><img id="cImg" alt=""><div class="n"><b id="cName"></b><span id="cInfo"></span></div>
+  <button class="cb" id="cDel" aria-label="Remove this camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+  <button class="cb" id="cDone" aria-label="Done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+<div id="toast"></div>
+<script src="leaflet.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+{ const fb = +new URLSearchParams(location.search).get('fb'); if (fb > 0) document.documentElement.style.setProperty('--fb', fb + 'px'); }
+const FT = .3048;   // metres in a foot
+/* the cameras: view angle (degrees across) and how far each sees by default (feet; the dot changes it, up to max).
+   Outdoor Camera Pro: 158° diagonal per the spec sheet, drawn as 140° across; night vision 55 ft. Spotlight Pro lights up to 25 ft of it.
+   Doorbell Camera Pro: 180° × 180°; drawn at 30 ft (not on the spec sheet). */
+const DEV = {
+  ocp:    { n:'Outdoor Camera Pro', img:'../cat/ocp.webp', fov:140, r:55, max:80 },
+  ocspot: { n:'Outdoor Camera Pro + Spotlight Pro', s:'Camera + Spotlight Pro', img:'../cat/ocspot.webp', fov:140, r:55, max:80, light:25 },
+  dbcp:   { n:'Doorbell Camera Pro', s:'Doorbell Camera Pro', img:'../cat/dbcp.webp', fov:180, r:30, max:50 } };
+
+/* ---------- map ---------- */
+const map = L.map('map', { zoomControl:false, attributionControl:true, maxZoom:21, minZoom:3, zoomSnap:.25, wheelPxPerZoomLevel:90, tap:false, worldCopyJump:true })
+  .setView([39.5, -98.35], 4);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom:19, maxZoom:21,
+  attribution:'Imagery © Esri, Maxar, Earthstar Geographics' }).addTo(map);
+map.attributionControl.setPrefix('');
+
+/* metres east / north of a point -> a map point */
+const off = (ll, e, n) => L.latLng(ll.lat + n / 111320, ll.lng + e / (111320 * Math.cos(ll.lat * Math.PI / 180)));
+const bearing = (a, b) => { const e = (b.lng - a.lng) * 111320 * Math.cos(a.lat * Math.PI / 180), n = (b.lat - a.lat) * 111320; return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360; };
+const metres = (a, b) => map.distance(a, b);
+function wedge(ll, az, fov, rM){ const pts = [ll], n = Math.max(8, Math.round(fov / 5));
+  for(let i = 0; i <= n; i++){ const a = (az - fov / 2 + fov * i / n) * Math.PI / 180; pts.push(off(ll, Math.sin(a) * rM, Math.cos(a) * rM)); } return pts; }
+
+/* ---------- the plan ---------- */
+let plan = null, sel = null;   // plan: {id, name, at, c:[lat,lng], z, cams:[{id,t,ll:[lat,lng],az,r}]}
+const cams = new Map();       // id -> {d, cone, light, pin, aim}
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const conePoly = (c) => wedge(L.latLng(c.ll), c.az, DEV[c.t].fov, c.r * FT);
+const SEL_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l-4 7 4 7M16 5l4 7-4 7"/></svg>';
+function drawCam(c){
+  const D = DEV[c.t], ll = L.latLng(c.ll); let o = cams.get(c.id);
+  if(!o){
+    o = { d:c };
+    o.cone = L.polygon(conePoly(c), { stroke:false, fillColor:'#05e5af', fillOpacity:.26, interactive:true, bubblingMouseEvents:false }).addTo(map);
+    if(D.light) o.light = L.polygon([], { stroke:false, fillColor:'#dfff1a', fillOpacity:.22, interactive:false }).addTo(map);
+    o.pin = L.marker(ll, { draggable:true, autoPan:true, icon:L.divIcon({ className:'', iconSize:[46,46], iconAnchor:[23,23], html:`<div class="cam"><img src="${D.img}" alt=""></div>` }) }).addTo(map);
+    o.aim = L.marker(ll, { draggable:true, autoPan:true, icon:L.divIcon({ className:'', iconSize:[30,30], iconAnchor:[15,15], html:`<div class="aim">${SEL_IC}</div>` }) });
+    o.pin.on('click', () => select(c.id)); o.cone.on('click', () => select(c.id));
+    o.pin.on('dragstart', () => select(c.id));
+    o.pin.on('drag', e => { c.ll = [e.latlng.lat, e.latlng.lng]; drawCam(c); });
+    o.pin.on('dragend', save);
+    o.aim.on('drag', e => { const p = L.latLng(c.ll); c.az = Math.round(bearing(p, e.latlng)); c.r = Math.round(Math.min(D.max, Math.max(8, 2 * metres(p, e.latlng) / FT)));   /* (the dot sits halfway out: twice its distance) */ drawCam(c, true); });
+    o.aim.on('dragend', () => { drawCam(c); save(); });
+    cams.set(c.id, o);
+  }
+  o.cone.setLatLngs(conePoly(c));
+  if(o.light) o.light.setLatLngs(wedge(ll, c.az, D.fov, Math.min(D.light, c.r) * FT));
+  if(!o.pin.dragging || !o.pin.dragging.moving) o.pin.setLatLng(ll);
+  const mid = c.az * Math.PI / 180, half = c.r * FT * .5;   // the aim dot sits halfway out, on the centre line (easy to reach)
+  if(!(o.aim.dragging && o.aim.dragging.moving)) o.aim.setLatLng(off(ll, Math.sin(mid) * half, Math.cos(mid) * half));
+  o.cone.setStyle({ fillOpacity: sel === c.id ? .36 : .24 });
+  if(sel === c.id) cardInfo(c);
+  mask.draw();
+}
+function select(id){
+  sel = id; document.body.classList.toggle('sel', !!id);
+  for(const [k, o] of cams){ const on = k === id; o.pin.getElement()?.firstChild.classList.toggle('on', on); o.cone.setStyle({ fillOpacity: on ? .36 : .24 });
+    if(on) o.aim.addTo(map); else o.aim.remove(); }
+  if(id){ const c = cams.get(id).d; $('#cImg').src = DEV[c.t].img; $('#cName').textContent = DEV[c.t].s || DEV[c.t].n; cardInfo(c); }
+}
+function cardInfo(c){ const D = DEV[c.t]; $('#cInfo').textContent = `${D.fov}° view · ${c.r} ft` + (D.light ? ` · light ${Math.min(D.light, c.r)} ft` : ''); }
+function addCam(t){
+  if(!plan) newPlan(); const D = DEV[t];
+  /* each new one lands a thumb's width from the last (around the middle of the screen), so they never sit on top of each other */
+  const n = plan.cams.length, S = map.getSize(), a = n * 2.4, k = n ? 64 + 18 * Math.floor(n / 6) : 0;
+  const ll = map.containerPointToLatLng([S.x / 2 + Math.cos(a) * k, S.y / 2 + Math.sin(a) * k]);
+  const c = { id:uid(), t, ll:[ll.lat, ll.lng], az:180, r:D.r };
+  plan.cams.push(c); drawCam(c); select(c.id); hint(); save();
+  if(map.getZoom() < 18.5) map.flyTo(ll, 19.5, { duration:.6 });
+}
+function delCam(id){ const o = cams.get(id); if(!o) return; [o.cone, o.light, o.pin, o.aim].forEach(l => l && l.remove()); cams.delete(id);
+  plan.cams = plan.cams.filter(c => c.id !== id); select(null); save(); mask.draw(); }
+function clearMap(){ for(const o of cams.values()) [o.cone, o.light, o.pin, o.aim].forEach(l => l && l.remove()); cams.clear(); select(null); }
+map.on('click', () => { if(sel) select(null); closePlans(); sugOff(); });
+$('#cDel').addEventListener('click', () => sel && delCam(sel));
+$('#cDone').addEventListener('click', () => select(null));
+$('#tray').innerHTML = Object.entries(DEV).map(([k, D]) => `<button data-t="${k}" aria-label="Add ${D.n}"><img src="${D.img}" alt=""><span>${D.s ? D.s.replace('Doorbell Camera Pro', 'Doorbell') : 'Outdoor Camera'}</span><i class="pl"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></i></button>`).join('');
+$('#tray').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(b) addCam(b.dataset.t); });
+
+/* ---------- blind spots: everything no camera sees is dimmed ---------- */
+const mask = (() => { const cv = $('#mask'), x = cv.getContext('2d'); let on = false, raf = 0;
+  const draw = () => { raf = 0; if(!on) return; const r = devicePixelRatio || 1, W = map.getSize(); if(cv.width !== W.x * r || cv.height !== W.y * r){ cv.width = W.x * r; cv.height = W.y * r; cv.style.width = W.x + 'px'; cv.style.height = W.y + 'px'; }
+    x.setTransform(r, 0, 0, r, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W.x, W.y); x.fillStyle = 'rgba(8,10,12,.66)'; x.fillRect(0, 0, W.x, W.y);
+    x.globalCompositeOperation = 'destination-out';
+    for(const o of cams.values()){ const pts = conePoly(o.d).map(p => map.latLngToContainerPoint(p)); x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.closePath(); x.fill(); } };
+  map.on('move zoom resize viewreset', () => { if(on && !raf) raf = requestAnimationFrame(draw); });
+  map.on('zoomstart', () => { if(on) cv.style.visibility = 'hidden'; }); map.on('zoomend', () => { cv.style.visibility = ''; if(on) draw(); });
+  return { draw: () => { if(on && !raf) raf = requestAnimationFrame(draw); }, set(v){ on = v; document.body.classList.toggle('blind', v); $('#blind').classList.toggle('on', v); $('#blind').setAttribute('aria-pressed', v); if(v) draw(); } }; })();
+$('#blind').addEventListener('click', () => mask.set(!document.body.classList.contains('blind')));
+
+/* ---------- finding the home ---------- */
+const GEO = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/';
+const q = $('#q'), sug = $('#sug'); let sugT = 0, sugN = 0;
+const sugOff = () => sug.classList.remove('on');
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+q.addEventListener('input', () => { $('#find').classList.toggle('has', !!q.value); clearTimeout(sugT); const v = q.value.trim(); if(v.length < 3){ sugOff(); return; }
+  sugT = setTimeout(() => { const my = ++sugN, c = map.getCenter();
+    fetch(GEO + 'suggest?f=json&maxSuggestions=5&countryCode=USA,CAN&category=Address,Postal,Populated%20Place&text=' + encodeURIComponent(v) + (map.getZoom() > 8 ? '&location=' + c.lng + ',' + c.lat : ''))
+      .then(r => r.json()).then(j => { if(my !== sugN) return; const s = (j.suggestions || []).filter(x => !x.isCollection);
+        sug.innerHTML = s.map(x => `<button data-k="${esc(x.magicKey)}" data-t="${esc(x.text)}">${PIN}<span>${esc(x.text)}</span></button>`).join(''); sug.classList.toggle('on', s.length > 0); })
+      .catch(() => {}); }, 220); });
+sug.addEventListener('click', e => { const b = e.target.closest('button'); if(b) findPlace(b.dataset.t, b.dataset.k); });
+$('#find form').addEventListener('submit', e => { e.preventDefault(); const v = q.value.trim(); if(v) findPlace(v); });
+$('#qx').addEventListener('click', () => { q.value = ''; $('#find').classList.remove('has'); sugOff(); q.focus(); });
+function findPlace(text, key){
+  sugOff(); q.blur();
+  fetch(GEO + 'findAddressCandidates?f=json&maxLocations=1&outFields=Addr_type&SingleLine=' + encodeURIComponent(text) + (key ? '&magicKey=' + encodeURIComponent(key) : ''))
+    .then(r => r.json()).then(j => { const c = j.candidates && j.candidates[0]; if(!c) return toast('Couldn’t find that address');
+      const addr = c.address || text; q.value = addr; $('#find').classList.add('has');
+      const precise = /PointAddress|Subaddress|StreetAddress|StreetInt/.test(c.attributes && c.attributes.Addr_type || '');
+      go([c.location.y, c.location.x], precise ? 20 : 16, addr); })
+    .catch(() => toast('No connection: the map needs the internet'));
+}
+function go(ll, z, name){
+  /* a new address starts a new plan (unless this one is still empty); the plan takes the address as its name */
+  if(plan && plan.cams.length && name && plan.name !== name){ newPlan(); }
+  if(!plan) newPlan();
+  if(name) plan.name = name;
+  map.flyTo(ll, z, { duration: map.getZoom() < 10 ? 1.6 : .9 }); hint(); save();
+}
+$('#me').addEventListener('click', () => { const b = $('#me'); if(!navigator.geolocation) return toast('Location isn’t available here');
+  b.classList.add('busy');
+  navigator.geolocation.getCurrentPosition(p => { b.classList.remove('busy'); const ll = [p.coords.latitude, p.coords.longitude];
+      fetch(GEO + 'reverseGeocode?f=json&location=' + ll[1] + ',' + ll[0]).then(r => r.json()).then(j => { const a = j.address && (j.address.Match_addr || j.address.LongLabel); if(a){ q.value = a; $('#find').classList.add('has'); } go(ll, 20, a || null); })
+        .catch(() => go(ll, 20, null)); },
+    () => { b.classList.remove('busy'); toast('Turn on Location for Fast Pitch to use this'); }, { enableHighAccuracy:true, timeout:12000, maximumAge:30000 }); });
+function hint(){ $('#hint').classList.toggle('gone', !!(plan && (plan.name || plan.cams.length)) || map.getZoom() >= 15); }
+map.on('zoomend', hint);
+
+/* ---------- plans: saved by themselves, on this device and to your account ---------- */
+const LSK = 'shpcov_plans', PK = 'cov_plans';
+const prefs = () => { try { return parent.SHPPrefs || top.SHPPrefs || null; } catch(e){ return null; } };
+const loadAll = () => { try { return JSON.parse(localStorage.getItem(LSK) || '[]') || []; } catch(e){ return []; } };
+let all = loadAll();   // [{...plan}] plus {id, del:true, at} for ones removed (so a removal reaches other devices)
+const live = () => all.filter(p => !p.del).sort((a, b) => b.at - a.at);
+function newPlan(){ plan = { id:uid(), name:'', at:Date.now(), c:null, z:null, cams:[] }; clearMap(); q.value = ''; $('#find').classList.remove('has'); }
+let saveT = 0, pushT = 0;
+function save(){ clearTimeout(saveT); saveT = setTimeout(() => {
+  if(!plan || (!plan.name && !plan.cams.length)) return;
+  const c = map.getCenter(); plan.c = [+c.lat.toFixed(7), +c.lng.toFixed(7)]; plan.z = map.getZoom(); plan.at = Date.now();
+  const i = all.findIndex(p => p.id === plan.id), copy = JSON.parse(JSON.stringify(plan)); if(i < 0) all.push(copy); else all[i] = copy;
+  store(); }, 250); }
+map.on('moveend', () => { if(plan && (plan.name || plan.cams.length)) save(); });
+function store(){ try { localStorage.setItem(LSK, JSON.stringify(all)); } catch(e){} clearTimeout(pushT); pushT = setTimeout(push, 1500); if($('#plans').classList.contains('on')) paintPlans(); }
+/* merge two lists: per plan, the newer one wins (a removal is a newer version too) */
+const merge = (a, b) => { const m = new Map(); for(const p of [...a, ...b]){ const o = m.get(p.id); if(!o || (p.at || 0) > (o.at || 0)) m.set(p.id, p); } return [...m.values()]; };
+function push(){ const P = prefs(); if(!P) return; P.get(PK).then(v => { all = merge(all, Array.isArray(v) ? v : []); try { localStorage.setItem(LSK, JSON.stringify(all)); } catch(e){} return P.set(PK, all); }).catch(() => {}); }
+function pull(){ const P = prefs(); if(!P) return Promise.resolve(); return P.get(PK).then(v => { if(!Array.isArray(v)) return; all = merge(all, v); try { localStorage.setItem(LSK, JSON.stringify(all)); } catch(e){}
+  if(plan){ const n = all.find(p => p.id === plan.id); if(n && n.del) newPlan(); } if($('#plans').classList.contains('on')) paintPlans(); }).catch(() => {}); }
+function openPlan(id){ const p = all.find(x => x.id === id && !x.del); if(!p) return; clearMap(); plan = JSON.parse(JSON.stringify(p));
+  q.value = plan.name || ''; $('#find').classList.toggle('has', !!plan.name); plan.cams.forEach(c => drawCam(c));
+  if(plan.c) map.setView(plan.c, plan.z || 20, { animate:false }); closePlans(); hint(); mask.draw(); }
+function delPlan(id){ const i = all.findIndex(x => x.id === id); if(i < 0) return; all[i] = { id, del:true, at:Date.now() }; if(plan && plan.id === id){ newPlan(); hint(); } store(); paintPlans(); }
+const ago = t => { const d = (Date.now() - t) / 864e5; if(d < 1) return 'Today'; if(d < 2) return 'Yesterday'; return new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric' }); };
+function paintPlans(){ const L = live(), el = $('#plans');
+  el.innerHTML = `<button class="new" id="pNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New plan</button>` +
+    (L.length ? L.map(p => `<div class="pi${plan && plan.id === p.id ? ' cur' : ''}"><button class="o" data-id="${p.id}"><b>${esc(p.name || 'Untitled plan')}</b><span>${p.cams.length} camera${p.cams.length === 1 ? '' : 's'} · ${ago(p.at)}</span></button>` +
+      `<button class="d" data-del="${p.id}" aria-label="Remove plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')
+      : '<div class="none">Plans save by themselves as you place cameras.</div>'); }
+const closePlans = () => $('#plans').classList.remove('on');
+$('#plansB').addEventListener('click', e => { e.stopPropagation(); const el = $('#plans'); if(el.classList.contains('on')) return closePlans(); paintPlans(); el.classList.add('on'); pull(); });
+$('#plans').addEventListener('click', e => { const o = e.target.closest('[data-id]'), d = e.target.closest('[data-del]');
+  if(d){ const p = all.find(x => x.id === d.dataset.del); if(p && (p.cams.length === 0 || confirm('Remove the plan for ' + (p.name || 'this home') + '?'))) delPlan(d.dataset.del); return; }
+  if(o) return openPlan(o.dataset.id);
+  if(e.target.closest('#pNew')){ newPlan(); closePlans(); hint(); q.focus(); } });
+
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
+
+/* ---------- the page's top: just under Fast Pitch's page title (in this frame's pixels; the stage is scaled to fit) ---------- */
+function topSync(){ try { const f = frameElement, P = parent.document, t = P.getElementById('gTitle'); if(!f || !t) return;
+  const fr = f.getBoundingClientRect(), k = fr.width / (f.offsetWidth || fr.width || 1), r = t.getBoundingClientRect();
+  if(r.height) document.documentElement.style.setProperty('--ft', Math.max(14, Math.round((r.bottom - fr.top) / k + 14)) + 'px'); } catch(e){} map.invalidateSize(); }
+topSync(); addEventListener('resize', topSync); setTimeout(topSync, 600);
+
+/* start: the plan you had open last, else an empty map of the country */
+{ const last = live()[0]; if(last && Date.now() - last.at < 12 * 3600e3) openPlan(last.id); hint(); pull(); }
+window.__cover = { map, get plan(){ return plan; }, addCam, select, mask, openPlan, all: () => all, DEV };
+</script>
+</body></html>

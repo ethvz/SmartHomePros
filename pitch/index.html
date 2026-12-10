@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
-<head><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=231f1263"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+<head><script id="fpadm">/* admins and up see the concept features (PreView in the 3D Home, Bird's-eye view) until they go to everyone */
+try{var fpG=JSON.parse(localStorage.getItem('shp_gate')||'null');if(fpG&&/^(admin|owner)$/.test(fpG.role))document.documentElement.classList.add('fpadm')}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=231f1263"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -2387,6 +2388,14 @@ html.phn .dbm-card,html.phn .ocm-col,html.phn .dbm-phone .dch{transform:none!imp
 .icm .ocm-card img.rnd.pt{object-position:20% 50%}
 .icm .ocm-card:has(img.rnd.on){-webkit-mask-image:none;mask-image:none}
 /* Home: Grid | 3D Home pill; the 3D home tour runs in its own page (assets/tour) inside a frame, loaded on first use */
+html:not(.fpadm) .fpadmo{display:none!important}
+/* round buttons under a product page's section menu: PreView (all products in the 3D Home), Bird's-eye view (cameras) */
+#fpTools{position:absolute;z-index:32;display:none;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#fpTools.on{display:flex}
+#fpTools button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.35);color:#05E5AF;cursor:pointer;transition:transform 120ms}
+#fpTools button:active{transform:scale(.93)}
+#fpTools button svg{width:26px;height:26px}
+#fpTools button[hidden]{display:none}
 #hmode{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;display:flex;padding:3px;border-radius:999px;background:rgba(28,28,28,.92);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hmode button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:30px;min-width:104px;padding:0 16px 0 13px;border:0;background:none;color:rgba(255,255,255,.62);font:600 13.5px/1 inherit;font-family:inherit;letter-spacing:.1px;border-radius:999px;cursor:pointer;transition:color .3s}
 #hmode button svg{width:17px;height:17px;flex:none}
@@ -2420,6 +2429,9 @@ body.psopen #bar #tourBack{opacity:0;pointer-events:none}
 #bar #tourBack.fm:not(.tbTop) button{font-size:16px;padding:0 15px} #bar #tourBack.fm:not(.tbTop) button svg{width:19px;height:19px}
 #tour3d{position:absolute;left:0;right:0;top:0;bottom:76px;z-index:30;opacity:0;pointer-events:none;transition:opacity .5s ease;background:#0b0f0f;border-radius:0 0 28px 28px;overflow:hidden}
 #tour3d iframe{width:100%;height:100%;border:0;display:block}
+/* PreView / Bird's-eye view: the frame covers the stage itself (fixed = the scaled stage's own box, the same on every layout, even where a
+   page is the wide canvas), at the screen's own pixel size: sized up by the stage's scale, then scaled back down (fpfFit) */
+.page.fpf{background:#0b0f0f}.page.fpf iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0}
 #p-home.d3 #tour3d{opacity:1;pointer-events:auto}
 #p-home.d3 #homeTrack{opacity:0;pointer-events:none;transition:opacity .4s}
 #p-home #homeTrack{transition:opacity .4s}
@@ -2551,6 +2563,7 @@ body.hd3 #gTitle{opacity:0!important}
     </section>
 
     <!-- PSA -->
+    <section class="page fpf" id="p-birdseye" data-src="assets/cover/index.html?v=1&fb=76"></section>
     <section class="page" id="p-psa"><div class="psa2">
       <div class="psa-side">
         <div class="eb">Agreement</div>
@@ -2796,7 +2809,6 @@ body.hd3 #gTitle{opacity:0!important}
     <section class="page" id="p-prod"><div class="lpage" id="prScroll"></div><div class="ptitle" id="prTitle"></div></section>
     <!-- not captured yet -->
     <section class="page" id="p-preview"><div class="ph"><div><h2>PreView</h2><p>Not in the screen recording yet. Send screenshots and I’ll rebuild it.</p></div></div></section>
-    <section class="page" id="p-birdseye"><div class="ph"><div><h2>BirdsEye</h2><p>Not in the screen recording yet. Send screenshots and I’ll rebuild it.</p></div></div></section>
   </div>
 
   <!-- BOTTOM BAR -->
@@ -2804,7 +2816,7 @@ body.hd3 #gTitle{opacity:0!important}
     <button id="burger" aria-label="Menu"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="#141a1a" stroke-width="2.4" stroke-linecap="round"><path d="M2 3h26M2 12h18M2 21h26"/></svg></button>
     <button id="back" aria-label="Back"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="var(--mint)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l-8 8 8 8"/></svg></button>
     <img id="barlogo" src="assets/logo.svg?v=95" alt="vivint — home" role="button" data-home="1" style="cursor:pointer">
-    <div id="hmode" role="group" aria-label="Home view"><i></i><button data-hm="grid" class="on" aria-label="Tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Tiles</span></button><button data-hm="3d" aria-label="3D Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.8 7.6 12 12.2l8.2-4.6M12 12.2v8.8"/></svg><span>3D Home</span></button></div>
+    <div id="hmode" role="group" aria-label="Home view"><i></i><button data-hm="grid" class="on" aria-label="Tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Tiles</span></button><button data-hm="3d" aria-label="3D Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.8 7.6 12 12.2l8.2-4.6M12 12.2v8.8"/></svg><span>3D Home</span></button><button data-hm="pv" class="fpadmo" aria-label="PreView: see it on the house with the camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>PreView</span></button></div>
     <div id="homeSeg"><i class="sind"></i><button class="on" data-hcat="all">All Products</button><button data-hcat="sensors">Sensors</button><button data-hcat="smart">Smart Home</button><button data-hcat="cams">Cameras</button></div>
     <div id="barRight"></div>
   </div>
@@ -3055,10 +3067,17 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
   const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',patents:'Patents',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab);
   return nm+(t?' › '+(NLAB[t]||t):''); };
+function fpfFit(){ const st=$('#stage'); if(!st||!st.offsetWidth) return; const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
+  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
+    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) d.style.setProperty('--fb',Math.round(76*k)+'px'); }catch(e){} }); }
+addEventListener('resize',()=>setTimeout(fpfFit,60));
 function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} try{ if(p!=='hub') hbDemo.stop(); }catch(e){} if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   $$('video[data-lsrc]',el).forEach(v=>{ v.src=v.dataset.lsrc; delete v.dataset.lsrc; });   // (videos on pages not yet opened load only when their page opens: a light, quick launch)
+  if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
+  /* ...and let go of their frame a few seconds after you leave (memory on iPads); Bird's-eye view opens on your last plan again */
+  $$('.page.fpf').forEach(g=>{ if(g===el){ clearTimeout(g.__free); g.__free=0; return; } if(g.firstChild&&!g.__free) g.__free=setTimeout(()=>{ g.__free=0; if(!g.classList.contains('on')&&g.firstChild) g.firstChild.remove(); },4000); });
   el.classList.add('on'); cur=p; barFor(p);
   if(p==='playback') el.className='page on'+(el.classList.contains('pt-prep')?' pt-prep':'');   /* (keeps the page-change's unseen prep: it showed half-built at once) */
   if(p==='protection') cov(false);
@@ -4923,13 +4942,13 @@ IP.nrg='<path d="M13 2.5L5.5 13.5H11L10 21.5l8-11.5h-5.5z"/>';
 IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>';
 /* ===== Menu v2: tiles by importance, card grows out of the hamburger ===== */
 { const P=[['about','About','about'],['videos','Videos','videos'],['awards','Awards','awards'],['sign','Yard Sign','ysign'],['packages','Packages','packages'],['pricing','Pricing Options','buyouts'],['protection','Protection Plans','protection'],['playback','Video Plans','vid'],['monitoring','Monitoring','monitoring'],['comparisons','Comparison','comparisons']];
-  const S=[['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
+  const S=[['birdseye','Bird’s-eye view','birdseye'],['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
   const ic=k=>SVGI(IP[k]?k:'about',24);
   const d=$('#drawer');
   d.innerHTML=`<div class="m2-h"><img src="assets/logo.svg?v=95" alt="vivint"><span class="sub">Fast Pitch 2027</span><button class="m2-x" id="dclose" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
    <div class="m2-g">${P.map(([g,l,i])=>`<button class="m2-t" data-go="${g}">${ic(i)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-l">More</div>
-   <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
+   <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s${g==='birdseye'?' fpadmo':''}" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><button class="m2-dl m2-soc" data-shp-social="sell"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg><span>Social media</span></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-fb="1" role="button">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>`;
   /* close X must close even though it's a child: make the svg pass clicks to the button */
   d.querySelector('#dclose svg').style.pointerEvents='none';
@@ -5182,8 +5201,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   scr.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); if(NOZ()) return; pg=$('#p-'+cur)||pg; const m=loc(e.clientX,e.clientY); zoomAt(Z*Math.exp(-e.deltaY*0.01),m[0],m[1],false); if(Z<=1.01) reset(false); },{passive:false}); }
 
 /* ===== Global pinned page title ===== */
-{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',patents:'Patents',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation'};
-  const SKIP=['home','gives','map','preview','birdseye'];
+{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',patents:'Patents',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation',preview:'PreView',birdseye:'Bird’s-eye View'};
+  const SKIP=['home','gives','map'];
   $('#screen').insertAdjacentHTML('beforeend','<div id="gTitle"><span></span></div>');
   const g=$('#gTitle'); let shown='';
   const want=()=>{ if(SKIP.includes(cur)) return ''; const pg=$('#p-'+cur), pt=pg&&pg.querySelector('.ptitle');
@@ -5611,7 +5630,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
      "Compare others", and the 3D Home's "Back to the whole home" (inside its frame) */
   const st=document.createElement('style'); st.textContent='html.shpn-hasrail #bkPill,html.shpn-hasrail .cmx-hd .dbback{display:none!important}'; document.head.appendChild(st);
   const tourCss=()=>{ const w=tw(); if(!w) return; const d=w.document, on=document.documentElement.classList.contains('shpn-hasrail'); let x=d.getElementById('shpnNoBack');
-    if(on&&!x){ x=d.createElement('style'); x.id='shpnNoBack'; x.textContent='#back{display:none!important}'; (d.head||d.documentElement).appendChild(x); } else if(!on&&x) x.remove(); };
+    if(on&&!x){ x=d.createElement('style'); x.id='shpnNoBack'; x.textContent='#back{display:none!important}'; const hd=d.head||d.documentElement; if(hd) hd.appendChild(x); } else if(!on&&x) x.remove(); };
   new MutationObserver(tourCss).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   { const box=$('#tour3d'); if(box) new MutationObserver(()=>{ const f=box.querySelector('iframe'); if(f&&!f.__nb){ f.__nb=1; f.addEventListener('load',tourCss); } tourCss(); }).observe(box,{childList:true}); } }
 
@@ -6326,10 +6345,14 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
      declaration: Safari ran a hoisted copy of that outside this block, where pill does not exist - crash report #14) */
   const uline=()=>{ if(!pill) return; const on=pill.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42);
     pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
-  const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
+  const set=m=>{ if(m==='pv'&&!document.documentElement.classList.contains('fpadm')) m='3d'; const d3=m==='3d'||m==='pv'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3); document.body.classList.toggle('hpv',m==='pv');
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
-    if(d3) mk(); };
-  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=93&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); };
+    if(d3) mk(); pvSend(m==='pv'); };
+  /* PreView (the house's camera mode, assets/tour/preview.js): told on every switch once used; the frame loads it the first time */
+  let pvOn=false, pvUsed=false; window.__pvK=null;
+  const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
+  addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
+  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=95&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the 3D Home never leaves the page scrolled out of place (a double tap on iOS could push it up, with no way back) */
@@ -6441,6 +6464,28 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='open'||!MAP[d.k]) return; const [t,id]=MAP[d.k];
     const el=document.createElement('button'); el.dataset[t==='go'?'go':'pr']=id; el.style.display='none'; document.body.appendChild(el); el.click(); el.remove();
     pend=null; setTimeout(tbSync,60); });
+  /* round buttons under the section menu (admins and up for now): PreView opens the 3D Home's camera mode on this product,
+     Bird's-eye view (camera pages) opens the coverage planner */
+  const PVI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg>';
+  const BEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/><path d="M12 12.5l3.2-3.6a4.8 4.8 0 0 0-6.4 0z" fill="currentColor" stroke="none" opacity=".55"/></svg>';
+  const ft=document.createElement('div'); ft.id='fpTools';
+  ft.innerHTML=`<button type="button" data-ft="pv" aria-label="PreView: see it on the house with the camera">${PVI}</button><button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}</button>`;
+  (tbBar||document.body).appendChild(ft);
+  const ftPlace=()=>{ const k=tkey(), pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
+    const show=!!(adm&&k&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
+    ft.classList.toggle('on',show); if(!show) return;
+    ft.querySelector('[data-ft=be]').hidden=!(cur==='ocp'||cur==='dbcp');
+    const vert=pn.offsetHeight>pn.offsetWidth; ft.style.flexDirection=vert?'column':'row';
+    const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
+    const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk;
+    if(vert){ ft.style.left=(L+W/2-28)+'px'; ft.style.top=(T+H+14)+'px'; }
+    else { const n=[...ft.children].filter(x=>!x.hidden).length; ft.style.left=(L+W-n*56-(n-1)*12)+'px'; ft.style.top=(T-56-14)+'px'; } };   /* (iPhone: the menu runs along the bottom, so they sit just above its right end) */
+  ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); const k=tkey(); if(!k) return;
+    if(b.dataset.ft==='be'){ go('birdseye'); return; }
+    window.__pvK=k; tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); });
+  { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
+  addEventListener('resize',()=>setTimeout(ftPlace,90));
+  new MutationObserver(()=>requestAnimationFrame(ftPlace)).observe(document.getElementById('barRight'),{childList:true,attributes:true,attributeFilter:['class','style']});
   /* the All / Sensors / Smart Home / Cameras tabs also filter the 3D house (it stays in 3D) */
   const sendCat=()=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'cat',cat:hcat},'*'); };
   const _ft=flipTo; flipTo=function(c){ const r=_ft.apply(this,arguments); sendCat(); return r; };
