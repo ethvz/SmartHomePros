@@ -39,7 +39,7 @@ html.rl body.pv #pvBar{left:calc(50% + var(--railW,0px)/2)}
 `;
 document.head.appendChild(st);
 const root = document.createElement('div'); root.id = 'pv';
-root.innerHTML = `<video id="pvV" playsinline muted autoplay></video><canvas id="pvC"></canvas><div id="pvTip">Drag to move · Pinch to size · Twist to turn</div>
+root.innerHTML = `<video id="pvV" playsinline muted autoplay></video><canvas id="pvC"></canvas><div id="pvTip">One finger turns · Two fingers move · Pinch to zoom</div>
 <div id="pvMsg"><b>Show it on the house</b><span>Allow the camera for Fast Pitch, then point the iPad at the home.</span><br><button id="pvTry">Turn on camera</button></div>
 <div id="pvBar"><b id="pvName"></b>
  <button id="pvWall" aria-label="Place it on the wall (AR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it on a wall</span></button>
@@ -58,17 +58,17 @@ try { if (T.scene && T.scene.environment) { scene.environment = T.scene.environm
 cam.add(key, fill); scene.add(cam);   // the lights follow the iPad, like a photographer's light
 
 /* where the product is: a direction from the iPad (yaw / pitch), how far, and its own turn */
-const P = { k: null, model: null, yaw: 0, pitch: 0, dist: 1.2, turn: 0 };
+const P = { k: null, model: null, yaw: 0, pitch: 0, dist: 1.2, turn: 0, tilt: 0 };
 const holder = new THREE.Group(); scene.add(holder);
 const cache = new Map();
 function build(k) { if (cache.has(k)) return cache.get(k); let m = null; try { m = T.MODELS[k](); } catch (e) { console.warn('pv', k, e); return null; }
   const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
   const g = new THREE.Group(); m.position.sub(c); g.add(m); g.userData.h = Math.max(...box.getSize(new THREE.Vector3()).toArray()); cache.set(k, g); return g; }
 function place() { if (!P.model) return; const d = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(P.pitch, P.yaw, 0, 'YXZ'));
-  holder.position.copy(d.multiplyScalar(P.dist)); holder.lookAt(0, 0, 0); holder.rotateY(P.turn); }
+  holder.position.copy(d.multiplyScalar(P.dist)); holder.lookAt(0, 0, 0); holder.rotateY(P.turn); holder.rotateX(P.tilt); }
 /* put it straight ahead of where the iPad points, big enough to see (about a third of the screen tall) */
 function centre() { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-  P.yaw = Math.atan2(-f.x, -f.z); P.pitch = Math.asin(Math.max(-1, Math.min(1, f.y))); P.turn = 0;
+  P.yaw = Math.atan2(-f.x, -f.z); P.pitch = Math.asin(Math.max(-1, Math.min(1, f.y))); P.turn = 0; P.tilt = 0;
   const h = P.model ? P.model.userData.h : .15; P.dist = Math.min(6, Math.max(.25, h / (2 * Math.tan(cam.fov * Math.PI / 360) * .34))); place(); }
 function pick(k) {
   const g = build(k); if (!g) return; if (P.model) holder.remove(P.model); P.k = k; P.model = g; holder.add(g); centre(); paintUI();
@@ -79,7 +79,7 @@ function pick(k) {
 function paintUI() { const n = document.querySelector(`#railIn .pi[data-k="${P.k}"]`); $('#pvName').textContent = n ? n.textContent.trim() : '';
   const a = AR_HAVE[P.k], w = !a || a.mount === 'wall'; $('#pvWall').hidden = !(AR_OK && a);
   $('#pvWall span').textContent = w ? 'See it on a wall' : 'See it on the floor'; $('#pvWall').setAttribute('aria-label', w ? 'See it on a wall with AR' : 'See it on the floor or a table with AR');
-  $('#pvTip').textContent = AR_OK ? (w ? 'Tap a product, then point the iPad at a wall' : 'Tap a product, then point the iPad at the floor or a table') : 'Drag to move · Pinch to size · Twist to turn'; }
+  $('#pvTip').textContent = AR_OK ? (w ? 'Tap a product, then point the iPad at a wall' : 'Tap a product, then point the iPad at the floor or a table') : 'One finger turns · Two fingers move · Pinch to zoom'; }
 
 /* ---------- the camera ---------- */
 let stream = null, want = false;
@@ -119,12 +119,15 @@ function aim() { if (!ori) return; const d = Math.PI / 180, so = ((screen.orient
 
 /* ---------- touch: drag moves, pinch nears / fars, twist turns ---------- */
 const pts = new Map(); let g0 = null;
-const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), a: Math.atan2(q.y - p.y, q.x - p.x) }; };
+/* one finger turns the product (sideways spins it, up and down tips it), two fingers move it, pinching zooms it nearer or farther */
+const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
 cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = gest(); if (!motion && ori === null) motionAsk(); tip(false); });
 cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || !P.model) return;
-  if (pts.size === 1) { const k = cam.fov * Math.PI / 180 / innerHeight; P.yaw -= (e.clientX - p.x) * k; P.pitch = Math.max(-1.4, Math.min(1.4, P.pitch - (e.clientY - p.y) * k)); }
+  if (pts.size === 1) { const r = 2.6 / Math.min(innerWidth, innerHeight); P.turn += (e.clientX - p.x) * r; P.tilt = Math.max(-1.3, Math.min(1.3, P.tilt + (e.clientY - p.y) * r)); }
   p.x = e.clientX; p.y = e.clientY;
-  if (pts.size >= 2) { const g = gest(); if (g && g0) { P.dist = Math.min(8, Math.max(.15, P.dist * g0.d / Math.max(10, g.d))); P.turn += g.a - g0.a; g0 = g; } }
+  if (pts.size >= 2) { const g = gest(); if (g && g0) { const k = cam.fov * Math.PI / 180 / innerHeight;
+    P.yaw -= (g.x - g0.x) * k; P.pitch = Math.max(-1.4, Math.min(1.4, P.pitch - (g.y - g0.y) * k));
+    P.dist = Math.min(8, Math.max(.15, P.dist * g0.d / Math.max(10, g.d))); g0 = g; } }
   place(); });
 const up = e => { pts.delete(e.pointerId); g0 = gest(); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

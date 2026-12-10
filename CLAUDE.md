@@ -50,7 +50,7 @@ On `main` everything ships and auto-pushes as described below.
   that product in Apple's AR (AR Quick Look, `pitch/assets/ar/<k>.usdz`, online only, not in the offline list): wall products find a
   wall, the rest the floor or a table, sized and angled to that surface. Safari gives web pages no surface tracking, so true AR is only
   Apple's viewer. PreView lets go of its camera first (`arOpen`; held, Quick Look opens on white with AR greyed out) and turns it back
-  on when the rep returns (`arBack`). Without Quick Look the product shows over the live camera instead (drag, pinch, twist); the 3D Home close-up has the same "See it here" pill (`AR` in tour/index.html). The `.usdz` files are the 3D Home's own models:
+  on when the rep returns (`arBack`). Without Quick Look, and after coming back, the product shows over the live camera (one finger turns it, two fingers move it, pinch zooms it nearer or farther); the 3D Home close-up has the same "See it here" pill (`AR` in tour/index.html). The `.usdz` files are the 3D Home's own models:
   re-run `~/.shp-sweep/bin/python tools/ar/export.py [k ...]` after changing a model (macOS: packs to binary with usdcat/usdzip; the
   Smart Lock is left out, its model is both sides of a door). Product pages in the 3D Home get round buttons under the section menu
   (`#fpTools`, above its right end on iPhones): PreView (straight into Apple's AR on that product where the iPad has it), and Bird's-eye view on the camera pages. Bird's-eye view (menu > More and
