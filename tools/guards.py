@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Guards: one check per thing that broke before and must never break again. Runs in WebKit (Safari's engine) in about a minute.
+
+  ~/.shp-sweep/bin/python tools/guards.py              every guard
+  ~/.shp-sweep/bin/python tools/guards.py hub          only guards whose name contains "hub"
+  ... --root /path/to/checkout                         check another copy of the app (default: this one)
+
+Exits 1 when a guard fails. tools/ship.sh runs it before anything goes live.
+
+Adding a guard: when Ethan reports something that broke, write a function below named after what must stay true, decorate it with
+@guard('<sizes>'), and return None when it holds or a short plain sentence saying what is wrong. Never delete or loosen a guard to
+get a change through; fix the change.
+"""
+import argparse, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'sweep'))
+import sweep
+from playwright.sync_api import sync_playwright
+
+SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True)}
+GUARDS = []
+
+
+def guard(sizes='ipad ipad-portrait iphone'):
+    def add(f):
+        GUARDS.append((f.__name__, sizes.split(), f)); return f
+    return add
+
+
+def pitch(page, where, wait=2500):
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=' + where); page.wait_for_timeout(wait)
+
+
+# ---- guards -------------------------------------------------------------------------------------------------------------------
+
+@guard()
+def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
+    """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
+    after the app had closed on the 3D Hub a few times. The 3D Hub must always be there, and Alarm must show the Demo pill."""
+    # a device that has 'crashed' on the 3D Hub several times must still get the 3D Hub
+    page.evaluate("() => { localStorage.setItem('fpEmuDied', '5|' + Date.now()); }")
+    pitch(page, 'hub/modes', 4000)
+    st = page.evaluate("""() => { const f = document.getElementById('emuF'); if (!f) return 'no 3D Hub frame (#emuF) on Modes';
+      const r = f.getBoundingClientRect(); if (r.width < 100 || r.height < 100 || getComputedStyle(f).visibility === 'hidden') return '3D Hub frame is not on screen';
+      if (/flat/.test(f.src || '')) return '3D Hub frame opened flat (' + f.src + ')';
+      const v = document.querySelector('#hbPanel video'); if (v && v.getBoundingClientRect().width > 50) return 'the old video panel shows on Modes';
+      return null; }""")
+    if st: return st
+    page.evaluate("() => { try { HB.m = 3; hbRender(); } catch (e) {} }"); page.wait_for_timeout(600)
+    return page.evaluate("""() => { const b = document.getElementById('hbDemo');
+      if (!b || !b.classList.contains('on') || b.getBoundingClientRect().width < 20) return 'no Demo pill above the Modes menu on Alarm'; return null; }""")
+
+
+# ---- runner -------------------------------------------------------------------------------------------------------------------
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
+    a = ap.parse_args()
+    if a.root: sweep.ROOT = Path(a.root).resolve()
+    srv = sweep.serve(); fails = []; n = 0
+    with sync_playwright() as pw:
+        b = pw.webkit.launch()
+        for name, sizes, f in GUARDS:
+            if a.match.lower() not in name.lower(): continue
+            for s in sizes:
+                w, h, phone = SIZES[s]
+                ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
+                try: msg = f(page)
+                except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]
+                print(('FAIL ' if msg else 'ok   ') + f'{name} [{s}]' + (f': {msg}' if msg else ''))
+                if msg: fails.append(f'{name} [{s}]: {msg}')
+                ctx.close()
+        b.close()
+    srv.shutdown()
+    print(f'{n} checks, {len(fails)} failed')
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()
