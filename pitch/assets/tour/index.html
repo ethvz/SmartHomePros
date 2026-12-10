@@ -535,7 +535,7 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
   <div class="c-body"><div class="c-where" id="cWhere"></div><h2 class="c-name" id="cName"></h2></div>
   <button id="next" aria-label="Next product"><small>Next</small><b><span id="nextName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></b></button>
   <button id="cFull" aria-label="Open the full product page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M10 14l5-5M11 9h4v4"/></svg><span>Full product</span></button>
-  <button id="cAR" aria-label="See it in your home (AR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it here</span></button>
+  <button id="cAR" aria-label="See it on the house (PreView)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it here</span></button>
   <button id="cX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div hidden><div id="cHead"></div><img id="cImg" alt=""><span class="c-count" id="cCount"></span></div>
 </aside>
@@ -1945,7 +1945,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 92;
+const TOURV = 93;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2337,14 +2337,16 @@ function ficon(t){ t=t.toLowerCase();
 /* AR: which products have a file (../ar/ar.json), and whether this device opens AR Quick Look (iPad / iPhone Safari).
    Quick Look opens from a link with rel=ar whose only child is a picture: one is made in the top window (Fast Pitch, when the house is in
    its frame) and clicked from code, the way <model-viewer> does it */
-const AR = (() => { let have = null, url = null; const a = $('#cAR'), ok = (() => { try { return document.createElement('a').relList.supports('ar'); } catch(e){ return false; } })() || /[?&]ar=1/.test(location.search);
+const AR = (() => { const a = $('#cAR'); let cur = null;
+  /* "See it here" (admins and up for now, like Fast Pitch's PreView): opens PreView on this product. The tap also asks for the iPad's
+     motion sensors (iOS asks only on a tap), which PreView's AR uses to keep the product in place */
+  let ok = false; try { ok = window.parent !== window && parent.document.documentElement.classList.contains('fpadm'); } catch(_){}
   if(ok) document.documentElement.classList.add('arok');
-  const set = k => { if(!a) return; const on = !!(have && have[k]); a.classList.toggle('on', on); url = on ? new URL('../ar/' + k + '.usdz?v=' + have[k].kb + '#allowsContentScaling=0', location.href).href : null; };
-  const open = () => { if(!url) return; let d = document; try { if(top.document) d = top.document; } catch(_){}
-    const l = d.createElement('a'); l.setAttribute('rel', 'ar'); l.href = url; l.appendChild(d.createElement('img')); l.style.display = 'none'; d.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 4000); };
+  const set = k => { cur = k; if(a) a.classList.toggle('on', ok && !!(window.__tour && window.__tour.MODELS && window.__tour.MODELS[k])); };
+  const open = () => { if(!cur) return; try { const D = window.DeviceOrientationEvent; if(D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {}); } catch(_){}
+    parent.postMessage({ fpTour:'pv', k: cur }, '*'); };
   if(a) a.addEventListener('click', e => { e.stopPropagation(); open(); });
-  if(ok) fetch('../ar/ar.json', { cache:'no-cache' }).then(r => r.json()).then(j => { have = j; const k = document.body.dataset.fk; if(k) set(k); }).catch(() => {});
-  return { set, open, get url(){ return url; } }; })();
+  return { set, open }; })();
 function fillCard(p){ document.body.dataset.fk=p.k; AR.set(p.k);
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }

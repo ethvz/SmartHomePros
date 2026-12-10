@@ -46,14 +46,17 @@ On `main` everything ships and auto-pushes as described below.
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for admins and up only for now:
   `html.fpadm` (set from shp_gate.role by the `fpadm` script at the top of pitch/index.html) shows anything with class `fpadmo`.
   PreView is the 3D Home's third format (Tiles | 3D Home | PreView, `data-hm="pv"`; `assets/tour/preview.js`, loaded the first time
-  it is turned on): the house stops drawing, the rear camera fills the screen and the product carousel stays where it is. A tap opens
-  that product in Apple's AR (AR Quick Look, `pitch/assets/ar/<k>.usdz`, online only, not in the offline list): wall products find a
-  wall, the rest the floor or a table, sized and angled to that surface. Safari gives web pages no surface tracking, so true AR is only
-  Apple's viewer. PreView lets go of its camera first (`arOpen`; held, Quick Look opens on white with AR greyed out) and turns it back
-  on when the rep returns (`arBack`). Without Quick Look, and after coming back, the product shows over the live camera (one finger turns it, two fingers move it, pinch zooms it nearer or farther); the 3D Home close-up has the same "See it here" pill (`AR` in tour/index.html). The `.usdz` files are the 3D Home's own models:
-  re-run `~/.shp-sweep/bin/python tools/ar/export.py [k ...]` after changing a model (macOS: packs to binary with usdcat/usdzip; the
-  Smart Lock is left out, its model is both sides of a door). Product pages in the 3D Home get round buttons under the section menu
-  (`#fpTools`, above its right end on iPhones): PreView (straight into Apple's AR on that product where the iPad has it), and Bird's-eye view on the camera pages. Bird's-eye view (menu > More and
+  it is turned on): the house stops drawing and the product carousel stays where it is on every screen, with an Object | AR switch at
+  the top (AR first). Object: the product alone on a dark backdrop. AR: the rear camera fills the screen (the product shows once it is
+  live) and the product is drawn into it by its own three.js renderer, pinned in the room by the iPad's motion sensors and upright to
+  gravity: wall products stand on a wall in front of the iPad facing it, the rest sit on the floor where the screen's middle meets it
+  (iPad taken as 1.3 m up, `EYE`). Safari gives web pages no surface tracking, so a wall's distance is set by pinching. Same touches in
+  both: one finger turns (sideways spins, up/down tips), two fingers move (along the wall / floor in AR), pinch zooms nearer or
+  farther. The Smart Lock shows only its outside keypad. iOS asks for the motion sensors only on a tap, so the taps that open PreView ask
+  (`fpMotionAsk` in pitch/index.html, and the 3D Home close-up's "See it here" pill, which opens PreView on that product). Apple's AR
+  Quick Look is no longer used (it cannot show the carousel or take these touches); the `.usdz` files from `tools/ar/export.py` stay in
+  `pitch/assets/ar/` and `ar.json` still says which products go on a wall. Product pages in the 3D Home get round buttons under the section menu
+  (`#fpTools`, above its right end on iPhones): PreView on that product, and Bird's-eye view on the camera pages. Bird's-eye view (menu > More and
   those buttons; a `.page.fpf` frame pinned to the stage by `fpfFit`; `pitch/assets/cover/`, Leaflet + Esri imagery/geocoding, online
   only): find the home, drop Outdoor Camera Pro / + Spotlight Pro / Doorbell Camera Pro, drag to move, drag the dot to aim and set
   range, Blind spots dims what no camera sees. Plans save by themselves (`shpcov_plans`, synced as user_prefs `cov_plans`). Its view
