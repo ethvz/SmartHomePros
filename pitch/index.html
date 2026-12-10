@@ -572,7 +572,6 @@ button.dbchip:active{transform:scale(.95)}
 #p-hub .otab.fb>.fsp{left:calc(50% - 110px)!important;top:auto!important;bottom:84px}
 #p-hub .otab.fb .hbpane{transform-origin:0 0}
 #p-hub .otab.fb .hbc-img,#p-hub .otab.fb .hbs-img{visibility:hidden}
-#p-hub.hbflat #emuLayer{display:none!important}#p-hub.hbflat .otab.fb .hbc-img,#p-hub.hbflat .otab.fb .hbs-img{visibility:visible}
 #p-hub .otab.fb .hbpane{height:964px}
 #p-hub .otab.fb #hbCall>*,#p-hub .otab.fb .hbspec>div{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .6s cubic-bezier(.22,.9,.2,1);transition-delay:0s}
 #p-hub .otab.fb #hbCall>.hbln{transform:none;transition:opacity .5s ease}
@@ -2789,7 +2788,7 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="strip"><div class="hbpane" id="hbCall"></div><div class="hbpane" id="hbSpec"></div></div>
         <div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div>
       </div>
-      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=22"></iframe></div></div>
+      <div id="emuLayer" class="in"><div class="st"><iframe id="emuF" class="emuf" title="Smart Hub Pro 2" allow="autoplay" data-src="assets/emu/index.html?v=23"></iframe></div></div>
       <div class="otab hb" data-t="hist"><div class="hx3" id="hbX"><div class="hbpane" id="hbHist"></div><div class="hbpane" id="hbNew"></div><div class="hbpane" id="hbOut"></div></div><div class="hb3pill" id="hb3"><i class="ind"></i><button class="on" data-hb3="0">Historical</button><button data-hb3="1">What’s New</button><button data-hb3="2">Internet Outage</button></div></div>
       <div class="otab hb" data-t="cmp"><div id="hbCmp"></div></div>
       <div class="otab hb xs xvid" data-t="videos" data-vis="0"><div id="hbVlib"></div></div>
@@ -4111,14 +4110,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpEmu!=='wheel'||e.source!==f.contentWindow) return; const now=Date.now(); if(Math.abs(d.dy)<12||now-lastJ<750) return; lastJ=now;
     const o=order(), i=o.indexOf(HB.tab), t=o[Math.max(0,Math.min(o.length-1,i+(d.dy>0?1:-1)))]; if(t) jump(box,t); });
   /* the Modes buttons drive the Hub's screen */
-  /* the 3D hub fell back (it closed the app before): show the page's own Hub videos and spec pictures instead of its flat screen */
-  const _hbR=hbRender; addEventListener('message',e=>{ const d=e.data; if(!d||d.fpEmu!=='flat'||e.source!==f.contentWindow) return; const on=!!d.on; if(!!HB.flat===on) return;
-    HB.flat=on; $('#p-hub').classList.toggle('hbflat',on); $('#hbPanel').hidden=!on; hbRender(); fitP(); });
-  /* the video Hub (1010 x 710) fits the space the 3D one uses: between the side rails, above the Modes menu */
-  const fitP=()=>{ const P=$('#hbPanel'); if(!HB.flat||!P) return; layout(); const m=PRE&&PRE.modes; if(!m) return; const w=m.a1-m.a0, h=m.bot-m.top-(m.cx!==undefined?44:0); if(w<=0||h<=0) return;   /* (room for the Alarm Demo pill above the menu) */
-    const sc=Math.min(w/1010,h/730), x=m.a0+(w-1010*sc)/2, y=m.top+(h-710*sc)/2+10*sc; P.style.cssText=`left:0;top:0;transform-origin:0 0;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(4)})`; };
-  addEventListener('resize',()=>setTimeout(fitP,60)); setInterval(fitP,1500);
-  hbRender=function(){ if(HB.flat) return _hbR(); if(!$('#hbModes').children.length) hbBuild(); $$('#hbModes .hbm').forEach((b,i)=>b.classList.toggle('on',i===HB.m)); hbDemo.sync(); post({fpEmu:'mode',m:HB.m}); };
+  hbRender=function(){ if(!$('#hbModes').children.length) hbBuild(); $$('#hbModes .hbm').forEach((b,i)=>b.classList.toggle('on',i===HB.m)); hbDemo.sync(); post({fpEmu:'mode',m:HB.m}); };
 })();
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-hbm],[data-hbtab]'); if(!t) return;
   if(t.dataset.hbm!==undefined){ HB.m=+t.dataset.hbm; return hbRender(); }
