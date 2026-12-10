@@ -3009,6 +3009,9 @@ window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, s
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
 Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
+/* PreView (preview.js, the AR mode): loaded only the first time Fast Pitch turns it on (admins and up for now) */
+addEventListener('message', e => { const d = e.data; if(!d || d.fpTourCtl !== 'pv' || window.__tour.pv) return;
+  import('./preview.js?v=' + TOURV).then(() => window.__tour.pv && window.__tour.pv.setOn(!!d.on, d.k)).catch(er => console.warn('preview.js', er)); });
 if(!/[?&](studio=|bakeexport)/.test(location.search)) import('./demo.js?v=' + TOURV).catch(e => console.warn('demo.js', e));
 /* dev studio: ?studio=<product>&az=<deg>&el=<deg>[&fill=<0..1>] shows one product alone on a light backdrop, lit like a
    product shot, from that angle (az 0 = straight at its face, + = from its right). Used to render review sheets. */
