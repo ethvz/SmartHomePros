@@ -9,7 +9,8 @@ A screen that changed but was not part of the task blocks shipping (tools/ship.s
   ... --apps pitch,recruit                                                 only these apps (default: the ones the change touches)
 
 Screens are named <app>-<page>[-<tab>] (dash-top, pitch-hub-modes, recruit-why-vivint). Sizes: iPad landscape 1180x820, iPad portrait
-820x1180, iPhone 390x844, in WebKit. Animations are run to their end and videos, canvases and frames are covered with grey boxes, so
+820x1180, iPhone 390x844, in WebKit. Animations are run to their end; videos, canvases, frames and the Dashboard's timed slider are covered with grey boxes; content that
+only moved by a pixel or two is not counted, so
 only real differences count; a screen is captured twice for the live version and pixels that differ between those two are ignored.
 The live version's pictures are kept per commit in ~/.shp-shots/<commit>/ (taken once, reused by every session).
 Writes tools/sweep/last/shotcheck/index.html (before | after | difference for each changed screen) and exits 1 on unexpected changes.
@@ -25,6 +26,8 @@ OUT = ROOT / 'tools' / 'sweep' / 'last' / 'shotcheck'
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True)}
 APPS = ('dash', 'pitch', 'recruit')
 PIX = 28          # a pixel counts as changed when a colour channel moves more than this (0-255)
+SHIFT = 2         # content that moved by up to this many pixels is not a change (layout rounding between runs)
+MASK = 'video, canvas, iframe, .hfeat .fsl'   # moving pictures, and the Dashboard's featured slider that turns on a timer
 FRAC = 0.002      # a screen counts as changed when more than 0.2% of its pixels changed (after the noise mask)
 FREEZE = """(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const css = '*,*::before,*::after{animation-duration:1ms!important;animation-delay:-1ms!important;animation-iteration-count:1!important;'
@@ -58,7 +61,7 @@ def capture(job):
         nonlocal n
         page.wait_for_timeout(250)
         page.screenshot(path=str(out / (re.sub(r'[^\w.-]+', '_', name) + '.png')), animations='disabled',
-                        mask=[page.locator('video, canvas, iframe')], mask_color='#808080'); n += 1
+                        mask=[page.locator(MASK)], mask_color='#808080'); n += 1
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1,
@@ -105,7 +108,12 @@ def diff(a, b, noise=None):
     import numpy as np
     if a is None or b is None: return 1.0, None
     if a.shape != b.shape: return 1.0, None
-    d = (np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=2) > PIX)
+    a16, b16 = a.astype(np.int16), b.astype(np.int16); best = None
+    for dy in range(-SHIFT, SHIFT + 1):          # a pixel only counts when nothing within SHIFT pixels of it matches
+        for dx in range(-SHIFT, SHIFT + 1):
+            m = np.abs(a16 - np.roll(b16, (dy, dx), axis=(0, 1))).max(axis=2)
+            best = m if best is None else np.minimum(best, m)
+    d = best > PIX
     if noise is not None and noise.shape == d.shape: d &= ~noise
     return float(d.mean()), d
 

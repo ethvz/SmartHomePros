@@ -18,8 +18,29 @@ Check the branch first (`git rev-parse --abbrev-ref HEAD`). On `dev` (the worktr
   Committing on `dev` locally is fine. `tools/git-sync.sh` brings GitHub's main into dev at each session start and each new
   message and never pushes; the artifact Stop hook skips dev.
 - Preview locally from the worktree (its own `python3 -m http.server` port, not 8766 if that is taken).
-- To ship on request: from the main checkout, `git merge dev`, then the usual routine (build, sw bump, artifact, push, live check).
-On `main` everything ships and auto-pushes as described below.
+- To ship on request: in a fresh worktree off main, `git merge dev`, then the usual routine (build, sw bump) and `tools/ship.sh`.
+Every other finished change ships, but only through `tools/ship.sh` (below).
+
+## Working in several sessions (never skip)
+
+Ethan runs several sessions at once, and changes used to break each other. Every session follows this:
+- **Your own copy.** Never edit files in the shared main checkout (`/Users/ethan/Documents/SmartHomePros`). Before your first edit,
+  call EnterWorktree (a few words for the task) and work there on your own branch. Reading and answering need no worktree. Preview
+  from your copy on its own port. Scheduled tasks use their own worktree too.
+- **Say it back first** when a request could be read two ways: one line on what you will build and what will NOT change, then build.
+- **Ship only with `bash tools/ship.sh --expect <screens>`**, never `git push`. It takes the ship lock (one session at a time), brings
+  in what went live meanwhile, runs the guards and the screenshot check on the combined result, and pushes. `--expect` names only
+  the screens the task is about (shotcheck names like `pitch-hub`, `recruit-why-vivint`, `dash`); `none` for invisible fixes; `all`
+  only when Ethan asked for a change everywhere. Blocked = something else changed: fix it. If it really belongs to the task, tell
+  Ethan which screen and why before widening `--expect`. Never bypass or loosen ship, the guards or the screenshot check.
+- **Report what changed.** Every reply that ships lists the screens ship reports as changed, so Ethan knows where to look.
+- **Every break Ethan reports gets a guard** in `tools/guards.py` (a check that it stays fixed, proved by failing on the broken
+  version), shipped with the fix.
+- **One area per session.** If another session is working on the same page (its worktree branch touches the same files, see
+  `git worktree list` and `git log origin/main..<branch>`), say so and let it finish first rather than editing the same file.
+- After shipping: `bash tools/artifact-sync.sh build`, publish, `mark`, commit the manifest, `tools/ship.sh --expect none`.
+- Hooks: session start in the main checkout says to move to a worktree; the end of a turn reminds you once if your copy has work
+  that is not live (`tools/git-sync.sh`). Nothing auto-pushes any more.
 
 ## Layout
 
@@ -177,6 +198,10 @@ The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redire
 launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844. The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
+Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
+Screenshot check: `~/.shp-sweep/bin/python tools/shotcheck.py --expect <screens>` compares every screen of the apps a change
+touches with what is live, on 3 sizes (report with before | after | difference in `tools/sweep/last/shotcheck/index.html`; the live
+pictures are cached per commit in `~/.shp-shots/`). Both run inside `tools/ship.sh`.
 Demo sweep: `~/.shp-sweep/bin/python tools/sweep/sweep.py` (`--quick`, `--only dash|pitch|recruit`) opens every Dashboard,
 Fast Pitch page/tab, 3D Home product and Fast Recruit section on 5 iPad/iPhone sizes in WebKit (+ Chromium memory) and reports
 crashes, errors, missing files, broken images, blank screens, safe mode and listeners left behind (report in `tools/sweep/last/`).

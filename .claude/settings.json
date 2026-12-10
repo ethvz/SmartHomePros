@@ -3,22 +3,42 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" pull", "timeout": 60, "statusMessage": "Pulling latest from GitHub..." }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" start",
+            "timeout": 60,
+            "statusMessage": "Pulling latest from GitHub..."
+          }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" pull", "timeout": 60, "statusMessage": "Pulling latest from GitHub..." }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" pull",
+            "timeout": 60,
+            "statusMessage": "Pulling latest from GitHub..."
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" push", "timeout": 120, "statusMessage": "Pushing to GitHub..." },
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/artifact-sync.sh\" check", "timeout": 30, "statusMessage": "Checking the Connect artifact..." }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/git-sync.sh\" stop",
+            "timeout": 60,
+            "statusMessage": "Checking for work not live yet..."
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/artifact-sync.sh\" check",
+            "timeout": 30,
+            "statusMessage": "Checking the Connect artifact..."
+          }
         ]
       }
     ]
