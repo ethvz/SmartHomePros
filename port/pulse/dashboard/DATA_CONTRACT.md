@@ -23,10 +23,17 @@ owner and is never disabled.
 
 ## 1. Identity and people
 
-**`restore()` → profiles row.** Returns the current user's row. On a first visit it creates the row: `role = 'rep'`,
-email and name from the Pulse/Okta identity, and `division` from Vivint data if Pulse has it, else `'corporate'`. It
-returns `null` only for someone who must never see the Dashboard. A row with `disabled = true` shows the "your access was
-removed" screen.
+**`restore()` → profiles row.** Returns the current user's row. Pulse signs people in with Okta, so:
+- `profiles.id` is the person's stable Okta-backed identity in Pulse (the Snowflake user/login name or Okta user id,
+  whichever Pulse reliably has), never something the page sends.
+- `profiles.email` is their Vivint email from Okta, lower case. The current app only allows Vivint emails
+  (`@vivint.com`, `@smarthomepros.com`), so existing accounts match Okta people by email.
+- On a first visit, create the row with `role = 'rep'`. Fill in `name`, `email` and, if Okta or Pulse has them,
+  `division` (Evolution, Puma, Coalition, Triumph or Corporate), `badge` (employee/badge number) and `phone`; else
+  `division = 'corporate'` and the rest `''`.
+- If a row with the same email already exists (carried over from the current app), use that row; do not make a second one.
+- Returns `null` only for someone who must never see the Dashboard. A row with `disabled = true` shows the "your access
+  was removed" screen.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.

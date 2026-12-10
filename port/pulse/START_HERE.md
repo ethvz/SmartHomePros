@@ -20,8 +20,9 @@ to connect it to Snowflake. Rebuilding it is what broke the first Pulse port, so
 
 - Permission to create a few tables (`schema.snowflake.sql`, about 15 small tables), plus a service or API routes to
   serve the page and its data.
-- Ethan's Pulse sign-in id: he is the app's owner (top admin).
-- Where Pulse keeps each person's Vivint division and badge ID, if it has them.
+- Ethan's Okta / Pulse sign-in: he is the app's owner (top admin).
+- Which Okta fields reach Snowflake (department or division, badge or employee number, phone), so new people arrive
+  already set up. Without them everyone starts in "Corporate" and an admin sorts them in the app.
 
 ## What is in here
 

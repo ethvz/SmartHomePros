@@ -62,10 +62,12 @@ Reply only with "Ready", plus any question you have after reading the documents.
 Phase 0. Change nothing yet. Tell me:
 1. How pulse.vivint.com is served today: Streamlit in Snowflake, Snowpark Container Services (a container with
    its own web server), a Native App, or something else. Show me where you saw it.
-2. How a page in Pulse learns who is signed in (for example the Sf-Context-Current-User header on SPCS ingress, or
-   st.user in Streamlit), and what id and email it gives for a person. That id becomes profiles.id.
-3. Whether Pulse already has each person's Vivint division (Evolution, Puma, Coalition, Triumph, Corporate) and badge
-   ID anywhere, and in which table.
+2. Pulse signs people in with Okta. Show how a page in Pulse learns who is signed in (for example the
+   Sf-Context-Current-User header on SPCS ingress, or st.user in Streamlit), and what stable id and Vivint email it
+   gives for a person. That id becomes profiles.id; the email (lower case) is how existing accounts are matched.
+3. Which Okta profile fields reach Snowflake (for example department, employee or badge number, title, phone,
+   manager), and whether Pulse already has each person's sales division (Evolution, Puma, Coalition, Triumph,
+   Corporate) and badge ID in a table. Name the table and columns.
 4. Your plan to serve app/ as plain static files from one origin under Pulse's sign-in (see the hosting notes at the
    end of COCO_PROMPT.md), and to add small API routes beside it for shp-backend.js to call.
 5. Anything in Pulse's hosting that would block rule 3 of my ground rules (CSP, iframe sandbox, storage).

@@ -10,8 +10,8 @@
 CREATE SEQUENCE IF NOT EXISTS shp_ids;
 
 CREATE HYBRID TABLE IF NOT EXISTS profiles (
-  id          VARCHAR(64) PRIMARY KEY,                  -- stable person id from Pulse sign-in
-  email       VARCHAR(320) NOT NULL DEFAULT '',
+  id          VARCHAR(64) PRIMARY KEY,                  -- stable person id from Pulse's Okta sign-in
+  email       VARCHAR(320) NOT NULL DEFAULT '',         -- Vivint email from Okta, lower case (matches existing accounts)
   name        VARCHAR(60)  NOT NULL DEFAULT '',
   phone       VARCHAR(20)  NOT NULL DEFAULT '',
   badge       VARCHAR(20)  NOT NULL DEFAULT '',         -- Vivint badge ID
