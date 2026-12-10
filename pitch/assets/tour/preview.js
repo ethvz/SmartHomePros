@@ -42,7 +42,7 @@ const root = document.createElement('div'); root.id = 'pv';
 root.innerHTML = `<video id="pvV" playsinline muted autoplay></video><canvas id="pvC"></canvas><div id="pvTip">Drag to move · Pinch to size · Twist to turn</div>
 <div id="pvMsg"><b>Show it on the house</b><span>Allow the camera for Fast Pitch, then point the iPad at the home.</span><br><button id="pvTry">Turn on camera</button></div>
 <div id="pvBar"><b id="pvName"></b>
- <button id="pvWall" aria-label="Place it on the wall (AR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>Place on wall</span></button>
+ <button id="pvWall" aria-label="Place it on the wall (AR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it on a wall</span></button>
  <button id="pvReset" aria-label="Put it back in the middle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button></div>`;
 document.body.appendChild(root);
 const $ = s => root.querySelector(s), video = $('#pvV'), cv = $('#pvC');
@@ -77,7 +77,9 @@ function pick(k) {
     r.scrollBy({ left: (cr.left + cr.width / 2) - (rr.left + rr.width / 2), top: (cr.top + cr.height / 2) - (rr.top + rr.height / 2), behavior: 'smooth' }); } }
 }
 function paintUI() { const n = document.querySelector(`#railIn .pi[data-k="${P.k}"]`); $('#pvName').textContent = n ? n.textContent.trim() : '';
-  $('#pvWall').hidden = !(AR_OK && AR_HAVE[P.k]); }
+  const a = AR_HAVE[P.k], w = !a || a.mount === 'wall'; $('#pvWall').hidden = !(AR_OK && a);
+  $('#pvWall span').textContent = w ? 'See it on a wall' : 'See it on the floor'; $('#pvWall').setAttribute('aria-label', w ? 'See it on a wall with AR' : 'See it on the floor or a table with AR');
+  $('#pvTip').textContent = AR_OK ? (w ? 'Tap a product, then point the iPad at a wall' : 'Tap a product, then point the iPad at the floor or a table') : 'Drag to move · Pinch to size · Twist to turn'; }
 
 /* ---------- the camera ---------- */
 let stream = null, want = false;
@@ -118,7 +120,7 @@ function aim() { if (!ori) return; const d = Math.PI / 180, so = ((screen.orient
 /* ---------- touch: drag moves, pinch nears / fars, twist turns ---------- */
 const pts = new Map(); let g0 = null;
 const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), a: Math.atan2(q.y - p.y, q.x - p.x) }; };
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = gest(); if (!motion && ori === null) motionAsk(); tip(false); });
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = gest(); if (!motion && ori === null) motionAsk(); tip(false); });
 cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || !P.model) return;
   if (pts.size === 1) { const k = cam.fov * Math.PI / 180 / innerHeight; P.yaw -= (e.clientX - p.x) * k; P.pitch = Math.max(-1.4, Math.min(1.4, P.pitch - (e.clientY - p.y) * k)); }
   p.x = e.clientX; p.y = e.clientY;
@@ -130,9 +132,19 @@ $('#pvReset').addEventListener('click', () => { aim(); centre(); });
 let tipT = 0; function tip(show) { const t = $('#pvTip'); clearTimeout(tipT); t.classList.toggle('gone', !show); if (show) tipT = setTimeout(() => t.classList.add('gone'), 5000); }
 
 /* Place on wall: AR Quick Look, opened from a link made in the top window (as <model-viewer> does) */
-$('#pvWall').addEventListener('click', () => { if (!AR_HAVE[P.k]) return; let d = document; try { if (top.document) d = top.document; } catch (_) {}
-  const l = d.createElement('a'); l.setAttribute('rel', 'ar'); l.href = new URL('../ar/' + P.k + '.usdz?v=' + AR_HAVE[P.k].kb + '#allowsContentScaling=0', location.href).href;
-  l.appendChild(d.createElement('img')); l.style.display = 'none'; d.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 4000); });
+/* the camera is let go first: Apple's viewer needs it, and opened while this page holds it, it only shows the object on white
+   (its AR switch greyed out). The page's camera comes back when the rep returns. Wall products look for a wall, the others for the
+   floor or a table (the anchoring in each .usdz, tools/ar/export.py), and Apple sizes and angles them to that surface. */
+let arOut = 0;
+function arOpen(k) { if (!AR_OK || !AR_HAVE[k]) return false; camOff(); arOut = Date.now(); let d = document; try { if (top.document) d = top.document; } catch (_) {}
+  const l = d.createElement('a'); l.setAttribute('rel', 'ar'); l.href = new URL('../ar/' + k + '.usdz?v=' + AR_HAVE[k].kb + '#allowsContentScaling=0', location.href).href;
+  l.appendChild(d.createElement('img')); l.style.display = 'none'; d.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 4000); return true; }
+$('#pvWall').addEventListener('click', () => arOpen(P.k));
+const arBack = () => { if (!arOut || Date.now() - arOut < 700) return; arOut = 0; if (on && !hidden && !document.hidden) camOn(); };
+addEventListener('focus', arBack); addEventListener('pageshow', arBack); document.addEventListener('visibilitychange', () => { if (!document.hidden) arBack(); });
+addEventListener('pointerdown', arBack, true);
+/* (a camera that is off with nothing pending comes back after a few seconds too: Quick Look does not always blur the page) */
+setInterval(() => { if (arOut && Date.now() - arOut > 2500 && document.hasFocus()) arBack(); }, 1500);
 
 /* ---------- on / off ---------- */
 let on = false, raf = 0, hidden = false;
@@ -146,7 +158,7 @@ function setOn(v, k) {
     if (window.__resume) window.__resume(); else window.__paused = false; }
 }
 /* in PreView a tap on the carousel puts that product in the camera view (instead of flying the house to it) */
-document.getElementById('railIn').addEventListener('click', e => { if (!on) return; const c = e.target.closest('.pi'); if (!c) return; e.stopPropagation(); e.preventDefault(); pick(c.dataset.k); }, true);
+document.getElementById('railIn').addEventListener('click', e => { if (!on) return; const c = e.target.closest('.pi'); if (!c) return; e.stopPropagation(); e.preventDefault(); pick(c.dataset.k); arOpen(c.dataset.k); }, true);
 addEventListener('message', e => { const d = e.data; if (!d || !d.fpTourCtl) return;
   if (d.fpTourCtl === 'pv') setOn(!!d.on, d.k);
   /* Fast Pitch pauses the house when it is off screen: the camera goes off too, and comes back with it */
