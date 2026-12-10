@@ -9,7 +9,7 @@ A screen that changed but was not part of the task blocks shipping (tools/ship.s
   ... --apps pitch,recruit                                                 only these apps (default: the ones the change touches)
 
 Screens are named <app>-<page>[-<tab>] (dash-top, pitch-hub-modes, recruit-why-vivint). Sizes: iPad landscape 1180x820, iPad portrait
-820x1180, iPhone 390x844, in WebKit. Animations are run to their end; videos, canvases, frames and the Dashboard's timed slider are covered with grey boxes; content that
+820x1180, iPhone 390x844, in WebKit. Animations are run to their end; videos, canvases, frames and the Dashboard's timed slider are made invisible; content that
 only moved by a pixel or two is not counted, so
 only real differences count; a screen is captured twice for the live version and pixels that differ between those two are ignored.
 The live version's pictures are kept per commit in ~/.shp-shots/<commit>/ (taken once, reused by every session).
@@ -27,13 +27,15 @@ SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphon
 APPS = ('dash', 'pitch', 'recruit')
 PIX = 28          # a pixel counts as changed when a colour channel moves more than this (0-255)
 SHIFT = 2         # content that moved by up to this many pixels is not a change (layout rounding between runs)
-MASK = 'video, canvas, iframe, .hfeat .fsl'   # moving pictures, and the Dashboard's featured slider that turns on a timer
-FRAC = 0.002      # a screen counts as changed when more than 0.2% of its pixels changed (after the noise mask)
+MASK = 'video, canvas, iframe, .hfeat .fsl'   # moving pictures, and the Dashboard's featured slider that turns on a timer: made
+# invisible (not painted over: a full-screen frame sits behind the apps on iPads, and a cover would hide everything in front of it)
+MINPX = 100       # a screen counts as changed when more than this many pixels changed (one short word is several hundred)
 FREEZE = """(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const css = '*,*::before,*::after{animation-duration:1ms!important;animation-delay:-1ms!important;animation-iteration-count:1!important;'
-    + 'transition-duration:1ms!important;transition-delay:0s!important;caret-color:transparent!important;scroll-behavior:auto!important}';
+    + 'transition-duration:1ms!important;transition-delay:0s!important;caret-color:transparent!important;scroll-behavior:auto!important}'
+    + '%MASK%{visibility:hidden!important}';
   const add = () => { if (document.getElementById('__shotfreeze')) return; const st = document.createElement('style'); st.id = '__shotfreeze'; st.textContent = css; (document.head || document.documentElement).appendChild(st); };
-  document.addEventListener('DOMContentLoaded', add); add(); })();"""
+  document.addEventListener('DOMContentLoaded', add); add(); })();""".replace('%MASK%', MASK)
 
 
 def touched_apps(base, head='HEAD'):
@@ -70,7 +72,7 @@ def capture(job):
         page.wait_for_timeout(wait)
     def snap(page, name):   # wait until the screen stops moving (count-ups, sliding timelines, page fades run in the page's code)
         nonlocal n
-        kw = dict(animations='disabled', mask=[page.locator(MASK)], mask_color='#808080')
+        kw = dict(animations='disabled')
         page.wait_for_timeout(250); last = page.screenshot(**kw)
         for _ in range(12):
             page.wait_for_timeout(350); cur = page.screenshot(**kw)
@@ -120,10 +122,9 @@ def load(p):
 
 
 def diff(a, b, noise=None):
-    """Share of pixels that changed, and a picture of where."""
+    """How many pixels changed, and a picture of where."""
     import numpy as np
-    if a is None or b is None: return 1.0, None
-    if a.shape != b.shape: return 1.0, None
+    if a is None or b is None or a.shape != b.shape: return 10 ** 9, None   # missing or a different size: changed
     a16, b16 = a.astype(np.int16), b.astype(np.int16); best = None
     for dy in range(-SHIFT, SHIFT + 1):          # a pixel only counts when nothing within SHIFT pixels of it matches
         for dx in range(-SHIFT, SHIFT + 1):
@@ -131,7 +132,7 @@ def diff(a, b, noise=None):
             best = m if best is None else np.minimum(best, m)
     d = best > PIX
     if noise is not None and noise.shape == d.shape: d &= ~noise
-    return float(d.mean()), d
+    return int(d.sum()), d
 
 
 def main():
@@ -171,6 +172,9 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True); sys.exit(3)
     for s, ap_ in missing: (base_dir / 'done').mkdir(parents=True, exist_ok=True); (base_dir / 'done' / f'{s}-{ap_}').touch()
 
+    # a check that cannot see is no check: say so when pictures come out (almost) one flat colour
+    flat = [f'{p.parent.name}/{p.stem}' for p in sorted((tmp / 'new').glob('*/*.png')) if (lambda im: im is None or im.std() < 3)(cv2.imread(str(p)))]
+    if flat: print(f'shotcheck: {len(flat)} pictures show almost nothing (flat colour): ' + ', '.join(flat[:8]) + (' ...' if len(flat) > 8 else ''))
     rows = []; unexpected = []
     for s in sizes:
         new = tmp / 'new' / s
@@ -180,7 +184,7 @@ def main():
             A, A2, N = load(base_dir / 'a' / s / nm), load(base_dir / 'b' / s / nm), load(new / nm)
             _, noise = diff(A, A2)
             f, d = diff(A, N, noise)
-            if f <= FRAC: continue
+            if f <= MINPX: continue
             scr = nm[:-4]; ok = 'all' in expect or any(e in scr.lower() for e in expect)
             key = f'{s}/{scr}'; rows.append((key, f, ok)); (unexpected if not ok else []).append(key)
             sub = OUT / s; sub.mkdir(exist_ok=True)
@@ -195,12 +199,12 @@ def main():
             f'<h1>Screenshot check</h1><p>{len(rows)} screens look different from the live version ({sha[:7]}); {len(unexpected)} were not part of the task.</p>']
     for key, f, ok in sorted(rows, key=lambda r: (r[2], -r[1])):
         s, scr = key.split('/')
-        html.append(f'<h2 class={"ok" if ok else "bad"}>{"expected" if ok else "NOT EXPECTED"} · {scr} · {s} · {f*100:.1f}% changed</h2>'
+        html.append(f'<h2 class={"ok" if ok else "bad"}>{"expected" if ok else "NOT EXPECTED"} · {scr} · {s} · {f if f < 10 ** 9 else 0} pixels changed</h2>'
                     + ''.join(f'<img src="{s}/{scr}.{k}.png">' for k in ('before', 'after', 'diff') if (OUT / s / f'{scr}.{k}.png').exists()))
     (OUT / 'index.html').write_text('\n'.join(html))
     (OUT / 'result.json').write_text(json.dumps({'base': sha, 'changed': [r[0] for r in rows], 'unexpected': unexpected}))
     print(f'shotcheck: {total} pictures; {len(rows)} screens changed, {len(unexpected)} not expected. Report: {OUT / "index.html"}')
-    for key, f, ok in sorted(rows, key=lambda r: (r[2], -r[1])): print(f'  {"ok  " if ok else "NOT EXPECTED"} {key} ({f*100:.1f}%)')
+    for key, f, ok in sorted(rows, key=lambda r: (r[2], -r[1])): print(f'  {"ok  " if ok else "NOT EXPECTED"} {key} ({f if f < 10 ** 9 else "new or missing"} pixels)')
     sys.exit(1 if unexpected else 0)
 
 
