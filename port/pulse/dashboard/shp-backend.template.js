@@ -49,6 +49,8 @@
        watch, role, apps, disabled. Server rules (enforce them, silently keeping the old value when not allowed):
        - anyone may change their own name, phone, avatar, watch; badge only while it is still '' (owners always);
        - only an owner changes role, apps, disabled, and never for themself; the founding owner stays owner;
+       - role from the page is an override (saved in role_override); otherwise role and division come from Vivint's
+         records in Pulse (DATA_CONTRACT.md, "Roles and divisions come from Vivint"); division is never written from here;
        - email, created_at, last_seen are never written from here. Reject 'Not allowed' if the row is not theirs and they are not an owner. */
     update: function (id, patch) { return call('update', { id: id, patch: patch }); },
     signOut: function () { return Promise.resolve(); },   /* Pulse owns sign-out */

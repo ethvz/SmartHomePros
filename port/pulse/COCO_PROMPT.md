@@ -65,9 +65,10 @@ Phase 0. Change nothing yet. Tell me:
 2. Pulse signs people in with Okta. Show how a page in Pulse learns who is signed in (for example the
    Sf-Context-Current-User header on SPCS ingress, or st.user in Streamlit), and what stable id and Vivint email it
    gives for a person. That id becomes profiles.id; the email (lower case) is how existing accounts are matched.
-3. Which Okta profile fields reach Snowflake (for example department, employee or badge number, title, phone,
-   manager), and whether Pulse already has each person's sales division (Evolution, Puma, Coalition, Triumph,
-   Corporate) and badge ID in a table. Name the table and columns.
+3. Where Pulse's Vivint employee data is (table and columns) for each person: job title or job code, sales division
+   (Evolution, Puma, Coalition, Triumph, or none = Corporate), badge or employee number, phone, and whether they still
+   work at Vivint. Then list every distinct job title in sales with a head count, and draft role_map (title -> rep or
+   manager) as described in DATA_CONTRACT.md, "Roles and divisions come from Vivint", for Ethan to confirm.
 4. Your plan to serve app/ as plain static files from one origin under Pulse's sign-in (see the hosting notes at the
    end of COCO_PROMPT.md), and to add small API routes beside it for shp-backend.js to call.
 5. Anything in Pulse's hosting that would block rule 3 of my ground rules (CSP, iframe sandbox, storage).
@@ -87,10 +88,12 @@ be checked). Then go through ACCEPTANCE.md section A at iPad landscape 1180x820,
 ## Phase 2: who is signed in, and their profile
 
 ```
-Phase 2. Create the profiles table from schema.snowflake.sql (adapting database, schema and role names to Pulse,
+Phase 2. Create the profiles and role_map tables from schema.snowflake.sql (role_map filled with the mapping Ethan
+confirmed after Phase 0) (adapting database, schema and role names to Pulse,
 not column names). Seed the founding owner (Ethan) with the id Pulse gives his sign-in; I will confirm which
 account. Create app/shp-backend.js from shp-backend.template.js and connect ONLY section 1 (restore, rows, update),
-with the server API behind it enforcing every rule in DATA_CONTRACT.md section 1. Leave every other method as it is
+with the server API behind it enforcing every rule in DATA_CONTRACT.md section 1, including roles and divisions
+taken from Vivint's records on every visit. Leave every other method as it is
 in the template: they reject with "... is not connected to Pulse yet", which is expected for now.
 Open /smart-home-pros/index.html?pick (no ?art now) and run ACCEPTANCE.md section B. Report, then stop.
 ```

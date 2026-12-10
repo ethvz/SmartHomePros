@@ -16,7 +16,8 @@ CREATE HYBRID TABLE IF NOT EXISTS profiles (
   phone       VARCHAR(20)  NOT NULL DEFAULT '',
   badge       VARCHAR(20)  NOT NULL DEFAULT '',         -- Vivint badge ID
   division    VARCHAR(20)  NOT NULL DEFAULT 'corporate',-- evolution | puma | coalition | triumph | corporate
-  role        VARCHAR(10)  NOT NULL DEFAULT 'rep',      -- rep | manager | admin | owner
+  role        VARCHAR(10)  NOT NULL DEFAULT 'rep',      -- the effective role the page sees: role_override, else from role_map
+  role_override VARCHAR(10),                            -- admin | owner (or any role) given in the app by an owner; null = Vivint's
   promoted    BOOLEAN      NOT NULL DEFAULT FALSE,      -- made owner by another owner (false on the founding owner)
   apps        VARIANT,                                  -- {"pitch":true,"recruit":true,"pulse":true,"book":true}
   disabled    BOOLEAN      NOT NULL DEFAULT FALSE,
@@ -24,6 +25,13 @@ CREATE HYBRID TABLE IF NOT EXISTS profiles (
   avatar      VARCHAR(160000) NOT NULL DEFAULT '',      -- data:image/jpeg;base64,... (under 150 KB)
   created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
   last_seen   TIMESTAMP_TZ
+);
+
+-- Vivint job title (or job code) -> this app's role. Drafted by Coco from the titles in Pulse, confirmed by Ethan.
+-- Titles not listed count as 'rep'. Admin and owner are never given by title (only by an owner, in role_override).
+CREATE HYBRID TABLE IF NOT EXISTS role_map (
+  vivint_title VARCHAR(200) PRIMARY KEY,
+  role         VARCHAR(10) NOT NULL                     -- rep | manager
 );
 
 CREATE HYBRID TABLE IF NOT EXISTS announcements (
@@ -172,5 +180,6 @@ CREATE HYBRID TABLE IF NOT EXISTS forum_reports (
 
 -- The founding owner (fill in the id Pulse gives Ethan's sign-in):
 -- INSERT INTO profiles (id, email, name, role, promoted, division, apps, watch)
+--   (and set role_override = 'owner' on that row so the daily refresh keeps him owner)
 --   SELECT '<ETHAN_PULSE_ID>', '<ETHAN_VIVINT_EMAIL>', 'Ethan', 'owner', FALSE, 'corporate',
 --          PARSE_JSON('{"pitch":true,"recruit":true,"pulse":true,"book":true}'), PARSE_JSON('[]');

@@ -21,7 +21,11 @@ pass or fail, with a screenshot for every fail.
 - [ ] Opening the Dashboard shows no sign-in or sign-up screen.
 - [ ] Your name, role and photo appear. Account settings has Name, Phone, Badge ID and photo, but no Email, no Password
   and no Sign out.
-- [ ] A brand-new Pulse user gets a `profiles` row with `role = 'rep'` on their first visit.
+- [ ] A brand-new Pulse user gets a `profiles` row on their first visit, with their division and role from Vivint's
+  records: a sales rep is `rep`, and someone with a manager title in `role_map` is `manager` in their division.
+- [ ] Change a test person's title or division in the source data (or use a test row): after a reload of the Dashboard,
+  their role and division follow.
+- [ ] An owner makes someone Admin in the app: they stay Admin after the next refresh from Vivint's records.
 - [ ] Changing your name and photo saves, and they are still there on another device.
 - [ ] As a rep, calling `SHPBackend.update(<someone else's id>, { name: 'x' })` from the console is refused.
 - [ ] As a rep, `SHPBackend.update(<your id>, { role: 'owner' })` leaves your role as rep.

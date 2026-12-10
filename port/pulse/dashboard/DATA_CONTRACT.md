@@ -18,6 +18,20 @@ an id the page sends.
 | `owner` | 3 | admin + changes people's role, apps and access |
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
+
+### Roles and divisions come from Vivint
+
+Pulse can read Vivint's own employee data, so people are not sorted by hand.
+- **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
+  `corporate`.
+- **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
+  table matches Vivint job titles (or job codes) to `rep` or `manager`, for example field sales reps → `rep`, and
+  team leads, regional and division managers → `manager`. Coco drafts it from the titles Pulse actually has, and Ethan
+  confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
+- **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
+  saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
+- The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
+- `disabled` stays the app's own switch. Also treat someone who has left Vivint, per Pulse's records, as `disabled`.
 The founding owner is Ethan. Seed his `profiles` row with `role = 'owner'`, `promoted = false`. That row always stays
 owner and is never disabled.
 
@@ -28,9 +42,11 @@ owner and is never disabled.
   whichever Pulse reliably has), never something the page sends.
 - `profiles.email` is their Vivint email from Okta, lower case. The current app only allows Vivint emails
   (`@vivint.com`, `@smarthomepros.com`), so existing accounts match Okta people by email.
-- On a first visit, create the row with `role = 'rep'`. Fill in `name`, `email` and, if Okta or Pulse has them,
-  `division` (Evolution, Puma, Coalition, Triumph or Corporate), `badge` (employee/badge number) and `phone`; else
-  `division = 'corporate'` and the rest `''`.
+- On a first visit, create the row. Fill in `name`, `email`, `phone`, `badge`, `division` and `role` from Vivint's own
+  records in Pulse (see **Roles and divisions come from Vivint** below). Only if Pulse has no record for the person:
+  `role = 'rep'`, `division = 'corporate'`, the rest `''`.
+- On **every** visit, refresh `division` and the Vivint-based role from Vivint's records, so a promotion or transfer at
+  Vivint shows up the next time the person opens the Dashboard.
 - If a row with the same email already exists (carried over from the current app), use that row; do not make a second one.
 - Returns `null` only for someone who must never see the Dashboard. A row with `disabled = true` shows the "your access
   was removed" screen.
@@ -43,6 +59,8 @@ owner and is never disabled.
 **`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:
 - You may change your own `name`, `phone`, `avatar` and `watch`. Your `badge` only while it is still `''`; an owner can
   always change it.
+- `role` from the page is an **override**, set by an owner in Admin: save it in `role_override` (or clear it when it
+  matches the Vivint role), and return the effective role (see below). `division` is never written from the page.
 - Only an owner changes `role`, `apps` or `disabled`, and never on their own row. Otherwise those keys silently keep
   their old value.
 - If the founding owner's row (`role = 'owner'` and `promoted = false`) is changed, it stays `role = 'owner'` and
