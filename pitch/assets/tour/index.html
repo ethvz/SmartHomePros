@@ -364,6 +364,13 @@ html:not(.wk) #railIn .pi,html:not(.wk) #cFeats.orb .feat{-webkit-backdrop-filte
 #card #cFull:active{transform:scale(.95);background:rgba(5,229,175,.28)}
 html.emb body:not([data-fk=app]):not([data-fk=ysign]) #card #cFull{display:inline-flex}
 @media (max-width:520px){ #card #cFull{width:40px;padding:0;justify-content:center} #card #cFull span{display:none} }
+/* AR: see the product life-size in the customer's own room (AR Quick Look on iPad / iPhone; files from tools/ar/export.py).
+   A pill like Full product's; tapping it opens Quick Look from code (AR.open) */
+#card #cAR{display:none;flex:none;align-items:center;gap:7px;height:40px;padding:0 15px 0 11px;border:0;border-radius:20px;background:rgba(5,229,175,.16);box-shadow:none;color:#fff;font:700 13.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:transform 120ms var(--ease),background 150ms}
+#card #cAR svg{width:20px;height:20px;color:rgb(5,229,175);flex:none}
+#card #cAR:active{transform:scale(.95);background:rgba(5,229,175,.28)}
+html.arok #card #cAR.on{display:inline-flex}
+@media (max-width:520px){ #card #cAR{width:40px;padding:0;justify-content:center} #card #cAR span{display:none} }
 </style>
 <script>
 (()=>{ if(window.parent===window) return; document.documentElement.classList.add('emb');
@@ -371,7 +378,7 @@ html.emb body:not([data-fk=app]):not([data-fk=ysign]) #card #cFull{display:inlin
   document.head.appendChild(st);
   addEventListener('DOMContentLoaded',()=>{ const b=document.createElement('button'); b.id='cOpen'; b.textContent='See full product'; const body=document.querySelector('#card .c-body'); body&&body.appendChild(b);
     b.addEventListener('click',()=>{ const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); });
-    const fb=document.getElementById('cFull'), nx=document.getElementById('next'); if(fb&&nx){ nx.parentNode.insertBefore(fb,nx); fb.addEventListener('click',e=>{ e.stopPropagation(); const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); } });
+    const fb=document.getElementById('cFull'), nx=document.getElementById('next'), ar=document.getElementById('cAR'); if(ar&&nx) nx.parentNode.insertBefore(ar,nx); if(fb&&nx){ nx.parentNode.insertBefore(fb,nx); fb.addEventListener('click',e=>{ e.stopPropagation(); const k=document.body.dataset.fk; if(k) parent.postMessage({fpTour:'open',k},'*'); }); } });
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgLens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
@@ -528,6 +535,7 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
   <div class="c-body"><div class="c-where" id="cWhere"></div><h2 class="c-name" id="cName"></h2></div>
   <button id="next" aria-label="Next product"><small>Next</small><b><span id="nextName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></b></button>
   <button id="cFull" aria-label="Open the full product page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M10 14l5-5M11 9h4v4"/></svg><span>Full product</span></button>
+  <button id="cAR" aria-label="See it in your home (AR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg><span>See it here</span></button>
   <button id="cX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div hidden><div id="cHead"></div><img id="cImg" alt=""><span class="c-count" id="cCount"></span></div>
 </aside>
@@ -2326,7 +2334,18 @@ function ficon(t){ t=t.toLowerCase();
     : /alert|alarm|chime|notif|audible|help/.test(t) ? 'bell' : /connect|cellular|wi-?fi/.test(t) ? 'wifi' : /schedul|night|time|auto/.test(t) ? 'clock'
     : /button|press|tap|touch|display/.test(t) ? 'tap' : 'home';
   return '<svg viewBox="0 0 24 24">'+FI[k]+'</svg>'; }
-function fillCard(p){ document.body.dataset.fk=p.k;
+/* AR: which products have a file (../ar/ar.json), and whether this device opens AR Quick Look (iPad / iPhone Safari).
+   Quick Look opens from a link with rel=ar whose only child is a picture: one is made in the top window (Fast Pitch, when the house is in
+   its frame) and clicked from code, the way <model-viewer> does it */
+const AR = (() => { let have = null, url = null; const a = $('#cAR'), ok = (() => { try { return document.createElement('a').relList.supports('ar'); } catch(e){ return false; } })() || /[?&]ar=1/.test(location.search);
+  if(ok) document.documentElement.classList.add('arok');
+  const set = k => { if(!a) return; const on = !!(have && have[k]); a.classList.toggle('on', on); url = on ? new URL('../ar/' + k + '.usdz?v=' + have[k].kb + '#allowsContentScaling=0', location.href).href : null; };
+  const open = () => { if(!url) return; let d = document; try { if(top.document) d = top.document; } catch(_){}
+    const l = d.createElement('a'); l.setAttribute('rel', 'ar'); l.href = url; l.appendChild(d.createElement('img')); l.style.display = 'none'; d.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 4000); };
+  if(a) a.addEventListener('click', e => { e.stopPropagation(); open(); });
+  if(ok) fetch('../ar/ar.json', { cache:'no-cache' }).then(r => r.json()).then(j => { have = j; const k = document.body.dataset.fk; if(k) set(k); }).catch(() => {});
+  return { set, open, get url(){ return url; } }; })();
+function fillCard(p){ document.body.dataset.fk=p.k; AR.set(p.k);
   const im = $('#cImg'); im.onerror = () => { im.onerror = null; im.src = PK('chip/'+p.img+'.webp'); }; im.src = __PK['cat/'+p.img+'.webp'] || PK('chip/'+p.img+'.webp'); im.alt = p.name;
   $('#cWhere').textContent = p.where; $('#cName').textContent = p.name; $('#cHead').textContent = p.name; { const ct = $('#cTitle'); ct.textContent = p.name; ct.classList.remove('on'); }
   fxStop(); const featH = ([t,b]) => { const fx = FXD[p.k] && FXD[p.k][t]; return `<div class="feat${fx ? ' fx' : ''}"${fx ? ` data-fx="${t}" role="button" aria-label="Show ${t}"` : ''}><i>${ficon(t+' '+b)}</i><b>${t}</b><p>${b}</p></div>`; };   /* a benefit with a demo is a button (play mark) */

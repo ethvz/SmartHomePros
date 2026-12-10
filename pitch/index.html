@@ -2411,6 +2411,9 @@ body.psopen #bar #tourBack{opacity:0;pointer-events:none}
 #bar #tourBack.fm:not(.tbTop) button{font-size:16px;padding:0 15px} #bar #tourBack.fm:not(.tbTop) button svg{width:19px;height:19px}
 #tour3d{position:absolute;left:0;right:0;top:0;bottom:76px;z-index:30;opacity:0;pointer-events:none;transition:opacity .5s ease;background:#0b0f0f;border-radius:0 0 28px 28px;overflow:hidden}
 #tour3d iframe{width:100%;height:100%;border:0;display:block}
+/* PreView / Bird's-eye view: the frame covers the stage itself (fixed = the scaled stage's own box, the same on every layout, even where a
+   page is the wide canvas), at the screen's own pixel size: sized up by the stage's scale, then scaled back down (fpfFit) */
+.page.fpf{background:#0b0f0f}.page.fpf iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0}
 #p-home.d3 #tour3d{opacity:1;pointer-events:auto}
 #p-home.d3 #homeTrack{opacity:0;pointer-events:none;transition:opacity .4s}
 #p-home #homeTrack{transition:opacity .4s}
@@ -2542,6 +2545,8 @@ body.hd3 #gTitle{opacity:0!important}
     </section>
 
     <!-- PSA -->
+    <section class="page fpf" id="p-preview" data-src="assets/ar/index.html?v=1&fb=76"></section>
+    <section class="page fpf" id="p-birdseye" data-src="assets/cover/index.html?v=1&fb=76"></section>
     <section class="page" id="p-psa"><div class="psa2">
       <div class="psa-side">
         <div class="eb">Agreement</div>
@@ -3046,10 +3051,15 @@ window.__fpWhere=()=>{ if(cur==='home') return document.body.classList.contains(
   const PN={ocp:'Outdoor Camera Pro',dbcp:'Doorbell Camera Pro',hub:'Smart Hub',therm:'Smart Thermostat',about:'About Vivint',ai:'AI detection',awards:'Awards',birdseye:'Bird’s-eye view',buyouts:'Buyouts',comparisons:'Comparisons',compat:'Compatibility',gives:'Vivint Gives',history:'History',install:'Install',map:'Map',military:'Military',monitoring:'Monitoring',moves:'Moves',nrg:'NRG',packages:'Packages',patents:'Patents',playback:'Playback',preview:'PreView',protection:'Protection',psa:'PSA',reviews:'Reviews',sign:'Yard sign',social:'Social',verify:'Verify',videos:'Videos',whatsnew:'What’s New'};
   const nm=cur==='prod'?String(PTITLE[PR.id]||PR.id).replace(/^Vivint /,''):PN[cur]||cur, b=document.querySelector('#barRight .bbtn.on'), t=b&&(b.dataset.prtab||b.dataset.octab||b.dataset.hbtab||b.dataset.dbtab);
   return nm+(t?' › '+(NLAB[t]||t):''); };
+function fpfFit(){ const st=$('#stage'); if(!st||!st.offsetWidth) return; const r=st.getBoundingClientRect(), k=r.width/st.offsetWidth||1;
+  $$('.page.fpf iframe').forEach(f=>{ f.style.width=(st.offsetWidth*k)+'px'; f.style.height=(st.offsetHeight*k)+'px'; f.style.transform=k===1?'':`scale(${1/k})`;
+    try{ const d=f.contentDocument&&f.contentDocument.documentElement; if(d) d.style.setProperty('--fb',Math.round(76*k)+'px'); }catch(e){} }); }
+addEventListener('resize',()=>setTimeout(fpfFit,60));
 function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p!=='ocp') ocCardX(); if(p!=='dbcp') dbCardX(); }catch(e){} if(p!=='dbcp'){ const dv=document.querySelector('#dbVs video'); if(dv) dv.pause(); }
   $$('.page').forEach(e=>e.classList.remove('on'));
   const el=$('#p-'+p); if(!el) return;
   $$('video[data-lsrc]',el).forEach(v=>{ v.src=v.dataset.lsrc; delete v.dataset.lsrc; });   // (videos on pages not yet opened load only when their page opens: a light, quick launch)
+  if(el.classList.contains('fpf')){ if(!el.firstChild){ const f=document.createElement('iframe'); f.src=el.dataset.src; f.title=p; f.setAttribute('allow','geolocation; fullscreen'); f.addEventListener('load',fpfFit); el.appendChild(f); } requestAnimationFrame(fpfFit); }   /* PreView (AR) and Bird’s-eye view: pages of their own (assets/ar, assets/cover) */
   el.classList.add('on'); cur=p; barFor(p);
   if(p==='playback') el.className='page on'+(el.classList.contains('pt-prep')?' pt-prep':'');   /* (keeps the page-change's unseen prep: it showed half-built at once) */
   if(p==='protection') cov(false);
@@ -4899,7 +4909,7 @@ IP.nrg='<path d="M13 2.5L5.5 13.5H11L10 21.5l8-11.5h-5.5z"/>';
 IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>';
 /* ===== Menu v2: tiles by importance, card grows out of the hamburger ===== */
 { const P=[['about','About','about'],['videos','Videos','videos'],['awards','Awards','awards'],['sign','Yard Sign','ysign'],['packages','Packages','packages'],['pricing','Pricing Options','buyouts'],['protection','Protection Plans','protection'],['playback','Video Plans','vid'],['monitoring','Monitoring','monitoring'],['comparisons','Comparison','comparisons']];
-  const S=[['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
+  const S=[['preview','PreView','preview'],['birdseye','Bird’s-eye view','birdseye'],['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
   const ic=k=>SVGI(IP[k]?k:'about',24);
   const d=$('#drawer');
   d.innerHTML=`<div class="m2-h"><img src="assets/logo.svg?v=95" alt="vivint"><span class="sub">Fast Pitch 2027</span><button class="m2-x" id="dclose" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
@@ -5158,8 +5168,8 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
   scr.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); if(NOZ()) return; pg=$('#p-'+cur)||pg; const m=loc(e.clientX,e.clientY); zoomAt(Z*Math.exp(-e.deltaY*0.01),m[0],m[1],false); if(Z<=1.01) reset(false); },{passive:false}); }
 
 /* ===== Global pinned page title ===== */
-{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',patents:'Patents',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation'};
-  const SKIP=['home','gives','map','preview','birdseye'];
+{ const NAMES={verify:'Verify a Rep',military:'Military',playback:'Video Plans',compat:'Compatibility',buyouts:'Buyouts',social:'Social',psa:'Service Agreement',moves:'Moves',protection:'Protection Plans',monitoring:'Monitoring',about:'About Vivint',nrg:'Vivint, an NRG Company',awards:'Awards',sign:'Yard Sign',patents:'Patents',packages:'Packages',pricing:'Pricing Options',comparisons:'Comparison',reviews:'Reviews',videos:'Video Library',ai:'AI Technologies',whatsnew:'What’s New',history:'History',install:'Installation',preview:'PreView',birdseye:'Bird’s-eye View'};
+  const SKIP=['home','gives','map'];
   $('#screen').insertAdjacentHTML('beforeend','<div id="gTitle"><span></span></div>');
   const g=$('#gTitle'); let shown='';
   const want=()=>{ if(SKIP.includes(cur)) return ''; const pg=$('#p-'+cur), pt=pg&&pg.querySelector('.ptitle');
@@ -6305,7 +6315,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const set=m=>{ const d3=m==='3d'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3);
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
     if(d3) mk(); };
-  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=93&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); };
+  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=94&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen'); box.appendChild(f); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); set(b.dataset.hm); } });
   window.HOMEVIEW=set;
   /* the 3D Home never leaves the page scrolled out of place (a double tap on iOS could push it up, with no way back) */

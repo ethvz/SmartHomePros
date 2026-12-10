@@ -43,6 +43,14 @@ On `main` everything ships and auto-pushes as described below.
   room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
   throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
+  PreView and Bird's-eye view (menu > More; they replace the old links to the separate "Vivint AR App"): pages that are frames of their own
+  (`.page.fpf`, pinned to the stage at screen pixels by `fpfFit`). PreView (`pitch/assets/ar/`) puts any product life-size in the room
+  with AR Quick Look (iPad/iPhone); the 3D Home close-up has the same "See it here" pill (`AR` in tour/index.html). The `.usdz` files are
+  the 3D Home's own models: re-run `~/.shp-sweep/bin/python tools/ar/export.py [k ...]` after changing a model (macOS: packs to binary
+  with usdcat/usdzip; the Smart Lock is left out, its model is both sides of a door). Bird's-eye view (`pitch/assets/cover/`, Leaflet +
+  Esri imagery/geocoding, online only): find the home, drop Outdoor Camera Pro / + Spotlight Pro / Doorbell Camera Pro, drag to move,
+  drag the dot to aim and set range, Blind spots dims what no camera sees. Plans save by themselves (`shpcov_plans`, synced as user_prefs
+  `cov_plans`). Its view angles and the doorbell's 30 ft range are estimates (see DEV in cover/index.html).
 - `recruit/` - Fast Recruit (recruiting presentation). All three apps live in this one repo. Its source is
   `recruit/src/index.src.html` (with `recruit/src/STATE.md`, `crash-log.md`, `bake.py`): edit that, never `recruit/index.html`, then run
   `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
