@@ -49,6 +49,11 @@ def touched_apps(base, head='HEAD'):
     return apps
 
 
+def capture_safe(job):
+    try: return capture(job), None
+    except Exception as e: return 0, f'{job[1]} {",".join(sorted(job[2]))} ({"live" if job[0] != str(ROOT) else "yours"}): {str(e).splitlines()[0][:160]}'
+
+
 def capture(job):
     """One browser, one size, one copy of the app: pictures of every screen of the given apps. Runs in its own process."""
     root, size, apps, out = job
@@ -57,22 +62,33 @@ def capture(job):
     from playwright.sync_api import sync_playwright
     sweep.ROOT = Path(root); out = Path(out); out.mkdir(parents=True, exist_ok=True)
     w, h, phone = SIZES[size]; srv = sweep.serve(); B = sweep.BASE; n = 0
-    def snap(page, name):
+    def go(page, url, wait):   # a busy machine can be slow to load a page: try again before giving up
+        for i in range(3):
+            try: page.goto(url, timeout=60000); break
+            except Exception:
+                if i == 2: raise
+        page.wait_for_timeout(wait)
+    def snap(page, name):   # wait until the screen stops moving (count-ups, sliding timelines, page fades run in the page's code)
         nonlocal n
-        page.wait_for_timeout(250)
-        page.screenshot(path=str(out / (re.sub(r'[^\w.-]+', '_', name) + '.png')), animations='disabled',
-                        mask=[page.locator(MASK)], mask_color='#808080'); n += 1
+        kw = dict(animations='disabled', mask=[page.locator(MASK)], mask_color='#808080')
+        page.wait_for_timeout(250); last = page.screenshot(**kw)
+        for _ in range(12):
+            page.wait_for_timeout(350); cur = page.screenshot(**kw)
+            if cur == last: break
+            last = cur
+        (out / (re.sub(r'[^\w.-]+', '_', name) + '.png')).write_bytes(last); n += 1
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1,
                             user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
         ctx.add_init_script(FREEZE)
-        page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page)
+        page = ctx.new_page(); page.set_default_timeout(30000); go(page, B + 'index.html?pick&art', 2500)
+        page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); }")
         if 'dash' in apps:
-            page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000); snap(page, 'dash-top')
+            go(page, B + 'index.html?pick&art', 3000); snap(page, 'dash-top')
             page.evaluate("() => scrollTo(0, innerHeight)"); page.wait_for_timeout(600); snap(page, 'dash-scrolled')
         if 'pitch' in apps:
-            page.goto(B + 'pitch/index.html?art'); page.wait_for_timeout(4000); snap(page, 'pitch-home')
+            go(page, B + 'pitch/index.html?art', 4000); snap(page, 'pitch-home')
             pages = page.evaluate("() => [...document.querySelectorAll('[id^=\"p-\"]')].map(e => e.id.slice(2)).filter(p => p !== 'home')")
             for p in pages:
                 try:
@@ -84,7 +100,7 @@ def capture(job):
                 except Exception as e: print(f'  {size} pitch-{p}: {str(e)[:120]}', file=sys.stderr)
                 page.evaluate("() => { location.hash = '#go=home'; }"); page.wait_for_timeout(400)
         if 'recruit' in apps:
-            page.goto(B + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+            go(page, B + 'recruit/index.html?art', 5000)
             proto = json.loads((Path(root) / 'recruit' / 'proto.json').read_text())
             for x in dict.fromkeys(sweep.slug(v['name']) for v in proto['artboards'].values() if v.get('name')):
                 if not x: continue
@@ -145,8 +161,14 @@ def main():
             for run in ('a', 'b'): jobs.append((str(wt), s, {ap_}, str(base_dir / run / s)))
     for s in sizes: jobs.append((str(ROOT), s, apps, str(tmp / 'new' / s)))
     print(f'shotcheck: {", ".join(sorted(apps))} on {", ".join(sizes)}; live {sha[:7]}' + (' (pictures cached)' if not missing else ' (taking pictures of the live version too)'), flush=True)
-    with ProcessPoolExecutor(max_workers=a.jobs) as ex: total = sum(ex.map(capture, jobs))
+    with ProcessPoolExecutor(max_workers=a.jobs) as ex: res = list(ex.map(capture_safe, jobs))
+    total = sum(r[0] for r in res); failed = [r[1] for r in res if r[1]]
     if wt: subprocess.run(['git', '-C', str(ROOT), 'worktree', 'remove', '--force', str(wt)])
+    if failed:   # nothing cached, nothing compared: an incomplete check must never pass
+        for s, ap_ in missing:
+            for f in list((base_dir / 'a' / s).glob(ap_ + '-*.png')) + list((base_dir / 'b' / s).glob(ap_ + '-*.png')): f.unlink()
+        print('shotcheck: COULD NOT TAKE ALL THE PICTURES (the machine may be busy); run it again:'); [print('  ' + f) for f in failed]
+        shutil.rmtree(tmp, ignore_errors=True); sys.exit(3)
     for s, ap_ in missing: (base_dir / 'done').mkdir(parents=True, exist_ok=True); (base_dir / 'done' / f'{s}-{ap_}').touch()
 
     rows = []; unexpected = []
