@@ -57,8 +57,9 @@ On `main` everything ships and auto-pushes as described below.
   it settles square-on; it never leaves the open part of the screen (`keepOn`). The Smart Lock shows only its outside keypad. iOS asks for the motion sensors only on a tap, so the taps that open PreView ask
   (`fpMotionAsk` in pitch/index.html, and the 3D Home close-up's "See it here" pill, which opens PreView on that product). Apple's AR
   Quick Look is no longer used (it cannot show the carousel or take these touches); the `.usdz` files from `tools/ar/export.py` stay in
-  `pitch/assets/ar/` and `ar.json` still says which products go on a wall. Product pages in the 3D Home get round buttons under the section menu
-  (`#fpTools`, above its right end on iPhones): PreView on that product, and Bird's-eye view on the camera pages. Bird's-eye view (menu > More and
+  `pitch/assets/ar/` and `ar.json` still says which products go on a wall. On product pages PreView is the third choice of their own Tiles | 3D Home | PreView menu (`#tourBack`, opens PreView on
+  that product). On the camera pages Bird's-eye view is its own button just under the section menu, the menu's width and look, dimming with
+  it (`#fpTools`, `.idle`; a round button above its right end on iPhones). Bird's-eye view (menu > More and
   those buttons; a `.page.fpf` frame pinned to the stage by `fpfFit`; `pitch/assets/cover/`, Leaflet + Esri imagery/geocoding, online
   only): find the home, drop Outdoor Camera Pro / + Spotlight Pro / Doorbell Camera Pro, drag to move, drag the dot to aim and set
   range, Blind spots dims what no camera sees. Plans save by themselves (`shpcov_plans`, synced as user_prefs `cov_plans`). Its view
