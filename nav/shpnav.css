@@ -934,6 +934,9 @@ html.shpn-home.shpn-hasrail :is(.mc-grab, .mc-x, .wov.page[data-k="cal"] .wp > .
 /* Contacts: its header starts below the status bar's blur; Calendar: no close button, so Day / Week / Month line up with the page's right edge */
 html.shpn-home.shpn-hasrail .mc-pn .mc-hd { padding-top: calc(max(24px, env(safe-area-inset-top, 0px)) + 16px) !important; }
 html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wx > .calhd:first-child { padding-right: 0 !important; }
+/* the photo's menu and App settings open over the Contacts / Calendar / Forum pages, not behind them */
+html.shpn-home.shpn-hasrail .gmenu { z-index: 56 !important; }
+html.shpn-home.shpn-hasrail .sheet { z-index: 55 !important; }
 html.shpn-home.shpn-hasrail :is(.mc-scrim, .wov.page[data-k="cal"] .scrim) { background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wp { background: var(--shpn-pgbg) !important; }
 html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
