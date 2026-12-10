@@ -5704,17 +5704,19 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
 
 /* ===== Monitoring (rebuilt from parts, Dec 2026): five scroll sections; Response and Emergencies have their own tab rows ===== */
 #p-monitoring .mz{transform:none!important;margin-top:0!important;scroll-margin-top:0!important;border-radius:0!important}
-#p-monitoring .mz{position:relative;height:var(--H,1032px);clip-path:inset(0 -640px);-webkit-clip-path:inset(0 -640px);color:#fff;background:#000}
-#p-monitoring .mz-bg{position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W,1376px);overflow:hidden;animation:none!important}
+#p-monitoring .mz{position:relative;height:var(--H,1032px);color:#fff;background:#000}   /* no clip-path here: on iOS a clip on the section draws its photo over the text and cuts the photo short on the left; the photo and the side picture clip themselves */
+#p-monitoring .mz-bg img{animation:none!important;transform:none!important}   /* a still photo, no Ken Burns layer */
+#p-monitoring .mz-bg{position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W,1376px);overflow:hidden;animation:none!important;background:#000}
 #p-monitoring .mz-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#p-monitoring .mz-bg i{position:absolute;inset:0}
+#p-monitoring .mz-bg i{display:none}   /* the shade is a mask on the photo over black: iOS drew a separate shade layer over the text */
+#p-monitoring .mz-bg img{-webkit-mask-image:var(--mk);mask-image:var(--mk);-webkit-mask-composite:source-in;mask-composite:intersect}
 #p-monitoring .eb2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--vg,#05E5AF);font-weight:500}
 #p-monitoring h1{margin:18px 0 0;font-size:76px;line-height:1.02;letter-spacing:-2.4px;font-weight:500}
 #p-monitoring .mz h2:not(.xh){margin:16px 0 0;font-size:58px;line-height:1.04;letter-spacing:-1.8px;font-weight:500}
 #p-monitoring p{margin:0}
 /* overview */
 .mz0 .mz-bg img{object-position:72% 40%}
-.mz0 .mz-bg i{background:linear-gradient(90deg,rgba(0,0,0,.82) 0,rgba(0,0,0,.55) 34%,rgba(0,0,0,0) 62%),linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0) 34%)}
+.mz0 .mz-bg img{--mk:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,.45) 34%,#000 62%),linear-gradient(0deg,rgba(0,0,0,.4),#000 34%)}
 .mz0 .mz-c{position:absolute;left:72px;top:250px;width:600px}
 .mz0 .mz-c p{margin-top:22px;font-size:22px;line-height:1.4;color:rgba(255,255,255,.82)}
 .mz-chips{position:absolute;left:72px;top:760px;display:flex;gap:14px}
@@ -5750,7 +5752,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
 .mz-big{margin-top:34px;font-size:27px;line-height:1.36;color:rgba(255,255,255,.9)}
 /* insurance */
 .mz2 .mz-bg img{object-position:62% 62%}
-.mz2 .mz-bg i{background:linear-gradient(90deg,rgba(0,0,0,.86) 0,rgba(0,0,0,.6) 36%,rgba(0,0,0,.05) 66%),linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,0) 30%)}
+.mz2 .mz-bg img{--mk:linear-gradient(90deg,rgba(0,0,0,.14) 0,rgba(0,0,0,.4) 36%,rgba(0,0,0,.95) 66%),linear-gradient(0deg,rgba(0,0,0,.55),#000 30%)}
 .mz2 .mz-c{position:absolute;left:72px;top:230px;width:640px}
 .mz2 .mz-lead{margin-top:26px;font-size:34px;letter-spacing:-.6px;color:rgba(255,255,255,.9)}
 .mz2 .mz-pct{display:flex;align-items:flex-start;margin-top:-4px;font-size:230px;line-height:.92;letter-spacing:-10px;font-weight:500;color:var(--vg,#05E5AF)}
@@ -5782,7 +5784,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
 html.ipp #p-monitoring .mz{width:1032px!important;margin-left:0!important;height:var(--H,1485px)}
 html.ipp #p-monitoring .mz-bg{left:0;width:1032px}
 html.ipp .mz0 .mz-bg img{object-position:66% 40%}
-html.ipp .mz0 .mz-bg i,html.ipp .mz2 .mz-bg i{background:linear-gradient(0deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.6) 42%,rgba(0,0,0,0) 70%)}
+html.ipp .mz0 .mz-bg img,html.ipp .mz2 .mz-bg img{--mk:linear-gradient(0deg,rgba(0,0,0,.08) 0,rgba(0,0,0,.4) 42%,#000 70%)}
 html.ipp .mz0 .mz-c{top:auto;bottom:calc(var(--ippFoot,84px) + 250px);left:124px;width:800px}
 html.ipp .mz-chips{top:auto;bottom:calc(var(--ippFoot,84px) + 70px);left:124px}
 html.ipp .mz-chips div{width:256px}
@@ -5807,7 +5809,7 @@ html.pp #p-monitoring .mz-bg{left:0;width:600px}
 html.pp #p-monitoring h1{font-size:52px;letter-spacing:-1.6px}
 html.pp #p-monitoring .mz h2:not(.xh){font-size:42px;letter-spacing:-1.2px;margin-top:10px}
 html.pp .mz0 .mz-bg img{object-position:68% 40%}
-html.pp .mz0 .mz-bg i,html.pp .mz2 .mz-bg i{background:linear-gradient(0deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.62) 46%,rgba(0,0,0,0) 72%)}
+html.pp .mz0 .mz-bg img,html.pp .mz2 .mz-bg img{--mk:linear-gradient(0deg,rgba(0,0,0,.06) 0,rgba(0,0,0,.38) 46%,#000 72%)}
 html.pp .mz0 .mz-c{top:auto;bottom:calc(var(--prB,76px) + 200px);left:40px;width:520px}
 html.pp .mz0 .mz-c p{font-size:20px}
 html.pp .mz-chips{top:auto;bottom:calc(var(--prB,76px) + 60px);left:40px;gap:10px}
