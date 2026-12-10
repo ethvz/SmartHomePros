@@ -1747,6 +1747,45 @@
     addEventListener('pageshow', function (e) { if (e.persisted) { g = null; leaving = false; H.classList.remove('shpn-going'); clear(); } });
   })();
 
+  /* Pinch in on the Dashboard's Contacts, Calendar or Forum page: the page shrinks under your fingers with the Dashboard behind it;
+     letting go once it is small enough (or after a quick pinch) closes it onto the Dashboard, otherwise it springs back */
+  (function pagePinch() {
+    if (APP !== 'home' || EMBED || /[?&]peek\b/.test(location.search) || !window.TouchEvent) return;
+    var pg = function () { var k = homeNow(); if (k !== 'calls' && k !== 'cal' && k !== 'forum') return null;
+      return document.querySelector(k === 'calls' ? '.mc.on' : k === 'forum' ? '.fm.on' : '.wov.on[data-k="cal"]'); };
+    var g = null, mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; },
+      gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
+    var put = function (c, anim) {
+      var el = g.el, ms = anim ? 260 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
+      el.style.transition = anim ? 'scale ' + ez + ', translate ' + ez + ', opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
+      el.style.transformOrigin = g.P[0] + 'px ' + g.P[1] + 'px';
+      el.style.scale = c === 1 ? '' : String(c);
+      el.style.clipPath = el.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + (Math.min(1, (1 - c) * 5) * 34 / Math.max(c, .2)).toFixed(1) + 'px)';
+      el.style.opacity = c >= 1 ? '' : String(Math.min(1, .3 + c));
+      g.c = c;
+    };
+    var clear = function (el) { el.style.transition = el.style.scale = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.transformOrigin = ''; };
+    addEventListener('touchstart', function (e) {
+      if (g || e.touches.length !== 2) return; var el = pg(); if (!el) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var m = mid(e.touches); g = { el: el, d0: gap(e.touches), t0: Date.now(), c: 1, P: [m[0], Math.max(m[1], innerHeight * .6)] }; put(1, false);
+    }, { capture: true, passive: false });
+    addEventListener('touchmove', function (e) {
+      if (!g) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.touches.length < 2) return;
+      var q = gap(e.touches) / g.d0; put(q < 1 ? Math.max(.42, 1 - (1 - q) * 1.15) : 1 + Math.min(.025, (q - 1) * .06), false);
+    }, { capture: true, passive: false });
+    var end = function (e) {
+      if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
+      var el = g.el;
+      if (g.c < .8 || (Date.now() - g.t0 < 300 && g.c < .93)) {   /* close it: it keeps shrinking away into the Dashboard */
+        put(Math.min(g.c, .5), true); el.style.opacity = '0'; g = null;
+        setTimeout(function () { homePg(homeNow()); setTimeout(function () { clear(el); }, 450); }, 240);
+        return; }
+      put(1, true); g = null; setTimeout(function () { clear(el); }, 280);
+    };
+    addEventListener('touchend', end, true); addEventListener('touchcancel', end, true);
+  })();
+
   /* Dashboard zoom: double-tap the page to zoom in 2x there (pinch works too), one finger then pans; double-tap again or tap
      Zoom out to go back. Only the page content zooms: the pinned header, the side bar and its buttons stay where they are. Every
      content box gets the same transform about the scroll box's top left corner (its origin is that corner in its own coordinates),

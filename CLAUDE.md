@@ -75,6 +75,7 @@ On `main` everything ships and auto-pushes as described below.
   Pages run under the status bar on iPads (no top/bottom fades): Fast Recruit's fit() `edge` (content below the clock via `--edgeT`), Pitch's safeBox starts at y=0 when the short side is 500+ (`__satPx`, `--fsat`,
   `#topband` moves pages below the row, `gtPlace` puts the page name beside the wordmark). Upright iPad, bar hidden: Fast Recruit's
   `hdrRow` script fits the header links, Guide and Onboard now on the top row. Sales rules is a pill beside the star (not on upright iPhone).
+  Pinch in on the Contacts / Calendar / Forum pages to close them onto the Dashboard (`pagePinch` in shpnav.js).
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.

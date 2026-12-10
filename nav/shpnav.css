@@ -931,6 +931,9 @@ html.shpn-home.shpn-hasrail .mc-pn { inset: 0 !important; border-radius: 0 !impo
   box-shadow: none !important; transform: none !important; opacity: 0; transition: opacity .22s ease !important; }
 html.shpn-home.shpn-hasrail .mc.on .mc-pn { opacity: 1; }
 html.shpn-home.shpn-hasrail :is(.mc-grab, .mc-x, .wov.page[data-k="cal"] .wp > .x, .fm-hd .fm-x) { display: none !important; }
+/* Contacts: its header starts below the status bar's blur; Calendar: no close button, so Day / Week / Month line up with the page's right edge */
+html.shpn-home.shpn-hasrail .mc-pn .mc-hd { padding-top: calc(max(24px, env(safe-area-inset-top, 0px)) + 16px) !important; }
+html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wx > .calhd:first-child { padding-right: 0 !important; }
 html.shpn-home.shpn-hasrail :is(.mc-scrim, .wov.page[data-k="cal"] .scrim) { background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wp { background: var(--shpn-pgbg) !important; }
 html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
