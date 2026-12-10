@@ -41,6 +41,7 @@ This kit does not ask Coco to rebuild anything:
 | File | For |
 |---|---|
 | `COCO_PROMPT.md` | the prompts to paste, phase by phase |
+| `START_HERE.md` | the note for the Pulse admin who runs Coco (top of the zip) |
 | `dashboard/SPEC.md` | what the Dashboard is and the behaviour that must survive |
 | `dashboard/DATA_CONTRACT.md` | every data call, its exact shape, and the access rules |
 | `dashboard/shp-backend.template.js` | the one file Coco fills in |

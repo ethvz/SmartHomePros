@@ -29,7 +29,7 @@ FILES = ['index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'favicon-
          'pitch/assets/icon-192.png', 'pitch/assets/logo.svg', 'pitch/assets/vl/imagine.webp', 'pitch/assets/vl/imagine_loop.mp4',
          'recruit/icon.png', 'recruit/proto.json', 'recruit/a_470ace19f4f41e262a08af30291d0034.webp']
 SKIP = re.compile(r'^(connect/site/|connect/poc/supabase\.sql$|connect/poc/README\.md$)|(^|/)\.DS_Store$')
-DOCS = ['README.md', 'COCO_PROMPT.md', 'dashboard/SPEC.md', 'dashboard/DATA_CONTRACT.md', 'dashboard/ACCEPTANCE.md',
+DOCS = ['START_HERE.md', 'COCO_PROMPT.md', 'dashboard/SPEC.md', 'dashboard/DATA_CONTRACT.md', 'dashboard/ACCEPTANCE.md',
         'dashboard/schema.snowflake.sql', 'dashboard/shp-backend.template.js']
 
 
@@ -85,7 +85,7 @@ def build():
 
     # the kit's own documents, and the backend template beside index.html
     for d in DOCS:
-        dst = os.path.join(OUT, d)
+        dst = os.path.join(OUT, os.path.basename(d))   # all documents at the top of the kit, beside app/ (as COCO_PROMPT.md describes)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(os.path.join(KIT, d), dst)
 
@@ -98,18 +98,25 @@ def build():
     rev = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     json.dump({'from_commit': rev, 'files': dict(sorted(man.items()))}, open(os.path.join(OUT, 'MANIFEST.json'), 'w'), indent=1)
 
+    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(APP) for f in fs)
+    print('pulse_kit: %d app files, %.1f MB' % (len(man), size / 1e6))
+
+
+def pack():
     z = os.path.join(KIT, 'dist', 'smart-home-pros-dashboard.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for d, _, fs in os.walk(OUT):
             for f in fs:
                 full = os.path.join(d, f)
                 zf.write(full, os.path.join('smart-home-pros-dashboard', os.path.relpath(full, OUT)))
-    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(APP) for f in fs)
-    print('pulse_kit: %d app files, %.1f MB -> %s' % (len(man), size / 1e6, os.path.relpath(z, ROOT)))
+    print('pulse_kit: zip -> %s (%.0f MB)' % (os.path.relpath(z, ROOT), os.path.getsize(z) / 1e6))
 
 
 if __name__ == '__main__':
     build()
-    if '--check' in sys.argv:
+    rc = 0
+    if '--check' in sys.argv:   # (before zipping, so the reference screenshots go in the zip)
         py = os.path.expanduser('~/.shp-sweep/bin/python')
-        sys.exit(subprocess.call([py if os.path.exists(py) else sys.executable, os.path.join(ROOT, 'tools', 'pulse_check.py'), OUT]))
+        rc = subprocess.call([py if os.path.exists(py) else sys.executable, os.path.join(ROOT, 'tools', 'pulse_check.py'), OUT])
+    pack()
+    sys.exit(rc)
