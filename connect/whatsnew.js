@@ -6,7 +6,6 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
-  { d: '2026-12-10', t: 'Insurance savings estimator', s: 'Fast Pitch Monitoring > Insurance now estimates a customer’s yearly savings: slide to their premium, pick their insurer and what’s monitored. It shows a range, not a quote, with notes from each of the 10 biggest insurers’ sites.', go: 'pitch:monitoring' },
   { d: '2026-12-09', t: 'Admin tag in the Forum', s: 'Posts and comments from admins show a green Admin tag next to the name.', go: 'shp:forum' },
   { d: '2026-12-09', t: 'Pinch to the Dashboard', s: 'Pinch in on the Contacts, Calendar or Forum page to go back to the Dashboard, the same as in Fast Pitch and Fast Recruit.', go: 'shp:cal' },
   { d: '2026-12-09', t: 'One download for the whole app', s: 'The download ring at the top of the side bar saves Fast Pitch and Fast Recruit together, the same in every app. Switching apps carries it on, and updates only fetch what changed, so it stays saved.', go: 'shp:settings' },
