@@ -51,6 +51,30 @@ def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
       if (!b || !b.classList.contains('on') || b.getBoundingClientRect().width < 20) return 'no Demo pill above the Modes menu on Alarm'; return null; }""")
 
 
+@guard()
+def opportunity_never_flashes_old_photos(page):
+    """2026-12-11: on a real iPad, swiping through Opportunity sometimes flashed a section's old photo behind the looping clips.
+    A section that a quick swipe scrolls in before its clip is ready showed its own old background. Every Opportunity section on
+    screen must keep its own background hidden at every moment of a swipe, and the section that lands must get its clip."""
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(4000)
+    page.evaluate("() => { location.hash = '#opportunity'; }"); page.wait_for_timeout(6000)
+    chk = """() => { const l = document.querySelector('.layer[data-fn="Opportunity.dc.html"]'); if (!l) return 'Opportunity did not open';
+      if (!l.classList.contains('pinon')) return null;   // (safe mode: plain photos, no clips)
+      for (const s of l.querySelectorAll('.board section[id^="sec-"]')) { const r = s.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) continue;
+        const bg = [...s.children].find(c => (c.dataset.name || '').startsWith('Background (stays')); if (!bg) continue;
+        const cs = getComputedStyle(bg); if (cs.display !== 'none' && cs.visibility !== 'hidden') return s.id + ' shows its own old photo while swiping'; }
+      return null; }"""
+    for f in (0.5, 2.5, 4.0, 1.3, 6.0):   # quick jumps several sections ahead (and back), checked mid-swipe before anything settles
+        page.evaluate("f => { const sc = document.querySelector('.layer[data-fn=\"Opportunity.dc.html\"]')._inst.scroller; sc.scrollTop += sc.clientHeight * f; }", f)
+        for _ in range(3):
+            page.wait_for_timeout(40); st = page.evaluate(chk)
+            if st: return st
+        page.wait_for_timeout(900)
+    page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const on = document.querySelector('.layer[data-fn="Opportunity.dc.html"] .pinbg .pbsec.on');
+      if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 def main():
