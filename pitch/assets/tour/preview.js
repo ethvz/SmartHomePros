@@ -7,7 +7,8 @@
      surface tracking (no ARKit, no WebXR), so it cannot find a wall or floor by itself: it appears in the middle of the screen and
      the rep moves and sizes it onto the surface.
    Touch (both): one finger turns it like a ball, two fingers move it with the fingers, pinch nearer / farther, twist turns it on the
-   screen, double tap resets. It never leaves the screen. Without a camera AR says how to turn it on. */
+   screen, double tap resets. It never leaves the screen. Without a camera AR says how to turn it on.
+   The camera button on the name pill takes a snapshot: the screen freezes on a picture of the product on the backdrop, with Share and Back. */
 const T = window.__tour, THREE = T.THREE;
 let MOUNT = {}; fetch('../ar/ar.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { for (const k in j) MOUNT[k] = j[k].mount; }).catch(() => {});
 const FLOOR = new Set(['icp', 'ysign', 'water', 'fob', 'app']);   // (until ar.json arrives)
@@ -17,7 +18,7 @@ const st = document.createElement('style');
 st.textContent = `
 #pv{position:fixed;inset:0;z-index:2;display:none;background:radial-gradient(120% 90% at 50% 40%,#1d2526,#060808)}
 body.pv #pv{display:block}
-body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+body.pv > *:not(#pv):not(#pvShot):not(#rail):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
 #pvV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 #pv.ar.live #pvV{opacity:1}
 #pv.ar:not(.live) #pvC{opacity:0}
@@ -30,6 +31,18 @@ body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!importa
   background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 34px rgba(0,0,0,.4);white-space:nowrap}
 #pvBar b{padding:0 6px 0 14px;font-size:15px;font-weight:700}
 html.rl #pvBar{bottom:calc(var(--fb,0px) + 14px)!important}
+#pvShot{position:fixed;inset:0;z-index:20;display:none;background:#000}
+#pvShot.on{display:block}
+#pvShot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:pvSh .45s cubic-bezier(.22,.9,.2,1)}
+@keyframes pvSh{from{transform:scale(1.035)}to{transform:none}}
+#pvShot .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#pvShot.on .fl{animation:pvFl .5s ease-out}
+@keyframes pvFl{from{opacity:.85}to{opacity:0}}
+#pvShot .bt{position:absolute;left:50%;bottom:calc(var(--fb,0px) + 14px);transform:translateX(-50%);display:flex;gap:10px}
+#pvShot button{height:46px;padding:0 20px 0 16px;border:0;border-radius:23px;display:inline-flex;align-items:center;gap:8px;font:700 15px/1 inherit;font-family:inherit;color:#fff;
+  background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 28px rgba(0,0,0,.4);cursor:pointer;transition:transform 120ms}
+#pvShot button.pr{background:#05E5AF;color:#04140f;-webkit-backdrop-filter:none;backdrop-filter:none}
+#pvShot button:active{transform:scale(.95)} #pvShot svg{width:19px;height:19px}
 body.pv #railIn .pi[data-k="app"]{display:none!important}   /* the Vivint App is not a thing to place (Ethan, Dec 10) */
 #pvBar button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:transform 120ms}
 #pvBar button:active{transform:scale(.93)}
@@ -53,8 +66,13 @@ root.innerHTML = `<video id="pvV" playsinline muted autoplay></video><canvas id=
 <div id="pvTip">One finger turns · Two fingers move · Pinch to zoom</div><div id="pvWait">Starting the camera…</div>
 <div id="pvMsg"><b>Show it on the house</b><span>Allow the camera for Fast Pitch, then point the iPad at the home.</span><br><button id="pvTry">Turn on camera</button></div>
 <div id="pvBar"><b id="pvName"></b>
+ <button id="pvSnap" aria-label="Take a snapshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
  <button id="pvReset" aria-label="Put it back in front of the iPad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button></div>`;
 document.body.appendChild(root);
+/* the snapshot: the frozen picture over everything (carousel too) until Share or Back */
+const shot = document.createElement('div'); shot.id = 'pvShot';
+shot.innerHTML = `<img alt="PreView snapshot"><div class="fl"></div><div class="bt"><button type="button" data-s="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button><button type="button" data-s="share" class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/></svg><span>Share</span></button></div>`;
+document.body.appendChild(shot);
 const $ = s => root.querySelector(s), video = $('#pvV'), cv = $('#pvC');
 
 /* ---------- three.js: its own small renderer with a see-through background ---------- */
@@ -233,6 +251,22 @@ const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); g0 = 
     if (P.q.angleTo(new THREE.Quaternion()) < 7 * Math.PI / 180) { P.q.identity(); place(); } } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 $('#pvReset').addEventListener('click', () => { motionAsk(); aim(); centre(); });
+/* snapshot: the live backdrop (camera picture, cropped the way it shows) with the product drawn over it, frozen on screen */
+let shotBlob = null, shotUrl = '';
+function snap() { if (!on || !P.model) return; const W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, 2);
+  const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext('2d');
+  if (mode === 'ar' && stream && video.videoWidth) { const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(c.width / vw, c.height / vh);
+    x.drawImage(video, (c.width - vw * sc) / 2, (c.height - vh * sc) / 2, vw * sc, vh * sc); }
+  else { const g = x.createRadialGradient(c.width / 2, c.height * .4, 0, c.width / 2, c.height * .4, Math.max(c.width, c.height) * .7); g.addColorStop(0, '#1d2526'); g.addColorStop(1, '#060808'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+  R.render(scene, cam); x.drawImage(cv, 0, 0, c.width, c.height);   // (same task as the render, so the picture is still in the canvas)
+  const img = shot.querySelector('img'); if (shotUrl) URL.revokeObjectURL(shotUrl); shotBlob = null;
+  c.toBlob(b => { if (!b) return; shotBlob = b; shotUrl = URL.createObjectURL(b); img.src = shotUrl; shot.classList.remove('on'); void shot.offsetWidth; shot.classList.add('on'); }, 'image/jpeg', .92); }
+function shotClose() { shot.classList.remove('on'); }
+async function shotShare() { if (!shotBlob) return; const name = 'Vivint ' + ($('#pvName').textContent || 'PreView') + '.jpg', f = new File([shotBlob], name, { type: 'image/jpeg' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = shotUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('#pvSnap').addEventListener('click', e => { e.stopPropagation(); snap(); });
+shot.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; if (b.dataset.s === 'share') shotShare(); else shotClose(); });
 let tipT = 0; function tip(show) { const t = $('#pvTip'); clearTimeout(tipT); t.classList.toggle('gone', !show); if (show) tipT = setTimeout(() => t.classList.add('gone'), 6000); }
 
 /* ---------- on / off ---------- */
@@ -242,7 +276,7 @@ function setOn(v, k) {
   if (v) { let pk = k || P.k || (T.state && T.state.focus && T.state.focus.k) || 'dbcp'; if (pk === 'app') pk = 'dbcp';
     if (!on) { on = true; window.__pvOn = true; window.__paused = true; document.body.classList.add('pv'); fit(); setMode('ar'); }
     pick(pk); barPlace(); setTimeout(barPlace, 400); if (!raf) raf = requestAnimationFrame(loop); }
-  else if (on) { on = false; window.__pvOn = false; want = false; camOff(); document.body.classList.remove('pv'); cancelAnimationFrame(raf); raf = 0;
+  else if (on) { on = false; shotClose(); window.__pvOn = false; want = false; camOff(); document.body.classList.remove('pv'); cancelAnimationFrame(raf); raf = 0;
     for (const b of document.querySelectorAll('#railIn .pi')) b.setAttribute('aria-current', String(!!(T.state && T.state.focus && T.state.focus.k === b.dataset.k)));
     if (window.__resume) window.__resume(); else window.__paused = false; }
 }

@@ -6,6 +6,8 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'PreView: see it on the house', s: 'In the 3D Home, PreView puts any product on the customer’s wall or floor through the iPad camera, at real size. Tap the camera on the name pill to freeze a snapshot and share it.', go: 'pitch:3d' },
+  { d: '2026-12-11', t: 'Bird’s-eye camera plan', s: 'Find the customer’s home on the map, drop Outdoor and Doorbell cameras, aim them and see the blind spots. On the camera pages, under the section menu.', go: 'pitch:birdseye' },
   { d: '2026-12-11', t: 'Pinch back to Home', s: 'In Fast Recruit, pinch in on any page to jump back to the Fast Recruit home screen. Pinch in again there for the Dashboard.', go: 'recruit:opportunity' },
   { d: '2026-12-11', t: 'Opportunity comes alive', s: 'Every Opportunity section now has a silent video of reps in the field behind it. It stays put while you swipe and fades to the next clip when you land.', go: 'recruit:opportunity' },
   { d: '2026-12-10', t: 'Hear an alarm play out', s: 'Smart Hub > Modes > Alarm has a Demo pill: the alarm goes off, a monitoring agent talks over it, then police sirens get closer.', go: 'pitch:hub/modes' },
