@@ -9,6 +9,7 @@
    Touch (both): one finger turns it like a ball, two fingers move it with the fingers, pinch nearer / farther, twist turns it on the
    screen, double tap resets. It never leaves the screen. Without a camera AR says how to turn it on.
    The camera button on the name pill takes a snapshot: the screen freezes on a picture of the product on the backdrop, with Share and Back. */
+import { RoomEnvironment } from 'three';
 const T = window.__tour, THREE = T.THREE;
 let MOUNT = {}; fetch('../ar/ar.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { for (const k in j) MOUNT[k] = j[k].mount; }).catch(() => {});
 const FLOOR = new Set(['icp', 'ysign', 'water', 'fob', 'app']);   // (until ar.json arrives)
@@ -82,7 +83,18 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .01, 2
 scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f44, 1.4));
 const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-1, 1.4, 1.2);
 const fill = new THREE.DirectionalLight(0xdfe8ff, .8); fill.position.set(1.2, .2, .8);
-try { if (T.scene && T.scene.environment) { scene.environment = T.scene.environment; scene.environmentIntensity = .7; } } catch (e) {}
+/* its own reflections. The house's environment and room probes are textures of the house's renderer (another WebGL context): drawn
+   here they read as empty, so glossy parts (lenses, gloss black, metal) came out black or speckled, and missing on some iPads.
+   PreView makes its own studio environment and, while it is on, lends it to the product's glossy materials (given back when it closes). */
+const ENV = (() => { try { const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); return t; } catch (e) { console.warn('pv env', e); return null; } })();
+// (no scene-wide environment: the booth keeps the look it had; only the product gets ENV)
+const LENT = new Map();   // material -> [the envMap and envMapIntensity it had in the house]
+function lend(o) { if (o && ENV) o.traverse(x => { if (!x.isMesh) return; for (const m of (Array.isArray(x.material) ? x.material : [x.material])) {
+  if (!m || !m.isMeshStandardMaterial || m.envMap === ENV) continue;
+  LENT.set(m, [m.envMap, m.envMapIntensity]); if (!m.envMap) m.envMapIntensity = .7;   // (parts lit only by the house's room light get PreView's, as before)
+  m.envMap = ENV; m.needsUpdate = true; } }); }
+function giveBack() { for (const [m, [t, i]] of LENT) if (m.envMap === ENV) { m.envMap = t; m.envMapIntensity = i; m.needsUpdate = true; } LENT.clear(); }
+function draw() { lend(P.model); R.render(scene, cam); }
 cam.add(key, fill); scene.add(cam);   // the lights follow the iPad, like a photographer's light
 
 /* a soft contact shadow under floor products (AR) */
@@ -258,7 +270,7 @@ function snap() { if (!on || !P.model) return; const W = innerWidth, H = innerHe
   if (mode === 'ar' && stream && video.videoWidth) { const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(c.width / vw, c.height / vh);
     x.drawImage(video, (c.width - vw * sc) / 2, (c.height - vh * sc) / 2, vw * sc, vh * sc); }
   else { const g = x.createRadialGradient(c.width / 2, c.height * .4, 0, c.width / 2, c.height * .4, Math.max(c.width, c.height) * .7); g.addColorStop(0, '#1d2526'); g.addColorStop(1, '#060808'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
-  R.render(scene, cam); x.drawImage(cv, 0, 0, c.width, c.height);   // (same task as the render, so the picture is still in the canvas)
+  draw(); x.drawImage(cv, 0, 0, c.width, c.height);   // (same task as the render, so the picture is still in the canvas)
   const img = shot.querySelector('img'); if (shotUrl) URL.revokeObjectURL(shotUrl); shotBlob = null;
   c.toBlob(b => { if (!b) return; shotBlob = b; shotUrl = URL.createObjectURL(b); img.src = shotUrl; shot.classList.remove('on'); void shot.offsetWidth; shot.classList.add('on'); }, 'image/jpeg', .92); }
 function shotClose() { shot.classList.remove('on'); }
@@ -271,12 +283,12 @@ let tipT = 0; function tip(show) { const t = $('#pvTip'); clearTimeout(tipT); t.
 
 /* ---------- on / off ---------- */
 let on = false, raf = 0, hidden = false;
-function loop() { raf = 0; if (!on || hidden) return; if (motion) { aim(); place(); } R.render(scene, cam); raf = requestAnimationFrame(loop); }
+function loop() { raf = 0; if (!on || hidden) return; if (motion) { aim(); place(); } draw(); raf = requestAnimationFrame(loop); }
 function setOn(v, k) {
   if (v) { let pk = k || P.k || (T.state && T.state.focus && T.state.focus.k) || 'dbcp'; if (pk === 'app') pk = 'dbcp';
     if (!on) { on = true; window.__pvOn = true; window.__paused = true; document.body.classList.add('pv'); fit(); setMode('ar'); }
     pick(pk); barPlace(); setTimeout(barPlace, 400); if (!raf) raf = requestAnimationFrame(loop); }
-  else if (on) { on = false; shotClose(); window.__pvOn = false; want = false; camOff(); document.body.classList.remove('pv'); cancelAnimationFrame(raf); raf = 0;
+  else if (on) { on = false; shotClose(); giveBack(); window.__pvOn = false; want = false; camOff(); document.body.classList.remove('pv'); cancelAnimationFrame(raf); raf = 0;
     for (const b of document.querySelectorAll('#railIn .pi')) b.setAttribute('aria-current', String(!!(T.state && T.state.focus && T.state.focus.k === b.dataset.k)));
     if (window.__resume) window.__resume(); else window.__paused = false; }
 }
@@ -288,5 +300,5 @@ addEventListener('message', e => { const d = e.data; if (!d || !d.fpTourCtl) ret
   else if (d.fpTourCtl === 'pause') { hidden = true; if (on) camOff(); }
   else if (d.fpTourCtl === 'resume') { hidden = false; if (on) { window.__paused = true; if (mode === 'ar') { want = true; camOn(); } if (!raf) raf = requestAnimationFrame(loop); } } });
 document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) camOff(); else if (!hidden && mode === 'ar') camOn(); });
-T.pv = { setOn, pick, setMode, get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
+T.pv = { setOn, pick, setMode, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
 if (window.parent !== window) parent.postMessage({ fpTour: 'pvReady' }, '*');
