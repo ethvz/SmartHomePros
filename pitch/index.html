@@ -2266,6 +2266,9 @@ body.hasbk #gTitle{transform:translateX(118px)}
 .dbm-card img.rr[data-fv=sdz]{padding:70px 140px 194px 200px!important}
 
 .lpage>.otab.dbm{overflow:visible!important}
+/* Highlights pictures may run past the sides but never past the top or bottom: the enlarged, nudged-up camera photos used to show over
+   Overview (and the bottom ones over Specs) while scrolling (a rep's 12.9" iPad, Dec 11 2026). 36px = the gap between sections (in the section's own scale, so a snapped section's photo still reaches the screen top) */
+.lpage>.dbm{clip-path:inset(calc(-36px / var(--S2,.925)) -3000px);-webkit-clip-path:inset(calc(-36px / var(--S2,.925)) -3000px)}
 
 /* View on Smart Hub: the full panel (Doorbell view from the Smart Hub page) */
 .dbm-hub{left:700px!important;top:250px!important;width:600px!important;height:422px!important}
