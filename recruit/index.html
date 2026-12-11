@@ -5241,7 +5241,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'actual-earnings': ['8b598d58e5cb1c072cd9732f150d2026', 'e4f636c4e8f30e30a68bbb7b35b163a1'], 'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
     'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b', 'opportunity'] };
   const bgvSmall = () => PHONE || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened shows the iPad layout on an iPhone's memory)
+  // Experience's title page plays the Fast Recruit tile's reel from the Dashboard (the same file, so nothing new to download):
+  // its own photo stays until the reel really plays, then the reel fades in over it, under the page's own dim and fade
+  const XPV = '../connect/recruit_ho.mp4?v=1';
   function bgvSlot(cl, sec) {
+    if (sec.id === 'sec-experience' && sec.closest('.layer[data-fn="Experience.dc.html"]')) {
+      const im = cl.querySelector('[data-name^="Photo"] img'); if (im && im.parentElement) im.parentElement.appendChild(bgvMake(XPV));
+      return;
+    }
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
     const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
     const ck = pv[2] || k;   // (a section can play another section's clip: Opportunity and Pro Spotlight swapped theirs)
@@ -5249,11 +5256,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // (the claude.ai copy holds only the iPad wide and iPhone tall clips, for its size cap: the other kinds use those, cropped)
     if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + ck + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
     im.dataset.psrc = 'a_' + pv[tall ? 1 : 0] + '.webp'; im.dataset.ppl = '0.3,0.3,0.7,0.7,' + (tall ? '0.5625' : '1.7778');   // (fitPpl: cover, centred, like the clip)
+    im.parentElement.appendChild(bgvMake(u));
+  }
+  function bgvMake(u) {
     const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
     v.addEventListener('playing', () => v.classList.add('play'));
     v.addEventListener('loadeddata', () => { if (v.__on && v.paused && v.closest('.pbsec.on')) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } });   // (its file arrived after play was asked: the claude.ai copy unpacks it first)
-    im.parentElement.appendChild(v);
+    return v;
   }
   // play the clip of this copy (giving it its file first), or stop it (and with drop, let go of the file too)
   function bgvPlay(x) { if (x) x.querySelectorAll('video.bgv').forEach(v => { if (!v.__on) { v.__on = true; v.src = v.dataset.u; } const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }); }
