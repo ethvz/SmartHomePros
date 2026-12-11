@@ -168,7 +168,9 @@ html.lt .dt-ed { color: rgb(0,150,118); }
 .dt-back { width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; display: grid; place-items: center; cursor: pointer; }
 .dt-back:active { background: color-mix(in srgb, currentColor 18%, transparent); }
 .dt-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.dt-step { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 18px 0 6px; }
+.dt-step { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 5vw, 28px); padding: 18px 0 6px; }
+.dt-step > .dt-pb, .dt-pm > .dt-pb { flex: none; }   /* (round buttons never squeezed to a fraction of a pixel, or their icon sits off centre: some WebKit builds) */
+.dt-step > .dt-num { flex: 0 1 150px; min-width: 96px; }
 .dt-step b { min-width: 110px; text-align: center; font-size: 64px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .dt-step .dt-pb:is([data-dt^="gp:"], [data-dt^="sp:"]) { background: rgb(var(--g)); color: #04140f; }
 .dt-pre { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
