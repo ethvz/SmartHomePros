@@ -1,7 +1,6 @@
-/* Forum (connect/forum.js): a full page over the Dashboard (and over the apps, through the embed frame). Phones: full screen.
-   iPads: right of the side bar, one reading column. Filled shapes have no outline; colours come from the variables below
+/* Forum (connect/forum.js): a Tool, a card over the Dashboard (and over the apps, through the embed frame), one reading column. Filled shapes have no outline; colours come from the variables below
    (html.lt re-colours them for the Dashboard's light look). Only transform and opacity move. */
-.fm { --fb: #0b0c0d; --fc: rgba(255,255,255,.062); --fc2: rgba(255,255,255,.1); --ft: #fff; --f2: rgba(255,255,255,.66); --f3: rgba(255,255,255,.44); --fl: rgba(255,255,255,.08);
+.fm { --fb: #111; --fc: rgba(255,255,255,.062); --fc2: rgba(255,255,255,.1); --ft: #fff; --f2: rgba(255,255,255,.66); --f3: rgba(255,255,255,.44); --fl: rgba(255,255,255,.08);
   --up: rgb(var(--g, 5, 229, 175)); --dn: rgb(255, 112, 98); --gut: 16px;
   position: fixed; inset: 0; z-index: 45; visibility: hidden; pointer-events: none; transition: visibility 0s .42s; color: var(--ft); font-size: 16px; line-height: 1.4; }
 html.lt .fm { --fb: #f2f4f5; --fc: #fff; --fc2: rgba(14,18,22,.07); --ft: rgb(14,18,22); --f2: rgba(14,18,22,.66); --f3: rgba(14,18,22,.46); --fl: rgba(14,18,22,.08); --up: rgb(0, 150, 113); --dn: rgb(214, 66, 52); }
@@ -9,7 +8,14 @@ html.shpn-railon:not(.shp-embed) .fm { left: var(--shpn-rx, 0px); }
 /* the side bar's hide / show bubble, Back pill and wordmark would sit on the page's title: away while the Forum is open */
 html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:has(.fm.on) :is(.shpn-rbk, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }
 .fm.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.fm-pn { position: absolute; inset: 0; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s; }
+/* a Tool: a card over the open page, smaller than the screen so the page shows around it (--tlm, index.html); X top right, a tap
+   on the scrim around it closes it */
+.fm-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .3s; touch-action: none; }
+.fm.on .fm-scrim { opacity: 1; }
+html.lt .fm-scrim { background: rgba(10,14,18,.35); }
+.fm-pn { position: absolute; overflow: hidden; background: var(--fb); transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .26s;
+  inset: max(var(--tlm, 12px), calc(env(safe-area-inset-top) + 8px)) calc(env(safe-area-inset-right) + var(--tlm, 12px)) max(var(--tlm, 12px), calc(env(safe-area-inset-bottom) + 8px)) calc(env(safe-area-inset-left) + var(--tlm, 12px));
+  max-width: 880px; margin: 0 auto; border-radius: clamp(22px, 3vmin, 32px); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); }   /* (one reading column: no wider than its posts) */
 .fm.on .fm-pn { transform: none; opacity: 1; }
 @media (min-width: 700px) { .fm { --gut: 28px; } }
 
@@ -18,7 +24,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-v.fm-feed { transform: translate3d(-22px, 0, 0); }
 .fm-v.on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .fm-col { width: 100%; max-width: 760px; margin: 0 auto; }
-.fm-hd { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + var(--gut)) 10px calc(env(safe-area-inset-left) + var(--gut)); }
+.fm-hd { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px var(--gut) 10px; }
 .fm-hd h2 { flex: 1; min-width: 0; margin: 0; font-size: clamp(26px, 4vmin, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fm-thread .fm-hd h2, .fm-prof .fm-hd h2, .fm-write .fm-hd h2 { font-size: 20px; letter-spacing: -.01em; }
 .fm-rb { flex: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 50%; background: var(--fc2); color: var(--ft); display: grid; place-items: center; cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
@@ -34,7 +40,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-pl.red { color: var(--dn); } .fm-pl.sure { color: #fff; background: var(--dn); } .fm-pl:disabled { opacity: .4; }
 
 /* feed controls: Hot / New / Top with a sliding marker, then the topics */
-.fm-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px calc(env(safe-area-inset-right) + var(--gut)) 12px calc(env(safe-area-inset-left) + var(--gut)); max-width: calc(760px + 2 * var(--gut)); width: 100%; margin: 0 auto; box-sizing: border-box; }
+.fm-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px var(--gut) 12px; max-width: calc(760px + 2 * var(--gut)); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .fm-seg { position: relative; flex: none; display: flex; height: 40px; padding: 3px; border-radius: 20px; background: var(--fc); }
 .fm-seg button { position: relative; z-index: 1; height: 34px; min-width: 56px; padding: 0 14px; border: 0; background: none; border-radius: 17px; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--f2); cursor: pointer; transition: color .2s; }
 .fm-seg button[aria-selected="true"] { color: #000; }
@@ -46,7 +52,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 @media (max-width: 699px) { .fm-bar { flex-direction: column; align-items: stretch; gap: 10px; } .fm-seg { align-self: flex-start; } .fm-tp { margin: 0 calc(-1 * var(--gut)); padding: 2px var(--gut); } }
 
 /* lists */
-.fm-ls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px calc(env(safe-area-inset-right) + var(--gut)) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + var(--gut)); }
+.fm-ls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px var(--gut) 28px; }
 .fm-ls > .fm-col { display: flex; flex-direction: column; gap: 10px; }
 .fm-c { position: relative; padding: 14px 16px 10px; border-radius: 20px; background: var(--fc); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; outline: 0; }
 .fm-c:not(.full):active { transform: scale(.985); background: var(--fc2); }
@@ -92,7 +98,7 @@ html:not(.shpn-railon):has(.fm.on) :is(.shpn-rtg, .shpn-rbk, .shpn-rlg), html:ha
 .fm-k .fm-ft { margin-top: 6px; } .fm-k .fm-vt { height: 32px; background: none; margin-left: -9px; } .fm-k .fm-vt button { height: 32px; width: 34px; }
 .fm-k.new { animation: fmNew 1.6s ease-out; }
 @keyframes fmNew { 0%, 40% { opacity: .45; } }
-.fm-cmp { flex: none; margin: 0; padding: 10px calc(env(safe-area-inset-right) + var(--gut)) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + var(--gut)); background: var(--fb); box-shadow: 0 -1px 0 var(--fl); }
+.fm-cmp { flex: none; margin: 0; padding: 10px var(--gut) 12px; background: var(--fb); box-shadow: 0 -1px 0 var(--fl); }
 .fm-cr { display: flex; align-items: flex-end; gap: 8px; }
 .fm-cmp textarea, .fm-in { width: 100%; box-sizing: border-box; border: 0; outline: 0; margin: 0; border-radius: 22px; padding: 11px 16px; background: var(--fc2); color: var(--ft); font: inherit; font-size: 16px; line-height: 1.35; resize: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: box-shadow .2s; }
 .fm-cmp textarea { flex: 1; min-height: 44px; max-height: 132px; }

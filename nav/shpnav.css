@@ -180,6 +180,7 @@ html.shpn-pitch body #drawer .m2-wn { height: calc(36 * var(--mu)); padding: 0 c
 .shpn-lb, html.shpn-pitch body #drawer .m2-l {
   margin: calc(18 * var(--mu)) calc(4 * var(--mu)) calc(8 * var(--mu)) !important; padding: 0 !important; flex: none;
   font: 600 calc(11 * var(--mu))/1.2 var(--m-f) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--m-tx3) !important; }
+.shpn-lb.shpn-lba { margin-top: calc(4 * var(--mu)) !important; }
 
 /* ---------- tiles (the main places) ---------- */
 .shpn-g, html.shpn-pitch body #drawer .m2-g { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--mu)) !important; flex: none; }
@@ -559,7 +560,7 @@ html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 .shpn-dlm .shpn-dlok { cursor: default; }
 .shpn-dlm .shpn-mi.shpn-rdlno { animation: shpn-rdln .4s ease; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
-html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="doors"], [data-shpn-emb="ann"]) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble, Back and the corner menu button would sit on the Tool card's corners; its X and a tap outside close it) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):not(.shpn-rmlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
@@ -574,8 +575,9 @@ html.shpn-hasrail .shpn-corner { visibility: hidden !important; pointer-events: 
 html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hidden !important; pointer-events: none !important; }
 /* the SHP page and its full-screen layers sit left of the bar; its header gear is the bar's gear now */
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
-html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .wov:not(.page)) { left: var(--shpn-rx) !important; }   /* (its full pages and enlarged widgets open beside the bar, as in the apps) */
-html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .wov) { left: var(--shpn-rx) !important; }   /* (its full pages, Tools and enlarged widgets open beside the bar, as in the apps) */
+html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
+html.shpn-home:not(.shpn-railon):has(body > :is(.mc, .fm, .wov.tool, .wov[data-k="doors"]).on) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn) { opacity: 0 !important; pointer-events: none !important; }   /* (a Tool: they would sit on its card's corners; its X and a tap outside close it) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb) { display: none !important; }   /* (menu and your photo = Settings are in the bar; Notifications keep the header's bell, the Dashboard only) */
 html.shpn-home.shpn-hasrail .hero .brand .hbm { display: none !important; }   /* (the menu opens from the bar only: with the bar hidden the header has no menu button; phones, which have no bar, keep theirs) */
@@ -764,6 +766,7 @@ html.shpn-recruit:not(.shpn-railon) body .dw.shpn-dwc .dw-panel { padding-left: 
   html.shpn-recruit:not(.shpn-hasrail) body .dw.shpn-dwc .dw-panel.dw-panel { left: var(--shpn-pw) !important; width: calc(100vw - var(--shpn-pw)) !important; padding-left: 16px !important;
     top: 0 !important; bottom: 0 !important; }   /* (down to the bottom edge, over the page tabs) */
   html:not(.shpn-hasrail) body :is(#drawer, .dw.shpn-dwc, .shpn-dw) .shpn-apps { display: none !important; }
+  html:not(.shpn-hasrail) body .shpn-dw .shpn-lba { display: none !important; }   /* (its label goes with it) */
   html:not(.shpn-hasrail) body :is(.shpn-dw .shpn-x, #drawer .m2-x, .dw.shpn-dwc .dw-x) { display: none !important; }   /* (the bar's X closes it) */
 }
 html { --shpn-pw: 64px; }
@@ -845,6 +848,8 @@ html.shpn-redit .shpn-rdel { opacity: 1; transform: none; pointer-events: auto; 
 .shpn-rmp svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .shpn-rmp svg .f { fill: currentColor; stroke: none; }
 .shpn-mr { display: flex; align-items: center; gap: 4px; }
+.shpn-mlb { margin: 8px 12px 4px; color: rgba(255, 255, 255, .45); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.shpn-mlb:first-child { margin-top: 4px; }
 .shpn-mi { flex: 1; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px; border-radius: 12px; background: none; font-size: 15px; font-weight: 600; transition: background-color .15s; }
 .shpn-mi .shpn-ri { width: 26px; display: grid; place-items: center; color: rgba(255, 255, 255, .8); }
 .shpn-mi.pressed, .shpn-mi:active { background: rgba(255, 255, 255, .08); }
@@ -925,26 +930,9 @@ html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + e
 /* the hide / show icon, turned 180 degrees */
 html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) svg { rotate: 180deg; }
 
-/* the page buttons' pages (Contacts, Calendar, Forum) are full pages of their own on iPads (index.html?pg=calls|cal|forum, nav/shpnav.js):
-   they fill the screen beside the bar, nothing behind shows, no close (the bar is the way out), and they fade in rather than slide up */
-html.shpn-home.shpn-hasrail { --shpn-pgbg: #0c0c0c; }
-html.shpn-home.shpn-hasrail.lt { --shpn-pgbg: #f2f4f7; }
-html.shpn-home.shpn-hasrail .mc-pn { inset: 0 !important; border-radius: 0 !important; background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  box-shadow: none !important; transform: none !important; opacity: 0; transition: opacity .22s ease !important; }
-html.shpn-home.shpn-hasrail .mc.on .mc-pn { opacity: 1; }
-html.shpn-home.shpn-hasrail :is(.mc-grab, .mc-x, .wov.page[data-k="cal"] .wp > .x, .fm-hd .fm-x) { display: none !important; }
-/* Contacts: its header starts below the status bar's blur; Calendar: no close button, so Day / Week / Month line up with the page's right edge */
-html.shpn-home.shpn-hasrail .mc-pn .mc-hd { padding-top: calc(max(24px, env(safe-area-inset-top, 0px)) + 16px) !important; }
-html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wx > .calhd:first-child { padding-right: 0 !important; }
-/* the photo's menu and App settings open over the Contacts / Calendar / Forum pages, not behind them */
+/* the photo's menu and App settings open over the Tools (Contacts, Calendar, Forum), not behind them */
 html.shpn-home.shpn-hasrail .gmenu { z-index: 56 !important; }
 html.shpn-home.shpn-hasrail .sheet { z-index: 55 !important; }
-html.shpn-home.shpn-hasrail :is(.mc-scrim, .wov.page[data-k="cal"] .scrim) { background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wp { background: var(--shpn-pgbg) !important; }
-html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
-/* arriving straight on one (?pg=): the Dashboard stays hidden under it until it is open, and it shows without its opening animation */
-html.shp-pgld body::after { content: ''; position: fixed; inset: 0; z-index: 33; background: var(--shpn-pgbg, #0c0c0c); pointer-events: none; }
-html.shp-pgld :is(.mc, .mc *, .wov, .wov *, .fm, .fm *) { transition: none !important; }
 
 /* one menu button, in the same spot with the bar open or hidden (.shpn-rmn, on the footer line, level with Fast Pitch's All Products pill and
    the Vivint wordmark): open, the bar keeps its spot free under your photo (.shpn-rmsp; the bar's bottom padding puts it on that line) */
