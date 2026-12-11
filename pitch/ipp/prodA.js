@@ -145,7 +145,7 @@
 
   /* ---- Smart Thermostat Highlights: the picture as large as the room above the feature list allows ---- */
   function therm(){ const b=$('#thScroll'); if(!b) return; if(!isI()){ if(b.style.getPropertyValue('--ipThk')) b.style.removeProperty('--ipThk'); return; }
-    const H=window.SH||1400, v=Math.max(.6,Math.min(1.18,(H-TOP()-FOOT()-500)/700)).toFixed(3); if(b.style.getPropertyValue('--ipThk')!==v) b.style.setProperty('--ipThk',v); }
+    const H=window.SH||1400, col=b.querySelector(".thc .thc-col"), ct=col&&col.offsetTop>0?col.offsetTop:H-FOOT()-640, v=Math.max(.45,Math.min(1.18,(ct-30-TOP())/700)).toFixed(3);   /* room for the 3-across tiles under the heading */ if(b.style.getPropertyValue('--ipThk')!==v) b.style.setProperty('--ipThk',v); }
 
   /* ---- Smart Hub live 3D view (#emuF): Modes keeps the landscape geometry (the Hub between the two rails); Hardware / Specs
      draw the Hub large at the top with the text in a grid under it. Its messages carry a 'pre' geometry; we swap hw / sp. ---- */
