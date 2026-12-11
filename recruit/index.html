@@ -58,6 +58,15 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100dvh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #viewport { position: relative; overflow: hidden; background: var(--bg); }
   #frame { position: absolute; left: 0; top: 0; width: 1466px; height: 1024px; transform-origin: 0 0; }
+  /* pinch in on a page: the Home sign behind the shrinking page (pinchBack) */
+  .pbhome { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; pointer-events: none; opacity: 0;
+    padding-top: max(7vh, calc(env(safe-area-inset-top, 0px) + 28px)); box-sizing: border-box; transform-origin: 50% 0;
+    background: radial-gradient(70% 45% at 50% 0%, rgba(5, 229, 175, .16), rgba(5, 229, 175, 0) 75%), #101413; }
+  .pbhome svg * { fill: rgb(5, 229, 175) !important; stroke: none !important; }
+  /* (what sits over the page outside it, like the section arrow and the iPhone header, steps aside while the page shrinks) */
+  html.frpb :is(.secdn, .fbar, #phdr, #pfoot, .zoomout) { opacity: 0 !important; transition: opacity .15s ease !important; pointer-events: none !important; }
+  .pbhome svg { width: 46px; height: 46px; fill: rgb(5, 229, 175); }
+  .pbhome span { font: 700 15px/1 'Vivint Sans', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .82); }
   html.fzoom #frame { isolation: isolate; contain: layout; font-optical-sizing: none; }
   html.fzoom { -webkit-text-size-adjust: none; text-size-adjust: none; }   /* (zoomed, iOS would otherwise lift small text to 9px on screen) */   /* zoomed (fit): still its own stacking layer and the box fixed things sit in, as with the transform */
   .layer { position: absolute; left: 0; top: 0; width: 1466px; height: 1024px; overflow: hidden; }
@@ -1611,8 +1620,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=ff926c0a">
-<script src="../nav/shpnav.js?v=ff926c0a" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=a3a6c3be">
+<script src="../nav/shpnav.js?v=a3a6c3be" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -5318,17 +5327,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // The clip's first frame (poster, a_<hash>.webp: wide, tall) shows until it plays; only the clip on screen plays, the one
   // fading out stops, and every other clip lets go of its file. A clip that can't play (Low Power Mode, offline without the
   // download) just stays on that first frame.
-  const BGV = { 'opportunity': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
+  const BGV = { 'opportunity': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee', 'pro-highlights'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
     'hourly-comparison': ['b6129ebd10ac2d436de5a2ecf2474454', '2fefa95601b646a81aa41323fb94ebc2'], 'rookie-scenarios': ['25d082d9f9a515a3d59287f008700ad2', '763ac5d89dd70a7784d7f4dfdd7be024'], 'preseason-projections': ['1cc2d75f948ba02c6957d0f5bab00aa0', '25073170910ef8ca95651ea4f484c16b'], 'averages': ['23e284531ec3039e6a607c9fccd01c76', '1a5de751197a45f5a96e582dcee30a41'],
     'actual-earnings': ['8b598d58e5cb1c072cd9732f150d2026', 'e4f636c4e8f30e30a68bbb7b35b163a1'], 'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
-    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee'] };
+    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b', 'opportunity'] };
   const bgvSmall = () => PHONE || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened shows the iPad layout on an iPhone's memory)
   function bgvSlot(cl, sec) {
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
     const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
-    let tall = upright, u = 'vid_bg_' + k + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
+    const ck = pv[2] || k;   // (a section can play another section's clip: Opportunity and Pro Spotlight swapped theirs)
+    let tall = upright, u = 'vid_bg_' + ck + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
     // (the claude.ai copy holds only the iPad wide and iPhone tall clips, for its size cap: the other kinds use those, cropped)
-    if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + k + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
+    if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + ck + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
     im.dataset.psrc = 'a_' + pv[tall ? 1 : 0] + '.webp'; im.dataset.ppl = '0.3,0.3,0.7,0.7,' + (tall ? '0.5625' : '1.7778');   // (fitPpl: cover, centred, like the clip)
     const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
@@ -6001,11 +6011,52 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }, { passive: false, capture: true });
   viewport.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return; dblTap(e.clientX, e.clientY, e.target); }, true);
   const toFrame = (cx, cy) => { const r = frame.getBoundingClientRect(); return [(cx - r.left) / scale, (cy - r.top) / scale]; };
+  // ---- pinch in to go Home ----
+  // Pinch in (fingers closing) at normal size on any page but Home: the page shrinks under your fingers, with a Home sign behind it;
+  // letting go once it is small enough (or after a quick pinch) goes to Fast Recruit's Home, otherwise it springs back.
+  // (On Home itself, nav/shpnav.js pinchHome takes the pinch and goes on to the Dashboard. Spreading first zooms as before.)
+  let pbSign = null;
+  const pbCan = () => !!current && !busy && !overlay && !uiBlocks() && (FLOW || current.board !== 'Main.dc.html');
+  const pbPut = (p, c, anim) => {
+    const L = p.layer, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
+    L.style.transition = anim ? 'scale ' + ez + ', opacity ' + ms + 'ms ease, clip-path ' + ms + 'ms ease' : 'none';
+    L.style.scale = c === 1 ? '' : String(c);
+    L.style.clipPath = L.style.webkitClipPath = c >= 1 ? '' : 'inset(0 round ' + (Math.min(1, (1 - c) * 5) * 34 / scale / Math.max(c, .2)).toFixed(1) + 'px)';
+    L.style.opacity = c >= 1 ? '' : String(Math.min(1, .3 + c));
+    const v = Math.max(0, Math.min(1, (1 - c) / .42));
+    if (pbSign) { pbSign.style.transition = anim ? 'opacity ' + ms + 'ms ease, scale ' + ez : 'none'; pbSign.style.opacity = String(Math.min(1, v * 1.6)); pbSign.style.scale = String(.86 + .14 * Math.min(1, v)); }
+    p.c = c;
+  };
+  const pbClear = L => { if (L) { L.style.transition = L.style.scale = L.style.clipPath = L.style.webkitClipPath = L.style.opacity = L.style.transformOrigin = ''; } };
+  const pbSignOff = () => { const s = pbSign; pbSign = null; if (!s) return; s.style.transition = 'opacity .3s ease'; s.style.opacity = '0'; setTimeout(() => s.remove(), 320); };
+  function pbStart(p) {
+    const L = current.layer, m = toFrame(p.c0[0], Math.max(p.c0[1], innerHeight * .74));   // shrinks toward the fingers, from low on the screen, so the Home sign shows above it
+    p.hb = true; p.layer = L; p.c = 1;
+    L.style.transformOrigin = m[0].toFixed(1) + 'px ' + m[1].toFixed(1) + 'px';
+    if (!pbSign) { pbSign = document.createElement('div'); pbSign.className = 'pbhome'; pbSign.setAttribute('aria-hidden', 'true');
+      pbSign.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Home</span>';
+      viewport.insertBefore(pbSign, viewport.firstChild); }
+    document.documentElement.classList.add('frpb'); pbPut(p, 1, false);
+  }
+  function pbMove(p, q) { const r = q / 0.95; pbPut(p, r < 1 ? Math.max(.42, 1 - (1 - r) * 1.15) : 1 + Math.min(.025, (r - 1) * .06), false); }
+  function pbEnd(p) {
+    const L = p.layer, quick = performance.now() - p.t0 < 300 && p.c < .93;
+    if ((p.c < .8 || quick) && current && current.layer === L) {   // go Home: the page keeps shrinking away
+      pbPut(p, Math.min(p.c, .5), true); L.style.opacity = '0'; haptic('select');
+      setTimeout(() => {
+        if (FLOW) endFlow(true); else { const aid = Object.keys(P.artboards).find(k => P.artboards[k].name === 'Recruiting Home'); if (aid) go(aid, 'dissolve', 0.3, 'ease-out'); }
+        // Home has come in (or the change didn't happen): put everything back
+        let n = 0; const wait = () => { n++; if (busy && n < 60) return setTimeout(wait, 100); if (current && current.layer === L) pbClear(L); pbSignOff(); document.documentElement.classList.remove('frpb'); }; setTimeout(wait, 120);
+      }, 200);
+      return;
+    }
+    pbPut(p, 1, true); setTimeout(() => { if (!pinch || !pinch.hb) { pbClear(L); if (pbSign) { pbSign.remove(); pbSign = null; } document.documentElement.classList.remove('frpb'); } }, 260);
+  }
   const pinchInfo = t => { const a = t[0], b = t[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), m: toFrame((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
   viewport.addEventListener('touchstart', e => {
     if (!current || overlay || busy) return;
     if (e.touches.length === 2) {
-      const i = pinchInfo(e.touches); pinch = { d0: Math.max(1, i.d), m0: i.m, z0: zoom.z, x0: zoom.x, y0: zoom.y }; zpan = null; sw = null;
+      const i = pinchInfo(e.touches); pinch = { d0: Math.max(1, i.d), m0: i.m, z0: zoom.z, x0: zoom.x, y0: zoom.y, c0: [(e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2], t0: performance.now() }; zpan = null; sw = null;
       e.preventDefault();
     } else if (e.touches.length === 1 && zoomed()) {
       zpan = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -6014,8 +6065,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   viewport.addEventListener('touchmove', e => {
     if (pinch && e.touches.length >= 2) {
       e.preventDefault();
-      const i = pinchInfo(e.touches), z = Math.max(1, Math.min(maxZ(), pinch.z0 * i.d / pinch.d0));
-      if (pinch.z0 <= 1.001 && !pinch.opened && i.d / pinch.d0 < 0.82 && !pstackOn()) { pinch.opened = true; setNav(true); }
+      const i = pinchInfo(e.touches), q = i.d / pinch.d0, z = Math.max(1, Math.min(maxZ(), pinch.z0 * q));
+      // pinching in at normal size, on any page but Home: the page shrinks away toward Fast Recruit's Home (see pinchBack)
+      if (pinch.hb || (pinch.z0 <= 1.001 && q < 0.95 && !pinch.zm && pbCan())) { if (!pinch.hb) pbStart(pinch); pbMove(pinch, q); return; }
+      if (q > 1.03) pinch.zm = true;   // (spreading first: this pinch zooms, and never turns into going Home)
       const px = (pinch.m0[0] - pinch.x0) / pinch.z0, py = (pinch.m0[1] - pinch.y0) / pinch.z0;
       zoom = { z, x: i.m[0] - z * px, y: i.m[1] - z * py }; applyZoom(false); return;
     }
@@ -6030,6 +6083,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
   }, { passive: false, capture: true });
   const zEnd = e => {
+    if (pinch && pinch.hb && e.touches.length < 2) { const p = pinch; pinch = null; pbEnd(p); return; }
     if (pinch && e.touches.length < 2) { pinch = null; if (zoom.z < 1.08) { zoom.z = 1; applyZoom(true); } if (e.touches.length === 1 && zoomed()) zpan = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
     if (e.touches.length === 0) zpan = null;
   };

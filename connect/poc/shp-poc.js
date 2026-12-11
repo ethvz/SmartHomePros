@@ -1111,9 +1111,9 @@
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
       row('name', 'users', 'Name', '', field('name', 'The name you go by', 'text', 'name', ' maxlength="60"') + '<button type="submit" class="pz-go2">Save name</button>') +
       row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
-      row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>') +
+      (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
-      row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>') +
+      (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
       '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
         '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
@@ -1124,7 +1124,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="name"] .gt b', s).textContent = ME.n; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
+      $('[data-r="name"] .gt b', s).textContent = ME.n; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; if (!D.sso) $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -1210,7 +1210,7 @@
     if (ME.access.caps.usage) items.push(['admin', 'chart', 'Admin dashboard']);
     if (lv() >= 2) items.push(['fb', 'chat', 'Feedback']);
     if (!INSTALLED) items.push(['a2hs', 'plus', 'Add to Home Screen']);
-    items.push(['out', 'out', 'Sign out']);
+    if (!D.sso) items.push(['out', 'out', 'Sign out']);   /* (inside a host's own single sign-on, e.g. Pulse, there is no signing out here) */
     if (lv() >= 2) setTimeout(function () { fbNew().then(function (n) { var b = $('[data-pm="fb"]', gm); if (b && n) { var d = document.createElement('i'); d.className = 'pz-fbdot'; d.textContent = n; b.appendChild(d); } }); }, 1500);
     items.forEach(function (it) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.dataset.pm = it[0]; b.innerHTML = '<span class="mi">' + ic(it[1]) + '</span>' + it[2]; gm.appendChild(b); });
     gm.addEventListener('click', function (e) {
