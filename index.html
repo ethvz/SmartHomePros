@@ -71,9 +71,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=7">
+<link rel="stylesheet" href="connect/contacts.css?v=8">
 <link rel="stylesheet" href="connect/forum.css?v=6">
-<link rel="stylesheet" href="connect/doors.css?v=8">
+<link rel="stylesheet" href="connect/doors.css?v=9">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -2136,7 +2136,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=1b48eb59">
+<link rel="stylesheet" href="nav/shpnav.css?v=5a07cf06">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=32">
 </head>
 <body>
@@ -3442,6 +3442,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
+    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
@@ -3536,16 +3537,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=6" defer></script>
-<script src="connect/search.js?v=6" defer></script>
+<script src="connect/contacts.js?v=8" defer></script>
+<script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=65" defer></script>
-<script src="connect/poc/shp-data.js?v=34" defer></script>
-<script src="connect/poc/shp-poc.js?v=55" defer></script>
-<script src="connect/forum.js?v=6" defer></script>
-<script src="connect/doors.js?v=8" defer></script>
+<script src="connect/whatsnew.js?v=66" defer></script>
+<script src="connect/poc/shp-data.js?v=35" defer></script>
+<script src="connect/poc/shp-poc.js?v=56" defer></script>
+<script src="connect/forum.js?v=7" defer></script>
+<script src="connect/doors.js?v=9" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=1b48eb59" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=5a07cf06" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

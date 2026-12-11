@@ -146,7 +146,7 @@
 .mc:not(.pc) :is(.pc-add, .pc-tools, .pc-gr, .pc-emp) { display: none; }
 .mc.pc .mc-bar { grid-column: 1 / -1; display: flex; gap: 8px; } .mc.pc .mc-q { flex: 1; min-width: 0; }
 .pc-add { flex: none; height: 44px; padding: 0 17px 0 13px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: #000; background: rgb(var(--g)); box-shadow: 0 6px 18px -6px rgba(var(--g), .6); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1); }
-.pc-add svg, .pc-tb svg, .pc-go svg, .pc-alt svg, .pc-fill svg, .pc-loc svg, .pc-del svg, .pc-bk svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pc-add svg, .pc-tb svg, .pc-go svg, .pc-alt svg, .pc-fill svg, .pc-del svg, .pc-bk svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pc-add:active { transform: scale(.95); transition-duration: .08s; }
 .pc-tools { flex: none; display: flex; gap: 8px; }
 .pc-tb { height: 46px; min-width: 46px; padding: 0 15px 0 12px; border: 0; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; transition: background .2s, transform .15s cubic-bezier(.2,.8,.2,1); }
@@ -205,22 +205,27 @@
 .pc-kind button { height: 46px; padding: 0 4px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
 .pc-kind button:active { transform: scale(.96); }
 .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
-.pc-fill, .pc-loc { height: 48px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-size: 15.5px; font-weight: 600; color: rgb(var(--g)); background: rgba(var(--g), .13); cursor: pointer; transition: background .2s, transform .15s; }
-.pc-fill:active, .pc-loc:active { transform: scale(.98); background: rgba(var(--g), .24); }
-.pc-loc { align-self: flex-start; width: auto !important; margin-left: 0 !important; }
-.pc-loc { margin-top: -6px; }
+.pc-fill { height: 48px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-size: 15.5px; font-weight: 600; color: rgb(var(--g)); background: rgba(var(--g), .13); cursor: pointer; transition: background .2s, transform .15s; }
+.pc-fill:active { transform: scale(.98); background: rgba(var(--g), .24); }
+/* Use my location: a small round pin inside the address box, top right */
+.pc-adr { position: relative; }
+.pc-adr textarea { padding-right: 58px; }
+.pc-loc { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: rgb(var(--g)); background: rgba(var(--g), .14); cursor: pointer; transition: background .2s, transform .15s; }
+.pc-loc::after { content: ''; position: absolute; inset: -4px; }   /* 48px touch target */
+.pc-loc svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pc-loc:active { transform: scale(.92); background: rgba(var(--g), .26); }
 .pc-loc.busy { cursor: progress; }
 .pc-loc.busy svg { animation: pcPulse 1s ease-in-out infinite; }
 @keyframes pcPulse { 50% { transform: translateY(-3px); opacity: .55; } }
 .pc-fl { display: flex; flex-direction: column; gap: 6px; }
-.pc-fl > span { padding-left: 4px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
+.pc-fl > span, .pc-fl > label { padding-left: 4px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
 .pc-fl input, .pc-fl textarea { width: 100%; box-sizing: border-box; border: 0; outline: 0; margin: 0; border-radius: 16px; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.08); box-shadow: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: background .2s; }
 .pc-fl input { height: 52px; padding: 0 16px; }
 .pc-fl textarea { min-height: 56px; padding: 14px 16px; line-height: 1.4; resize: none; }
 .pc-fl textarea[name="notes"], .pc-tp textarea { min-height: 128px; }
 .pc-fl :is(input, textarea):focus { background: rgba(255,255,255,.15); }
 .pc-fl :is(input, textarea)::placeholder { color: rgba(255,255,255,.3); }
-.pc-attr { margin-block: -8px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.42); }
+.pc-attr { margin-block: -6px 0; padding-left: 4px; font-size: 12.5px; color: rgba(255,255,255,.42); }
 .pc-attr a { color: inherit; }
 .pc-err { margin-block: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: rgb(255,190,180); background: rgba(255,80,60,.14); }
 .pc-err[hidden] { display: none; }
@@ -261,7 +266,7 @@ html.lt .pc-ei.k-recruit { background: rgba(14,18,22,.07); } html.lt .pc-ei.k-re
 html.lt .pc-lay { color: rgb(14,18,22); background: rgb(248,249,251); }
 html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(0,150,118); }
 html.lt .pc-kind button { color: rgba(14,18,22,.75); background: rgba(14,18,22,.07); } html.lt .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
-html.lt .pc-fl > span, html.lt .pc-pv small { color: rgba(14,18,22,.6); }
+html.lt .pc-fl > span, html.lt .pc-fl > label, html.lt .pc-pv small { color: rgba(14,18,22,.6); }
 html.lt .pc-fl :is(input, textarea) { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pc-fl :is(input, textarea):focus { background: rgba(14,18,22,.1); }
 html.lt .pc-fl :is(input, textarea)::placeholder { color: rgba(14,18,22,.35); }
 html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.45); }

@@ -122,6 +122,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   /* ---- open / close ---- */
   function open(from) {
     if (el.classList.contains('on')) return;
+    if (window.shpcToolOff && shpcToolOff('calls')) return;   /* (turned off for this person in Admin > People) */
     checkCache();
     opener = from || null; el.classList.add('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(true); else document.documentElement.classList.add('shp-sheet'); el.setAttribute('aria-hidden', 'false'); ls.scrollTop = 0;
     requestAnimationFrame(thumb); pcOpened();
@@ -375,8 +376,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     '<label class="pc-fl"><span>Name</span><input name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="120" enterkeyhint="next"></label>' +
     '<label class="pc-fl"><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="40" enterkeyhint="next"></label>' +
     '<label class="pc-fl"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="next"></label>' +
-    '<label class="pc-fl"><span>Home address</span><textarea name="address" rows="2" autocomplete="off" maxlength="300"></textarea></label>' +
-    '<button class="pc-loc" type="button">' + svg('pin') + '<span>Use my location</span></button><p class="pc-attr" hidden>Address from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Check the house number.</p>' +
+    '<div class="pc-fl"><label for="pcAdr">Home address</label><div class="pc-adr"><textarea id="pcAdr" name="address" rows="2" autocomplete="off" maxlength="300"></textarea>' +
+      '<button class="pc-loc" type="button" aria-label="Use my location">' + svg('pin') + '</button></div></div><p class="pc-attr" hidden>Address from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Check the house number.</p>' +
     '<label class="pc-fl"><span>Notes</span><textarea name="notes" rows="5" maxlength="4000" placeholder="What you talked about, what they need, best time to reach them"></textarea></label>' +
     '<p class="pc-err" role="alert" hidden></p><p class="pc-meta"></p><button class="pc-del" type="button">' + svg('trash') + '<span>Delete contact</span></button>',
     '<button class="pc-save" type="button">Save</button>');
@@ -424,8 +425,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   ed.querySelector('.pc-loc').addEventListener('click', function () {
     var b = this; if (geoBusy || Date.now() - geoAt < 1500) return; err('');
     if (!navigator.geolocation) { err('This device can’t share its location. Type the address in.'); return; }
-    geoBusy = 1; b.classList.add('busy'); b.querySelector('span').textContent = 'Finding you…';
-    var done = function (msg) { geoBusy = 0; geoAt = Date.now(); b.classList.remove('busy'); b.querySelector('span').textContent = 'Use my location'; if (msg) err(msg); };
+    geoBusy = 1; b.classList.add('busy'); b.setAttribute('aria-label', 'Finding your location');
+    var done = function (msg) { geoBusy = 0; geoAt = Date.now(); b.classList.remove('busy'); b.setAttribute('aria-label', 'Use my location'); if (msg) err(msg); };
     navigator.geolocation.getCurrentPosition(function (p) {
       var la = p.coords.latitude.toFixed(5), lo = p.coords.longitude.toFixed(5), key = la + ',' + lo;
       var got = function (j) {

@@ -7,6 +7,7 @@
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
   { d: '2026-12-11', t: 'Door counter, new look', s: 'The Door counter is a tidy card now: your three rings side by side and your counters underneath. Shrink it and the pill shows knocks, installs and every counter at a glance. Hold the card to pick it up as the pill and drag it anywhere.', go: 'shp:doors' },
+  { d: '2026-12-11', t: 'Turn Tools on or off per person', s: 'Admin > People: under Apps, each person now has Tools switches for Calendar, Contacts, Forum and the Door counter. Turned off, that Tool disappears for them everywhere.', go: 'shp:admin', lv: 3 },
   { d: '2026-12-11', t: 'Door counter to go', s: 'Tap the shrink button in the Door counter and it becomes a small pill that floats over every app: tap it to log a knock. Drag its handle to move it, push it off the side to tuck it away, and tap the tab to bring it back.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Your own contacts', s: 'Contacts now has Customers, Prospects and Recruits next to Corporate. Add people with notes, fill the address from where you stand, and set a text for each list: tap Text and it’s already typed, with @name swapped for their name.', go: 'shp:calls' },
   { d: '2026-12-11', t: 'Tools pop up over any app', s: 'Calendar, Contacts, Forum and the Door counter are now Tools: they open as a card right over the app you are in. Tap the X or anywhere outside the card to close it.', go: 'shp:cal' },
