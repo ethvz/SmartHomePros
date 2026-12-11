@@ -83,13 +83,13 @@ const S = {
         + '<div style="margin-top:12px;font-size:12px;color:rgba(255,255,255,.7)"' + A('fade', 2.7) + '>The top 1% at 25 earn <b class="g">3.9×</b> the average.</div>'; } },
 
   'career-comparison': { eye: 'Career Comparison', h1: 'Career opportunities', h2: 'after college: pay.',
-    note: ['Median annual wage, early career (ages 22–27), bachelor’s degree only. Source: Federal Reserve Bank of New York. Debt: median student loan debt for new grads in the field, Education Data Initiative. *Vivint internal data; individual results vary.'],
+    note: ['Median annual wage, early career (ages 22–27), bachelor’s degree only. Source: Federal Reserve Bank of New York. Debt: median student loan debt for new grads in the field, Education Data Initiative. *Vet = a rep in their third summer or later. Vivint internal data; individual results vary.'],
     card() { const R = [['Computer Engineering', 90000, 25016], ['Computer Science', 87000, 23184], ['Chemical Engineering', 85000, 24785], ['Aerospace Engineering', 85000, 26254], ['Industrial Engineering', 83000, 25133], ['Electrical Engineering', 82000, 25612], ['Mechanical Engineering', 80000, 25495], ['Civil Engineering', 75000, 25611]], mx = 170000;
       return '<div class="row"><div class="lab">Top paying majors · first 5 years</div><div class="sp"></div><div class="lab">Median pay</div></div>'
         + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">' + R.map((r, i) => '<div' + A('up', 1 + i * .07, .5) + '>'
           + '<div class="row" style="font-size:11.5px"><span style="color:rgba(255,255,255,.85)">' + r[0] + '</span><span style="color:rgba(255,255,255,.42);font-size:10px;margin-left:8px">' + money(r[2]) + ' debt</span></div>'
           + '<div class="row" style="margin-top:4px;gap:8px"><div style="flex:1;height:7px"><div class="bar gr" style="width:' + (r[1] / mx * 100).toFixed(1) + '%"' + A('gx', 1.1 + i * .07, .8) + '></div></div><div class="num" style="width:58px;text-align:right;font-size:12px">' + N(r[1], 1.1 + i * .07) + '</div></div></div>').join('') + '</div>'
-        + '<div class="sp"></div><div class="hi" style="border-radius:14px;padding:12px 12px 13px"' + A('up', 2) + '><div class="row"><div class="lab g">Vivint vet · one summer*</div><div class="sp"></div><div class="num g" style="font-size:22px">' + N(170000, 2.1) + '</div></div>'
+        + '<div class="sp"></div><div class="hi" style="border-radius:14px;padding:12px 12px 13px"' + A('up', 2) + '><div class="row"><div><div class="lab g">Vivint vet · one summer*</div><div style="font-size:10.5px;color:rgba(255,255,255,.6);margin-top:4px">3+ summers in</div></div><div class="sp"></div><div class="num g" style="font-size:22px">' + N(170000, 2.1) + '</div></div>'
         + '<div style="margin-top:9px;height:8px"><div class="bar" style="width:100%"' + A('gx', 2.15, 1) + '></div></div></div>'; } },
 
   'summer-jobs': { eye: 'Summer Job Comparison', h1: 'What a typical', h2: 'summer job pays.',
