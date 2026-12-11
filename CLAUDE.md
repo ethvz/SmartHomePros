@@ -185,8 +185,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
-  'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): the
-  13 knock statuses (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit), Doors knocked / Installs rings with goals,
+  'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
+  (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
+  Installs rings with goals and Set count (type the number in),
   the rep's own counters, Past days (30 knocking days, week totals). Saved per person in `shpc_dt_<uid>` and user_prefs key `doors` (SHPPrefs, newer
   day wins). The side bar's Doors button (`shpn-rdoor`, RFIX 'doors', on by default, last) opens it over any app (`embOpen('doors')`); a tap outside closes it.
   The old Quick links widget, page, drawer and menu entry were removed (Ethan, 2026-12-11).
