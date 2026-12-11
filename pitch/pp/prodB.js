@@ -102,7 +102,7 @@
     [['#ocScroll', '#ocmPhone', '#ocmList', 920, 454], ['#dbScroll', '#dbmPhone', '#dbmList', 372, 748]].forEach(([bq, pq, lq, pw, phh0]) => {
       const box = Q(bq), ph = Q(pq), L = Q(lq); if (!box || !ph || !L) return;
       const sec = L.closest('.otab'), H = window.SH || 1230, st = Q('#stage'), pf = parseFloat(getComputedStyle(st).getPropertyValue('--ppFoot')) || 76;
-      const rows = Math.ceil(L.children.length / 2), bh = H >= 1200 ? 66 : 60, listH = rows * bh + (rows - 1) * 6;
+      const bh = H >= 1200 ? 66 : 60, listH = (L.offsetHeight || Math.ceil(L.children.length / 3) * 96) + (parseFloat(getComputedStyle(L).marginBottom) || 0);   /* the tiles set their own height */
       const head = H < 1100 ? 242 : 260;   /* the headline now starts below the top corner band (74 px lower) */
       /* 24/7 tab: the storage caption gets its own strip under the subtitle, and the media band starts below it */
       const cap = sec.querySelector('.dbm-cap'), hd = sec.querySelector('.dbm-h'); let mt = head, capT = 0;
