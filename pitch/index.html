@@ -804,6 +804,12 @@ html.phm{--shpn-l:calc(var(--phm) + 4px)} html.phm #vlp .x{right:calc(var(--phm)
 html:is(.pp,.ipp) .apph .ah-get{margin-top:14px;gap:10px}html:is(.pp,.ipp) .apph .ah-get a{height:52px;padding:0 18px 0 14px;border-radius:14px}html:is(.pp,.ipp) .apph .ah-get span{font-size:18px}html:is(.pp,.ipp) .apph .ah-get svg{width:24px;height:24px}
 /* share: a small button beside the store buttons; its panel picks iPhone / Android, then Text, Email or Copy link */
 .apph .ah-get{position:relative;z-index:5}
+/* the row spans exactly the rating tiles above: store buttons share what is left after the two square buttons */
+.apph .ah-get>a{flex:1 1 0;min-width:0;justify-content:center;padding:0 12px!important;gap:10px}
+.apph .ah-get>a>svg{width:26px;height:26px}
+.apph .ah-get>a>span{font-size:20px}
+#stage.phl .apph .ah-get>a>span,html:is(.pp,.ipp) .apph .ah-get>a>span{font-size:18px}
+#stage.phl .apph .ah-get>a>svg,html:is(.pp,.ipp) .apph .ah-get>a>svg{width:24px;height:24px}
 .apph .ah-sh{flex:none;width:62px;height:62px;border:0;padding:0;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .15s ease,background .2s ease}
 .apph .ah-sh:active{transform:scale(.92)}.apph .ah-get.open .ah-sh{background:rgba(255,255,255,.22)}
 .apph .ah-sh svg{width:26px;height:26px;fill:none}
