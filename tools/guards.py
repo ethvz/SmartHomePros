@@ -252,6 +252,25 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard('ipad iphone')
+def door_counter_tap_outside_in_app_makes_pill(page):
+    """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
+    (not close it). The counter's frame must close and the pill must show over the app."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+    pitch(page, 'home', 6000)
+    page.evaluate("() => SHPNav.doors()")
+    page.wait_for_timeout(2500)
+    f = next((x for x in page.frames if 'embed=' in x.url), None)
+    if not f: return 'the Door counter frame did not open over Fast Pitch'
+    f.evaluate("() => { if (!document.querySelector('.wov.on')) shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    if not f.query_selector('.wov.on .dt-full'): return 'the full Door counter did not open'
+    f.evaluate("() => document.querySelector('.wov.on .scrim').click()"); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'a tap outside did not shrink the counter into the pill';
+      if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
+      return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
