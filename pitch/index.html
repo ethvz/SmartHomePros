@@ -3267,7 +3267,7 @@ function xfade(img,url){ if(img.getAttribute('src')===url) return; const g=img.c
 function vid(el,src,box,base='assets/oc/'){ if(!src){el.hidden=true;el.pause();el.removeAttribute('src');el.__u='';return;}
   el.hidden=false; Object.assign(el.style,{left:box[0]+'px',top:box[1]+'px',width:box[2]+'px',height:box[3]+'px'});
   el.style.clipPath=el.style.webkitClipPath=/^(ph|icph|gp)\d/.test(src)?`inset(3px round ${box[2]>box[3]?54:50}px)`:'';
-  const u=base+src+'.mp4?v=56'; if(el.__u!==u){el.__u=u;el.classList.remove('rdy');el.addEventListener('playing',()=>el.classList.add('rdy'),{once:true});el.src=u;el.currentTime=0;}
+  const u=base+src+'.mp4?v=57'; if(el.__u!==u){el.__u=u;el.classList.remove('rdy');el.addEventListener('playing',()=>el.classList.add('rdy'),{once:true});el.src=u;el.currentTime=0;}
   if(el.closest('[data-vis="1"]')){const p=el.play(); if(p)p.catch(()=>{el.muted=true;el.play().catch(()=>{});});} }
 /* scroll-spy: which section is on screen; play its videos, pause the rest */
 function spy(box,onTab){ let last='';
@@ -5677,7 +5677,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
 /* Instant video switching: each product page's clips are pulled into memory when the page opens, and any video
    pointed at one of them plays from memory (no network/disk wait). Keeps the two most recent pages' clips. */
 /* VGV: bump whenever a clip listed here changes, or iPads keep playing the copy stored under the old version */
-{ const VGV='?v=64', VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/ph8.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
+{ const VGV='?v=65', VG={"ocp": ["assets/oc/ph0.mp4", "assets/oc/ph1u.mp4", "assets/oc/ph2.mp4", "assets/oc/ph3.mp4", "assets/oc/ph4.mp4", "assets/oc/ph5.mp4", "assets/oc/ph6.mp4", "assets/oc/ph7.mp4", "assets/oc/ph8.mp4", "assets/oc/vai.mp4"], "dbcp": ["assets/hb/m4.mp4", "assets/db/hub.mp4", "assets/db/ph0.mp4", "assets/db/ph1.mp4","assets/db/ph1fov3.mp4", "assets/db/ph2.mp4", "assets/db/ph3.mp4", "assets/db/ph4.mp4", "assets/db/ph5.mp4", "assets/db/ph6.mp4", "assets/db/ph7.mp4"], "hub": ["assets/hb/m0.mp4", "assets/hb/m1.mp4", "assets/hb/m2.mp4", "assets/hb/m3.mp4", "assets/hb/m4.mp4", "assets/hb/m5.mp4"], "prod": ["assets/p/gp1.mp4", "assets/p/gp2.mp4", "assets/p/ic_hero.mp4", "assets/p/icph0.mp4", "assets/p/icph1.mp4", "assets/p/icph2.mp4", "assets/p/icph3.mp4", "assets/p/lk0.mp4", "assets/p/lk1.mp4", "assets/p/lk2.mp4", "assets/p/lk3b.mp4"], "therm": ["assets/th/sys.mp4"]}; const BL=new Map(), ORDER=[];
   const key=u=>{ try{ return new URL(u,location.href).pathname.replace(/^.*?(assets\/)/,'assets/'); }catch(e){ return u; } };
   const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
   Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },
@@ -6560,7 +6560,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); setTimeout(balance,20); return; }
     const port=clip===3; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/p/icph${clip}.mp4?v=63`;
+    const u=`assets/p/icph${clip}.mp4?v=65`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
@@ -6617,7 +6617,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const solo=clip==null; if(sec.classList.contains('solo')!==solo){ sec.classList.toggle('solo',solo); setTimeout(balance,20); }
     if(solo){ pv.pause(); pv2.pause(); return; }
     const port=clip===7; if(ph.classList.contains('port')!==port){ ph.classList.toggle('port',port); setTimeout(balance,20); setTimeout(balance,520); }
-    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=61`;
+    const u=`assets/oc/ph${clip===1?'1u':clip}.mp4?v=65`;
     if(cv.__u!==u){ const nx=cv===pv?pv2:pv, old=cv; nx.__u=u; nx.classList.remove('rdy','top'); nx.src=u; nx.currentTime=0;
       const go=()=>{ old.muted=true; nx.classList.add('rdy','top'); old.classList.remove('top'); setTimeout(()=>{ if(cv!==old){ old.classList.remove('rdy'); old.pause(); } },420); };
       nx.addEventListener('playing',go,{once:true}); cv=nx; }
@@ -7915,6 +7915,73 @@ new MutationObserver(function(){ if(cur&&(!cur.el.isConnected||!cur.sec.closest(
 addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(fit,1000); } });
 ensure(); setInterval(ensure,1500);   /* the Indoor Camera's Highlights are built when its page opens */
 window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el); },close:close,step:step,state:function(){ return cur&&{name:cur.bar.querySelector('b').textContent}; }};
+})();
+</script>
+<style id="iphCss">
+/* One drawn iPhone (thin bezels, Dynamic Island) around every Highlights phone clip. The clips are cropped to the phone's screen
+   (the recorded phone was cut out of each one), so the frame stays sharp at any size and the same frame serves every product,
+   sideways or upright. Sizes are in cqmin (the phone box's short side). The clip's own island sits under the drawn one: landscape
+   clips are pinned to the island (left) edge, upright ones to the top. .cut = an upright phone shown only down to the box's
+   bottom edge, fading out there (Outdoor/Indoor upright clips). */
+.iph{container-type:size;--iS:2.9cqmin;--iR:12.4cqmin}
+.iph>.iph-f,.iph>.iph-di,.iph>.iph-b{position:absolute;pointer-events:none;display:block}
+.iph>.iph-f{inset:0;z-index:5;border-radius:14.6cqmin}
+/* titanium band */
+.iph>.iph-f::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.05cqmin;
+  background:linear-gradient(135deg,#dcdee1 0%,#8e9196 18%,#5c5f64 40%,#abaeb3 62%,#6b6e73 80%,#cbcdd1 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* black glass bezel between the band and the screen (a ring: only the area outside the screen is painted) */
+.iph>.iph-f::after{content:"";position:absolute;inset:1.05cqmin;border-radius:13.5cqmin;box-shadow:inset 0 0 0 1.95cqmin #050505,inset 0 0 0 2.15cqmin rgba(255,255,255,.05)}
+.iph>.iph-di{z-index:6;background:#000;border-radius:99px}
+.iph>.iph-di::after{content:"";position:absolute;width:2.3cqmin;height:2.3cqmin;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2c3652,#0a0d16 62%)}
+.iph>.iph-b{z-index:0;background:linear-gradient(90deg,#5f6267,#a3a6ab 50%,#5f6267);border-radius:.6cqmin}
+/* the clip and anything else drawn on the screen */
+.iph>video,.iph>.iph-st,.iph>.dch{position:absolute!important;left:var(--iS)!important;top:var(--iS)!important;width:calc(100% - 2*var(--iS))!important;height:calc(100% - 2*var(--iS))!important;
+  border-radius:var(--iR)!important;object-fit:cover!important;clip-path:none!important;-webkit-clip-path:none!important;margin:0!important;max-width:none!important}
+.iph>.iph-st{z-index:0;display:block}
+@container (orientation:landscape){
+  .iph>video,.iph>.iph-st{object-position:0 50%!important}
+  .iph>.iph-di{left:5.44cqmin;top:50%;width:9.42cqmin;height:28.3cqmin;transform:translateY(-50%)}
+  .iph>.iph-di::after{left:50%;top:12%;transform:translateX(-50%)}
+  /* turned on its side with the island on the left: the phone's right side (side button, Camera Control) is on top, its left side (Action, volume) underneath */
+  .iph>.iph-b{height:.8cqmin}
+  .iph>.b1,.iph>.b2{top:-.55cqmin}.iph>.b1{left:27%;width:13%}.iph>.b2{left:58%;width:8%}
+  .iph>.b3,.iph>.b4,.iph>.b5{bottom:-.55cqmin}.iph>.b3{left:18.5%;width:4%}.iph>.b4{left:26.5%;width:7%}.iph>.b5{left:35.5%;width:7%}
+}
+@container (orientation:portrait){
+  .iph>video,.iph>.iph-st{object-position:50% 0!important}
+  .iph>.iph-di{top:5.44cqmin;left:50%;height:9.42cqmin;width:28.3cqmin;transform:translateX(-50%)}
+  .iph>.iph-di::after{top:50%;right:12%;transform:translateY(-50%)}
+  .iph>.iph-b{width:.8cqmin}
+  .iph>.b1,.iph>.b2{right:-.55cqmin}.iph>.b1{top:27%;height:13%}.iph>.b2{top:58%;height:8%}
+  .iph>.b3,.iph>.b4,.iph>.b5{left:-.55cqmin}.iph>.b3{top:18.5%;height:4%}.iph>.b4{top:26.5%;height:7%}.iph>.b5{top:35.5%;height:7%}
+}
+/* upright Outdoor / Indoor clips: only the top of the phone shows; it carries on past the box and fades out (never a hard edge) */
+.iph.cut>.iph-f{bottom:-60%}
+.iph.cut>video,.iph.cut>.iph-st{height:calc(100% - var(--iS))!important;border-radius:var(--iR) var(--iR) 0 0!important}
+.iph.cut>.b2{display:none}
+.iph.cut{-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 78%,transparent 100%)}
+/* the boxes that used to draw (or clip) a phone of their own */
+.dbm-phone.iph{border:0!important;padding:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 30px 50px rgba(0,0,0,.7))}
+/* Garage app: the phone sits over a picture that has the old phone drawn in it; the black box hides it */
+.gph{position:absolute;left:224px;top:36px;width:448px;height:900px;z-index:1;pointer-events:none;background:#000;box-shadow:0 0 0 10px #000}
+.gph>video{z-index:1}
+</style>
+<script id="iphJs">/* builds the frame parts into each phone box (see #iphCss) */
+(function(){
+var BOX='#ocmPhone,#icmPhone,#dbmPhone';
+var PARTS='<i class="iph-b b1"></i><i class="iph-b b2"></i><i class="iph-b b3"></i><i class="iph-b b4"></i><i class="iph-b b5"></i><i class="iph-f"></i><i class="iph-di"></i>';
+function frame(el){ if(el.classList.contains('iph')) return; el.classList.add('iph'); el.insertAdjacentHTML('beforeend',PARTS); }
+function garage(){ var sec=document.querySelector('#prScroll .psec[data-t=gphone]'); if(!sec||sec.querySelector('.gph')) return;
+  var g=document.createElement('div'); g.className='gph iph'; g.innerHTML='<img class="iph-st" alt="">'; var v=sec.querySelector('video.ovid'); if(v) g.appendChild(v);
+  g.insertAdjacentHTML('beforeend',PARTS); var hl=sec.querySelector(':scope>.hl'); if(hl) sec.insertBefore(g,hl); else sec.appendChild(g);
+  var full=sec.querySelector('img.full'), st=g.querySelector('.iph-st');
+  var sync=function(){ var m=/\/g(\d)\.webp/.exec(full.getAttribute('src')||''); if(m) st.src='assets/p/g'+m[1]+'s.webp?v=1'; };
+  sync(); new MutationObserver(sync).observe(full,{attributes:true,attributeFilter:['src']}); }
+function ensure(){ document.querySelectorAll(BOX).forEach(frame); garage();
+  document.querySelectorAll('#ocmPhone,#icmPhone').forEach(function(el){ el.classList.toggle('cut',el.classList.contains('port')); }); }
+ensure(); setInterval(ensure,1500);
+new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].target; if(t.id==='ocmPhone'||t.id==='icmPhone') t.classList.toggle('cut',t.classList.contains('port')); } }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
