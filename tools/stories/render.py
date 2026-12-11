@@ -77,7 +77,7 @@ def main():
                         shot(i, i / FPS, os.path.join(base, 'v%04d.png' % i))
                     vid = os.path.join(base, 'v.mp4')
                     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(base, 'v%04d.png'),
-                                    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+                                    '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
                                     '-movflags', '+faststart', '-an', vid], check=True)
                 for d, pre in out_dirs:
                     stem = os.path.join(d, pre + key)
