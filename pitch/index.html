@@ -6501,7 +6501,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
     const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk, b=ft.firstChild, c=getComputedStyle(pn);
-    if(vert){ const D=Math.round(Math.min(W,60)); b.style.width=b.style.height=D+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius='50%';   /* a circle, centred under the menu (Ethan, Dec 10) */
+    if(vert){ const D=Math.round(W); b.style.width=b.style.height=D+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius="50%";   /* a circle as wide as the menu, centred under it (Ethan, Dec 11: never smaller than the pill) */
       ft.style.left=(L+(W-D)/2)+'px'; ft.style.top=(T+H+10)+'px'; }
     else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
   ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
