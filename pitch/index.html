@@ -7648,10 +7648,12 @@ html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) h2{h
 #stage.phl :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:80px;--hlf:17px;--hlig:8px}
 /* Photos never end in a hard line (Ethan 2026-12-11): every Highlights picture fades out at all four edges of the picture itself
    (#hlzJs hlFade measures where a 'contain' picture really sits in its box: --fa/--fb left/right, --fc/--fd top/bottom, --fw/--fh fade) */
-html #stage :is(#ocmCard,#icmCard,#dbmCard)>img,html #stage #thfM>img,html #stage #thfM .thm>img:not(.thm-estar),html #stage #thfM .thm>video{
+html #stage :is(#ocmCard,#icmCard,#dbmCard)>img,html #stage #thfM>img:not(.cut),html #stage #thfM .thm>img:not(.thm-estar),html #stage #thfM .thm>video{
   -webkit-mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
   mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
   -webkit-mask-composite:source-in!important;mask-composite:intersect!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
+/* the Thermostat's cut-out pictures keep their real edges; only the phone that the picture itself cuts off on the right fades out there */
+html #stage #thfM>img.cut[data-k=a_ctrl2]{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important;mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important}
 /* the cards' side fades are masks, and a mask also cuts whatever pokes out of the card's box: grow the box 140px upward (children
    moved back down) so a picture that reaches above it is no longer cut in a straight line under the top row */
 html #stage :is(#ocmCard,#icmCard){margin-top:-140px!important;padding-top:140px!important;box-sizing:content-box!important;--hlfl:1}   /* --hlfl: pictures fade out at the card bottom (#hlzJs) */
@@ -7954,7 +7956,7 @@ document.addEventListener('scroll',function(e){ if(!cur||e.target!==cur.box) ret
 new MutationObserver(function(){ if(cur&&(!cur.el.isConnected||!cur.sec.closest('.page.on')||cur.sec.dataset.vis==='0')) close(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-vis']});
 addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(fit,1000); } });
 /* soft edges: where a 'contain' picture really sits inside its box, so the fade lands on the picture's own edges */
-var FADE='#ocmCard>img,#icmCard>img,#dbmCard>img,#thfM>img,#thfM .thm>img:not(.thm-estar),#thfM .thm>video';
+var FADE='#ocmCard>img,#icmCard>img,#dbmCard>img,#thfM>img:not(.cut),#thfM .thm>img:not(.thm-estar),#thfM .thm>video';
 function pc(v,i){ var a=(v||'50% 50%').split(' '); var x=a[i]||a[0]; return x.indexOf('%')>0?parseFloat(x)/100:(x==='left'||x==='top'?0:x==='right'||x==='bottom'?1:.5); }
 function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ var w=im.offsetWidth,h=im.offsetHeight,nw=im.naturalWidth||im.videoWidth,nh=im.naturalHeight||im.videoHeight; if(!w||!h||!nw||!nh) return;
   var cs=getComputedStyle(im), f=cs.objectFit, cw=w, ch=h, sc;
