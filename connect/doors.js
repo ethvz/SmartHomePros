@@ -32,7 +32,7 @@
   var IX = {
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>'
   };
   function sv(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IX[k] + '</svg>'; }
 
@@ -98,19 +98,23 @@
       '<span class="rv"><b>' + v + '</b><small>/ ' + g + '</small></span></span>';
   }
   function chip(id, n, big) { return '<button type="button" class="dt-chip' + (big ? ' big' : '') + '" data-dt="c:' + id + '" data-hold aria-label="' + esc(label(id)) + ', ' + n + '. Tap to add one, hold to take one off"><b>' + n + '</b><small>' + esc(shortL(id)) + '</small></button>'; }
-  function wt() { return '<div class="wt"><svg viewBox="0 0 24 24">' + G.door + '</svg><span>Door counter</span></div>'; }
+  /* every size has the same buttons (Ethan, Dec 11 2026): Past days and minimize sit in the title row of every tile */
+  function wt() { return '<div class="wt dt-wt"><svg viewBox="0 0 24 24">' + G.door + '</svg><span>Door counter</span><span class="dt-wtb">' +
+    '<button type="button" class="dt-ib" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
+    '<button type="button" class="dt-ib" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('min') + '</button></span></div>'; }
 
   /* ---------- widget faces (s 2x2, m 4x2, l 4x4) ---------- */
   function face(sz) {
-    var d = peek(dk()), dn = doors(d), cs = D.rows.slice(0, 3).map(function (r) { return chip(r.id, d.n[r.id] || 0); }).join('');
+    var d = peek(dk()), dn = doors(d), cs = D.rows.map(function (r) { return chip(r.id, d.n[r.id] || 0); }).join('');
     var knockB = '<button type="button" class="dt-kn" data-dt="s:knocked" data-hold aria-label="Log a knock, ' + (d.s.knocked || 0) + ' so far. Hold to take one off">' + sv('plus') + '<span>Knock</span></button>';
     var rDoors = '<button type="button" class="dt-rb" data-dt="set:doors" aria-label="Doors knocked ' + dn + ' of ' + goal(d, 'doors') + '. Tap to change the count">' + ring(dn, goal(d, 'doors'), 'g') + '<small>Doors</small></button>';
     var rInst = '<button type="button" class="dt-rb" data-dt="set:inst" aria-label="Installs ' + (d.inst || 0) + ' of ' + goal(d, 'inst') + '. Tap to change the count">' + ring(d.inst || 0, goal(d, 'inst'), 'y') + '<small>Installs</small></button>';
     var rUpg = '<button type="button" class="dt-rb" data-dt="set:upg" aria-label="Upgrades ' + (d.upg || 0) + ' of ' + goal(d, 'upg') + '. Tap to change the count">' + ring(d.upg || 0, goal(d, 'upg'), 'u') + '<small>Upgrades</small></button>';
-    if (sz === 's') return wt() + '<div class="dt-fs">' + rDoors + knockB + '</div>';
-    if (sz === 'm') return wt() + '<div class="dt-fm"><div class="dt-rr">' + rDoors + rInst + rUpg + '</div><div class="dt-cg">' + cs + knockB + '</div></div>';
-    return wt() + '<div class="dt-fl"><div class="dt-rr">' + rDoors + rInst + rUpg + '<div class="dt-cg c3">' + cs + '</div></div>' +
-      '<div class="dt-lk">' + knockB + '<button type="button" class="dt-past" data-dt="hist">' + sv('cal') + 'Past days</button></div></div>';
+    var rings = '<div class="dt-rr">' + rDoors + rInst + rUpg + '</div>', list = '<div class="dt-cl">' + cs + '</div>';
+    /* small: the three rings, the tracked counters in a row that scrolls sideways, Knock; medium: rings | counters + Knock; large: rings over counters, Knock */
+    if (sz === 's') return wt() + '<div class="dt-fs">' + rings + list + knockB + '</div>';
+    if (sz === 'm') return wt() + '<div class="dt-fm">' + rings + '<div class="dt-cg">' + list + knockB + '</div></div>';
+    return wt() + '<div class="dt-fl">' + rings + list + '<div class="dt-lk">' + knockB + '</div></div>';
   }
   window.SHPW.faces.doors = face;
 
@@ -121,7 +125,8 @@
     if (/^goal:/.test(mode)) return goalV(mode.split(':')[1]);
     if (/^set:/.test(mode)) return setV(mode.split(':')[1]);
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
-    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button></h2>';
+    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button>' +
+      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('min') + '</button></h2>';
     h += '<div class="dt-big">' +
       '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:doors" aria-label="Change today\u2019s doors knocked">' + ring(dn, gd, 'g', 1) + '</button><span class="tx"><b>Doors knocked</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:doors">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:doors">Goal ' + gd + sv('pen') + '</button></span></span>' +
       '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:knock" aria-label="One less door"' + (d.s.knocked ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button></span></div>' +
@@ -151,7 +156,7 @@
       '<form class="dt-step" data-dt-set="' + k + '"><button type="button" class="dt-pb lg" data-dt="sm:' + k + '" aria-label="One less">' + sv('minus') + '</button>' +
       '<input class="dt-num" name="n" type="number" inputmode="numeric" min="0" max="999" value="' + v + '" aria-label="' + GNAME[k] + ' today">' +
       '<button type="button" class="dt-pb lg" data-dt="sp:' + k + '" aria-label="One more">' + sv('plus') + '</button></form>' +
-      '<p class="dt-note">Tap the number to type it in.</p><button type="button" class="dt-done" data-dt="setok:' + k + '">Save</button></div>';
+      '<p class="dt-note">Tap the number to type it in. <button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + goal(d, k) + sv('pen') + '</button></p><button type="button" class="dt-done" data-dt="setok:' + k + '">Save</button></div>';
   }
   function setTo(k, n) {
     n = Math.max(0, Math.min(999, Math.round(+n || 0))); var d = day();
@@ -247,7 +252,7 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); }, true);
 
   /* ---------- taps (on the tile and in the enlarged panel) ---------- */
-  function open(m) { mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
+  function open(m) { if (window.shpcToolOff && shpcToolOff('doors')) return; mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-dt]'); if (!b || !b.closest('#secDoors, .wov')) return;
     if (document.body.classList.contains('wedit')) return;
@@ -261,6 +266,8 @@
       case 'goal': if (inFace) open('goal:' + v[1]); else { mode = 'goal:' + v[1]; paint(); } break;
       case 'hist': hSel = null; if (inFace) open('hist'); else { mode = 'hist'; paint(); } break;
       case 'main': mode = 'main'; paint(); break;
+      /* minimize (Ethan, Dec 11 2026): the counter becomes a small pill floating over every app (nav/shpnav.js pillMake) */
+      case 'min': if (window.shpcWidget) shpcWidget.close(); if (window.SHPNav && SHPNav.doorsMin) SHPNav.doorsMin(); break;
       case 'day': var ds = $('.dt-days', wx); keepX = ds ? ds.scrollLeft : null; hSel = v[1]; paint(); break;
       case 'edit': editing = !editing; paint(); break;
       case 'rm': var rr = b.closest('.dt-row'), id = v[1]; if (rr && rr.animate) rr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200 }).onfinish = function () { D.rows = D.rows.filter(function (r) { return r.id !== id; }); save(true); paint(); }; break;
@@ -289,6 +296,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   addEventListener('storage', function (e) { if (e.key === 'shpd_sb' || e.key === KEY()) { load(); paint(); } });
   setInterval(function () { if (dk() !== today) { today = dk(); paint(); } }, 60e3);
-  window.shpcDoors = { open: open, data: function () { return D; } };
+  window.shpcDoors = { open: open, data: function () { return D; }, reload: function () { load(); paint(); } };
   load(); paint(); setTimeout(function () { pull(true); }, 1200);
 })();

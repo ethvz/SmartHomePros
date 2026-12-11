@@ -83,14 +83,17 @@
   var EVERY = ['doors', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
-  function hidden() {
+  /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
+  function toolOff(k) { if (ME) return !D.toolOn(k); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
+  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
+  function hiddenOwn() {
     var h = null; try { h = JSON.parse(ls(HIDE_K()) || 'null'); } catch (e) {}
     var admin = !!ME && lv() >= 2;
     if (!Array.isArray(h)) h = admin ? extraKeys() : [];
     if (!admin) extraKeys().forEach(function (k) { if (h.indexOf(k) < 0) h.push(k); });
     return h;
   }
-  function setHidden(a) { ls(HIDE_K(), JSON.stringify(a)); }
+  function setHidden(a) { var own = hiddenOwn(); ls(HIDE_K(), JSON.stringify(a.filter(function (k) { return !toolOff(k) || own.indexOf(k) >= 0; }))); }   /* (a Tool that is off is not saved as hidden by the person: it comes back when turned on) */
   /* ---------- edit home screen: remove (−) and add (+) widgets ---------- */
   function addRm() { $$(':scope > .wg', grid).forEach(function (el) { if ($(':scope > .pz-rm', el)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-rm'; b.setAttribute('aria-label', 'Remove ' + (el.dataset.n || '')); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>'; el.appendChild(b); }); }
   function remove(el) {
@@ -111,7 +114,7 @@
   addEventListener('click', function (e) { var b = body.classList.contains('wedit') && e.target.closest && e.target.closest('.pz-rm'); if (!b) return; e.preventDefault(); e.stopPropagation(); remove(b.parentNode); }, true);
   (function () {
     var rs = $('.rbar .rreset'); if (!rs) return;
-    rs.addEventListener('click', function () { var h = hidden(); if (!h.length) return; setHidden([]); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = false; }); if (window.shpcFit) window.shpcFit(); });
+    rs.addEventListener('click', function () { var h = hidden(); if (!h.length) return; setHidden([]); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = toolOff(el.dataset.k); }); if (window.shpcFit) window.shpcFit(); });
   })();
   /* the + tile: always the last tile on the grid, only in edit mode; opens the list of widgets that are not on the screen */
   var plus = document.createElement('button'); plus.type = 'button'; plus.className = 'pz-plus'; plus.setAttribute('aria-label', 'Add widget');
@@ -123,7 +126,7 @@
   /* widgets taken off the screen stay off, and every tile gets its − (signed-in people get their own list once they sign in) */
   (function () { var h = hidden(); $$(':scope > .wg', grid).forEach(function (el) { el.hidden = h.indexOf(el.dataset.k) >= 0; }); addRm(); })();
   function gallery() {
-    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0 && (EVERY.indexOf(el.dataset.k) >= 0 || (ME && lv() >= 2)); });
+    var h = hidden(), list = $$(':scope > .wg', grid).filter(function (el) { return h.indexOf(el.dataset.k) >= 0 && !toolOff(el.dataset.k) && (EVERY.indexOf(el.dataset.k) >= 0 || (ME && lv() >= 2)); });
     var info = function (k) { var w = WDEF.filter(function (x) { return x.k === k; })[0]; return w ? [w.i, w.d] : OLD[k] || ['plus', '']; };
     var s = sheet('Add widget', list.length ? '<div class="pz-gal">' + list.map(function (el) { var i = info(el.dataset.k);
       return '<button type="button" data-k="' + el.dataset.k + '"><span class="gi">' + ic(i[0]) + '</span><span class="gt"><b>' + esc(el.dataset.n) + '</b><small>' + esc(i[1]) + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; }).join('') + '</div>'
@@ -921,9 +924,9 @@
       if (st.open) { var c = $('.pz-ac[data-u="' + st.open + '"]', list); if (c) { $('.pz-ab', c).innerHTML = detail(st.rows.filter(function (r) { return r.p.id === st.open; })[0]); c.classList.add('on'); } }
     }
     function row(r) {
-      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length;
+      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
-        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : OWN && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
@@ -936,6 +939,8 @@
         '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
         '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division on the Admin page and team board, and post announcements to their division.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' +
         '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
+        /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
+        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>' +
         '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
     }
     function change(uid, o, msg) {
@@ -964,7 +969,7 @@
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
       if (!OWN) return;
       var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (/^(admin|owner)$/.test(rl.dataset.role) ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
-      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = !apps[ap.dataset.app]; change(uid, { apps: apps }); return; }
+      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
       if (e.target.closest('[data-kill]')) {
         if (p.disabled) { change(uid, { disabled: false }, first(p.n) + ' has access again'); return; }
         var b = e.target.closest('[data-kill]');
@@ -1507,6 +1512,8 @@
     closeSettings(); setTimeout(function () { shpGo(p); }, 380);
   }
   window.shpcGo = function (g) { wnGo(g); };
+  /* every way into a Tool asks this first: off for this person (Admin > People > Tools) -> a short note and nothing opens */
+  window.shpcToolOff = function (k) { if (!ME || D.toolOn(k)) return false; toast(D.TOOLS[k] + ' is off for you. Ask your manager.'); return true; };
   function shpGo(p) {
     if (p === 'social') return socialLib('recruit');
     if (p === 'account') return accountPage();
@@ -1624,6 +1631,7 @@
     try { var h0 = hidden(); $$(':scope > .wg', grid).forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
+    try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
     wnSetup();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */

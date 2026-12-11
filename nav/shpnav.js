@@ -669,9 +669,11 @@
     ];
     items.forEach(function (it) {
       if (it.more) g = grp('More');
+      if (toolOff(it.k)) return;   /* (turned off for this person in Admin > People > Tools) */
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
       press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
     });
+    [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
@@ -914,8 +916,12 @@
     return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
   function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
-  function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0; }); }
-  function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 ? k : vis[i++]; })); }
+  /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
+     and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors') return false;
+    var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
+  function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
     if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
@@ -1036,6 +1042,7 @@
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
   function embOpen(k, t) {
+    if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
     embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
@@ -1225,7 +1232,7 @@
     var b = rail && rail.querySelector('.shpn-rmore'); if (b) b.classList.remove('shpn-rlit'); }
   function moreOpen(b) {
     if (more) return moreClose();
-    var off = railOff(), plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+    var off = railOff().filter(function (k) { return !toolOff(k); }), plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
     var row = function (k) { var a = rInfo(k);
       return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
         + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
@@ -1253,11 +1260,125 @@
   /* the Door counter: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
      anywhere outside the card, to close it */
   function doorsGo() {
+    if (pill) pillOff(true);
     if (APP === 'home' && !EMBED) { shpClose(); if (document.querySelector('.wov.on[data-k="doors"]')) { if (window.shpcWidget) shpcWidget.close(); return; }
       var now = homeNow(); if (now) homePg(now); setTimeout(function () { if (window.shpcPage) shpcPage.open('doors'); }, now ? 380 : 0); return; }
     close(); embOpen('doors');
   }
+  /* The Door counter, minimized (Ethan, Dec 11 2026): a small pill floating over every app, today's doors and a tap to knock.
+     Grab the handle on its left to move it anywhere (never over the side bar or the top and bottom rows); let it go past the
+     left or right edge and it tucks away, leaving a tab there: tap or drag the tab to bring it back. Expand opens the full
+     counter again; X puts the pill away. Where it sits and whether it is out: shpc_dpill, per device (not synced). */
+  var pill = null, pillT = 0, pillDrag = null;
+  function pillGet() { try { var o = JSON.parse(localStorage.getItem('shpc_dpill') || 'null'); if (o && typeof o === 'object') return o; } catch (e) {} return { on: 0 }; }
+  function pillSet(o) { try { localStorage.setItem('shpc_dpill', JSON.stringify(o)); } catch (e) {} }
+  function pillUid() { try { var s = JSON.parse(localStorage.getItem('shpd_sb') || 'null'); if (s && s.uid) return s.uid; } catch (e) {}
+    try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); if (g && g.u) return String(g.u); } catch (e) {} return 'me'; }
+  function pillDay() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pillData() { try { var o = JSON.parse(localStorage.getItem('shpc_dt_' + pillUid()) || 'null'); if (o && o.v === 1) return o; } catch (e) {} return null; }
+  function pillDoors() { var D = pillData(), d = D && D.days && D.days[pillDay()], n = 0; if (!d) return 0;
+    Object.keys(d.s || {}).forEach(function (k) { if (k !== 'nosolicit' && k !== 'vacant') n += +d.s[k] || 0; }); return n; }
+  function pillGoal() { var D = pillData(), d = D && D.days && D.days[pillDay()]; return (d && d.g && d.g.doors) || (D && D.goals && D.goals.doors) || 60; }
+  /* the same change as the counter's Knock button (connect/doors.js knock()): today's s.knocked, saved here and to the account */
+  var pillPushT = 0;
+  function pillKnock(by) {
+    var D = pillData() || { v: 1, t: 0, goals: { doors: 60, inst: 4, upg: 2 }, rows: [{ id: 'ans', l: 'Doors answered' }, { id: 'pitch', l: 'Full pitch' }, { id: 'inhome', l: 'In home' }], flags: {}, days: {} };
+    var k = pillDay(), d = D.days[k] || (D.days[k] = { t: 0, n: {}, s: {}, inst: 0 }); d.s = d.s || {};
+    var n = (d.s.knocked || 0) + by; if (n < 0) return false; if (n) d.s.knocked = n; else delete d.s.knocked;
+    d.t = Date.now(); d.g = { doors: D.goals.doors, inst: D.goals.inst, upg: D.goals.upg };
+    try { localStorage.setItem('shpc_dt_' + pillUid(), JSON.stringify(D)); } catch (e) {}
+    clearTimeout(pillPushT); pillPushT = setTimeout(function () { var o = pillData(); if (o && window.SHPPrefs) SHPPrefs.set('doors', o); }, 1500);
+    if (window.shpcDoors && shpcDoors.reload) shpcDoors.reload();   /* (the Dashboard's own widget, in this window) */
+    return true;
+  }
+  /* the open part of the screen: right of the side bar, below the top row, above the footer row */
+  function pillBox() {
+    var cs = getComputedStyle(H), num = function (v) { var p = parseFloat(v); return isFinite(p) ? p : 0; };
+    var l = Math.max(num(cs.getPropertyValue('--shpn-rx')), (window.SHPNav && SHPNav.railW()) || 0), sat = num(cs.getPropertyValue('--shpn-sat')) || 0;
+    var t = Math.max(72, sat + 64), b = innerHeight - 76;
+    if (H.classList.contains('shp-duo') && innerWidth > innerHeight) t = Math.max(t, 190);   /* (opened Duo sideways: iOS's clock / battery column sits down the top right) */
+    return { l: l + 10, r: innerWidth - 10, t: t, b: b };
+  }
+  function pillPlace(anim) {
+    if (!pill) return; var o = pillGet(), bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
+    var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;
+    var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x;
+    if (o.dock === 'l') x = bx.l - 10 - w + 26; else if (o.dock === 'r') x = innerWidth - 26;
+    else x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
+    pill.classList.toggle('dk', !!o.dock); pill.classList.toggle('dkl', o.dock === 'l'); pill.classList.toggle('dkr', o.dock === 'r');
+    pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
+    pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
+  function pillPaint() { if (!pill) return; var n = pillDoors(), g = pillGoal(); pill.querySelector('.n').textContent = n; pill.querySelector('.g').textContent = '/ ' + g;
+    pill.querySelector('.shpn-dpk').setAttribute('aria-label', 'Doors knocked ' + n + ' of ' + g + '. Tap to log a knock, hold to take one off'); pill.classList.toggle('hit', n >= g); }
+  function pillHidden() {   /* a menu, a sheet or a card over the app covers it: the pill steps aside until it closes */
+    if (menuOn() || embOn() || toolOff('doors')) return true;   /* (and gone while the Door counter is turned off for this person) */
+    return !!document.querySelector('.shpn-rmp, .wov.on, .sheet.on, .annx.on, .gmenu.on, .pz-sh.on, .story.on, .evp.on, #drawer.open, .dw.on');
+  }
+  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd);
+    var t = pillDay(); if (pill.dataset.d !== t) { pill.dataset.d = t; pillPaint(); } }
+  function pillMake() {
+    if (pill || EMBED || toolOff('doors')) return;
+    pill = document.createElement('div'); pill.className = 'shpn-dpill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Door counter');
+    pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="17" r="1.7"/><circle cx="9" cy="17" r="1.7"/></svg></button>' +
+      '<button type="button" class="shpn-dpk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg><b class="n">0</b><small class="g"></small><em>+1</em></button>' +
+      '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button>' +
+      '<button type="button" class="shpn-dpx" aria-label="Close the counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
+      '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>';
+    document.body.appendChild(pill); pillPaint(); pillPlace(false);
+    requestAnimationFrame(function () { if (pill) pill.classList.add('in'); });
+    var kb = pill.querySelector('.shpn-dpk'), held = 0, hT = 0;
+    var bump = function (neg) { var em = kb.querySelector('em'); em.textContent = neg ? '−1' : '+1'; em.classList.remove('go'); void em.offsetWidth; em.classList.add('go'); };
+    kb.addEventListener('pointerdown', function () { held = 0; clearTimeout(hT); hT = setTimeout(function () { held = 1; if (pillKnock(-1)) { pillPaint(); bump(1); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} } }, 430); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { kb.addEventListener(ev, function () { clearTimeout(hT); }); });
+    kb.addEventListener('click', function () { if (held) { held = 0; return; } if (pillKnock(1)) { pillPaint(); bump(0); try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} } });
+    kb.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    pill.querySelector('.shpn-dpe').addEventListener('click', function () { pillOff(true); doorsGo(); });
+    pill.querySelector('.shpn-dpx').addEventListener('click', function () { pillOff(true); });
+    /* drag: the handle (and the tab while it is tucked away); a tap on the tab brings it straight back */
+    var start = function (e, tab) {
+      if (e.button > 0) return; e.preventDefault(); var r = pill.getBoundingClientRect();
+      pillDrag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, tab: tab, side: pillGet().dock, moved: false };
+      try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
+    };
+    pill.querySelector('.shpn-dpg').addEventListener('pointerdown', function (e) { start(e, false); });
+    pill.querySelector('.shpn-dpt').addEventListener('pointerdown', function (e) { start(e, true); });
+    pill.addEventListener('pointermove', function (e) {
+      var p = pillDrag; if (!p || e.pointerId !== p.id) return;
+      if (!p.moved && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 6) return;
+      if (!p.moved) { p.moved = true; pill.classList.add('drag'); if (p.tab) { var o = pillGet(); o.dock = ''; pillSet(o); pill.classList.remove('dk', 'dkl', 'dkr');
+        p.dx = p.side === 'l' ? pill.offsetWidth - 20 : 20; p.dy = pill.offsetHeight / 2; } }
+      var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
+      var x = e.clientX - p.dx, y = Math.min(bx.b - h, Math.max(bx.t, e.clientY - p.dy));
+      x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, x));   /* (it can hang off an edge to tuck away, never over the side bar) */
+      pill.style.transition = 'none'; pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; p.x = x; p.y = y;
+    });
+    var end = function (e) {
+      var p = pillDrag; if (!p || e.pointerId !== p.id) return; pillDrag = null; pill.classList.remove('drag');
+      var o = pillGet();
+      if (!p.moved) { if (p.tab) { o.dock = ''; pillSet(o); pillPlace(true); } return; }
+      var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
+      o.fy = (p.y - bx.t) / Math.max(1, bx.b - bx.t - h);
+      if (p.x < bx.l - w * .3) { o.dock = 'l'; o.fx = 0; }
+      else if (p.x + w > bx.r + w * .3) { o.dock = 'r'; o.fx = 1; }
+      else { o.dock = ''; o.fx = Math.min(1, Math.max(0, (p.x - bx.l) / Math.max(1, bx.r - bx.l - w))); }
+      pillSet(o); pillPlace(true); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+    };
+    pill.addEventListener('pointerup', end); pill.addEventListener('pointercancel', end);
+    addEventListener('resize', function () { pillPlace(false); });
+    addEventListener('storage', function (e) { if (!pill) return; if (e.key === 'shpc_dpill') { if (!pillGet().on) pillOff(false); else pillPlace(true); } else if (e.key && e.key.indexOf('shpc_dt_') === 0) pillPaint(); });
+    pillT = setInterval(pillTick, 300); pillTick();
+  }
+  function pillOff(save) {
+    if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
+    clearInterval(pillT); if (!pill) return; var p = pill; pill = null; p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
+  }
+  function pillOn() { var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o); pillMake(); }
+  /* the counter's minimize button (connect/doors.js): in an app the counter sits in the Dashboard's frame, which asks this window */
+  function doorsMin() { if (EMBED) { try { parent.postMessage({ shp: 'doors-min' }, location.origin); } catch (e) {} return; } pillOn(); }
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); pillOn(); } });
   function railGo(k, t) {
+    if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     if (k === 'doors') { doorsGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
@@ -1327,7 +1448,7 @@
     railMe();
     annBadge();
     railDl();
-    addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
+    addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order' || e.key === 'shp_gate') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
   /* offline download, the whole app at once (SHPDl): one status for both apps' offline copies (Fast Pitch: pitch/sw.js, Fast Recruit:
      recruit/sw.js), the one the side bar's ring and Settings > Offline downloads both show, in the Dashboard and in every app. Every page
@@ -1649,6 +1770,7 @@
     if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
+    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) setTimeout(pillMake, 300); } catch (e) {}   /* (the minimized Door counter stays out across apps) */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
@@ -1933,6 +2055,6 @@
   })();
 
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
-    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
+    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();
