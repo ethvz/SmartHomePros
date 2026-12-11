@@ -5,8 +5,16 @@
 #   artifact-sync.sh check   - Stop hook: block with instructions when the artifact is out of date
 #   artifact-sync.sh build   - build the packed copy in _artifact/ and list the files that differ from the last publish
 #   artifact-sync.sh mark    - after publishing: remember what is now live
-cd "$(dirname "$0")/.." || exit 0
-OUT=_artifact; STAMP=.claude/artifact-stamp; MAN=.claude/artifact-manifest.txt
+input=""; [ "$1" = "check" ] && input=$(cat)
+cwd=$(printf '%s' "$input" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("cwd",""))
+except Exception: pass' 2>/dev/null)
+top=$(git -C "${cwd:-$(dirname "$0")/..}" rev-parse --show-toplevel 2>/dev/null) || top="$(dirname "$0")/.."
+cd "$top" || exit 0
+# what is live in the artifact is one fact for every copy of the repo (each session's worktree): kept in git's shared folder
+STAMP="$(cd "$(git rev-parse --git-common-dir)" && pwd)/shp-artifact-stamp"
+[ -f "$STAMP" ] || cp "$(git worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}')/.claude/artifact-stamp" "$STAMP" 2>/dev/null
+OUT=_artifact; MAN=.claude/artifact-manifest.txt
 URL=https://claude.ai/artifact/Te4syByxZ1wBLsGHmGYf63
 
 fingerprint() {   # content of everything tools/art.py packs (the SHP page, its assets, both apps, the dock, the screen preview)
@@ -16,12 +24,16 @@ fingerprint() {   # content of everything tools/art.py packs (the SHP page, its 
 
 case "$1" in
   check)
-    [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ] || exit 0   # the artifact mirrors main only (not the Dev branch)
-    input=$(cat); echo "$input" | grep -q '"stop_hook_active": *true' && exit 0   # never loop: one reminder per turn
+    [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "dev" ] && exit 0   # the artifact mirrors what is live, never the Dev branch
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main 2>/dev/null)" ] || exit 0   # only a copy that is exactly what is live (just shipped)
+    [ -z "$(git status --porcelain --untracked-files=no)" ] || exit 0
+    echo "$input" | grep -q '"stop_hook_active": *true' && exit 0   # never loop: one reminder per turn
     [ "$(fingerprint)" = "$(cat $STAMP 2>/dev/null)" ] && exit 0
     printf '{"decision":"block","reason":"The Smart Home Pros artifact is out of date with the repo. Before finishing: run `bash tools/artifact-sync.sh build`, publish the files it lists (page _artifact/index.html, root _artifact, files = the listed paths) to %s with the Artifact tool (read the artifact first), then run `bash tools/artifact-sync.sh mark`."}\n' "$URL"
     ;;
   build)
+    MAINDIR="$(git worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}')"
+    [ -f screens.html ] || cp "$MAINDIR/screens.html" . 2>/dev/null   # artifact-only file, not in git: take the main checkout's
     python3 tools/navstamp.py >/dev/null || exit 1   # shared nav: content version into the pages that load it
     SHPC_ART="$PWD/$OUT" python3 tools/art.py >/dev/null || exit 1
     (cd $OUT && find . -type f ! -name .DS_Store | sed 's|^\./||' | sort | while read -r f; do echo "$(shasum -a 256 "$f" | cut -c1-64) $f"; done) > $OUT.manifest

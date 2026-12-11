@@ -90,7 +90,7 @@ else
 fi
 
 # ---- 5. go live ------------------------------------------------------------------------------------------------------------------
-if ! git push -q origin HEAD:main; then
+if ! SHP_SHIP=1 git push -q origin HEAD:main; then
   say "push failed (above). If GitHub moved meanwhile, run ship again."; exit 1
 fi
 sha=$(git rev-parse --short HEAD)
