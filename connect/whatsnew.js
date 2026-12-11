@@ -92,7 +92,7 @@ window.SHP_WN = [
   { d: '2026-11-30', t: 'Edit the social library', s: 'Admins: hold a post to edit. Tap the x to remove it, drag to reorder. Everyone sees the change.', go: 'shp:social', lv: 2 },
   { d: '2026-11-30', t: 'Fast Recruit story posts', s: '12 ready-to-post recruiting stories, video and photo, back in the Recruiting library.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Doorbell comparison videos', s: 'Real side-by-side footage against Ring, Nest, Arlo, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:dbcp/cmp' },
-  { d: '2026-11-30', t: 'Social media library', s: 'Ready-to-post photos for recruiting and for selling, in every menu. Share, save or copy the caption.', go: 'shp:social' },
+  { d: '2026-11-30', t: 'Shareable content', s: 'Ready-to-post photos for recruiting and for selling, in every menu. Share, save or copy the caption.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Post announcements', s: 'Admins can post with photos and files from the + beside All announcements.', go: 'shp:newann', lv: 2 },
   { d: '2026-11-30', t: 'Fast Recruit Custom Flow', s: 'Star the sections you want and present only those, in your order. Switch with the arrows button.', go: 'recruit:recruiting-home' },
   { d: '2026-11-30', t: 'Side bar on iPad', s: 'Switch apps, go back, open settings and the menu from the bar on the left. Hide it for full screen.', go: 'pitch:home' },

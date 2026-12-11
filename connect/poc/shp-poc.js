@@ -591,7 +591,7 @@
     var W = { cal: 'Calendar', who: 'Who to call', fp: 'My FP+', watch: 'Watch list', team: 'Team board', ann: 'Announcements' };
     var m = /^w:(.+)$/.exec(k); if (m) return (W[m[1]] || m[1]) + ' widget';
     m = /^cal:(.+)$/.exec(k); if (m) return 'Calendar · ' + m[1];
-    m = /^social[:-](.+)$/.exec(k); if (m) return 'Social media · ' + ({ recruit: 'Recruiting', sell: 'Selling', share: 'Share', save: 'Save', copy: 'Copy caption' }[m[1]] || m[1]);
+    m = /^social[:-](.+)$/.exec(k); if (m) return 'Shareable content · ' + ({ recruit: 'Recruiting', sell: 'Selling', share: 'Share', save: 'Save', copy: 'Copy caption' }[m[1]] || m[1]);
     m = /^a2hs:(.+)$/.exec(k); if (m) return 'Add to Home Screen · ' + m[1];
     return { home: 'Dashboard opened', pitch: 'Fast Pitch tile', recruit: 'Fast Recruit tile', pulse: 'Pulse tile', book: 'Conveyour tile', wn: 'What’s New', signin: 'Sign-in', signup: 'New account', post: 'Announcement posted', 'social-add': 'Social post added', perm: 'Access changed', email: 'Email changed', password: 'Password changed' }[k] || k;
   }
@@ -754,7 +754,7 @@
       /* social media shares: each post, how often it was shared, saved or its caption copied, and by whom */
       var who = {}; P.forEach(function (r) { who[r.p.id] = r.p; });
       var SL = S.slice().sort(function (a, b) { var d = (+a.shares || 0) - (+b.shares || 0) || (+a.total || 0) - (+b.total || 0); return ord('so') === 'asc' ? d : -d; });
-      var soc = card('Social media shares' + (shares ? ' · ' + shares : ''), (SL.length ? '<div class="pz-isub"><span class="pz-isum">' + pl(SL.length, 'post', 'posts') + ' · ' + pl(S.reduce(function (a, s) { return a + (+s.total || 0); }, 0), 'action', 'actions') + '</span>' + ordBtn('so') + '</div>' +
+      var soc = card('Shareable content shares' + (shares ? ' · ' + shares : ''), (SL.length ? '<div class="pz-isub"><span class="pz-isum">' + pl(SL.length, 'post', 'posts') + ' · ' + pl(S.reduce(function (a, s) { return a + (+s.total || 0); }, 0), 'action', 'actions') + '</span>' + ordBtn('so') + '</div>' +
         '<div class="pz-iso">' + SL.slice(0, ALLX.so ? 100 : 8).map(function (s, i) { var W = s.who || [], op = !!SOP[s.k], th = safeUrl(s.th || '') || (/^connect\/social\/[\w.-]+$/.test(s.th || '') ? s.th : '');
           return '<div class="pz-isr' + (op ? ' op' : '') + '" style="--d:' + i + '"><button type="button" class="pz-ish" data-isoc="' + esc(s.k) + '" aria-expanded="' + op + '">' +
             '<span class="th">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" draggable="false">' : ic('img')) + '</span>' +
@@ -765,7 +765,7 @@
               return '<div>' + (p ? av(p) : '<span class="pz-av">' + esc(String(w.name || '?').charAt(0)) + '</span>') + '<b>' + esc((p && p.n) || w.name || 'Someone') + '</b><small>' + (p && p.teamName ? esc(p.teamName) + ' · ' : '') + ago(w.last) + '</small>' +
                 '<span>' + (+w.sh ? pl(+w.sh, 'share', 'shares') : '') + (+w.n > +w.sh ? (+w.sh ? ' · ' : '') + ((+w.n) - (+w.sh)) + ' saved / copied' : '') + '</span></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' +
         (SL.length > 8 ? '<button type="button" class="pz-imore" data-iall="so">' + (ALLX.so ? 'Show fewer' : 'Show all ' + SL.length) + ic(ALLX.so ? 'up' : 'down') + '</button>' : '')
-        : none(D.server() || D.art ? 'No posts shared from the Social media library in this range' : 'Shares show here once people share from the Social media library')), 'wide', 'send');
+        : none(D.server() || D.art ? 'No posts shared from Shareable content in this range' : 'Shares show here once people share from Shareable content')), 'wide', 'send');
       /* divisions side by side */
       var DV = ALL ? D.TEAMS.map(function (t) { var ps = P.filter(function (r) { return r.p.team === t.id; }), a = ps.filter(function (r) { return r.last && r.last >= from; });
         return { n: t.n, ms: ps.reduce(function (s, r) { return s + rngOf(r); }, 0), a: a.length, t: ps.length }; }).filter(function (d) { return d.t; }) : [];
@@ -1286,7 +1286,7 @@
   }
   function socialLib(lib) {
     lib = lib === 'sell' ? 'sell' : 'recruit';
-    var added = [], lays = {}, editing = false, s = sheet('Social media', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
+    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
       return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
       '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
     var g = $('.soc-g', s), admin = lv() >= 2;
