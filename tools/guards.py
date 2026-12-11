@@ -252,6 +252,25 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard('ipad iphone')
+def door_counter_tap_outside_in_app_makes_pill(page):
+    """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
+    (not close it). The counter's frame must close and the pill must show over the app."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+    pitch(page, 'home', 6000)
+    page.evaluate("() => SHPNav.doors()")
+    page.wait_for_timeout(2500)
+    f = next((x for x in page.frames if 'embed=' in x.url), None)
+    if not f: return 'the Door counter frame did not open over Fast Pitch'
+    f.evaluate("() => { if (!document.querySelector('.wov.on')) shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    if not f.query_selector('.wov.on .dt-full'): return 'the full Door counter did not open'
+    f.evaluate("() => document.querySelector('.wov.on .scrim').click()"); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'a tap outside did not shrink the counter into the pill';
+      if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
+      return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
@@ -350,6 +369,33 @@ def settings_and_menus_open_beside_the_side_bar(page):
           return out.join('; ') || null; }""", duo)
         if r: return 'Fast Recruit: ' + r + tag
     return None
+
+
+@guard('ipad')
+def highlights_pictures_stay_in_their_section(page):
+    """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
+    background) over the Overview, hiding half the headline and the toggles. The Highlights photos are enlarged and nudged up past
+    their section's top (saved layout edits) and the section let them spill into the one above while scrolling; Doorbell and Indoor
+    Camera Highlights did the same. No Highlights picture may show more than the 36px gap above or below its own section."""
+    out = []
+    for where in ('ocp', 'dbcp', 'icp'):
+        pitch(page, where, 3000)
+        r = page.evaluate(r"""async () => { const l = document.querySelector('.page.on .lpage'); if (!l) return 'page did not open';
+          const sec = [...l.children].find(s => s.classList.contains('dbm') && !s.hidden); if (!sec) return 'no Highlights section';
+          l.style.scrollBehavior = 'auto'; l.scrollTop = sec.offsetTop - 36; await new Promise(r => setTimeout(r, 1200));
+          const op = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (+c.opacity < .05 || c.visibility === 'hidden' || c.display === 'none') return false; } return true; };
+          const spill = () => { const R = sec.getBoundingClientRect(), k = R.height / sec.offsetHeight, cs = getComputedStyle(sec);
+            const cp = /inset\((-?[\d.]+)px/.exec(cs.clipPath || cs.webkitClipPath || ''), lim = cs.overflowY !== 'visible' ? 0 : cp ? -parseFloat(cp[1]) * k : 1e9;
+            for (const el of sec.querySelectorAll('img,video,canvas')) { const q = el.getBoundingClientRect(); if (q.width < 4 || q.height < 4 || !op(el)) continue;
+              let t = q.top, b = q.bottom; for (let a = el.parentElement; a && a !== sec; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowY !== 'visible') { const z = a.getBoundingClientRect(); t = Math.max(t, z.top); b = Math.min(b, z.bottom); } }
+              if (b <= t) continue; const up = Math.min(R.top - t, lim), dn = Math.min(b - R.bottom, lim);
+              if (up > 40 || dn > 40) return (el.dataset.im || el.dataset.fv || el.id || el.tagName) + (up > 40 ? ' shows ' + Math.round(up) + 'px above' : ' shows ' + Math.round(dn) + 'px below'); }
+            return null; };
+          const bs = [...sec.querySelectorAll('.dbm-list button')]; let m = spill(); if (m) return m;
+          for (const b of bs) { b.click(); await new Promise(r => setTimeout(r, 700)); m = spill(); if (m) return b.textContent.trim() + ': ' + m; }
+          return null; }""")
+        if r: out.append(where + ' Highlights: ' + r + ' its section')
+    return '; '.join(out) or None
 
 
 def main():
