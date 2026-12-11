@@ -33,6 +33,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   the screens the task is about (shotcheck names like `pitch-hub`, `recruit-why-vivint`, `dash`); `none` for invisible fixes; `all`
   only when Ethan asked for a change everywhere. Blocked = something else changed: fix it. If it really belongs to the task, tell
   Ethan which screen and why before widening `--expect`. Never bypass or loosen ship, the guards or the screenshot check.
+  The pre-push hook refuses any push to main that did not come from ship.sh (it sets `SHP_SHIP=1` on its own push; never set it by hand).
+  Proof the screenshot check works: `~/.shp-sweep/bin/python tools/tests/shotcheck_proof.py` (plants one word on 3 screens; passes
+  only when exactly those are flagged on every size). Run it after any change to shotcheck.py.
 - **Report what changed.** Every reply that ships lists the screens ship reports as changed, so Ethan knows where to look.
 - **Every break Ethan reports gets a guard** in `tools/guards.py` (a check that it stays fixed, proved by failing on the broken
   version), shipped with the fix.

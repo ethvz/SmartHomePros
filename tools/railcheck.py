@@ -117,6 +117,11 @@ def main():
                     sel = '.shpn-rhome' if tgt == 'home' else '[data-ra="%s"]' % tgt
                     ok = p.evaluate("(s)=>{const e=document.querySelector('body > .shpn-rail '+s); if(!e) return false; e.click(); return true}", sel)   # (works with the bar hidden too: a scripted tap)
                     if not ok: bad.append('could not tap %s' % tgt); break
+                    # wait for the tapped app to arrive (a busy or slow machine can take well over 3 s), then the same settle time as
+                    # before; every frame from its first one is still compared, so waiting longer never hides a bar that moves or blinks
+                    at = (lambda u: '/pitch/' not in u and '/recruit/' not in u) if tgt == 'home' else (lambda u, t=tgt: '/%s/' % t in u)
+                    try: p.wait_for_url(at, timeout=30000, wait_until='load')
+                    except Exception: pass
                     p.wait_for_timeout(3200)
                     if ('/%s/' % tgt) not in p.url and not (tgt == 'home' and '/pitch/' not in p.url and '/recruit/' not in p.url):
                         bad.append('tapping %s landed on %s' % (tgt, p.url)); break
