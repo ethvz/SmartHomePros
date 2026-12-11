@@ -67,6 +67,8 @@
     ].forEach(function (a) { if (!a[3] || lv >= a[3]) items.push({ t: a[0], g: 'Dashboard', go: a[1], x: a[2] }); });
     D.ann.forEach(function (a) { items.push({ t: a.t, g: 'Announcement', ann: a.id, x: a.x }); });
     (window.__contacts || []).forEach(function (c) { items.push({ t: c.name, g: 'Contact', go: 'shp:calls', x: c.name + ' ' + [].concat(c.call || [], c.text || []).join(' '), tel: (c.call || [])[0] }); });
+    /* a Tool turned off for this person (Admin > People > Tools) is not found */
+    items = items.filter(function (it) { var m = /^shp:(cal|calls|forum|doors)$/.exec(it.go || ''); return !m || !window.SHPData || !SHPData.toolOn || SHPData.toolOn(m[1]); });
     /* passages: windows of about 34 words, overlapping, so an answer is never cut in two */
     var P = [], df = {}, N = 0, tl = 0;
     items.forEach(function (it, i) {

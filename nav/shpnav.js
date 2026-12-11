@@ -669,9 +669,11 @@
     ];
     items.forEach(function (it) {
       if (it.more) g = grp('More');
+      if (toolOff(it.k)) return;   /* (turned off for this person in Admin > People > Tools) */
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
       press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
     });
+    [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
@@ -914,8 +916,12 @@
     return (o && Array.isArray(o.railoff) ? o.railoff : o && Array.isArray(o.rail) ? [] : ROFF0).filter(function (k, i, l) { return all.indexOf(k) >= 0 && l.indexOf(k) === i; }); }
   function setOff(list) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.railoff = list;
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
-  function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0; }); }
-  function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 ? k : vis[i++]; })); }
+  /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
+     and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors') return false;
+    var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
+  function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
     if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
@@ -1036,6 +1042,7 @@
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
   function embOpen(k, t) {
+    if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
     embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
@@ -1222,7 +1229,7 @@
     var b = rail && rail.querySelector('.shpn-rmore'); if (b) b.classList.remove('shpn-rlit'); }
   function moreOpen(b) {
     if (more) return moreClose();
-    var off = railOff(), plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+    var off = railOff().filter(function (k) { return !toolOff(k); }), plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
     var row = function (k) { var a = rInfo(k);
       return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
         + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
@@ -1255,6 +1262,7 @@
     close(); embOpen('doors');
   }
   function railGo(k, t) {
+    if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     if (k === 'doors') { doorsGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
@@ -1324,7 +1332,7 @@
     railMe();
     annBadge();
     railDl();
-    addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
+    addEventListener('storage', function (e) { if (e.key === 'shpc_me') railMe(); if (e.key === 'shpc_order' || e.key === 'shp_gate') railReorder(); if (e.key === 'shpc_annn') annBadge(); });
   }
   /* offline download, the whole app at once (SHPDl): one status for both apps' offline copies (Fast Pitch: pitch/sw.js, Fast Recruit:
      recruit/sw.js), the one the side bar's ring and Settings > Offline downloads both show, in the Dashboard and in every app. Every page

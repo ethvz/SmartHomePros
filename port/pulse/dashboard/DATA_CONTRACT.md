@@ -72,6 +72,9 @@ owner and is never disabled.
 - `avatar` is a `data:image/jpeg;base64,…` string under 150 KB.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
+  It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
+  (Door counter). An owner sets them per person in Admin > People > Tools; a Tool that is off leaves that person's side bar,
+  menus, Dashboard widgets, search and Forum notifications. In Pulse these could come from Vivint role data instead.
 
 **Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
 `setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.

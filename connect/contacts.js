@@ -122,6 +122,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   /* ---- open / close ---- */
   function open(from) {
     if (el.classList.contains('on')) return;
+    if (window.shpcToolOff && shpcToolOff('calls')) return;   /* (turned off for this person in Admin > People) */
     checkCache();
     opener = from || null; el.classList.add('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(true); else document.documentElement.classList.add('shp-sheet'); el.setAttribute('aria-hidden', 'false'); ls.scrollTop = 0;
     requestAnimationFrame(thumb); pcOpened();
