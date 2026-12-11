@@ -27,7 +27,10 @@
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true };
+  /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
+     Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -356,7 +359,8 @@
   var me = null, ROWS = null;
   function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = norm(r); gate(); return me; }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, bad: mustSwitch() } : { u: null })); } catch (e) {} }
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, bad: mustSwitch() } : { u: null })); } catch (e) {}
+    try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
   function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
@@ -436,11 +440,13 @@
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
-    config: config, ROLES: ROLES, APPS: APPS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    config: config, ROLES: ROLES, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
     server: SERVER, art: ART, recovering: false,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
+    /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
+    toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
     /* the founding owner's role preview: 'rep' | 'manager' | 'admin', or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */

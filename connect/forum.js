@@ -238,7 +238,7 @@
   function isOpen() { return !!root && root.classList.contains('on'); }
   function sheet(on) { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(on); else document.documentElement.classList.toggle('shp-sheet', on); }
   function open(postId) {
-    if (!me()) return; if (!root) build();
+    if (!me()) return; if (window.shpcToolOff && shpcToolOff('forum')) return; if (!root) build();
     $('.fm-me', root).innerHTML = av(me());
     if (!isOpen()) {
       root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
@@ -292,11 +292,14 @@
   function nOn(k) { return nPrefs()[k] !== 0; }   /* (every kind is on until turned off) */
   function nTypes() { return D.FORUM_NOTIF.filter(function (t) { return t[0] !== 'report' || D.forumMod(); }); }
   function nSeenAt() { return +lsGet('shpc_fmseen') || 0; }
-  function nShown() { return N.list.filter(function (x) { return nOn(x.kind); }); }
+  /* the Forum turned off for this person (Admin > People > Tools): no Forum pill, no count on the bell, no Settings rows */
+  function fOff() { return !!(D.me() && D.toolOn && !D.toolOn('forum')); }
+  function nPill() { var b = $('.annx .seg [data-t="fm"]'); if (b && b.hidden !== fOff()) { b.hidden = fOff(); if (window.__axThumb) try { window.__axThumb(); } catch (e) {} } }
+  function nShown() { return fOff() ? [] : N.list.filter(function (x) { return nOn(x.kind); }); }
   function nCount() { var s = nSeenAt(); return nShown().filter(function (x) { return x.t > s; }).length; }
-  function nTold() { if (window.__annUnread) try { window.__annUnread(); } catch (e) {} var p = $('.annx .fmp'); if (p && !p.hidden) nPaint(); }
+  function nTold() { nPill(); if (window.__annUnread) try { window.__annUnread(); } catch (e) {} var p = $('.annx .fmp'); if (p && !p.hidden) nPaint(); }
   function nLoad() {
-    if (!D.me()) { N.list = []; return Promise.resolve([]); }
+    if (!D.me() || fOff()) { N.list = []; nTold(); return Promise.resolve([]); }
     if (N.busy) return N.busy;
     if (lsGet('shpc_fmseen') === null) lsSet('shpc_fmseen', String(Date.now()));   /* (a new device starts with nothing new) */
     N.busy = D.forumActivity().then(function (l) { N.busy = null; N.list = l; nTold(); return l; }, function () { N.busy = null; return N.list; });
@@ -324,7 +327,7 @@
   }
   /* Settings > Forum notifications: one switch per kind */
   function nSettings(box) {
-    if (!box) return; var lab = box.previousElementSibling, me = D.me(); box.parentNode.hidden = !me; if (!me) return;
+    if (!box) return; var lab = box.previousElementSibling, me = D.me(); box.parentNode.hidden = !me || fOff(); if (!me || fOff()) return;
     box.innerHTML = nTypes().map(function (t) { return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + nOn(t[0]) + '" data-fmn="' + t[0] + '"><span class="ot"><b>' + esc(t[1]) + '</b><span class="st">' + esc(t[2]) + '</span></span><span class="tg" aria-hidden="true"></span></button>'; }).join('');
     if (lab) lab.hidden = false;
   }
