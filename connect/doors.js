@@ -32,7 +32,7 @@
   var IX = {
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>'
+    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>', cd: '<path d="M6 9.5l6 6 6-6"/>'
   };
   function sv(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IX[k] + '</svg>'; }
 
@@ -98,10 +98,9 @@
       '<span class="rv"><b>' + v + '</b><small>/ ' + g + '</small></span></span>';
   }
   function chip(id, n, big) { return '<button type="button" class="dt-chip' + (big ? ' big' : '') + '" data-dt="c:' + id + '" data-hold aria-label="' + esc(label(id)) + ', ' + n + '. Tap to add one, hold to take one off"><b>' + n + '</b><small>' + esc(shortL(id)) + '</small></button>'; }
-  /* every size has the same buttons (Ethan, Dec 11 2026): Past days and minimize sit in the title row of every tile */
+  /* every size has the same buttons (Ethan, Dec 11 2026): Past days sits in the title row of every tile (shrink to the pill is in the open counter only: Ethan took it off the tiles) */
   function wt() { return '<div class="wt dt-wt"><svg viewBox="0 0 24 24">' + G.door + '</svg><span>Door counter</span><span class="dt-wtb">' +
-    '<button type="button" class="dt-ib" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
-    '<button type="button" class="dt-ib" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('min') + '</button></span></div>'; }
+    '<button type="button" class="dt-ib" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button></span></div>'; }
 
   /* ---------- widget faces (s 2x2, m 4x2, l 4x4) ---------- */
   function face(sz) {
@@ -125,13 +124,10 @@
     if (/^goal:/.test(mode)) return goalV(mode.split(':')[1]);
     if (/^set:/.test(mode)) return setV(mode.split(':')[1]);
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
-    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button>' +
-      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('min') + '</button></h2>';
-    h += '<div class="dt-big">' +
-      '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:doors" aria-label="Change today\u2019s doors knocked">' + ring(dn, gd, 'g', 1) + '</button><span class="tx"><b>Doors knocked</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:doors">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:doors">Goal ' + gd + sv('pen') + '</button></span></span>' +
-      '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:knock" aria-label="One less door"' + (d.s.knocked ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button></span></div>' +
-      manTile(d, 'inst', 'y', 'install', '<span class="dt-fp">FP+ <i>with Pulse</i></span>') + manTile(d, 'upg', 'u', 'upgrade', '') + '</div>';
-    h += '<div class="dt-sh"><b>Tracked</b><button type="button" class="dt-hb" data-dt="edit">' + (editing ? sv('check') + 'Done' : sv('pen') + 'Edit') + '</button></div>';
+    /* the Street Genie feel (Ethan, Dec 11 2026): a compact card, the three rings side by side, a tidy list, Edit at the foot */
+    var h = '<h2 class="dt-h">Door counter <small>Today</small><span class="dt-hx"><button type="button" class="dt-ib dt-ibl" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
+      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('cd') + '</button></span></h2>';
+    h += '<div class="dt-big">' + bigTile(d, 'doors', dn, gd, 'g', '') + bigTile(d, 'inst', d.inst || 0, gi, 'y', '<span class="dt-fp">FP+ <i>with Pulse</i></span>') + bigTile(d, 'upg', d.upg || 0, goal(d, 'upg'), 'u', '') + '</div>';
     h += '<div class="dt-rows' + (editing ? ' ed' : '') + '">' + D.rows.map(function (r) { var n = d.n[r.id] || 0;
       return '<div class="dt-row">' + (editing ? '<button type="button" class="dt-rm" data-dt="rm:' + r.id + '" aria-label="Remove ' + esc(r.l) + '">' + sv('minus') + '</button>' : '') + '<span class="l">' + esc(r.l) + '</span>' +
         '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:' + r.id + '" aria-label="One less"' + (n ? '' : ' disabled') + '>' + sv('minus') + '</button><b>' + n + '</b><button type="button" class="dt-pb" data-dt="p:' + r.id + '" aria-label="One more">' + sv('plus') + '</button></span></div>';
@@ -141,13 +137,17 @@
       h += '<div class="dt-add"><small>Add to your counter</small>' + (sg.length ? '<div class="dt-sug">' + sg.map(function (s) { return '<button type="button" data-dt="add:' + s[0] + '">' + sv('plus') + esc(s[1]) + '</button>'; }).join('') + '</div>' : '') +
         '<form class="dt-own" data-dt-form><input name="l" maxlength="28" placeholder="Your own, e.g. Got a referral" autocomplete="off" aria-label="Your own counter"><button type="submit">Add</button></form></div>';
     }
+    h += '<button type="button" class="dt-ed" data-dt="edit">' + (editing ? 'Done' : 'Edit') + '</button>';
     return '<div class="dt-full">' + h + '</div>';
   }
-  /* Installs / Upgrades: the ring (tap to type the count), Set count, Goal, and - / + */
-  function manTile(d, k, cls, one, extra) {
-    var v = d[k] || 0, g = goal(d, k);
-    return '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:' + k + '" aria-label="Change today\u2019s ' + GNAME[k].toLowerCase() + '">' + ring(v, g, cls, 1) + '</button><span class="tx"><b>' + GNAME[k] + '</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:' + k + '">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + g + sv('pen') + '</button></span>' + extra + '</span>' +
-      '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:' + k + '" aria-label="One less ' + one + '"' + (v ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-pb" data-dt="p:' + k + '" aria-label="One more ' + one + '">' + sv('plus') + '</button></span></div>';
+  /* Doors / Installs / Upgrades: the ring (tap to type the count), its name, Goal, and - / + (Knock for doors) */
+  function bigTile(d, k, v, g, cls, extra) {
+    var dr = k === 'doors', one = dr ? 'door' : k === 'inst' ? 'install' : 'upgrade';
+    return '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:' + k + '" aria-label="' + GNAME[k] + ' ' + v + ' of ' + g + '. Tap to change the count">' + ring(v, g, cls, 1) + '</button>' +
+      '<b class="nm">' + GNAME[k] + '</b>' + extra + '<button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + g + sv('pen') + '</button>' +
+      '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:' + (dr ? 'knock' : k) + '" aria-label="One less ' + one + '"' + (v && (!dr || d.s.knocked) ? '' : ' disabled') + '>' + sv('minus') + '</button>' +
+      (dr ? '<button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button>'
+        : '<button type="button" class="dt-pb" data-dt="p:' + k + '" aria-label="One more ' + one + '">' + sv('plus') + '</button>') + '</span></div>';
   }
   /* type in today's count (doors knocked or installs), or step it */
   function setV(k) {
@@ -196,7 +196,9 @@
   /* ---------- painting ---------- */
   function paint() {
     if (who !== uid()) load();
+    var cl = $('.dt-cl', el), sx = cl ? cl.scrollLeft : 0, sy = cl ? cl.scrollTop : 0;   /* (a tap on a lower counter keeps the list where it is: Ethan, Dec 11 2026) */
     window.SHPW.render(el);
+    cl = $('.dt-cl', el); if (cl) { cl.scrollLeft = sx; cl.scrollTop = sy; }
     wx.innerHTML = full();
     if (window.shpcFit) window.shpcFit();
     if (mode === 'hist') stripAt(keepX, 0);
@@ -251,8 +253,67 @@
   document.addEventListener('pointermove', noHold, true); document.addEventListener('pointerup', noHold, true); document.addEventListener('pointercancel', noHold, true);
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); }, true);
 
+  /* minimize: the open card shrinks down into the pill's spot (nav/shpnav.js doorsMin places the pill and says where) */
+  function minimize(b) {
+    var c = b.closest('.wov.on') && liftCard(), to = null;
+    if (!window.SHPNav || !SHPNav.doorsMin) { if (window.shpcWidget) shpcWidget.close(); return; }
+    var from = c ? c.getBoundingClientRect() : null;
+    to = SHPNav.doorsMin(from && { left: from.left, top: from.top, width: from.width, height: from.height });
+    if (!c || !to || !c.animate) { if (window.shpcWidget) shpcWidget.close(); return; }
+    var sx = to.width / from.width, sy = to.height / from.height, tx = to.left - from.left, ty = to.top - from.top;
+    c.style.transformOrigin = '0 0';
+    var an = c.animate([{ transform: 'none', opacity: 1, borderRadius: getComputedStyle(c).borderRadius }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + sx + ',' + sy + ')', opacity: 0, borderRadius: '28px' }],
+      { duration: 380, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+    an.onfinish = function () { if (window.shpcWidget) shpcWidget.close(true); setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; }, 520); };
+  }
+
+  /* over an app (Fast Pitch, Fast Recruit: the Dashboard's frame), a tap outside the open counter shrinks it into the pill
+     instead of closing it (Ethan, Dec 11 2026). On the Dashboard itself, where the tile is right there, a tap outside still closes. */
+  document.addEventListener('click', function (e) {
+    if (!/[?&]embed=/.test(location.search) || !window.SHPNav || !SHPNav.doorsMin) return;
+    var sc = e.target.closest && e.target.closest('.wov.on .scrim'); if (!sc || !$('.wov.on .dt-full') || mode !== 'main') return;
+    e.preventDefault(); e.stopImmediatePropagation(); minimize(sc);
+  }, true);
+
+  /* hold the open counter (Ethan, Dec 11 2026): after 500 ms still, the card shrinks into the floating pill under the finger
+     (nav/shpnav.js pillGrab) and follows it; let go without moving and the card bounces back. Buttons, fields, the date strip
+     and anything that scrolls sideways keep their own touches. */
+  var L = null;
+  function liftCard() { return $('.wov.on .wp'); }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || L || !window.SHPNav || !SHPNav.doorsHold) return;
+    var wp = e.target.closest && e.target.closest('.wov.on .wp'); if (!wp || !$('.dt-full', wp) || mode !== 'main' || editing) return;
+    if (e.target.closest('button, input, a, form, [data-hold], .dt-days, .x')) return;
+    L = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, t: setTimeout(function () { if (!L) return; L.on = true;
+      var c = liftCard(); if (c) { c.style.transformOrigin = (L.x - c.getBoundingClientRect().left) + 'px ' + (L.y - c.getBoundingClientRect().top) + 'px';
+        L.an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.12)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); }
+      var sc = $('.wov.on .scrim'); if (sc) L.sa = sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+      try { document.documentElement.setPointerCapture(L.id); } catch (x) {}
+      SHPNav.doorsHold('grab', L.x, L.y); }, 500) };
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!L || e.pointerId !== L.id) return;
+    if (!L.on) { if (Math.hypot(e.clientX - L.x, e.clientY - L.y) > 8) { clearTimeout(L.t); L = null; } return; }
+    L.mx = Math.max(L.mx || 0, Math.hypot(e.clientX - L.x, e.clientY - L.y)); SHPNav.doorsHold('move', e.clientX, e.clientY);
+  }, true);
+  function liftEnd(e) {
+    if (!L || e.pointerId !== L.id) return; var l = L; L = null; clearTimeout(l.t); if (!l.on) return;
+    try { document.documentElement.releasePointerCapture(l.id); } catch (x) {}
+    ate = Date.now() + 400; SHPNav.doorsHold('drop', e.clientX, e.clientY);
+    if ((l.mx || 0) < 10) {   /* didn't go anywhere: back to full size with a little bounce */
+      if (l.an) l.an.cancel(); if (l.sa) l.sa.cancel();
+      var c = liftCard(); if (c) c.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.03)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      vib(8); return;
+    }
+    if (window.shpcWidget) shpcWidget.close(true);
+    setTimeout(function () { if (l.an) l.an.cancel(); if (l.sa) l.sa.cancel(); var c = liftCard() || $('.wov .wp'); if (c) c.style.transformOrigin = ''; }, 520);   /* (after the panel has faded away) */
+  }
+  document.addEventListener('pointerup', liftEnd, true); document.addEventListener('pointercancel', liftEnd, true);
+  document.addEventListener('touchmove', function (e) { if (L && L.on) e.preventDefault(); }, { passive: false, capture: true });   /* (held: the card does not scroll under the finger) */
+
   /* ---------- taps (on the tile and in the enlarged panel) ---------- */
-  function open(m) { mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
+  function open(m) { if (window.shpcToolOff && shpcToolOff('doors')) return; mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-dt]'); if (!b || !b.closest('#secDoors, .wov')) return;
     if (document.body.classList.contains('wedit')) return;
@@ -267,7 +328,7 @@
       case 'hist': hSel = null; if (inFace) open('hist'); else { mode = 'hist'; paint(); } break;
       case 'main': mode = 'main'; paint(); break;
       /* minimize (Ethan, Dec 11 2026): the counter becomes a small pill floating over every app (nav/shpnav.js pillMake) */
-      case 'min': if (window.shpcWidget) shpcWidget.close(); if (window.SHPNav && SHPNav.doorsMin) SHPNav.doorsMin(); break;
+      case 'min': minimize(b); break;
       case 'day': var ds = $('.dt-days', wx); keepX = ds ? ds.scrollLeft : null; hSel = v[1]; paint(); break;
       case 'edit': editing = !editing; paint(); break;
       case 'rm': var rr = b.closest('.dt-row'), id = v[1]; if (rr && rr.animate) rr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200 }).onfinish = function () { D.rows = D.rows.filter(function (r) { return r.id !== id; }); save(true); paint(); }; break;

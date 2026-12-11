@@ -88,25 +88,34 @@
 .dt-hb:active { transform: scale(.95); background: color-mix(in srgb, currentColor 14%, transparent); }
 .dt-sh .dt-hb { height: 32px; padding: 0 12px; font-size: 13px; }
 
-.dt-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.dt-big:not(.h) > .dt-tile:first-child { grid-column: 1 / -1; }   /* Doors across the top, Installs and Upgrades side by side under it */
-.dt-big.h { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dt-big.h > .dt-tile { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }   /* (three across: the ring above its name) */
-.dt-big.h > .dt-tile > .dt-ring { grid-row: auto; }
-.dt-big.h .tx { align-items: center; }
-.dt-tile { position: relative; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 10px 16px; padding: 14px 16px; border-radius: 22px; background: color-mix(in srgb, currentColor 5%, transparent); }
-.dt-tile > .dt-rb, .dt-tile > .dt-ring { grid-row: 1 / span 2; }
-.dt-tile .tx { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.dt-tile .tx b { font-size: 17px; font-weight: 700; }
-.dt-gl { height: 30px; padding: 0 10px 0 12px; border: 0; border-radius: 15px; background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; font: inherit; font-size: 13px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.dt-gl:active { background: color-mix(in srgb, currentColor 14%, transparent); }
-.dt-gl svg { width: 13px; height: 13px; }
-.dt-fp { font-size: 12.5px; font-weight: 600; color: color-mix(in srgb, currentColor 55%, transparent); }
+/* the card itself: compact, like Street Genie's Daily Summary (Ethan, Dec 11 2026); never wider than it needs */
+.wov .wp:has(.dt-full) { width: min(560px, 100%); }
+.wov .wp:has(.dt-full) .wb { padding: 18px 18px 14px; }
+.wov .wp:has(.dt-full) .x { top: 18px; right: 18px; width: 40px; height: 40px; }
+.dt-full > h2.dt-h { font-size: 22px !important; gap: 8px; flex-wrap: nowrap; padding-right: 48px !important; min-height: 40px !important; }
+.dt-h > small { font-size: 14px; font-weight: 500; color: color-mix(in srgb, currentColor 50%, transparent); }
+.dt-hx { margin-left: auto; display: flex; gap: 8px; flex: none; }
+.dt-ibl { width: 40px; height: 40px; }
+.dt-ibl svg { width: 18px; height: 18px; }
+
+/* Doors, Installs, Upgrades: three ring tiles side by side */
+.dt-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dt-tile { position: relative; container-type: inline-size; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 22px; background: color-mix(in srgb, currentColor 6%, transparent); text-align: center; }
+.dt-tile .dt-ring.big { width: min(96px, 80cqw); }
+.dt-tile .dt-ring.big .rv b { font-size: 28px; } .dt-tile .dt-ring.big .rv small { font-size: 12px; }
+.dt-tile .tx { display: flex; flex-direction: column; align-items: center; gap: 4px; } .dt-tile .tx b { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.dt-tile .nm { margin-top: 2px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.dt-gl { height: 28px; padding: 0 10px 0 11px; border: 0; border-radius: 14px; background: none; color: color-mix(in srgb, currentColor 60%, transparent); font: inherit; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.dt-gl:active { background: color-mix(in srgb, currentColor 10%, transparent); }
+.dt-gl svg { width: 12px; height: 12px; }
+.dt-fp { font-size: 12px; font-weight: 600; color: color-mix(in srgb, currentColor 55%, transparent); }
 .dt-fp i { font-style: normal; font-weight: 400; color: color-mix(in srgb, currentColor 75%, transparent); }
-.dt-tile > .dt-pm { grid-column: 2; justify-self: start; }
+.dt-tile > .dt-pm { margin-top: auto; gap: 6px; }
+.dt-tile .dt-pb { width: 34px; height: 34px; } .dt-tile .dt-pb svg { width: 16px; height: 16px; }
 .dt-gls { display: flex; flex-wrap: wrap; gap: 6px; }
-.dt-knb { height: 44px; padding: 0 16px 0 12px; border-radius: 22px; font-size: 16px; }
+.dt-knb { height: 34px; padding: 0 13px 0 9px; border-radius: 17px; font-size: 14px; }
+@container (max-width: 128px) { .dt-knb { width: 34px; padding: 0; } .dt-knb span { display: none; } }   /* (a narrow tile: Knock is the green +) */
 .dt-num { width: 150px; height: 84px; padding: 0; border: 0; border-radius: 22px; background: color-mix(in srgb, currentColor 7%, transparent); color: inherit; font: inherit; font-size: 60px; font-weight: 700;
   letter-spacing: -.03em; text-align: center; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; -webkit-user-select: text; user-select: text; }
 .dt-num::-webkit-outer-spin-button, .dt-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -126,9 +135,11 @@
 .dt-sh small { font-size: 13px; color: color-mix(in srgb, currentColor 50%, transparent); }
 
 .dt-rows { display: flex; flex-direction: column; border-radius: 22px; background: color-mix(in srgb, currentColor 5%, transparent); overflow: hidden; }
-.dt-row { min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 16px; }
+.dt-row { min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 16px; }
+.dt-rows .dt-pb { width: 32px; height: 32px; } .dt-rows .dt-pb svg { width: 15px; height: 15px; }
+.dt-rows .dt-pm { gap: 6px; } .dt-rows .dt-pm b { min-width: 26px; font-size: 18px; }
 .dt-row + .dt-row { box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 8%, transparent); }   /* (a divider line) */
-.dt-row .l { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-row .l { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dt-row > b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; padding-right: 4px; }
 .dt-rm { width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 50%; background: rgb(255,69,58); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .dt-rm svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
@@ -146,6 +157,11 @@
 .dt-own input::placeholder { color: color-mix(in srgb, currentColor 40%, transparent); }
 .dt-own button, .dt-done { height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: rgb(var(--g)); color: #04140f; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .dt-own button:active, .dt-done:active { filter: brightness(.9); }
+
+/* Edit / Done: a quiet green word under the list */
+.dt-ed { align-self: center; height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: none; color: rgb(var(--g)); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.dt-ed:active { background: rgba(var(--g), .12); }
+html.lt .dt-ed { color: rgb(0,150,118); }
 
 /* goal: stepper + presets */
 .dt-bk { gap: 10px !important; }
@@ -199,11 +215,11 @@
 
 /* phones */
 @media (max-width: 600px) {
-  .dt-big, .dt-big.h { grid-template-columns: 1fr; }
-  .dt-big.h > .dt-tile { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; } .dt-big.h .tx { align-items: flex-start; }
-  .dt-ring.big { width: 92px; } .dt-ring.big .rv b { font-size: 27px; }
+  .dt-big { gap: 8px; } .dt-tile { padding: 12px 4px 10px; }
+  .dt-tile .nm { font-size: 13px; }
   .dt-sh { flex-wrap: wrap; row-gap: 2px; } .dt-sh small { flex-basis: 100%; }
   .dt-sh .dt-hb { margin-left: auto; }
+}
 }
 
 /* Light look: lime is hard to read on white, so Installs turn olive there */
@@ -217,9 +233,9 @@ html.lt .dt-hd em { color: rgb(0,150,118); }
 .dt-pb, .dt-back, .dt-rm { display: flex; align-items: center; justify-content: center; padding: 0; }
 .dt-pb svg, .dt-back svg, .dt-rm svg { display: block; flex: none; margin: auto; }
 /* minimize: a round button beside the panel's X (same look), shrinks the counter to the floating pill (nav/shpnav.js) */
-.dt-min { flex: none; width: 44px; height: 44px; margin-left: 8px; border: 0; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.dt-min { flex: none; width: 40px; height: 40px; margin-left: 0; border: 0; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .dt-min:active { transform: scale(.9); background: rgba(255, 255, 255, .2); }
-.dt-min svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.dt-min svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* small tiles: the sideways counters fade at the edge when more are off to the side */
 .dt-fs .dt-cl { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); padding-right: 22px; }
 /* medium: the counters list fades at the bottom when more sit below */
