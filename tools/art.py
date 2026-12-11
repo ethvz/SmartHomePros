@@ -113,8 +113,13 @@ def recruit():
             groups[b.lower()] = sorted(hit); left -= hit
     if left:
         groups['misc'] = sorted(left)
+    # Opportunity's looping background clips (vid_bg_<section>_<l|p|ls|ps>.mp4: 64 files) go in packs too, one kind per pack,
+    # so the artifact stays under its 512-file cap and a device only fetches the kind it plays
+    for f in files_under(base):
+        m = re.match(r'^vid_bg_[a-z0-9-]+_(l|p|ls|ps)\.mp4$', f)
+        if m: groups.setdefault('oppv' + m.group(1), []).append(f)
     sw = re.search(r"<script>if \('serviceWorker' in navigator\).*?</script>\n", open(os.path.join(base, 'index.html'), encoding='utf-8').read())
-    return app('recruit', r'(?<![\w])(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)', r'(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)[^"\']*',
+    return app('recruit', r'(?<![\w])(?:(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)|vid_bg_[a-z0-9_-]+\.mp4)', r'(?:(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)|vid_bg_[a-z0-9_-]+\.mp4)[^"\']*',
                groups, ['main'], strip=[sw.group(0)] if sw else [])
 
 
