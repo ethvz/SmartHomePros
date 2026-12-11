@@ -965,8 +965,8 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpr .rg { display: block; width: 26px; height: 26px; transform: rotate(-90deg); overflow: visible; }
 .shpn-dpr .rg circle { fill: none; stroke-width: 3.6; stroke: rgba(255, 255, 255, .14); }
 .shpn-dpr .rg .pr { stroke-linecap: round; transition: stroke-dasharray .4s cubic-bezier(.2,.85,.2,1); }
-.shpn-dpk .rg .pr { stroke: rgb(5, 229, 175); } .shpn-dpi .rg .pr { stroke: rgb(223, 255, 26); }
-.shpn-dpr.hit .rg { filter: drop-shadow(0 0 4px rgba(5, 229, 175, .6)); } .shpn-dpi.hit .rg { filter: drop-shadow(0 0 4px rgba(223, 255, 26, .55)); }
+.shpn-dpk .rg .pr { stroke: rgb(5, 229, 175); } .shpn-dpi .rg .pr { stroke: rgb(223, 255, 26); } .shpn-dpu .rg .pr { stroke: #fff; }
+.shpn-dpr.hit .rg { filter: drop-shadow(0 0 4px rgba(5, 229, 175, .6)); } .shpn-dpi.hit .rg { filter: drop-shadow(0 0 4px rgba(223, 255, 26, .55)); } .shpn-dpu.hit .rg { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .45)); }
 .shpn-dpill b, .shpn-dpill small { text-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 .shpn-dpr b { font-size: 19px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 1ch; }
 .shpn-dpr small { font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, .55); white-space: nowrap; }
