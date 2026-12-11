@@ -2401,6 +2401,9 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools.wide button svg{width:22px;height:22px}
 #fpTools.wide button span{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.62);letter-spacing:.1px;white-space:nowrap}
 #fpTools button[hidden]{display:none}
+#fpTools button{color:#fff} #fpTools.wide button span{color:#fff}   /* Ethan, Dec 10: white icon and label */
+#fpTools.on{animation:ftIn .55s var(--ease,cubic-bezier(.22,.9,.2,1)) .12s backwards}   /* sinks out of the section menu as it arrives */
+@keyframes ftIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
 #hmode{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;display:flex;padding:3px;border-radius:999px;background:rgba(28,28,28,.92);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hmode button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:30px;min-width:104px;padding:0 16px 0 13px;border:0;background:none;color:rgba(255,255,255,.62);font:600 13.5px/1 inherit;font-family:inherit;letter-spacing:.1px;border-radius:999px;cursor:pointer;transition:color .3s}
 #hmode button svg{width:17px;height:17px;flex:none}
@@ -4637,7 +4640,7 @@ let LH=id=>{ const [ph,h,p,x]=LHERO[id]; return `<div class="psec lhero" data-t=
   $('#bar').insertAdjacentHTML('beforeend','<button id="xBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></svg><span></span></button>');
   const b=$('#xBtn');
   const place=()=>{ const x=X[cur], pb=$('#prodBtn'); if(!x||!pb||!pb.offsetWidth){ b.classList.remove('on'); return; }
-    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth) left=Math.min(left,tb.offsetLeft);
+    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth&&Math.abs(tb.getBoundingClientRect().bottom-pb.getBoundingClientRect().bottom)<pb.offsetHeight) left=Math.min(left,tb.offsetLeft);   /* only when the menu sits on the same row (it moved up to the header) */
     b.style.right=(b.parentNode.clientWidth-left+12)+'px'; { const c=getComputedStyle(pb); b.style.fontWeight=c.fontWeight; b.style.fontSize=c.fontSize; b.style.height=c.height; } b.style.bottom=pb.style.bottom||''; b.classList.add('on'); };
   const set=()=>{ const x=X[cur]; if(!x){ b.classList.remove('on'); return; } b.dataset.to=x[0]; b.querySelector('svg').innerHTML=x[2]; b.querySelector('span').textContent=x[1]; b.setAttribute('aria-label','Open '+x[1]);
     place(); requestAnimationFrame(place); setTimeout(place,350); setTimeout(place,900); };
