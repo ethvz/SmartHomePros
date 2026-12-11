@@ -1,7 +1,7 @@
 /* PreView: the 3D Home's AR mode (admins and up for now). Fast Pitch's Tiles | 3D Home | PreView menu turns it on
    (postMessage {fpTourCtl:'pv', on, k}). The house stops drawing; the product carousel stays where it is on every screen, and an
    Object | AR switch sits on Fast Pitch's header row (AR first); it and the name pill are centred on the screen.
-   - Object: the product alone on a dark backdrop.
+   - Object: the product alone in the Smart Hub's recording booth (pyramid foam).
    - AR: the iPad's rear camera fills the screen and the product is drawn into it by its own small three.js renderer at its real size,
      upright to gravity and facing the iPad, kept in place by the motion sensors while the iPad moves. Safari gives web pages no
      surface tracking (no ARKit, no WebXR), so it cannot find a wall or floor by itself: it appears in the middle of the screen and
@@ -29,6 +29,8 @@ body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!importa
 #pvBar{position:absolute;left:50%;bottom:calc(var(--fb,0px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px;border-radius:999px;
   background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 34px rgba(0,0,0,.4);white-space:nowrap}
 #pvBar b{padding:0 6px 0 14px;font-size:15px;font-weight:700}
+html.rl #pvBar{bottom:calc(var(--fb,0px) + 14px)!important}
+body.pv #railIn .pi[data-k="app"]{display:none!important}   /* the Vivint App is not a thing to place (Ethan, Dec 10) */
 #pvBar button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:transform 120ms}
 #pvBar button:active{transform:scale(.93)}
 #pvBar button svg{width:19px;height:19px}
@@ -71,6 +73,38 @@ const shadow = (() => { const c = document.createElement('canvas'); c.width = c.
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.renderOrder = -1; m.visible = false; scene.add(m); return m; })();
 
+/* Object: the Smart Hub's acoustic recording booth (pyramid foam, dark oak floor, the same build as Smart Hub > Modes in
+   assets/emu), drawn by this renderer, no second scene. It hangs off the camera (Object's camera never moves) in room units where the
+   back wall is 1 away; centre() scales it so the back wall sits just behind the product. Built the first time Object opens. */
+let booth = null;
+function boothMake() { if (booth) return booth; booth = new THREE.Group(); booth.visible = false;
+  const X = .95, Y0 = -.34, Y1 = .62, ZB = -1, ZF = .35, CELL = .038, PH = .025, GAP = .002;
+  const noise = document.createElement('canvas'); noise.width = noise.height = 128; const nx = noise.getContext('2d'), im = nx.createImageData(128, 128);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 110 + Math.random() * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } nx.putImageData(im, 0, 0);
+  const nt = new THREE.CanvasTexture(noise); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.repeat.set(3, 3);
+  const foam = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 1, metalness: 0, flatShading: true, bumpMap: nt, bumpScale: .5, envMapIntensity: .15 });
+  const pyr = new THREE.ConeGeometry(CELL / Math.SQRT2 * .995, PH, 4, 1, true); pyr.rotateY(Math.PI / 4); pyr.rotateX(Math.PI / 2); pyr.translate(0, 0, PH / 2);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
+  const grid = (a0, a1) => { const L = []; for (let i = 0, a = a0 + CELL / 2; a < a1; i++) { L.push(a); a += CELL + ((i % 4) === 3 ? GAP : 0); } return L; };
+  const wall = (us, vs, put, rot) => { const mesh = new THREE.InstancedMesh(pyr, foam, us.length * vs.length); let n = 0; q.setFromEuler(rot);
+    for (const u of us) for (const v of vs) { put(u, v, p3); m4.compose(p3, q, sc); mesh.setMatrixAt(n++, m4); } mesh.instanceMatrix.needsUpdate = true; booth.add(mesh); };
+  wall(grid(-X, X), grid(Y0, Y1), (u, v, p) => p.set(u, v, ZB), new THREE.Euler(0, 0, 0));
+  wall(grid(ZB, ZF), grid(Y0, Y1), (u, v, p) => p.set(-X, v, u), new THREE.Euler(0, Math.PI / 2, 0));
+  wall(grid(ZB, ZF), grid(Y0, Y1), (u, v, p) => p.set(X, v, u), new THREE.Euler(0, -Math.PI / 2, 0));
+  wall(grid(-X, X), grid(ZB, ZF), (u, v, p) => p.set(u, Y1, v), new THREE.Euler(Math.PI / 2, 0, 0));
+  const backing = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 1, side: THREE.DoubleSide });
+  const pl = (w, h, x, y, z, ry, rx) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), backing); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); booth.add(m); };
+  const D = ZF - ZB, ZC = (ZF + ZB) / 2, HH = Y1 - Y0, YC = (Y1 + Y0) / 2;
+  pl(2 * X + .2, HH + .2, 0, YC, ZB - .001); pl(D + .2, HH + .2, -X - .001, YC, ZC, Math.PI / 2); pl(D + .2, HH + .2, X + .001, YC, ZC, -Math.PI / 2); pl(2 * X + .2, D + .2, 0, Y1 + .001, ZC, 0, Math.PI / 2);
+  const wc = document.createElement('canvas'); wc.width = wc.height = 512; const w = wc.getContext('2d');
+  for (let r = 0; r < 4; r++) { const y = r * 128; let x = -((r * 389) % 320); while (x < 512) { const L = 220 + ((x * 7 + r * 131) % 130), t = 120 + ((x + r * 53) % 19); w.fillStyle = `rgb(${t},${t * .76 | 0},${t * .54 | 0})`; w.fillRect(x, y, L, 128); w.fillStyle = 'rgba(30,18,8,.6)'; w.fillRect(x, y, 2, 128); x += L; } w.fillRect(0, y, 512, 2); }
+  const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(3, 2.6);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, D), new THREE.MeshStandardMaterial({ map: wt, color: 0x6d655d, roughness: .6, envMapIntensity: .2 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, Y0 + .001, ZC); booth.add(floor);
+  cam.add(booth); return booth; }
+function boothFit(d) { const b = mode === 'ar' ? booth : boothMake(); if (!b) return; b.visible = mode !== 'ar'; if (!b.visible) return;
+  const h = P.model ? P.model.userData.h : .15; b.scale.setScalar(d + Math.max(h * .6, .03)); }
+
 /* ---------- the products ---------- */
 const cache = new Map();
 function build(k) { if (cache.has(k)) return cache.get(k); let m = null; try { m = T.MODELS[k](); } catch (e) { console.warn('pv', k, e); return null; }
@@ -97,7 +131,7 @@ const spawnDist = () => { const h = P.model ? P.model.userData.h : .15, a = Math
   return THREE.MathUtils.clamp(h / (2 * Math.tan(cam.fov * Math.PI / 360) * .34 * a), .15, 6); };
 /* put it in the middle of the screen, real size, upright and facing the iPad (Object: square to the screen) */
 function centre() { P.q.identity(); P.wall = isWall(P.k); const f = fwd();
-  P.pos.copy(cam.position).addScaledVector(f, spawnDist());
+  const d = spawnDist(); P.pos.copy(cam.position).addScaledVector(f, d); boothFit(d);
   if (mode === 'ar') { const hf = flat(f).negate(); P.face.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), hf.clone().negate(), UP)); }
   else P.face.copy(cam.quaternion);
   place(); }
@@ -109,7 +143,7 @@ function keepOn() { const v = P.pos.clone().project(cam); if (v.z > 1) { centre(
   if (rl) { const rr = (rl.querySelector('#railIn') || rl).getBoundingClientRect(); if (rr.width && rr.height) { if (document.documentElement.classList.contains('rl')) l = Math.max(l, rr.right + 8); else b = Math.min(b, rr.top - 8); } }
   const cx = THREE.MathUtils.clamp(v.x, nx(l), nx(r)), cy = THREE.MathUtils.clamp(v.y, ny(b), ny(t)); if (cx === v.x && cy === v.y) return;
   const d = P.pos.distanceTo(cam.position); P.pos.copy(new THREE.Vector3(cx, cy, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position)); }
-function pick(k) {
+function pick(k) { if (k === 'app') return;
   const g = build(k); if (!g) return; if (P.model) holder.remove(P.model); P.k = k; P.model = g; holder.add(g); centre(); paintUI();
   for (const b of document.querySelectorAll('#railIn .pi')) b.setAttribute('aria-current', String(b.dataset.k === k));
   const c = document.querySelector(`#railIn .pi[data-k="${k}"]`), r = c && c.closest('#railIn'); if (r) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect();
@@ -205,7 +239,7 @@ let tipT = 0; function tip(show) { const t = $('#pvTip'); clearTimeout(tipT); t.
 let on = false, raf = 0, hidden = false;
 function loop() { raf = 0; if (!on || hidden) return; if (motion) { aim(); place(); } R.render(scene, cam); raf = requestAnimationFrame(loop); }
 function setOn(v, k) {
-  if (v) { const pk = k || P.k || (T.state && T.state.focus && T.state.focus.k) || 'dbcp';
+  if (v) { let pk = k || P.k || (T.state && T.state.focus && T.state.focus.k) || 'dbcp'; if (pk === 'app') pk = 'dbcp';
     if (!on) { on = true; window.__pvOn = true; window.__paused = true; document.body.classList.add('pv'); fit(); setMode('ar'); }
     pick(pk); barPlace(); setTimeout(barPlace, 400); if (!raf) raf = requestAnimationFrame(loop); }
   else if (on) { on = false; window.__pvOn = false; want = false; camOff(); document.body.classList.remove('pv'); cancelAnimationFrame(raf); raf = 0;
