@@ -1032,6 +1032,12 @@
     else if (embReady) emb.contentWindow.postMessage(msg, location.origin); else embQ = msg;
     emb.classList.add('on'); emb.removeAttribute('aria-hidden'); H.classList.add('shpn-embon'); H.setAttribute('data-shpn-emb', k); backSync();
   }
+  /* the app has a 3D scene loaded (html.shp-heavy, Fast Pitch): a closed frame is let go of, and made again on the next open
+     (crash report #33: this hidden copy of the Dashboard sat under the 3D Home and the Smart Hub's 3D on iPads) */
+  function embLight() {
+    if (!emb || embOn() || !H.classList.contains('shp-heavy')) return;
+    try { emb.src = 'about:blank'; } catch (e) {} emb.remove(); emb = null; embReady = false; embQ = null;
+  }
   function embClose(quiet) {
     if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
     if (!quiet && embReady) emb.contentWindow.postMessage({ shp: 'embed-hide' }, location.origin);
@@ -1343,7 +1349,18 @@
       if (!REG[k]) REG[k] = navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
         return r && r.scope === ROOT + k + '/' ? r : navigator.serviceWorker.register(ROOT + k + '/sw.js', { scope: ROOT + k + '/', updateViaCache: 'none' }); })
         .then(function (r) { if (r.active) return r.active; var w = r.waiting || r.installing;
-          return new Promise(function (res) { w.addEventListener('statechange', function () { if (w.state === 'activated') res(w); }); }); });
+          /* (crash report #36) a registration can briefly have no worker at all (one failed to install, or iOS dropped it):
+             wait for the next one to show up, else give up cleanly so a later try registers again */
+          return new Promise(function (res, rej) {
+            var t = setTimeout(function () { rej(new Error('no service worker')); }, 30000);
+            var on = function (x) { if (!x) return false;
+              if (x.state === 'activated') { clearTimeout(t); res(x); return true; }
+              x.addEventListener('statechange', function () { if (x.state === 'activated') { clearTimeout(t); res(x); } else if (x.state === 'redundant' && !r.active && !r.waiting && !r.installing) { clearTimeout(t); rej(new Error('service worker failed')); } });
+              return true; };
+            if (!on(w)) r.addEventListener('updatefound', function () { on(r.installing); });
+            if (!w) r.update().catch(function () { clearTimeout(t); rej(new Error('no service worker')); });
+          }); })
+        .catch(function (e) { delete REG[k]; throw e; });
       return REG[k];
     }
     function ask(k, m) { return reg(k).then(function (w) { w.postMessage(m); }); }
@@ -1376,7 +1393,7 @@
       fetch(ROOT + 'pitch/offline.json?t=' + Date.now(), { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) { if (latest == null) latest = j.v; if (!P.N) P.N = j.files.length + 1; if (P.st) { pSt(); emit(); } }).catch(function () {});
       ['pitch', 'recruit'].forEach(function (k) {   /* ask each app's saved copy; an app never opened here has none yet */
         navigator.serviceWorker.getRegistration(ROOT + k + '/').then(function (r) {
-          if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' });
+          if (r && r.scope === ROOT + k + '/') ask(k, k === 'pitch' ? { type: 'status' } : { t: 'dlq' }).catch(function () { var x = k === 'pitch' ? P : R; if (x.st !== 'busy') { x.st = 'idle'; emit(); } });
           else { (k === 'pitch' ? P : R).st = 'idle'; emit(); } }).catch(function () {});
       });
     }
@@ -1525,14 +1542,14 @@
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
     railCache();
-    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } }, 250);   /* (cheap class checks; apps change pages many ways) */
+    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } embLight(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     pgArrive();
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
        Fast Recruit calls SHPNav.backSync when it sets the page's address) */
     if (APP === 'pitch' && document.body) try { new MutationObserver(backSync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
     /* get Account / Settings ready in the background once the app has settled, so they open at once */
-    if (APP !== 'home') setTimeout(function () { if (!emb && railWanted()) { embMake('idle', embGy()); } }, 5000);
+    if (APP !== 'home') setTimeout(function () { if (!emb && railWanted() && !H.classList.contains('shp-heavy')) { embMake('idle', embGy()); } }, 5000);
     var re = function () { if (railSync()) try { dispatchEvent(new Event('resize')); } catch (e) {} };
     addEventListener('resize', re); addEventListener('orientationchange', function () { setTimeout(re, 250); });
     if (APP === 'home') new MutationObserver(re).observe(document.body, { attributes: true, attributeFilter: ['class'] });
