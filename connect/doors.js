@@ -252,7 +252,7 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); }, true);
 
   /* ---------- taps (on the tile and in the enlarged panel) ---------- */
-  function open(m) { mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
+  function open(m) { if (window.shpcToolOff && shpcToolOff('doors')) return; mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-dt]'); if (!b || !b.closest('#secDoors, .wov')) return;
     if (document.body.classList.contains('wedit')) return;
