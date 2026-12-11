@@ -226,7 +226,7 @@ html.pp #stage #ocArlo h2,html.pp #stage #dbVs .dbvs-h{top:calc(var(--ppNavT) + 
 /* the corner glyph: 26 CSS px on a 390-wide phone, as in the other apps (stage px = CSS px / .65) */
 html.pp #burger .ic,html.pp #burger svg{width:40px!important;height:40px!important}
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .strip.fsx>.fsp-pane{padding-top:calc(var(--ppNavT) + 4px)!important}
-html.pp #stage #ocHist.hx{padding-top:calc(var(--ppNavT) + 2px)!important}
+html.pp #stage :is(#ocHist,#dbHist).hx{padding-top:calc(var(--ppNavT) + 2px)!important}
 
 
 /* alignment pass: 15px tile labels so the longest ones (Door/Window, the Spotlight tile) keep air at both sides */

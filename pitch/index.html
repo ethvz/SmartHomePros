@@ -2790,6 +2790,7 @@ body.hd3 #gTitle{opacity:0!important}
       </div>
       <div class="otab db" data-t="cmp"><div id="dbCmp"></div></div>
       <div class="otab" data-t="specs"><div class="strip"></div><div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div><div class="hl"></div></div>
+      <div class="otab" data-t="hist"><div id="dbHist" class="hx"></div></div>
       <div class="otab xs xvid" data-t="videos" data-vis="0"><div id="dbVlib"></div></div>
     </div><div class="ptitle">Vivint Doorbell Camera Pro (Gen 2)</div></section>
     <!-- SMART HUB PRO 2 — live build -->
@@ -3080,7 +3081,7 @@ function barFor(p){
   if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
   if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
-  if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
+  if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
 /* where you are, for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Doorbell Camera Pro › Compare" */
@@ -3111,7 +3112,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
   clearTimeout(show.__un); show.__un=setTimeout(()=>{ $$('.page:not(.on) video[src]').forEach(v=>{ if(v.closest('.page.on')) return; v.pause(); v.dataset.lsrc=v.getAttribute('src'); v.removeAttribute('src'); try{ v.load(); }catch(e){} }); },1500);   // videos on pages you left let go of their memory (iPads closed the app after a few product pages); they load again when their page opens
 }
-function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:0,tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false}); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
+function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:0,tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
@@ -3840,7 +3841,21 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{ if(window.__tipEat&&Date.now()-window.__tipEat<500){ e.stopPropagation(); e.preventDefault(); window.__tipEat=0; } },true);
 
 /* ===== Doorbell Camera Pro (Gen 2) logic ===== */
-const DB={f:0,p:0,c:null,tab:'hero',noted:false};
+const DB={f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0};
+/* Doorbell Camera Pro > History: the Outdoor Camera's Historical Comparison layout (.hx/.hgrid), three generations.
+   Claims from Vivint's own launch notes (Doorbell Camera 2015, Doorbell Camera Pro Mar 2020, Gen 2 May 2022) and vivint.com
+   (Dec 2026). The 2015 camera's resolution is reported as both 720p and 1080p, so no number is claimed for it. */
+const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen 2)'],['db1','Vivint Doorbell Camera Pro (Gen 1)'],['db0','Vivint Doorbell Camera']];
+const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','HD video in a wide 16:9 frame']],
+ ['Field of View',['180° × 180°: head to toe, packages on the ground included','180° × 180°: head to toe, packages on the ground included','180° side to side in a 16:9 frame, less of the porch floor']],
+ ['Detection Technology',['Upgraded AI alerts when a person or package arrives or leaves','AI detects people and packages, not pets or passing cars','Alerts when a visitor approaches, no AI recognition']],
+ ['Package Protection',['Package protection turns on by itself when a delivery lands','Detects packages and helps protect them',0]],
+ ['Smart Deter',['90 dB speaker plus a bigger, brighter LED light ring','Red LED light ring and a warning tone',0]],
+ ['Recording',['24/7 recording on a built-in encrypted SD card, keeps recording if Wi-Fi drops','Smart Clips, 24/7 recording with Smart Drive hardware','30-second clips of visitors']]];
+function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=2`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
+  let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid dbhg"><div></div>`+DBHCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I(k)}" alt="">${n}</div>`).join('');
+  DBHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
+  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`; }
 const DBF=[['1080p HDR Camera','The Best Porch Protection'],['2-Way Talk','Hear and Speak Clearly'],['High Speed Memory','Never Miss a Moment'],['180 Degree Lens','See Every Angle'],['Smart Deter','Be Smart'],['Smart Processing Chip','Next Level Processing']];
 const DBT=['Crisp HDR Video','Full 10 Day Recording*','Package Detect','Smart Deter','Light Integration','2-Way Talk','180 Degree View','Customize Everything','Smart Hub'];
 const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['Wider field of view (FOV)','Earlier recording during an event','Fewer dark blind spots and bright image','Sharper detail']],
@@ -3892,6 +3907,7 @@ function dbBuild(){
 }
 function dbRender(){
   const L=$('#dbfList'); if(!L.children.length) dbBuild();
+  { const hx=$('#dbHist'); if(hx&&!hx.children.length) dbHist(); }
   $$('#dbfVis img').forEach((im,i)=>im.classList.toggle('on',i===DB.f));
   $$('#dbfList .dbf-row').forEach((r,i)=>r.classList.toggle('on',i===DB.f));
   $('.dbf-sel').style.transform=`translateY(${DB.f*60}px)`;
@@ -3922,7 +3938,8 @@ const dbSpy=spy($('#dbScroll'),t=>{ DB.tab=t; if(cur==='dbcp') $$('#barRight [da
   if(t==='cmp'&&!DB.noted&&cur==='dbcp'){ DB.noted=true;  }
   if(t==='phone') dbRender(); const hv=$('#dbHv'); if(hv){ if(t==='hero') hv.play().catch(()=>{}); else hv.pause(); } });
 $('#dbScroll').addEventListener('scroll',()=>titleLive($('#p-dbcp')),{passive:true});
-document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[data-dbp],[data-dbc],[data-dbx],[data-dbtab],[data-dbw],[data-dbwx]'); if(!t) return; const d=t.dataset;
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[data-dbp],[data-dbc],[data-dbx],[data-dbtab],[data-dbw],[data-dbwx],[data-dbhc]'); if(!t) return; const d=t.dataset;
+  if(d.dbhc!==undefined){ DB.hcmp=DB.hcmp===+d.dbhc?0:+d.dbhc; return dbHist(); }
   if(d.dbw!==undefined){ return dbCard(DB.c,+d.dbw); }
   if(d.dbwx!==undefined){ return dbCardX(); }
   if(d.dbf!==undefined){ DB.f=+d.dbf; return dbRender(); }
@@ -5489,7 +5506,7 @@ $$('.lpage').forEach(box=>{ let t=0, touching=false, lastY=box.scrollTop, dir=1,
   const curIdx=(a,items,sec)=>{ if(a==='data-feat') return OC.feat|0; if(a==='data-ph') return OC.phone|0; if(a==='data-prsub'){ const st=PR.st&&PR.st[sec.dataset.t]; return st?st.sub|0:0; }
     return items.findIndex(x=>x.classList.contains('on')||x.classList.contains('act')); };
   const TABSEL=TABS.map(a=>'['+a+']').join(',');
-  const SKIP='button,a,input,select,textarea,label,video,.dch,.strip,.gal,.pnav,#barRight,.hot,.tx,.xa,[data-tip],[data-tipx],[data-prtip],[data-whistle],[data-hero],[data-xw],[data-fs],[data-gi],[data-hb3],[data-hcmp],[data-smk],[data-specspot],[data-hist],'+TABSEL;
+  const SKIP='button,a,input,select,textarea,label,video,.dch,.strip,.gal,.pnav,#barRight,.hot,.tx,.xa,[data-tip],[data-tipx],[data-prtip],[data-whistle],[data-hero],[data-xw],[data-fs],[data-gi],[data-hb3],[data-hcmp],[data-dbhc],[data-smk],[data-specspot],[data-hist],'+TABSEL;
   document.addEventListener('click',e=>{ const t=e.target; if(!t.closest||t.closest(SKIP)) return;
     if(!t.closest('#ocScroll,#dbScroll,#hbScroll,#thScroll,#prScroll')) return;
     const sec=t.closest('.otab,.psec'); if(!sec) return;
@@ -7340,9 +7357,9 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-p,.cmx-p>video,.cmx-p>canvas,.cmx-pg,.cmx-pg button,.cmx-why,.cmx-win,.cmx-vids,.cmx-win button.cmx-li,.cmx-ai,button.cmx-fb,.cmx-pc,.cmx-l,.cmx-v video,.cmx-v canvas.cmx-m{transition:none!important}
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
-<link rel="stylesheet" href="pp/shell.css?v=28"><script src="pp/shell.js?v=11" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=29"><script src="pp/shell.js?v=11" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=23"><script src="pp/prodB.js?v=4" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=24"><script src="pp/prodB.js?v=5" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=5"><script src="pp/brand.js?v=1" defer></script>
@@ -7394,7 +7411,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=6"><script src="ipp/prodB.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=7"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=2"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=4"><script src="ipp/sales.js?v=1" defer></script>
 <style id="fpPress">
@@ -7539,6 +7556,13 @@ html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(
 /* Outdoor Camera history: the Compare pills clear the 3D Home / All Products buttons and are finger-sized */
 #ocScroll .hx{padding-top:70px}
 #ocScroll .hx .cpill{height:44px}
+/* Doorbell Camera history: the same table with three generations (taller doorbell pictures) */
+#dbScroll .hx{padding-top:70px}
+#dbScroll .hx .cpill{height:44px}
+.hgrid.dbhg{grid-template-columns:168px repeat(3,1fr)}
+.hgrid.dbhg .hd img{height:92px}
+#p-dbcp #dbHist .hc,#p-dbcp #dbHist .cpill{background:#262626!important}   /* (the doorbell page's darker mono tiles would set it apart from the Outdoor Camera's table) */
+#p-dbcp #dbHist .hc.p3,#p-dbcp #dbHist .cpill.on{background:#3a3a3a!important}
 /* Outdoor Camera highlights: list icons under the heading's edge */
 .dbm-list button{padding-left:14px}
 /* Highlights (Outdoor, Doorbell, Indoor): the headings share one top line, whatever their length or the list's */
