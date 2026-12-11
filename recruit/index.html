@@ -5327,6 +5327,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
     v.addEventListener('playing', () => v.classList.add('play'));
+    v.addEventListener('loadeddata', () => { if (v.__on && v.paused && v.closest('.pbsec.on')) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } });   // (its file arrived after play was asked: the claude.ai copy unpacks it first)
     im.parentElement.appendChild(v);
   }
   // play the clip of this copy (giving it its file first), or stop it (and with drop, let go of the file too)
