@@ -1337,6 +1337,9 @@
     kb.setAttribute('aria-label', 'Doors knocked ' + n + ' of ' + g + '. Tap to log a knock, hold to take one off');
     ib.querySelector('.r').innerHTML = pillRing(ni, gi); ib.querySelector('.n').textContent = ni; ib.querySelector('.w').textContent = ni === 1 ? 'install' : 'installs'; ib.classList.toggle('hit', ni >= gi);
     ib.setAttribute('aria-label', 'Installs ' + ni + ' of ' + gi + '. Tap to add one, hold to take one off');
+    var ub = pill.querySelector('.shpn-dpu'), nu = d.upg || 0, gu = pillGoal('upg');   /* upgrades, the third ring (Ethan, Dec 11 2026) */
+    ub.querySelector('.r').innerHTML = pillRing(nu, gu); ub.querySelector('.n').textContent = nu; ub.querySelector('.w').textContent = nu === 1 ? 'upgrade' : 'upgrades'; ub.classList.toggle('hit', nu >= gu);
+    ub.setAttribute('aria-label', 'Upgrades ' + nu + ' of ' + gu + '. Tap to add one, hold to take one off');
     var rs = pillRows(), cw = pill.querySelector('.shpn-dpcs'), key = rs.map(function (r) { return r.id + '|' + r.l; }).join(',');
     if (cw.dataset.k !== key) { cw.dataset.k = key; cw.innerHTML = rs.map(function (r) { return '<button type="button" class="shpn-dpc" data-k="' + r.id + '"><b></b><small></small><em></em></button>'; }).join(''); }
     rs.forEach(function (r) { var b = cw.querySelector('[data-k="' + r.id + '"]'); if (!b) return; var v = (d.n && d.n[r.id]) || 0;
@@ -1357,6 +1360,7 @@
     pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="17" r="1.7"/><circle cx="9" cy="17" r="1.7"/></svg></button>' +
       '<button type="button" class="shpn-dpk shpn-dpr"><span class="r"></span><b class="n">0</b><small>knocked</small><em></em></button>' +
       '<button type="button" class="shpn-dpi shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">installs</small><em></em></button>' +
+      '<button type="button" class="shpn-dpu shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">upgrades</small><em></em></button>' +
       '<span class="shpn-dpcs"></span>' +
       '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>' +
       '<button type="button" class="shpn-dpx" aria-label="Close the counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
@@ -1368,7 +1372,7 @@
     /* tap +1, hold 430 ms for -1 (as in the counter): doors knocked, installs and each tracked counter */
     var held = 0, hT = 0, hB = null, vib = function (n) { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} };
     var bump = function (b, neg) { var em = b.querySelector('em'); if (!em) return; em.textContent = neg ? '\u22121' : '+1'; em.classList.toggle('neg', !!neg); em.classList.remove('go'); void em.offsetWidth; em.classList.add('go'); };
-    var keyOf = function (b) { return b.classList.contains('shpn-dpk') ? 'knock' : b.classList.contains('shpn-dpi') ? 'inst' : b.dataset.k; };
+    var keyOf = function (b) { return b.classList.contains('shpn-dpk') ? 'knock' : b.classList.contains('shpn-dpi') ? 'inst' : b.classList.contains('shpn-dpu') ? 'upg' : b.dataset.k; };
     var tapB = function (e) { return e.target.closest && e.target.closest('.shpn-dpr, .shpn-dpc'); };
     pill.addEventListener('pointerdown', function (e) { var b = tapB(e); if (!b) return; held = 0; hB = b; clearTimeout(hT);
       hT = setTimeout(function () { held = 1; if (pillAdd(keyOf(b), -1)) { pillPaint(); bump(b, 1); vib(12); } }, 430); });
@@ -1415,7 +1419,8 @@
   function pillEnd() {
     var p = pillDrag; if (!p || !pill) { pillDrag = null; return; } pillDrag = null; pill.classList.remove('drag', 'grab');
     var o = pillGet();
-    if (!p.moved) { if (p.tab) { o.dock = ''; pillSet(o); pillPlace(true); } return; }
+    if (!p.moved) { if (p.tab) o.dock = ''; else if (!p.ext) { o.dock = 'r'; o.fx = 1; }   /* (a plain tap on the handle tucks it into a pull tab on the right edge: Ethan) */
+      pillSet(o); pillPlace(true); return; }
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
     var cl = function (v) { return Math.min(1, Math.max(0, v)); };
     o.fy = cl((p.y - bx.t) / Math.max(1, bx.b - bx.t - h)); o.fx = cl((p.x - bx.l) / Math.max(1, bx.r - bx.l - w));
