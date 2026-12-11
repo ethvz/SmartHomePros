@@ -117,6 +117,25 @@ CREATE HYBRID TABLE IF NOT EXISTS user_prefs (
   PRIMARY KEY (user_id, k)
 );
 
+-- personal contacts: each rep's own customers / prospects / recruits (DATA_CONTRACT.md section 7). Only the owner reads or writes a row.
+CREATE HYBRID TABLE IF NOT EXISTS personal_contacts (
+  id          VARCHAR(36)  NOT NULL PRIMARY KEY,          -- UUID made on the device
+  owner       VARCHAR(64)  NOT NULL,                      -- the current user, set by the server
+  kind        VARCHAR(10)  NOT NULL,                      -- customer | prospect | recruit
+  name        VARCHAR(120) NOT NULL DEFAULT '',
+  phone       VARCHAR(40)  NOT NULL DEFAULT '',
+  email       VARCHAR(200) NOT NULL DEFAULT '',
+  address     VARCHAR(300) NOT NULL DEFAULT '',
+  notes       VARCHAR(4000) NOT NULL DEFAULT '',
+  source      VARCHAR(10)  NOT NULL DEFAULT 'manual',     -- manual | import | sale
+  ext_id      VARCHAR(80),                                -- the Vivint account id, for source = 'sale'
+  deleted     BOOLEAN      NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  updated_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(), -- the device's edit time (newer wins)
+  synced_at   TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(), -- the server's time of the last write (pcPull reads by it)
+  INDEX personal_contacts_owner (owner, synced_at)
+);
+
 CREATE HYBRID TABLE IF NOT EXISTS feedback (
   id          NUMBER PRIMARY KEY DEFAULT shp_ids.NEXTVAL,
   created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
