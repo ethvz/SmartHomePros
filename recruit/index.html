@@ -223,6 +223,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .layer.pinon .board section[id^="sec-"] { background: transparent !important; }
   .layer.pinon .board section.pinned[id^="sec-"] > [data-name^="Background (stays"] { visibility: hidden !important; content-visibility: hidden; }
   html.safe .pinbg { display: none !important; }
+  /* Opportunity's looping clips (bgvSlot): over the clip's first frame, under the shared dark tint; clip-path keeps iOS from
+     painting a black box past the video's own edges; it fades in once it really plays */
+  .pinbg video.bgv { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; display: block; margin: 0; opacity: 0; transition: opacity .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; -webkit-clip-path: inset(0); clip-path: inset(0); background: transparent; }
+  .pinbg video.bgv.play { opacity: 1; }
   /* iPad upright: the bottom row (page pills, Create Custom Flow) at a proper touch size, each pill growing from its own corner */
   html.tport .layer:not([data-fn="Main.dc.html"]) .board .pdown > * { scale: var(--pk, 1); }   /* (also one-section pages like FAQs, and safe mode, which have no pinned photos) */
   /* iPad upright, Home: Guide / Onboard and the bottom row at about their landscape size (the memorial line a little less, so it stays clear of Create Custom Flow) */
@@ -5305,6 +5309,30 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (v.readyState >= 3 && !v.paused) return; v.style.opacity = '0'; v.style.transition = 'opacity .6s cubic-bezier(.2,.8,.2,1)';
     v.addEventListener('playing', () => { v.style.opacity = v.dataset.op; }, { once: true });
   }
+  // Opportunity: every section's background is a short silent clip that loops (rep footage, one clip per section) instead of
+  // its photo. Wide screens get the wide cut, upright screens the tall cut, and iPhones a smaller copy of each (less memory).
+  // The clip's first frame (poster, a_<hash>.webp: wide, tall) shows until it plays; only the clip on screen plays, the one
+  // fading out stops, and every other clip lets go of its file. A clip that can't play (Low Power Mode, offline without the
+  // download) just stays on that first frame.
+  const BGV = { 'opportunity': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
+    'hourly-comparison': ['b6129ebd10ac2d436de5a2ecf2474454', '2fefa95601b646a81aa41323fb94ebc2'], 'rookie-scenarios': ['25d082d9f9a515a3d59287f008700ad2', '763ac5d89dd70a7784d7f4dfdd7be024'], 'preseason-projections': ['1cc2d75f948ba02c6957d0f5bab00aa0', '25073170910ef8ca95651ea4f484c16b'], 'averages': ['23e284531ec3039e6a607c9fccd01c76', '1a5de751197a45f5a96e582dcee30a41'],
+    'actual-earnings': ['8b598d58e5cb1c072cd9732f150d2026', 'e4f636c4e8f30e30a68bbb7b35b163a1'], 'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
+    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee'] };
+  const bgvSmall = () => PHONE || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened shows the iPad layout on an iPhone's memory)
+  function bgvSlot(cl, sec) {
+    const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
+    const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
+    const tall = upright, u = 'vid_bg_' + k + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
+    im.dataset.psrc = 'a_' + pv[tall ? 1 : 0] + '.webp'; im.dataset.ppl = '0.3,0.3,0.7,0.7,' + (tall ? '0.5625' : '1.7778');   // (fitPpl: cover, centred, like the clip)
+    const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+    ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
+    v.addEventListener('playing', () => v.classList.add('play'));
+    v.addEventListener('loadeddata', () => { if (v.__on && v.paused && v.closest('.pbsec.on')) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } });   // (its file arrived after play was asked: the claude.ai copy unpacks it first)
+    im.parentElement.appendChild(v);
+  }
+  // play the clip of this copy (giving it its file first), or stop it (and with drop, let go of the file too)
+  function bgvPlay(x) { if (x) x.querySelectorAll('video.bgv').forEach(v => { if (!v.__on) { v.__on = true; v.src = v.dataset.u; } const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }); }
+  function bgvStop(x, drop) { if (x) x.querySelectorAll('video.bgv').forEach(v => { try { v.pause(); } catch (e) {} if (drop && v.__on) { v.__on = false; v.classList.remove('play'); v.removeAttribute('src'); try { v.load(); } catch (e) {} } }); }
   function pinSlot(P, sec) {
     if (P.slots.has(sec)) return P.slots.get(sec);
     if (PIN_OWN.has(sec.id)) { P.slots.set(sec, null); return null; }
@@ -5323,6 +5351,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     cl.querySelectorAll('img').forEach(im => { const u = im.dataset.vsrc || im.getAttribute('src'); im.removeAttribute('data-vsrc'); im.removeAttribute('loading'); im.removeAttribute('src');
       im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src');   // (the claude.ai copy's image loader notes the original path there; the copy starts empty)
       if (u && u !== BLANK) im.dataset.psrc = u; im.decoding = 'async'; });
+    bgvSlot(cl, sec);
     const slot = document.createElement('section'); slot.className = 'pbsec'; slot.dataset.sid = sec.id; slot.appendChild(cl);
     P.box.appendChild(slot); P.slots.set(sec, slot); sec.classList.add('pinned');
     cl.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (Opportunity's people-centred crop set now, not when the photo loads: it jumped into place on screen)
@@ -5343,7 +5372,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const imgs = (x, on) => { if (x) x.querySelectorAll('img[data-psrc]').forEach(im => { if (on) { if (!im.__pon) { im.__pon = true; im.setAttribute('src', im.dataset.psrc); } } else if (im.__pon) { im.__pon = false; im.removeAttribute('src'); im.removeAttribute('data-pk-src'); im.removeAttribute('data-pk-o-src'); } }); };
     const ready = x => Promise.race([Promise.all([...x.querySelectorAll('img[data-psrc]')].map(im => im.decode ? im.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 450))]);
     // let go of every photo except the one on screen, the one fading out and the next one down
-    const trim = () => P.slots.forEach(x => { if (x && x !== P.cur && x !== P.next && !x.classList.contains('was')) imgs(x, false); });
+    const trim = () => P.slots.forEach(x => { if (x && x !== P.cur && !x.classList.contains('was')) { bgvStop(x, true); if (x !== P.next) imgs(x, false); } });
     const pick = () => { const L = secs(); if (!L.length) return null; const r = sc.getBoundingClientRect(), mid = r.top + r.height * 0.5;
       let lo = 0, hi = L.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L[m].getBoundingClientRect().top <= mid) lo = m; else hi = m - 1; } return L[lo]; };
     const show = (sec, instant) => {
@@ -5355,8 +5384,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const prev = P.cur; P.cur = x; const tok = ++P.seq;
       if (x) imgs(x, true);
       const go = () => { if (tok !== P.seq || !layer.isConnected) return;
-        if (x) { x.style.zIndex = String(tok); x.classList.toggle('now', !!instant); x.classList.remove('was'); x.classList.add('on'); }
-        if (prev) { prev.classList.remove('on', 'now'); if (x && !instant) prev.classList.add('was'); }
+        if (x) { x.style.zIndex = String(tok); x.classList.toggle('now', !!instant); x.classList.remove('was'); x.classList.add('on'); bgvPlay(x); }
+        if (prev) { prev.classList.remove('on', 'now'); if (x && !instant) prev.classList.add('was'); bgvStop(prev, !x || instant); }
         clearTimeout(P.ft); P.ft = setTimeout(() => { P.box.querySelectorAll('.pbsec.was').forEach(w => { if (w !== P.cur) w.classList.remove('was'); }); imgs(P.next, true); trim(); }, instant ? 0 : 1250);
       };
       if (x && !instant) ready(x).then(go); else go();
@@ -5372,9 +5401,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const flowOff = () => { if (!layer.classList.contains('flowoff')) layer.classList.add('flowoff'); clearTimeout(P.fo); P.fo = setTimeout(() => layer.classList.remove('flowoff'), 260); };   // (Custom Flow: away while scrolling, back when it lands)
     sc.addEventListener('scroll', onScroll, { passive: true }); sc.addEventListener('scroll', flowOff, { passive: true });
     layer._pinUpd = () => { P.want = null; onScroll(); };
-    layer._pinReset = () => { P.slots.forEach((x, sec) => { if (x) x.remove(); sec.classList.remove('pinned'); }); P.slots.clear(); P.cur = undefined; P.next = null; P.want = null; P.seq++;
+    layer._pinReset = () => { P.slots.forEach((x, sec) => { if (x) { bgvStop(x, true); x.remove(); } sec.classList.remove('pinned'); }); P.slots.clear(); P.cur = undefined; P.next = null; P.want = null; P.seq++;
       const f = pick(); P.want = f; if (!show(f, true)) { P.want = null; setTimeout(onScroll, 200); } };
-    (layer._off = layer._off || []).push(() => { sc.removeEventListener('scroll', onScroll); sc.removeEventListener('scroll', flowOff); clearTimeout(P.fo); clearTimeout(P.t); clearTimeout(P.ft); cancelAnimationFrame(P.raf); });
+    // the clip pauses while the app is in the background and carries on when it comes back
+    const onVis = () => { if (document.hidden) bgvStop(P.cur); else if (layer.isConnected && P.cur) bgvPlay(P.cur); };
+    document.addEventListener('visibilitychange', onVis);
+    (layer._off = layer._off || []).push(() => { sc.removeEventListener('scroll', onScroll); sc.removeEventListener('scroll', flowOff); document.removeEventListener('visibilitychange', onVis); clearTimeout(P.fo); clearTimeout(P.t); clearTimeout(P.ft); cancelAnimationFrame(P.raf); P.slots.forEach(x => bgvStop(x, true)); });
     setTimeout(rowChk, 300);
     const pillOrigins = () => { const kids = [...layer.querySelectorAll('.board .pdown > *')].filter(e => e.offsetWidth || e.offsetHeight); if (!kids.length) return;
       [false, true].forEach(right => { const g = kids.filter(e => e.classList.contains('fx-r') === right), pills = g.filter(e => e.dataset.name === 'Glass arrow pill'); if (!g.length) return;
