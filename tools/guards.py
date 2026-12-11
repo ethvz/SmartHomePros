@@ -108,6 +108,25 @@ def offline_helper_without_a_worker_is_no_crash(page):
     return ('nav/shpnav.js threw: ' + bad[0][:150]) if bad else None
 
 
+@guard()
+def door_tracker_plus_minus_are_centred(page):
+    """2026-12-11: on Ethan's iPad the - and + in the Door tracker's round buttons sat left of centre (grid centring alone did
+    not hold in iPad Safari). Each round button must centre its icon with flex and an auto margin, and the icon must sit dead centre."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    out = []
+    for mode in ('set:inst', 'main'):
+        page.evaluate("(m) => { if (window.shpcWidget) shpcWidget.close(true); window.shpcDoors && shpcDoors.open(m); }", mode); page.wait_for_timeout(900)
+        r = page.evaluate("""() => { const bs = [...document.querySelectorAll('.wov .dt-pb, .wov .dt-back')]; if (!bs.length) return 'no round buttons in the Door tracker';
+          for (const b of bs) { const cs = getComputedStyle(b), sv = b.querySelector('svg'); if (!sv) continue;
+            if (cs.display !== 'flex' || cs.justifyContent !== 'center' || cs.alignItems !== 'center') return (b.getAttribute('aria-label') || 'a button') + ' does not centre with flex (' + cs.display + ')';
+            if (getComputedStyle(sv).marginLeft !== getComputedStyle(sv).marginRight) return 'the icon in ' + (b.getAttribute('aria-label') || 'a button') + ' has no auto margin';
+            const a = b.getBoundingClientRect(), c = sv.getBoundingClientRect();
+            if (Math.abs((c.left + c.width / 2) - (a.left + a.width / 2)) > 1 || Math.abs((c.top + c.height / 2) - (a.top + a.height / 2)) > 1) return 'the icon in ' + (b.getAttribute('aria-label') || 'a button') + ' is off centre'; }
+          return null; }""")
+        if r: out.append(mode + ': ' + r)
+    return '; '.join(out) or None
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 def main():

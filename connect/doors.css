@@ -192,3 +192,7 @@ html.lt .dt-days button i.y { background: rgb(150,172,0); }
 html.lt .dt-fly { text-shadow: none; color: rgb(0,150,118); }
 html.lt .dt-hd em { color: rgb(0,150,118); }
 @media (prefers-reduced-motion: reduce) { .dt-fly, .dt-pop { animation-duration: .01s; } .dt-ring .pr { transition: none; } }
+
+/* iPad Safari did not centre the icons in these round buttons with grid alone: flex plus an auto margin on the icon does */
+.dt-pb, .dt-back, .dt-rm { display: flex; align-items: center; justify-content: center; padding: 0; }
+.dt-pb svg, .dt-back svg, .dt-rm svg { display: block; flex: none; margin: auto; }
