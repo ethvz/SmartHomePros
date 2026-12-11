@@ -63,7 +63,7 @@ html.shpn-open .shpn-corner { z-index: 99999; }
    reduced motion = a plain fade. Every control presses (scale .97) on touch-down. */
 :root { --mu: 1px; }
 .shpn-dw, #drawer, .dw.shpn-dwc {
-  --m-bg: #141416; --m-line: rgba(255, 255, 255, .08); --m-tile: rgba(255, 255, 255, .06); --m-tilep: rgba(255, 255, 255, .12);
+  --m-bg: #151515; --m-line: rgba(255, 255, 255, .08); --m-tile: rgba(255, 255, 255, .06); --m-tilep: rgba(255, 255, 255, .12);
   --m-chip: rgba(255, 255, 255, .08); --m-tx: #f5f5f7; --m-tx2: rgba(235, 235, 245, .78); --m-tx3: rgba(235, 235, 245, .46);
   --m-on: rgba(5, 229, 175, .13); --m-onl: rgba(5, 229, 175, .36); --m-onc: rgba(5, 229, 175, .2); --m-ont: rgb(5, 229, 175);
   --m-sh: 0 28px 70px rgba(0, 0, 0, .55); --m-scrim: rgba(0, 0, 0, .5); --m-ease: cubic-bezier(.2, .8, .2, 1);
@@ -322,7 +322,7 @@ html :is(.shpn-card, #drawer, .dw.shpn-dwc) :focus-visible { outline: 2px solid 
 
 /* ---------- toast ---------- */
 .shpn-toast { position: fixed; left: 50%; bottom: calc(var(--shpn-foot) + 18px); z-index: 100002; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 12px 18px; border-radius: 16px;
-  background: rgba(28, 28, 30, .94); color: #fff; font: 500 15px/1.25 'Vivint Sans', Helvetica, Arial, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  background: rgba(29,29,29,.94); color: #fff; font: 500 15px/1.25 'Vivint Sans', Helvetica, Arial, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
   opacity: 0; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .3s var(--shpn-e); pointer-events: none; text-align: center; }
 .shpn-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -409,7 +409,7 @@ html.shpn-scrolled .shpn-corner { background-color: rgba(18, 20, 22, .62); -webk
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
 html.shpn-scrolled .shpn-corner::before { opacity: 0; }
 .shpn-strip { position: fixed; left: 0; right: 0; top: 0; height: var(--shpn-head, 0px); z-index: 100000; pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: rgba(8, 10, 12, .9); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); display: none; }
+  background: rgba(10,10,10,.9); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); display: none; }
 html.shpn-top.shpn-scrolled .shpn-corner { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }   /* the bar is its backdrop */
 /* iPad / sideways: the bottom corner steps aside while scrolling down and comes back on the way up (or at the very top / end) */
 html.shpn-away:not(.shpn-top) .shpn-corner { opacity: 0; pointer-events: none; transform: translateY(14px); }
@@ -566,7 +566,7 @@ html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="call
 html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
   background: transparent; color: rgba(255, 255, 255, .82); }
 .shpn-rtg svg .rf { fill: currentColor; stroke: none; opacity: 0; transition: opacity .2s ease; }
-html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(10, 12, 14, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+html.shpn-hasrail:not(.shpn-railon) .shpn-rtg { background: rgba(12,12,12,.62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 html.shpn-railon .shpn-rtg svg .rf { opacity: .9; }
 @media (prefers-reduced-motion: reduce) { html.shpn-hasrail .shpn-rail, html.shpn-hasrail:not(.shpn-railon) .shpn-rail { transition: opacity .2s ease, visibility 0s; transform: none; } html.shpn-hasrail:not(.shpn-railon) .shpn-rail { opacity: 0; } }
 /* with the bar, the corner logo + hamburger (Fast Recruit) and Fast Pitch's footer logo, hamburger and back give way to it */
@@ -678,7 +678,7 @@ html.shpn-rdrag, html.shpn-rdrag * { cursor: grabbing !important; }
 /* pinch in on an app's home screen: the Dashboard sign behind the shrinking app (shpnav.js pinchHome) */
 .shpn-pdash { position: fixed; top: 0; bottom: 0; right: 0; left: var(--shpn-rx, 0px); z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px;
   padding-top: max(7vh, calc(env(safe-area-inset-top, 0px) + 28px)); box-sizing: border-box;
-  background: radial-gradient(70% 45% at 50% 0%, rgba(5, 229, 175, .16), rgba(5, 229, 175, 0) 75%), #101413; opacity: 0; pointer-events: none; transform-origin: 50% 0; }
+  background: radial-gradient(70% 45% at 50% 0%, rgba(5, 229, 175, .16), rgba(5, 229, 175, 0) 75%), #121212; opacity: 0; pointer-events: none; transform-origin: 50% 0; }
 .shpn-pdash svg { width: 44px; height: 50px; fill: rgb(5, 229, 175); }
 .shpn-pdash svg * { fill: rgb(5, 229, 175); }
 .shpn-pdash span { font: 600 15px/1 'Vivint Sans', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .82); }
@@ -882,7 +882,7 @@ html.shp-duo.shpn-recruit .shpn-rlg svg, html.shp-duo.shpn-recruit body > .shpn-
 .shpn-zout { position: fixed; z-index: 30; left: calc(var(--shpn-rx, 0px) + (100% - var(--shpn-rx, 0px)) / 2); bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
   translate: -50% 24px; scale: .92; opacity: 0; pointer-events: none; height: 52px; padding: 0 26px 0 20px; display: flex; align-items: center; gap: 10px;
   border: 0; border-radius: 26px; cursor: pointer; font: 600 17px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; color: #fff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08)), rgba(10, 14, 13, .5);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08)), rgba(12,12,12,.5);
   box-shadow: 0 14px 40px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
   transition: opacity .3s ease, translate .45s cubic-bezier(.2, .9, .1, 1.15), scale .2s ease; -webkit-tap-highlight-color: transparent; }
 .shpn-zout svg { width: 20px; height: 20px; stroke: rgb(5, 229, 175); }
@@ -927,7 +927,7 @@ html.shpn-hasrail .shpn-rtg:not(.shpn-rbk) svg { rotate: 180deg; }
 
 /* the page buttons' pages (Contacts, Calendar, Forum) are full pages of their own on iPads (index.html?pg=calls|cal|forum, nav/shpnav.js):
    they fill the screen beside the bar, nothing behind shows, no close (the bar is the way out), and they fade in rather than slide up */
-html.shpn-home.shpn-hasrail { --shpn-pgbg: #0b0c0d; }
+html.shpn-home.shpn-hasrail { --shpn-pgbg: #0c0c0c; }
 html.shpn-home.shpn-hasrail.lt { --shpn-pgbg: #f2f4f7; }
 html.shpn-home.shpn-hasrail .mc-pn { inset: 0 !important; border-radius: 0 !important; background: var(--shpn-pgbg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   box-shadow: none !important; transform: none !important; opacity: 0; transition: opacity .22s ease !important; }
@@ -943,7 +943,7 @@ html.shpn-home.shpn-hasrail :is(.mc-scrim, .wov.page[data-k="cal"] .scrim) { bac
 html.shpn-home.shpn-hasrail .wov.page[data-k="cal"] .wp { background: var(--shpn-pgbg) !important; }
 html.shpn-home.shpn-hasrail .fm-pn { background: var(--shpn-pgbg); }
 /* arriving straight on one (?pg=): the Dashboard stays hidden under it until it is open, and it shows without its opening animation */
-html.shp-pgld body::after { content: ''; position: fixed; inset: 0; z-index: 33; background: var(--shpn-pgbg, #0b0c0d); pointer-events: none; }
+html.shp-pgld body::after { content: ''; position: fixed; inset: 0; z-index: 33; background: var(--shpn-pgbg, #0c0c0c); pointer-events: none; }
 html.shp-pgld :is(.mc, .mc *, .wov, .wov *, .fm, .fm *) { transition: none !important; }
 
 /* one menu button, in the same spot with the bar open or hidden (.shpn-rmn, on the footer line, level with Fast Pitch's All Products pill and
