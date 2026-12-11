@@ -628,7 +628,7 @@
   /* ---------- SHP page: its own menu ---------- */
   var dw = null, lastFocus = null;
   var SEC_IC = {
-    links: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+    doors: '<svg viewBox="0 0 24 24"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
@@ -654,7 +654,7 @@
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'links', n: 'Quick links', go: go('links') },
+      { k: 'doors', n: 'Door tracker', go: go('doors') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
@@ -871,6 +871,7 @@
     ann: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
+    doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -886,7 +887,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum'];
+  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door tracker, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -909,7 +910,7 @@
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
-    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Doors', full: 'Door tracker', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -1027,7 +1028,7 @@
     emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
   }
   function embOpen(k, t) {
-    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann')) return; }
+    if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
     embK = k;
     var msg = { shp: 'embed-open', k: k, gy: embGy(), t: t };
     if (!emb) { embMake(k, msg.gy, t); embQ = null; }
@@ -1184,6 +1185,7 @@
     if (k === 'con') return fixBtn('shpn-rcon', 'Contacts', 'Who to call', RI.con, k);
     if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
     if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
+    if (k === 'doors') return fixBtn('shpn-rdoor', 'Doors', 'Door tracker', RI.doors, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
       + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
@@ -1233,7 +1235,15 @@
     });
   }
   /* open a page from the bar or from More */
+  /* the Door tracker: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
+     anywhere outside the card, to close it */
+  function doorsGo() {
+    if (APP === 'home' && !EMBED) { shpClose(); if (document.querySelector('.wov.on[data-k="doors"]')) { if (window.shpcWidget) shpcWidget.close(); return; }
+      var now = homeNow(); if (now) homePg(now); setTimeout(function () { if (window.shpcPage) shpcPage.open('doors'); }, now ? 380 : 0); return; }
+    close(); embOpen('doors');
+  }
   function railGo(k, t) {
+    if (k === 'doors') { doorsGo(); return; }
     /* Contacts / Calendar / Forum: full pages of their own (the Dashboard's, index.html?pg=), opened like another app; on the Dashboard in place */
     if (RDK[k]) { if (APP === 'home') { if (homeNow() !== RDK[k]) homePg(RDK[k]); return; }
       [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
@@ -1288,7 +1298,7 @@
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
-      if (k && RDK[k]) { e.preventDefault(); railGo(k, t); return; }
+      if (k && (RDK[k] || k === 'doors')) { e.preventDefault(); railGo(k, t); return; }
       if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -1453,7 +1463,8 @@
     if (pg !== pgWas && !H.classList.contains('shp-pgld')) { if (!pg && pgWas) trailSet([]); pgWas = pg;   /* (back on the Dashboard itself: nothing to go back to) */
       try { var u = new URL(location.href); if (pg) u.searchParams.set('pg', pg); else u.searchParams.delete('pg'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {} }
     var hm = rail.querySelector('.shpn-rhome'); if (hm && hm.classList.contains('shpn-ron') === !!pg) hm.classList.toggle('shpn-ron', !pg);
-    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } }); }
+    [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
+    var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
   /* a scrolling list keeps the lit button in view */
   function litInView(b) { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc || !H.classList.contains('shpn-rlist') || !sc.contains(b)) return;
     var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: H.classList.contains('shp-pgld') ? 'auto' : 'smooth' }); }
@@ -1608,7 +1619,7 @@
       var onS = function () { if (!sq) sq = requestAnimationFrame(scr); };
       addEventListener('scroll', onS, { passive: true }); if (app) app.addEventListener('scroll', onS, { passive: true }); scr();
       /* the SHP page's Settings sheet: hide the corner while it is up (attribute writes only when the state differs) */
-      /* (also the story viewer, the announcements grid, the quick-links drawer and the event panel: all toggle .on) */
+      /* (also the story viewer, the announcements grid and the event panel: all toggle .on) */
       [].forEach.call(document.querySelectorAll('.sheet, .story, .annx, .drawer, .evp'), function (st) {
         var sync = function () { var on = st.classList.contains('on'); if (!!st.__shpn !== on) { st.__shpn = on; sheet(on); } };
         new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ['class'] }); sync(); });

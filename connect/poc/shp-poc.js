@@ -19,7 +19,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', rep: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
     bolt: '<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', up: '<path d="M7 14l5-5 5 5"/>', down: '<path d="M7 10l5 5 5-5"/>',
+    door: '<path d="M5 21h14M7 21V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V21"/><path d="M14 12.5h.01"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', up: '<path d="M7 14l5-5 5 5"/>', down: '<path d="M7 10l5 5 5-5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
     swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -68,7 +68,7 @@
       });
     });
   })();
-  /* ---------- widgets everyone has (Calendar, Quick links, Who to call) and the ones signed-in people add ---------- */
+  /* ---------- widgets everyone has (Door tracker, Calendar, Who to call) and the ones signed-in people add ---------- */
   var ME = null;
   var WDEF = [
     { k: 'me', n: 'My FP+', sz: 'm', i: 'bolt', d: 'Today, week, month and year' },
@@ -77,10 +77,10 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
     { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
-  var OLD = { cal: ['cal', 'Season dates'], links: ['link', 'Forms and resources'], calls: ['users', 'Support numbers'] };
+  var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
+  var EVERY = ['doors', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   function hidden() {
@@ -496,13 +496,13 @@
   }
 
   /* ---------- widgets on the home grid ---------- */
-  var tmpl = $('#secLinks');
+  var tmpl = $('#secCalls');
   function allowed(w) { return !w.min || lv() >= w.min; }
   function mk(w) {
     var el = document.createElement('div'); el.className = 'wg sec pzw'; el.dataset.k = w.k; el.dataset.n = w.n; el.dataset.d = w.sz;
     var z = {}; try { z = JSON.parse(ls('shpc_wsz') || '{}') || {}; } catch (e) {}
     el.dataset.sz = /^(s|m|l|xl)$/.test(z[w.k]) ? z[w.k] : w.sz;
-    el.innerHTML = '<div class="wf"></div>' + ($('.wbig', tmpl) ? $('.wbig', tmpl).outerHTML.replace(/Quick links/g, esc(w.n)) : '') + ($('.wrz', tmpl) ? $('.wrz', tmpl).outerHTML : '') + '<div class="wx"></div>';
+    el.innerHTML = '<div class="wf"></div>' + ($('.wbig', tmpl) ? $('.wbig', tmpl).outerHTML.replace(/Who to call/g, esc(w.n)) : '') + ($('.wrz', tmpl) ? $('.wrz', tmpl).outerHTML : '') + '<div class="wx"></div>';
     return el;
   }
   var cur = null;   /* key of the widget showing in the enlarged panel */
@@ -1519,7 +1519,7 @@
     if (p === 'settings') return window.shpcSettings && window.shpcSettings();
     if (p === 'ann') { var b = $('.brand .annb'); if (b) b.click(); return; }
     if (p === 'search') { if (window.shpcSearch) shpcSearch.open(); return; }
-    if (window.shpcPage && shpcPage.has(p)) return shpcPage.open(p);   // the full pages (index.html): cal, calls, links, videos
+    if (window.shpcPage && shpcPage.has(p)) return shpcPage.open(p);   // the full pages (index.html): cal, calls, doors, videos
     var sec = $('.more .sec[data-k="' + p + '"]'); if (sec) { var mo = $('.more'); if (mo) mo.classList.add('open'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
@@ -1542,6 +1542,9 @@
       else if (k === 'forum') {   /* the nav bar's Forum */
         if ($('.gmenu.on')) window.shpcGear();
         var tf = 0, gf = function () { if (window.shpcForum) shpcForum.open(); else if (++tf < 40) setTimeout(gf, 75); }; gf(); }
+      else if (k === 'doors') {   /* the nav bar's Door tracker: the tracker card over the app; a tap outside closes it */
+        if ($('.gmenu.on')) window.shpcGear();
+        var td = 0, gd = function () { if (window.shpcDoors) { if (!$('.wov.on')) shpcDoors.open(); } else if (++td < 40) setTimeout(gd, 75); }; gd(); }
       else if (k === 'ann') {   /* the nav bar's bell: every announcement (tap one to open it) */
         if ($('.gmenu.on')) window.shpcGear();
         var tr = 0, ga = function () { if (window.shpcAnn) { if (!$('.annx.on')) shpcAnn(); } else if (++tr < 40) setTimeout(ga, 75); }; ga(); }

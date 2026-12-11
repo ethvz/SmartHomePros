@@ -26,7 +26,7 @@ On `main` everything ships and auto-pushes as described below.
 ## Layout
 
 - `index.html` - SHP page, called **Dashboard** in the app (labels, menus, settings): rep background photo, stories row (incentives / announcements), 4 app tiles
-  (Fast Pitch, Fast Recruit, Pulse -> https://pulse.vivint.com, The Playbook = coming soon), then quick links,
+  (Fast Pitch, Fast Recruit, Pulse -> https://pulse.vivint.com, The Playbook = coming soon), then the Door tracker widget (first, for everyone),
   who-to-call contacts, season calendar, feedback. Offline downloads only fetch what changed: Fast Pitch's `pitch/offline.json` carries each file's fingerprint and a version made from them
   (`tools/navstamp.py`, every build), and Fast Recruit's sw keeps unchanged files across updates (`HS`, `carry`, written by build.py); a cut-off
   download resumes. Offline downloads save on their own in the background, only in the Home Screen app (first open and every update, from the Dashboard) unless Settings > Download updates automatically is off (`shpc_autodl` '0', per device); no pop-up or menu (a row not yet saved downloads when tapped). Dashboard look: Dark by default, or Match system / Light (`shpc_theme`). Settings follow the account to every device: `SHPSync` (nav/shpnav.js) notices writes to the synced `shpc_*` keys and keeps them in user_prefs 'settings' (each setting has its own time, `kt`; the newer one wins setting by setting, so the side bar's order and hidden pages in `shpc_order` survive changes to other settings on other devices; a write of the same value is not a change); automatic downloads are never synced. Settings (gear): Open on launch (last used / SHP page / an app,
@@ -160,6 +160,12 @@ On `main` everything ships and auto-pushes as described below.
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
   upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
+- Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
+  'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): the
+  13 knock statuses (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit), Doors knocked / Installs rings with goals,
+  the rep's own counters, Past days (30 knocking days, week totals). Saved per person in `shpc_dt_<uid>` and user_prefs key `doors` (SHPPrefs, newer
+  day wins). The side bar's Doors button (`shpn-rdoor`, RFIX 'doors', on by default, last) opens it over any app (`embOpen('doors')`); a tap outside closes it.
+  The old Quick links widget, page, drawer and menu entry were removed (Ethan, 2026-12-11).
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
 - Calendar > Add to my calendar subscribes to a live feed: Supabase edge function `shp-ics` (source `supabase/functions/shp-ics`,
@@ -208,7 +214,7 @@ on every frame of every app switch, in both orientations, open and hidden: same 
 
 ## Open items (waiting on Ethan)
 
-- SHP page: real links for the quick links (most show "link coming soon"), confirmed story copy (promo amounts,
+- SHP page: confirmed story copy (promo amounts,
   Fast Start tiers, drug-screen steps, Constructors Race), the 2027 season calendar, and a sharp photo of a rep
   actually knocking on a door for the background.
 - 3D Home: only the
