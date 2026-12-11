@@ -225,6 +225,7 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 .card.mini .art { position: absolute; inset: 0; overflow: hidden; }
 .card.mini .art svg { position: absolute; left: 0; right: 0; top: 22%; width: 100%; height: 44%; }
 .card.pulse .art { background: radial-gradient(90% 70% at 70% 30%, rgba(var(--pk), .26), transparent 70%); }
+.card.pulse .ph { background: #101418 url(connect/pulse_reps.jpg?v=1) center/cover; }   /* Pulse: a silent montage of reps out knocking (1.6 s of each shot) behind its pink line */
 .card.book .ph { background: #1a1410 url(connect/conveyour.jpg?v=1) 50% 30%/cover; }   /* Conveyour: muted training clip, this tile only */
 .card.book .ph .pv { object-position: 50% 30%; }
 .card.book.nope { animation: nope .45s var(--ease); }
@@ -2253,6 +2254,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       </span>
     </button>
     <a class="card mini pulse" data-k="pulse" href="https://pulse.vivint.com" target="_blank" rel="noopener" aria-label="Open Pulse (pulse.vivint.com)">
+      <span class="ph"><video class="pv" src="connect/pulse_reps.mp4?v=1" poster="connect/pulse_reps.jpg?v=1" muted playsinline loop autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video></span>
       <span class="art"><svg viewBox="0 0 300 120" preserveAspectRatio="none" fill="none"><path class="pl-line" pathLength="1" d="M0 92 L48 84 L78 88 L104 60 L122 74 L142 30 L160 96 L178 52 L204 64 L236 34 L268 42 L300 18" stroke="rgb(255,102,204)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 92 L48 84 L78 88 L104 60 L122 74 L142 30 L160 96 L178 52 L204 64 L236 34 L268 42 L300 18 V120 H0Z" fill="url(#plg)" opacity=".5"/><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(255,102,204)" stop-opacity=".45"/><stop offset="1" stop-color="rgb(255,102,204)" stop-opacity="0"/></linearGradient></defs></svg></span>
       <span class="sh"></span>
       <span class="tag">pulse.vivint.com</span>
@@ -2286,7 +2288,10 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       ['pause', 'error', 'emptied', 'stalled', 'abort'].forEach(function (e) { v.addEventListener(e, function () { if (v.paused || e === 'error') v.classList.remove('on'); }); });
       v.addEventListener('error', function () { setTimeout(play, 4000); });
     });
-    function play() { if (peek || document.hidden) return; vs.forEach(function (v) { if (!v.paused || !v.getAttribute('src')) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }); }
+    // a tile scrolled off screen stops its clip and starts again when it comes back
+    var off = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; v.__off = !e.isIntersecting; if (v.__off) { try { v.pause(); } catch (x) {} } else play(); }); }) : null;
+    if (off) vs.forEach(function (v) { off.observe(v); });
+    function play() { if (peek || document.hidden) return; vs.forEach(function (v) { if (!v.paused || !v.getAttribute('src') || v.__off) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }); }
     play();
     addEventListener('load', play); addEventListener('pageshow', play); addEventListener('focus', play);
     document.addEventListener('visibilitychange', play);
