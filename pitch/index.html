@@ -2788,8 +2788,8 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="dbphone" id="dbPhone"><video id="dbPv" muted playsinline loop preload="auto"></video></div>
         <div class="dbeb">Vivint Doorbell Camera Pro (Gen 2)</div><div class="dbtiles" id="dbTiles"></div>
       </div>
-      <div class="otab db" data-t="cmp"><div id="dbCmp"></div></div>
       <div class="otab" data-t="specs"><div class="strip"></div><div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div><div class="hl"></div></div>
+      <div class="otab db" data-t="cmp"><div id="dbCmp"></div></div>
       <div class="otab" data-t="hist"><div id="dbHist" class="hx"></div></div>
       <div class="otab xs xvid" data-t="videos" data-vis="0"><div id="dbVlib"></div></div>
     </div><div class="ptitle">Vivint Doorbell Camera Pro (Gen 2)</div></section>
@@ -3081,7 +3081,7 @@ function barFor(p){
   if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
   if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
-  if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
+  if(p==='dbcp') r.innerHTML=['hero','feat','specs','cmp','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
 /* where you are, for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Doorbell Camera Pro › Compare" */
