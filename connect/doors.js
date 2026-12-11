@@ -25,7 +25,9 @@
   var SUGG = [['laugh', 'Made them laugh'], ['pkg', 'Built a package'], ['dm', 'Spoke to decision maker'], ['credit', 'Ran credit']];
   var SHORT = { ans: 'Answered', pitch: 'Pitched', inhome: 'In home', laugh: 'Laughs', pkg: 'Packages', dm: 'DM talks', credit: 'Credit' };
   var ROWS0 = [{ id: 'ans', l: 'Doors answered' }, { id: 'pitch', l: 'Full pitch' }, { id: 'inhome', l: 'In home' }];
-  var GPRE = { doors: [40, 60, 80, 100], inst: [1, 2, 3, 4] }, GSTEP = { doors: 5, inst: 1 }, GNAME = { doors: 'Doors knocked', inst: 'Installs' };
+  var GPRE = { doors: [40, 60, 80, 100], inst: [1, 2, 3, 4], upg: [1, 2, 3, 4] }, GSTEP = { doors: 5, inst: 1, upg: 1 }, GNAME = { doors: 'Doors knocked', inst: 'Installs', upg: 'Upgrades' };
+  /* the day counts set by hand beside Doors: Installs and Upgrades (Ethan, Dec 11 2026), each a ring with a goal */
+  var MAN = { inst: 1, upg: 1 };
 
   var IX = {
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>',
@@ -40,19 +42,19 @@
   function KEY() { return 'shpc_dt_' + uid(); }
   function dk(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dOf(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function fresh() { return { v: 1, t: 0, goals: { doors: 60, inst: 4 }, rows: ROWS0.map(function (r) { return { id: r.id, l: r.l }; }), flags: {}, days: {} }; }
+  function fresh() { return { v: 1, t: 0, goals: { doors: 60, inst: 4, upg: 2 }, rows: ROWS0.map(function (r) { return { id: r.id, l: r.l }; }), flags: {}, days: {} }; }
   var D = fresh(), who = null;
   function load() {
     who = uid(); D = fresh();
-    try { var o = JSON.parse(localStorage.getItem(KEY()) || 'null'); if (o && o.v === 1) { D = o; if (!D.days) D.days = {}; if (!D.goals) D.goals = { doors: 60, inst: 4 }; if (!Array.isArray(D.rows)) D.rows = []; if (!D.flags) D.flags = {}; } } catch (e) {}
+    try { var o = JSON.parse(localStorage.getItem(KEY()) || 'null'); if (o && o.v === 1) { D = o; if (!D.days) D.days = {}; if (!D.goals) D.goals = { doors: 60, inst: 4 }; if (!D.goals.upg) D.goals.upg = 2; if (!Array.isArray(D.rows)) D.rows = []; if (!D.flags) D.flags = {}; } } catch (e) {}
   }
   function day(k) { k = k || dk(); var d = D.days[k]; if (!d) { d = D.days[k] = { t: 0, n: {}, s: {}, inst: 0 }; } return d; }
   function peek(k) { return D.days[k] || { t: 0, n: {}, s: {}, inst: 0 }; }
   function doors(d) { var n = 0; Object.keys(d.s || {}).forEach(function (k) { if (!NOTDOOR[k]) n += +d.s[k] || 0; }); return n; }
-  function goal(d, k) { return (d.g && d.g[k]) || D.goals[k]; }
+  function goal(d, k) { return (d.g && d.g[k]) || D.goals[k] || (k === 'upg' ? 2 : 1); }
   var cloudT = 0;
   function save(settings) {
-    var now = Date.now(), d = day(); d.t = now; d.g = { doors: D.goals.doors, inst: D.goals.inst }; if (settings) D.t = now;
+    var now = Date.now(), d = day(); d.t = now; d.g = { doors: D.goals.doors, inst: D.goals.inst, upg: D.goals.upg }; if (settings) D.t = now;
     var keys = Object.keys(D.days).sort(); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(function (k) { delete D.days[k]; });
     try { localStorage.setItem(KEY(), JSON.stringify(D)); } catch (e) {}
     clearTimeout(cloudT); cloudT = setTimeout(push, 1500);
@@ -82,12 +84,12 @@
     return true;
   }
   function count(id, by) {
-    var d = day(), n = (id === 'inst' ? d.inst || 0 : d.n[id] || 0) + by; if (n < 0) return false;
-    if (id === 'inst') { d.inst = n; save(); if (by > 0 && n === goal(d, 'inst')) setTimeout(function () { toast('Install goal hit · ' + n + ' today'); }, 500); return true; }
+    var d = day(), n = (MAN[id] ? d[id] || 0 : d.n[id] || 0) + by; if (n < 0) return false;
+    if (MAN[id]) { d[id] = n; save(); if (by > 0 && n === goal(d, id)) setTimeout(function () { toast((id === 'inst' ? 'Install' : 'Upgrade') + ' goal hit · ' + n + ' today'); }, 500); return true; }
     if (n) d.n[id] = n; else delete d.n[id]; save(); return true;
   }
-  function label(id) { if (id === 'inst') return 'Installs'; var r = D.rows.filter(function (x) { return x.id === id; })[0]; return r ? r.l : id; }
-  function shortL(id) { if (id === 'inst') return 'Installs'; if (SHORT[id]) return SHORT[id]; var l = label(id).split(' ')[0]; return l.length > 10 ? l.slice(0, 10) : l; }
+  function label(id) { if (MAN[id]) return GNAME[id]; var r = D.rows.filter(function (x) { return x.id === id; })[0]; return r ? r.l : id; }
+  function shortL(id) { if (MAN[id]) return GNAME[id]; if (SHORT[id]) return SHORT[id]; var l = label(id).split(' ')[0]; return l.length > 10 ? l.slice(0, 10) : l; }
 
   /* ---------- pieces ---------- */
   function ring(v, g, cls, big) {
@@ -104,9 +106,10 @@
     var knockB = '<button type="button" class="dt-kn" data-dt="s:knocked" data-hold aria-label="Log a knock, ' + (d.s.knocked || 0) + ' so far. Hold to take one off">' + sv('plus') + '<span>Knock</span></button>';
     var rDoors = '<button type="button" class="dt-rb" data-dt="set:doors" aria-label="Doors knocked ' + dn + ' of ' + goal(d, 'doors') + '. Tap to change the count">' + ring(dn, goal(d, 'doors'), 'g') + '<small>Doors</small></button>';
     var rInst = '<button type="button" class="dt-rb" data-dt="set:inst" aria-label="Installs ' + (d.inst || 0) + ' of ' + goal(d, 'inst') + '. Tap to change the count">' + ring(d.inst || 0, goal(d, 'inst'), 'y') + '<small>Installs</small></button>';
+    var rUpg = '<button type="button" class="dt-rb" data-dt="set:upg" aria-label="Upgrades ' + (d.upg || 0) + ' of ' + goal(d, 'upg') + '. Tap to change the count">' + ring(d.upg || 0, goal(d, 'upg'), 'u') + '<small>Upgrades</small></button>';
     if (sz === 's') return wt() + '<div class="dt-fs">' + rDoors + knockB + '</div>';
-    if (sz === 'm') return wt() + '<div class="dt-fm"><div class="dt-rr">' + rDoors + rInst + '</div><div class="dt-cg">' + cs + knockB + '</div></div>';
-    return wt() + '<div class="dt-fl"><div class="dt-rr">' + rDoors + rInst + '<div class="dt-cg c3">' + cs + '</div></div>' +
+    if (sz === 'm') return wt() + '<div class="dt-fm"><div class="dt-rr">' + rDoors + rInst + rUpg + '</div><div class="dt-cg">' + cs + knockB + '</div></div>';
+    return wt() + '<div class="dt-fl"><div class="dt-rr">' + rDoors + rInst + rUpg + '<div class="dt-cg c3">' + cs + '</div></div>' +
       '<div class="dt-lk">' + knockB + '<button type="button" class="dt-past" data-dt="hist">' + sv('cal') + 'Past days</button></div></div>';
   }
   window.SHPW.faces.doors = face;
@@ -122,8 +125,7 @@
     h += '<div class="dt-big">' +
       '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:doors" aria-label="Change today\u2019s doors knocked">' + ring(dn, gd, 'g', 1) + '</button><span class="tx"><b>Doors knocked</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:doors">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:doors">Goal ' + gd + sv('pen') + '</button></span></span>' +
       '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:knock" aria-label="One less door"' + (d.s.knocked ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button></span></div>' +
-      '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:inst" aria-label="Change today\u2019s installs">' + ring(d.inst || 0, gi, 'y', 1) + '</button><span class="tx"><b>Installs</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:inst">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:inst">Goal ' + gi + sv('pen') + '</button></span><span class="dt-fp">FP+ <i>with Pulse</i></span></span>' +
-      '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:inst" aria-label="One less install"' + ((d.inst || 0) ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-pb" data-dt="p:inst" aria-label="One more install">' + sv('plus') + '</button></span></div></div>';
+      manTile(d, 'inst', 'y', 'install', '<span class="dt-fp">FP+ <i>with Pulse</i></span>') + manTile(d, 'upg', 'u', 'upgrade', '') + '</div>';
     h += '<div class="dt-sh"><b>Tracked</b><button type="button" class="dt-hb" data-dt="edit">' + (editing ? sv('check') + 'Done' : sv('pen') + 'Edit') + '</button></div>';
     h += '<div class="dt-rows' + (editing ? ' ed' : '') + '">' + D.rows.map(function (r) { var n = d.n[r.id] || 0;
       return '<div class="dt-row">' + (editing ? '<button type="button" class="dt-rm" data-dt="rm:' + r.id + '" aria-label="Remove ' + esc(r.l) + '">' + sv('minus') + '</button>' : '') + '<span class="l">' + esc(r.l) + '</span>' +
@@ -136,9 +138,15 @@
     }
     return '<div class="dt-full">' + h + '</div>';
   }
+  /* Installs / Upgrades: the ring (tap to type the count), Set count, Goal, and - / + */
+  function manTile(d, k, cls, one, extra) {
+    var v = d[k] || 0, g = goal(d, k);
+    return '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:' + k + '" aria-label="Change today\u2019s ' + GNAME[k].toLowerCase() + '">' + ring(v, g, cls, 1) + '</button><span class="tx"><b>' + GNAME[k] + '</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:' + k + '">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + g + sv('pen') + '</button></span>' + extra + '</span>' +
+      '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:' + k + '" aria-label="One less ' + one + '"' + (v ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-pb" data-dt="p:' + k + '" aria-label="One more ' + one + '">' + sv('plus') + '</button></span></div>';
+  }
   /* type in today's count (doors knocked or installs), or step it */
   function setV(k) {
-    var d = peek(dk()), v = k === 'doors' ? doors(d) : d.inst || 0;
+    var d = peek(dk()), v = k === 'doors' ? doors(d) : d[k] || 0;
     return '<div class="dt-full"><h2 class="dt-bk"><button type="button" class="dt-back" data-dt="main" aria-label="Back">' + sv('back') + '</button>Today <small>' + GNAME[k] + '</small></h2>' +
       '<form class="dt-step" data-dt-set="' + k + '"><button type="button" class="dt-pb lg" data-dt="sm:' + k + '" aria-label="One less">' + sv('minus') + '</button>' +
       '<input class="dt-num" name="n" type="number" inputmode="numeric" min="0" max="999" value="' + v + '" aria-label="' + GNAME[k] + ' today">' +
@@ -147,7 +155,7 @@
   }
   function setTo(k, n) {
     n = Math.max(0, Math.min(999, Math.round(+n || 0))); var d = day();
-    if (k === 'doors') { d.s = n ? { knocked: n } : {}; } else d.inst = n;   /* (the count you set is the day's count) */
+    if (k === 'doors') { d.s = n ? { knocked: n } : {}; } else if (MAN[k]) d[k] = n;   /* (the count you set is the day's count) */
     save();
   }
   function goalV(k) {
@@ -166,17 +174,17 @@
     var h = '<div class="dt-full"><h2 class="dt-bk"><button type="button" class="dt-back" data-dt="main" aria-label="Back to today">' + sv('back') + '</button>Past days</h2>';
     h += '<div class="dt-days" role="tablist" aria-label="Days">' + days.map(function (k) { var x = peek(k), o = dOf(k);
       return '<button type="button" role="tab" aria-selected="' + (k === sel) + '" data-dt="day:' + k + '"' + (k === sel ? ' class="on"' : '') + '><small>' + (k === dk() ? 'Today' : WD[o.getDay()]) + '</small><b>' + o.getDate() + '</b><span>' +
-        '<i class="' + (doors(x) >= goal(x, 'doors') && doors(x) ? 'g' : '') + '"></i><i class="' + ((x.inst || 0) >= goal(x, 'inst') && x.inst ? 'y' : '') + '"></i></span></button>'; }).join('') + '</div>';
+        '<i class="' + (doors(x) >= goal(x, 'doors') && doors(x) ? 'g' : '') + '"></i><i class="' + ((x.inst || 0) >= goal(x, 'inst') && x.inst ? 'y' : '') + '"></i><i class="' + ((x.upg || 0) >= goal(x, 'upg') && x.upg ? 'u' : '') + '"></i></span></button>'; }).join('') + '</div>';
     h += '<div class="dt-hd"><b>' + WDL[dt.getDay()] + ', ' + MOL[dt.getMonth()] + ' ' + dt.getDate() + '</b>' + (today ? '<em>Live</em>' : '') + '</div>';
     var dn = doors(d);
-    h += '<div class="dt-big h"><div class="dt-tile">' + ring(dn, goal(d, 'doors'), 'g', 1) + '<span class="tx"><b>Doors knocked</b></span></div><div class="dt-tile">' + ring(d.inst || 0, goal(d, 'inst'), 'y', 1) + '<span class="tx"><b>Installs</b><span class="dt-fp">FP+ <i>with Pulse</i></span></span></div></div>';
+    h += '<div class="dt-big h"><div class="dt-tile">' + ring(dn, goal(d, 'doors'), 'g', 1) + '<span class="tx"><b>Doors knocked</b></span></div><div class="dt-tile">' + ring(d.inst || 0, goal(d, 'inst'), 'y', 1) + '<span class="tx"><b>Installs</b><span class="dt-fp">FP+ <i>with Pulse</i></span></span></div><div class="dt-tile">' + ring(d.upg || 0, goal(d, 'upg'), 'u', 1) + '<span class="tx"><b>Upgrades</b></span></div></div>';
     var ids = D.rows.map(function (r) { return r.id; }); Object.keys(d.n || {}).forEach(function (k) { if (ids.indexOf(k) < 0 && d.n[k]) ids.push(k); });
     h += '<div class="dt-sh"><b>Tracked</b></div><div class="dt-rows">' + (ids.length ? ids.map(function (id) { var r = D.rows.filter(function (x) { return x.id === id; })[0], l = r ? r.l : (SUGG.filter(function (s) { return s[0] === id; })[0] || [0, 'Removed counter'])[1];
       return '<div class="dt-row"><span class="l">' + esc(l) + '</span><b>' + ((d.n || {})[id] || 0) + '</b></div>'; }).join('') : '<p class="dt-none">Nothing tracked</p>') + '</div>';
     /* the week so far: Monday to the chosen day */
     var m = new Date(dt); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); var wd = 0, wi = 0;
-    for (var c = new Date(m); c <= dt; c.setDate(c.getDate() + 1)) { var x = peek(dk(c)); wd += doors(x); wi += x.inst || 0; }
-    h += '<div class="dt-wk"><small>Week of ' + MO[m.getMonth()] + ' ' + m.getDate() + '</small><b>' + wd + ' doors · ' + wi + ' install' + (wi === 1 ? '' : 's') + '</b></div>';
+    var wu = 0; for (var c = new Date(m); c <= dt; c.setDate(c.getDate() + 1)) { var x = peek(dk(c)); wd += doors(x); wi += x.inst || 0; wu += x.upg || 0; }
+    h += '<div class="dt-wk"><small>Week of ' + MO[m.getMonth()] + ' ' + m.getDate() + '</small><b>' + wd + ' doors · ' + wi + ' install' + (wi === 1 ? '' : 's') + ' · ' + wu + ' upgrade' + (wu === 1 ? '' : 's') + '</b></div>';
     return h + '</div>';
   }
 
@@ -216,7 +224,7 @@
   }
   function minusPop(b, key) {
     var v = key.split(':'), id = v[1], cur, name;
-    if (v[0] === 's') { cur = peek(dk()).s[id] || 0; name = 'Knock'; } else { cur = id === 'inst' ? peek(dk()).inst || 0 : peek(dk()).n[id] || 0; name = label(id); }
+    if (v[0] === 's') { cur = peek(dk()).s[id] || 0; name = 'Knock'; } else { cur = MAN[id] ? peek(dk())[id] || 0 : peek(dk()).n[id] || 0; name = label(id); }
     vib(10); popAt(b, '<button type="button" data-dtp="' + key + '"' + (cur ? '' : ' disabled') + '>' + sv('minus') + '1 ' + esc(name) + '</button>');
   }
   document.addEventListener('click', function (e) {
