@@ -371,6 +371,51 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def highlights_headlines_same_spot_and_clear(page):
+    """2026-12-11: on iPad portrait the Smart Thermostat's picture covered its Highlights headline and subtitle, and the headline sat
+    lower than on the camera pages. Every product's Highlights headline starts at the same height and left edge (within 6px), and no
+    Thermostat picture covers its headline or subtitle."""
+    spots = {}; pitch(page, 'home', 3000)
+    for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
+        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec');
+          for (let i = 0, y = null; i < 20; i++) { const n = s.getBoundingClientRect().top; if (n === y) break; y = n; await new Promise(r => setTimeout(r, 300)); }   /* the page has stopped scrolling */
+          const t = e => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+          const h = s.querySelector('.dbm-h,h2'); if (!h) return 'no headline'; const o = { h: t(h) };
+          const sub = s.querySelector('#thfS'); if (sub) { o.s = t(sub); const m = s.querySelector('#thfM>.on'); if (m) { const q = m.getBoundingClientRect(); o.m = [q.left, q.top, q.right, q.bottom]; } }
+          return o; }""", lst)
+        if isinstance(r, str): return where + ': ' + r
+        spots[where] = r
+    out = []; h0 = spots['ocp']['h']
+    for k, r in spots.items():
+        if abs(r['h'][1] - h0[1]) > 6 or abs(r['h'][0] - h0[0]) > 8: out.append(f"{k} headline at {round(r['h'][0])},{round(r['h'][1])} (Outdoor Camera's at {round(h0[0])},{round(h0[1])})")
+    t = spots['therm']
+    if 'm' in t:
+        for nm in ('h', 's'):
+            a, m = t[nm], t['m']
+            if a[0] < m[2] and m[0] < a[2] and a[1] < m[3] and m[1] < a[3]: out.append('the Thermostat picture covers its ' + ('headline' if nm == 'h' else 'subtitle'))
+    return '; '.join(out) or None
+
+
+@guard('ipad ipad-portrait iphone')
+def highlights_enlarge_only_on_video_phones(page):
+    """2026-12-11: the enlarge button sat on the Thermostat's still phone picture, half off the phone's screen. It shows only on phones
+    that play a video, sits inside the phone, and a tap outside the enlarged phone shrinks it back."""
+    pitch(page, 'therm/feat', 4000)
+    n = page.evaluate("() => [...document.querySelectorAll('#thfM .hlz')].filter(b => b.offsetWidth && getComputedStyle(b).display !== 'none').length")
+    if n: return 'the Thermostat still pictures show an enlarge button'
+    pitch(page, 'ocp/feat', 4000)
+    r = page.evaluate(r"""async () => { const ph = document.querySelector('#ocmPhone'), b = ph && ph.querySelector('.hlz'); if (!b) return 'no enlarge button on the Outdoor Camera phone';
+      const v = ph.querySelector('video'), p = (v || ph).getBoundingClientRect(), q = b.getBoundingClientRect();
+      if (q.left < p.left || q.right > p.right || q.top < p.top || q.bottom > p.bottom) return 'the enlarge button is not inside the phone screen';
+      b.click(); await new Promise(r => setTimeout(r, 900)); if (!window.__hlz.state()) return 'the enlarge button did not enlarge';
+      const R = ph.getBoundingClientRect(); const x = Math.max(4, R.left - 20) < R.left ? Math.max(4, R.left - 20) : 4, y = innerHeight - 140;
+      const e = document.elementFromPoint(x, y); if (e) e.click(); await new Promise(r => setTimeout(r, 900));
+      return window.__hlz.state() ? 'a tap outside the enlarged phone did not shrink it' : null; }""")
+    return r
+
+
 @guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
