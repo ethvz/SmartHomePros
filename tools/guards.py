@@ -178,6 +178,26 @@ def door_counter_minimize_pill(page):
     return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
 
 
+@guard()
+def door_counter_every_size_has_every_button(page):
+    """2026-12-11 (Ethan): every Door counter tile size (small, medium, large) has the same buttons and numbers: Past days,
+    minimize, the Doors / Installs / Upgrades rings, every tracked counter and Knock, each inside the tile."""
+    out = []
+    for z in ('s', 'm', 'l'):
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(400)
+        page.evaluate("(z) => localStorage.setItem('shpc_wsz', JSON.stringify({ doors: z }))", z)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+        r = page.evaluate("""() => { const s = document.querySelector('#secDoors'); if (!s) return 'no Door counter tile';
+          const R = s.getBoundingClientRect(), have = new Set([...s.querySelectorAll('.wf [data-dt]')].map(b => b.dataset.dt));
+          const want = ['hist', 'min', 'set:doors', 'set:inst', 'set:upg', 's:knocked'].concat(shpcDoors.data().rows.map(r => 'c:' + r.id));
+          const miss = want.filter(k => !have.has(k)); if (miss.length) return 'missing ' + miss.join(', ');
+          for (const b of s.querySelectorAll('.wf [data-dt]')) { if (b.closest('.dt-cl')) continue; const r = b.getBoundingClientRect();
+            if (!r.width || r.left < R.left - 1 || r.right > R.right + 1 || r.top < R.top - 1 || r.bottom > R.bottom + 1) return b.dataset.dt + ' sits outside the tile'; }
+          return null; }""")
+        if r: out.append(z + ': ' + r)
+    return '; '.join(out) or None
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
