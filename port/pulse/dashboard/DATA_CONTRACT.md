@@ -273,6 +273,34 @@ Only admins and up may see who voted.
 - `posts`: that person's posts, newest first, at most 100.
 - `comments`: `[{ id, score, post }]`, at most 2000.
 
+## 7. Personal contacts (Contacts > Customers / Prospects / Recruits)
+
+Table: `personal_contacts` (`schema.snowflake.sql`; Supabase's copy is in `connect/poc/supabase.sql`). Each rep's own
+customers, prospects and recruits: name, phone, email, home address, notes. **Only the owner of a row reads or writes it.**
+Managers, admins and owners do not see other people's contacts.
+
+The page keeps its own copy on the device (`connect/contacts.js`, works offline) and syncs both ways:
+
+**`pcPull(since)`** → the current user's rows, oldest `synced_at` first, at most 1000, only `synced_at > since` (or all of
+them when `since` is null). Include rows with `deleted = true` so other devices remove them too.
+
+**`pcPush(rows)`** → upsert by `id` (the device makes the id, a UUID). For each row:
+- `owner` is always the current user. A row whose `id` belongs to someone else is refused, not overwritten.
+- `kind` is `customer`, `prospect` or `recruit`; `source` is `manual`, `import` or `sale`.
+- Keep `updated_at` as sent (the device's edit time: the page lets the newer edit win). Set `synced_at` to the server's
+  own now on every insert and update. Never change `owner` or `created_at` on an update.
+- Lengths: name 120, phone 40, email 200, address 300, notes 4000, ext_id 80.
+
+**Customers from sales (later, not built yet).** When a sale closes in Vivint's data, insert a row for the rep who sold it:
+`kind = 'customer'`, `source = 'sale'`, `ext_id` = the Vivint account id, name / phone / email / service address from the
+account, `id` = a new UUID, `updated_at = synced_at = now`. Insert once per (`owner`, `ext_id`): if that pair is already
+there, do nothing (the rep may have edited it). Nothing changes in the page: the next `pcPull` brings it to the rep's
+devices, and the card shows a "Sale" tag. Decide with Ethan whether the customer's details are copied in or read live
+from the account.
+
+The address lookup (Use my location) calls OpenStreetMap's public Nominatim from the device. Its policy allows a moderate
+number of users; company-wide, point it at a Vivint geocoder instead (`connect/contacts.js`, search for `nominatim`).
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
