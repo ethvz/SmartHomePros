@@ -3,6 +3,15 @@
 # Runs only when the push touches the bar or the pages that draw it. Installed by `git config core.hooksPath tools/githooks`
 # (tools/git-sync.sh sets it at every session start, so it survives fresh clones and worktrees).
 # Emergency bypass (only if Ethan says so): SHP_SKIP_RAILCHECK=1 git push
+#
+# Also the ship gate: main (the live app) takes pushes only from tools/ship.sh, which sets SHP_SHIP=1 on its own push after the
+# guards and the screenshot check passed. A plain `git push` to main is refused; branches push as before.
+refs=$(cat)
+if [ "$SHP_SHIP" != "1" ] && printf '%s\n' "$refs" | awk '$3 == "refs/heads/main" {f=1} END {exit !f}'; then
+  echo "PUSH BLOCKED: main is the live app and takes pushes only from tools/ship.sh (lock, merge live, guards, screenshot check)." >&2
+  echo "Run: bash tools/ship.sh --expect <screens this change is meant to change>   (or --expect none)" >&2
+  exit 1
+fi
 [ "$SHP_SKIP_RAILCHECK" = "1" ] && exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 0
 PY="$HOME/.shp-sweep/bin/python"; [ -x "$PY" ] || { echo "railcheck: $PY missing, side bar not checked" >&2; exit 0; }
@@ -13,7 +22,7 @@ while read -r lref lsha rref rsha; do
   if [ "$rsha" = "$z" ]; then base=$(git merge-base "$lsha" origin/main 2>/dev/null || echo ""); else base="$rsha"; fi
   if [ -z "$base" ]; then need=1; continue; fi
   git diff --name-only "$base" "$lsha" 2>/dev/null | grep -Eq "$WATCH" && need=1
-done
+done <<< "$refs"
 [ $need = 1 ] || exit 0
 echo "Checking the side bar across the apps (tools/railcheck.py --quick)…" >&2
 if ! "$PY" tools/railcheck.py --quick >&2; then
