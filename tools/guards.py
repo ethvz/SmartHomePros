@@ -144,6 +144,60 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
       return q().querySelector('.on') && q().querySelector('.on').dataset.dt === b.dataset.dt ? null : 'the tapped day was not chosen'; }""")
 
 
+@guard()
+def door_counter_minimize_pill(page):
+    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake).
+    It must close the counter, show the pill inside the open part of the screen (never over the side bar), log a knock with a
+    tap, tuck away at the right edge leaving a tab when dragged there, come back on a tap of the tab, and go away with X."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); window.shpcDoors && shpcDoors.open(); }"); page.wait_for_timeout(900)
+    if not page.query_selector('.wov.on .dt-min'): return 'no minimize button in the open counter'
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(900)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no pill after minimize';
+      if (document.querySelector('.wov.on')) return 'the counter stayed open';
+      const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
+      if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
+      for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      return null; }""")
+    if r: return r
+    n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
+    page.click('.shpn-dpk'); page.wait_for_timeout(300)
+    r = page.evaluate("""(n0) => { const n = +document.querySelector('.shpn-dpk b').textContent; if (n !== n0 + 1) return 'a tap on the pill did not log a knock (' + n0 + ' -> ' + n + ')';
+      const D = shpcDoors.data(), d = new Date(), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return D.days[k] && D.days[k].s.knocked === n ? null : 'the Dashboard counter did not get the knock'; }""", n0)
+    if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); vw = page.viewport_size['width']
+    page.mouse.move(g['x'] + 10, g['y'] + 20); page.mouse.down(); page.mouse.move(g['x'] - 60, g['y'] - 40, steps=6); page.mouse.move(vw + 40, g['y'] - 40, steps=10); page.mouse.up(); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkr')) return 'dragged past the right edge, the pill did not tuck away';
+      const t = p.querySelector('.shpn-dpt').getBoundingClientRect(); return t.width >= 20 && t.right <= innerWidth + 1 && t.left >= innerWidth - 40 ? null : 'no tab at the right edge ' + JSON.stringify(t); }""")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(700)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); const b = p.getBoundingClientRect(); return !p.classList.contains('dk') && b.right <= innerWidth ? null : 'a tap on the tab did not bring the pill back'; }")
+    if r: return r
+    page.click('.shpn-dpx'); page.wait_for_timeout(500)
+    return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
+
+
+@guard()
+def door_counter_every_size_has_every_button(page):
+    """2026-12-11 (Ethan): every Door counter tile size (small, medium, large) has the same buttons and numbers: Past days,
+    minimize, the Doors / Installs / Upgrades rings, every tracked counter and Knock, each inside the tile."""
+    out = []
+    for z in ('s', 'm', 'l'):
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(400)
+        page.evaluate("(z) => localStorage.setItem('shpc_wsz', JSON.stringify({ doors: z }))", z)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+        r = page.evaluate("""() => { const s = document.querySelector('#secDoors'); if (!s) return 'no Door counter tile';
+          const R = s.getBoundingClientRect(), have = new Set([...s.querySelectorAll('.wf [data-dt]')].map(b => b.dataset.dt));
+          const want = ['hist', 'min', 'set:doors', 'set:inst', 'set:upg', 's:knocked'].concat(shpcDoors.data().rows.map(r => 'c:' + r.id));
+          const miss = want.filter(k => !have.has(k)); if (miss.length) return 'missing ' + miss.join(', ');
+          for (const b of s.querySelectorAll('.wf [data-dt]')) { if (b.closest('.dt-cl')) continue; const r = b.getBoundingClientRect();
+            if (!r.width || r.left < R.left - 1 || r.right > R.right + 1 || r.top < R.top - 1 || r.bottom > R.bottom + 1) return b.dataset.dt + ' sits outside the tile'; }
+          return null; }""")
+        if r: out.append(z + ': ' + r)
+    return '; '.join(out) or None
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
@@ -176,6 +230,54 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
               if (!sw.some(b => /Sales Rep|Management Group/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
               return null; }""", [duo, sec])
             if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+@guard('ipad ipad-portrait duo')
+def settings_and_menus_open_beside_the_side_bar(page):
+    """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the
+    Settings sheet's left edge cut off), and with the bar hidden (menu, then photo) the Dashboard's menu jumped to the top right
+    corner. Fast Recruit's header menus (Why Vivint / Experience / Opportunity) opened under the bar or under the opened iPhone
+    Duo's sideways clock / battery column. With the bar shown and hidden, the Dashboard menu must open 10px right of the bar, the
+    same as in Fast Recruit, its Settings sheet must start right of the bar, and every Fast Recruit header menu stays between the
+    bar and the right edge (left of that column on the Duo)."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        pos = {}
+        for app in ('index.html?pick&art', 'recruit/index.html?art'):
+            page.goto(sweep.BASE + app); page.wait_for_timeout(3500)
+            if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+            page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(1600)
+            r = page.evaluate("""() => { const e = document.querySelector('.shpn-emb.on'), d = e ? e.contentDocument : document, m = d && d.querySelector('.gmenu.on');
+              const rl = document.querySelector('.shpn-rail'); if (!m || !rl) return 'Settings did not open';
+              const ox = e ? e.getBoundingClientRect().left : 0, q = m.getBoundingClientRect(), rr = rl.getBoundingClientRect().right;
+              if (rr < 10) return 'the side bar went away while Settings was open';
+              return [Math.round(q.left + ox - rr), Math.round(q.bottom)]; }""")
+            if isinstance(r, str): return app.split('?')[0] + ': ' + r + tag
+            pos[app] = r
+        a, b = pos.values()
+        if a[0] != 10 or b[0] != 10: return 'Settings menu is %dpx (Dashboard) / %dpx (Fast Recruit) from the bar, not 10%s' % (a[0], b[0], tag)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
+        if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+        page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(900)
+        page.evaluate("() => document.querySelector('.gmenu [data-m=settings]').click()"); page.wait_for_timeout(1200)
+        r = page.evaluate("""() => { const s = document.querySelector('.sheet.on'); if (!s) return 'the Settings sheet did not open';
+          const p = [...s.children].find(x => x.getBoundingClientRect().width > 200 && !x.classList.contains('scrim')), rr = document.querySelector('.shpn-rail').getBoundingClientRect().right;
+          return p && p.getBoundingClientRect().left < rr + 4 ? 'the Settings sheet starts under the side bar' : null; }""")
+        if r: return 'Dashboard: ' + r + tag
+        page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(4000)
+        r = page.evaluate("""async (duo) => { const hs = [...document.querySelectorAll('.layer .board p.hot')].filter(p => p.querySelector('.hchev') && p.getBoundingClientRect().width > 0);
+          if (hs.length < 3) return 'header menus not found'; const out = [];
+          for (const el of hs) { el.querySelector('.hchev').click(); await new Promise(r => setTimeout(r, 700));
+            const m = document.querySelector('.pmenu.on'); if (!m) continue; const q = m.getBoundingClientRect(), rl = document.querySelector('.shpn-rail'), rr = rl ? rl.getBoundingClientRect().right : 0;
+            const nm = el.textContent.trim();
+            if (q.left < rr + 4) out.push(nm + ' menu runs under the side bar'); if (q.right > innerWidth - 4) out.push(nm + ' menu runs off the right edge');
+            if (duo && q.right > innerWidth - 84) out.push(nm + ' menu sits under the clock / battery column'); if (q.bottom > innerHeight) out.push(nm + ' menu runs off the bottom');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 400)); }
+          return out.join('; ') || null; }""", duo)
+        if r: return 'Fast Recruit: ' + r + tag
     return None
 
 

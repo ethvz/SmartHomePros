@@ -942,3 +942,39 @@ html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--sh
 @media (orientation: portrait) { html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376) - 22px * var(--shpn-rz, 1))); } }
 /* Fast Pitch with the bar open, upright: its stage is narrower, so its footer row (#bar) is moved onto the same line (--fpBarY, its fit()) */
 html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
+
+/* The Door counter, minimized (nav/shpnav.js pillMake): a pill floating over every app. Handle | doors today (tap = knock) | expand | X.
+   Moved by its handle; tucked past the left or right edge it leaves only a tab (.dk). Under the frame, menus and the side bar. */
+.shpn-dpill { position: fixed; top: 0; left: 0; z-index: 99987; display: flex; align-items: center; gap: 4px; height: 56px; box-sizing: border-box; padding: 0 8px 0 2px;
+  border-radius: 28px; background: rgba(17, 17, 17, .94); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55), 0 0 22px rgba(5, 229, 175, .12); color: #fff; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; opacity: 0; scale: .86; transition: opacity .2s, scale .2s; }
+.shpn-dpill.in { opacity: 1; scale: 1; }
+.shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
+.shpn-dpill.drag { scale: 1.04; box-shadow: 0 22px 44px rgba(0, 0, 0, .6), 0 0 26px rgba(5, 229, 175, .2); }
+.shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shpn-dpg { display: grid; place-items: center; width: 30px; height: 56px; cursor: grab; touch-action: none; }
+.shpn-dpg svg { width: 11px; height: 18px; fill: rgba(255, 255, 255, .5); }
+.shpn-dpill.drag .shpn-dpg { cursor: grabbing; }
+.shpn-dpg i, .shpn-dpt i { display: none; }
+.shpn-dpk { position: relative; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px 0 10px; border-radius: 22px !important; background: rgba(5, 229, 175, .14) !important; transition: transform .12s, background .15s; }
+.shpn-dpk:active { transform: scale(.94); background: rgba(5, 229, 175, .24) !important; }
+.shpn-dpk svg { width: 22px; height: 22px; fill: none; stroke: rgb(5, 229, 175); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-dpk b { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 1ch; }
+.shpn-dpk small { font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, .5); }
+.shpn-dpill.hit .shpn-dpk b { color: rgb(5, 229, 175); }
+.shpn-dpk em { position: absolute; left: 50%; top: 0; font-style: normal; font-size: 15px; font-weight: 700; color: rgb(5, 229, 175); opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
+.shpn-dpk em.go { animation: shpnDpUp .7s ease-out; }
+@keyframes shpnDpUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+.shpn-dpe, .shpn-dpx { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% !important; background: rgba(255, 255, 255, .1) !important; transition: transform .12s, background .15s; }
+.shpn-dpe { margin-left: 4px; }
+.shpn-dpe:active, .shpn-dpx:active { transform: scale(.9); background: rgba(255, 255, 255, .2) !important; }
+.shpn-dpe svg, .shpn-dpx svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* tucked away: only a tab shows at the edge (drag it out, or tap it) */
+.shpn-dpt { display: none; }
+.shpn-dpill.dk > :not(.shpn-dpt) { visibility: hidden; }
+.shpn-dpill.dk .shpn-dpt { display: block; position: absolute; top: 0; bottom: 0; width: 26px; cursor: grab; touch-action: none; }
+.shpn-dpill.dkr .shpn-dpt { left: 0; } .shpn-dpill.dkl .shpn-dpt { right: 0; }
+.shpn-dpill.dk .shpn-dpt::after { content: ''; position: absolute; top: 17px; bottom: 17px; left: 11px; width: 4px; border-radius: 2px; background: rgb(5, 229, 175); }
+.shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpk em.go { transition: none; animation: none; } }
