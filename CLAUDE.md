@@ -17,6 +17,8 @@ Check the branch first (`git rev-parse --abbrev-ref HEAD`). On `dev` (the worktr
 - Never push, never merge into main, never publish the artifact, no What's New entry, no `sw.js` bump, until Ethan says to ship it.
   Committing on `dev` locally is fine. `tools/git-sync.sh` brings GitHub's main into dev at each session start and each new
   message and never pushes; the artifact Stop hook skips dev.
+  On GitHub, `.github/workflows/dev-keep-up.yml` merges main into dev after every push to main (build-written files take main's
+  copy; any other conflict leaves dev alone and opens one issue). It never pushes to main.
 - Preview locally from the worktree (its own `python3 -m http.server` port, not 8766 if that is taken).
 - To ship on request: from the main checkout, `git merge dev`, then the usual routine (build, sw bump, artifact, push, live check).
 On `main` everything ships and auto-pushes as described below.
@@ -171,7 +173,8 @@ On `main` everything ships and auto-pushes as described below.
   those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
   Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
-- `port/pulse/` - kit for moving the app into Pulse (Snowflake, built with Coco), one part at a time; the Dashboard first. The page goes over
+- `port/pulse/` - kit for moving the app onto Snowflake (built with Coco), one part at a time; the Dashboard first. Since 2026-12-11 it is its own
+  app, "SmartHome Pros", in its own repo (D2H_PROS_APP) as its own SPCS service behind Snowflake/Okta sign-in, not inside Pulse (the Pulse tile still links out). The page goes over
   unchanged and Coco writes only `shp-backend.js` (`window.SHPBackend`: when present, `SHPData`, `SHPPrefs`, `SHPTrack` and `SHPFeedback` use it
   instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
   `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).

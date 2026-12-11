@@ -1,13 +1,13 @@
 # Dashboard acceptance checklist
 
-The port is done only when every line here passes. Check each one in Pulse, at the three sizes (iPad landscape 1180×820,
+The port is done only when every line here passes. Check each one in SmartHome Pros (the SPCS service), at the three sizes (iPad landscape 1180×820,
 iPad portrait 820×1180, iPhone 390×844), and compare against the screenshots in `reference/`. Report each line as
 pass or fail, with a screenshot for every fail.
 
 ## A. Nothing changed on the way in (Phase 1)
 - [ ] Every file under `app/` has the SHA-256 listed in `MANIFEST.json`. The one exception is `app/shp-backend.js`,
   which is new. Run the check script in COCO_PROMPT.md and paste its output.
-- [ ] Pulse serves `app/index.html` with its folders exactly as laid out: `connect/`, `nav/`, `pitch/assets/`, `recruit/`.
+- [ ] The SPCS service serves `app/index.html` with its folders exactly as laid out: `connect/`, `nav/`, `pitch/assets/`, `recruit/`.
 - [ ] The browser console shows no errors on load, and the network tab shows no 404s.
 - [ ] The text is in Vivint Sans, not a system font (check the "g" and "y" against `reference/`).
 - [ ] At each of the three sizes it matches `reference/`: side bar, tiles, widgets, stories, background photo.
@@ -17,11 +17,11 @@ pass or fail, with a screenshot for every fail.
   no blank panel, and no "refused to connect".
 - [ ] A setting changed in Settings (for example Dashboard look: Light) is still set after a reload.
 
-## B. Signed in as the Pulse user (Phase 2)
+## B. Signed in as the SmartHome Pros user (Phase 2)
 - [ ] Opening the Dashboard shows no sign-in or sign-up screen.
 - [ ] Your name, role and photo appear. Account settings has Name, Phone, Badge ID and photo, but no Email, no Password
   and no Sign out.
-- [ ] A brand-new Pulse user gets a `profiles` row on their first visit, with their division and role from Vivint's
+- [ ] A brand-new SmartHome Pros user gets a `profiles` row on their first visit, with their division and role from Vivint's
   records: a sales rep is `rep`, and someone with a manager title in `role_map` is `manager` in their division.
 - [ ] Change a test person's title or division in the source data (or use a test row): after a reload of the Dashboard,
   their role and division follow.

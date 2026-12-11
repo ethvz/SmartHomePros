@@ -7,7 +7,8 @@ it should look.
 
 The page under `app/` is already finished. It is plain HTML, CSS and JavaScript with no build step and no framework. It
 does not need to be rebuilt in another framework: doing that is what broke the first Pulse port. The job is to **serve
-it as it is** and **connect its data to Snowflake** through `app/shp-backend.js`.
+it as it is**, from the `D2H_PROS_APP` repo as its own Snowpark Container Service (SPCS) called SmartHome Pros, and
+**connect its data to Snowflake** through `app/shp-backend.js`. It is its own app, not part of Pulse.
 
 ## What is on screen
 
@@ -51,8 +52,8 @@ it as it is** and **connect its data to Snowflake** through `app/shp-backend.js`
 5. **Storage on the device.**
    - The page keeps settings and caches in `localStorage` (keys starting `shpc_`, `shpd_`, `shp_`, `shpn_`, `shpt_`,
      `shpf_`) and `sessionStorage` (`shpn_trail`).
-   - Pulse must serve the page from **one fixed origin**, so these persist between visits.
-   - If Pulse can only host the page in a sandboxed iframe without storage, the page still works, but settings reset on
+   - The SPCS service must serve the page from **one fixed origin**, so these persist between visits.
+   - If the service can only host the page in a sandboxed iframe without storage, the page still works, but settings reset on
      every visit. Say so before going that way.
 6. **Frames.**
    - The page opens some panels by loading itself in an iframe (`index.html?embed=calls|cal|ann|settings|account|forum`)
@@ -62,16 +63,16 @@ it as it is** and **connect its data to Snowflake** through `app/shp-backend.js`
 7. **Roles.** What a person sees depends on `role` (rep, manager, admin, owner) and `division`. See DATA_CONTRACT.md.
    The founding owner can preview the app as each role from Account settings.
 8. **Sign-in.**
-   - In Pulse, people are already signed in, so the Dashboard's own sign-in, sign-up, email, password and sign-out
+   - In SmartHome Pros, people are already signed in (Snowflake / Okta, through the SPCS ingress), so the Dashboard's own sign-in, sign-up, email, password and sign-out
      screens never show.
    - `SHPBackend.sso = true` and `restore()` returning the person's row do this. Nothing else in the page needs
      changing.
 9. **Links out.**
    - The Pulse tile opens https://pulse.vivint.com.
    - Fast Pitch and Fast Recruit open the live apps on GitHub Pages for now (the redirect files in `app/pitch/` and
-     `app/recruit/`); they move into Pulse in later phases.
+     `app/recruit/`); they move to Snowflake in later phases.
    - Conveyour, Jira, buyouts, Outlook and Google Calendar links open in a new tab (Conveyour's tile included).
-10. **Offline.** Offline downloads and the service worker are GitHub Pages features and are left out in Pulse. The
+10. **Offline.** Offline downloads and the service worker are GitHub Pages features and are left out in SmartHome Pros. The
     Downloads rows in Settings show "not saved" and that is fine.
 
 ## Out of scope for this phase

@@ -1,6 +1,6 @@
 # Prompts for Coco (Snowflake Cortex Code)
 
-Give Coco the kit folder first: upload `smart-home-pros-dashboard.zip` into the Pulse workspace and unzip it. Then
+Give Coco the kit folder first: upload `smart-home-pros-dashboard.zip` into the `D2H_PROS_APP` repo / Coco workspace and unzip it. Then
 paste **Prompt 0**. After that, paste **one phase at a time**, and only move on once Coco's report for that phase passes
 its checklist. Small steps are the point: last time the whole app went over in one go, and things broke without anyone
 seeing where.
@@ -10,7 +10,9 @@ seeing where.
 ## Prompt 0: the ground rules (paste first, once)
 
 ```
-You are moving the Smart Home Pros Dashboard into Pulse. The kit is in the folder smart-home-pros-dashboard/:
+You are setting up the Smart Home Pros Dashboard as its own app, SmartHome Pros, served from the D2H_PROS_APP repo
+as its own Snowpark Container Service (SPCS) behind Snowflake/Okta sign-in. It is not part of Pulse. The kit is in the
+folder smart-home-pros-dashboard/:
 
 - app/                     the finished web page (plain HTML/CSS/JS, no build step, no framework). It already works.
 - MANIFEST.json            the SHA-256 of every file in app/, so we can prove nothing changed
@@ -32,10 +34,11 @@ Hard rules, for every phase:
    files by relative paths like connect/poc/shp-data.js and pitch/assets/fonts/VivintSans-Bold.woff.
 3. The page must be allowed to: run its inline <script> and <style> blocks; use localStorage and sessionStorage;
    load itself in a same-origin iframe (index.html?embed=...) and postMessage with it; open links in new tabs.
-   If Pulse's hosting blocks any of these (CSP, sandbox, iframe), stop and tell me which one before working around it.
+   If the service's setup blocks any of these (CSP, sandbox, iframe), stop and tell me which one before working around it.
 4. All data goes through window.SHPBackend in app/shp-backend.js, exactly as DATA_CONTRACT.md describes. Every
    access rule in DATA_CONTRACT.md is enforced on the server (stored procedures / API / row access policies) using
-   the Pulse session's real user, never an id sent by the page.
+   the real user signed in to SmartHome Pros (from the SPCS ingress, e.g. Sf-Context-Current-User), never an id sent
+   by the page.
 5. Work one phase at a time. At the end of each phase, report: what you built, which files you created or changed
    (outside app/: list them; inside app/: only shp-backend.js), the output of the manifest check below, and each
    ACCEPTANCE.md line for that phase as pass or fail, with a screenshot for every fail. Then stop and wait for me.
@@ -56,31 +59,34 @@ Reply only with "Ready", plus any question you have after reading the documents.
 
 ---
 
-## Phase 0: look at how Pulse is built, and change nothing
+## Phase 0: confirm the SPCS setup and the data, and change nothing
 
 ```
 Phase 0. Change nothing yet. Tell me:
-1. How pulse.vivint.com is served today: Streamlit in Snowflake, Snowpark Container Services (a container with
-   its own web server), a Native App, or something else. Show me where you saw it.
-2. Pulse signs people in with Okta. Show how a page in Pulse learns who is signed in (for example the
-   Sf-Context-Current-User header on SPCS ingress, or st.user in Streamlit), and what stable id and Vivint email it
-   gives for a person. That id becomes profiles.id; the email (lower case) is how existing accounts are matched.
-3. Where Pulse's Vivint employee data is (table and columns) for each person: job title or job code, sales division
-   (Evolution, Puma, Coalition, Triumph, or none = Corporate), badge or employee number, phone, and whether they still
-   work at Vivint. Then list every distinct job title in sales with a head count, and draft role_map (title -> rep or
-   manager) as described in DATA_CONTRACT.md, "Roles and divisions come from Vivint", for Ethan to confirm.
-4. Your plan to serve app/ as plain static files from one origin under Pulse's sign-in (see the hosting notes at the
-   end of COCO_PROMPT.md), and to add small API routes beside it for shp-backend.js to call.
-5. Anything in Pulse's hosting that would block rule 3 of my ground rules (CSP, iframe sandbox, storage).
+1. The SPCS setup for this new service in the D2H_PROS_APP repo: which database, schema, compute pool, image
+   repository and role it will use, how its public endpoint gets Snowflake/Okta sign-in, and what URL people will open.
+   Show me where you checked each one, and flag anything that needs an admin to create or grant.
+2. How the service learns who is signed in: the exact header the SPCS ingress sends (for example
+   Sf-Context-Current-User), and what stable id and Vivint email it gives for a person. That id becomes profiles.id;
+   the email (lower case) is how existing accounts are matched.
+3. Where Vivint's employee data is in Snowflake (the same tables Pulse reads: database, schema, table and columns) for
+   each person: job title or job code, sales division (Evolution, Puma, Coalition, Triumph, or none = Corporate), badge
+   or employee number, phone, and whether they still work at Vivint, and whether this service's role can read them.
+   Then list every distinct job title in sales with a head count, and draft role_map (title -> rep or manager) as
+   described in DATA_CONTRACT.md, "Roles and divisions come from Vivint", for Ethan to confirm.
+4. Your plan to serve app/ as plain static files from the service's one origin (see the hosting notes at the end of
+   COCO_PROMPT.md), and to add small API routes beside it for shp-backend.js to call.
+5. Anything in the SPCS setup that would block rule 3 of my ground rules (CSP, iframe sandbox, storage).
 Wait for my OK before Phase 1.
 ```
 
 ## Phase 1: serve the page unchanged, in demo mode
 
 ```
-Phase 1. Serve app/ inside Pulse exactly as it is, under Pulse's sign-in, at a path such as /smart-home-pros/.
+Phase 1. Serve app/ exactly as it is from the D2H_PROS_APP repo as its own SPCS service, behind Snowflake/Okta
+sign-in, at the root of the service's endpoint.
 Do NOT create app/shp-backend.js yet: without it the page runs in its built-in demo mode, keeping data in the
-browser. Open it as /smart-home-pros/index.html?pick&art (?art signs the demo in as an owner, so every screen can
+browser. Open it as <service URL>/index.html?pick&art (?art signs the demo in as an owner, so every screen can
 be checked). Then go through ACCEPTANCE.md section A at iPad landscape 1180x820, iPad portrait 820x1180 and iPhone
 390x844, and compare against reference/. Report as in rule 5, then stop.
 ```
@@ -89,13 +95,13 @@ be checked). Then go through ACCEPTANCE.md section A at iPad landscape 1180x820,
 
 ```
 Phase 2. Create the profiles and role_map tables from schema.snowflake.sql (role_map filled with the mapping Ethan
-confirmed after Phase 0) (adapting database, schema and role names to Pulse,
-not column names). Seed the founding owner (Ethan) with the id Pulse gives his sign-in; I will confirm which
+confirmed after Phase 0) (adapting database, schema and role names to the new app,
+not column names). Seed the founding owner (Ethan) with the id the SPCS ingress gives his sign-in; I will confirm which
 account. Create app/shp-backend.js from shp-backend.template.js and connect ONLY section 1 (restore, rows, update),
 with the server API behind it enforcing every rule in DATA_CONTRACT.md section 1, including roles and divisions
-taken from Vivint's records on every visit. Leave every other method as it is
+taken from Vivint's employee data in Snowflake on every visit. Leave every other method as it is
 in the template: they reject with "... is not connected to Pulse yet", which is expected for now.
-Open /smart-home-pros/index.html?pick (no ?art now) and run ACCEPTANCE.md section B. Report, then stop.
+Open <service URL>/index.html?pick (no ?art now) and run ACCEPTANCE.md section B. Report, then stop.
 ```
 
 ## Phase 3: connect one data area at a time
@@ -137,21 +143,17 @@ however small.
 
 ## Hosting notes, for Phase 0
 
-- **Recommended: Snowpark Container Services (SPCS).**
+- **The plan: its own Snowpark Container Services (SPCS) service, from the `D2H_PROS_APP` repo.**
   - A small container serves `app/` as static files, plus the `/api/shp/<op>` routes the template's `call()` expects,
-    all behind Pulse's Snowflake sign-in.
-  - The ingress tells the server who is signed in; Coco should confirm the exact header in Pulse's setup.
+    all on the service's one public endpoint, behind Snowflake / Okta sign-in.
+  - The ingress tells the server who is signed in (for example the `Sf-Context-Current-User` header); Coco confirms the
+    exact header in Phase 0.
   - The API runs the SQL as that user, or as a service role that applies the rules for that user.
+  - Vivint's employee data is read from the same Snowflake tables Pulse reads; the service needs read access to them.
   - The page needs nothing else.
-- **If Pulse is Streamlit in Snowflake.**
-  - `st.components.v1.html()` puts a page into a sandboxed iframe as one string. The page's ~600 separate files (fonts,
-    images, scripts, its own iframes) will not load that way.
-  - Do not try to squeeze the page into one HTML string, and do not rebuild it in Streamlit widgets. Rebuilding is what
-    broke the first port.
-  - Instead, serve `app/` from an SPCS service (or another static host behind Vivint sign-in), and have the Streamlit
-    page link to or embed that URL.
-  - Ask before deciding.
-- **Whichever way:**
-  - `shp-backend.js`'s `call(op, args)` is the only place that knows the transport. Change only its body if Pulse needs
-    a different URL or auth header.
+- **Pulse is not involved.** It stays its own app; the Dashboard's Pulse tile just links to https://pulse.vivint.com.
+  Do not embed the Dashboard in Pulse or Pulse in the Dashboard.
+- **Whichever details Phase 0 finds:**
+  - `shp-backend.js`'s `call(op, args)` is the only place that knows the transport. Change only its body if the service
+    needs a different URL or auth header.
   - Same origin for the page and its API avoids CORS, and keeps `localStorage` working.

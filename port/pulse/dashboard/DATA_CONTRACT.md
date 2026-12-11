@@ -5,8 +5,8 @@ Every read and write in the Dashboard goes through one object, `window.SHPBacken
 enforce. The page also hides buttons by role, but that is only for looks: a rule that is not enforced on the server is
 broken.
 
-Tables are in `schema.snowflake.sql`. "Current user" means the person signed in to Pulse, as Snowflake knows them, never
-an id the page sends.
+Tables are in `schema.snowflake.sql`. "Current user" means the person signed in to SmartHome Pros, as Snowflake knows them (identity from the SPCS ingress,
+e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 
 ## Roles and divisions
 
@@ -21,29 +21,29 @@ Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `c
 
 ### Roles and divisions come from Vivint
 
-Pulse can read Vivint's own employee data, so people are not sorted by hand.
+Vivint's employee data is in Snowflake (the same tables Pulse reads), so people are not sorted by hand.
 - **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
   `corporate`.
 - **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
   table matches Vivint job titles (or job codes) to `rep` or `manager`, for example field sales reps → `rep`, and
-  team leads, regional and division managers → `manager`. Coco drafts it from the titles Pulse actually has, and Ethan
+  team leads, regional and division managers → `manager`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
   confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
 - **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
   saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
 - The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
-- `disabled` stays the app's own switch. Also treat someone who has left Vivint, per Pulse's records, as `disabled`.
+- `disabled` stays the app's own switch. Also treat someone who has left Vivint, per Vivint's employee data in Snowflake, as `disabled`.
 The founding owner is Ethan. Seed his `profiles` row with `role = 'owner'`, `promoted = false`. That row always stays
 owner and is never disabled.
 
 ## 1. Identity and people
 
-**`restore()` → profiles row.** Returns the current user's row. Pulse signs people in with Okta, so:
-- `profiles.id` is the person's stable Okta-backed identity in Pulse (the Snowflake user/login name or Okta user id,
-  whichever Pulse reliably has), never something the page sends.
+**`restore()` → profiles row.** Returns the current user's row. SmartHome Pros signs people in with Snowflake / Okta, so:
+- `profiles.id` is the person's stable Okta-backed identity from the SPCS ingress (the Snowflake user/login name or Okta
+  user id, whichever the ingress reliably gives), never something the page sends.
 - `profiles.email` is their Vivint email from Okta, lower case. The current app only allows Vivint emails
   (`@vivint.com`, `@smarthomepros.com`), so existing accounts match Okta people by email.
 - On a first visit, create the row. Fill in `name`, `email`, `phone`, `badge`, `division` and `role` from Vivint's own
-  records in Pulse (see **Roles and divisions come from Vivint** below). Only if Pulse has no record for the person:
+  employee data in Snowflake (see **Roles and divisions come from Vivint** below). Only if there is no record for the person:
   `role = 'rep'`, `division = 'corporate'`, the rest `''`.
 - On **every** visit, refresh `division` and the Vivint-based role from Vivint's records, so a promotion or transfer at
   Vivint shows up the next time the person opens the Dashboard.
@@ -73,7 +73,7 @@ owner and is never disabled.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
 
-**Not used in Pulse:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
+**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
 `setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
 `sso: true` hides email, password and sign-out in the page.
 
@@ -274,5 +274,5 @@ Only admins and up may see who voted.
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
-messages from the old server must never be shown in Pulse: anything mentioning `supabase.sql`, "database update",
+messages from the old server must never be shown in SmartHome Pros: anything mentioning `supabase.sql`, "database update",
 "schema cache" or "PGRST".

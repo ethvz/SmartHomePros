@@ -1,0 +1,61 @@
+# Keeps the dev branch (concept work, CLAUDE.md "Dev branch") up to date with main.
+# Every push to main is merged into dev. It never pushes to main, never force-pushes, and never rewrites dev's history.
+# Files the build writes (Fast Recruit's built page, offline lists, sw.js versions, the artifact manifest) take main's copy
+# when both sides changed them. Any other conflict leaves dev as it was and opens one GitHub issue that lists the files.
+name: Keep dev up to date with main
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: dev-keep-up
+  cancel-in-progress: false
+permissions:
+  contents: write
+  issues: write
+jobs:
+  merge-main-into-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Merge main into dev
+        id: merge
+        run: |
+          set -u
+          git config user.name "dev keep-up"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main
+          if git merge-base --is-ancestor origin/main HEAD; then echo "dev already has everything on main."; echo "result=same" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git merge --no-edit origin/main -m "Keep dev up to date with main"; then echo "result=merged" >> "$GITHUB_OUTPUT"; exit 0; fi
+          GEN='^(recruit/index\.html|recruit/proto\.json|recruit/sw\.js|pitch/offline\.json|sw\.js|\.claude/artifact-manifest\.txt)$'
+          bad=$(git diff --name-only --diff-filter=U | grep -vE "$GEN" || true)
+          if [ -n "$bad" ]; then
+            git merge --abort
+            { echo "files<<EOF"; echo "$bad"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+            echo "result=conflict" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for f in $(git diff --name-only --diff-filter=U); do git checkout --theirs -- "$f"; git add -- "$f"; done
+          git commit -q --no-edit
+          echo "result=merged" >> "$GITHUB_OUTPUT"
+      - name: Push dev
+        if: steps.merge.outputs.result == 'merged'
+        run: git push origin HEAD:dev
+      - name: Flag a conflict
+        if: steps.merge.outputs.result == 'conflict'
+        uses: actions/github-script@v7
+        env:
+          FILES: ${{ steps.merge.outputs.files }}
+        with:
+          script: |
+            const title = 'dev could not keep up with main (merge conflict)';
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 });
+            const body = 'main changed the same lines as unreleased work on dev, so dev was left as it was (nothing was overwritten).\n\n' +
+              'Files:\n' + process.env.FILES.split('\n').filter(Boolean).map(f => '- `' + f + '`').join('\n') +
+              '\n\nTo fix: merge main into dev by hand, keep both changes, and push dev. The next push to main tries again.\n\nmain commit: ' + context.sha;
+            const had = open.find(i => i.title === title && !i.pull_request);
+            if (had) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: had.number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body });
+            core.setFailed('merge conflict between main and dev: ' + process.env.FILES.replace(/\n/g, ', '));
