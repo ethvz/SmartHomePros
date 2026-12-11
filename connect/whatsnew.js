@@ -3,9 +3,10 @@
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
+     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door tracker), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'Door tracker', s: 'Log every door with a tap: knock statuses, door and install goals, your own counters, and Past days to look back. It sits first on the Dashboard and on the side bar, over any app.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Pinch back to Home', s: 'In Fast Recruit, pinch in on any page to jump back to the Fast Recruit home screen. Pinch in again there for the Dashboard.', go: 'recruit:opportunity' },
   { d: '2026-12-11', t: 'Opportunity comes alive', s: 'Every Opportunity section now has a silent video of reps in the field behind it. It stays put while you swipe and fades to the next clip when you land.', go: 'recruit:opportunity' },
   { d: '2026-12-10', t: 'Hear an alarm play out', s: 'Smart Hub > Modes > Alarm has a Demo pill: the alarm goes off, a monitoring agent talks over it, then police sirens get closer.', go: 'pitch:hub/modes' },

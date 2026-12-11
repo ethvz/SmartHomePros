@@ -73,6 +73,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=4">
 <link rel="stylesheet" href="connect/forum.css?v=4">
+<link rel="stylesheet" href="connect/doors.css?v=1">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -251,8 +252,6 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 .sec h2, .wx h2 { margin: 0 0 12px; font-size: clamp(18px, 2.3vmin, 22px); font-weight: 700; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 10px; }
 .sec h2 small, .wx h2 small { font-size: 14px; font-weight: 400; color: rgba(255,255,255,.5); }
 
-/* quick links */
-.links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .lk { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 60px; border: 0; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: none; text-align: left; cursor: pointer; transition: background .2s, transform .25s var(--ease); }
 @media (hover: hover) { .lk:hover { background: rgba(255,255,255,.1); } } .lk:active { transform: scale(.97); background: rgba(255,255,255,.12); }
 .lk .li { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background: rgba(var(--g), .14); }
@@ -429,26 +428,10 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .fb svg { width: 26px; height: 26px; flex: none; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .fb b { display: block; font-size: 16px; font-weight: 500; } .fb small { display: block; font-size: 13px; color: rgba(255,255,255,.55); margin-top: 2px; }
 
-/* ---- category drawer ---- */
-.drawer { position: fixed; inset: 0; z-index: 35; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); visibility: hidden; }
-.drawer .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; }
-.drawer .pn { position: relative; width: min(520px, 100%); max-height: 100%; overflow: auto; border-radius: 28px; padding: 22px 18px 14px; background: rgba(26,30,33,.86); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .25s, transform .45s var(--ease); }
-.drawer.on { visibility: visible; } .drawer.on .scrim { opacity: 1; } .drawer.on .pn { opacity: 1; transform: none; }
-.drawer .hd { display: flex; align-items: center; gap: 12px; padding: 0 4px 12px; }
-.drawer .hd .li { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--g), .16); }
-.drawer .hd .li svg { width: 22px; height: 22px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.drawer h3 { margin: 0; flex: 1; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-.drawer .x, .story .x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .3s var(--ease); }
-.drawer .x:active, .story .x:active, .evp .x:active { transform: scale(.9); background: rgba(255,255,255,.2); }
-.drawer .x svg, .story .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.drawer .rows { border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
-.drawer .rw { width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 16px; border: 0; background: none; text-align: left; font-size: 17px; cursor: pointer; transition: background .2s; }
-.drawer .rw + .rw { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
-@media (hover: hover) { .drawer .rw:hover { background: rgba(255,255,255,.05); } } .drawer .rw:active { background: rgba(255,255,255,.1); }
-.drawer .rw span { flex: 1; }
-.drawer .rw svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-@media (orientation: landscape) and (max-height: 500px) { .drawer { padding-top: calc(var(--sat) + 12px); padding-bottom: calc(var(--sab) + 12px); } .drawer .pn { padding-top: 14px; } .drawer .hd { padding-bottom: 8px; } .drawer .rw { padding-top: 11px; padding-bottom: 11px; } }   /* phone landscape: six links fit without scrolling */
-@media (max-width: 600px) { .drawer { align-items: flex-end; padding: 0; } .drawer .pn { width: 100%; border-radius: 28px 28px 0 0; padding-bottom: calc(var(--sab) + 18px); transform: translateY(100%); } }
+/* ---- close buttons (story viewer, event card) ---- */
+.story .x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .3s var(--ease); }
+.story .x:active, .evp .x:active { transform: scale(.9); background: rgba(255,255,255,.2); }
+.story .x svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 
 /* ---- story viewer: each announcement full screen ---- */
 .story { position: fixed; inset: 0; z-index: 50; visibility: hidden; background: #000; opacity: 0; transition: opacity .25s, visibility 0s .3s; }
@@ -578,7 +561,6 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
   .card .nm { font-size: 21px; }
   .card .go { display: none; }
   .card .last { top: auto; bottom: auto; top: 14px; padding: 0 8px; font-size: 11px; height: 22px; }
-  .links { grid-template-columns: 1fr 1fr; }
   .lk .lt small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -759,20 +741,6 @@ body.wedit .wg > .wx { pointer-events: none; }
 .wrz { position: absolute; z-index: 4; right: -4px; bottom: -4px; width: 52px; height: 52px; display: grid; place-items: center; touch-action: none; cursor: nwse-resize; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--ease); }
 .wrz svg { width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 1px 4px rgba(0,0,0,.55)); }
 .wg.rsz .wrz { transform: scale(1.15); } .wg.rsz .wrz svg { stroke: rgb(var(--g)); }
-/* faces: quick links */
-.lgd { flex: 1; min-height: 0; display: grid; gap: clamp(6px, 3cqmin, 10px); margin-top: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
-.wg[data-sz="m"] .lgd { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.wq { min-width: 0; min-height: 0; padding: 4px; border: 0; border-radius: clamp(12px, 6cqmin, 18px); background: rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 2.4cqmin, 8px); text-align: center; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
-.wq:active { transform: scale(.94); background: rgba(255,255,255,.12); }
-.wq .li { width: clamp(26px, 17cqmin, 46px); height: clamp(26px, 17cqmin, 46px); flex: none; border-radius: 30%; display: grid; place-items: center; background: rgba(var(--g), .15); }
-.wq .li svg { width: 56%; height: 56%; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.wq .tx { display: block; min-width: 0; max-width: 100%; }
-.wq b { display: block; font-size: clamp(10.5px, 5.4cqmin, 14px); font-weight: 500; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wq small { display: none; }
-.wg[data-sz="l"] .wq { flex-direction: row; justify-content: flex-start; gap: clamp(8px, 3cqmin, 14px); padding: 0 clamp(10px, 3cqmin, 16px); text-align: left; }
-.wg[data-sz="l"] .wq .li { width: clamp(32px, 9cqmin, 46px); height: clamp(32px, 9cqmin, 46px); }
-.wg[data-sz="l"] .wq b { font-size: clamp(13px, 3.6cqmin, 16px); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.wg[data-sz="l"] .wq small { display: block; margin-top: 2px; font-size: clamp(11px, 2.8cqmin, 13px); color: rgba(255,255,255,.48); }
 /* faces: who to call */
 .cbs { display: flex; gap: clamp(6px, 3cqmin, 10px); flex: none; }
 .cb { position: relative; width: clamp(32px, 14cqmin, 48px); height: clamp(32px, 14cqmin, 48px); flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.12); text-decoration: none; transition: transform .2s var(--ease), background .2s; }
@@ -987,7 +955,7 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .more { padding-top: 6px; padding-bottom: calc(var(--sab) + 24px); }
   .more .in { --wgap: 12px; }
   /* nothing important under 11 px */
-  .wq b { font-size: clamp(11.5px, 5.4cqmin, 14px); } .cc span, .ne small { font-size: clamp(11.5px, 4.4cqmin, 13px); }
+  .cc span, .ne small { font-size: clamp(11.5px, 4.4cqmin, 13px); }
   .c1 small, .cc small, .ct small, .c1 span { font-size: clamp(11.5px, 4.6cqmin, 13px); } .ct span { font-size: clamp(11.5px, 3cqmin, 13.5px); }
   .wt { font-size: 13px; }
   .bar { font-size: 12px; } .dc .mo { font-size: 12px; } .mh { font-size: 12px; } .pl { font-size: 12.5px; }
@@ -1058,7 +1026,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 
 /* ---- panels are solid enough that the page behind is only a dim backdrop (no text on text) ---- */
 .sheet .panel { background: rgba(24,25,27,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.drawer .pn, .evp .pn { background: rgba(26,30,33,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.evp .pn { background: rgba(26,30,33,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gmenu { background: rgba(30,34,37,.95); }
 .annx .pn { background: rgba(12,16,19,.96); }
 .sheet .scrim, .drawer .scrim, .evp .scrim, .wov .scrim { background: rgba(0,0,0,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -1204,7 +1172,7 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .brand .annp { display: none !important; }
 .brand .hbm, html.hc-shp .brand .hbm { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .brand .hbm svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-/* ---- full pages (calendar, quick links): the enlarge panel at full screen, a back arrow top left ---- */
+/* ---- full pages (calendar): the enlarge panel at full screen, a back arrow top left ---- */
 .wov.page { padding: 0; }
 .wov.page .scrim { background: rgba(8,10,12,.82); }
 .wov.page .wp { width: 100%; height: 100%; max-height: none; border-radius: 0; background: rgba(14,17,20,.97); box-shadow: none; }
@@ -1217,18 +1185,6 @@ html.shpn-railon .wov.page .wb { padding-left: calc(var(--shpn-rx, 0px) + var(--
 @media (orientation: landscape) and (max-height: 500px) { .wov.page .wp:has(.wb > .wx > .calv) .x { top: calc(var(--sat) + 10px); right: calc(var(--sar) + 12px); }
   .wov.page .wb:has(> .wx > .calv) { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px); } }
 .wov.page .wx > h2:first-child, .wov.page .wx > .calhd:first-child h2 { font-size: clamp(28px, 4.2vmin, 40px); }
-.lfull { display: none; }
-.wov.page .links { display: none; }
-.wov.page .lfull { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-top: 8px; align-items: start; }
-.lfull .lg2 { border-radius: 20px; padding: 14px 10px 8px; background: rgba(255,255,255,.05); box-shadow: none; }
-.lfull h3 { display: flex; align-items: center; gap: 10px; margin: 0 6px 8px; font-size: 17px; font-weight: 700; }
-.lfull h3 .li { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(var(--g), .14); flex: none; }
-.lfull h3 .li svg { width: 18px; height: 18px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.lfull .rw { width: 100%; min-height: 46px; padding: 0 10px; border: 0; border-radius: 12px; background: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
-.lfull .rw + .rw { box-shadow: 0 -1px 0 rgba(255,255,255,.07); }
-.lfull .rw:active { background: rgba(255,255,255,.08); }
-@media (hover: hover) { .lfull .rw:hover { background: rgba(255,255,255,.06); } }
-.lfull .rw svg { width: 16px; height: 16px; flex: none; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Video library: every video in Fast Pitch and Fast Recruit, filtered by app and kind ---- */
 .vlib { position: fixed; inset: 0; z-index: 46; visibility: hidden; transition: visibility 0s .45s; }
@@ -1482,22 +1438,10 @@ html.lt .fb { background: linear-gradient(100deg, rgba(var(--g), .16), rgba(var(
 html.lt .fb:active { filter: brightness(1.15); }
 html.lt .fb svg { fill: none; stroke: rgb(0,150,118); }
 html.lt .fb small { color: rgba(14,18,22,.55); }
-html.lt .drawer .scrim { background: rgba(10,14,18,.35); }
-html.lt .drawer .pn { background: rgba(255,255,255,.9); box-shadow: 0 40px 80px -20px rgba(16,24,32,.2); }
-html.lt .drawer .hd .li { background: rgba(var(--g), .16); }
-html.lt .drawer .hd .li svg { fill: none; stroke: rgb(0,150,118); }
-html.lt .drawer .x { background: rgba(14,18,22,.084); }
 html.lt .story .x { background: rgba(255,255,255,.12); }
-html.lt .drawer .x:active, html.lt .evp .x:active { background: rgba(14,18,22,.1); }
+html.lt .evp .x:active { background: rgba(14,18,22,.1); }
 html.lt .story .x:active { background: rgba(255,255,255,.2); }
-html.lt .drawer .x svg { stroke: rgb(14,18,22); fill: none; }
 html.lt .story .x svg { stroke: #fff; fill: none; }
-html.lt .drawer .rows { background: rgba(14,18,22,.042); }
-html.lt .drawer .rw { background: none; }
-html.lt .drawer .rw + .rw { box-shadow: inset 0 1px 0 rgba(16,24,32,.063); }
-@media (hover: hover) { html.lt .drawer .rw:hover { background: rgba(14,18,22,.04); } }
-html.lt .drawer .rw:active { background: rgba(14,18,22,.07); }
-html.lt .drawer .rw svg { fill: none; stroke: rgba(14,18,22,.4); }
 html.lt .story { background: #000; }
 html.lt .story .sbg { background: #0e1316 center / cover no-repeat; filter: blur(48px) saturate(1.5) brightness(.5); }
 html.lt .story .bars i { background: rgba(255,255,255,.28); }
@@ -1623,11 +1567,6 @@ html.lt .wbig svg { fill: none; stroke: rgb(14,18,22); }
 html.lt .wbig:active i { background: rgba(14,18,22,.1); }
 html.lt .wrz svg { fill: none; stroke: rgb(14,18,22); filter: drop-shadow(0 1px 4px rgba(16,24,32,.138)); }
 html.lt .wg.rsz .wrz svg { stroke: rgb(0,150,118); }
-html.lt .wq { background: rgba(14,18,22,.042); }
-html.lt .wq:active { background: rgba(14,18,22,.084); }
-html.lt .wq .li { background: rgba(var(--g), .15); }
-html.lt .wq .li svg { fill: none; stroke: rgb(0,150,118); }
-html.lt .wg[data-sz="l"] .wq small { color: rgba(14,18,22,.48); }
 html.lt .cb { color: rgb(14,18,22); background: rgba(14,18,22,.084); }
 html.lt .cb:active { background: rgba(14,18,22,.1); }
 html.lt .cb.pri:active { background: rgb(var(--g)); filter: brightness(.9); }
@@ -1697,7 +1636,7 @@ html.lt .meb { box-shadow: 0 0 0 1.5px rgba(255,255,255,.28), 0 2px 10px rgba(0,
 html.lt .card .sh { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 58%, rgba(0,0,0,.8) 100%); }
 html.lt.shp-hcmp body .hero .brand :is(.hbm, .gear, .annb, .meb) { background-color: rgba(0,0,0,.5); }
 html.lt .sheet .panel { background: rgb(255,255,255); }
-html.lt .drawer .pn, html.lt .evp .pn { background: rgb(255,255,255); }
+html.lt .evp .pn { background: rgb(255,255,255); }
 html.lt .gmenu { background: rgb(255,255,255); }
 html.lt .annx .pn { background: rgb(255,255,255); }
 html.lt .sheet .scrim, html.lt .drawer .scrim, html.lt .evp .scrim, html.lt .wov .scrim { background: rgba(10,14,18,.35); }
@@ -1768,14 +1707,6 @@ html.lt .brand .hbm, html.lt.hc-shp .brand .hbm { background: none !important; b
 html.lt .brand .hbm svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
 html.lt .wov.page .scrim { background: rgba(10,14,18,.35); }
 html.lt .wov.page .wp { background: rgb(255,255,255); box-shadow: none; }
-html.lt .lfull .lg2 { background: rgba(14,18,22,.04); box-shadow: none; }
-html.lt .lfull h3 .li { background: rgba(var(--g), .14); }
-html.lt .lfull h3 .li svg { fill: none; stroke: rgb(0,150,118); }
-html.lt .lfull .rw { background: none; color: rgb(14,18,22); }
-html.lt .lfull .rw + .rw { box-shadow: 0 -1px 0 rgba(16,24,32,.063); }
-html.lt .lfull .rw:active { background: rgba(14,18,22,.056); }
-@media (hover: hover) { html.lt .lfull .rw:hover { background: rgba(14,18,22,.042); } }
-html.lt .lfull .rw svg { fill: none; stroke: rgba(14,18,22,.4); }
 html.lt .vlib .pn { background: rgb(255,255,255); }
 html.lt .vlib .cnt { color: #000; background: rgb(var(--g)); }
 html.lt .vlib .x { background: rgba(14,18,22,.084); }
@@ -2157,7 +2088,6 @@ html.lt body .more { background: #f2f4f7; }
 html.lt body .wg { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .wov .wb > .wx > .calv, html.lt body .wov .calv { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .wov .call { background: #fff; box-shadow: var(--lt-card); }
-html.lt body .wov.page .lfull .lg2 { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .sheet .grp { background: #fff; box-shadow: var(--lt-card); }
 /* pages and sheets: the light grey page */
 html.lt body .wov .wp, html.lt body .wov.page .wp { background: #f2f4f7; }
@@ -2206,7 +2136,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=a3a6c3be">
+<link rel="stylesheet" href="nav/shpnav.css?v=e998c1a7">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2302,12 +2232,12 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 
   <section class="more" aria-label="More">
     <div class="in">
+      <div class="wg sec" data-k="doors" data-n="Door tracker" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door tracker"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
         <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
         <div class="calv"></div>
         <div class="lg" aria-label="Show or hide"></div></div></div>
-      <div class="wg sec" data-k="links" data-n="Quick links" id="secLinks" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Quick links"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Quick links</h2><div class="links"></div></div></div>
       <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
     </div>
     <button class="fbar" type="button" onclick="window.shpcFeedback&&shpcFeedback()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
@@ -2321,6 +2251,8 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var C = document.querySelector('.cards'), I = document.querySelector('.more .in'), keys = function (el, s) { return [].map.call(el.querySelectorAll(s), function (x) { return x.dataset.k; }); };
     window.SHPC_DEF = { apps: keys(C, ':scope > [data-k]'), secs: keys(I, ':scope > [data-k]') };
     window.shpcOrder = function (o) {
+      /* the door tracker (added 2026-12-11) goes first for everyone, even with a saved order, until they move it */
+      if (o.secs && o.secs.indexOf('doors') < 0) o = { apps: o.apps, secs: ['doors'].concat(o.secs) };
       [[C, o.apps], [I, o.secs]].forEach(function (a) {
         var box = a[0], want = a[1] || [], kids = [].slice.call(box.querySelectorAll(':scope > [data-k]'));
         want.forEach(function (k) { var el = kids.filter(function (x) { return x.dataset.k === k; })[0]; if (el) box.appendChild(el); });
@@ -2343,14 +2275,6 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   <button role="menuitem" data-m="rearrange"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg></span>Edit home screen</button>
 </div>
 <div class="rbar" role="toolbar" aria-label="Edit home screen"><span class="rt"><b>Edit home screen</b><small>Drag to move · pull a corner to resize</small></span><span class="rp" aria-hidden="true"><svg viewBox="0 0 12 20"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="9" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="9" cy="17" r="1.8"/></svg>Drag</span><button class="rreset">Reset</button><button class="rdone">Done</button></div>
-
-<div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drT">
-  <div class="scrim"></div>
-  <div class="pn">
-    <div class="hd"><span class="li"></span><h3 id="drT"></h3><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="rows"></div>
-  </div>
-</div>
 
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
@@ -2510,7 +2434,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 })();
 </script>
 <script>
-/* ---- SHP page: announcements, quick links, who to call, calendar ---- */
+/* ---- SHP page: announcements, who to call, calendar ---- */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -3023,50 +2947,6 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     if (ax.classList.contains('on') && e.key === 'Escape') closeGrid();
   });
 
-  /* ---------- quick links (categories from the current Vivint Connect menu) ---------- */
-  var LINKS = [
-    { n: 'Reporting', i: 'chart', l: ['My Stats', 'Source/Digital Backend', 'Production Report', 'Mobile Report', 'Leaderboard', 'Competition & Incentive Reporting'] },
-    { n: 'Competitions & Incentives', i: 'trophy', l: ['Competitions', 'Rulebook', 'Quality Score', 'Support'] },
-    { n: 'Training', i: 'cap', l: ['Training', 'AI Trainer', 'Top Rep Podcast', '30 Days to Pro', 'Playbook 2026'] },
-    { n: 'Resources', i: 'folder', l: ['App Downloads', 'Documents', 'Compliance', 'Health & Safety', 'HR'] },
-    { n: 'Operations', i: 'clip', l: ['City Permitting', 'Housing Confirmation Form', 'Pre-Season Trip Form'] },
-    { n: 'Communication', i: 'chat', l: [['Alerts', 'news'], ['Corporate Contacts', 'secCalls'], ['Calendar', 'secCal']] },
-    { n: 'Reliant', i: 'bolt', l: ['Energy Rate Plan', 'Reliant Territories', 'Reliant Compliance', 'EFT & Call Center SOP'] },
-    { n: 'Media Library', i: 'media', l: ['Videos', 'Photos', 'Audio'] }
-  ];
-  var linksEl = $('.links'), dr = $('.drawer'), drOpener = null;
-  LINKS.forEach(function (c) {
-    var b = document.createElement('button'); b.className = 'lk'; b.setAttribute('aria-haspopup', 'dialog');
-    b.innerHTML = '<span class="li">' + svg(c.i) + '</span><span class="lt"><b>' + esc(c.n) + '</b><small>' + c.l.length + ' links</small></span>';
-    b.addEventListener('click', function () { openDrawer(c, b); });
-    linksEl.appendChild(b);
-  });
-  /* the full Quick links page (menu > Quick links, or the widget's enlarge): every group open, every link one tap away */
-  var lfull = document.createElement('div'); lfull.className = 'lfull';
-  lfull.innerHTML = LINKS.map(function (c, ci) { return '<section class="lg2"><h3><span class="li">' + svg(c.i) + '</span>' + esc(c.n) + '</h3><div class="lr">' +
-    c.l.map(function (it, li) { var name = typeof it === 'string' ? it : it[0]; return '<button type="button" class="rw" data-c="' + ci + '" data-l="' + li + '"><span>' + esc(name) + '</span>' + svg('arrow') + '</button>'; }).join('') + '</div></section>'; }).join('');
-  linksEl.parentNode.appendChild(lfull);
-  lfull.addEventListener('click', function (e) { var r = e.target.closest('.rw'); if (!r) return; var it = LINKS[+r.dataset.c].l[+r.dataset.l]; linkGo(typeof it === 'string' ? it : it[0], typeof it === 'string' ? null : it[1]); });
-  function linkGo(name, to) {
-    if (!to) return soon(name);
-    var pg = { secCalls: 'calls', secCal: 'cal' }[to];
-    if (to === 'news') { if (window.shpcWidget) shpcWidget.close(true); setTimeout(function () { openGrid($('.annb')); }, 200); }
-    else if (pg && window.shpcPage) setTimeout(function () { shpcPage.open(pg); }, 200);
-  }
-  function openDrawer(c, from) {
-    drOpener = from; $('.hd .li', dr).innerHTML = svg(c.i); $('#drT').textContent = c.n;
-    var rows = $('.rows', dr); rows.innerHTML = '';
-    c.l.forEach(function (it) {
-      var name = typeof it === 'string' ? it : it[0], to = typeof it === 'string' ? null : it[1];
-      var r = document.createElement('button'); r.className = 'rw'; r.innerHTML = '<span>' + esc(name) + '</span>' + svg('arrow');
-      r.addEventListener('click', function () { if (to) closeDrawer(); linkGo(name, to); });
-      rows.appendChild(r);
-    });
-    dr.classList.add('on'); setTimeout(function () { $('.rw', dr).focus({ preventScroll: true }); }, 60);
-  }
-  function closeDrawer() { dr.classList.remove('on'); if (drOpener) drOpener.focus({ preventScroll: true }); }
-  $('.x', dr).addEventListener('click', closeDrawer); $('.scrim', dr).addEventListener('click', closeDrawer);
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && dr.classList.contains('on')) closeDrawer(); });
   $$('[data-soon-link]').forEach(function (b) { b.addEventListener('click', function () { soon(b.dataset.soonLink); }); });
 
   /* ---------- who to call (from Communication > Corporate Contacts) ---------- */
@@ -3124,14 +3004,13 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
     ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; var m = /^ann([rh]):(.+)$/.exec(k); if (m) (m[1] === 'r' ? rm : ar)[m[2]] = 1; });
     var sg = JSON.stringify([ar, rm]); annCPut({ ar: ar, rm: rm }); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
-  /* for the search / ask pill (connect/search.js): announcements, coming events and quick links in words, and opening an announcement */
+  /* for the search / ask pill (connect/search.js): announcements and coming events in words, and opening an announcement */
   window.__shpSearch = function () {
     if (!EV.length) buildEV();
     var cal = EV.filter(function (e) { return e.e >= TODAY && e.s <= TODAY + 90; }).slice(0, 80).map(function (e) { return e.t + ' (' + KINDS[e.k][0] + '): ' + (e.s === e.e ? DAYL[dow(e.s)] + ' ' + span(e.ss) : span(e.ss, e.es)) + (tl(e) ? ' at ' + tl(e) : '') + '.'; }).join(' ');
     return {
       ann: POSTS.map(function (p) { return { id: p.id, t: p.t, x: [p.t, p.db ? p.db.body : '', when(p)].filter(Boolean).join('. ') }; }),
-      cal: cal,
-      links: LINKS.map(function (c) { return { t: c.n, x: c.l.map(function (l) { return Array.isArray(l) ? l[0] : l; }).join(', ') }; })
+      cal: cal
     };
   };
   window.__annOpen = function (id) { for (var i = 0; i < POSTS.length; i++) if (POSTS[i].id === id) return openStory([i], 0, null); };
@@ -3283,7 +3162,6 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   IC.ppl = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>';
   IC.cal = '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>';
   IC.fb = '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>';
-  var LS = ['Reporting', 'Incentives', 'Training', 'Resources', 'Operations', 'Comms', 'Reliant', 'Media'];
   function wt(ic, t) { return '<div class="wt">' + svg(ic) + '<span>' + t + '</span></div>'; }
   function upcoming(n) {
     return EV.filter(function (e) { return vis(e) && !e.long && e.e >= TODAY; })
@@ -3307,11 +3185,6 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     return h + '</div>';
   }
   var FACE = {
-    links: function (sz) {
-      return wt('folder', 'Quick links') + '<div class="lgd">' + LINKS.slice(0, sz === 's' ? 4 : 8).map(function (c, i) {
-        return '<button class="wq" data-wa="lk:' + i + '" aria-label="' + esc(c.n) + '"><span class="li">' + svg(c.i) + '</span><span class="tx"><b>' + esc(sz === 'l' ? c.n : LS[i]) + '</b><small>' + c.l.length + ' links</small></span></button>';
-      }).join('') + '</div>';
-    },
     calls: function (sz) {
       var MC = function (sm) { return '<button class="wmore' + (sm ? ' sm' : '') + '" data-wa="mc">' + svg('ppl') + (sm ? 'More' : 'More contacts') + '</button>'; };   /* every size */
       var acts = function (c, all) {
@@ -3351,8 +3224,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
     var a = e.target.closest('[data-wa]'), w = f.parentNode, W = window.shpcWidget;
     if (!a) { if (e.target.closest('a')) return; if (W) W.open(w.dataset.k); return; }
     var v = a.dataset.wa.split(':'), n = +v[1];
-    if (v[0] === 'lk') openDrawer(LINKS[n], a);
-    else if (v[0] === 'ev') openEv(n, a);
+    if (v[0] === 'ev') openEv(n, a);
     else if (v[0] === 'fp') { if (window.shpcForum) shpcForum.open(n); }
     else if (v[0] === 'day') { calGo(n, 'day'); if (W) W.open('cal'); }
     else if (v[0] === 'fb') { if (window.shpcFeedback) shpcFeedback(); }
@@ -3526,7 +3398,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
       if (!T.armed) T.arm = setTimeout(function () { if (T) T.armed = true; }, 150);   /* a quick swipe still scrolls the page */
       return;
     }
-    if (t.closest('input, textarea, select, .wbig')) return;
+    if (t.closest('input, textarea, select, .wbig, [data-hold]')) return;   /* [data-hold]: the door tracker's hold-to-take-back chips */
     clearT(); T = { x: e.clientX, y: e.clientY, el: tile, armed: false };
     T.hold = setTimeout(function () { if (!T) return; enter(); T.armed = true; eat = Date.now() + 1200; }, 520);
   }, true);
@@ -3567,14 +3439,14 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   function sheet(on) { try { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(on); } catch (e) {} }
   function tfm(a, b) { return 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')'; }
   function seen(a) { return a.width && a.bottom > 0 && a.top < innerHeight; }
-  var PAGES = { cal: 1, links: 1 };   // widgets that are a window onto a full page of their own (who to call -> the contacts directory)
+  var PAGES = { cal: 1 };   // widgets that are a window onto a full page of their own (who to call -> the contacts directory)
   function openOv(k) {
     if (edit || cur) return;
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
     wov.classList.toggle('page', !!PAGES[k]);
-    if (!PAGES[k] && el.dataset.sz === 'xl') { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   /* already full size: just go to it */
+    if (!PAGES[k] && el.dataset.sz === 'xl' && !/[?&]embed=/.test(location.search)) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   /* already full size: just go to it */
     var wx = $(':scope > .wx', el); if (!wx) return;
     cur = { el: el, wx: wx, from: document.activeElement };
     wov.setAttribute('aria-label', el.dataset.n || k); wov.dataset.k = k; wb.appendChild(wx); wb.scrollTop = 0;
@@ -3602,9 +3474,9 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
   addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (M) { closeSize(); return; } if (cur && !document.querySelector('.drawer.on, .evp.on, .story.on, .mc.on')) closeOv(); else if (edit) done(); });
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
-  /* full pages: from the menu, the search and What's New (shp:cal / calls / links / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'links' || k === 'calls' || k === 'videos' || k === 'forum'; },
-    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); openOv(k); } };
+  /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum'; },
+    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
 })();
 </script>
@@ -3665,14 +3537,15 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=4" defer></script>
-<script src="connect/search.js?v=4" defer></script>
+<script src="connect/search.js?v=5" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=56" defer></script>
+<script src="connect/whatsnew.js?v=57" defer></script>
 <script src="connect/poc/shp-data.js?v=33" defer></script>
-<script src="connect/poc/shp-poc.js?v=53" defer></script>
+<script src="connect/poc/shp-poc.js?v=54" defer></script>
 <script src="connect/forum.js?v=5" defer></script>
+<script src="connect/doors.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=a3a6c3be" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=e998c1a7" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

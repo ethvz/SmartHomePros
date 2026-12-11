@@ -502,7 +502,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
 html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
-html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
+html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
@@ -574,7 +574,7 @@ html.shpn-hasrail .shpn-corner { visibility: hidden !important; pointer-events: 
 html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hidden !important; pointer-events: none !important; }
 /* the SHP page and its full-screen layers sit left of the bar; its header gear is the bar's gear now */
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
-html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .drawer) { left: var(--shpn-rx) !important; }   /* (its full pages open beside the bar, as in the apps) */
+html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .wov:not(.page)) { left: var(--shpn-rx) !important; }   /* (its full pages and enlarged widgets open beside the bar, as in the apps) */
 html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .mc, .wov.page, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb) { display: none !important; }   /* (menu and your photo = Settings are in the bar; Notifications keep the header's bell, the Dashboard only) */
