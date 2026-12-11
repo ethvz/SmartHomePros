@@ -1263,9 +1263,9 @@
     ]
   };
   /* the Instagram-story posts made for Fast Recruit (each a video and a picture, 9:16), first in Recruiting */
-  var FR_STORIES = [['us-annual-salaries', 'The average 25-year-old makes $50,485.'], ['career-comparison', 'Four years of school. About $70k to start.'],
-    ['summer-jobs', 'The average summer job pays $17,009.'], ['hourly-comparison', '800 hours this summer. What are they worth?'], ['rookie-scenarios', 'Pick your pace. See your summer.'],
-    ['preseason-projections', 'One preseason sale. 5× the summer.'], ['averages', 'Rookies average $38,000. Managers, $249,679.'], ['six-streams', 'More than a summer job.'],
+  var FR_STORIES = [['us-annual-salaries', 'The average 25-year-old makes $52,602.'], ['career-comparison', 'Four years of school, $25k of debt. About $90k to start.'],
+    ['summer-jobs', 'The average summer job pays $15,764.'], ['hourly-comparison', '800 hours this summer. What are they worth?'], ['rookie-scenarios', 'Pick your pace. See your summer.'],
+    ['preseason-projections', 'One preseason sale. 5× the summer.'], ['averages', 'Rookies average $38,000. Managers, $249,685.'], ['six-streams', 'More than a summer job.'],
     ['pay-scales', 'Your summer. Your number.'], ['override-calculator', 'Build a team. Earn on every sale.'], ['three-year-plan', 'Year 3: $183,138.'], ['positions', 'Age 19 to 35: $35k to $521k.']];
   var LIBS = [['recruit', 'Recruiting'], ['sell', 'Selling']];
   function socItems(lib, added) {

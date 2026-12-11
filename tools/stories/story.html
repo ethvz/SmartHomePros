@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540, initial-scale=1">
+<title>Fast Recruit story</title>
+<!-- Fast Recruit's shareable stories (Instagram 9:16), drawn at 540x960 and saved at 2x = 1080x1920 by tools/stories/render.py.
+     Each story follows its Opportunity section: same headline, same numbers, same look (the section's own background clip
+     in black and white, dark glass cards with no outlines, green gradient bars). draw(t) paints the frame at t seconds, so
+     the video is rendered frame by frame (nothing runs on its own clock). Numbers come from recruit/boards_Opportunity.json. -->
+<link rel="stylesheet" href="../../recruit/fonts.css">
+<style>
+  :root { --g: #05E5AF; --g2: #00B386; --mut: rgba(255,255,255,.55); --dim: rgba(255,255,255,.4); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 540px; height: 960px; overflow: hidden; background: #000; color: #fff; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  #st { position: relative; width: 540px; height: 960px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); transform-origin: 50% 40%; }
+  .shade { position: absolute; inset: 0; background:
+      linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.16) 24%, rgba(0,0,0,.30) 55%, rgba(0,0,0,.84) 80%, #000 100%),
+      radial-gradient(120% 70% at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,.35) 100%); }
+  .top { position: absolute; left: 28px; right: 28px; top: 70px; display: flex; align-items: center; justify-content: space-between; }
+  .top img { height: 21px; filter: brightness(0) invert(1); }
+  .top span { font-size: 9.5px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .hd { position: absolute; left: 28px; right: 28px; top: 124px; }
+  .eye { font-size: 10px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--g); }
+  h1 { margin-top: 9px; font-size: 38px; line-height: 41px; font-weight: 600; letter-spacing: -.035em; }
+  h1 i { font-style: normal; display: block; color: rgba(255,255,255,.55); }
+  .card { position: absolute; left: 22px; right: 22px; top: 252px; height: 470px; border-radius: 24px; padding: 20px 20px 18px;
+    background: rgba(22,23,24,.58); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: 0 30px 70px rgba(0,0,0,.5); display: flex; flex-direction: column; }
+  .lab { font-size: 9px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+  .g { color: var(--g); }
+  .num { font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .cta { position: absolute; left: 28px; top: 748px; height: 46px; padding: 0 22px 0 24px; border-radius: 23px; background: var(--g); color: #000;
+    display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; box-shadow: 0 0 40px rgba(5,229,175,.35); }
+  .note { position: absolute; left: 28px; right: 28px; top: 812px; font-size: 8.5px; line-height: 12.5px; color: rgba(255,255,255,.42); }
+  .note p + p { margin-top: 6px; }
+  /* shared parts */
+  .row { display: flex; align-items: center; }
+  .sp { flex: 1; }
+  .bar { height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgba(5,229,175,.55), var(--g)); transform-origin: 0 50%; }
+  .bar.gr { background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.32)); }
+  .vbar { width: 100%; border-radius: 10px; background: linear-gradient(180deg, var(--g), rgba(5,229,175,.55)); transform-origin: 50% 100%; }
+  .vbar.gr { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.12)); }
+  .hi { background: rgba(5,229,175,.15); box-shadow: 0 0 30px rgba(5,229,175,.22); }
+  .tile { border-radius: 16px; background: rgba(255,255,255,.06); padding: 13px 14px 12px; }
+  .seg { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: rgba(255,255,255,.07); }
+  .seg b { flex: 1; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.7); }
+  .seg b.on { background: var(--g); color: #000; }
+</style>
+</head>
+<body>
+<div id="st">
+  <img id="bg" alt="">
+  <div class="shade"></div>
+  <div class="top" data-a="fade 0 .5"><img src="../../recruit/a_c5cf5e5b726ee7bad5533a2bf3b59ee2.png" alt="Vivint"><span>Smart Home Pros</span></div>
+  <div class="hd"><div class="eye" data-a="up .1 .6" id="eye"></div><h1 data-a="up .2 .7" id="h1"></h1></div>
+  <div class="card" id="card" data-a="up .55 .7"></div>
+  <div class="cta" data-a="up 3.3 .6">DM me to join the team<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  <div class="note" id="note" data-a="fade 3.6 .6"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const VEST = 'Results may vary and are not guaranteed. You are paid in proportion to the effort you put in.';
+/* data-a="kind start dur": up (rise + fade in), fade, gx (bar grows sideways), gy (bar grows up);
+   data-n="value" counts up to it (data-p prefix, data-s suffix, data-d decimals) */
+const A = (k, s, d) => ' data-a="' + k + ' ' + s + ' ' + (d || .6) + '"';
+const N = (v, s, d, pre, suf, dec) => '<span data-n="' + v + '" data-c="' + s + ' ' + (d || 1.2) + '"' + (pre != null ? ' data-p="' + pre + '"' : ' data-p="$"') + (suf ? ' data-s="' + suf + '"' : '') + (dec ? ' data-d="' + dec + '"' : '') + '></span>';
+
+/* each Opportunity section as a story. eye / h1 / h2 = the section's own words; card(); note = its sources */
+const S = {
+  'us-annual-salaries': { eye: 'US Salaries by Age', h1: 'What are people your age', h2: 'making in the U.S.?',
+    note: ['Average individual income by age, 2025. Source: DQYDJ analysis of the U.S. Census Bureau CPS ASEC (2026).'],
+    card() { const R = [[18, 13044], [19, 20708], [20, 24169], [21, 27248], [22, 31513], [23, 37720], [24, 42744], [25, 52602]], mx = 56000;
+      return '<div class="row"><div class="lab">Average income by age</div><div class="sp"></div><div class="lab g">Age 25</div></div>'
+        + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:5px">' + R.map((r, i) => '<div class="row' + (r[0] === 25 ? ' hi' : '') + '" style="height:31px;padding:0 10px;border-radius:10px;gap:10px"' + A('up', 1 + i * .08, .5) + '>'
+          + '<div class="num" style="width:20px;font-size:12px;color:' + (r[0] === 25 ? '#fff' : 'rgba(255,255,255,.6)') + '">' + r[0] + '</div>'
+          + '<div style="flex:1;height:9px"><div class="bar' + (r[0] === 25 ? '' : ' gr') + '" style="width:' + (r[1] / mx * 100).toFixed(1) + '%"' + A('gx', 1.1 + i * .08, .8) + '></div></div>'
+          + '<div class="num" style="width:62px;text-align:right;font-size:13px' + (r[0] === 25 ? ';color:var(--g)' : '') + '">' + N(r[1], 1.1 + i * .08, 1) + '</div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="row" style="gap:10px">'
+        + '<div class="tile" style="flex:1"' + A('up', 2.1) + '><div class="lab">Median at 25</div><div class="num" style="font-size:24px;margin-top:6px">' + N(45000, 2.2) + '</div></div>'
+        + '<div class="tile" style="flex:1"' + A('up', 2.25) + '><div class="lab">Top 1% at 25</div><div class="num g" style="font-size:24px;margin-top:6px">' + N(206800, 2.35) + '</div></div></div>'
+        + '<div style="margin-top:12px;font-size:12px;color:rgba(255,255,255,.7)"' + A('fade', 2.7) + '>The top 1% at 25 earn <b class="g">3.9×</b> the average.</div>'; } },
+
+  'career-comparison': { eye: 'Career Comparison', h1: 'Career opportunities', h2: 'after college: pay.',
+    note: ['Median annual wage, early career (ages 22–27), bachelor’s degree only. Source: Federal Reserve Bank of New York. Debt: median student loan debt for new grads in the field, Education Data Initiative. *Vivint internal data; individual results vary.'],
+    card() { const R = [['Computer Engineering', 90000, 25016], ['Computer Science', 87000, 23184], ['Chemical Engineering', 85000, 24785], ['Aerospace Engineering', 85000, 26254], ['Industrial Engineering', 83000, 25133], ['Electrical Engineering', 82000, 25612], ['Mechanical Engineering', 80000, 25495], ['Civil Engineering', 75000, 25611]], mx = 170000;
+      return '<div class="row"><div class="lab">Top paying majors · first 5 years</div><div class="sp"></div><div class="lab">Median pay</div></div>'
+        + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">' + R.map((r, i) => '<div' + A('up', 1 + i * .07, .5) + '>'
+          + '<div class="row" style="font-size:11.5px"><span style="color:rgba(255,255,255,.85)">' + r[0] + '</span><span style="color:rgba(255,255,255,.42);font-size:10px;margin-left:8px">' + money(r[2]) + ' debt</span></div>'
+          + '<div class="row" style="margin-top:4px;gap:8px"><div style="flex:1;height:7px"><div class="bar gr" style="width:' + (r[1] / mx * 100).toFixed(1) + '%"' + A('gx', 1.1 + i * .07, .8) + '></div></div><div class="num" style="width:58px;text-align:right;font-size:12px">' + N(r[1], 1.1 + i * .07) + '</div></div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="hi" style="border-radius:14px;padding:12px 12px 13px"' + A('up', 2) + '><div class="row"><div class="lab g">Vivint vet · one summer*</div><div class="sp"></div><div class="num g" style="font-size:22px">' + N(170000, 2.1) + '</div></div>'
+        + '<div style="margin-top:9px;height:8px"><div class="bar" style="width:100%"' + A('gx', 2.15, 1) + '></div></div></div>'; } },
+
+  'summer-jobs': { eye: 'Summer Job Comparison', h1: 'What a typical', h2: 'summer job pays.',
+    note: ['Mean hourly wage × 800 hours (40 hrs × 20 weeks). Source: data.bls.gov, May 2024 estimates. *Vivint rookie average summer earnings, Vivint internal data; individual results vary.'],
+    card() { const R = [['Painter', 20656], ['Construction laborer', 19712], ['Dental assistant', 18792], ['Delivery driver', 18440], ['Tutor', 18376], ['Customer service', 17456], ['Landscaper', 15728], ['Server', 14752], ['Retail', 13640], ['Lifeguard', 13344]], mx = 38000;
+      return '<div class="row" style="align-items:flex-end"><div><div class="lab">The average summer job</div><div class="num" style="font-size:40px;line-height:44px;margin-top:6px">' + N(15764, .9, 1.3) + '</div></div><div class="sp"></div><div class="lab" style="margin-bottom:6px">18 jobs · 800 hrs</div></div>'
+        + '<div style="margin-top:14px;display:flex;flex-direction:column;gap:6px">' + R.map((r, i) => '<div class="row" style="gap:8px;height:19px"' + A('up', 1.1 + i * .06, .45) + '>'
+          + '<div style="width:118px;font-size:11px;color:rgba(255,255,255,.75);white-space:nowrap">' + r[0] + '</div><div style="flex:1;height:7px"><div class="bar gr" style="width:' + (r[1] / mx * 100).toFixed(1) + '%"' + A('gx', 1.2 + i * .06, .7) + '></div></div>'
+          + '<div class="num" style="width:52px;text-align:right;font-size:11.5px">' + money(r[1]) + '</div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="row hi" style="gap:8px;height:42px;padding:0 12px;border-radius:12px"' + A('up', 2.1) + '><div style="width:106px;font-size:12px;font-weight:600" class="g">Vivint rookie*</div><div style="flex:1;height:9px"><div class="bar" style="width:100%"' + A('gx', 2.2, 1) + '></div></div><div class="num g" style="width:62px;text-align:right;font-size:15px">' + N(38000, 2.2) + '</div></div>'; } },
+
+  'hourly-comparison': { eye: 'Hourly Comparison', h1: 'What would you', h2: 'make by the hour?',
+    note: ['A full summer: 40 hours × 20 weeks = 800 hours. *Vivint rookie average summer earnings ($38,000) ÷ 800 hours. Vivint internal data; individual results vary.'],
+    card() { const R = [[7.25, 5800], [12, 9600], [15, 12000], [20, 16000]];
+      return '<div class="lab">A full summer, by the hour</div>'
+        + '<div class="num" style="margin-top:12px;font-size:19px"' + A('up', .95) + '><span class="g">40</span> hours × <span class="g">20</span> weeks = <span class="g">800</span> hours</div>'
+        + '<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">' + R.map((r, i) => '<div class="row tile" style="height:58px;padding:0 16px"' + A('up', 1.15 + i * .12, .5) + '>'
+          + '<div class="num" style="font-size:19px">$' + r[0].toFixed(2) + '<span style="font-size:11px;color:rgba(255,255,255,.5);font-weight:500;letter-spacing:0"> /hr × 800</span></div><div class="sp"></div><div class="num" style="font-size:19px">' + N(r[1], 1.3 + i * .12, 1) + '</div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="row hi" style="height:66px;padding:0 16px;border-radius:16px"' + A('up', 2.1) + '><div><div class="g" style="font-size:13px;font-weight:600">Vivint rookie*</div><div class="num" style="font-size:12px;color:rgba(255,255,255,.7);margin-top:3px">$47.50/hr equivalent</div></div><div class="sp"></div><div class="num g" style="font-size:28px">' + N(38000, 2.2, 1.2) + '</div></div>'; } },
+
+  'rookie-scenarios': { eye: 'Rookie Scenarios', h1: 'How would you', h2: 'perform as a rookie?',
+    note: ['Total commission based on a $100 average PRMR over a 20-week summer; per hour over 40-hour weeks. Individual results vary; excludes buyout or credit deductions.'],
+    card() { const W = [2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8];
+      return '<div class="lab">Pick your pace</div><div class="seg" style="margin-top:10px"' + A('up', .95) + '>' + ['Slow', 'Moderate', 'Good', 'Great'].map((p, i) => '<b' + (i === 3 ? ' class="on"' : '') + '>' + p + '</b>').join('') + '</div>'
+        + '<div class="row" style="margin-top:18px"><div class="lab">FP+ by week</div><div class="sp"></div><div class="num" style="font-size:13px">Total <span class="g">' + N(100, 1.2, 1.6, '') + ' FP+</span></div></div>'
+        + '<div class="row" style="margin-top:10px;height:150px;align-items:flex-end;gap:4px">' + W.map((w, i) => '<div style="flex:1;height:' + (w / 8 * 100) + '%;display:flex;align-items:flex-end"><div class="vbar" style="height:100%;border-radius:4px"' + A('gy', 1.2 + i * .05, .5) + '></div></div>').join('') + '</div>'
+        + '<div class="row" style="margin-top:6px;gap:4px">' + W.map((w, i) => '<div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.4)">' + (i % 2 ? '' : i + 1) + '</div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="row" style="gap:10px">'
+        + '<div class="tile" style="flex:1.5"' + A('up', 2.2) + '><div class="lab">Average earnings</div><div class="num g" style="font-size:32px;margin-top:6px">' + N(88450, 2.3, 1.2) + '</div></div>'
+        + '<div class="tile" style="flex:1"' + A('up', 2.35) + '><div class="lab">Per hour</div><div class="num" style="font-size:32px;margin-top:6px">' + N(110.56, 2.45, 1.2, '$', '', 2) + '</div></div></div>'; } },
+
+  'preseason-projections': { eye: 'Preseason Projections', h1: 'Minimize the risk.', h2: 'Start in preseason.',
+    note: ['Average total sales by number of preseason sales. *Includes every onboarded rep, whether they finished the summer or not. Vivint internal data; individual results vary.'],
+    card() { const R = [[0, 8], [1, 40], [2, 50], [3, 60], [5, 75], [10, 110]];
+      return '<div class="row"><div class="lab">Preseason sales</div><div class="sp"></div><div class="lab">Avg total sales*</div></div>'
+        + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">' + R.map((r, i) => '<div class="row' + (i === 1 ? ' hi' : '') + '" style="height:44px;padding:0 12px;border-radius:12px;gap:12px"' + A('up', 1 + i * .1, .5) + '>'
+          + '<div class="num" style="width:26px;font-size:24px' + (i === 1 ? ';color:var(--g)' : '') + '">' + r[0] + '</div><div style="width:74px;font-size:10px;color:rgba(255,255,255,.55);line-height:12px">preseason<br>' + (r[0] === 1 ? 'sale' : 'sales') + '</div>'
+          + '<div style="flex:1;height:8px"><div class="bar' + (i === 1 ? '' : ' gr') + '" style="width:' + (r[1] / 110 * 100).toFixed(1) + '%"' + A('gx', 1.1 + i * .1, .8) + '></div></div>'
+          + '<div class="num" style="width:40px;text-align:right;font-size:24px' + (i === 1 ? ';color:var(--g)' : '') + '">' + N(r[1], 1.15 + i * .1, 1, '') + '</div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="tile row" style="gap:14px;padding:14px 16px"' + A('up', 2.2) + '><div class="num g" style="font-size:44px;line-height:44px">5</div><div><div style="font-size:14px;font-weight:600;line-height:17px">blitz trips every preseason</div><div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px">One week a month, somewhere new.</div></div></div>'; } },
+
+  'averages': { eye: 'Averages', h1: 'A summer with Vivint.', h2: 'What reps average.',
+    note: ['Average summer earnings by experience. Figures based on data from Vivint’s direct to home internal commissions team. Individual results vary.'],
+    card() { const R = [['Rookie', 38000, '2.2×'], ['Sophomore', 74000, '4.4×'], ['Vet', 170000, '10×'], ['Manager', 249685, '14.7×']];
+      return '<div class="row" style="flex:1;gap:8px;align-items:stretch">' + R.map((r, i) => '<div class="tile" style="flex:1;display:flex;flex-direction:column;padding:12px 9px 11px;background:rgba(255,255,255,.05)"' + A('up', .95 + i * .1, .5) + '>'
+          + '<div class="lab"' + (i === 3 ? ' style="color:var(--g)"' : '') + '>' + r[0] + '</div><div class="num g" style="font-size:' + (i === 3 ? 18 : 18) + 'px;margin-top:5px;white-space:nowrap">' + N(r[1], 1.1 + i * .12, 1.3) + '</div>'
+          + '<div style="flex:1;margin-top:12px;display:flex;align-items:flex-end;border-radius:10px;background:rgba(255,255,255,.04)"><div class="vbar" style="height:' + Math.max(9, r[1] / 249685 * 100).toFixed(1) + '%"' + A('gy', 1.1 + i * .12, 1.1) + '></div></div>'
+          + '<div class="num" style="margin-top:10px;font-size:16px">' + r[2] + '</div><div style="font-size:9px;line-height:11px;color:rgba(255,255,255,.5);margin-top:2px">the average<br>summer job</div></div>').join('') + '</div>'; } },
+
+  'six-streams': { eye: '5 Streams of Income', h1: '5 streams of income', h2: 'under 1 roof.',
+    note: ['How each stream is earned depends on your position and your team’s results. Individual results vary.'],
+    card() { const R = [['Personal', 'Sales', 'Get paid 4× the PRMR on the following Friday; the rest is paid on your backend.'], ['Recruiting', 'Overrides', 'Onboard new reps and get paid for their success.'],
+        ['Leadership', 'Bonus', 'Bonuses at 300 and 500 downline accounts as a team leader.'], ['Residual', 'Pay', 'Paid every month for every funded account in your downline.'], ['Company', 'Equity', 'Earn NRG stock by hitting 750 downline accounts.']];
+      return '<div style="display:flex;flex-direction:column;gap:8px;flex:1">' + R.map((r, i) => '<div class="row tile" style="flex:1;gap:14px;padding:10px 14px"' + A('up', 1 + i * .14, .55) + '>'
+          + '<div style="width:34px;height:34px;border-radius:17px;box-shadow:inset 0 0 0 1.5px var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--g);flex:none">0' + (i + 1) + '</div>'
+          + '<div><div style="font-size:18px;font-weight:600;letter-spacing:-.02em">' + r[0] + ' <span class="g">' + r[1] + '</span></div><div style="font-size:10.5px;line-height:14px;color:rgba(255,255,255,.6);margin-top:3px">' + r[2] + '</div></div></div>').join('') + '</div>'; } },
+
+  'pay-scales': { eye: 'Commission Calculator', h1: 'See what your', h2: 'summer could pay.',
+    note: ['Total pay at an $85 average PRMR, including the rent bonus. *Does not include buyout or credit deductions. Individual results vary.'],
+    card() { const R = [[20, '6.41x', 10900], [60, '7.41x', 41550], [100, '8.47x', 75750], [140, '8.94x', 110150], [200, '9.65x', 169500], [260, '10.35x', 234300], [300, '10.59x', 275500]];
+      return '<div class="row" style="gap:10px"><div class="tile" style="flex:1"' + A('up', .95) + '><div class="lab">FP+ funded</div><div class="num" style="font-size:34px;margin-top:6px">' + N(300, 1, 1.4, '') + '</div></div>'
+        + '<div class="tile" style="flex:1.7"' + A('up', 1.05) + '><div class="lab">Total pay*</div><div class="num g" style="font-size:34px;margin-top:6px">' + N(275500, 1.1, 1.4) + '</div></div></div>'
+        + '<div class="row" style="margin-top:16px;padding:0 12px"><div class="lab" style="width:60px">FP+</div><div class="lab" style="flex:1">Multiplier</div><div class="lab">Total pay</div></div>'
+        + '<div style="margin-top:8px;display:flex;flex-direction:column;gap:3px">' + R.map((r, i) => '<div class="row' + (r[0] === 300 ? ' hi' : '') + '" style="height:34px;padding:0 12px;border-radius:10px;font-size:13.5px"' + A('up', 1.3 + i * .08, .45) + '>'
+          + '<div class="num" style="width:60px">' + r[0] + '</div><div class="num" style="flex:1;color:rgba(255,255,255,.65)">' + r[1] + '</div><div class="num' + (r[0] === 300 ? ' g' : '') + '">' + money(r[2]) + '</div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div style="font-size:11px;color:rgba(255,255,255,.55)"' + A('fade', 2.2) + '>Pay levels at an <b style="color:#fff">$85</b> average PRMR</div>'; } },
+
+  'override-calculator': { eye: 'Override Calculator', h1: 'Grow your team.', h2: 'Grow your override.',
+    note: ['700 FP+ management group, 40% rookies, $85 average PRMR. *Does not include buyout or credit deductions. Individual results vary.'],
+    card() {
+      return '<div class="lab">Total override · 700 FP+ group</div><div class="num g" style="font-size:54px;line-height:58px;margin-top:6px"' + A('up', .95) + '>' + N(69020, 1, 1.4) + '</div>'
+        + '<div class="num" style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">700 FP+ × 1.16x avg × $85 PRMR</div>'
+        + '<div class="lab" style="margin-top:18px">Year-over-year growth</div><div class="seg" style="margin-top:8px"' + A('up', 1.3) + '>' + ['< 10%', '10%', '20%', '30%'].map((p, i) => '<b' + (i === 3 ? ' class="on"' : '') + '>' + p + '</b>').join('') + '</div>'
+        + '<div class="lab" style="margin-top:22px">Same group, different growth</div><div style="margin-top:12px;display:flex;flex-direction:column;gap:14px">'
+        + [['30% growth', 69020, ''], ['< 10% growth', 44625, ' gr']].map((r, i) => '<div' + A('up', 1.5 + i * .12, .5) + '><div class="row" style="font-size:13px"><span style="color:rgba(255,255,255,.75)">' + r[0] + '</span><div class="sp"></div><span class="num" style="font-size:15px">' + money(r[1]) + '</span></div><div style="margin-top:7px;height:12px"><div class="bar' + r[2] + '" style="width:' + (r[1] / 69020 * 100).toFixed(1) + '%"' + A('gx', 1.6 + i * .12, .9) + '></div></div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div class="row" style="gap:10px">'
+        + '<div class="tile" style="flex:1"' + A('up', 2.2) + '><div class="lab">From growth alone</div><div class="num g" style="font-size:24px;margin-top:6px">+' + N(24395, 2.3) + '</div></div>'
+        + '<div class="tile" style="flex:1"' + A('up', 2.35) + '><div class="lab">Monthly residual</div><div class="num" style="font-size:24px;margin-top:6px">' + N(536, 2.45, 1, '$', '<span style=&quot;font-size:13px;color:rgba(255,255,255,.55)&quot;>/mo</span>') + '</div></div></div>'; } },
+
+  'three-year-plan': { eye: '3 Year Plan', h1: 'Map out your', h2: 'next three years.',
+    note: ['Example plan at an $85 average PRMR. Each new rookie counts as 25 downline accounts; overrides use 30% YOY growth & 40% rookies. *Does not include buyout or credit deductions.'],
+    card() { const R = [['Year 1', 'Sales Rep', '70 FP+ · personal sales', 47850], ['Year 2', 'Team Lead', '115 FP+ · 300 downline accounts', 91150], ['Year 3', 'MGMT Group Leader', '140 FP+ · 600 downline · residuals', 183138]];
+      return '<div style="display:flex;flex-direction:column;gap:8px">' + R.map((r, i) => '<div class="' + (i === 2 ? 'hi' : 'tile') + '" style="border-radius:16px;padding:13px 16px 14px"' + A('up', 1 + i * .18, .55) + '>'
+          + '<div class="row"><div><div class="lab' + (i === 2 ? ' g' : '') + '">' + r[0] + '</div><div style="font-size:17px;font-weight:600;margin-top:5px;letter-spacing:-.01em">' + r[1] + '</div><div style="font-size:10.5px;color:rgba(255,255,255,.55);margin-top:2px">' + r[2] + '</div></div><div class="sp"></div>'
+          + '<div class="num' + (i === 2 ? ' g' : '') + '" style="font-size:25px">' + N(r[3], 1.15 + i * .18, 1.1) + '</div></div>'
+          + '<div style="margin-top:10px;height:5px"><div class="bar' + (i === 2 ? '' : ' gr') + '" style="width:' + (r[3] / 183138 * 100).toFixed(1) + '%"' + A('gx', 1.2 + i * .18, .9) + '></div></div></div>').join('') + '</div>'
+        + '<div class="sp"></div><div' + A('up', 2.3) + '><div class="lab">3-year total*</div><div class="num g" style="font-size:44px;line-height:48px;margin-top:4px">' + N(322138, 2.4, 1.3) + '</div></div>'; } },
+
+  'positions': { eye: 'Path to Progression', h1: 'Your path', h2: 'to the top.',
+    note: ['Average income for each position, with its average age. Vivint internal data; individual results vary.'],
+    card() { const R = [['Sr Regional', 35, 520801], ['Regional', 31, 406608], ['Area Director', 26, 348950], ['MGMT Group Leader', 24, 304035], ['Team Lead', 22, 138678], ['Sales Rep', 19, 34822]];
+      return '<div style="position:relative;flex:1;display:flex;flex-direction:column;gap:7px;padding-left:28px">'
+        + '<div style="position:absolute;left:8px;top:28px;bottom:28px;width:2px;border-radius:1px;background:linear-gradient(180deg,var(--g),rgba(5,229,175,.25));transform-origin:50% 100%"' + A('gy', .9, 1.6) + '></div>'
+        + R.map((r, i) => '<div class="row ' + (i === 0 ? 'hi' : 'tile') + '" style="position:relative;flex:1;padding:0 14px;border-radius:14px;overflow:visible"' + A('up', 2.1 - i * .2, .5) + '>'
+          + '<div style="position:absolute;left:-25px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:6px;background:' + (i === 0 ? 'var(--g)' : '#0b0c0d') + ';box-shadow:inset 0 0 0 2px var(--g)' + (i === 0 ? ',0 0 14px rgba(5,229,175,.7)' : '') + '"></div>'
+          + '<div><div class="lab">Avg age ' + r[1] + '</div><div style="font-size:15.5px;font-weight:600;margin-top:4px;letter-spacing:-.01em">' + r[0] + '</div></div><div class="sp"></div>'
+          + '<div class="num' + (i === 0 ? ' g' : '') + '" style="font-size:22px">' + N(r[2], 2.2 - i * .2, 1.1) + '</div></div>').join('') + '</div>'; } }
+};
+
+const K = new URLSearchParams(location.search).get('k') || 'averages', D = S[K];
+$('#eye').textContent = 'Opportunity · ' + D.eye;
+$('#h1').innerHTML = D.h1 + '<i>' + D.h2 + '</i>';
+$('#card').innerHTML = D.card();
+$('#note').innerHTML = D.note.concat(VEST).map(p => '<p>' + p + '</p>').join('');
+
+const ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const AN = [...document.querySelectorAll('[data-a]')].map(e => { const p = e.dataset.a.split(' '); return [e, p[0], +p[1], +p[2]]; });
+const CN = [...document.querySelectorAll('[data-n]')].map(e => { const c = e.dataset.c.split(' '); return [e, +e.dataset.n, +c[0], +c[1], e.dataset.p || '', e.dataset.s || '', +(e.dataset.d || 0)]; });
+/* paint the frame at t seconds (t >= 8 = everything in place) */
+window.draw = t => {
+  $('#bg').style.transform = 'scale(' + (1.08 - .06 * Math.min(1, t / 8)).toFixed(4) + ')';
+  AN.forEach(([e, k, s, d]) => { const p = ease((t - s) / d);
+    if (k === 'up') { e.style.opacity = p; e.style.transform = 'translate3d(0,' + ((1 - p) * 16).toFixed(2) + 'px,0)'; }
+    else if (k === 'fade') e.style.opacity = p;
+    else if (k === 'gx') e.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    else if (k === 'gy') e.style.transform = 'scaleY(' + p.toFixed(4) + ')'; });
+  CN.forEach(([e, v, s, d, pre, suf, dec]) => { const x = v * ease((t - s) / d);
+    e.innerHTML = pre + (dec ? x.toFixed(dec) : Math.round(x).toLocaleString('en-US')) + suf; });
+};
+window.setBg = u => new Promise(r => { const b = $('#bg'); b.onload = () => r(); b.onerror = () => r(); b.src = u; });
+window.STORIES = Object.keys(S);
+draw(+(new URLSearchParams(location.search).get('t') || 8));
+</script>
+</body></html>
