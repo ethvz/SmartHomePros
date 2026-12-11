@@ -233,6 +233,54 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
     return None
 
 
+@guard('ipad ipad-portrait duo')
+def settings_and_menus_open_beside_the_side_bar(page):
+    """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the
+    Settings sheet's left edge cut off), and with the bar hidden (menu, then photo) the Dashboard's menu jumped to the top right
+    corner. Fast Recruit's header menus (Why Vivint / Experience / Opportunity) opened under the bar or under the opened iPhone
+    Duo's sideways clock / battery column. With the bar shown and hidden, the Dashboard menu must open 10px right of the bar, the
+    same as in Fast Recruit, its Settings sheet must start right of the bar, and every Fast Recruit header menu stays between the
+    bar and the right edge (left of that column on the Duo)."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        pos = {}
+        for app in ('index.html?pick&art', 'recruit/index.html?art'):
+            page.goto(sweep.BASE + app); page.wait_for_timeout(3500)
+            if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+            page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(1600)
+            r = page.evaluate("""() => { const e = document.querySelector('.shpn-emb.on'), d = e ? e.contentDocument : document, m = d && d.querySelector('.gmenu.on');
+              const rl = document.querySelector('.shpn-rail'); if (!m || !rl) return 'Settings did not open';
+              const ox = e ? e.getBoundingClientRect().left : 0, q = m.getBoundingClientRect(), rr = rl.getBoundingClientRect().right;
+              if (rr < 10) return 'the side bar went away while Settings was open';
+              return [Math.round(q.left + ox - rr), Math.round(q.bottom)]; }""")
+            if isinstance(r, str): return app.split('?')[0] + ': ' + r + tag
+            pos[app] = r
+        a, b = pos.values()
+        if a[0] != 10 or b[0] != 10: return 'Settings menu is %dpx (Dashboard) / %dpx (Fast Recruit) from the bar, not 10%s' % (a[0], b[0], tag)
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
+        if rail == 'off': page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(700)
+        page.evaluate("() => document.querySelector('.shpn-rail .shpn-rme').click()"); page.wait_for_timeout(900)
+        page.evaluate("() => document.querySelector('.gmenu [data-m=settings]').click()"); page.wait_for_timeout(1200)
+        r = page.evaluate("""() => { const s = document.querySelector('.sheet.on'); if (!s) return 'the Settings sheet did not open';
+          const p = [...s.children].find(x => x.getBoundingClientRect().width > 200 && !x.classList.contains('scrim')), rr = document.querySelector('.shpn-rail').getBoundingClientRect().right;
+          return p && p.getBoundingClientRect().left < rr + 4 ? 'the Settings sheet starts under the side bar' : null; }""")
+        if r: return 'Dashboard: ' + r + tag
+        page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(4000)
+        r = page.evaluate("""async (duo) => { const hs = [...document.querySelectorAll('.layer .board p.hot')].filter(p => p.querySelector('.hchev') && p.getBoundingClientRect().width > 0);
+          if (hs.length < 3) return 'header menus not found'; const out = [];
+          for (const el of hs) { el.querySelector('.hchev').click(); await new Promise(r => setTimeout(r, 700));
+            const m = document.querySelector('.pmenu.on'); if (!m) continue; const q = m.getBoundingClientRect(), rl = document.querySelector('.shpn-rail'), rr = rl ? rl.getBoundingClientRect().right : 0;
+            const nm = el.textContent.trim();
+            if (q.left < rr + 4) out.push(nm + ' menu runs under the side bar'); if (q.right > innerWidth - 4) out.push(nm + ' menu runs off the right edge');
+            if (duo && q.right > innerWidth - 84) out.push(nm + ' menu sits under the clock / battery column'); if (q.bottom > innerHeight) out.push(nm + ' menu runs off the bottom');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 400)); }
+          return out.join('; ') || null; }""", duo)
+        if r: return 'Fast Recruit: ' + r + tag
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

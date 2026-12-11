@@ -115,6 +115,10 @@
     fmReport: function (o) { return call('fmReport', { o: o }); },       /* o = { kind, target, reason, note } */
     fmReports: function () { return call('fmReports'); },                /* manager/admin/owner: forum_reports rows newest first max 300 */
     fmReportSet: function (id, status) { return call('fmReportSet', { id: id, status: status }); },   /* manager/admin/owner; status 'dismissed' or 'open' (reopen); 'removed' is set only when the post or comment is deleted */
+
+    /* ---------------- 7. personal contacts (Contacts > Customers / Prospects / Recruits) ---------------- */
+    pcPull: function (since) { return call('pcPull', { since: since || null }); },   /* the current user's personal_contacts rows with synced_at > since (all when null), oldest first, max 1000 */
+    pcPush: function (rows) { return call('pcPush', { rows: rows }); },             /* upsert by id, owner = current user (refuse someone else's id), synced_at = now; see DATA_CONTRACT.md 7 */
     fmVoters: function (kind, id) { return call('fmVoters', { kind: kind, id: id }); },   /* admin/owner: [{ user_id, v, created_at }] newest first; others [] */
     fmActivity: function () { return call('fmActivity'); },              /* see DATA_CONTRACT.md */
     fmUser: function (uid) { return call('fmUser', { uid: uid }); }      /* { posts: their forum_posts newest first max 100, comments: [{ id, score, post }] } */

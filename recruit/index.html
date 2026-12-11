@@ -910,6 +910,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pmenu .pm-pv .pm-bar.run { width: 100%; transition: width var(--pd, 2.4s) linear; }
   @media (max-width: 700px), (max-height: 430px) { .pmenu .pm-pv { width: 260px; } }
   @media (max-width: 560px) { .pmenu .pm-pv { display: none; } }
+  .pmenu.pm-nopv .pm-pv { display: none; }   /* (no room beside the side bar: the list alone) */
   .board button[data-soon] { opacity: .45; }   /* (Path to Progression levels still to be written) */
 
   /* ---------- the menu drawer (hamburger): a floating card with four rounded corners, a little shorter than the page ---------- */
@@ -1536,8 +1537,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=b7180e7e">
-<script src="../nav/shpnav.js?v=b7180e7e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=5f0214f3">
+<script src="../nav/shpnav.js?v=5f0214f3" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -4956,8 +4957,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     document.body.appendChild(m);
     // placed under the title, its little pointer lined up with the title's centre
     const r = el.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(el); const tr = g.getBoundingClientRect();
+    // kept on screen: right of the iPad side bar (nav/shpnav.js) and left of the opened iPhone Duo's sideways status column (84pt);
+    // where the whole menu can't fit beside the bar, its preview pictures get narrower, or step aside (Dec 11 2026: it ran under the bar / off the edge)
+    const RR = document.documentElement, lo = 10 + ((window.SHPNav && SHPNav.railW && SHPNav.railW()) || 0),
+      ro = 10 + (RR.classList.contains('shp-duo-in') && !RR.classList.contains('tport') && !RR.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0);
+    const over = m.offsetWidth - (innerWidth - lo - ro), pvw = m.querySelector('.pm-pv').offsetWidth;
+    if (over > 0) { if (pvw - over >= 180) m.querySelector('.pm-pv').style.cssText = 'box-sizing:border-box;width:' + (pvw - over) + 'px'; else m.classList.add('pm-nopv'); }   // (narrower pictures first)
     const cx = tr.left + tr.width / 2, w = m.offsetWidth, vw = innerWidth, vh = innerHeight, top = Math.min(r.bottom, tr.bottom + 16) + 4;
-    const left = Math.max(10, Math.min(vw - w - 10, cx - w / 2));
+    const left = Math.max(lo, Math.min(vw - w - ro, cx - w / 2));
     const mb = plandOn() ? 58 : 12;   // (phone sideways: ends above the bottom row's line)
     m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.maxHeight = Math.max(180, vh - top - mb) + 'px';
     m.querySelector('.pm-list').style.maxHeight = (Math.max(180, vh - top - mb) - 28) + 'px';

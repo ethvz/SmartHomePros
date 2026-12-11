@@ -102,6 +102,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* ---- search + filter ---- */
   function apply() {
+    if (el.classList.contains('pc')) { pcRender(); return; }   /* Customers / Prospects / Recruits: their own list (below) */
     var q = inp.value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), n = 0;
     var useDigits = qd.length >= 3 && /^[\d\s()+.-]+$/.test(q);
     cards.forEach(function (c) {
@@ -123,18 +124,19 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (el.classList.contains('on')) return;
     checkCache();
     opener = from || null; el.classList.add('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(true); else document.documentElement.classList.add('shp-sheet'); el.setAttribute('aria-hidden', 'false'); ls.scrollTop = 0;
-    requestAnimationFrame(thumb);
+    requestAnimationFrame(thumb); pcOpened();
     setTimeout(function () { (matchMedia('(hover: hover)').matches ? inp : $('.mc-x')).focus({ preventScroll: true }); }, 80);
   }
   function close() {
     if (!el.classList.contains('on')) return;
     if (document.activeElement === inp) inp.blur();
+    pcLay(null, true);
     el.classList.remove('on'); if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(false); else document.documentElement.classList.remove('shp-sheet'); el.setAttribute('aria-hidden', 'true'); pn.style.transform = ''; pn.style.transition = ''; $('.mc-scrim').style.opacity = '';
     if (opener) opener.focus({ preventScroll: true });
   }
   window.shpcContacts = { open: open, close: close };
   $('.mc-x').addEventListener('click', close); $('.mc-scrim').addEventListener('click', close);
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('on')) close(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('on')) { if (pcBack()) return; close(); } });
   addEventListener('resize', function () { if (el.classList.contains('on')) thumb(); });
   document.querySelectorAll('[data-more-contacts]').forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
 
@@ -143,6 +145,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   pn.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { mode = -1; return; }
     var inHd = !!e.target.closest('.mc-hd'), inCtl = !!e.target.closest('input, .mc-f');
+    if (e.target.closest('.pc-lay, .pc-sec')) { mode = -1; return; }   /* the contact form and the section switch keep their own touches */
     mode = (inHd && !inCtl) || (!inHd && ls.scrollTop <= 0) ? 0 : -1;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0;
   }, { passive: true });
@@ -231,5 +234,354 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   });
   el.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('.cp .mc-sv, .cp .mc-all'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
   addEventListener('pageshow', function (e) { if (e.persisted) el.querySelectorAll('.go').forEach(function (b) { clearTimeout(b._t); b.classList.remove('go'); b.querySelector('span').textContent = b._l; b.querySelector('svg').outerHTML = b._i; }); });
+
+  /* ==== Customers / Prospects / Recruits: the rep's own contacts ====
+     Next to Corporate, three sections of people the rep adds: name, phone, email, home address, notes. Call / Text / Email / Map
+     on each card; Text opens Messages with that section's own saved message typed in ("@name" = their first name, "@me" = yours).
+     Saved on this device first (local storage shpc_pc_<user>) and synced to the account (SHPData.contactsPull / contactsPush:
+     Supabase personal_contacts, only the rep's own rows; Pulse later through SHPBackend.pcPull / pcPush, where a sale adds the
+     customer by itself, source 'sale'). Messages: shpc_pct_<user> + user_prefs 'pc_tpl'. Last section: shpc_pcsec (this device).
+     Import: Android Chrome's contact picker; iPhone / iPad have none for web apps, so a contact card (.vcf) shared from Contacts.
+     Use my location: the device's position, turned into a street address by OpenStreetMap's Nominatim (free, one tap = one look-up). */
+  var SEC = [['corp', 'Corporate'], ['customer', 'Customers', 'customer', 'Customer'], ['prospect', 'Prospects', 'prospect', 'Prospect'], ['recruit', 'Recruits', 'recruit', 'Recruit']];
+  var SN = {}; SEC.forEach(function (x) { SN[x[0]] = x; });
+  var TPL0 = {
+    customer: 'Hi @name, it’s @me with Vivint. Thanks again for choosing us! Text me anytime you have a question about your system.',
+    prospect: 'Hi @name, it’s @me with Vivint. Great meeting you today! When’s a good time to finish getting your home set up?',
+    recruit: 'Hey @name, it’s @me. Great talking with you! When can we sit down this week and go over the opportunity with Vivint?'
+  };
+  IC.plus = '<path d="M12 5v14M5 12h14"/>';
+  IC.imp = '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>';
+  IC.msg = '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>';
+  IC.pin = '<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>';
+  IC.map = '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>';
+  IC.back = '<path d="M15 5l-7 7 7 7"/>';
+  IC.right = '<path d="M9 5l7 7-7 7"/>';
+  IC.trash = '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>';
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var PICK = 'contacts' in navigator && 'ContactsManager' in window;   /* Android Chrome only */
+  function uid() { try { var s = JSON.parse(localStorage.getItem('shpd_sb') || 'null'); if (s && s.uid) return s.uid; } catch (e) {}
+    try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); if (g && g.u) return String(g.u); } catch (e) {} return 'me'; }
+  function lget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lput(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var store = null, storeU = null;
+  function S() { var u = uid(); if (!store || storeU !== u) { storeU = u; store = lget('shpc_pc_' + u, null); if (!store || store.v !== 1 || !Array.isArray(store.rows)) store = { v: 1, rows: [], cur: null }; } return store; }
+  function save() { if (store && storeU) lput('shpc_pc_' + storeU, store); }
+  function tpls() { var t = lget('shpc_pct_' + uid(), null); return t && typeof t === 'object' ? t : { t: 0 }; }
+  function tplOf(k) { var t = tpls(); return typeof t[k] === 'string' ? t[k] : TPL0[k]; }
+  function newId() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach(function (x, i) { b[i] = Math.random() * 256 | 0; });
+    b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
+  var now = function () { return new Date().toISOString(); };
+  var digits = function (p) { return String(p || '').replace(/\D/g, ''); };
+  function telOf(p) { var d = digits(p); if (!d) return ''; if (d.length === 10) return '+1' + d; if (d.length === 11 && d[0] === '1') return '+' + d; return (/^\s*\+/.test(p) ? '+' : '') + d; }
+  function showPh(p) { var d = digits(p); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? fmt(d) : String(p || '').trim(); }
+  function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+  function myName() { var m = lget('shpc_me', null); return first(m && m.n); }
+  function fill(t, c) { var a = first(c.name) || 'there', m = myName() || 'your Vivint rep'; return String(t || '').replace(/@name\b/gi, function () { return a; }).replace(/@me\b/gi, function () { return m; }).replace(/[ \t]{2,}/g, ' ').trim(); }
+  function smsHref(c) { var to = telOf(c.phone), b = fill(tplOf(c.kind), c); return 'sms:' + to + (b ? (IOS ? '&' : '?') + 'body=' + encodeURIComponent(b) : ''); }
+  function mapHref(a) { return (IOS ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(a); }
+  function initials(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
+  function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); } catch (e) { return ''; } }
+
+  /* ---- the header and list pieces (Corporate keeps everything it had) ---- */
+  var sec = 'corp';
+  var secEl = document.createElement('div'); secEl.className = 'pc-sec'; secEl.setAttribute('role', 'tablist'); secEl.setAttribute('aria-label', 'Contacts');
+  secEl.innerHTML = '<i class="pc-th"></i>' + SEC.map(function (x) { return '<button type="button" role="tab" data-s="' + x[0] + '" aria-selected="false">' + x[1] + '</button>'; }).join('');
+  $('.mc-top').insertAdjacentElement('afterend', secEl);
+  var addB = document.createElement('button'); addB.type = 'button'; addB.className = 'pc-add'; addB.innerHTML = svg('plus') + '<span>Add</span>';
+  $('.mc-top').insertBefore(addB, $('.mc-x'));
+  var tools = document.createElement('div'); tools.className = 'pc-tools';
+  tools.innerHTML = '<button class="pc-tb" type="button" data-a="imp" aria-label="Import from phone contacts">' + svg('imp') + '<span>Import</span></button>' +
+    '<button class="pc-tb" type="button" data-a="tpl" aria-label="My text message">' + svg('msg') + '<span>My text</span></button>';
+  $('.mc-bar').appendChild(tools);
+  var gr = document.createElement('div'); gr.className = 'pc-gr'; gr.setAttribute('aria-live', 'polite');
+  var emp = document.createElement('div'); emp.className = 'pc-emp';
+  ls.insertBefore(gr, $('.mc-no')); ls.insertBefore(emp, $('.mc-no'));
+  var small = $('#mcT small'), smallCorp = small ? small.textContent : '';
+  var file = document.createElement('input'); file.type = 'file'; file.accept = '.vcf,text/vcard,text/x-vcard,text/directory'; file.multiple = true; file.hidden = true; el.appendChild(file);
+  var secB = [].slice.call(secEl.querySelectorAll('button')), sth = secEl.querySelector('.pc-th');
+  function sthumb() { var b = secEl.querySelector('[aria-selected="true"]'); if (!b || !b.offsetWidth) return; sth.style.width = b.offsetWidth + 'px'; sth.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+  function setSec(k, quiet) {
+    if (!SN[k]) k = 'corp'; sec = k;
+    secB.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.s === k)); b.tabIndex = b.dataset.s === k ? 0 : -1; });
+    el.classList.toggle('pc', k !== 'corp'); el.dataset.sec = k;
+    inp.placeholder = k === 'corp' ? 'Search teams, numbers, emails' : innerWidth < 700 ? 'Search' : 'Search ' + SN[k][1].toLowerCase();
+    addB.setAttribute('aria-label', 'Add a ' + (SN[k][2] || 'contact'));
+    if (!quiet) { try { localStorage.setItem('shpc_pcsec', k); } catch (e) {} }
+    sthumb(); if (k === 'corp') { if (small) small.textContent = smallCorp; requestAnimationFrame(thumb); } apply(); ls.scrollTop = 0;
+  }
+  secB.forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.s !== sec) setSec(b.dataset.s); }); });
+  secEl.addEventListener('keydown', function (e) { var i = secB.findIndex(function (b) { return b.dataset.s === sec; }), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return; e.preventDefault(); var b = secB[(i + d + secB.length) % secB.length]; setSec(b.dataset.s); b.focus(); });
+  addEventListener('resize', function () { if (el.classList.contains('on')) sthumb(); });
+
+  function list() { return S().rows.filter(function (r) { return !r.deleted && r.kind === sec; }).sort(function (a, b) { return (b.updated_at || '').localeCompare(a.updated_at || ''); }); }
+  function cardP(c, i) {
+    var sub = c.address || showPh(c.phone) || c.email || '';
+    /* the same four spots on every card (Call, Text, Email, Map), so a thumb finds them without looking; what a contact lacks stays dimmed */
+    var who = c.name || showPh(c.phone) || c.email || 'contact', off = function (k, ic, lab, cls) { return '<span class="mc-b ' + k + ' pc-off' + (cls || '') + '" aria-hidden="true">' + svg(ic) + '<span>' + lab + '</span></span>'; };
+    var bs = (c.phone ? '<a class="mc-b k-c" href="tel:' + esc(telOf(c.phone)) + '" aria-label="' + esc('Call ' + who) + '">' + svg('phone') + '<span>Call</span></a>' : off('k-c', 'phone', 'Call')) +
+      (c.phone ? '<a class="mc-b k-t pc-sms" href="' + esc(smsHref(c)) + '" aria-label="' + esc('Text ' + who) + '">' + svg('text') + '<span>Text</span></a>' : off('k-t', 'text', 'Text')) +
+      (c.email ? '<a class="mc-b k-e" href="mailto:' + esc(c.email) + '" aria-label="' + esc('Email ' + who) + '">' + svg('mail') + '<span>Email</span></a>' : off('k-e', 'mail', 'Email')) +
+      (c.address ? '<a class="mc-b k-w pc-map" href="' + esc(mapHref(c.address)) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + c.address) + '">' + svg('map') + '<span>Map</span></a>' : off('k-w', 'map', 'Map', ' pc-map'));
+    return '<article class="pc-c k-' + c.kind + '" data-id="' + esc(c.id) + '" style="--i:' + Math.min(i, 14) + '">' +
+      '<button class="pc-h" type="button" aria-label="' + esc('Open ' + (c.name || 'contact')) + '"><span class="pc-av" aria-hidden="true">' + esc(initials(c.name || c.email || '?')) + '</span>' +
+        '<span class="pc-nm"><b>' + esc(c.name || showPh(c.phone) || c.email || 'No name') + (c.source === 'sale' ? '<em>' + svg('ok') + 'Sold</em>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + svg('right') + '</button>' +
+      (c.notes ? '<p class="pc-nt">' + esc(c.notes) + '</p>' : '') +
+      '<div class="mc-bs">' + bs + '</div>' + '</article>';
+  }
+  function pcRender() {
+    if (sec === 'corp') return;
+    var q = inp.value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), all = list(), L = SN[sec];
+    var hit = all.filter(function (c) { if (!q) return true; var t = [c.name, c.email, c.address, c.notes, c.phone].join(' ').toLowerCase(); return t.indexOf(q) >= 0 || (qd.length >= 3 && /^[\d\s()+.-]+$/.test(q) && digits(c.phone).indexOf(qd) >= 0); });
+    el.classList.toggle('q', !!q);
+    if (small) small.textContent = all.length ? all.length + ' ' + (all.length === 1 ? L[2] : L[1].toLowerCase()) : '';
+    gr.innerHTML = hit.map(cardP).join('');
+    $('.mc-no').hidden = !(all.length && !hit.length);
+    emp.hidden = !!all.length;
+    if (!all.length) emp.innerHTML = '<div class="pc-ei k-' + sec + '" aria-hidden="true">' + svg('book') + '</div><b>No ' + L[1].toLowerCase() + ' yet</b>' +
+      '<p>Add the ' + L[1].toLowerCase() + ' you meet. Tap Text and your saved message is already typed in.</p>' +
+      '<div class="pc-eb"><button class="pc-go" type="button" data-a="add">' + svg('plus') + 'Add ' + L[2] + '</button><button class="pc-alt" type="button" data-a="imp">' + svg('imp') + 'Import from phone</button></div>';
+  }
+  el.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-a]'); if (a && (a.closest('.pc-tools') || a.closest('.pc-emp'))) { var k = a.dataset.a; if (k === 'add') edit(null); else if (k === 'imp') importAsk(false); else if (k === 'tpl') tplOpen(); return; }
+    if (e.target.closest('.pc-add')) { edit(null); return; }
+    var c = e.target.closest('.pc-c'); if (!c || e.target.closest('a')) return;
+    edit(c.dataset.id);
+  });
+
+  /* ---- layers inside the card: the contact form, your text message, import help ---- */
+  function layer(cls, title, body, right) {
+    var d = document.createElement('div'); d.className = 'pc-lay ' + cls; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title); d.hidden = true;
+    d.innerHTML = '<div class="pc-lh"><button class="pc-bk" type="button" data-l="back">' + svg('back') + '<span>Cancel</span></button><h2>' + esc(title) + '</h2>' + (right || '<span class="pc-sp"></span>') + '</div><div class="pc-lb">' + body + '</div>';
+    pn.appendChild(d); return d;
+  }
+  var layOn = null;
+  function pcLay(d, quiet) {
+    if (layOn === d) return; var old = layOn; layOn = d;
+    if (old) { if (quiet && (old === ed || (old === im && im._ret === ed))) edSave(true); old.classList.remove('on'); setTimeout(function () { if (layOn !== old) old.hidden = true; }, quiet ? 0 : 380); }
+    if (d) { d.hidden = false; d.scrollTop = 0; var b = d.querySelector('.pc-lb'); if (b) b.scrollTop = 0; void d.offsetWidth; d.classList.add('on'); setTimeout(function () { var f = d.querySelector('.pc-bk'); if (f) f.focus({ preventScroll: true }); }, 60); }
+    el.classList.toggle('pc-layon', !!d);
+  }
+  function pcBack() { if (!layOn) return false; pcLay(null); return true; }
+
+  /* the contact form */
+  var KINDS = SEC.slice(1);
+  var ed = layer('pc-ed', 'Contact',
+    '<div class="pc-fl"><span id="pcKindL">Type</span><div class="pc-kind" role="radiogroup" aria-labelledby="pcKindL">' + KINDS.map(function (x) { return '<button type="button" role="radio" data-k="' + x[0] + '" aria-checked="false">' + x[3] + '</button>'; }).join('') + '</div></div>' +
+    '<button class="pc-fill" type="button">' + svg('imp') + '<span>Import from phone</span></button>' +
+    '<label class="pc-fl"><span>Name</span><input name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="120" enterkeyhint="next"></label>' +
+    '<label class="pc-fl"><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="40" enterkeyhint="next"></label>' +
+    '<label class="pc-fl"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="next"></label>' +
+    '<label class="pc-fl"><span>Home address</span><textarea name="address" rows="2" autocomplete="off" maxlength="300"></textarea></label>' +
+    '<button class="pc-loc" type="button">' + svg('pin') + '<span>Use my location</span></button><p class="pc-attr" hidden>Address from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Check the house number.</p>' +
+    '<label class="pc-fl"><span>Notes</span><textarea name="notes" rows="5" maxlength="4000" placeholder="What you talked about, what they need, best time to reach them"></textarea></label>' +
+    '<p class="pc-err" role="alert" hidden></p><p class="pc-meta"></p><button class="pc-del" type="button">' + svg('trash') + '<span>Delete contact</span></button>',
+    '<button class="pc-save" type="button">Save</button>');
+  var F = {}; ['name', 'phone', 'email', 'address', 'notes'].forEach(function (k) { F[k] = ed.querySelector('[name="' + k + '"]'); });
+  var edId = null, edKind = 'customer', edBase = '', delArm = 0;
+  function edVals() { var o = { kind: edKind }; Object.keys(F).forEach(function (k) { o[k] = F[k].value.trim(); }); return o; }
+  function edSig() { return JSON.stringify(edVals()); }
+  function setKind(k) { edKind = k; ed.querySelectorAll('.pc-kind button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.k === k)); }); }
+  function err(m) { var p = ed.querySelector('.pc-err'); p.textContent = m || ''; p.hidden = !m; }
+  function edit(id) {
+    var c = id ? S().rows.filter(function (r) { return r.id === id; })[0] : null;
+    edId = c ? c.id : null; setKind(c ? c.kind : sec === 'corp' ? 'customer' : sec);
+    Object.keys(F).forEach(function (k) { F[k].value = c ? c[k] || '' : ''; });
+    if (c && c.phone) F.phone.value = showPh(c.phone);
+    ed.querySelector('h2').textContent = c ? (c.name || 'Contact') : 'New ' + SN[edKind][2];
+    ed.setAttribute('aria-label', ed.querySelector('h2').textContent);
+    ed.querySelector('.pc-del').hidden = !c; ed.querySelector('.pc-attr').hidden = true; err('');
+    ed.querySelector('.pc-meta').textContent = c ? 'Added ' + day(c.created_at) + (c.updated_at && c.updated_at.slice(0, 10) !== (c.created_at || '').slice(0, 10) ? ' · Edited ' + day(c.updated_at) : '') + (c.source === 'sale' ? ' · From your sale' : '') : '';
+    delArm = 0; ed.querySelector('.pc-del span').textContent = 'Delete contact';
+    edBase = edSig(); pcLay(ed);
+  }
+  function edSave(auto) {
+    var v = edVals(); if (edSig() === edBase) { if (!auto) pcLay(null); return true; }
+    if (!v.name && !v.phone && !v.email) { if (auto) return false; err('Add a name, phone or email.'); F.name.focus(); return false; }
+    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { if (!auto) { err('That email doesn’t look right.'); F.email.focus(); return false; } }
+    var s = S(), t = now(), c = edId ? s.rows.filter(function (r) { return r.id === edId; })[0] : null;
+    if (!c) { c = { id: newId(), source: 'manual', created_at: t }; s.rows.push(c); }
+    c.kind = v.kind; c.name = v.name; c.phone = v.phone; c.email = v.email; c.address = v.address; c.notes = v.notes; c.updated_at = t; c.deleted = false; c.dirty = 1;
+    save(); edBase = edSig(); if (!auto) { if (c.kind !== sec) setSec(c.kind); else pcRender(); pcLay(null); toast('Saved'); } else pcRender(); pcSyncSoon(); return true;
+  }
+  ed.querySelector('.pc-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { setKind(b.dataset.k); if (!edId) { ed.querySelector('h2').textContent = 'New ' + SN[edKind][2]; } } });
+  ed.querySelector('.pc-save').addEventListener('click', function () { edSave(false); });
+  ed.querySelector('.pc-del').addEventListener('click', function () {
+    if (!edId) return; var b = this;
+    if (!delArm) { delArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete'; clearTimeout(b._t); b._t = setTimeout(function () { delArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Delete contact'; }, 3000); return; }
+    var c = S().rows.filter(function (r) { return r.id === edId; })[0];
+    if (c) { c.deleted = true; c.updated_at = now(); c.dirty = 1; ['name', 'phone', 'email', 'address', 'notes'].forEach(function (k) { c[k] = ''; }); save(); pcSyncSoon(); }
+    edBase = edSig(); edId = null; b.classList.remove('arm'); pcRender(); pcLay(null); toast('Deleted');
+  });
+  ed.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ed.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); } });
+  ed.querySelector('.pc-fill').addEventListener('click', function () { importAsk(true); });
+
+  /* use my location -> street address (OpenStreetMap Nominatim: one look-up per tap, results kept for this visit) */
+  var geoBusy = 0, geoAt = 0, geoMemo = {};
+  ed.querySelector('.pc-loc').addEventListener('click', function () {
+    var b = this; if (geoBusy || Date.now() - geoAt < 1500) return; err('');
+    if (!navigator.geolocation) { err('This device can’t share its location. Type the address in.'); return; }
+    geoBusy = 1; b.classList.add('busy'); b.querySelector('span').textContent = 'Finding you…';
+    var done = function (msg) { geoBusy = 0; geoAt = Date.now(); b.classList.remove('busy'); b.querySelector('span').textContent = 'Use my location'; if (msg) err(msg); };
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var la = p.coords.latitude.toFixed(5), lo = p.coords.longitude.toFixed(5), key = la + ',' + lo;
+      var got = function (j) {
+        var a = j && j.address; if (!a) { done('Couldn’t find an address here. Type it in.'); return; }
+        var st = [a.house_number, a.road].filter(Boolean).join(' '), city = a.city || a.town || a.village || a.hamlet || a.suburb || '';
+        var line = [st, city, [a.state, a.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        if (!line) { done('Couldn’t find an address here. Type it in.'); return; }
+        geoMemo[key] = j; F.address.value = line; ed.querySelector('.pc-attr').hidden = false; done();
+      };
+      if (geoMemo[key]) { got(geoMemo[key]); return; }
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=' + la + '&lon=' + lo)
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(got, function () { done(navigator.onLine === false ? 'No connection. Type the address in.' : 'Couldn’t look up the address. Type it in.'); });
+    }, function (e) {
+      done(e && e.code === 1 ? (IOS ? 'Location is off for this app. Turn it on in Settings > Privacy & Security > Location Services > Safari Websites.' : 'Location is off for this app. Allow it in your browser settings.') : 'Couldn’t find your location. Type the address in.');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
+
+  /* your text message, one per section */
+  var tp = layer('pc-tp', 'My text',
+    '<div class="pc-kind" role="radiogroup" aria-label="Section">' + KINDS.map(function (x) { return '<button type="button" role="radio" data-k="' + x[0] + '" aria-checked="false">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<label class="pc-fl"><span>Typed in for you when you tap Text</span><textarea name="tpl" rows="5" maxlength="600"></textarea></label>' +
+    '<div class="pc-chips"><button type="button" data-ins="@name">' + svg('plus') + '<b>@name</b> their first name</button><button type="button" data-ins="@me">' + svg('plus') + '<b>@me</b> your first name</button></div>' +
+    '<div class="pc-pv"><small>Preview</small><p class="pc-bub"></p></div><button class="pc-rst" type="button">Reset to the starter text</button>',
+    '<button class="pc-save" type="button">Save</button>');
+  var tpT = tp.querySelector('textarea'), tpKind = 'customer', tpDraft = {};
+  function tpPaint() { tp.querySelectorAll('.pc-kind button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.k === tpKind)); }); tpT.value = tpDraft[tpKind]; tpPrev(); }
+  function tpPrev() { tpDraft[tpKind] = tpT.value; tp.querySelector('.pc-bub').textContent = fill(tpT.value, { name: 'Jordan Smith' }) || ' '; }
+  function tplOpen() { tpKind = sec === 'corp' ? 'customer' : sec; KINDS.forEach(function (x) { tpDraft[x[0]] = tplOf(x[0]); }); tpPaint(); pcLay(tp); }
+  tp.querySelector('.pc-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { tpKind = b.dataset.k; tpPaint(); } });
+  tpT.addEventListener('input', tpPrev);
+  tp.querySelector('.pc-chips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+    var s0 = tpT.selectionStart == null ? tpT.value.length : tpT.selectionStart, s1 = tpT.selectionEnd == null ? s0 : tpT.selectionEnd, v = tpT.value, ins = b.dataset.ins;
+    if (s0 > 0 && !/\s/.test(v[s0 - 1])) ins = ' ' + ins; if (s1 < v.length && !/\s/.test(v[s1])) ins += ' ';
+    tpT.value = v.slice(0, s0) + ins + v.slice(s1); tpT.focus(); tpT.setSelectionRange(s0 + ins.length, s0 + ins.length); tpPrev(); });
+  tp.querySelector('.pc-rst').addEventListener('click', function () { tpT.value = TPL0[tpKind]; tpPrev(); });
+  tp.querySelector('.pc-save').addEventListener('click', function () {
+    var t = tpls(); KINDS.forEach(function (x) { t[x[0]] = String(tpDraft[x[0]] || '').slice(0, 600); }); t.t = Date.now();
+    lput('shpc_pct_' + uid(), t); if (window.SHPPrefs) SHPPrefs.set('pc_tpl', t); pcRender(); pcLay(null); toast('Message saved');
+  });
+  function tplPull() { if (!window.SHPPrefs || !SHPPrefs.get) return;
+    SHPPrefs.get('pc_tpl').then(function (r) { var v = r && (r.v || r); if (!v || typeof v !== 'object' || !(+v.t > (+tpls().t || 0))) return; lput('shpc_pct_' + uid(), v); pcRender(); }, function () {}); }
+
+  /* import: Android's contact picker, or a contact card (.vcf) from the Contacts app */
+  var imFill = false;
+  var im = layer('pc-im', 'Import',
+    '<ol class="pc-steps"><li><span>In <b>Contacts</b>, open the person</span></li><li><span><b>Share Contact</b> › <b>Save to Files</b></span></li><li><span>Back here, <b>Choose contact file</b></span></li></ol>' +
+    '<button class="pc-go pc-pick" type="button">' + svg('imp') + 'Choose contact file</button>' +
+    '<p class="pc-tip">Many at once: in Contacts, hold a list › <b>Export</b> › Save to Files.</p>');
+  im.querySelector('.pc-pick').addEventListener('click', function () { file.value = ''; file.multiple = !imFill; file.click(); });
+  function importAsk(fillOne) {
+    imFill = !!fillOne;
+    if (PICK) { pickContacts(); return; }
+    im.querySelector('.pc-tip').hidden = imFill;
+    var back = layOn; pcLay(im); im._ret = back;
+  }
+  function pickContacts() {
+    navigator.contacts.getProperties().then(function (have) {
+      var want = ['name', 'tel', 'email', 'address'].filter(function (p) { return have.indexOf(p) >= 0; });
+      return navigator.contacts.select(want, { multiple: !imFill });
+    }).then(function (sel) { took((sel || []).map(function (c) {
+      var a = (c.address || [])[0], ad = a ? [(a.addressLine || []).join(' '), a.city, [a.region, a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
+      return { name: (c.name || [])[0] || '', phone: (c.tel || [])[0] || '', email: (c.email || [])[0] || '', address: ad };
+    })); }, function () {});
+  }
+  file.addEventListener('change', function () {
+    var fs = [].slice.call(file.files || []); if (!fs.length) return;
+    Promise.all(fs.map(function (f) { return f.text ? f.text() : new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result || '')); }; r.readAsText(f); }); }))
+      .then(function (txts) { var cs = []; txts.forEach(function (t) { cs = cs.concat(parseVcf(t)); }); if (!cs.length) { toast('No contact found in that file'); return; } took(cs); });
+  });
+  var LIM = { name: 120, phone: 40, email: 200, address: 300, notes: 4000 };   /* the database's limits (supabase.sql) */
+  function fit(r) { Object.keys(LIM).forEach(function (k) { r[k] = String(r[k] || '').trim().slice(0, LIM[k]); }); return r; }
+  function took(cs) {
+    cs = cs.filter(function (c) { return c.name || c.phone || c.email; }); if (!cs.length) return;
+    if (imFill) {   /* fill the open form (only empty boxes) */
+      var c = fit(cs[0]); ['name', 'phone', 'email', 'address', 'notes'].forEach(function (k) { if (c[k] && !F[k].value.trim()) F[k].value = k === 'phone' ? showPh(c[k]) : c[k]; });
+      if (layOn !== ed) pcLay(ed); toast('Filled in from ' + (c.name || 'the contact')); return;
+    }
+    var s = S(), k = sec === 'corp' ? 'customer' : sec, t = now(), n = 0, dup = 0;
+    cs.forEach(function (c) {
+      var d = digits(c.phone).slice(-10), e = (c.email || '').toLowerCase();
+      if (s.rows.some(function (r) { return !r.deleted && r.kind === k && ((d && digits(r.phone).slice(-10) === d) || (e && (r.email || '').toLowerCase() === e)); })) { dup++; return; }
+      s.rows.push(fit({ id: newId(), kind: k, name: c.name, phone: c.phone, email: c.email, address: c.address, notes: c.notes, source: 'import', created_at: t, updated_at: t, deleted: false, dirty: 1 })); n++;
+    });
+    save(); if (k !== sec) setSec(k); else pcRender(); pcLay(null); pcSyncSoon();
+    toast(n ? 'Added ' + n + ' ' + (n === 1 ? SN[k][2] : SN[k][1].toLowerCase()) + (dup ? ' (' + dup + ' already here)' : '') : 'Already in your ' + SN[k][1].toLowerCase());
+  }
+  /* vCard 2.1 / 3.0 / 4.0 (what iPhone, iPad and Android export): FN or N, the first TEL, EMAIL and ADR, NOTE */
+  function parseVcf(txt) {
+    var out = [], cur = null, raw = String(txt || '').replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n'), lines = [];
+    for (var i = 0; i < raw.length; i++) { var ln = raw[i];   /* quoted-printable soft breaks ("=" at the end), only on those lines */
+      if (/ENCODING=QUOTED-PRINTABLE/i.test(ln.split(':')[0])) while (/=$/.test(ln) && i + 1 < raw.length) ln = ln.slice(0, -1) + raw[++i];
+      lines.push(ln); }
+    var un = function (v) { return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); };
+    lines.forEach(function (ln) {
+      var i = ln.indexOf(':'); if (i < 0) return; var head = ln.slice(0, i), val = ln.slice(i + 1), key = head.split(';')[0].replace(/^item\d+\./i, '').toUpperCase();
+      if (/ENCODING=QUOTED-PRINTABLE/i.test(head)) { try { val = decodeURIComponent(val.replace(/%/g, '%25').replace(/=([0-9A-F]{2})/gi, '%$1')); } catch (e) {} }
+      if (key === 'BEGIN' && /vcard/i.test(val)) { cur = { name: '', phone: '', email: '', address: '', notes: '', n: '' }; return; }
+      if (!cur) return;
+      if (key === 'END') { if (!cur.name) cur.name = cur.n; delete cur.n; out.push(cur); cur = null; return; }
+      if (key === 'FN' && !cur.name) cur.name = un(val).trim();
+      else if (key === 'N' && !cur.n) { var p = val.split(';').map(un); cur.n = [p[3], p[1], p[2], p[0], p[4]].filter(Boolean).join(' ').trim(); }
+      else if (key === 'TEL' && !cur.phone) cur.phone = val.replace(/^tel:/i, '').replace(/[;,]?\s*(ext|x)\b.*$/i, '').trim();
+      else if (key === 'EMAIL' && !cur.email) cur.email = val.trim();
+      else if (key === 'ADR' && !cur.address) { var a = val.split(';').map(un).map(function (x) { return x.replace(/\n/g, ' ').trim(); }); cur.address = [[a[0], a[1], a[2]].filter(Boolean).join(' '), a[3], [a[4], a[5]].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
+      else if (key === 'NOTE' && !cur.notes) cur.notes = un(val).trim();
+    });
+    return out;
+  }
+
+  /* layer buttons: Cancel goes back (to the form, when import help was opened from it) */
+  pn.addEventListener('click', function (e) { var b = e.target.closest('.pc-lay [data-l="back"]'); if (!b) return; var l = b.closest('.pc-lay');
+    if (l === im && im._ret) { var r = im._ret; im._ret = null; pcLay(r); return; } if (l === ed) edBase = edSig(); pcLay(null); });
+
+  /* ---- sync with the account: send this device's changes, then take what changed elsewhere (the newer edit wins) ---- */
+  var syncing = 0, syncAgain = 0, syncOff = 0, syncT = 0;
+  var ms = function (t) { return Date.parse(t || '') || 0; };   /* compare times as numbers: the device writes Z, the server +00:00 */
+  function pcSyncSoon() { clearTimeout(syncT); syncT = setTimeout(pcSync, 900); }
+  function pcSync() {
+    var D = window.SHPData; if (syncOff || !D || !D.contactsPull || !D.me || !D.me()) return;
+    if (syncing) { syncAgain = 1; return; } syncing = 1;
+    var s = S(), u = storeU, dirty = s.rows.filter(function (r) { return r.dirty; }).map(fit), sent = {}, ch = 0;
+    dirty.forEach(function (r) { sent[r.id] = r.updated_at; });
+    var mine = function () { return uid() === u && store === s; };   /* still the same account and the same copy (another tab may have written one) */
+    var keep = function () { if (mine()) lput('shpc_pc_' + u, s); };
+    var fin = function () { syncing = 0; if (syncAgain) { syncAgain = 0; pcSyncSoon(); } };
+    /* pull from a little before the last row seen: a slow write can land with an earlier time after the last pull; seeing a row twice is harmless */
+    var pull = function (since, pages) { return D.contactsPull(since).then(function (rows) {
+      if (!rows || !mine()) return; var by = {}; s.rows.forEach(function (r) { by[r.id] = r; });
+      rows.forEach(function (x) {
+        if (!s.cur || ms(x.synced_at) > ms(s.cur)) s.cur = x.synced_at;
+        var l = by[x.id]; if (l && l.dirty && ms(l.updated_at) > ms(x.updated_at)) return;   /* this device's newer edit is still on its way up */
+        if (l && !l.dirty && ms(l.updated_at) > ms(x.updated_at)) return;
+        var n = { id: x.id, kind: x.kind, name: x.name || '', phone: x.phone || '', email: x.email || '', address: x.address || '', notes: x.notes || '', source: x.source || 'manual', ext_id: x.ext_id || null, deleted: !!x.deleted, created_at: x.created_at, updated_at: x.updated_at };
+        if (l) { var same = Object.keys(n).every(function (k) { return k === 'updated_at' || k === 'created_at' ? ms(l[k]) === ms(n[k]) : l[k] === n[k]; }); if (!same || l.dirty) { Object.assign(l, n); delete l.dirty; ch = 1; } }
+        else if (!n.deleted) { s.rows.push(n); by[n.id] = n; ch = 1; }
+      });
+      if (rows.length >= 1000 && pages < 20) return pull(rows[rows.length - 1].synced_at, pages + 1);   /* a new device with many contacts: keep going */
+    }); };
+    (dirty.length ? D.contactsPush(dirty) : Promise.resolve(null)).then(function () {
+      if (!mine()) return null; s.rows.forEach(function (r) { if (r.dirty && sent[r.id] && r.updated_at === sent[r.id]) delete r.dirty; }); keep();
+      return pull(s.cur ? new Date(ms(s.cur) - 15000).toISOString() : null, 0);
+    }).then(function () {
+      if (!mine()) return; var n0 = s.rows.length;
+      s.rows = s.rows.filter(function (r) { return !(r.deleted && !r.dirty); });   /* removed everywhere: let it go */
+      if (s.rows.length !== n0) ch = 1; keep(); if (ch && el.classList.contains('on')) pcRender();
+    }).then(fin, function (e) {
+      if (e && /PGRST205|42P01|does not exist|Could not find the table/i.test(e.message || '')) syncOff = 1;   /* the database isn't updated yet: this device keeps them, and tries again next visit */
+      fin();
+    });
+  }
+  addEventListener('online', pcSyncSoon);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && el.classList.contains('on')) pcSyncSoon(); });
+  addEventListener('storage', function (e) { if (e.key && e.key.indexOf('shpc_pc_') === 0) { store = null; if (el.classList.contains('on')) pcRender(); } });
+  function pcOpened() { requestAnimationFrame(sthumb); pcRender(); pcSync(); tplPull(); }
+  setSec(localStorage.getItem('shpc_pcsec') || 'corp', true);
+  window.shpcContacts.section = function (k) { setSec(k); };
+  window.shpcContacts.sync = pcSync;
   if (reduce && reduce.matches) el.classList.add('rm');
 })();

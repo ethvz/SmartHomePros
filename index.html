@@ -71,7 +71,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=6">
+<link rel="stylesheet" href="connect/contacts.css?v=7">
 <link rel="stylesheet" href="connect/forum.css?v=6">
 <link rel="stylesheet" href="connect/doors.css?v=7">
 <script>
@@ -906,6 +906,8 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 /* ---- polish: panels leave the way they arrive; quiet scroll areas; focus rings that are not clipped; reduced motion ---- */
 /* the event card, link drawer and Settings stay painted while they fade out (they used to vanish at once) */
 .evp, .drawer, .sheet { pointer-events: none; transition: visibility 0s .45s; }
+/* Settings opened beside the iPad / Duo side bar: the sheet starts right of the bar, not under it (Dec 11 2026) */
+html.shpn-railon:not(.shp-embed) .sheet.sheet { padding-left: calc(var(--shpn-rx, 0px) + clamp(14px, 3.6vmin, 44px)); }
 .evp.on, .drawer.on, .sheet.on { pointer-events: auto; transition: none; }
 .evp .pn, .drawer .pn, .sheet .bdy, .wov .wb, .annx .gr { scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .evp .pn::-webkit-scrollbar, .drawer .pn::-webkit-scrollbar, .sheet .bdy::-webkit-scrollbar, .wov .wb::-webkit-scrollbar, .annx .gr::-webkit-scrollbar { display: none; }
@@ -2134,7 +2136,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=b7180e7e">
+<link rel="stylesheet" href="nav/shpnav.css?v=5f0214f3">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=32">
 </head>
 <body>
@@ -3243,7 +3245,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   /* menu */
   function place() { if (document.documentElement.classList.contains('shp-embed')) { var gy = window.shpcEmbGy || innerHeight - 20; menu.style.right = 'auto'; menu.style.left = '10px'; menu.style.top = Math.max(10, gy - menu.offsetHeight) + 'px'; return; }   /* over an app: beside the bar's gear */
     var rg = document.documentElement.classList.contains('shpn-railon') && $('.shpn-rail .shpn-rme');   /* opened from the iPad side bar's gear (nav/shpnav.js): beside it */
-    if (rg) { var a = rg.getBoundingClientRect(); menu.style.right = 'auto'; menu.style.left = (a.right + 10) + 'px'; menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
+    if (rg) { var a = rg.getBoundingClientRect(), rr = $('.shpn-rail').getBoundingClientRect().right; menu.style.right = 'auto'; menu.style.left = (Math.max(a.right, rr) + 10) + 'px';   /* (10px right of the bar itself, as in the apps: the photo is narrower than the bar) */ menu.style.top = Math.max(10, a.bottom - menu.offsetHeight) + 'px'; return; }
     menu.style.left = ''; var r = (gear.offsetParent ? gear : ($('.brand .meb') || gear)).getBoundingClientRect();   /* phones: under your photo (the gear is folded into it) */ menu.style.top = (r.bottom + 10) + 'px'; menu.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
   function openMenu() { place(); menu.classList.add('on'); gear.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('button', menu).focus({ preventScroll: true }); }, 40); }
   function closeMenu(back) { if (!menu.classList.contains('on')) return; menu.classList.remove('on'); gear.setAttribute('aria-expanded', 'false'); if (back) gear.focus({ preventScroll: true }); }
@@ -3534,16 +3536,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=5" defer></script>
+<script src="connect/contacts.js?v=6" defer></script>
 <script src="connect/search.js?v=6" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=63" defer></script>
-<script src="connect/poc/shp-data.js?v=33" defer></script>
+<script src="connect/whatsnew.js?v=64" defer></script>
+<script src="connect/poc/shp-data.js?v=34" defer></script>
 <script src="connect/poc/shp-poc.js?v=55" defer></script>
 <script src="connect/forum.js?v=6" defer></script>
 <script src="connect/doors.js?v=7" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=b7180e7e" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=5f0214f3" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

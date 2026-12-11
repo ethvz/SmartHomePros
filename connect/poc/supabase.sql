@@ -718,3 +718,41 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.shp_cal_feed() from public;
 grant execute on function public.shp_cal_feed() to anon, authenticated;
+
+-- ---------- personal contacts (Contacts > Customers / Prospects / Recruits; connect/contacts.js) ----------
+-- Each rep's own contacts. Only the rep who made a row can read or change it: managers, admins and owners can't see them.
+-- The app keeps a copy on the device and syncs both ways: id is made on the device, updated_at is the device's edit time
+-- (the newer edit wins), synced_at is the server's own time (what the app asks for since its last pull). Removing one keeps
+-- a row with deleted = true, so other devices remove it too. Later (Pulse): a sale adds a 'customer' row with source 'sale'
+-- and ext_id = the account, and it reaches the rep's devices the same way (port/pulse/dashboard/DATA_CONTRACT.md, section 7).
+create table if not exists public.personal_contacts (
+  id uuid primary key,
+  owner uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('customer','prospect','recruit')),
+  name text not null default '' check (length(name) <= 120),
+  phone text not null default '' check (length(phone) <= 40),
+  email text not null default '' check (length(email) <= 200),
+  address text not null default '' check (length(address) <= 300),
+  notes text not null default '' check (length(notes) <= 4000),
+  source text not null default 'manual' check (source in ('manual','import','sale')),
+  ext_id text check (length(ext_id) <= 80),
+  deleted boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now()
+);
+create index if not exists personal_contacts_owner_synced on public.personal_contacts (owner, synced_at);
+create or replace function public.shp_pc_stamp() returns trigger language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and new.updated_at < old.updated_at then return null; end if;   -- an older edit arriving late never replaces a newer one
+  new.synced_at := clock_timestamp();
+  if tg_op = 'UPDATE' then new.owner := old.owner; new.created_at := old.created_at; end if;
+  return new;
+end $$;
+drop trigger if exists personal_contacts_stamp on public.personal_contacts;
+create trigger personal_contacts_stamp before insert or update on public.personal_contacts for each row execute function public.shp_pc_stamp();
+alter table public.personal_contacts enable row level security;
+revoke all on public.personal_contacts from anon, authenticated;   -- no deleting: removing one keeps a row with deleted = true
+grant select, insert, update on public.personal_contacts to authenticated;
+drop policy if exists "own contacts" on public.personal_contacts;
+create policy "own contacts" on public.personal_contacts for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
