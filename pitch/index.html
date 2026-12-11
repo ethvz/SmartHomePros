@@ -2788,8 +2788,8 @@ body.hd3 #gTitle{opacity:0!important}
         <div class="dbphone" id="dbPhone"><video id="dbPv" muted playsinline loop preload="auto"></video></div>
         <div class="dbeb">Vivint Doorbell Camera Pro (Gen 2)</div><div class="dbtiles" id="dbTiles"></div>
       </div>
-      <div class="otab db" data-t="cmp"><div id="dbCmp"></div></div>
       <div class="otab" data-t="specs"><div class="strip"></div><div class="fsp spill" style="left:578px;top:869px;width:220px;height:60px"><i class="ind"></i><button class="on" data-fs="f">Hardware</button><button data-fs="s">Specs</button></div><div class="hl"></div></div>
+      <div class="otab db" data-t="cmp"><div id="dbCmp"></div></div>
       <div class="otab" data-t="hist"><div id="dbHist" class="hx"></div></div>
       <div class="otab xs xvid" data-t="videos" data-vis="0"><div id="dbVlib"></div></div>
     </div><div class="ptitle">Vivint Doorbell Camera Pro (Gen 2)</div></section>
@@ -3081,7 +3081,7 @@ function barFor(p){
   if(p==='ocp') r.innerHTML=(OC.mode==='p3'?['hero','feat','specs','cmp','hist','act','with','faq','play']:['hero','feat']).map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener" data-octab="cube"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===OC.tab||(k==='play'&&OC.tab==='videos')?' on':''}" data-octab="${k}">${k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join(''); /* (act/with/faq: no artwork of their own; their icon is drawn over it) */
   if(p==='prod') r.innerHTML=prBar();
   if(p==='hub') r.innerHTML=[['hero','i_hero'],['modes',HBICO],['feat','i_specs'],['hist',HISTICO],['cmp','i_cmp'],['act','i_hero'],['with','i_hero'],['faq','i_hero'],['play','i_play']].map(([k,ic])=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===HB.tab||(k==='play'&&HB.tab==='videos')?' on':''}" data-hbtab="${k}">${ic.startsWith('<')?ic:`<img src="assets/oc/${ic}.png" alt="">`}</button>`).join('');
-  if(p==='dbcp') r.innerHTML=['hero','feat','cmp','specs','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
+  if(p==='dbcp') r.innerHTML=['hero','feat','specs','cmp','hist','act','with','faq','play'].map(k=>k==='cube'?`<a class="bbtn" href="${VW}" target="_blank" rel="noopener"><img src="assets/oc/i_cube.png" alt="PreView"></a>`:`<button class="bbtn${k===DB.tab||(k==='play'&&DB.tab==='videos')?' on':''}" data-dbtab="${k}">${k==='feat'?DBICO:k==='hist'?HISTICO:`<img src="assets/oc/i_${/^(act|with|faq)$/.test(k)?'hero':k}.png" alt="">`}</button>`).join('');
   if(p==='sign') r.innerHTML=`<button class="bbtn${signHouse?'':' on'}" data-sign="0"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M8 15h14"/></svg></button><button class="bbtn${signHouse?' on':''}" data-sign="1"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="24" height="22" rx="2"/><path d="M3 21l7-7 6 6 4-4 7 7"/><circle cx="20" cy="10" r="2"/></svg></button>`;
 }
 /* where you are, for the Admin page's usage insights (nav/shpnav.js SHPTrack): "Doorbell Camera Pro › Compare" */
@@ -3844,18 +3844,18 @@ document.addEventListener('click',e=>{ if(window.__tipEat&&Date.now()-window.__t
 const DB={f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0};
 /* Doorbell Camera Pro > History: the Outdoor Camera's Historical Comparison layout (.hx/.hgrid), three generations.
    Claims from Vivint's own launch notes (Doorbell Camera 2015, Doorbell Camera Pro Mar 2020, Gen 2 May 2022) and vivint.com
-   (Dec 2026). The 2015 camera's resolution is reported as both 720p and 1080p, so no number is claimed for it. */
-const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen 2)'],['db1','Vivint Doorbell Camera Pro (Gen 1)'],['db0','Vivint Doorbell Camera']];
-const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','HD video in a wide 16:9 frame']],
+   (Dec 2026). 720p for the 2015 camera, 65 dB vs 90 dB and facial recognition (Premium Video) from Ethan, Dec 11 2026. */
+const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen&nbsp;2)'],['db1','Vivint Doorbell Camera Pro (Gen&nbsp;1)'],['db0','Vivint Doorbell Camera']];
+const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','720p HD video in a wide 16:9 frame']],
  ['Field of View',['180° × 180°: head to toe, packages on the ground included','180° × 180°: head to toe, packages on the ground included','180° side to side in a 16:9 frame, less of the porch floor']],
- ['Detection Technology',['Upgraded AI alerts when a person or package arrives or leaves','AI detects people and packages, not pets or passing cars','Alerts when a visitor approaches, no AI recognition']],
- ['Package Protection',['Package protection turns on by itself when a delivery lands','Detects packages and helps protect them',0]],
- ['Smart Deter',['90 dB speaker plus a bigger, brighter LED light ring','Red LED light ring and a warning tone',0]],
+ ['Detection Technology',['Upgraded AI detects people and packages, plus facial recognition*','AI detects people and packages','Basic motion detection']],
+ ['Package Protection',['Detects packages and helps protect them','Detects packages and helps protect them',0]],
+ ['Smart Deter',['Red LED light ring and a 90&nbsp;dB warning tone','Red LED light ring and a 65&nbsp;dB warning tone',0]],
  ['Recording',['24/7 recording on a built-in encrypted SD card, keeps recording if Wi-Fi drops','Smart Clips, 24/7 recording with Smart Drive hardware','30-second clips of visitors']]];
 function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=2`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
   let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid dbhg"><div></div>`+DBHCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I(k)}" alt="">${n}</div>`).join('');
   DBHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
-  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`; }
+  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`+`<div class="dbhfn">*Facial recognition requires the Premium Video subscription.</div>`; }
 const DBF=[['1080p HDR Camera','The Best Porch Protection'],['2-Way Talk','Hear and Speak Clearly'],['High Speed Memory','Never Miss a Moment'],['180 Degree Lens','See Every Angle'],['Smart Deter','Be Smart'],['Smart Processing Chip','Next Level Processing']];
 const DBT=['Crisp HDR Video','Full 10 Day Recording*','Package Detect','Smart Deter','Light Integration','2-Way Talk','180 Degree View','Customize Everything','Smart Hub'];
 const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['Wider field of view (FOV)','Earlier recording during an event','Fewer dark blind spots and bright image','Sharper detail']],
@@ -3949,7 +3949,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[dat
   if(d.dbtab!==undefined){ return dbTab(d.dbtab); } });
 
 /* ===== Smart Hub Pro 2 logic ===== */
-const HB={m:0,tab:'hero',noted:false}; const HBV='?v=58';
+const HB={m:0,tab:'hero',noted:false}; const HBV='?v=59';
 const HBM=['Disarmed','Armed Away','Panic','Alarm','Cameras','Always On','Photo Frame'];
 const YES=(d)=>`<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg>`;
 const NO='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#777" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>';
@@ -3969,14 +3969,14 @@ function hbBuild(){
   $('#hbCall').innerHTML=`<img class="hbc-img" src="assets/hb/callout.webp${HBV}" alt="">`+CO.map(([sd,x,y,t,d,pts])=>`<div class="hbco ${sd}" style="left:${sd==='l'?x-(300-260):x}px;top:${y}px;width:${sd==='l'?280:270}px"><b>${t}</b>${d}</div>${seg(pts)}`).join('');
   const SP=[['Color','White'],['Size','9.0” wide × 6.25” tall × .9” deep'],['Power Usage','12 VDC / 2.0A; backup battery powers device for up to 24 hours'],['Touch Screen','7” LCD with 1024 × 600 resolution and capacitive multi-touch'],['Audio','Built-in speaker and microphone, supporting 2-way voice'],['Siren Level','100 dB'],['Communication Radios','Wi-Fi 6, Bluetooth, Z-Wave, 345 MHz, multi-carrier cellular radio, 900 MHz']];
   $('#hbSpec').innerHTML=`<img class="hbs-img" src="assets/hb/spec.webp${HBV}" alt=""><div class="hbspec">`+SP.map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('')+`</div>`;
-  const TH=[['wn0','Live Video & Two-Way Talk'],['wn1','Weather Forecasts'],['wn2','Customizable Always-on Touchscreen Display']];
-  const FT=[['Always-Ready Command Center','Control, monitor, and get help from one place.'],['Security Sensor Alerts','Audible notifications for opened doors and windows'],['Install Anywhere','Wall or tabletop mount'],['Most Powerful Security Panel','Up to a 4x faster CPU'],['Always Connected','Cellular and battery backup'],['Quick Emergency Assistance','Connect with 24/7 monitoring support.']];
+  const TH=[['wn0','Live Video & Two-Way Talk'],['wn1','Weather Forecasts'],['wn2','Customizable Always-on Touchscreen Display'],['wn3','Photo Frame']];
+  const FT=[['Always-Ready Command Center','Control, monitor, and get help from one place.'],['Security Sensor Alerts','Audible notifications for opened doors and windows'],['Install Anywhere','Wall or tabletop mount'],['Most Powerful Security Panel','Up to a 4x faster CPU'],['Always Connected','Cellular and battery backup'],['Quick Emergency Assistance','Connect with 24/7 monitoring support.'],['Future-Proof','Keeps getting new features through software updates']];
   $('#hbNew').innerHTML=`<h2 class="hbH">What’s New &amp; Improved</h2><div class="hbnew"><div style="padding-top:30px">`+TH.map(([i,t])=>`<div class="th"><img src="assets/hb/${i}.webp${HBV}" alt=""><span>${t}</span></div>`).join('')+`</div><div style="padding-top:30px">`+FT.map(([t,d],i)=>`<div class="ft"><img src="assets/hb/wi${i}.png${HBV}" alt=""><div><b>${t}</b><span>${d}</span></div></div>`).join('')+`</div></div>`;
   $('#hbHist').innerHTML=`<h2 class="hbH">Historical Comparison</h2>`+hbTable([{img:'h0',n:'Vivint Smart Hub Pro 2'},{img:'h1',n:'Vivint Smart Hub'},{img:'h2',n:'Vivint SkyControl'}],[
    ['Screen Size &amp; Resolution','7-inch, 1024×600','7-inch, 1024×600','7-inch, 800×480'],['System Type','Professional Install','Professional Install','Professional Install'],['Camera Support*','Pro Cameras','Pro + Legacy Cameras','Legacy Cameras Only'],['Camera Limits','Up to 12','Up to 12','4'],
    ['Processor','1.8GHz Quad-Core<br>Up to 4x faster than Smart Hub','1GHz Dual Core','720MHz Single Core'],['Connectivity','WiFi 6 (2.4 &amp; 5 GHz)<br>4x throughput, 75% less latency','WiFi 4 (2.4GHz) and WiFi (5 GHz)','802.11 b/g/n @2.4GHz'],
    ['Wireless Radios','900MHz long range / 345MHz / Z-Wave','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz'],['Battery Backup','24 hours','24 hours','24 hours'],
-   ['Cellular Backup',1,1,1],['Two-way Talk with Monitoring',1,1,1],['Smart Home Control from Hub',1,1,1],['Wall Mountable',1,1,1],['Table Mountable',1,0,0],['Home Dashboard',1,0,0],['Always-on Display',1,0,0],['Seasonal Holiday Backgrounds',1,0,0]],210)
+   ['Cellular Backup',1,1,1],['Two-way Talk with Monitoring',1,1,1],['Smart Home Control from Hub',1,1,1],['Wall Mountable',1,1,1],['Table Mountable',1,0,0],['Home Dashboard',1,0,0],['Always-on Display',1,0,0],['Photo Frame',1,0,0],['Seasonal Holiday Backgrounds',1,0,0]],210)
    .replace('top:190px','top:160px');
   $('#hbOut').innerHTML=`<h2 class="hbH">Internet Outage Behavior</h2><div class="hbsub">Home internet is down, no Air Tower installed</div>`+hbTable([{img:'h0',n:'Vivint Smart Hub Pro 2',s:'What still works'},{img:'h1',n:'Vivint Smart Hub',s:'What still works'}],[
    ['Live video from cameras',1,1],['Sensors',1,1],['Camera live video notifications',1,[0,'Feature not available']],['Previously captured clips',1,1],['Clips captured during outage',[1,'Viewable after connection returns'],[1,'Viewable after connection returns']],['Cell-only install capable*',1,1]],300)
@@ -5570,7 +5570,7 @@ const LV={
  lock:[['touch','One Touch<br>Lock and Arm'],['lock','Unlock to<br>Disarm'],['remote','Remote<br>Control'],['calendar','Smart<br>Actions']],
  gph:[['remote','Control'],['sliders','Rules'],['bell','Notifications']],
  dbf:['hd','mic','sd','expand',['ring','red'],'chip'], dbt:['hd','loop','box',['ring','red'],'bulb','mic','expand','sliders','hub'],
- hbm:['shieldx','shieldok','speaker','bell','hd','sun','frame'], wi:['cmd','alert','installer','flame','battery','agent']
+ hbm:['shieldx','shieldok','speaker','bell','hd','sun','frame'], wi:['cmd','alert','installer','flame','battery','agent','upd']
 };
 const lvMask=(x,y,w,h)=>`<div class="lvmask" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
 const lvList=(set,x,y,attr,act)=>lvMask(x-12,y-16,540,set.length*60+40)+`<div class="lvl" style="left:${x}px;top:${y}px">${set.map(([ic,t,c],i)=>`<button class="${i===act?'on':''}" ${attr}="${i}">${LSV(ic,30,c||'')}<span>${t}</span></button>`).join('')}</div>`;
@@ -6128,6 +6128,7 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
   window.addEventListener('resize',()=>setTimeout(()=>$$('.page.on .lpage').forEach(run),200)); }
 
 /* Doorbell: Highlights + App merged into one section — list on the left, product close-up + live app view on the right */
+LI.upd='<path d="M20 12a8 8 0 0 1-14.4 4.8"/><path d="M4 12a8 8 0 0 1 14.4-4.8"/><path d="M19 3.5v4h-4"/><path d="M5 20.5v-4h4"/><path d="M12 15.5v-7"/><path d="M9 11l3-3 3 3"/>';
 LI.music='<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
 
 /* Holiday Chimes phone screen (Doorbell → Highlights). One audio file holds all 40 chimes back to back; DCH.items = [name, emoji, start s, length s] */
@@ -7358,7 +7359,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=29"><script src="pp/shell.js?v=11" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=8"><script src="pp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=24"><script src="pp/prodB.js?v=5" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
@@ -7551,6 +7552,12 @@ html.ipp #allTiles .ht[data-k=shp2]::after{font-size:15px}
 .hbnew .th img{aspect-ratio:250/172;object-fit:cover}
 .hbnew>div:last-child{display:flex;flex-direction:column;justify-content:space-between}
 .hbnew .th:last-child,.hbnew .ft:last-child{margin-bottom:0}
+/* four screens: a 2 x 2 grid, name under each */
+.hbnew{row-gap:30px}
+.hbnew>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;align-content:start}
+.hbnew .th{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:0}
+.hbnew .th img{width:100%}
+.hbnew .th span{font-size:20px}
 /* product pages (landscape): the scaled sections centre their 72..1304 content block in the space right of the section pill (--gxl..W), not on the whole stage */
 html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(.ipp) .page.pt-lnav .lpage{--SX:calc((var(--W,1376px) - var(--gxl,96px))/2 - 688px*var(--S2,.925))}   /* (was W/2 - 742.5*S2, centred on the whole stage) */
 /* Outdoor Camera history: the Compare pills clear the 3D Home / All Products buttons and are finger-sized */
@@ -7561,6 +7568,7 @@ html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(
 #dbScroll .hx .cpill{height:44px}
 .hgrid.dbhg{grid-template-columns:168px repeat(3,1fr)}
 .hgrid.dbhg .hd img{height:92px}
+.dbhfn{margin-top:14px;font-size:13px;color:rgba(255,255,255,.5)}
 #p-dbcp #dbHist .hc,#p-dbcp #dbHist .cpill{background:#262626!important}   /* (the doorbell page's darker mono tiles would set it apart from the Outdoor Camera's table) */
 #p-dbcp #dbHist .hc.p3,#p-dbcp #dbHist .cpill.on{background:#3a3a3a!important}
 /* Outdoor Camera highlights: list icons under the heading's edge */
