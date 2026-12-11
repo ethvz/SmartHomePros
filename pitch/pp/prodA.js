@@ -89,7 +89,7 @@
 
   /* thermostat Features picture: as large as the upright screen leaves room for (headline + feature grid under it) */
   function therm(){ const b=$('#thScroll'); if(!b) return; if(!isPP()){ b.style.removeProperty('--thk'); return; }
-    const H=window.SH||1032; b.style.setProperty('--thk',Math.max(.5,Math.min(.82,(H-800)/700)).toFixed(3)); }
+    const H=window.SH||1032; const col=b.querySelector(".thc .thc-col"), ct=col&&col.offsetTop>0?col.offsetTop:H-footH()-640; b.style.setProperty("--thk",Math.max(.3,Math.min(.82,(ct-20-96)/700)).toFixed(3)); }   /* the tiles sit at the bottom: the picture takes what is left above the heading */
 
   /* Smart Hub live 3D view (#emuF): in pp, tell it to draw the Hub centred and full width (Modes), and at the top
      (Hardware / Specs) with the text in a grid below. Its messages carry a 'pre' geometry; we swap it for ours. */
