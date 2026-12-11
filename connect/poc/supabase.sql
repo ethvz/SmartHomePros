@@ -313,6 +313,33 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
 revoke all on function public.shp_insights(int) from public, anon;
 grant execute on function public.shp_insights(int) to authenticated;
 
+-- the Door counter in Admin > Insights (2026-12-11): each person's doors knocked, installs and upgrades over the last p_days days,
+-- read from their own saved counter (user_prefs k = 'doors', connect/doors.js: days{'YYYY-MM-DD': {s:{knocked..}, inst, upg}}).
+-- Same scope as shp_insights: admins and owners everyone, managers their division, everyone else only themselves. No new table.
+create or replace function public.shp_doors_insights(p_days int default 7) returns jsonb language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
+  ppl as (select p.id from public.profiles p, me where me.role is not null
+          and (me.role in ('admin','owner') or (me.role = 'manager' and p.division = me.div) or p.id = auth.uid())),
+  d as (select u.user_id, e.key::date as dy, e.value as v
+        from public.user_prefs u join ppl on ppl.id = u.user_id
+        cross join lateral jsonb_each(case when jsonb_typeof(u.v->'days') = 'object' then u.v->'days' else '{}'::jsonb end) e, me
+        where u.k = 'doors' and e.key ~ '^\d{4}-\d{2}-\d{2}$' and jsonb_typeof(e.value) = 'object'
+          and e.key::date > me.today - greatest(1, least(coalesce(p_days, 7), 365)) and e.key::date <= me.today + 1),
+  x as (select user_id, dy,
+          (select coalesce(sum(case when jsonb_typeof(s.value) = 'number' then (s.value::text)::numeric else 0 end), 0)
+             from jsonb_each(case when jsonb_typeof(v->'s') = 'object' then v->'s' else '{}'::jsonb end) s where s.key not in ('nosolicit','vacant')) as doors,
+          case when jsonb_typeof(v->'inst') = 'number' then (v->>'inst')::numeric else 0 end as inst,
+          case when jsonb_typeof(v->'upg') = 'number' then (v->>'upg')::numeric else 0 end as upg
+        from d),
+  t as (select user_id, sum(doors) as doors, sum(inst) as inst, sum(upg) as upg,
+          count(*) filter (where doors + inst + upg > 0) as days, max(dy) filter (where doors + inst + upg > 0) as last
+        from x group by user_id)
+  select coalesce(jsonb_agg(jsonb_build_object('u', user_id, 'doors', doors, 'inst', inst, 'upg', upg, 'days', days, 'last', last) order by doors desc), '[]'::jsonb)
+  from t where doors + inst + upg > 0
+$$;
+revoke all on function public.shp_doors_insights(int) from public, anon;
+grant execute on function public.shp_doors_insights(int) to authenticated;
+
 -- ---------- social media library: every share, save and caption copy, with who did it (2026-12-04) ----------
 -- k: the post (its file path, or social_posts id), th: its picture, cap: the start of its caption, so a removed post still shows
 create table if not exists public.social_shares (

@@ -95,6 +95,7 @@
     socLaySave: function (lib, o) { return call('socLaySave', { lib: lib, hide: o.hide || [], ord: o.ord || [] }); },   /* admin/owner; upsert by lib */
     socShare: function (a) { return call('socShare', { a: a }).catch(function () {}); },   /* a = { act: 'share'|'save'|'copy', lib, k, th, cap }; never rejects */
     socStats: function (days) { return call('socStats', { days: days || 30 }).catch(function () { return []; }); },   /* see DATA_CONTRACT.md */
+    doorStats: function (days) { return call('doorStats', { days: days || 7 }).catch(function () { return null; }); },   /* Door counter totals per person; see DATA_CONTRACT.md */
 
     /* ---------------- 5. usage, insights, settings, feedback (Phase 3d) ---------------- */
     events: function (list) { return call('events', { list: list }); },        /* list = [{ u, a, t }] Dashboard taps; insert into usage (user = current user, ignore u) */

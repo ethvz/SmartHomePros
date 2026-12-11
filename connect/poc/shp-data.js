@@ -173,6 +173,9 @@
     /* social shares on this device (shpd_soshare) */
     socShare: function (a) { var l = get('soshare', []); a.u = me ? me.id : ''; a.name = me ? me.name : ''; a.at = new Date().toISOString(); l.push(a); put('soshare', l.slice(-500)); return Promise.resolve(); },
     socStats: function (days) { var from = Date.now() - (days || 30) * 864e5; return Promise.resolve(socStatsOf(get('soshare', []).filter(function (x) { return Date.parse(x.at) >= from; }))); },
+    /* the Door counter on this device (connect/doors.js keeps it in shpc_dt_<user>), the same shape as shp_doors_insights */
+    doorStats: function (days) { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_dt_' + (me ? me.id : 'me')) || localStorage.getItem('shpc_dt_me') || 'null'); } catch (e) {}
+      return Promise.resolve(me && o ? doorStatsOf([{ u: me.id, v: o }], days) : []); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); },
@@ -313,6 +316,8 @@
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* every share, save and caption copy in the social library (social_shares), and the per-post totals with who (shp_social_stats) */
     socShare: function (a) { return SB.rest('social_shares', { method: 'POST', body: a, prefer: 'return=minimal' }).then(null, function () {}); },
+    /* each person's Door counter totals (shp_doors_insights); null when the database doesn't have it yet */
+    doorStats: function (days) { return SB.rest('rpc/shp_doors_insights', { method: 'POST', body: { p_days: days || 7 } }).then(function (r) { return Array.isArray(r) ? r : null; }, function () { return null; }); },
     socStats: function (days) { return SB.rest('rpc/shp_social_stats', { method: 'POST', body: { p_days: days || 30 } }).then(function (r) { return r || []; }, function () { return []; }); },
     insights: function (days) { return SB.rest('rpc/shp_insights', { method: 'POST', body: { p_days: days } }).then(null, function (e) {
       if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
@@ -422,6 +427,16 @@
       sess: kind('sess').reduce(function (a, e) { return a + e.n; }, 0),
       today: today
     };
+  }
+
+  /* Door counter totals per person over the last `days` days (doors.js days{'YYYY-MM-DD': {s, inst, upg}}), the same shape as the server's shp_doors_insights */
+  function doorStatsOf(list, days) {
+    var from = denDay(Math.max(1, days || 7) - 1), to = denDay(-1);
+    return list.map(function (x) { var t = { u: x.u, doors: 0, inst: 0, upg: 0, days: 0, last: null }, D = (x.v && x.v.days) || {};
+      Object.keys(D).forEach(function (k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < from || k > to) return; var d = D[k] || {}, n = 0;
+        Object.keys(d.s || {}).forEach(function (s) { if (s !== 'nosolicit' && s !== 'vacant') n += +d.s[s] || 0; });
+        var i = +d.inst || 0, g = +d.upg || 0; t.doors += n; t.inst += i; t.upg += g; if (n + i + g > 0) { t.days++; if (!t.last || k > t.last) t.last = k; } });
+      return t; }).filter(function (t) { return t.doors + t.inst + t.upg > 0; }).sort(function (a, b) { return b.doors - a.doors; });
   }
 
   /* per-post share totals, the same shape as the server's shp_social_stats */
@@ -603,6 +618,8 @@
     socialShare: function (act, x, lib) { if (!me || !x || !x.k) return; var a = { act: act, lib: String(lib || '').slice(0, 20), k: String(x.k).slice(0, 300),
       th: String(x.th || x.u || '').slice(0, 500), cap: String(x.cap || '').replace(/\s+/g, ' ').slice(0, 140) }; try { B().socShare(a); } catch (e) {} },
     socialStats: function (days) { return B().socStats(days); },
+    /* each person's Door counter totals for Insights ({u, doors, inst, upg, days, last}); null when the server can't give them yet */
+    doorStats: function (days) { var b = B(); return b.doorStats ? b.doorStats(days).then(null, function () { return null; }) : Promise.resolve(null); },
     usage: function (everyone) {
       flush();
       return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });

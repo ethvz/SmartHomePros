@@ -166,6 +166,17 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - Cap `k` at 80 characters, `ms` at 0–21,600,000 and `n` at 0–5000, then add `ms` and `n` to that row's totals.
 - If any `time` row with `ms > 0` is for today or yesterday, set `profiles.last_seen = now()`.
 
+**`doorStats(days)` → `[{ u, doors, inst, upg, days, last }]`** (Door counter card in Insights; Supabase rpc `shp_doors_insights`)
+- Same visibility as `insights`: admins and owners everyone; managers their division; everyone else only themself.
+- Reads each person's saved Door counter (`user_prefs` k = `'doors'`, `v.days['YYYY-MM-DD'] = { s: {knocked: n, ...}, inst, upg }`)
+  for the last `days` days (America/Denver today, 1–365). `doors` = the sum of `s` without `nosolicit` / `vacant`.
+- `days` = days with anything logged, `last` = the latest such day. Leave out people with nothing logged; sort by `doors` desc.
+- With Pulse door data this can come from the real knock / sale records instead. Resolve `null` if unavailable (the card then
+  shows team totals from the `dc:` taps below).
+- How the counter is used comes from `track`: `kind='tap'`, `app='home'`, `k` = `dc:doors+` / `dc:doors-`, `dc:inst±`, `dc:upg±`,
+  `dc:row±` (n = the amount), `dc:pill+` (minimized), `dc:viapill+` (changes from the pill); opening it is `kind='sec'`,
+  `k='Door counter'`.
+
 **`insights(days)` → one object**
 - Visibility: admins and owners see everyone; managers their division; everyone else only themself.
 - "Today" is America/Denver; the range is the last `days` days (1–365).
