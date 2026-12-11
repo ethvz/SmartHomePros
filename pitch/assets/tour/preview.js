@@ -96,7 +96,7 @@ const shadow = (() => { const c = document.createElement('canvas'); c.width = c.
    back wall is 1 away; centre() scales it so the back wall sits just behind the product. Built the first time Object opens. */
 let booth = null;
 function boothMake() { if (booth) return booth; booth = new THREE.Group(); booth.visible = false;
-  const X = .95, Y0 = -.34, Y1 = .62, ZB = -1, ZF = .35, CELL = .038, PH = .025, GAP = .002;
+  const X = .95, Y0 = -.8, Y1 = .8, ZB = -1, ZF = .35, CELL = .07, PH = .046, GAP = .004;   /* close in, like Smart Hub's page: only foam in view, no floor */
   const noise = document.createElement('canvas'); noise.width = noise.height = 128; const nx = noise.getContext('2d'), im = nx.createImageData(128, 128);
   for (let i = 0; i < im.data.length; i += 4) { const v = 110 + Math.random() * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } nx.putImageData(im, 0, 0);
   const nt = new THREE.CanvasTexture(noise); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.repeat.set(3, 3);
@@ -121,7 +121,7 @@ function boothMake() { if (booth) return booth; booth = new THREE.Group(); booth
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, Y0 + .001, ZC); booth.add(floor);
   cam.add(booth); return booth; }
 function boothFit(d) { const b = mode === 'ar' ? booth : boothMake(); if (!b) return; b.visible = mode !== 'ar'; if (!b.visible) return;
-  const h = P.model ? P.model.userData.h : .15; b.scale.setScalar(d + Math.max(h * .6, .03)); }
+  const h = P.model ? P.model.userData.h : .15; b.scale.setScalar(d + Math.max(h * .35, .02)); }
 
 /* ---------- the products ---------- */
 const cache = new Map();

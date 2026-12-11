@@ -2400,9 +2400,9 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools button span{display:none}
 #fpTools.wide button{flex-direction:column;gap:4px;border-radius:34px;background:#1c1c1c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #fpTools.wide button svg{width:22px;height:22px}
-#fpTools.wide button span{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.62);letter-spacing:.1px;white-space:nowrap}
+#fpTools.wide button span{display:none}
 #fpTools button[hidden]{display:none}
-#fpTools button{color:#fff} #fpTools.wide button span{color:#fff}   /* Ethan, Dec 10: white icon and label */
+#fpTools button{color:#fff}   /* Ethan, Dec 10: white icon */
 #fpTools.on{animation:ftIn .55s var(--ease,cubic-bezier(.22,.9,.2,1)) .12s backwards}   /* sinks out of the section menu as it arrives */
 @keyframes ftIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
 #hmode{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;display:flex;padding:3px;border-radius:999px;background:rgba(28,28,28,.92);box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -6501,8 +6501,8 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
     const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk, b=ft.firstChild, c=getComputedStyle(pn);
-    if(vert){ b.style.width=W+'px'; b.style.height=Math.round(W*.86)+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius=Math.min(parseFloat(c.borderTopLeftRadius)||34,W/2)+'px';
-      ft.style.left=L+'px'; ft.style.top=(T+H+8)+'px'; }
+    if(vert){ const D=Math.round(Math.min(W,60)); b.style.width=b.style.height=D+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius='50%';   /* a circle, centred under the menu (Ethan, Dec 10) */
+      ft.style.left=(L+(W-D)/2)+'px'; ft.style.top=(T+H+10)+'px'; }
     else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
   ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
