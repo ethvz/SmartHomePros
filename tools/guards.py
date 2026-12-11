@@ -372,6 +372,27 @@ def settings_and_menus_open_beside_the_side_bar(page):
 
 
 @guard('ipad')
+def preview_products_use_their_own_reflections(page):
+    """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
+    Home's environment and room probes, textures that belong to the house's renderer (another WebGL context) and read as empty in
+    PreView's own renderer. Every product material must reflect a texture the house does not use."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
+    page.wait_for_timeout(1500)
+    r = fr.evaluate("""() => { const T = window.__tour, house = new Set(), bad = [], m0 = T.pv.model; let n = 0;
+      if (T.scene.environment) house.add(T.scene.environment);
+      T.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.envMap) house.add(m.envMap); });
+      if (!m0) return 'no model';
+      m0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { n++; if (!m.envMap || house.has(m.envMap)) bad.push(m.name || m.type); } });
+      return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
+    if r == 'no model': return 'PreView showed no product'
+    return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
+
+
+@guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
     background) over the Overview, hiding half the headline and the toggles. The Highlights photos are enlarged and nudged up past
@@ -396,6 +417,32 @@ def highlights_pictures_stay_in_their_section(page):
           return null; }""")
         if r: out.append(where + ' Highlights: ' + r + ' its section')
     return '; '.join(out) or None
+
+
+@guard()
+def smart_hub_whats_new_screens_sit_in_the_panel(page):
+    """2026-12-11: on Smart Hub > History > What's New the Weather Forecasts picture showed its screen far bigger than the panel's real
+    screen, and Live Video & Two-Way Talk was a bare screen with no Smart Hub around it. Every What's New picture is the same Smart Hub
+    Pro 2 (one bezel, the screen at its real size), Photo Frame is listed (new panel only, also on Historical), the list says the panel
+    keeps getting updates, and nothing runs under the Historical / What's New / Internet Outage pill."""
+    pitch(page, 'hub/hist', 3500)
+    return page.evaluate(r"""async () => { const t = s => new Promise(r => setTimeout(r, s));
+      const tab = k => { const b = document.querySelector('[data-hb3="' + k + '"]'); if (b) b.click(); };
+      tab(1); await t(1500);
+      const ims = [...document.querySelectorAll('#hbNew .th img')]; if (ims.length < 4) return 'What\'s New shows ' + ims.length + ' screens, not 4';
+      const names = [...document.querySelectorAll('#hbNew .th span')].map(e => e.textContent.trim());
+      if (!names.includes('Photo Frame')) return 'Photo Frame missing from What\'s New';
+      const sz = new Set(ims.map(i => i.naturalWidth + 'x' + i.naturalHeight)); if (sz.size !== 1 || ims.some(i => !i.naturalWidth)) return 'What\'s New screens are not all the same Smart Hub picture (' + [...sz].join(', ') + ')';
+      if (!/updates/i.test(document.querySelector('#hbNew .hbnew').textContent)) return 'no "keeps getting updates" item in the What\'s New list';
+      const pill = document.getElementById('hb3').getBoundingClientRect();
+      for (const e of document.querySelectorAll('#hbNew .th, #hbNew .ft')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > pill.top + 1) return '"' + e.textContent.trim().slice(0, 30) + '" runs under the tab pill'; }
+      tab(0); await t(1500);
+      const rows = [...document.querySelectorAll('#hbHist .hbt .rl')]; const pf = rows.find(r => r.textContent.trim() === 'Photo Frame');
+      if (!pf) return 'Photo Frame row missing from Historical';
+      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : '?');
+      if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
+      const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
+      return null; }""")
 
 
 def main():
