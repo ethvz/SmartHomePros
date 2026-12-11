@@ -189,7 +189,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
   Installs rings with goals and Set count (type the number in),
   the rep's own counters, Past days (30 knocking days, week totals). Saved per person in `shpc_dt_<uid>` and user_prefs key `doors` (SHPPrefs, newer
-  day wins). The side bar's Doors button (`shpn-rdoor`, RFIX 'doors', on by default, last) opens it over any app (`embOpen('doors')`); a tap outside closes it.
+  day wins). The side bar's Counter button (tally-counter icon, `shpn-rdoor`, RFIX 'doors', on by default, last) opens it over any app (`embOpen('doors')`); a tap outside closes it.
   The old Quick links widget, page, drawer and menu entry were removed (Ethan, 2026-12-11).
 - `connect/site/` - static clone of smarthomepros.com (recruiting site, solar timeline entry removed). Signed-out people see it
   over the SHP page (`PUBLIC_SITE` in `shp-poc.js`); its Log in button posts `{shp:'signin'}` to lift it off the sign-in form.
