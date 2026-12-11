@@ -498,7 +498,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra svg .f { fill: currentColor; stroke: none; }
 .shpn-ra[data-ra="pulse"] svg { width: 21px; height: 21px; }
 .shpn-ra .shpn-rn { font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-.shpn-ra.shpn-ron { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }
+.shpn-ra.shpn-ron, .shpn-ra.shpn-rmlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); box-shadow: none; }   /* (rmlit: More, while the open page waits under it) */
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
 html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
@@ -560,7 +560,7 @@ html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 .shpn-dlm .shpn-mi.shpn-rdlno { animation: shpn-rdln .4s ease; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
 html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="ann"]) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
-@media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
+@media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):not(.shpn-rmlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
 html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
@@ -848,6 +848,8 @@ html.shpn-redit .shpn-rdel { opacity: 1; transform: none; pointer-events: auto; 
 .shpn-mi { flex: 1; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px; border-radius: 12px; background: none; font-size: 15px; font-weight: 600; transition: background-color .15s; }
 .shpn-mi .shpn-ri { width: 26px; display: grid; place-items: center; color: rgba(255, 255, 255, .8); }
 .shpn-mi.pressed, .shpn-mi:active { background: rgba(255, 255, 255, .08); }
+.shpn-mi.shpn-mion, .shpn-mi.shpn-mion.pressed { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (the open page, in More) */
+.shpn-mi.shpn-mion .shpn-ri { color: inherit; }
 .shpn-madd { flex: none; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: rgb(var(--shpn-g)) !important; color: #04241e !important; transition: transform .15s; }
 .shpn-madd svg { width: 16px; height: 16px; stroke-width: 2.6; }
 .shpn-madd.pressed { transform: scale(.88); }

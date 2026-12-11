@@ -934,7 +934,7 @@
     if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), mn = document.querySelector('body > .shpn-rmn'), dl = rail.querySelector('.shpn-rdl');
     if (dl) { var don = dlMem() ? '1' : '';
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rmlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
@@ -1193,7 +1193,7 @@
   /* the list again (a page taken off or put back, or the order changed elsewhere) */
   function railFill() { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return; var G = railGate();
     sc.innerHTML = railVis().map(function (k) { return railItem(k, G); }).join(''); [].forEach.call(sc.children, press);
-    sc.__dl = 0; if (H.classList.contains('shpn-railon')) duoZoom(); else duoList(); railCache(); homeLit(); }
+    sc.__dl = 0; if (H.classList.contains('shpn-railon')) duoZoom(); else duoList(); railCache(); homeLit(); moreLit(); }
   /* ... with the buttons that stay sliding to their new places, and a new one popping in */
   function flipFill() {
     var key = function (x) { return x.dataset.ra || (x.classList.contains('shpn-rmore') ? 'more' : x.classList.contains('shpn-rhome') ? 'home' : ''); };
@@ -1225,7 +1225,7 @@
     document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
     var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
     more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
-    b.classList.add('shpn-rlit'); var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+    b.classList.add('shpn-rlit'); moreLit(); var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
     more.addEventListener('click', function (e) { var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (t.classList.contains('shpn-medit')) { moreClose(); railEdit(true); return; }
       var k = t.dataset.k; if (!k) return;
@@ -1465,6 +1465,16 @@
     var hm = rail.querySelector('.shpn-rhome'); if (hm && hm.classList.contains('shpn-ron') === !!pg) hm.classList.toggle('shpn-ron', !pg);
     [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
+  /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
+  function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
+    if (m[e]) return m[e];
+    if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
+    return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
+  /* when the open page waits under More, More lights green like a chosen button, and so does that page inside the More menu
+     (Ethan, 2026-12-11) */
+  function moreLit() { if (!rail) return; var k = curKey(), on = !!k && railOff().indexOf(k) >= 0, b = rail.querySelector('.shpn-rmore');
+    if (b && b.classList.contains('shpn-rmlit') !== on) b.classList.toggle('shpn-rmlit', on);
+    if (more) [].forEach.call(more.querySelectorAll('.shpn-mi'), function (x) { var y = x.dataset.k === k; if (x.classList.contains('shpn-mion') !== y) x.classList.toggle('shpn-mion', y); }); }
   /* a scrolling list keeps the lit button in view */
   function litInView(b) { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc || !H.classList.contains('shpn-rlist') || !sc.contains(b)) return;
     var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: H.classList.contains('shp-pgld') ? 'auto' : 'smooth' }); }
@@ -1555,7 +1565,7 @@
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
     railCache();
-    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } embLight(); }, 250);   /* (cheap class checks; apps change pages many ways) */
+    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); moreLit(); } embLight(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     pgArrive();
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
