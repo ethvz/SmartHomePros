@@ -186,8 +186,16 @@
     window.SHPW.render(el);
     wx.innerHTML = full();
     if (window.shpcFit) window.shpcFit();
-    if (mode === 'hist') { var s = $('.dt-days', wx), o = s && $('.on', s); if (s && o) s.scrollLeft = o.offsetLeft - s.clientWidth + o.offsetWidth + 8; }
+    if (mode === 'hist') stripAt(keepX, 0);
+    keepX = null;
   }
+  /* put the day strip in place at once (no smooth slide): where it was, or the chosen day at the right edge; waits for the panel to be laid out */
+  function stripAt(x, n) {
+    var s = $('.dt-days', wx), o = s && $('.on', s); if (!s || !o) return;
+    if (!s.clientWidth && n < 30) { requestAnimationFrame(function () { stripAt(x, n + 1); }); return; }
+    s.style.scrollBehavior = 'auto'; s.scrollLeft = x != null ? x : o.offsetLeft - s.offsetLeft - s.clientWidth + o.offsetWidth + 8; s.style.scrollBehavior = '';
+  }
+  var keepX = null; /* a tapped past day keeps the strip where it is (Ethan: it jumped on every tap) */
   function float(key, txt, neg) {
     $$('[data-dt="' + key + '"]').forEach(function (b) {
       if (!b.offsetWidth) return; var f = document.createElement('span'); f.className = 'dt-fly' + (neg ? ' neg' : ''); f.textContent = txt; b.appendChild(f);
@@ -245,7 +253,7 @@
       case 'goal': if (inFace) open('goal:' + v[1]); else { mode = 'goal:' + v[1]; paint(); } break;
       case 'hist': hSel = null; if (inFace) open('hist'); else { mode = 'hist'; paint(); } break;
       case 'main': mode = 'main'; paint(); break;
-      case 'day': hSel = v[1]; paint(); break;
+      case 'day': var ds = $('.dt-days', wx); keepX = ds ? ds.scrollLeft : null; hSel = v[1]; paint(); break;
       case 'edit': editing = !editing; paint(); break;
       case 'rm': var rr = b.closest('.dt-row'), id = v[1]; if (rr && rr.animate) rr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200 }).onfinish = function () { D.rows = D.rows.filter(function (r) { return r.id !== id; }); save(true); paint(); }; break;
       case 'add': var s = SUGG.filter(function (x) { return x[0] === v[1]; })[0]; if (s && !D.rows.some(function (r) { return r.id === s[0]; })) { D.rows.push({ id: s[0], l: s[1] }); save(true); paint(); } break;
