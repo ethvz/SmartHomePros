@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'Doorbell Camera history', s: 'Doorbell Camera Pro has a History section: the original Doorbell Camera, Pro Gen 1 and Pro Gen 2 side by side. Tap Compare to set Gen 2 against either one.', go: 'pitch:dbcp/hist' },
   { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
   { d: '2026-12-11', t: 'Door counter, new look', s: 'The Door counter is a tidy card now: your three rings side by side and your counters underneath. Shrink it and the pill shows knocks, installs and every counter at a glance. Hold the card to pick it up as the pill and drag it anywhere.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Turn Tools on or off per person', s: 'Admin > People: under Apps, each person now has Tools switches for Calendar, Contacts, Forum and the Door counter. Turned off, that Tool disappears for them everywhere.', go: 'shp:admin', lv: 3 },
