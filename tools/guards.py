@@ -75,6 +75,39 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('ipad iphone')
+def one_3d_scene_at_a_time(page):
+    """2026-12-10 (crash report #33): iOS closed Fast Pitch with the 3D Home still loaded under the Smart Hub's 3D on iPads (only
+    iPhones let the house go), plus a hidden copy of the Dashboard. Only one 3D scene may be loaded at a time, and the hidden
+    Dashboard frame must be gone while one is."""
+    q = """() => { const t = document.querySelector('#tour3d>iframe'), h = document.getElementById('emuF'), hs = h && h.getAttribute('src');
+      return { house: !!t, hub: !!hs && hs !== 'about:blank', emb: !!document.querySelector('iframe.shpn-emb:not(.on)') }; }"""
+    pitch(page, '3d', 7000)
+    a = page.evaluate(q)
+    if not a['house']: return 'the 3D Home did not load'
+    if a['hub']: return 'the Smart Hub 3D is still loaded in the 3D Home'
+    if a['emb']: return 'the hidden Dashboard frame is still loaded in the 3D Home'
+    page.evaluate("() => { location.hash = '#go=hub/modes'; }"); page.wait_for_timeout(4000)
+    b = page.evaluate(q)
+    if not b['hub']: return 'the Smart Hub 3D did not load on Modes'
+    if b['house']: return 'the 3D Home is still loaded under the Smart Hub 3D'
+    if b['emb']: return 'the hidden Dashboard frame is still loaded under the Smart Hub 3D'
+    return None
+
+
+@guard('ipad')
+def offline_helper_without_a_worker_is_no_crash(page):
+    """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
+    "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.add_init_script("""(() => { window.__shpnDlReal = true; if (!navigator.serviceWorker) return; const sw = navigator.serviceWorker;
+      const fake = { scope: location.origin + '/pitch/', active: null, waiting: null, installing: null, addEventListener() {}, update: () => Promise.reject(new Error('x')) };
+      sw.getRegistration = () => Promise.resolve(fake); sw.register = () => Promise.resolve(fake); })()""")
+    pitch(page, 'home', 6000)
+    bad = [e for e in errs if 'addEventListener' in e]
+    return ('nav/shpnav.js threw: ' + bad[0][:150]) if bad else None
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 def main():
