@@ -3846,7 +3846,7 @@ const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for tru
  ['Package Protection',['Package protection turns on by itself when a delivery lands','Detects packages and helps protect them',0]],
  ['Smart Deter',['90 dB speaker plus a bigger, brighter LED light ring','Red LED light ring and a warning tone',0]],
  ['Recording',['24/7 recording on a built-in encrypted SD card, keeps recording if Wi-Fi drops','Smart Clips, 24/7 recording with Smart Drive hardware','30-second clips of visitors']]];
-function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=1`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
+function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=2`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
   let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid dbhg"><div></div>`+DBHCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I(k)}" alt="">${n}</div>`).join('');
   DBHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
   box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`; }
