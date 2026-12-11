@@ -52,6 +52,36 @@ def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
       if (!b || !b.classList.contains('on') || b.getBoundingClientRect().width < 20) return 'no Demo pill above the Modes menu on Alarm'; return null; }""")
 
 
+@guard('ipad ipad-portrait iphone duo')
+def smart_hub_reset_view_is_tappable_and_stays_on_modes(page):
+    """2026-12-11: on Fast Pitch > Smart Hub Pro 2 > Modes, tapping Reset view (it shows after you turn the 3D Hub) jumped to the
+    next section: the down arrow's invisible tap area reached over it, and on bigger iPads, iPhone and the Duo the Modes menu covered
+    it. Reset view must show fully on screen with nothing over it, and a tap on it must reset the view and stay on Modes."""
+    pitch(page, 'hub/modes', 8000)
+    hp = page.evaluate("""() => { const f = document.getElementById('emuF'); if (!f || !f.contentDocument) return null; const fr = f.getBoundingClientRect(), kf = fr.height / f.offsetHeight;
+      const s = f.contentDocument.getElementById('scr'); if (!s) return null; const q = s.getBoundingClientRect();
+      return { x: fr.left + (q.left + q.width * .5) * kf, y: fr.top + (q.bottom + q.height * .12) * kf }; }""")
+    if not hp: return 'the 3D Hub did not load on Modes'
+    page.mouse.move(hp['x'], hp['y']); page.mouse.down()
+    for i in range(1, 13):
+        page.mouse.move(hp['x'] + i * 10, hp['y'] + i * 2); page.wait_for_timeout(30)
+    page.mouse.up(); page.wait_for_timeout(1200)
+    r = page.evaluate("""() => { const f = document.getElementById('emuF'), d = f.contentDocument, fb = d.getElementById('front'); if (!fb) return { err: 'no Reset view button' };
+      if (!fb.classList.contains('on')) return { err: 'Reset view did not appear after turning the 3D Hub' };
+      const fr = f.getBoundingClientRect(), kf = fr.height / f.offsetHeight, q = fb.getBoundingClientRect();
+      const R = [fr.left + q.left * kf, fr.top + q.top * kf, fr.left + q.right * kf, fr.top + q.bottom * kf];
+      if (R[0] < 0 || R[1] < 0 || R[2] > innerWidth || R[3] > innerHeight) return { err: 'Reset view runs off the screen' };
+      for (const [fx, fy] of [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]]) { const x = R[0] + (R[2] - R[0]) * fx, y = R[1] + (R[3] - R[1]) * fy;
+        const t = document.elementFromPoint(x, y); if (t !== f) return { err: 'something covers Reset view: ' + (t ? (t.id || t.className || t.tagName) : 'nothing') };
+        const i = d.elementFromPoint((x - fr.left) / kf, (y - fr.top) / kf); if (!i || !i.closest('#front')) return { err: 'something in the 3D Hub covers Reset view' }; }
+      return { x: (R[0] + R[2]) / 2, y: (R[1] + R[3]) / 2 }; }""")
+    if r.get('err'): return r['err']
+    page.mouse.click(r['x'], r['y']); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { if (HB.tab !== 'modes') return 'tapping Reset view went to ' + HB.tab + ' instead of staying on Modes';
+      if (document.getElementById('emuF').contentDocument.getElementById('front').classList.contains('on')) return 'tapping Reset view did not reset the view';
+      return null; }""")
+
+
 @guard()
 def opportunity_never_flashes_old_photos(page):
     """2026-12-11: on a real iPad, swiping through Opportunity sometimes flashed a section's old photo behind the looping clips.
