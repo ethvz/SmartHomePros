@@ -2395,7 +2395,15 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.35);color:#05E5AF;cursor:pointer;transition:transform 120ms}
 #fpTools button:active{transform:scale(.93)}
 #fpTools button svg{width:26px;height:26px}
+#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5}
+#fpTools button span{display:none}
+#fpTools.wide button{flex-direction:column;gap:4px;border-radius:34px;background:#1c1c1c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#fpTools.wide button svg{width:22px;height:22px}
+#fpTools.wide button span{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.62);letter-spacing:.1px;white-space:nowrap}
 #fpTools button[hidden]{display:none}
+#fpTools button{color:#fff} #fpTools.wide button span{color:#fff}   /* Ethan, Dec 10: white icon and label */
+#fpTools.on{animation:ftIn .55s var(--ease,cubic-bezier(.22,.9,.2,1)) .12s backwards}   /* sinks out of the section menu as it arrives */
+@keyframes ftIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
 #hmode{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;display:flex;padding:3px;border-radius:999px;background:rgba(28,28,28,.92);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hmode button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:30px;min-width:104px;padding:0 16px 0 13px;border:0;background:none;color:rgba(255,255,255,.62);font:600 13.5px/1 inherit;font-family:inherit;letter-spacing:.1px;border-radius:999px;cursor:pointer;transition:color .3s}
 #hmode button svg{width:17px;height:17px;flex:none}
@@ -4637,7 +4645,7 @@ let LH=id=>{ const [ph,h,p,x]=LHERO[id]; return `<div class="psec lhero" data-t=
   $('#bar').insertAdjacentHTML('beforeend','<button id="xBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></svg><span></span></button>');
   const b=$('#xBtn');
   const place=()=>{ const x=X[cur], pb=$('#prodBtn'); if(!x||!pb||!pb.offsetWidth){ b.classList.remove('on'); return; }
-    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth) left=Math.min(left,tb.offsetLeft);
+    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth&&Math.abs(tb.getBoundingClientRect().bottom-pb.getBoundingClientRect().bottom)<pb.offsetHeight) left=Math.min(left,tb.offsetLeft);   /* only when the menu sits on the same row (it moved up to the header) */
     b.style.right=(b.parentNode.clientWidth-left+12)+'px'; { const c=getComputedStyle(pb); b.style.fontWeight=c.fontWeight; b.style.fontSize=c.fontSize; b.style.height=c.height; } b.style.bottom=pb.style.bottom||''; b.classList.add('on'); };
   const set=()=>{ const x=X[cur]; if(!x){ b.classList.remove('on'); return; } b.dataset.to=x[0]; b.querySelector('svg').innerHTML=x[2]; b.querySelector('span').textContent=x[1]; b.setAttribute('aria-label','Open '+x[1]);
     place(); requestAnimationFrame(place); setTimeout(place,350); setTimeout(place,900); };
@@ -6352,12 +6360,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const set=m=>{ if(m==='pv'&&!document.documentElement.classList.contains('fpadm')) m='3d'; const d3=m==='3d'||m==='pv'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3); document.body.classList.toggle('hpv',m==='pv');
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
-    if(d3) mk(); pvSend(m==='pv'); };
+    if(d3) mk(m==='pv'); pvSend(m==='pv'); };
   /* PreView (the house's camera mode, assets/tour/preview.js): told on every switch once used; the frame loads it the first time */
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=()=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=98&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=100&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -6404,7 +6412,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const FREE=navigator.maxTouchPoints>1; let freeT=0;
   window.__tourDrop=()=>{ clearTimeout(freeT); const g=box.firstChild; if(g&&!(pg.classList.contains('on')&&pg.classList.contains('d3'))){ try{ g.src='about:blank'; }catch(_){} g.remove(); } fpHeavy(); };
   const ctl=()=>{ const here=pg.classList.contains('on'), d3=pg.classList.contains('d3');
-    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(); else if(box.firstChild) freeT=setTimeout(__tourDrop,4000); }   /* (another page, or Tiles) */
+    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,4000); }   /* (another page, or Tiles) */
     fpHeavy();
     const f=box.firstChild; if(!f||!f.contentWindow) return; const on=d3&&here&&!document.hidden; f.contentWindow.postMessage({fpTourCtl:on?'resume':'pause'},'*'); };
   new MutationObserver(ctl).observe(pg,{attributes:true,attributeFilter:['class']}); document.addEventListener('visibilitychange',ctl);
@@ -6432,7 +6440,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* on a product page it is the same Tiles | 3D Home format menu as on the landing page (Tiles chosen: you are in the tiles);
      picking 3D Home opens the house on this product */
   const tb=document.createElement('div'); tb.id='tourBack'; tb.className='fm'; tb.setAttribute('role','group'); tb.setAttribute('aria-label','View');
-  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>';
+  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>'+(($('#hmode [data-hm="pv"]')||{}).outerHTML?'<button type="button" data-v="pv" class="fpadmo" aria-label="See this product with PreView" aria-pressed="false">'+$('#hmode [data-hm="pv"] svg').outerHTML+'<span>PreView</span></button>':'');
   const tbLine=()=>{ const on=tb.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42); tb.style.setProperty('--uw',w+'px'); tb.style.setProperty('--ux',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const tbPick=v=>tb.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   /* it sits in the footer, just left of All Products, the same height and look (measured from that pill, so it holds at every size) */
@@ -6466,9 +6474,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const TK={dbcp:'dbcp',ocp:'ocp',hub:'hub',therm:'therm'}, tkey=()=>cur==='prod'?(MAP[PR.id]?PR.id:null):(TK[cur]||null);
   let pend=null; const focusTour=k=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'focus',k},'*'); };
   const tbSync=()=>{ const k=tkey(); if(k&&!tb.classList.contains('on')) tbPick('grid'); tb.classList.toggle('on',!!k); tb.dataset.p=cur; document.body.classList.toggle('tb3',!!k); if(!k) document.body.classList.remove('tb3top','tb3pad'); tbPlace(); };
-  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('button[data-v]'); if(!b||b.dataset.v!=='3d'||tb.__go) return;
-    /* the underline glides to 3D Home first, then the house opens */
-    tbPick('3d'); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('button[data-v]'); if(!b||b.dataset.v==='grid'||tb.__go) return;
+    /* the underline glides to 3D Home / PreView first, then the house (or PreView on this product) opens */
+    const v=b.dataset.v; if(v==='pv'){ window.fpMotionAsk&&fpMotionAsk(); window.__pvK=tkey(); }
+    tbPick(v); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; if(v==='pv') pvGo(); else tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+  const pvGo=()=>{ tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); };
   const tbGo=()=>{ const k=tkey(); tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('3d');
     if(k){ pend=k; focusTour(k); setTimeout(()=>{ if(pend===k) focusTour(k); },700); } };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pend){ focusTour(pend); } });
@@ -6477,26 +6487,23 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='open'||!MAP[d.k]) return; const [t,id]=MAP[d.k];
     const el=document.createElement('button'); el.dataset[t==='go'?'go':'pr']=id; el.style.display='none'; document.body.appendChild(el); el.click(); el.remove();
     pend=null; setTimeout(tbSync,60); });
-  /* round buttons under the section menu (admins and up for now): PreView opens the 3D Home's camera mode on this product,
-     Bird's-eye view (camera pages) opens the coverage planner */
-  const PVI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg>';
+  /* Bird's-eye view (camera pages, admins and up for now): its own button just under the section menu, the menu's width and look,
+     dimming with it (.idle), so it reads as part of the menu (iPhone, menu along the bottom: a round button above its right end) */
   const BEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/><path d="M12 12.5l3.2-3.6a4.8 4.8 0 0 0-6.4 0z" fill="currentColor" stroke="none" opacity=".55"/></svg>';
   const ft=document.createElement('div'); ft.id='fpTools';
-  ft.innerHTML=`<button type="button" data-ft="pv" aria-label="PreView: see it on the house with the camera">${PVI}</button><button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}</button>`;
+  ft.innerHTML=`<button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}<span>Bird’s-eye</span></button>`;
   (tbBar||document.body).appendChild(ft);
-  const ftPlace=()=>{ const k=tkey(), pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
-    const show=!!(adm&&k&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
+  const ftPlace=()=>{ const pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
+    const show=!!(adm&&(cur==='ocp'||cur==='dbcp')&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
     ft.classList.toggle('on',show); if(!show) return;
-    ft.querySelector('[data-ft=be]').hidden=!(cur==='ocp'||cur==='dbcp');
-    const vert=pn.offsetHeight>pn.offsetWidth; ft.style.flexDirection=vert?'column':'row';
+    ft.classList.toggle('idle',pn.classList.contains('idle'));
+    const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
-    const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk;
-    if(vert){ ft.style.left=(L+W/2-28)+'px'; ft.style.top=(T+H+14)+'px'; }
-    else { const n=[...ft.children].filter(x=>!x.hidden).length; ft.style.left=(L+W-n*56-(n-1)*12)+'px'; ft.style.top=(T-56-14)+'px'; } };   /* (iPhone: the menu runs along the bottom, so they sit just above its right end) */
-  ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); const k=tkey(); if(!k) return;
-    if(b.dataset.ft==='be'){ go('birdseye'); return; }
-    window.fpMotionAsk&&fpMotionAsk();
-    window.__pvK=k; tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); });
+    const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk, b=ft.firstChild, c=getComputedStyle(pn);
+    if(vert){ b.style.width=W+'px'; b.style.height=Math.round(W*.86)+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius=Math.min(parseFloat(c.borderTopLeftRadius)||34,W/2)+'px';
+      ft.style.left=L+'px'; ft.style.top=(T+H+8)+'px'; }
+    else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
+  ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
   addEventListener('resize',()=>setTimeout(ftPlace,90));
   new MutationObserver(()=>requestAnimationFrame(ftPlace)).observe(document.getElementById('barRight'),{childList:true,attributes:true,attributeFilter:['class','style']});

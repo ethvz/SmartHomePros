@@ -109,6 +109,25 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #next b{display:flex;align-items:center;gap:4px;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase}
 #prev{width:44px;padding:0;justify-content:center}
 
+/* PreView's own loading screen (html.pvld: the frame was opened for PreView, or PreView was picked while the house still loads):
+   the PreView mark draws itself, its viewfinder corners breathe in and out and a scan line sweeps over a turning product cube */
+.pvld #loading .ld-wrap,.pvld #loading:not(.fail) #loadMsg{display:none}
+#pvLd{display:none;flex-direction:column;align-items:center;gap:18px}
+.pvld #loading:not(.fail) #pvLd{display:flex}
+#pvLd svg{width:min(34vw,150px);height:auto;overflow:visible;color:var(--vg,#05E5AF);filter:drop-shadow(0 0 14px rgba(5,229,175,.35))}
+#pvLd .vf{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:pvDraw .7s cubic-bezier(.22,1,.36,1) forwards,pvBreathe 2.4s ease-in-out .7s infinite;transform-box:view-box;transform-origin:50% 50%}
+#pvLd .vf:nth-child(2){animation-delay:.08s,.7s} #pvLd .vf:nth-child(3){animation-delay:.16s,.7s} #pvLd .vf:nth-child(4){animation-delay:.24s,.7s}
+#pvLd .cube{transform-box:view-box;transform-origin:50% 50%;animation:pvFloat 2.4s ease-in-out infinite;opacity:0;animation-delay:.35s;animation-fill-mode:both}
+#pvLd .cube path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#pvLd .cube .top{fill:rgba(5,229,175,.22);stroke:none}
+#pvLd .scan{fill:url(#pvScanG);animation:pvScan 1.8s cubic-bezier(.45,0,.55,1) .5s infinite;opacity:0}
+#pvLd b{font-size:15px;font-weight:600;color:#fff;letter-spacing:.02em}
+#pvLd small{font-size:12.5px;color:var(--muted,rgba(255,255,255,.6));margin-top:-12px}
+@keyframes pvDraw{to{stroke-dashoffset:0}}
+@keyframes pvBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes pvFloat{0%{opacity:0;transform:translateY(6px) rotate(0)}15%{opacity:1}50%{transform:translateY(-4px) rotate(0)}100%{opacity:1;transform:translateY(6px) rotate(0)}}
+@keyframes pvScan{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(76px)}}
+@media (prefers-reduced-motion:reduce){ #pvLd .vf{animation:none;stroke-dashoffset:0} #pvLd .cube{animation:none;opacity:1} #pvLd .scan{animation:none} }
 /* hint + loading */
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 222px);transform:translateX(-50%);z-index:4;padding:9px 16px;border-radius:18px;font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap;transition:opacity .5s}
 #hint.gone{opacity:0}
@@ -542,7 +561,13 @@ body.fxHub #dmHub,body.fxHub #dmTry{opacity:0!important;transition:opacity .25s!
 
 <div id="hint" class="glass">Drag to look around · Pinch to zoom · Tap a ring</div>
 <nav id="rail" aria-label="Products"><div id="railIn"></div></nav>
-<div id="loading"><div class="ld-wrap"><svg id="ldHouse" aria-hidden="true"></svg></div><div id="loadMsg">Building the house…</div><i id="loadBar"><b></b></i></div>
+<div id="loading"><div class="ld-wrap"><svg id="ldHouse" aria-hidden="true"></svg></div><div id="loadMsg">Building the house…</div><div id="pvLd" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pvScanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05E5AF" stop-opacity="0"/><stop offset="1" stop-color="#05E5AF" stop-opacity=".55"/></linearGradient></defs>
+<g><path class="vf" d="M12 30V18a6 6 0 0 1 6-6h12"/><path class="vf" d="M70 12h12a6 6 0 0 1 6 6v12"/><path class="vf" d="M88 70v12a6 6 0 0 1-6 6H70"/><path class="vf" d="M30 88H18a6 6 0 0 1-6-6V70"/></g>
+<rect class="scan" x="20" y="12" width="60" height="6" rx="3"/>
+<g class="cube"><path class="top" d="M50 30l16 9-16 9-16-9z"/><path d="M50 30l16 9v19l-16 9-16-9V39z"/><path d="M34 39l16 9 16-9M50 48v19"/></g></svg><b>Opening PreView</b><small>Getting the products ready</small></div><i id="loadBar"><b></b></i></div>
+<script>/* PreView's own loading screen: on when the frame was opened for PreView (?pv=1) or PreView is picked while the house still loads */
+(function(){ var H=document.documentElement; if(/[?&]pv=1/.test(location.search)) H.classList.add('pvld');
+  addEventListener('message', function(e){ var d=e.data; if(d && d.fpTourCtl==='pv') H.classList.toggle('pvld', !!d.on); }); })();</script>
 <script id="ldJs">/* loading screen: an isometric house assembled piece by piece, driven by the real load progress.
    __ld.p(stage, frac): stage 0 = pack download, 1 = textures/models, 2 = shader compile. __ld.finish(cb) plays the last pieces, then cb().
    Cheap: one SVG built once, pieces animate with CSS transitions, a 20 Hz timer only eases a number; everything is removed once hidden.
@@ -1945,7 +1970,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 93;
+const TOURV = 95;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };

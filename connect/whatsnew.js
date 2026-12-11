@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, links, calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'Opportunity comes alive', s: 'Every Opportunity section now has a silent video of reps in the field behind it. It stays put while you swipe and fades to the next clip when you land.', go: 'recruit:opportunity' },
   { d: '2026-12-10', t: 'Hear an alarm play out', s: 'Smart Hub > Modes > Alarm has a Demo pill: the alarm goes off, a monitoring agent talks over it, then police sirens get closer.', go: 'pitch:hub/modes' },
   { d: '2026-12-09', t: 'Admin tag in the Forum', s: 'Posts and comments from admins show a green Admin tag next to the name.', go: 'shp:forum' },
   { d: '2026-12-09', t: 'Pinch to the Dashboard', s: 'Pinch in on the Contacts, Calendar or Forum page to go back to the Dashboard, the same as in Fast Pitch and Fast Recruit.', go: 'shp:cal' },

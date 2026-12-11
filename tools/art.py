@@ -33,8 +33,9 @@ def files_under(d):
 # a version also holds at most 512 files: Fast Recruit's social posts (recruit/social_*) are byte-for-byte copies of the
 # Dashboard's (connect/social/fr_*), so the artifact's recruit/social.html reads those instead; Marketing's full commercials
 # stay on GitHub Pages too (in the artifact their buttons show the YouTube link), and so do Fast Pitch's commercials
-# (product page Videos sections and the video library show their posters there)
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine)[a-z0-9_]+\.mp4)$')
+# (product page Videos sections and the video library show their posters there); connect/ocr stays out too: the artifact
+# can't serve its .gz language file (and is near the 256 MiB cap)
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine)[a-z0-9_]+\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+)$')
 def copy(rel):
     r = rel.replace(os.sep, '/')
     if ART_SKIP.match(r): return
@@ -113,8 +114,14 @@ def recruit():
             groups[b.lower()] = sorted(hit); left -= hit
     if left:
         groups['misc'] = sorted(left)
+    # Opportunity's looping background clips (vid_bg_<section>_<l|p|ls|ps>.mp4: 64 files) go in packs too, one kind per pack,
+    # so the artifact stays under its 512-file cap and a device only fetches the kind it plays; for the 256 MiB cap only the
+    # iPad wide (l) and iPhone tall (ps) kinds go in (the page uses those for the other two, cropped; ART_SKIP leaves those out)
+    for f in files_under(base):
+        m = re.match(r'^vid_bg_[a-z0-9-]+_(l|ps)\.mp4$', f)
+        if m: groups.setdefault('oppv' + m.group(1), []).append(f)
     sw = re.search(r"<script>if \('serviceWorker' in navigator\).*?</script>\n", open(os.path.join(base, 'index.html'), encoding='utf-8').read())
-    return app('recruit', r'(?<![\w])(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)', r'(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)[^"\']*',
+    return app('recruit', r'(?<![\w])(?:(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)|vid_bg_[a-z0-9_-]+\.mp4)', r'(?:(?:am|img|a)_[0-9a-f]{32}\.(?:webp|png|jpg|jpeg)|vid_bg_[a-z0-9_-]+\.mp4)[^"\']*',
                groups, ['main'], strip=[sw.group(0)] if sw else [])
 
 
