@@ -213,6 +213,10 @@
      painting a black box past the video's own edges; it fades in once it really plays */
   .pinbg video.bgv { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; display: block; margin: 0; opacity: 0; transition: opacity .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; -webkit-clip-path: inset(0); clip-path: inset(0); background: transparent; }
   .pinbg video.bgv.play { opacity: 1; }
+  /* Experience's title reel fills the whole screen like Opportunity's clips: no vignette or faded photo box, one even dim on top */
+  .pinbg .xpv > :not([data-name^="Photo"]) { display: none !important; }
+  .pinbg .xpv > [data-name^="Photo"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; opacity: 1 !important; }
+  .pinbg .xpv > [data-name^="Photo"]::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(0,0,0,.5); }
   /* ... and Opportunity's sections never show their own old photo: a section scrolled in by a quick swipe before its copy on the
      pinned layer exists (or while the layer is rebuilt after a layout change) let it flash through. The clip layer behind shows
      instead. (section:is(): written so pinCss doesn't copy this rule onto the pinned layer's own copies) */
@@ -5221,7 +5225,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const XPV = '../connect/recruit_ho.mp4?v=1';
   function bgvSlot(cl, sec) {
     if (sec.id === 'sec-experience' && sec.closest('.layer[data-fn="Experience.dc.html"]')) {
-      const im = cl.querySelector('[data-name^="Photo"] img'); if (im && im.parentElement) im.parentElement.appendChild(bgvMake(XPV));
+      const im = cl.querySelector('[data-name^="Photo"] img'); if (im && im.parentElement) { im.parentElement.appendChild(bgvMake(XPV)); cl.classList.add('xpv'); }
       return;
     }
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
