@@ -179,6 +179,23 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
     return None
 
 
+@guard('duo ipad iphone')
+def insights_tiles_keep_their_height(page):
+    """2026-12-11: on the iPhone Duo's Home Screen app, Admin dashboard > Insights' top tiles stretched down the whole screen.
+    The "Active people" tile carried the class "hero", so it picked up the Dashboard's own .hero rules (a screen-tall min-height
+    on the Duo Home Screen app, flex, no padding) and the row stretched every tile with it. The tiles must stay short, all the same
+    height, with their own padding, in the Home Screen app too, and never share a class with the Dashboard's page parts."""
+    page.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true })")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.setItem('shpc_atab', 'ins'); window.shpcGo && shpcGo('shp:insights'); }"); page.wait_for_timeout(3500)
+    return page.evaluate("""() => { const ts = [...document.querySelectorAll('.pz-its .pz-it')]; if (ts.length < 8) return 'Insights tiles did not open (' + ts.length + ' tiles)';
+      for (const t of ts) { if (t.classList.contains('hero')) return 'a tile has the Dashboard class "hero"';
+        const h = t.getBoundingClientRect().height, lab = (t.querySelector('small') || {}).textContent;
+        if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
+        if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
+      return null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
