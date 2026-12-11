@@ -17,6 +17,8 @@ Check the branch first (`git rev-parse --abbrev-ref HEAD`). On `dev` (the worktr
 - Never push, never merge into main, never publish the artifact, no What's New entry, no `sw.js` bump, until Ethan says to ship it.
   Committing on `dev` locally is fine. `tools/git-sync.sh` brings GitHub's main into dev at each session start and each new
   message and never pushes; the artifact Stop hook skips dev.
+  On GitHub, `.github/workflows/dev-keep-up.yml` merges main into dev after every push to main (build-written files take main's
+  copy; any other conflict leaves dev alone and opens one issue). It never pushes to main.
 - Preview locally from the worktree (its own `python3 -m http.server` port, not 8766 if that is taken).
 - To ship on request: in a fresh worktree off main, `git merge dev`, then the usual routine (build, sw bump) and `tools/ship.sh`.
 Every other finished change ships, but only through `tools/ship.sh` (below).
@@ -70,17 +72,20 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for admins and up only for now:
   `html.fpadm` (set from shp_gate.role by the `fpadm` script at the top of pitch/index.html) shows anything with class `fpadmo`.
   PreView is the 3D Home's third format (Tiles | 3D Home | PreView, `data-hm="pv"`; `assets/tour/preview.js`, loaded the first time
-  it is turned on): the house stops drawing and the product carousel stays where it is on every screen, with an Object | AR switch at
-  the top (AR first). Object: the product alone on a dark backdrop. AR: the rear camera fills the screen (the product shows once it is
-  live) and the product is drawn into it by its own three.js renderer, pinned in the room by the iPad's motion sensors and upright to
-  gravity: wall products stand on a wall in front of the iPad facing it, the rest sit on the floor where the screen's middle meets it
-  (iPad taken as 1.3 m up, `EYE`). Safari gives web pages no surface tracking, so a wall's distance is set by pinching. Same touches in
-  both: one finger turns (sideways spins, up/down tips), two fingers move (along the wall / floor in AR), pinch zooms nearer or
-  farther. The Smart Lock shows only its outside keypad. iOS asks for the motion sensors only on a tap, so the taps that open PreView ask
+  it is turned on): the house stops drawing and the product carousel stays where it is on every screen. An Object | AR switch (AR
+  first) and the name pill are centred on the app; the switch sits on Fast Pitch's header row level with Tiles | 3D Home | PreView
+  (measured from `#hmode`, `--pvY`), or just under it where the row has no room (upright iPhone). Object: the product alone on a dark
+  backdrop. AR: the rear camera fills the screen (the product shows once it is live) and the product is drawn into it at its real
+  size by its own three.js renderer, upright to gravity and facing the iPad, kept in place by the motion sensors. Safari gives web
+  pages no surface tracking (no ARKit, no WebXR), so it appears in the middle of the screen (`spawnDist`: real size, about a third of
+  the screen) and the rep moves and sizes it onto the wall or floor. Touch: one finger turns it like a ball, two fingers move it with
+  the fingers, pinch nearer / farther (0.5x to 4x the start distance), twist turns it on the screen, double tap resets; near square-on
+  it settles square-on; it never leaves the open part of the screen (`keepOn`). The Smart Lock shows only its outside keypad. iOS asks for the motion sensors only on a tap, so the taps that open PreView ask
   (`fpMotionAsk` in pitch/index.html, and the 3D Home close-up's "See it here" pill, which opens PreView on that product). Apple's AR
   Quick Look is no longer used (it cannot show the carousel or take these touches); the `.usdz` files from `tools/ar/export.py` stay in
-  `pitch/assets/ar/` and `ar.json` still says which products go on a wall. Product pages in the 3D Home get round buttons under the section menu
-  (`#fpTools`, above its right end on iPhones): PreView on that product, and Bird's-eye view on the camera pages. Bird's-eye view (menu > More and
+  `pitch/assets/ar/` and `ar.json` still says which products go on a wall. On product pages PreView is the third choice of their own Tiles | 3D Home | PreView menu (`#tourBack`, opens PreView on
+  that product). On the camera pages Bird's-eye view is its own button just under the section menu, the menu's width and look, dimming with
+  it (`#fpTools`, `.idle`; a round button above its right end on iPhones). Bird's-eye view (menu > More and
   those buttons; a `.page.fpf` frame pinned to the stage by `fpfFit`; `pitch/assets/cover/`, Leaflet + Esri imagery/geocoding, online
   only): find the home, drop Outdoor Camera Pro / + Spotlight Pro / Doorbell Camera Pro, drag to move, drag the dot to aim and set
   range, Blind spots dims what no camera sees. Plans save by themselves (`shpcov_plans`, synced as user_prefs `cov_plans`). Its view
@@ -192,6 +197,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   those files with the Artifact tool (page `_artifact/index.html`, root `_artifact`), `bash tools/artifact-sync.sh mark`.
   Publish only changed files (the artifact keeps the rest and its stored layouts) and never pass `capabilities`.
 - `tools/house/` - Blender + bake pipeline for the 3D Home house.
+- `port/pulse/` - kit for moving the app onto Snowflake (built with Coco), one part at a time; the Dashboard first. Since 2026-12-11 it is its own
+  app, "SmartHome Pros", in its own repo (D2H_PROS_APP) as its own SPCS service behind Snowflake/Okta sign-in, not inside Pulse (the Pulse tile still links out). The page goes over
+  unchanged and Coco writes only `shp-backend.js` (`window.SHPBackend`: when present, `SHPData`, `SHPPrefs`, `SHPTrack` and `SHPFeedback` use it
+  instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
+  `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).
 
 The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies.
 

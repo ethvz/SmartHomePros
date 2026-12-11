@@ -1,6 +1,6 @@
 recruit/devices.html
 screens.html
-tools/__pycache__/
+__pycache__/
 .DS_Store
 .claude/settings.local.json
 _bisect/
@@ -20,3 +20,6 @@ tools/sweep/last/
 
 # private prompt tracker page (published as a claude.ai artifact only)
 _prompts/
+
+# Pulse port kit build output (tools/pulse_kit.py)
+port/pulse/dist/

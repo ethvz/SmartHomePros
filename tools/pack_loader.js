@@ -54,6 +54,6 @@
     .observe(document.documentElement,{childList:true,subtree:true});
   /* everything the first screen needs comes first, the rest streams in behind it */
   const first = window.PK_FIRST || [];
-  Promise.all(first.map(load)).then(() => ORDER.reduce((p,x) => p.then(()=>load(x)), Promise.resolve()));
+  Promise.all(first.map(load)).then(() => ORDER.filter(x => !/^oppv/.test(x)).reduce((p,x) => p.then(()=>load(x)), Promise.resolve()));   /* (Fast Recruit's background clips: only the pack a clip asks for) */
   document.addEventListener('DOMContentLoaded', () => sweep());
 })();

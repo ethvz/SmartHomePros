@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><script id="fpadm">/* admins and up see the concept features (PreView in the 3D Home, Bird's-eye view) until they go to everyone */
-try{var fpG=JSON.parse(localStorage.getItem('shp_gate')||'null');if(fpG&&/^(admin|owner)$/.test(fpG.role))document.documentElement.classList.add('fpadm')}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=231f1263"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+try{var fpG=JSON.parse(localStorage.getItem('shp_gate')||'null');if(fpG&&/^(admin|owner)$/.test(fpG.role))document.documentElement.classList.add('fpadm')}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=a3a6c3be"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -2395,7 +2395,15 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.35);color:#05E5AF;cursor:pointer;transition:transform 120ms}
 #fpTools button:active{transform:scale(.93)}
 #fpTools button svg{width:26px;height:26px}
+#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5}
+#fpTools button span{display:none}
+#fpTools.wide button{flex-direction:column;gap:4px;border-radius:34px;background:#1c1c1c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#fpTools.wide button svg{width:22px;height:22px}
+#fpTools.wide button span{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.62);letter-spacing:.1px;white-space:nowrap}
 #fpTools button[hidden]{display:none}
+#fpTools button{color:#fff} #fpTools.wide button span{color:#fff}   /* Ethan, Dec 10: white icon and label */
+#fpTools.on{animation:ftIn .55s var(--ease,cubic-bezier(.22,.9,.2,1)) .12s backwards}   /* sinks out of the section menu as it arrives */
+@keyframes ftIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
 #hmode{position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;display:flex;padding:3px;border-radius:999px;background:rgba(28,28,28,.92);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hmode button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:30px;min-width:104px;padding:0 16px 0 13px;border:0;background:none;color:rgba(255,255,255,.62);font:600 13.5px/1 inherit;font-family:inherit;letter-spacing:.1px;border-radius:999px;cursor:pointer;transition:color .3s}
 #hmode button svg{width:17px;height:17px;flex:none}
@@ -2857,9 +2865,12 @@ body.hd3 #gTitle{opacity:0!important}
 
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* a 3D scene (the 3D Home or the Smart Hub's 3D) is loaded: html.shp-heavy tells nav/shpnav.js to let go of its hidden Dashboard copy (crash report #33) */
+function fpHeavy(){ const t=document.querySelector('#tour3d>iframe'), h=document.getElementById('emuF'), hs=h&&h.getAttribute('src');
+  document.documentElement.classList.toggle('shp-heavy',!!t||(!!hs&&hs!=='about:blank')); }
 
 /* ---------- scale stage ---------- */
-let HW=1376; window.FPV='v448';
+let HW=1376; window.FPV='v449';
 /* iPhone portrait layout: on by default; ?pp=0 turns it off on this device (remembered), ?pp=1 back on */
 const IPPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('ipp'); if(q==='0') localStorage.setItem('fp_ipp','0'); if(q==='1') localStorage.removeItem('fp_ipp'); return localStorage.getItem('fp_ipp')!=='0'; }catch(e){ return true; } })();   /* iPad portrait layout: on for everyone; ?ipp=0 opts this device out, ?ipp=1 back in */
 const PPON=(()=>{ try{ const q=new URLSearchParams(location.search).get('pp'); if(q==='0') localStorage.setItem('fp_pp','0'); if(q==='1') localStorage.removeItem('fp_pp'); return localStorage.getItem('fp_pp')!=='0'; }catch(e){ return true; } })(); /* iPhone portrait layout: on everywhere (?pp=0 turns it off on this device, ?pp=1 back on) */ if(Math.min(screen.width||0,screen.height||0)<500) document.documentElement.classList.add('phn');
@@ -4092,8 +4103,10 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   /* (its 3D view holds a lot of memory: on phones, keeping it after you leave the Smart Hub page could close the app; it is let go of
      3 s after you leave and loads again when you come back) */
   const live=()=>{ const s=f.getAttribute('src'); return !!s&&s!=='about:blank'; };
-  function chk(){ const near=cur==='hub'&&['hero','modes','feat','hist'].includes(HB.tab); if(near&&!live()){ f.__away=0; f.src=f.dataset.src; }
-    if(cur!=='hub'&&live()){ if(!f.__away) f.__away=Date.now(); else if(Date.now()-f.__away>3000){ f.__away=0; vis=null; f.src='about:blank'; return; } } else f.__away=0;
+  /* (crash report #33) only one 3D scene at a time: the house goes before the Hub loads, and the Hub goes as soon as the house is made */
+  window.__hubDrop=()=>{ if(cur!=='hub'&&live()){ f.__away=0; vis=null; f.src='about:blank'; fpHeavy(); } };
+  function chk(){ const near=cur==='hub'&&['hero','modes','feat','hist'].includes(HB.tab); if(near&&!live()){ if(window.__tourDrop) __tourDrop(); f.__away=0; f.src=f.dataset.src; fpHeavy(); }
+    if(cur!=='hub'&&live()){ if(!f.__away) f.__away=Date.now(); else if(Date.now()-f.__away>3000){ f.__away=0; vis=null; f.src='about:blank'; fpHeavy(); return; } } else f.__away=0;
     const on=cur==='hub'&&(['modes','feat'].includes(HB.tab)||(HB.tab==='hero'&&box.scrollTop>2))&&!document.hidden; if(on!==vis&&f.contentWindow){ vis=on; post({fpEmu:'vis',on}); if(on){ lastP=-1; prog(); } } }
   setInterval(chk,400);
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpEmu!=='pinch'||e.source!==f.contentWindow||!window.fpPinch) return; const r=f.getBoundingClientRect(), k=r.width/(f.offsetWidth||1)||1;
@@ -4632,7 +4645,7 @@ let LH=id=>{ const [ph,h,p,x]=LHERO[id]; return `<div class="psec lhero" data-t=
   $('#bar').insertAdjacentHTML('beforeend','<button id="xBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></svg><span></span></button>');
   const b=$('#xBtn');
   const place=()=>{ const x=X[cur], pb=$('#prodBtn'); if(!x||!pb||!pb.offsetWidth){ b.classList.remove('on'); return; }
-    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth) left=Math.min(left,tb.offsetLeft);
+    let left=pb.offsetLeft; const tb=$('#tourBack'); if(tb&&tb.classList.contains('on')&&!tb.classList.contains('tbTop')&&tb.parentNode===b.parentNode&&tb.offsetWidth&&Math.abs(tb.getBoundingClientRect().bottom-pb.getBoundingClientRect().bottom)<pb.offsetHeight) left=Math.min(left,tb.offsetLeft);   /* only when the menu sits on the same row (it moved up to the header) */
     b.style.right=(b.parentNode.clientWidth-left+12)+'px'; { const c=getComputedStyle(pb); b.style.fontWeight=c.fontWeight; b.style.fontSize=c.fontSize; b.style.height=c.height; } b.style.bottom=pb.style.bottom||''; b.classList.add('on'); };
   const set=()=>{ const x=X[cur]; if(!x){ b.classList.remove('on'); return; } b.dataset.to=x[0]; b.querySelector('svg').innerHTML=x[2]; b.querySelector('span').textContent=x[1]; b.setAttribute('aria-label','Open '+x[1]);
     place(); requestAnimationFrame(place); setTimeout(place,350); setTimeout(place,900); };
@@ -6347,12 +6360,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     pill.style.setProperty('--hmi-w',w+'px'); pill.style.setProperty('--hmi-x',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const set=m=>{ if(m==='pv'&&!document.documentElement.classList.contains('fpadm')) m='3d'; const d3=m==='3d'||m==='pv'; pg.classList.toggle('d3',d3); pill.classList.toggle('d3',d3); document.body.classList.toggle('hd3',d3); document.body.classList.toggle('hpv',m==='pv');
     pill.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hm===m)); uline();
-    if(d3) mk(); pvSend(m==='pv'); };
+    if(d3) mk(m==='pv'); pvSend(m==='pv'); };
   /* PreView (the house's camera mode, assets/tour/preview.js): told on every switch once used; the frame loads it the first time */
   let pvOn=false, pvUsed=false; window.__pvK=null;
   const pvSend=on=>{ pvOn=on; if(!on&&!pvUsed) return; pvUsed=true; const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'pv',on,k:window.__pvK},'*'); };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pvOn) pvSend(true); });
-  const mk=()=>{ if(box.firstChild) return; const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=98&fb=76';   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); };
+  const mk=pv=>{ if(box.firstChild) return; if(window.__hubDrop) __hubDrop(); const f=document.createElement('iframe'); f.src='assets/tour/index.html?v=102&fb=76'+(pv?'&pv=1':'');   /* (pv: opened for PreView, its own loading screen) */   /* (SHP app: full screen, the footer's 76px kept clear) */ f.title='3D home tour'; f.setAttribute('allow','fullscreen; camera; gyroscope; accelerometer'); box.appendChild(f); fpHeavy(); };
   pill.addEventListener('click',e=>{ const b=e.target.closest('[data-hm]'); if(b){ e.stopPropagation(); if(b.dataset.hm==='pv') fpMotionAsk(); set(b.dataset.hm); } });
   /* PreView's AR follows the iPad's motion sensors; iOS asks for them only during a tap, so the taps that open PreView ask */
   window.fpMotionAsk=()=>{ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==='function'&&!fpMotionAsk.done){ fpMotionAsk.done=1; D.requestPermission().catch(()=>{ fpMotionAsk.done=0; }); } }catch(_){} };
@@ -6394,9 +6407,13 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* run the 3D scene only while it is on screen (3D view picked and the home page showing) */
   /* (crash report #17: on iPhones the house kept its memory on every page after you left it, and the Smart Hub's 3D on top of it closed the app.
      There it is let go of a few seconds after you open another page, and loads again when you come back to the home page) */
-  const FREE=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<600; let freeT=0;
+  /* (crash report #33, v448: iPads kept the house too, so it sat under the Smart Hub's 3D and iOS closed the app. Now every touch device
+     lets it go 4 s after you leave the home page, and at once when the Smart Hub's 3D starts: __tourDrop) */
+  const FREE=navigator.maxTouchPoints>1; let freeT=0;
+  window.__tourDrop=()=>{ clearTimeout(freeT); const g=box.firstChild; if(g&&!(pg.classList.contains('on')&&pg.classList.contains('d3'))){ try{ g.src='about:blank'; }catch(_){} g.remove(); } fpHeavy(); };
   const ctl=()=>{ const here=pg.classList.contains('on'), d3=pg.classList.contains('d3');
-    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(); else if(!here&&box.firstChild) freeT=setTimeout(()=>{ const g=box.firstChild; if(g&&!pg.classList.contains('on')) g.remove(); },4000); }
+    if(FREE){ clearTimeout(freeT); if(here&&d3) mk(document.body.classList.contains('hpv')); else if(box.firstChild) freeT=setTimeout(__tourDrop,4000); }   /* (another page, or Tiles) */
+    fpHeavy();
     const f=box.firstChild; if(!f||!f.contentWindow) return; const on=d3&&here&&!document.hidden; f.contentWindow.postMessage({fpTourCtl:on?'resume':'pause'},'*'); };
   new MutationObserver(ctl).observe(pg,{attributes:true,attributeFilter:['class']}); document.addEventListener('visibilitychange',ctl);
   /* upright phone: Fast Pitch's Tiles | 3D Home menu sits in the house's top-right corner, so the house's own top buttons (arm state,
@@ -6423,7 +6440,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* on a product page it is the same Tiles | 3D Home format menu as on the landing page (Tiles chosen: you are in the tiles);
      picking 3D Home opens the house on this product */
   const tb=document.createElement('div'); tb.id='tourBack'; tb.className='fm'; tb.setAttribute('role','group'); tb.setAttribute('aria-label','View');
-  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>';
+  tb.innerHTML='<i></i><button type="button" data-v="grid" class="on" aria-label="Tiles" aria-pressed="true">'+$('#hmode [data-hm="grid"] svg').outerHTML+'<span>Tiles</span></button><button type="button" data-v="3d" aria-label="See this product in the 3D Home" aria-pressed="false">'+$('#hmode [data-hm="3d"] svg').outerHTML+'<span>3D Home</span></button>'+(($('#hmode [data-hm="pv"]')||{}).outerHTML?'<button type="button" data-v="pv" class="fpadmo" aria-label="See this product with PreView" aria-pressed="false">'+$('#hmode [data-hm="pv"] svg').outerHTML+'<span>PreView</span></button>':'');
   const tbLine=()=>{ const on=tb.querySelector('button.on'); if(!on||!on.offsetWidth) return; const w=Math.round(on.offsetWidth*.42); tb.style.setProperty('--uw',w+'px'); tb.style.setProperty('--ux',(on.offsetLeft+(on.offsetWidth-w)/2).toFixed(1)+'px'); };
   const tbPick=v=>tb.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   /* it sits in the footer, just left of All Products, the same height and look (measured from that pill, so it holds at every size) */
@@ -6457,9 +6474,11 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const TK={dbcp:'dbcp',ocp:'ocp',hub:'hub',therm:'therm'}, tkey=()=>cur==='prod'?(MAP[PR.id]?PR.id:null):(TK[cur]||null);
   let pend=null; const focusTour=k=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'focus',k},'*'); };
   const tbSync=()=>{ const k=tkey(); if(k&&!tb.classList.contains('on')) tbPick('grid'); tb.classList.toggle('on',!!k); tb.dataset.p=cur; document.body.classList.toggle('tb3',!!k); if(!k) document.body.classList.remove('tb3top','tb3pad'); tbPlace(); };
-  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('button[data-v]'); if(!b||b.dataset.v!=='3d'||tb.__go) return;
-    /* the underline glides to 3D Home first, then the house opens */
-    tbPick('3d'); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+  tb.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('button[data-v]'); if(!b||b.dataset.v==='grid'||tb.__go) return;
+    /* the underline glides to 3D Home / PreView first, then the house (or PreView on this product) opens */
+    const v=b.dataset.v; if(v==='pv'){ window.fpMotionAsk&&fpMotionAsk(); window.__pvK=tkey(); }
+    tbPick(v); tbLine(); tb.__go=1; setTimeout(()=>{ tb.__go=0; if(v==='pv') pvGo(); else tbGo(); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:230); });
+  const pvGo=()=>{ tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); };
   const tbGo=()=>{ const k=tkey(); tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('3d');
     if(k){ pend=k; focusTour(k); setTimeout(()=>{ if(pend===k) focusTour(k); },700); } };
   addEventListener('message',e=>{ if(e.data&&e.data.fpTour==='ready'&&pend){ focusTour(pend); } });
@@ -6468,26 +6487,23 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpTour!=='open'||!MAP[d.k]) return; const [t,id]=MAP[d.k];
     const el=document.createElement('button'); el.dataset[t==='go'?'go':'pr']=id; el.style.display='none'; document.body.appendChild(el); el.click(); el.remove();
     pend=null; setTimeout(tbSync,60); });
-  /* round buttons under the section menu (admins and up for now): PreView opens the 3D Home's camera mode on this product,
-     Bird's-eye view (camera pages) opens the coverage planner */
-  const PVI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z"/><path d="M8 9.8l4 2.3 4-2.3M12 12.1v4.4"/></svg>';
+  /* Bird's-eye view (camera pages, admins and up for now): its own button just under the section menu, the menu's width and look,
+     dimming with it (.idle), so it reads as part of the menu (iPhone, menu along the bottom: a round button above its right end) */
   const BEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/><path d="M12 12.5l3.2-3.6a4.8 4.8 0 0 0-6.4 0z" fill="currentColor" stroke="none" opacity=".55"/></svg>';
   const ft=document.createElement('div'); ft.id='fpTools';
-  ft.innerHTML=`<button type="button" data-ft="pv" aria-label="PreView: see it on the house with the camera">${PVI}</button><button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}</button>`;
+  ft.innerHTML=`<button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}<span>Bird’s-eye</span></button>`;
   (tbBar||document.body).appendChild(ft);
-  const ftPlace=()=>{ const k=tkey(), pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
-    const show=!!(adm&&k&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
+  const ftPlace=()=>{ const pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
+    const show=!!(adm&&(cur==='ocp'||cur==='dbcp')&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
     ft.classList.toggle('on',show); if(!show) return;
-    ft.querySelector('[data-ft=be]').hidden=!(cur==='ocp'||cur==='dbcp');
-    const vert=pn.offsetHeight>pn.offsetWidth; ft.style.flexDirection=vert?'column':'row';
+    ft.classList.toggle('idle',pn.classList.contains('idle'));
+    const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
-    const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk;
-    if(vert){ ft.style.left=(L+W/2-28)+'px'; ft.style.top=(T+H+14)+'px'; }
-    else { const n=[...ft.children].filter(x=>!x.hidden).length; ft.style.left=(L+W-n*56-(n-1)*12)+'px'; ft.style.top=(T-56-14)+'px'; } };   /* (iPhone: the menu runs along the bottom, so they sit just above its right end) */
-  ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); const k=tkey(); if(!k) return;
-    if(b.dataset.ft==='be'){ go('birdseye'); return; }
-    window.fpMotionAsk&&fpMotionAsk();
-    window.__pvK=k; tb.classList.remove('on'); document.body.classList.remove('tb3'); try{closeMenu();closeModals();}catch(_){} stack=['home']; show('home'); set('pv'); });
+    const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk, b=ft.firstChild, c=getComputedStyle(pn);
+    if(vert){ b.style.width=W+'px'; b.style.height=Math.round(W*.86)+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius=Math.min(parseFloat(c.borderTopLeftRadius)||34,W/2)+'px';
+      ft.style.left=L+'px'; ft.style.top=(T+H+8)+'px'; }
+    else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
+  ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
   addEventListener('resize',()=>setTimeout(ftPlace,90));
   new MutationObserver(()=>requestAnimationFrame(ftPlace)).observe(document.getElementById('barRight'),{childList:true,attributes:true,attributeFilter:['class','style']});
@@ -7435,7 +7451,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=231f1263"><script src="../nav/shpnav.js?v=231f1263" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=a3a6c3be"><script src="../nav/shpnav.js?v=a3a6c3be" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
