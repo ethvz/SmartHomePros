@@ -193,8 +193,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPad landscape: the page runs under the clock too, so each section's content and its star / Sales rules start that much lower */
   html:not(.pph):not(.tport) .board section[id^="sec-"] > .pcont { margin-top: var(--edgeT, 0px); }
   html:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { translate: 0 var(--edgeT, 0px); }
-  /* opened iPhone Duo held sideways: the star / Sales rules sat tucked under Guide and read small, so they are a third bigger and start below it */
-  html.shp-duo-in:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: 0 calc(var(--edgeT, 0px) + 34px); }
+  /* opened iPhone Duo held sideways: the star / Sales rules read small, so they are a third bigger. iOS draws its clock, battery and
+     wifi in a column down the top of the right edge (84pt, over the page), so they sit left of it, and between Guide and the
+     section's own top-right controls (the calculators' Sales Rep / Leader switch sat under them: Dec 11 2026) */
+  html.shp-duo-in:not(.pph):not(.tport) .board section[id^="sec-"] > .favpin > .favw { scale: 1.35; translate: calc(-84px / var(--fsc, 1)) calc(var(--edgeT, 0px) + var(--duoFY, 0px)); }   /* (--duoFY: hdrRow puts them just under Guide) */
   /* Onboard now is gone from every page, size and orientation (Dec 4 2026): Guide takes its place at the right (its right edge
      on Onboard's, 172 design px over); Onboard's box stays (hidden) because other layouts measure against it */
   .board [aria-label="Open the onboarding tool"] { visibility: hidden !important; pointer-events: none !important; }
@@ -6810,6 +6812,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
      show / Back / Vivint row when the side bar is hidden, the glass hide button beside the bar when it is shown, else Onboard now) */
   /* Guide: as tall as the round show / Back buttons beside the side bar (44, bigger on the opened iPhone Duo), growing from its
      right edge (Onboard now's old right edge: Onboard is gone) */
+  /* opened iPhone Duo held sideways: iOS draws its clock, battery and wifi over the page in a column down the top of the right
+     edge (84pt), so Guide keeps left of it (Dec 11 2026: they sat on top of it) */
+  function duoC() { return R.classList.contains('shp-duo-in') && !R.classList.contains('tport') && !R.classList.contains('pph') && innerWidth > innerHeight ? 84 : 0; }
   function gTall() { if (!R.classList.contains('shpn-hasrail')) return 0; return 44 * (parseFloat(getComputedStyle(R).getPropertyValue('--shpn-dz')) || 1); }
   function gSize(e, org) { var T = gTall(); if (!T || !e) return; var h = e.getBoundingClientRect().height, s0 = parseFloat(getComputedStyle(e).scale) || 1; if (!h) return; T = Math.min(T, (h + T) / 2);   /* (Dec 4: halfway between its own size and the round buttons': full height read too big) */
     e.style.setProperty('transform-origin', org, 'important'); e.style.scale = (s0 * T / h).toFixed(3); e.__hr = 1; }   /* (important: the page CSS pins its origin for its own scale) */
@@ -6824,9 +6829,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       var c = cy; if (c == null) { var q = ob.getBoundingClientRect(); c = q.top + q.height / 2; }
       M.forEach(function (e) {
         var r = box(e), b = e.getBoundingClientRect(), bs = parseFloat(getComputedStyle(e).scale) || 1, kt = e.offsetWidth ? b.width / e.offsetWidth / bs : 1;
-        var dy = (c - (r.top + r.height / 2)) / kt; if (Math.abs(dy) < .3) return;
+        var dy = (c - (r.top + r.height / 2)) / kt, dx = /guide/.test(e.getAttribute('aria-label') || '') ? -duoC() / kt : 0; if (Math.abs(dy) < .3 && !dx) return;
         var t = (getComputedStyle(e).translate || '').split(' '), tx = t[0] && t[0] !== 'none' ? parseFloat(t[0]) || 0 : 0, ty = t[1] ? parseFloat(t[1]) || 0 : 0;
-        e.style.translate = tx.toFixed(2) + 'px ' + (ty + dy).toFixed(2) + 'px'; e.__hr = 1;
+        e.style.translate = (tx + dx).toFixed(2) + 'px ' + (ty + dy).toFixed(2) + 'px'; e.__hr = 1;
       });
     });
   }
@@ -6843,7 +6848,18 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     T.forEach(function (e, i) { var o = keep[i]; e.style.translate = o.t; e.style.scale = o.s; e.style.transformOrigin = o.o; e.style.transition = o.tr; e.style.left = o.l; });
     return hit;
   }
-  function run() {
+  /* ...and the section's star / Sales rules sit just under Guide there, above the section's own top-right controls (--duoFY, design px) */
+  function duoFav() {
+    if (!duoC()) { if (R.style.getPropertyValue('--duoFY')) R.style.removeProperty('--duoFY'); return; }
+    var g = [].filter.call(document.querySelectorAll('.board [aria-label="Open the recruiting guide"]'), function (e) { var k = e.closest('.layer'); return !(k && k.__ghost) && e.getBoundingClientRect().width > 0; })[0];
+    var f = [].filter.call(document.querySelectorAll('.board section[id^="sec-"] > .favpin > .favw'), function (e) { var q = e.getBoundingClientRect(); return q.width > 0 && q.top > -40 && q.top < innerHeight / 3; })[0];
+    if (!g || !f || !f.offsetHeight) return;
+    var gb = g.getBoundingClientRect().bottom, q = f.getBoundingClientRect(), kt = q.height / f.offsetHeight / (parseFloat(getComputedStyle(f).scale) || 1);
+    var cur = parseFloat(R.style.getPropertyValue('--duoFY')) || 0, want = cur + (gb + 7 - q.top) / kt;
+    if (Math.abs(want - cur) * kt >= .5) R.style.setProperty('--duoFY', want.toFixed(1) + 'px');
+  }
+  function run() { run0(); try { duoFav(); } catch (e) {} }
+  function run0() {
     var els = [].slice.call(document.querySelectorAll(SEL)), on = R.classList.contains('tport') && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon');
     /* the row's anchor: the show button plus the round Back button's place right of it (kept clear even while Back is hidden) */
     var tg0 = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)');
@@ -6854,7 +6870,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (!on || !lg) { var tg = document.querySelector('body > .shpn-rtg'), tq = tg && tg.getBoundingClientRect();
       vert(els, R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && lg ? (function (q) { return q.top + q.height / 2; })(lg.getBoundingClientRect()) : R.classList.contains('shpn-railon') && tq && tq.height ? tq.top + tq.height / 2 : null); return; }   /* (side bar shown: on the glass show / hide button's line, clear of the clock) */
     var layers = new Map(); els.forEach(function (e) { var L = e.closest('.layer') || document.body; if (!layers.has(L)) layers.set(L, []); layers.get(L).push(e); });
-    var lq = lg.getBoundingClientRect(), lx = lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14;
+    var lq = lg.getBoundingClientRect(), lx = lq.right, cy = lq.top + lq.height / 2, end = innerWidth - 14 - duoC();
     layers.forEach(function (list, k) {
       if (busy(k, list)) return;
       list.forEach(function (e) { e.style.transition = 'none'; e.style.translate = '0px 0px'; e.style.scale = ''; e.style.transformOrigin = ''; });   /* (from no translate at all: the board's own one is replaced) */
