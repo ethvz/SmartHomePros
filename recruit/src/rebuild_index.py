@@ -2,7 +2,7 @@
 Run from the repo root:  python3 src/rebuild_index.py"""
 import re, hashlib, os, subprocess, sys
 # the menu's section lists follow the pages (sections added, removed, renamed or moved)
-subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'sync_sections.py'), 'proto.json'] + (['/home/claude/fr-art/proto.json'] if os.path.exists('/home/claude/fr-art/proto.json') else []), check=True)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'sync_sections.py'), 'proto.json'], check=True)
 # guard: a page's section list pasted into its markup (it once cut the commercial player out of Why Vivint) stops the build
 import glob, json as _json
 for _f in glob.glob('boards_*.json'):
