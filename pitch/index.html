@@ -2236,7 +2236,7 @@ body.hasbk #gTitle{transform:translateX(118px)}
 .dbm-list button{font-size:19px;height:52px}
 .dbm-phone{left:470px!important;top:104px!important}
 .dbm-card{left:690px!important;top:0!important;width:820px!important;height:964px!important;border-radius:0!important;overflow:visible!important;
-  -webkit-mask-image:radial-gradient(ellipse 60% 54% at 52% 50%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 60% 54% at 52% 50%,#000 50%,transparent 100%)}
+  -webkit-mask-image:radial-gradient(closest-side at 52% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(closest-side at 52% 50%,#000 60%,transparent 100%)}   /* fully clear at the box's edges: no straight cut (Ethan 2026-12-11) */
 .dbm-card img.dflt{padding:90px 140px!important}
 .dbm-phone.big{transform:translate3d(240px,-4px,0) scale(1.06)!important}
 .dbm-hub{left:560px!important;top:120px!important;width:580px!important;height:717px!important}
@@ -7335,7 +7335,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=28"><script src="pp/shell.js?v=11" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=23"><script src="pp/prodB.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
@@ -7387,7 +7387,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=6"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=2"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=4"><script src="ipp/sales.js?v=1" defer></script>
@@ -7586,14 +7586,45 @@ html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 244px - var(-
   html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 840px)!important}
   html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 212px - var(--ppFoot,86px) - 456px)!important}
 }
-html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-end!important}
+/* Thermostat headline in the same spot as the camera pages (top), tiles at the bottom, the picture between them (pp/prodA.js therm) */
+html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-start!important}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ppNavT,84px) + 22px) 0 0!important}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
+html.pp #stage #thScroll .thc #thfL{margin-top:auto!important}
+html.pp #stage #thScroll .thc .th-media{top:var(--thT,96px)!important}
 html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
 html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
 html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
-html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important;overflow:hidden!important}
+html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important}
 html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
-html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-end!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-start!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ipTop) + 22px) 0 0!important;font-size:40px!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
+html.ipp #stage #thScroll .thc #thfL{margin-top:auto!important}
+html.ipp #stage #thScroll .thc .th-media{top:var(--ipThT,calc(var(--ipTop) + 4px))!important}
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){top:0!important;padding-top:0!important}
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList) .dbm-h{padding:calc(var(--ipTop) + 22px) 18px 0 0!important}
+/* landscape: the Thermostat headline starts where the camera pages' does */
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL){justify-content:flex-start;padding-top:92px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) h2{height:auto;font-size:40px!important;justify-content:flex-start}
 #stage.phl :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:80px;--hlf:17px;--hlig:8px}
+/* Photos never end in a hard line (Ethan 2026-12-11): every Highlights picture fades out at all four edges of the picture itself
+   (#hlzJs hlFade measures where a 'contain' picture really sits in its box: --fa/--fb left/right, --fc/--fd top/bottom, --fw/--fh fade) */
+html #stage :is(#ocmCard,#icmCard,#dbmCard)>img,html #stage #thfM>img,html #stage #thfM .thm>img:not(.thm-estar),html #stage #thfM .thm>video{
+  -webkit-mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
+  mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
+  -webkit-mask-composite:source-in!important;mask-composite:intersect!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
+/* the cards' side fades are masks, and a mask also cuts whatever pokes out of the card's box: grow the box 140px upward (children
+   moved back down) so a picture that reaches above it is no longer cut in a straight line under the top row */
+html #stage :is(#ocmCard,#icmCard){margin-top:-140px!important;padding-top:140px!important;box-sizing:content-box!important;--hlfl:1}   /* --hlfl: pictures fade out at the card bottom (#hlzJs) */
+html #stage :is(#ocmCard,#icmCard)>*{margin-top:140px!important}
+/* upright Indoor Camera: the pictures fade out at the card's bottom (above the phone and tiles) instead of a straight cut (#hlzJs hlFade, --hlfl) */
+html:is(.pp,.ipp) #stage #prScroll .icm #icmCard{overflow:visible!important;--hlfl:1}
+/* landscape: the Thermostat headline lines up with the camera pages' (same left edge) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:15px!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:18px!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL){top:63px!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) h2{font-size:40px!important}
 </style>
 <style id="fmtMenu">
 /* Home footer: the format menu (Tiles | 3D Home: icon beside a small word, a thin line between them) sits just left of the
@@ -7819,8 +7850,6 @@ document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e
 #ocmPhone .hlz,#icmPhone .hlz{--hlzt:4.5%;--hlzr:4%}
 #ocmPhone.port .hlz,#icmPhone.port .hlz{--hlzt:5%;--hlzr:8%}
 #dbmPhone .hlz{--hlzt:28px;--hlzr:28px}
-#thfM .hlz{--hlzt:6px;--hlzr:6px}
-#thfM:not(:has(>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2]))) .hlz{display:none}   /* only the highlights that show the phone */
 .hlzT{transition:translate .55s cubic-bezier(.22,1,.36,1),scale .55s cubic-bezier(.22,1,.36,1),opacity .35s,width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1),left .5s cubic-bezier(.22,1,.36,1)!important}
 .hlbig>:not(.hlzT):not(.hlbar){opacity:0!important;pointer-events:none!important;transition:opacity .3s!important}
 .hlbig>.hlzT{z-index:9!important}
@@ -7833,14 +7862,14 @@ document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e
 .hlbar button:active{transform:scale(.9);background:rgba(5,229,175,.25)}
 .hlbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<script id="hlzJs">/* Highlights enlarge (see #hlzCss). Works on Outdoor Camera Pro, Indoor Camera Pro, Doorbell Camera Pro and the Thermostat. */
+<script id="hlzJs">/* Highlights enlarge (see #hlzCss). Works on Outdoor Camera Pro, Indoor Camera Pro and Doorbell Camera Pro (video phones only). */
 (function(){
-var MEDIA='#ocmPhone,#icmPhone,#dbmPhone,#thfM';
+var MEDIA='#ocmPhone,#icmPhone,#dbmPhone';   /* only phones that play a video (the Thermostat's phone shots are stills, Ethan 2026-12-11) */
 var ICO='<svg class="hz-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="hz-in" viewBox="0 0 24 24"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';
 var cur=null;   /* {el, sec, list, bar, s0, sy} while a phone is enlarged */
 function ensure(){ document.querySelectorAll(MEDIA).forEach(function(el){ if(!el.querySelector(':scope>.hlz')){ var b=document.createElement('button'); b.className='hlz'; b.type='button'; b.setAttribute('aria-label','Enlarge'); b.innerHTML=ICO; el.appendChild(b); } }); }
 function listOf(el){ var sec=el.closest('.otab,.psec'); return sec&&sec.querySelector('.dbm-list,#thfL'); }
-function shows(el){ if(el.id==='thfM') return !!el.querySelector(':scope>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2])'); if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
+function shows(el){ if(![].some.call(el.querySelectorAll('video'),function(v){ return v.src; })) return false; if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
 function num(v,i){ if(!v||v==='none') return i===undefined?1:0; var a=v.split(' ').map(parseFloat); return i===undefined?a[0]:(a[i]||0); }
 /* fit: grow el (with its own transforms kept) into the open part of the screen, centred, room for the bar above */
 function fit(){ if(!cur) return; var el=cur.el, P=el.offsetParent; if(!P) return;
@@ -7878,12 +7907,29 @@ function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.quer
 document.addEventListener('click',function(e){ var z=e.target.closest&&e.target.closest('.hlz');
   if(z){ e.stopPropagation(); e.preventDefault(); var el=z.parentElement; if(cur&&cur.el===el) close(); else open(el); return; }
   var s=e.target.closest&&e.target.closest('[data-hlstep]'); if(s){ e.stopPropagation(); step(+s.dataset.hlstep); return; }
-  if(cur&&e.target.closest&&e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')) close(); },true);
+  if(!cur||!e.target.closest) return;
+  if(e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')){ close(); return; }
+  /* a tap anywhere else outside the phone and its name bar shrinks it back (and does nothing else) */
+  if(!cur.el.contains(e.target)&&!cur.bar.contains(e.target)){ e.stopPropagation(); e.preventDefault(); close(); } },true);
 /* leaving the section (scrolling away, another page) shrinks it back */
 document.addEventListener('scroll',function(e){ if(!cur||e.target!==cur.box) return; var b=cur.box.getBoundingClientRect(), r=cur.sec.getBoundingClientRect(); if(Math.abs(r.top-b.top)>b.height*.35) close(); },true);
 new MutationObserver(function(){ if(cur&&(!cur.el.isConnected||!cur.sec.closest('.page.on')||cur.sec.dataset.vis==='0')) close(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-vis']});
 addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(fit,1000); } });
-ensure(); setInterval(ensure,1500);   /* the Indoor Camera's Highlights are built when its page opens */
+/* soft edges: where a 'contain' picture really sits inside its box, so the fade lands on the picture's own edges */
+var FADE='#ocmCard>img,#icmCard>img,#dbmCard>img,#thfM>img,#thfM .thm>img:not(.thm-estar),#thfM .thm>video';
+function pc(v,i){ var a=(v||'50% 50%').split(' '); var x=a[i]||a[0]; return x.indexOf('%')>0?parseFloat(x)/100:(x==='left'||x==='top'?0:x==='right'||x==='bottom'?1:.5); }
+function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ var w=im.offsetWidth,h=im.offsetHeight,nw=im.naturalWidth||im.videoWidth,nh=im.naturalHeight||im.videoHeight; if(!w||!h||!nw||!nh) return;
+  var cs=getComputedStyle(im), f=cs.objectFit, cw=w, ch=h, sc;
+  if(f==='none'){ cw=nw; ch=nh; }
+  var pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0, pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0, iw=w-pl-pr, ih=h-pt-pb;
+  if(f==='contain'||f==='scale-down'){ sc=Math.min(iw/nw,ih/nh); if(f==='scale-down') sc=Math.min(sc,1); cw=nw*sc; ch=nh*sc; } else if(f!=='none'){ cw=iw; ch=ih; }
+  var x0=pl+(iw-cw)*pc(cs.objectPosition,0), y0=pt+(ih-ch)*pc(cs.objectPosition,1), x1=Math.min(w,x0+cw), y1=Math.min(h,y0+ch); x0=Math.max(0,x0); y0=Math.max(0,y0);
+  var P=im.parentElement; if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
+  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':Math.max(18,(y1-y0)*.07).toFixed(0)+'px'};
+  for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
+var fro=window.ResizeObserver&&new ResizeObserver(function(){ hlFade(); });
+function watch(){ if(!fro) return; document.querySelectorAll(FADE).forEach(function(im){ if(!im.__hlf){ im.__hlf=1; fro.observe(im); im.addEventListener(im.tagName==='VIDEO'?'loadedmetadata':'load',hlFade); } }); }
+ensure(); watch(); hlFade(); setInterval(function(){ ensure(); watch(); hlFade(); },1500);   /* the Indoor Camera's Highlights are built when its page opens */
 window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el); },close:close,step:step,state:function(){ return cur&&{name:cur.bar.querySelector('b').textContent}; }};
 })();
 </script>
