@@ -5322,7 +5322,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function bgvSlot(cl, sec) {
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
     const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
-    const tall = upright, u = 'vid_bg_' + k + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
+    let tall = upright, u = 'vid_bg_' + k + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
+    // (the claude.ai copy holds only the iPad wide and iPhone tall clips, for its size cap: the other kinds use those, cropped)
+    if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + k + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
     im.dataset.psrc = 'a_' + pv[tall ? 1 : 0] + '.webp'; im.dataset.ppl = '0.3,0.3,0.7,0.7,' + (tall ? '0.5625' : '1.7778');   // (fitPpl: cover, centred, like the clip)
     const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
