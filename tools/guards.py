@@ -17,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).parent / 'sweep'))
 import sweep
 from playwright.sync_api import sync_playwright
 
-SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True)}
+SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True),
+         'duo': (859, 604, True)}   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -144,6 +145,39 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
 
 
 # ---- runner -------------------------------------------------------------------------------------------------------------------
+
+@guard('ipad ipad-portrait duo')
+def recruit_sales_rules_clear_of_calculator_switch(page):
+    """2026-12-11: on the opened iPhone Duo held sideways, Fast Recruit's Sales rules pill sat on the Commission and Override
+    calculators' Sales Rep / Leader switch, and Sales rules, the star and Guide sat under the clock / battery / wifi that iOS
+    draws over the top of the right edge (84pt). With the side bar shown and hidden, the section's Sales rules and star must
+    touch neither the switch nor Guide, and on the Duo they and Guide stay left of that column."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; duo = h < 700 and w > h
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=' + ('0,0,20,0' if duo else '24,0,20,0')); page.wait_for_timeout(4000)
+        for hs, sec in (('commission-calculator', 'pay-scales'), ('override-calculator', 'override-calculator')):
+            page.evaluate("a => { location.hash = '#' + a; }", hs); page.wait_for_timeout(3500)
+            msg = page.evaluate("""([duo, where]) => {
+              const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.bottom > 0 && q.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'
+                && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+              const L = [...document.querySelectorAll('.layer')].find(l => !l.__ghost && l.querySelector('#sec-' + where) && vis(l.querySelector('#sec-' + where)));
+              if (!L) return where + ' did not open';
+              const sec = L.querySelector('#sec-' + where), favs = [...sec.querySelectorAll('.favpin .fav')].filter(vis);
+              if (!favs.length) return 'no Sales rules / star on ' + where;
+              const sw = [...sec.querySelectorAll('button')].filter(b => !b.closest('.favpin') && vis(b) && b.getBoundingClientRect().top < innerHeight / 3);
+              const gd = [...L.querySelectorAll('[aria-label="Open the recruiting guide"]')].filter(vis);
+              const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+              for (const f of favs) { const q = f.getBoundingClientRect(), nm = f.classList.contains('ffp') ? 'Sales rules' : 'the star';
+                for (const b of sw) if (hit(q, b.getBoundingClientRect())) return nm + ' covers "' + b.textContent.trim() + '" on ' + where;
+                for (const g of gd) if (hit(q, g.getBoundingClientRect())) return nm + ' covers Guide on ' + where;
+                if (duo && q.right > innerWidth - 84 && q.top < 120) return nm + ' sits under the clock / battery column on ' + where; }
+              if (duo) for (const g of gd) { const q = g.getBoundingClientRect(); if (q.right > innerWidth - 84 && q.top < 120) return 'Guide sits under the clock / battery column on ' + where; }
+              if (!sw.some(b => /Sales Rep|Management Group/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
+              return null; }""", [duo, sec])
+            if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
