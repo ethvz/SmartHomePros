@@ -1,18 +1,17 @@
 /* PreView: the 3D Home's AR mode (admins and up for now). Fast Pitch's Tiles | 3D Home | PreView menu turns it on
    (postMessage {fpTourCtl:'pv', on, k}). The house stops drawing; the product carousel stays where it is on every screen, and an
-   Object | AR switch sits at the top (AR first).
+   Object | AR switch sits on Fast Pitch's header row (AR first); it and the name pill are centred on the screen.
    - Object: the product alone on a dark backdrop.
-   - AR: the iPad's rear camera fills the screen and the product is drawn into it by its own small three.js renderer. The iPad's motion
-     sensors keep it pinned in the room while the iPad moves, upright to gravity: wall products stand on a wall in front of the iPad,
-     facing it; the others sit on the floor where the middle of the screen meets it (the iPad is taken to be held about 1.3 m up).
-     Safari gives web pages no surface tracking, so the wall's distance is set by pinching.
-   The same touches in both: one finger turns the product (sideways spins it, up and down tips it), two fingers move it, pinch zooms
-   it nearer or farther. Without a camera (a Mac, or camera access refused) AR says how to turn the camera on. */
+   - AR: the iPad's rear camera fills the screen and the product is drawn into it by its own small three.js renderer at its real size,
+     upright to gravity and facing the iPad, kept in place by the motion sensors while the iPad moves. Safari gives web pages no
+     surface tracking (no ARKit, no WebXR), so it cannot find a wall or floor by itself: it appears in the middle of the screen and
+     the rep moves and sizes it onto the surface.
+   Touch (both): one finger turns it like a ball, two fingers move it with the fingers, pinch nearer / farther, twist turns it on the
+   screen, double tap resets. It never leaves the screen. Without a camera AR says how to turn it on. */
 const T = window.__tour, THREE = T.THREE;
 let MOUNT = {}; fetch('../ar/ar.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { for (const k in j) MOUNT[k] = j[k].mount; }).catch(() => {});
 const FLOOR = new Set(['icp', 'ysign', 'water', 'fob', 'app']);   // (until ar.json arrives)
 const isWall = k => (MOUNT[k] || (FLOOR.has(k) ? 'floor' : 'wall')) === 'wall';
-const EYE = 1.3;   // how high the iPad is held, m
 
 const st = document.createElement('style');
 st.textContent = `
@@ -23,7 +22,7 @@ body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!importa
 #pv.ar.live #pvV{opacity:1}
 #pv.ar:not(.live) #pvC{opacity:0}
 #pvC{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;transition:opacity .3s}
-#pvMode{position:absolute;left:50%;top:calc(var(--ft,0px) + 18px);transform:translateX(-50%);display:flex;padding:4px;border-radius:999px;
+#pvMode{position:absolute;left:50%;top:var(--pvY,calc(var(--ft,0px) + 40px));transform:translate(-50%,-50%);display:flex;padding:4px;border-radius:999px;
   background:rgba(20,22,24,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 #pvMode button{position:relative;height:36px;min-width:92px;padding:0 18px;border:0;border-radius:18px;background:none;color:rgba(255,255,255,.7);font:700 14px/1 inherit;font-family:inherit;cursor:pointer;transition:color .2s,background .25s}
 #pvMode button.on{background:rgba(5,229,175,.2);color:#fff}
@@ -33,7 +32,7 @@ body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!importa
 #pvBar button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:transform 120ms}
 #pvBar button:active{transform:scale(.93)}
 #pvBar button svg{width:19px;height:19px}
-#pvTip{position:absolute;left:50%;top:calc(var(--ft,0px) + 66px);transform:translateX(-50%);padding:9px 15px;border-radius:999px;background:rgba(20,22,24,.66);
+#pvTip{position:absolute;left:50%;top:calc(var(--pvY,calc(var(--ft,0px) + 40px)) + 34px);transform:translateX(-50%);padding:9px 15px;border-radius:999px;background:rgba(20,22,24,.66);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13.5px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap;max-width:92vw;transition:opacity .4s;pointer-events:none}
 #pvTip.gone{opacity:0}
 #pvWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:600;color:rgba(255,255,255,.75);display:none;pointer-events:none}
@@ -43,7 +42,6 @@ body.pv > *:not(#pv):not(#rail):not(script):not(style){visibility:hidden!importa
 #pvMsg b{display:block;font-size:18px;margin-bottom:4px}
 #pvMsg button{margin-top:12px;height:40px;padding:0 18px;border:0;border-radius:20px;background:rgb(5,229,175);color:#062a20;font:700 14px/1 inherit;font-family:inherit}
 #pv.ar.msg #pvMsg{display:block}
-html.rl body.pv :is(#pvBar,#pvMode,#pvTip,#pvWait,#pvMsg){margin-left:calc(var(--railW,0px)/2)}
 @media (max-width:520px){ #pvBar b{font-size:13.5px} #pvTip{font-size:12px;white-space:normal;text-align:center;width:max-content;border-radius:16px} #pvMode button{min-width:78px} }
 `;
 document.head.appendChild(st);
@@ -83,30 +81,34 @@ function build(k) { if (cache.has(k)) return cache.get(k); let m = null; try { m
   const inner = new THREE.Group(); m.position.sub(c); inner.add(m);   // turns about its own middle
   const g = new THREE.Group(); g.add(inner); g.userData = { inner, s, h: Math.max(s.x, s.y, s.z) }; cache.set(k, g); return g; }
 
-/* where it is: a point in the room (AR) or in front of the iPad (Object), the surface it is on, and its own turn */
+/* where it is: a point in the room (AR, held still by the motion sensors) or in front of the iPad (Object); which way it faces
+   (upright to gravity, towards where the iPad was when it was put down) and the rep's own turn of it (q) */
 const UP = new THREE.Vector3(0, 1, 0);
-const P = { k: null, model: null, pos: new THREE.Vector3(0, 0, -1), n: new THREE.Vector3(0, 0, 1), spin: 0, tilt: 0, wall: true };
+const P = { k: null, model: null, pos: new THREE.Vector3(0, 0, -1), face: new THREE.Quaternion(), q: new THREE.Quaternion(), wall: true };
 const holder = new THREE.Group(); scene.add(holder);
 function place() { const g = P.model; if (!g) return; const { inner, s } = g.userData;
-  holder.position.copy(P.pos);
-  if (mode === 'ar') {
-    /* upright to gravity, facing back along the surface normal (wall) or towards the iPad (floor) */
-    const f = P.wall ? P.n.clone() : new THREE.Vector3(-P.pos.x, 0, -P.pos.z).normalize();
-    holder.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), f.clone().negate(), UP));
-    inner.position.set(0, P.wall ? 0 : s.y / 2, P.wall ? s.z / 2 : 0);   // back on the wall / bottom on the floor
-    shadow.visible = !P.wall; if (!P.wall) { shadow.position.set(P.pos.x, P.pos.y + .001, P.pos.z); const r = Math.max(s.x, s.z) * 1.6; shadow.scale.set(r, r, 1); }
-  } else { holder.quaternion.copy(cam.quaternion); inner.position.set(0, 0, 0); shadow.visible = false; }
-  inner.rotation.set(P.tilt, P.spin, 0, 'XYZ'); }
+  holder.position.copy(P.pos); holder.quaternion.copy(P.face); inner.quaternion.copy(P.q); inner.position.set(0, 0, 0);
+  shadow.visible = mode === 'ar' && !P.wall;
+  if (shadow.visible) { const b = new THREE.Box3().setFromObject(g); shadow.position.set(P.pos.x, b.min.y - .002, P.pos.z); const r = Math.max(s.x, s.z) * 1.7; shadow.scale.set(r, r, 1); } }
 const fwd = () => new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
 const flat = v => { const h = new THREE.Vector3(v.x, 0, v.z); if (h.lengthSq() < 1e-4) h.copy(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion)).setY(0).negate(); return h.normalize(); };
-/* put it in front of the iPad: on a wall facing it, on the floor where the middle of the screen meets it, or (Object) floating */
-function centre() { P.spin = 0; P.tilt = 0; P.wall = isWall(P.k); const h = P.model ? P.model.userData.h : .15, f = fwd();
-  if (mode !== 'ar') { const d = Math.min(6, Math.max(.2, h / (2 * Math.tan(cam.fov * Math.PI / 360) * .4))); P.pos.copy(f).multiplyScalar(d); }
-  else if (P.wall) { const hf = flat(f), D = Math.max(.5, Math.min(2.5, h * 6)), y = THREE.MathUtils.clamp(f.y / Math.max(.2, Math.hypot(f.x, f.z)) * D, -EYE + .3, 1.2);
-    P.n.copy(hf).negate(); P.pos.copy(hf).multiplyScalar(D).setY(y); }
-  else if (!motion) { const d = Math.max(.5, h * 6); P.pos.copy(flat(f)).multiplyScalar(d).setY(-d * Math.tan(cam.fov * Math.PI / 360 * .45)); }   // (no motion sensors yet: just below the middle)
-  else { const hf = flat(f); let d = f.y < -.1 ? EYE * Math.hypot(f.x, f.z) / -f.y : 1.6; d = THREE.MathUtils.clamp(d, .5, 5); P.pos.copy(hf).multiplyScalar(d).setY(-EYE); }
+/* how far away a product must be to fill about a third of the screen's short side at its real size */
+const spawnDist = () => { const h = P.model ? P.model.userData.h : .15, a = Math.min(innerWidth, innerHeight) / innerHeight;
+  return THREE.MathUtils.clamp(h / (2 * Math.tan(cam.fov * Math.PI / 360) * .34 * a), .15, 6); };
+/* put it in the middle of the screen, real size, upright and facing the iPad (Object: square to the screen) */
+function centre() { P.q.identity(); P.wall = isWall(P.k); const f = fwd();
+  P.pos.copy(cam.position).addScaledVector(f, spawnDist());
+  if (mode === 'ar') { const hf = flat(f).negate(); P.face.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), hf.clone().negate(), UP)); }
+  else P.face.copy(cam.quaternion);
   place(); }
+/* keep it on screen: its middle stays in the open part of the view (clear of the carousel, the name pill and the switch) */
+function keepOn() { const v = P.pos.clone().project(cam); if (v.z > 1) { centre(); return; }
+  const W = innerWidth, H = innerHeight, nx = x => x / W * 2 - 1, ny = y => 1 - y / H * 2;
+  let l = 24, r = W - 24, t = 80, b = H - 24; const bar = $('#pvBar').getBoundingClientRect(), md = $('#pvMode').getBoundingClientRect(), rl = document.getElementById('rail');
+  if (bar.height) b = Math.min(b, bar.top - 8); if (md.height) t = Math.max(t, md.bottom + 8);
+  if (rl) { const rr = (rl.querySelector('#railIn') || rl).getBoundingClientRect(); if (rr.width && rr.height) { if (document.documentElement.classList.contains('rl')) l = Math.max(l, rr.right + 8); else b = Math.min(b, rr.top - 8); } }
+  const cx = THREE.MathUtils.clamp(v.x, nx(l), nx(r)), cy = THREE.MathUtils.clamp(v.y, ny(b), ny(t)); if (cx === v.x && cy === v.y) return;
+  const d = P.pos.distanceTo(cam.position); P.pos.copy(new THREE.Vector3(cx, cy, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position)); }
 function pick(k) {
   const g = build(k); if (!g) return; if (P.model) holder.remove(P.model); P.k = k; P.model = g; holder.add(g); centre(); paintUI();
   for (const b of document.querySelectorAll('#railIn .pi')) b.setAttribute('aria-current', String(b.dataset.k === k));
@@ -114,7 +116,7 @@ function pick(k) {
     r.scrollBy({ left: (cr.left + cr.width / 2) - (rr.left + rr.width / 2), top: (cr.top + cr.height / 2) - (rr.top + rr.height / 2), behavior: 'smooth' }); }
 }
 function paintUI() { const n = document.querySelector(`#railIn .pi[data-k="${P.k}"]`); $('#pvName').textContent = n ? n.textContent.trim() : '';
-  const t = $('#pvTip'); t.textContent = mode === 'ar' ? (isWall(P.k) ? 'Point at a wall · One finger turns · Two fingers move · Pinch to zoom' : 'Point at the floor · One finger turns · Two fingers move · Pinch to zoom') : 'One finger turns · Two fingers move · Pinch to zoom'; }
+  $('#pvTip').textContent = 'Drag to turn · Two fingers move · Pinch to size · Double tap to reset'; }
 
 /* ---------- Object | AR ---------- */
 let mode = 'ar';
@@ -147,6 +149,14 @@ function fit() {
 addEventListener('resize', () => { if (on) { fit(); barPlace(); } });
 /* the name bar sits just above the carousel when it runs along the bottom (upright), at the bottom when it stands down the side */
 function barPlace() { const r = document.getElementById('rail'), b = $('#pvBar'); b.style.bottom = '';
+  /* the Object | AR switch sits on Fast Pitch's header row, level with its Tiles | 3D Home | PreView menu */
+  try { const f = frameElement, h = parent.document.getElementById('hmode'); if (f && h && h.offsetWidth) { const fr = f.getBoundingClientRect(), hr = h.getBoundingClientRect(), k = innerHeight / (fr.height || innerHeight);
+    /* (no room beside the header's menus, as on an upright iPhone: just under that row instead) */
+    const kx = innerWidth / (fr.width || innerWidth), mw = ($('#pvMode').offsetWidth || 180) / 2 + 10, cx = innerWidth / 2, hl = (hr.left - fr.left) * kx;
+    let lg = null; try { lg = parent.document.querySelector('#bar #barlogo, #bar .logo, #barlogo'); } catch (_) {}
+    const lr = lg && lg.offsetWidth ? (lg.getBoundingClientRect().right - fr.left) * kx : -1e9;
+    const room = hl > cx + mw && lr < cx - mw;
+    root.style.setProperty('--pvY', Math.round(room ? (hr.top + hr.height / 2 - fr.top) * k : (hr.bottom - fr.top) * k + 26) + 'px'); } } catch (_) {}
   if (!r || document.documentElement.classList.contains('rl')) return; const t = r.querySelector('#railIn') || r, rr = t.getBoundingClientRect();
   if (rr.height) b.style.bottom = Math.round(innerHeight - rr.top + 12) + 'px'; }
 
@@ -161,26 +171,32 @@ try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.request
 function aim() { if (!ori || mode !== 'ar') return; const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
   eu.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ'); cam.quaternion.setFromEuler(eu); cam.quaternion.multiply(q1); cam.quaternion.multiply(q0.setFromAxisAngle(zee, -so)); }
 
-/* ---------- touch: one finger turns, two fingers move, pinch zooms ---------- */
-const pts = new Map(); let g0 = null;
-const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
-cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = gest(); motionAsk(); tip(false); });
+/* ---------- touch ----------
+   one finger: turns it like a ball under the finger (sideways spins it, up and down tips it toward or away from you)
+   two fingers: it follows them across the screen, a pinch brings it nearer (bigger) or farther (smaller) and a twist turns it flat on
+   the screen; double tap: back in the middle, facing you. Close to square-on it settles square-on (within 7°). */
+const pts = new Map(); let g0 = null, lastTap = 0;
+const gest = () => { const a = [...pts.values()]; if (a.length < 2) return null; const [p, q] = a; return { d: Math.hypot(q.x - p.x, q.y - p.y), a: Math.atan2(q.y - p.y, q.x - p.x), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
+const turnBy = (axis, ang) => { /* a turn about an axis seen from the iPad, applied to the product's own turn */
+  const w = axis.clone().applyQuaternion(cam.quaternion), local = w.applyQuaternion(P.face.clone().invert()).normalize();
+  P.q.premultiply(new THREE.Quaternion().setFromAxisAngle(local, ang)); };
+const toScreen = (x, y, d) => { const r = cv.getBoundingClientRect(); return new THREE.Vector3((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position); };
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); g0 = gest(); motionAsk(); tip(false); });
 cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || !P.model) return;
-  if (pts.size === 1) { const r = 2.6 / Math.min(innerWidth, innerHeight); P.spin += (e.clientX - p.x) * r; P.tilt = THREE.MathUtils.clamp(P.tilt + (e.clientY - p.y) * r, -1.3, 1.3); }
+  if (pts.size === 1) { const r = 3.2 / Math.min(innerWidth, innerHeight); turnBy(new THREE.Vector3(0, 1, 0), (e.clientX - p.x) * r); turnBy(new THREE.Vector3(1, 0, 0), (e.clientY - p.y) * r); }
   p.x = e.clientX; p.y = e.clientY;
   if (pts.size >= 2) { const g = gest(); if (g && g0) {
-    const dist = P.pos.distanceTo(cam.position), px = 2 * Math.tan(cam.fov * Math.PI / 360) * dist / innerHeight, dx = (g.x - g0.x) * px, dy = (g.y - g0.y) * px;
-    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
-    if (mode === 'ar' && P.wall) { const wr = new THREE.Vector3().crossVectors(UP, P.n).normalize(); P.pos.addScaledVector(wr, dx).addScaledVector(UP, -dy); }   // along the wall
-    else if (mode === 'ar') P.pos.addScaledVector(flat(right), dx).addScaledVector(flat(fwd()), -dy * 2);                                                                             // along the floor
-    else P.pos.addScaledVector(right, dx).addScaledVector(up, -dy);
-    /* pinch: nearer or farther along the line from the iPad (on the floor it stays on the floor) */
-    const s = THREE.MathUtils.clamp(g0.d / Math.max(10, g.d), .5, 2), y = P.pos.y; P.pos.multiplyScalar(s);
-    if (mode === 'ar' && !P.wall) P.pos.setY(y);
-    const L = P.pos.length(); if (L < .12) P.pos.multiplyScalar(.12 / L); if (L > 8) P.pos.multiplyScalar(8 / L);
-    g0 = g; } }
+    let d = P.pos.distanceTo(cam.position);
+    const sd = spawnDist(); d = THREE.MathUtils.clamp(d * g0.d / Math.max(10, g.d), Math.max(.1, sd * .5), Math.max(1.5, sd * 4));                      // pinch: nearer / farther, staying under the fingers
+    const a = toScreen(g0.x, g0.y, d), b = toScreen(g.x, g.y, d), off = P.pos.clone().sub(cam.position).normalize().multiplyScalar(d).add(cam.position);
+    P.pos.copy(off).add(b.sub(a));                                                         // follows the fingers
+    let tw = g.a - g0.a; if (tw > Math.PI) tw -= 2 * Math.PI; if (tw < -Math.PI) tw += 2 * Math.PI; turnBy(new THREE.Vector3(0, 0, 1), -tw);   // twist
+    keepOn(); g0 = g; } }
   place(); });
-const up = e => { pts.delete(e.pointerId); g0 = gest(); };
+const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); g0 = gest();
+  if (p && !pts.size) { const now = performance.now(), tap = Math.hypot(p.x - p.x0, p.y - p.y0) < 8 && now - p.t < 300;
+    if (tap && now - lastTap < 350) { lastTap = 0; aim(); centre(); return; } if (tap) lastTap = now;
+    if (P.q.angleTo(new THREE.Quaternion()) < 7 * Math.PI / 180) { P.q.identity(); place(); } } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 $('#pvReset').addEventListener('click', () => { motionAsk(); aim(); centre(); });
 let tipT = 0; function tip(show) { const t = $('#pvTip'); clearTimeout(tipT); t.classList.toggle('gone', !show); if (show) tipT = setTimeout(() => t.classList.add('gone'), 6000); }
@@ -204,5 +220,5 @@ addEventListener('message', e => { const d = e.data; if (!d || !d.fpTourCtl) ret
   else if (d.fpTourCtl === 'pause') { hidden = true; if (on) camOff(); }
   else if (d.fpTourCtl === 'resume') { hidden = false; if (on) { window.__paused = true; if (mode === 'ar') { want = true; camOn(); } if (!raf) raf = requestAnimationFrame(loop); } } });
 document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) camOff(); else if (!hidden && mode === 'ar') camOn(); });
-T.pv = { setOn, pick, setMode, get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { spin: P.spin, tilt: P.tilt, wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
+T.pv = { setOn, pick, setMode, get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
 if (window.parent !== window) parent.postMessage({ fpTour: 'pvReady' }, '*');
