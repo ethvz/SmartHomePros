@@ -752,7 +752,7 @@
       var spark = '<svg class="pz-spk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="' + dl.map(function (d, i) { return (i ? 'L' : 'M') + (i * 100 / 29).toFixed(1) + ' ' + (26 - 24 * d.u / mx).toFixed(1); }).join('') + '"/></svg>';
       var T = [
         { v: now, f: 'n', lab: 'Active now', ic: 'bolt', cls: 'live' + (now ? '' : ' idle') },
-        { v: act, f: 'n', lab: 'Active people', sub: P.length ? 'of ' + P.length : '', ic: 'users', cls: 'hero', x: spark },
+        { v: act, f: 'n', lab: 'Active people', sub: P.length ? 'of ' + P.length : '', ic: 'users', cls: 'pz-itop', x: spark },
         { v: tot, f: 'dur', lab: 'Time in the apps', ic: 'clock' },
         { v: act ? tot / act : 0, f: 'dur', lab: 'Per active person', ic: 'eye' },
         { v: ss, f: 'n', lab: 'Sessions', ic: 'play' },

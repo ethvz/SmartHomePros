@@ -270,6 +270,14 @@
     an.onfinish = function () { if (window.shpcWidget) shpcWidget.close(true); setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; }, 520); };
   }
 
+  /* over an app (Fast Pitch, Fast Recruit: the Dashboard's frame), a tap outside the open counter shrinks it into the pill
+     instead of closing it (Ethan, Dec 11 2026). On the Dashboard itself, where the tile is right there, a tap outside still closes. */
+  document.addEventListener('click', function (e) {
+    if (!/[?&]embed=/.test(location.search) || !window.SHPNav || !SHPNav.doorsMin) return;
+    var sc = e.target.closest && e.target.closest('.wov.on .scrim'); if (!sc || !$('.wov.on .dt-full') || mode !== 'main') return;
+    e.preventDefault(); e.stopImmediatePropagation(); minimize(sc);
+  }, true);
+
   /* hold the open counter (Ethan, Dec 11 2026): after 500 ms still, the card shrinks into the floating pill under the finger
      (nav/shpnav.js pillGrab) and follows it; let go without moving and the card bounces back. Buttons, fields, the date strip
      and anything that scrolls sideways keep their own touches. */

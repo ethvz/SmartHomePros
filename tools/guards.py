@@ -157,7 +157,7 @@ def door_counter_minimize_pill(page):
       if (document.querySelector('.wov.on')) return 'the counter stayed open';
       const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
       if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
-      for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpi', '.shpn-dpu', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
       return null; }""")
     if r: return r
     n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
@@ -166,6 +166,10 @@ def door_counter_minimize_pill(page):
       const D = shpcDoors.data(), d = new Date(), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
       return D.days[k] && D.days[k].s.knocked === n ? null : 'the Dashboard counter did not get the knock'; }""", n0)
     if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.click(g['x'] + 10, g['y'] + 20); page.wait_for_timeout(700)   # (Ethan: a plain tap on the handle tucks it right)
+    r = page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'a tap on the handle did not tuck the pill into a tab on the right'")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(700)
     g = page.locator('.shpn-dpg').bounding_box(); vw = page.viewport_size['width']
     page.mouse.move(g['x'] + 10, g['y'] + 20); page.mouse.down(); page.mouse.move(g['x'] - 60, g['y'] - 40, steps=6); page.mouse.move(vw + 40, g['y'] - 40, steps=10); page.mouse.up(); page.wait_for_timeout(700)
     r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkr')) return 'dragged past the right edge, the pill did not tuck away';
@@ -248,6 +252,25 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard('ipad iphone')
+def door_counter_tap_outside_in_app_makes_pill(page):
+    """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
+    (not close it). The counter's frame must close and the pill must show over the app."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+    pitch(page, 'home', 6000)
+    page.evaluate("() => SHPNav.doors()")
+    page.wait_for_timeout(2500)
+    f = next((x for x in page.frames if 'embed=' in x.url), None)
+    if not f: return 'the Door counter frame did not open over Fast Pitch'
+    f.evaluate("() => { if (!document.querySelector('.wov.on')) shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    if not f.query_selector('.wov.on .dt-full'): return 'the full Door counter did not open'
+    f.evaluate("() => document.querySelector('.wov.on .scrim').click()"); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'a tap outside did not shrink the counter into the pill';
+      if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
+      return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
@@ -281,6 +304,23 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
               return null; }""", [duo, sec])
             if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None
+
+
+@guard('duo ipad iphone')
+def insights_tiles_keep_their_height(page):
+    """2026-12-11: on the iPhone Duo's Home Screen app, Admin dashboard > Insights' top tiles stretched down the whole screen.
+    The "Active people" tile carried the class "hero", so it picked up the Dashboard's own .hero rules (a screen-tall min-height
+    on the Duo Home Screen app, flex, no padding) and the row stretched every tile with it. The tiles must stay short, all the same
+    height, with their own padding, in the Home Screen app too, and never share a class with the Dashboard's page parts."""
+    page.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true })")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.setItem('shpc_atab', 'ins'); window.shpcGo && shpcGo('shp:insights'); }"); page.wait_for_timeout(3500)
+    return page.evaluate("""() => { const ts = [...document.querySelectorAll('.pz-its .pz-it')]; if (ts.length < 8) return 'Insights tiles did not open (' + ts.length + ' tiles)';
+      for (const t of ts) { if (t.classList.contains('hero')) return 'a tile has the Dashboard class "hero"';
+        const h = t.getBoundingClientRect().height, lab = (t.querySelector('small') || {}).textContent;
+        if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
+        if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
+      return null; }""")
 
 
 @guard('ipad ipad-portrait duo')

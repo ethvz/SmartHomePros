@@ -658,7 +658,7 @@ html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } 
 .pz-it b { display: block; font-size: clamp(25px, 3.4vmin, 34px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
 .pz-it b i { font-style: normal; font-size: .46em; font-weight: 600; letter-spacing: 0; color: rgba(255,255,255,.45); }
 .pz-it small { display: block; margin-top: 7px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.58); }
-.pz-it.hero b { color: rgb(var(--g)); } .pz-it.y b { color: rgb(var(--y)); }
+.pz-it.pz-itop b { color: rgb(var(--g)); } .pz-it.y b { color: rgb(var(--y)); }
 .pz-it.live::after { content: ''; position: absolute; top: 18px; right: 16px; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--gc)); animation: pzLive 1.8s ease-out infinite; }
 .pz-it.live.idle::after { animation: none; opacity: .6; }
 @keyframes pzLive { 0% { box-shadow: 0 0 0 0 rgba(var(--gc), .6); } 70% { box-shadow: 0 0 0 12px rgba(var(--gc), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--gc), 0); } }
@@ -719,7 +719,7 @@ html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } 
 .pz-ivg { margin: 14px 0 8px; } .pz-iq > span.more { padding: 5px 12px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
 .pz-iq > span { animation: pzFade .4s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .pz-it::before, .pz-it.live::after, .pz-ibody.anim .pz-spk path, .pz-ibody.anim > .pz-icd, .pz-ibody.anim .pz-it, .pz-ibr, .pz-isr, .pz-isw, .pz-iq > span { animation: none !important; } }
-html.lt .pz-it { background: linear-gradient(155deg, rgba(var(--gc), .16), rgba(14,18,22,.035) 55%, rgba(14,18,22,.02)); } html.lt .pz-it b { color: rgb(14,18,22); } html.lt .pz-it.hero b { color: rgb(0,150,118); }
+html.lt .pz-it { background: linear-gradient(155deg, rgba(var(--gc), .16), rgba(14,18,22,.035) 55%, rgba(14,18,22,.02)); } html.lt .pz-it b { color: rgb(14,18,22); } html.lt .pz-it.pz-itop b { color: rgb(0,150,118); }
 html.lt .pz-it.y { --gc: 150, 170, 0; } html.lt .pz-it.y b { color: rgb(110,130,0); } html.lt .pz-it small, html.lt .pz-it b i, html.lt .pz-isum, html.lt .pz-ish .tx > small, html.lt .pz-ish .mn, html.lt .pz-isw small, html.lt .pz-ins2 small { color: rgba(14,18,22,.55); }
 html.lt .pz-icd { background: linear-gradient(170deg, rgba(14,18,22,.05), rgba(14,18,22,.025)); } html.lt .pz-ih { color: rgb(14,18,22); } html.lt .pz-ihi, html.lt .pz-iord { background: rgba(0,190,146,.14); color: rgb(0,150,118); }
 html.lt .pz-iord.asc { background: rgba(150,170,0,.14); color: rgb(110,130,0); } html.lt .pz-imore, html.lt .pz-isr, html.lt .pz-ins2 > div { background: rgba(14,18,22,.04); } html.lt .pz-imore { color: rgba(14,18,22,.8); }
