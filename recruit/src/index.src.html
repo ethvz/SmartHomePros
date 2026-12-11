@@ -204,6 +204,10 @@
      painting a black box past the video's own edges; it fades in once it really plays */
   .pinbg video.bgv { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; display: block; margin: 0; opacity: 0; transition: opacity .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; -webkit-clip-path: inset(0); clip-path: inset(0); background: transparent; }
   .pinbg video.bgv.play { opacity: 1; }
+  /* ... and Opportunity's sections never show their own old photo: a section scrolled in by a quick swipe before its copy on the
+     pinned layer exists (or while the layer is rebuilt after a layout change) let it flash through. The clip layer behind shows
+     instead. (section:is(): written so pinCss doesn't copy this rule onto the pinned layer's own copies) */
+  .layer.pinon[data-fn="Opportunity.dc.html"] .board section:is([id^="sec-"]) > [data-name^="Background (stays"] { display: none !important; }
   /* iPad upright: the bottom row (page pills, Create Custom Flow) at a proper touch size, each pill growing from its own corner */
   html.tport .layer:not([data-fn="Main.dc.html"]) .board .pdown > * { scale: var(--pk, 1); }   /* (also one-section pages like FAQs, and safe mode, which have no pinned photos) */
   /* iPad upright, Home: Guide / Onboard and the bottom row at about their landscape size (the memorial line a little less, so it stays clear of Create Custom Flow) */
