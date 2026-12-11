@@ -462,6 +462,8 @@ body:not(.ishome) #screen::after{display:none;content:"";position:absolute;left:
 .hcmp{display:flex;justify-content:center;padding-top:4px}
 .hx .cpill{position:relative;height:40px;width:118px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 4px 12px rgba(0,0,0,.35)}
 .hx .cpill.on{color:#fff;background:linear-gradient(170deg,rgba(255,255,255,.42),rgba(255,255,255,.14));border-color:rgba(27,251,165,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 6px 18px rgba(0,0,0,.4)}
+#ocHist{overflow:hidden}#ocHist .hxs{display:flex;align-items:flex-start;gap:var(--hxg,400px)}#ocHist .hxp{flex:0 0 100%;min-width:0}
+#ocHist .hdnw{display:flex}#ocHist .hdnw.off{pointer-events:none}
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px}
 .fcol .hd{height:auto;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;font-weight:500;margin-bottom:14px}
 .fcol .hd img{height:66px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
@@ -3288,22 +3290,49 @@ const HROWS=[['Video',['4K sensor delivers sharpest 1080p video, color, and low-
  ['Audio',['Improved speaker for louder, clearer two-way talk and deterrent audio','Two-way talk for visitors and deterrence','Two-way talk for visitors and deterrence','No speaker or microphone']],
  ['Detection Technology',['RADAR + Vision AI detects people, cars, and motion','Vision AI detects people and vehicles more accurately','Vision AI recognizes people and vehicles','Motion detection only, no AI recognition']],
  ['Vehicle Protection',['Detects approaching people and deters near vehicles',0,0,0]],
- ['Smart Notifications',['Most accurate person, deterrence, and vehicle detection notifications yet','Better alerts with improved people and vehicle detection','AI alerts add people and vehicle awareness','Motion-only alerts for basic awareness']],
+ ['Smart Notifications',['Most accurate person, vehicle, and deterrence alerts yet','Better alerts with improved people and vehicle detection','AI alerts add people and vehicle awareness','Motion-only alerts for basic awareness']],
  ['Lighting',['Works with Spotlight Pro for smarter deterrence lighting','Works with Spotlight Pro for deterrence lighting',0,0]],
  ['Recording',['Smart Clips or 10-day continuous playback stored locally for a more reliable and private storage','Smart Clips or 10-day continuous playback stored locally for a more reliable and private storage','Smart Clips or 30-day continuous recording, SmartDrive hardware needed','Smart Clips or 30-day continuous recording, SmartDrive hardware needed']]];
 const HNOTE={day:'<b>Clearer details where it matters most</b>People, pets, and objects (like license plates) stand out more clearly from the background.<b>More natural, true-to-life color</b>Looks closer to what you’d see with your own eyes.<b>Optimized for what matters, not aesthetics</b>ODCP3 prioritizes accuracy so nothing important is lost.',
  night:'<b>Sharper detail, even at distance</b>Faces and plates stay readable deeper into the frame.<b>Brighter image</b>More of the scene is visible without washing out highlights.'};
-function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', v=OC.hist, I=k=>`assets/hist/${k}.webp?v=50`;
-  const fd=c=>(!foot&&OC.hcmp&&c>0&&c!==OC.hcmp)?' fd':'';
-  let h=`<div class="hh"><h2>Historical Comparison</h2>`+TOG('hff',0,0,210,['Features','data-hist="f"'],['Footage','data-hist="day"'],foot?1:0)+(foot?TOG('hdn',0,0,150,['Day','data-hist="day"'],['Night','data-hist="night"'],v==='night'?1:0):'')+`</div>`;
-  if(!foot){ h+=`<div class="hgrid"><div></div>`+HCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I('i_'+k)}" alt="">${n}</div>`).join('');
-    HROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
-    h+=`<div></div><div></div>`+[1,2,3].map(n=>`<div class="hcmp"><button class="cpill${OC.hcmp===n?' on':''}" data-hcmp="${n}">Compare</button></div>`).join('')+`</div>`; }
-  else { h+=`<div class="fgrid">`+HCOLS.slice(0,3).map(([k,n],c)=>`<div class="fcol"><div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div><img class="big" src="${I(v+c+'_a')}" alt=""><div class="sm"><img src="${I(v+c+'_b')}" alt=""><img src="${I(v+c+'_c')}" alt=""></div>${c?'':`<div class="fnote">${HNOTE[v]}</div>`}</div>`).join('')+`</div>`; }
-  const same=box.dataset.k===(foot?v:'f');
-  if(same&&!foot){ box.querySelectorAll('.hd,.hc').forEach((el,i)=>{}); }
-  box.innerHTML=h; box.dataset.k=foot?v:'f'; togGo(box);
-  if(!foot&&same) {} }
+/* History: Features and Footage are two panes side by side in one strip (#ocHist .hxs). A tap on the toggle slides it; a sideways
+   swipe anywhere on the section drags it with the finger, the toggle's highlight and the Day | Night switch following along */
+function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', fv=foot?OC.hist:(OC.hday||'day'), I=k=>`assets/hist/${k}.webp?v=50`;
+  const fd=c=>(!foot&&OC.hcmp&&c>0&&c!==OC.hcmp)?' fd':'', p=foot?1:0, p0=box.__p==null?p:box.__p;
+  let h=`<div class="hh"><h2>Historical Comparison</h2>`+TOG('hff',0,0,210,['Features','data-hist="f"'],['Footage',`data-hist="${fv}"`],p)+`<div class="hdnw">`+TOG('hdn',0,0,150,['Day','data-hist="day"'],['Night','data-hist="night"'],fv==='night'?1:0)+`</div></div><div class="hxs"><div class="hxp">`;
+  h+=`<div class="hgrid"><div></div>`+HCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I('i_'+k)}" alt="">${n}</div>`).join('');
+  HROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
+  h+=`<div></div><div></div>`+[1,2,3].map(n=>`<div class="hcmp"><button class="cpill${OC.hcmp===n?' on':''}" data-hcmp="${n}">Compare</button></div>`).join('')+`</div></div><div class="hxp">`;
+  h+=`<div class="fgrid">`+HCOLS.slice(0,3).map(([k,n],c)=>`<div class="fcol"><div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div><img class="big" src="${I(fv+c+'_a')}" alt=""><div class="sm"><img src="${I(fv+c+'_b')}" alt=""><img src="${I(fv+c+'_c')}" alt=""></div>${c?'':`<div class="fnote">${HNOTE[fv]}</div>`}</div>`).join('')+`</div></div></div>`;
+  box.innerHTML=h; box.dataset.k=foot?fv:'f'; hxGap(box); histSet(box,p0,false); togGo(box);
+  if(p0!==p) requestAnimationFrame(()=>requestAnimationFrame(()=>histSet(box,p,true))); else box.__p=p; }
+/* (--hxg: the gap between the panes = the box's side paddings, so the pane off screen is always fully outside it) */
+function hxGap(box){ const c=getComputedStyle(box), g=Math.ceil(parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+2), st=box.querySelector('.hxs');
+  box.style.setProperty('--hxg',g+'px'); box.__sw=(st&&st.offsetWidth||box.clientWidth)+g; }
+function histSet(box,p,anim){ const tr=anim?'.42s cubic-bezier(.22,.9,.2,1)':'0s', st=box.querySelector('.hxs'), ind=box.querySelector('.htog .ind'), w=box.querySelector('.hdnw'), q=Math.max(0,Math.min(1,p));
+  box.__p=p; if(st){ const T=`translate3d(${(-p*(box.__sw||1400)).toFixed(1)}px,0,0)`; st.style.transition='transform '+tr; st.style.transform=T; st.__T=T;
+    /* (Safari could leave the slide frozen part way when the phone layout re-fits the box during it: settle it once it is due) */
+    clearTimeout(st.__ft); if(anim) st.__ft=setTimeout(()=>{ if(st.__T===T){ st.style.transition='none'; st.style.transform='none'; void st.offsetWidth; st.style.transform=T; } },470); }   /* (px: Safari mis-placed a calc() with % here) */
+  if(ind){ ind.style.transition='transform '+tr; ind.style.transform=`translateX(${(q*100).toFixed(3)}%)`; ind.dataset.to=q>.5?1:0; }
+  box.querySelectorAll('.htog')[0]?.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===(q>.5?1:0)));
+  if(w){ w.style.transition='opacity '+tr; w.style.opacity=q.toFixed(3); w.classList.toggle('off',q<.5); } }
+/* drag between Features and Footage. Only a clearly sideways move starts it (a vertical one scrolls the sections as before);
+   the product-change swipe keeps its 30 px edge strips, and a second finger cancels the drag */
+(function(){ let d=null; const sec=()=>$('#ocScroll .otab[data-t=hist]');
+  document.addEventListener('pointerdown',e=>{ const s=sec(), box=$('#ocHist'); if(d||!e.isPrimary||!s||!s.contains(e.target)||e.target.closest('.hh')||!box.querySelector('.hxs')) return;
+    hxGap(box); d={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,box,p0:OC.hist!=='f'?1:0,w:box.getBoundingClientRect().width||1}; },{passive:true});
+  document.addEventListener('pointermove',e=>{ if(!d||!e.isPrimary) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!d.axis){ if(Math.abs(dx)<10&&Math.abs(dy)<10) return; d.axis=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y'; if(d.axis!=='x'){ d=null; return; } }
+    let p=d.p0-dx/d.w; if(p<0) p*=.3; if(p>1) p=1+(p-1)*.3; d.p=p; histSet(d.box,p,false); },{passive:true});
+  const end=e=>{ if(!d) return; const s0=d; d=null; if(s0.axis!=='x') return; swiped=Date.now();
+    const dx=e?e.clientX-s0.x:0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
+    const t=!e?s0.p0:Math.abs(v)>.3?(v<0?1:0):(p>.5?1:0);   /* (cancelled by the browser: back where it was) */
+    if(t===s0.p0){ histSet(s0.box,t,true); return; }
+    OC.hist=t?(OC.hday||'day'):'f'; OC.hcmp=0; ocRender(); };
+  document.addEventListener('pointerup',end,{passive:true}); document.addEventListener('pointercancel',()=>end(null));
+  addEventListener('resize',()=>{ const b=$('#ocHist'); if(b&&b.querySelector('.hxs')){ hxGap(b); histSet(b,OC.hist!=='f'?1:0,false); } });
+  document.addEventListener('touchstart',e=>{ if(d&&e.touches.length>1){ const s0=d; d=null; if(s0.axis==='x') histSet(s0.box,s0.p0,true); } },{passive:true});
+})();
 /* compare views: each clip is one side-by-side video (Vivint | competitor). Both boxes play it, each cropped to its own camera's
    picture (CMXC: x, y, w, h in source pixels) and filling its box (cover, centred: no band, label pill, gutter or black bar shows).
    Doorbell: each competitor's picture sits differently in its half (k: Eufy's main camera only, SimpliSafe's and Wyze's without
@@ -3772,7 +3801,7 @@ document.addEventListener('click',e=>{ if(Date.now()-swiped<350){e.stopPropagati
   if(d.note){$('#m-note').classList.remove('on'); if(d.note==='no') jump(cur==='dbcp'?$('#dbScroll'):cur==='hub'?$('#hbScroll'):$('#ocScroll'),cur==='hub'?'hero':'feat'); return;}
   if(d.spec){OC.spec=d.spec;return ocRender();}
   if(d.specspot!==undefined){OC.specSpot=d.specspot==='1';return ocRender();}
-  if(d.hist){OC.hist=d.hist==='x'?null:d.hist;OC.hcmp=0;return ocRender();}
+  if(d.hist){OC.hist=d.hist==='x'?null:d.hist;if(OC.hist&&OC.hist!=='f')OC.hday=OC.hist;OC.hcmp=0;return ocRender();}
   if(d.hcmp){OC.hcmp=OC.hcmp===+d.hcmp?0:+d.hcmp;return ocRender();}
   if(d.ocmode){OC.mode=d.ocmode;OC.tip=false;ocRender();jump($('#ocScroll'),'feat');setTimeout(ocSpy,400);return;}
   if(d.whistle){whistle.currentTime=0;whistle.play().catch(()=>{});return;}
@@ -7336,7 +7365,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=28"><script src="pp/shell.js?v=11" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=7"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=23"><script src="pp/prodB.js?v=4" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=23"><script src="pp/prodB.js?v=5" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=5"><script src="pp/brand.js?v=1" defer></script>
