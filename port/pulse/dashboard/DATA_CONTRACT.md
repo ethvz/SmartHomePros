@@ -1,0 +1,278 @@
+# Dashboard data contract
+
+Every read and write in the Dashboard goes through one object, `window.SHPBackend`, defined in `app/shp-backend.js`
+(start from `shp-backend.template.js`). This file says what each method must return and which rules the **server** must
+enforce. The page also hides buttons by role, but that is only for looks: a rule that is not enforced on the server is
+broken.
+
+Tables are in `schema.snowflake.sql`. "Current user" means the person signed in to SmartHome Pros, as Snowflake knows them (identity from the SPCS ingress,
+e.g. the `Sf-Context-Current-User` header), never an id the page sends.
+
+## Roles and divisions
+
+| role | level | in short |
+|---|---|---|
+| `rep` | 0 | every new person |
+| `manager` | 1 | looks after the reps of their own division |
+| `admin` | 2 | sees and manages everyone |
+| `owner` | 3 | admin + changes people's role, apps and access |
+
+Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
+
+### Roles and divisions come from Vivint
+
+Vivint's employee data is in Snowflake (the same tables Pulse reads), so people are not sorted by hand.
+- **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
+  `corporate`.
+- **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
+  table matches Vivint job titles (or job codes) to `rep` or `manager`, for example field sales reps → `rep`, and
+  team leads, regional and division managers → `manager`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
+  confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
+- **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
+  saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
+- The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
+- `disabled` stays the app's own switch. Also treat someone who has left Vivint, per Vivint's employee data in Snowflake, as `disabled`.
+The founding owner is Ethan. Seed his `profiles` row with `role = 'owner'`, `promoted = false`. That row always stays
+owner and is never disabled.
+
+## 1. Identity and people
+
+**`restore()` → profiles row.** Returns the current user's row. SmartHome Pros signs people in with Snowflake / Okta, so:
+- `profiles.id` is the person's stable Okta-backed identity from the SPCS ingress (the Snowflake user/login name or Okta
+  user id, whichever the ingress reliably gives), never something the page sends.
+- `profiles.email` is their Vivint email from Okta, lower case. The current app only allows Vivint emails
+  (`@vivint.com`, `@smarthomepros.com`), so existing accounts match Okta people by email.
+- On a first visit, create the row. Fill in `name`, `email`, `phone`, `badge`, `division` and `role` from Vivint's own
+  employee data in Snowflake (see **Roles and divisions come from Vivint** below). Only if there is no record for the person:
+  `role = 'rep'`, `division = 'corporate'`, the rest `''`.
+- On **every** visit, refresh `division` and the Vivint-based role from Vivint's records, so a promotion or transfer at
+  Vivint shows up the next time the person opens the Dashboard.
+- If a row with the same email already exists (carried over from the current app), use that row; do not make a second one.
+- Returns `null` only for someone who must never see the Dashboard. A row with `disabled = true` shows the "your access
+  was removed" screen.
+
+**`rows()`**
+- Admins and owners get every `profiles` row, all columns.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at`, with no email or phone.
+- Ordered by name.
+
+**`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:
+- You may change your own `name`, `phone`, `avatar` and `watch`. Your `badge` only while it is still `''`; an owner can
+  always change it.
+- `role` from the page is an **override**, set by an owner in Admin: save it in `role_override` (or clear it when it
+  matches the Vivint role), and return the effective role (see below). `division` is never written from the page.
+- Only an owner changes `role`, `apps` or `disabled`, and never on their own row. Otherwise those keys silently keep
+  their old value.
+- If the founding owner's row (`role = 'owner'` and `promoted = false`) is changed, it stays `role = 'owner'` and
+  `disabled = false`.
+- `promoted` is `true` when an owner makes someone else owner.
+- `email`, `created_at` and `last_seen` are never written from the page. `last_seen` is set by the server from real use
+  (see `track` and `events`).
+- A row that isn't yours, unless you are an owner: reject with `Not allowed`.
+- `avatar` is a `data:image/jpeg;base64,…` string under 150 KB.
+- `watch` is a JSON array of profile ids.
+- `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
+
+**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
+`setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
+`sso: true` hides email, password and sign-out in the page.
+
+## 2. Announcements: table `announcements`
+
+**`anns()`**
+- Returns rows the current user may read, newest first, at most 100.
+- They may read a row when `aud = 'all'`, or `division` is their division, or they are the author, or they are
+  admin/owner.
+
+**`post(a)` → new row**
+- `a = { aud, division, title (1–120), body (1–2000), urgent, files? }`, and `author` = current user.
+- Who may post: admin or owner anything; a manager only with `aud = 'division'` and their own division; a rep never.
+- `files` is a JSON array of `{ n: name, u: url, ty: mime type, sz: bytes }`.
+
+**`annEdit(id, { title, body, urgent })` → updated row.** Admins and owners only.
+
+**`annDel(id)`.** The author, or an admin or owner.
+
+**`upload(f)` → URL**
+- Managers, admins and owners only.
+- `f` is a File or Blob, or `{ blob, name, type }`.
+- The template's starting point returns a `data:` URL. Moving to a Snowflake stage later is fine, as long as everyone
+  who can read the post can load the URL.
+
+## 3. Calendar: table `cal_events`
+
+The season's built-in events live in the page (`connect/cal-base.json`). Rows here add events, or hide a built-in one
+(`hides` = that event's key).
+
+**`cals()`**
+- Returns rows the current user may read, oldest created first.
+- They may read a row when `hides` is set, or `divs = []`, or `divs` contains their division, or they are admin/owner.
+
+**`calPost(a)` → new row**
+- `a = { title (≤120), kind, s, e (dates), st, et ('HH:MM' or null), divs (array), hides (string or null) }`.
+- Admins and owners only.
+
+**`calDel(id)`.** Admins and owners only.
+
+## 4. Social media library
+
+**`socs()`.** `social_posts` rows, newest first, at most 300. Everyone reads them.
+
+**`socPost(a)` → new row**
+- `a = { lib: 'recruit'|'sell', caption (≤2000), files }`.
+- Admins and owners only.
+
+**`socDel(id)`.** The author or an owner.
+
+**`socLay()`.** Returns `{ <lib>: { hide: [], ord: [] } }` built from `social_layout`. Everyone reads it.
+
+**`socLaySave(lib, {hide, ord})`.** Upsert by `lib`, setting `updated_at`. Admins and owners only.
+
+**`socShare(a)`**
+- Inserts into `social_shares`: `a = { act: 'share'|'save'|'copy', lib, k, th, cap }`, with `user_id` = current user.
+- It never rejects.
+
+**`socStats(days)`**
+- Managers (their division), admins and owners (everyone); everyone else gets `[]`.
+- Covers the last `days` days and returns one object per `k`:
+  - `{ k, lib, th, cap, shares, saves, copies, total, last, who }`
+  - `who` is `[{ u, name, sh, n, last }]`.
+- Sorted by `shares`, then `total`, both descending.
+
+## 5. Usage, insights, settings, feedback
+
+**`events(list)`**
+- `list = [{ u, a, t }]` are Dashboard taps. Insert one `usage` row each: `user_id` = current user (ignore `u`), `a`
+  (≤40 chars), `t` (ISO time).
+- Also set the current user's `profiles.last_seen = now()`.
+
+**`usageRows()`**
+- Covers the last 31 days, grouped by user, day (America/Denver) and `a`.
+- Returns `[{ u: user_id, d: 'YYYY-MM-DD', a, n: count }]`.
+- Admins and owners see everyone; managers their division; everyone else only themself.
+
+**`track(rows, batch)`**
+- Records app time and sections into `usage_daily`, a running total per `(user_id, day, app, kind, k)`.
+- `rows = [{ day: 'YYYY-MM-DD', app: 'home'|'pitch'|'recruit', kind, k, ms, n }]`, at most 500 rows.
+- `batch` is an id: if this user already sent this batch (kept in `usage_batches` for 30 days), do nothing. Requests get
+  retried, so a batch must never count twice.
+- Skip a row when:
+  - its `day` is more than 14 days ago or more than 1 day ahead, or
+  - its `app` is not one of the three above, or
+  - its `kind` is not one of: `time sec flow sess open hour tap err scr ver crash cscr cver`.
+- Cap `k` at 80 characters, `ms` at 0–21,600,000 and `n` at 0–5000, then add `ms` and `n` to that row's totals.
+- If any `time` row with `ms > 0` is for today or yesterday, set `profiles.last_seen = now()`.
+
+**`insights(days)` → one object**
+- Visibility: admins and owners see everyone; managers their division; everyone else only themself.
+- "Today" is America/Denver; the range is the last `days` days (1–365).
+- Every list is a JSON array:
+  - `users`: `[{ u, today, week, total, rng, rdays, first, days30, sess30, apps: {app: ms}, last }]`, from `kind='time'`
+    rows. `week` starts Monday.
+  - `apps`: `[{ a, ms, opens, users }]`
+  - `secs`: `[{ a, k, n, ms, users }]`, at most 400
+  - `flow`: `[{ k, n, users }]`
+  - `taps`: `[{ k, n, users }]`
+  - `devs`: `[{ k, n, users }]` (`kind='sess'`)
+  - `hours`: `[{ k, ms }]`
+  - `daily`: `[{ d, ms, users }]`, last 30 days, ascending
+  - `errs`: `[{ a, k, n, users }]`, at most 30; admins and owners only, else `[]`
+  - `sess`: a number
+  - `scr`, `crash`, `cscr`: `[{ k, ms?, n, users }]`
+  - `ver`, `cver`: `[{ a, k, ms?, n, users }]`
+  - `fbc`, `fbs`: crash feedback summaries for admins and owners (may be `[]` at first)
+  - `today`: `'YYYY-MM-DD'`
+
+**`prefGet(k)` → `v` or `null`; `prefSet(k, v)`.** Read and upsert `user_prefs` for (current user, `k`). `k` is at most
+40 characters; `v` is JSON.
+- Key `settings` holds the person's Dashboard settings, so they follow them to every device.
+- Key `fr_flows` holds Fast Recruit's custom flows.
+
+**`feedback(row)`**
+- Inserts into `feedback`. `row` has:
+  - `kind`: `idea|bug|content|other|crash`
+  - `body`: required unless `kind` is `crash`; at most 4000 characters
+  - `app`, `place`, `model`, `device`, `screen`, `orientation`, `version`: short strings
+  - `info`: a JSON object, cut to 30 KB
+  - `sig`: a crash signature
+- Stamp `author`, `name`, `email`, `role` and `division` from the current user's profile, not from `row`.
+- At most 30 per person per hour; drop the rest quietly.
+- A `crash` with the same `sig` as a `new` or `working` row adds 1 to that row's `n` and updates `last_at` instead of
+  inserting.
+
+## 6. Forum
+
+Tables: `forum_posts`, `forum_comments`, `forum_votes`, `forum_reports`. Everyone signed in reads, posts, comments, votes
+and reports.
+
+**`fmList()`.** Returns `{ posts, votes }`:
+- `posts`: newest first, at most 300.
+- `votes`: the current user's own `[{ kind, target, v }]`.
+
+**`fmThread(id)`.** Returns `{ post, comments, votes }`:
+- `post`: the row, or `null`.
+- `comments`: that post's comments, oldest first.
+- `votes`: as in `fmList`.
+
+**`fmPost({ topic, title, body })` → new row**
+- `topic` is one of `general|sales|recruiting|products|wins`.
+- `title` is 3–140 characters after trimming; `body` is at most 4000.
+- The server sets `author` = current user, `score = 0`, `comments = 0` and `created_at = now()`.
+- Limit: 30 posts per person per day, else reject with `That is a lot of posts for one day. Try again tomorrow.`
+
+**`fmComment({ post, parent?, body })` → new row**
+- `body` is 1–2000 characters. Limit: 300 comments per person per day.
+- If the post is gone, reject with `That post was removed`. If `parent` is gone or on another post, reject with
+  `That comment was removed`.
+- One level of replies: if `parent` is itself a reply, store that reply's own parent instead.
+- Add 1 to the post's `comments`.
+
+**`fmVote(kind, id, v)`**
+- `v = 1` or `-1` upserts the current user's vote; `v = 0` deletes it.
+- Move the target's `score` by the difference.
+- If the target is gone, reject with `That was removed`.
+
+**`fmDel(kind, id)`**
+- Allowed for the author, or an admin or owner. Managers may not delete other people's posts or comments.
+- Otherwise reject with `You can’t delete that`.
+- Deleting a post also deletes its comments.
+- Also delete the votes on what was deleted. Set its open reports (and, for a post, open reports under it) to
+  `status = 'removed'` with `handled_by` and `handled_at`.
+- Deleting a comment lowers the post's `comments` (never below 0).
+
+**`fmReport({ kind, target, reason, note })`**
+- `reason` is one of `profanity|inappropriate|false|other`; `note` is at most 500 characters.
+- The server fills in `post` (the post it is on), `about` (its author) and `snap` (its words now, at most 600
+  characters).
+- One open report per person per thing; at most 50 per person per day.
+
+**`fmReports()`.** Managers, admins and owners: rows newest first, at most 300.
+
+**`fmReportSet(id, status)`**
+- Managers, admins and owners. `status` is `dismissed` or `open` (reopen).
+- Set `handled_by` and `handled_at` to the current user and now, or to null when reopening.
+- `removed` is never set here.
+
+**`fmVoters(kind, id)`.** Admins and owners get `[{ user_id, v, created_at }]`, newest first. Everyone else gets `[]`.
+Only admins and up may see who voted.
+
+**`fmActivity()`.** The last 21 days of things others did with the current user's posts and comments.
+- Returns at most 150 rows of `{ kind, at, actor, post, title, snip, n }`, newest first.
+- `reply`: someone replied to their comment.
+- `comment`: someone commented on their post, but not as a reply to the user's own comment.
+- `up`: upvotes on their post, and separately on each comment, grouped.
+  - `n` = the number of upvotes; `actor` = the latest upvoter for admins and owners, `null` for everyone else.
+  - On a comment, `snip` is the comment's first 160 characters.
+- `post`: every new post by others.
+- `report`: open reports by others, for managers, admins and owners only.
+- Rows never include the user's own actions.
+
+**`fmUser(uid)`.** Returns `{ posts, comments }`:
+- `posts`: that person's posts, newest first, at most 100.
+- `comments`: `[{ id, score, post }]`, at most 2000.
+
+## Errors the page knows
+
+The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
+messages from the old server must never be shown in SmartHome Pros: anything mentioning `supabase.sql`, "database update",
+"schema cache" or "PGRST".
