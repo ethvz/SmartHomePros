@@ -177,6 +177,8 @@
     fm: function () { var f = get('fm', null); return f && f.p ? f : { p: [], c: [], v: [], r: [], n: 1 }; },
     fmList: function () { var f = LOCAL.fm(); return Promise.resolve({ posts: f.p.slice(), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
     fmThread: function (id) { var f = LOCAL.fm(); return Promise.resolve({ post: f.p.filter(function (x) { return x.id === id; })[0] || null, comments: f.c.filter(function (x) { return x.post === id; }), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
+    /* personal contacts: this device's own copy is the store (connect/contacts.js), nothing to sync to */
+    pcPull: function () { return Promise.resolve(null); }, pcPush: function () { return Promise.resolve(null); },
     fmPost: function (row) { var f = LOCAL.fm(); row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; row.comments = 0; f.p.push(row); put('fm', f); return Promise.resolve(row); },
     fmComment: function (row) { var f = LOCAL.fm(), po = f.p.filter(function (x) { return x.id === row.post; })[0]; if (!po) return Promise.reject(err('That post is gone'));
       row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; f.c.push(row); po.comments = (po.comments || 0) + 1; put('fm', f); return Promise.resolve(row); },
@@ -322,6 +324,9 @@
     fmMissing: function (e) { if (/forum_|schema cache|does not exist|404/i.test(e.message || '')) throw err('The forum needs the latest database update (supabase.sql).'); throw e; },
     fmList: function () { return Promise.all([SB.rest('forum_posts?select=*&order=created_at.desc&limit=300'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { posts: r[0] || [], votes: r[1] || [] }; }, SB.fmMissing); },
     fmThread: function (id) { return Promise.all([SB.rest('forum_posts?select=*&id=eq.' + (+id)), SB.rest('forum_comments?select=*&post=eq.' + (+id) + '&order=created_at.asc&limit=1000'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { post: (r[0] || [])[0] || null, comments: r[1] || [], votes: r[2] || [] }; }, SB.fmMissing); },
+    /* personal contacts (personal_contacts, only your own rows): what changed on the server since t, and send this device's changes */
+    pcPull: function (since) { return SB.rest('personal_contacts?select=*&order=synced_at.asc&limit=1000' + (since ? '&synced_at=gt.' + encodeURIComponent(since) : '')); },
+    pcPush: function (rows) { return SB.rest('personal_contacts?on_conflict=id', { method: 'POST', body: rows, prefer: 'resolution=merge-duplicates,return=minimal' }); },
     fmPost: function (row) { return SB.rest('forum_posts', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
     fmComment: function (row) { return SB.rest('forum_comments', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
     fmVote: function (kind, id, v) {
@@ -608,6 +613,12 @@
       return Promise.all([B().fmActivity(), rows()]).then(function (r) { return (r[0] || []).filter(function (x) { return x.kind !== 'report' || D.forumMod(); }).map(function (x) {
         return { kind: x.kind, t: Date.parse(x.at) || 0, by: x.actor ? D._fmWho(r[1], x.actor) : null, post: x.post, title: x.title || '', snip: String(x.snip || '').replace(/\s+/g, ' ').slice(0, 160), n: +x.n || 1 }; })
         .sort(function (a, b) { return b.t - a.t; }); }); },
+    /* personal contacts (Contacts > Customers / Prospects / Recruits): rows as in personal_contacts (supabase.sql). null = no server
+       to sync with (artifact, demo): the device's copy is all there is. Signed out: nothing. */
+    contactsPull: function (since) { if (!me) return Promise.resolve(null); return B().pcPull ? B().pcPull(since || null) : Promise.resolve(null); },
+    contactsPush: function (rows) { if (!me) return Promise.reject(err('Signed out')); if (!rows || !rows.length || !B().pcPush) return Promise.resolve(null);
+      return B().pcPush(rows.map(function (r) { return { id: r.id, kind: r.kind, name: r.name || '', phone: r.phone || '', email: r.email || '', address: r.address || '', notes: r.notes || '',
+        source: r.source || 'manual', ext_id: r.ext_id || null, deleted: !!r.deleted, created_at: r.created_at, updated_at: r.updated_at }; })); },
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */
     forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting someone else's post or comment: admins and up only, not managers; everyone deletes their own) */
     _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.realRole || p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },
