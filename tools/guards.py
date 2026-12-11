@@ -127,6 +127,22 @@ def door_tracker_plus_minus_are_centred(page):
     return '; '.join(out) or None
 
 
+@guard()
+def door_tracker_past_day_tap_keeps_strip_still(page):
+    """2026-12-11: tapping a past date in the Door tracker's Past days made the date strip jump (it was rebuilt and slid back
+    to today's end). The strip must open with today at the right end and stay exactly where it is when a day is tapped."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { if (window.shpcWidget) shpcWidget.close(true); window.shpcDoors && shpcDoors.open('hist'); }"); page.wait_for_timeout(900)
+    return page.evaluate("""async () => { const q = () => document.querySelector('.wov .dt-days'); let s = q(); if (!s) return 'no Past days strip';
+      const end = s.scrollWidth - s.clientWidth; if (end > 4 && Math.abs(s.scrollLeft - end) > 4) return 'the strip did not open at today (' + s.scrollLeft + ' of ' + end + ')';
+      s.style.scrollBehavior = 'auto'; s.scrollLeft = Math.max(0, end - 200); s.style.scrollBehavior = ''; await new Promise(r => setTimeout(r, 300));
+      const at = q().scrollLeft, R = q().getBoundingClientRect();
+      const b = [...q().querySelectorAll('button')].find(x => { const r = x.getBoundingClientRect(); return r.left > R.left + 20 && r.right < R.right - 20 && !x.classList.contains('on'); });
+      if (!b) return 'no day to tap'; b.click();
+      for (let i = 0; i < 30; i++) { await new Promise(r => requestAnimationFrame(r)); if (Math.abs(q().scrollLeft - at) > 1) return 'the strip moved from ' + at + ' to ' + q().scrollLeft + ' after a tap'; }
+      return q().querySelector('.on') && q().querySelector('.on').dataset.dt === b.dataset.dt ? null : 'the tapped day was not chosen'; }""")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 def main():

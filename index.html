@@ -73,7 +73,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=4">
 <link rel="stylesheet" href="connect/forum.css?v=4">
-<link rel="stylesheet" href="connect/doors.css?v=3">
+<link rel="stylesheet" href="connect/doors.css?v=4">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -400,7 +400,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 /* event detail */
 .evp { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); visibility: hidden; }
 .evp .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; }
-.evp .pn { position: relative; width: min(460px, 100%); max-height: 100%; overflow: auto; border-radius: 28px; padding: 14px; background: rgba(26,30,33,.9); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .25s, transform .45s var(--ease); }
+.evp .pn { position: relative; width: min(460px, 100%); max-height: 100%; overflow: auto; border-radius: 28px; padding: 14px; background: rgba(17,17,17,.9); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .25s, transform .45s var(--ease); }
 .evp.on { visibility: visible; } .evp.on .scrim { opacity: 1; } .evp.on .pn { opacity: 1; transform: none; }
 .evp .im { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; margin-bottom: 14px; border-radius: 18px; background: #1a2025 center / cover no-repeat; cursor: pointer; box-shadow: none; transition: transform .25s var(--ease), filter .2s; }
 .evp .im:active { transform: scale(.985); filter: brightness(.85); }
@@ -830,7 +830,7 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
 .wov .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); opacity: 0; transition: opacity .38s; }
 .wov.on .scrim { opacity: 1; }
 .wov .wp { position: relative; width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; transform-origin: 0 0; border-radius: clamp(24px, 3vmin, 32px);
-  background: rgba(22,26,29,.96); box-shadow: 0 40px 100px rgba(0,0,0,.7); }
+  background: rgba(17,17,17,.97); box-shadow: 0 40px 100px rgba(0,0,0,.7); }
 .wov .wb { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(16px, 2.6vmin, 24px) clamp(16px, 3vmin, 28px) clamp(18px, 3vmin, 28px); }
 .wov .wx > h2:first-child, .wov .wx > .calhd:first-child { padding-right: 52px; min-height: 44px; }
 @media (max-width: 480px) { .wov .wx > h2:first-child { flex-wrap: wrap; white-space: nowrap; row-gap: 4px; align-items: center; } .wov .wx > h2:first-child small { order: 3; flex-basis: 100%; } }   /* phone: "All hours MST" drops under the title instead of squeezing it */
@@ -847,7 +847,7 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
 .wov .wb > .wx > .calv::-webkit-scrollbar { display: none; }
 /* the Done bar */
 .rbar { position: fixed; z-index: 33; left: 50%; bottom: calc(var(--sab) + 18px); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 30px; max-width: calc(100% - 24px);
-  background: rgba(22,25,28,.8); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  background: rgba(17,17,17,.8); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 20px 50px rgba(0,0,0,.6);
   transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .45s var(--ease), opacity .3s; }
 body.wedit .rbar { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 .rbar .rt { margin-right: 8px; line-height: 1.15; white-space: nowrap; } .rbar .rt b { display: block; font-size: 16px; } .rbar .rt small { display: block; font-size: 12.5px; color: rgba(255,255,255,.55); }
@@ -1026,7 +1026,7 @@ html.shp-hcmp.shpn-float body .hero .brand::before { content: ''; position: abso
 
 /* ---- panels are solid enough that the page behind is only a dim backdrop (no text on text) ---- */
 .sheet .panel { background: rgba(24,25,27,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.evp .pn { background: rgba(26,30,33,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.evp .pn { background: rgba(17,17,17,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gmenu { background: rgba(30,34,37,.95); }
 .annx .pn { background: rgba(12,16,19,.96); }
 .sheet .scrim, .drawer .scrim, .evp .scrim, .wov .scrim { background: rgba(0,0,0,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -2136,7 +2136,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=e53b7807">
+<link rel="stylesheet" href="nav/shpnav.css?v=59f98bea">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=30">
 </head>
 <body>
@@ -2232,7 +2232,7 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 
   <section class="more" aria-label="More">
     <div class="in">
-      <div class="wg sec" data-k="doors" data-n="Door tracker" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door tracker"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
+      <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
         <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
@@ -3537,15 +3537,15 @@ html.lt.shp-hpast body .hero .brand .t, html.lt.shp-hpast body .hero .brand .hbm
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=4" defer></script>
-<script src="connect/search.js?v=5" defer></script>
+<script src="connect/search.js?v=6" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=60" defer></script>
+<script src="connect/whatsnew.js?v=61" defer></script>
 <script src="connect/poc/shp-data.js?v=33" defer></script>
 <script src="connect/poc/shp-poc.js?v=54" defer></script>
 <script src="connect/forum.js?v=5" defer></script>
-<script src="connect/doors.js?v=2" defer></script>
+<script src="connect/doors.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=e53b7807" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=59f98bea" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

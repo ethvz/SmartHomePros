@@ -654,7 +654,7 @@
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'doors', n: 'Door tracker', go: go('doors') },
+      { k: 'doors', n: 'Door counter', go: go('doors') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
@@ -871,7 +871,7 @@
     ann: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
-    doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><rect x="8.8" y="11.2" width="6.4" height="3.6" rx="1"/><path d="M12 7V4.2M9.8 4.2h4.4M17.4 9.3l1.7-1.7"/></svg>',
+    doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12h6.2M15.2 12h6.2M18.3 8.9v6.2M13.4 6.6l-2.8 10.8"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -887,7 +887,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door tracker, last on the bar for everyone until they move it) */
+  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -934,7 +934,7 @@
     if (!rail || !railTg) return; var k = document.querySelector('body > .shpn-rbk'), l = document.querySelector('body > .shpn-rlg'), mn = document.querySelector('body > .shpn-rmn'), dl = rail.querySelector('.shpn-rdl');
     if (dl) { var don = dlMem() ? '1' : '';
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
-    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
+    var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rmlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
     if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
@@ -1193,7 +1193,7 @@
   /* the list again (a page taken off or put back, or the order changed elsewhere) */
   function railFill() { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc) return; var G = railGate();
     sc.innerHTML = railVis().map(function (k) { return railItem(k, G); }).join(''); [].forEach.call(sc.children, press);
-    sc.__dl = 0; if (H.classList.contains('shpn-railon')) duoZoom(); else duoList(); railCache(); homeLit(); }
+    sc.__dl = 0; if (H.classList.contains('shpn-railon')) duoZoom(); else duoList(); railCache(); homeLit(); moreLit(); }
   /* ... with the buttons that stay sliding to their new places, and a new one popping in */
   function flipFill() {
     var key = function (x) { return x.dataset.ra || (x.classList.contains('shpn-rmore') ? 'more' : x.classList.contains('shpn-rhome') ? 'home' : ''); };
@@ -1225,7 +1225,7 @@
     document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
     var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
     more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
-    b.classList.add('shpn-rlit'); var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
+    b.classList.add('shpn-rlit'); moreLit(); var m = more; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('on'); }); });
     more.addEventListener('click', function (e) { var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (t.classList.contains('shpn-medit')) { moreClose(); railEdit(true); return; }
       var k = t.dataset.k; if (!k) return;
@@ -1235,7 +1235,7 @@
     });
   }
   /* open a page from the bar or from More */
-  /* the Door tracker: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
+  /* the Door counter: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
      anywhere outside the card, to close it */
   function doorsGo() {
     if (APP === 'home' && !EMBED) { shpClose(); if (document.querySelector('.wov.on[data-k="doors"]')) { if (window.shpcWidget) shpcWidget.close(); return; }
@@ -1465,6 +1465,16 @@
     var hm = rail.querySelector('.shpn-rhome'); if (hm && hm.classList.contains('shpn-ron') === !!pg) hm.classList.toggle('shpn-ron', !pg);
     [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
+  /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
+  function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
+    if (m[e]) return m[e];
+    if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
+    return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
+  /* when the open page waits under More, More lights green like a chosen button, and so does that page inside the More menu
+     (Ethan, 2026-12-11) */
+  function moreLit() { if (!rail) return; var k = curKey(), on = !!k && railOff().indexOf(k) >= 0, b = rail.querySelector('.shpn-rmore');
+    if (b && b.classList.contains('shpn-rmlit') !== on) b.classList.toggle('shpn-rmlit', on);
+    if (more) [].forEach.call(more.querySelectorAll('.shpn-mi'), function (x) { var y = x.dataset.k === k; if (x.classList.contains('shpn-mion') !== y) x.classList.toggle('shpn-mion', y); }); }
   /* a scrolling list keeps the lit button in view */
   function litInView(b) { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc || !H.classList.contains('shpn-rlist') || !sc.contains(b)) return;
     var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: H.classList.contains('shp-pgld') ? 'auto' : 'smooth' }); }
@@ -1555,7 +1565,7 @@
     if (H.classList.contains('shpn-rpre') && im && im.decode) { var go = function () { requestAnimationFrame(swap); }; im.decode().then(go, go); setTimeout(swap, 400); }
     else swap();
     railCache();
-    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); } embLight(); }, 250);   /* (cheap class checks; apps change pages many ways) */
+    setInterval(function () { if (!document.hidden) { backSync(); homeLit(); moreLit(); } embLight(); }, 250);   /* (cheap class checks; apps change pages many ways) */
     pgArrive();
     addEventListener('hashchange', backSync); addEventListener('popstate', backSync);
     /* the back button comes and goes with the page change itself, not up to a poll later (Fast Pitch: the page classes on <body>;
