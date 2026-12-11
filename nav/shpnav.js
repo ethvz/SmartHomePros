@@ -1158,10 +1158,13 @@
   /* opening the menu with the bar hidden brings the bar out with it, for as long as the menu is open (shpc_rail stays as it was) */
   var railTmp = false, tmpT = 0;
   function menuOn() { return H.classList.contains('shpn-open') || document.body.classList.contains('menu') || !!document.querySelector('.dw.shpn-dwc.on'); }
+  /* Settings opened from the bar that came out with the menu: the bar stays out beside it until it closes, so Settings stays next to
+     the photo you tapped instead of jumping to the top right corner (Dec 11 2026) */
+  function setOn() { return APP === 'home' ? !!document.querySelector('.gmenu.on, .sheet.on, .pz-sh.on.acct') : embOn() && (embK === 'settings' || embK === 'appset'); }
   function railTmpOn() {
     if (railTmp || !railWanted() || railOpen()) return; railTmp = true; railKick();
     clearInterval(tmpT); var seen = false, n = 0;   /* (back out once the menu has closed; if it never opened, after 3 s) */
-    tmpT = setInterval(function () { if (menuOn()) { seen = true; return; } if (seen || ++n > 25) { clearInterval(tmpT); railTmp = false; railKick(); } }, 120);
+    tmpT = setInterval(function () { if (menuOn() || setOn()) { seen = true; return; } if (seen || ++n > 25) { clearInterval(tmpT); railTmp = false; railKick(); } }, 120);
   }
   function railKick() { if (railSync()) { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); } }
   function railMenu() {
