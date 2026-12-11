@@ -4712,7 +4712,7 @@ const THF=[['smart','Effortless Comfort','Smart Heating<br>&amp; Cooling','Adjus
 const THA=[['phone','Control from Anywhere','ctrl2','Change the temperature from anywhere, and get alerts when it adjusts on its own.'],['ctl','Smart Comfort Preferences','stay','Set your home, sleep, away and travel temperatures once. Smart Comfort takes it from there.'],['all','Multi-Zone Support','zone2','See and set every thermostat in the house from one screen.']];
 const THC=['Comfort IQ','Smart Comfort','Energy Savings','Stay in Control','Only Vivint'];
 const THI=k=>`assets/th/${k}.webp?v=93`;
-{ const rows=(L,attr,on)=>L.map((x,i)=>`<button class="${i===on?'on':''}" ${attr}="${i}">${SVGI(x[0],24)}${x[1]}</button>`).join('');
+{ const rows=(L,attr,on)=>L.map((x,i)=>`<button class="${i===on?'on':''}" ${attr}="${i}">${SVGI(x[0],24)}<span>${x[1]}</span></button>`).join('');
   const card=(x,y,w,h,ic,t,d)=>`<div class="th-card" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${SVGI(ic,28)}<b>${t}</b>${d}</div>`;
   $('#thScroll').innerHTML=
   `<div class="otab th lhero" data-t="hero"><div class="lh-media"><img class="lh-ph kb" src="assets/ph/therm2.webp?v=209" alt="" style="object-position:50% 40%"></div><div class="lh-scrim"></div><div class="lh-txt"><div class="eb">Vivint Smart Comfort System</div><h1>Smart &amp;<br>comfortable.</h1><p>The thermostat that works with your whole system to keep you comfortable and save you money.</p></div></div>`+
@@ -6555,7 +6555,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     card.querySelectorAll('img.rnd').forEach(im=>{ let x,y,bw,bh; if(port){ x=pl+w-70; y=110; bw=Math.min(560,right0-x-10); bh=720; } else if(im.dataset.im==='icm/fov'){ bh=(ptop-24)/.47; bw=bh/.676; x=pl+w/2-bw/2; y=24; } else { bh=ptop+70-24; bw=w*.72; x=pl+w/2-bw/2; y=24; }
       Object.assign(im.style,{left:(x-cl).toFixed(1)+'px',top:y+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px',right:'auto',bottom:'auto'}); im.classList.toggle('pt',port); });
     if(sec.classList.contains('solo')){ const lft=(L.getBoundingClientRect().left-sr.left)/k+18; cap.style.left=lft.toFixed(1)+'px'; cap.style.top=(lb?((lb.bottom-sr.top)/k+26):800).toFixed(1)+'px'; }
-    else { cap.style.left=pl.toFixed(1)+'px'; cap.style.top=Math.max(20,(parseFloat(ph.style.top)||372)-24-cap.offsetHeight).toFixed(1)+'px'; } };
+    else { cap.style.left=(sec.closest('#stage.phl')?Math.max(pl,lr+24):pl).toFixed(1)+'px';   /* iPhone on its side: the storage caption starts right of the tiles */ cap.style.top=Math.max(20,(parseFloat(ph.style.top)||372)-24-cap.offsetHeight).toFixed(1)+'px'; } };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-icm]'); if(!b||!S) return; m=+b.dataset.icm; render(); });
   const bc=()=>{ balance(); if(S&&window.hlClip) hlClip(S.sec,S.card); }; const again=()=>{ bc(); setTimeout(bc,250); setTimeout(bc,900); };
   window.addEventListener('resize',again); window.addEventListener('orientationchange',again);
@@ -6582,8 +6582,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
    [['mic'],'2-Way Talk','Speak Up From Anywhere','High-fidelity 2-way audio lets you talk to anyone on your property.','ocm/spk',6],
    [['farmic'],'Far-Field Mic','Hear Every Word','A far-field mic picks up voices clearly, even from the end of the driveway.','ocm/spk',8],
    [['wifi'],'Online, All the Time','Stay Connected','A dual-band Wi-Fi bridge gives up to 2X stronger signal than other wireless cameras.','ocm/stay',null],
-   [['weather'],'Weather Resistant','Built to Last','An automotive-grade housing stands up to heat, cold, rain and snow, year after year.','ocm/rain',null,'bleed'],
-   [['sliders'],'Customize Everything','Make It Yours','Set detection zones, schedules and alerts exactly the way you want.','och/c0',7]];
+   [['weather'],'Weather Resistant','Built to Last','An automotive-grade housing stands up to heat, cold, rain and snow, year after year.','ocm/rain',null,'bleed']];
   let m=0, cv=null; const L=$('#ocmList'), card=$('#ocmCard'), pv=$('#ocmPv'), pv2=$('#ocmPv2'), ph=$('#ocmPhone'), H=$('#ocmH'), sec=L.closest('.otab');
   L.innerHTML=M.map(([ic,t],i)=>`<button class="${i?'':'on'}" data-ocm="${i}">${LSV(ic[0],26,ic[1]||'')}<span>${t}</span></button>`).join('');
   card.innerHTML=[...new Set(M.map(x=>x[4]))].map(k=>`<img src="assets/${k}.webp?v=4" alt="" data-im="${k}"${k==='ocm/rain'?' class="bleedim"':''}>`).join(''); cv=pv2;
@@ -6607,7 +6606,7 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const port=ph.classList.contains('port'), S=sec.closest('#stage.phl')?(port?.6:.62):1, cx0=(br.left+br.width/2-sr.left)/k+70, w=(port?556:920)*S, hh=(port?732:454)*S;   /* iPhone landscape: a smaller phone (lp/lp.css) */ const lrr=L.getBoundingClientRect(), lr=(lrr.right-sr.left)/k; const right0=(br.right-sr.left)/k;
     let pl=cx0-w/2; if(!port) pl=Math.min(Math.max(pl,lr+28),right0-w-10); pl=port?pl+40:Math.max(lr+6,pl-30); /* phone sits a little further left on every tab */ ph.style.left=(port?pl:Math.max(pl,Math.min(pl+168.5,right0-w-40))).toFixed(1)+'px'; /* art-board bake: phone nudged right where the screen has room */ const cx=pl+w/2;
     { const bv=$('#ocmBv'), bl=lr-120; bv.style.left=bl.toFixed(1)+'px'; bv.style.width=(right0-bl).toFixed(1)+'px'; }
-    /* bottom of the phone lines up with the bottom of the menu */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=(lb.bottom-sr.top)/k; ph.style.top=Math.max(20,bot-hh).toFixed(1)+'px'; }
+    /* bottom of the phone lines up with the bottom of the menu, or sits near the screen's foot when the tiles end higher (it stays where the long list had it) */ const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); if(lb&&lb.height){ const bot=Math.max((lb.bottom-sr.top)/k,sec.offsetHeight-120); ph.style.top=Math.max(20,bot-hh).toFixed(1)+'px'; }
     /* clip the recording's square corners to its own rounded phone frame */ const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4]; const cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     const right=(br.right-sr.left)/k; let cl=cx-120;
     if(sec.classList.contains('bleed')) cl=(br.left-sr.left)/k; else if(sec.classList.contains('solo')){ const lr=L.getBoundingClientRect(); cl=(lr.right-sr.left)/k+30; } if(sec.classList.contains('spotm')) cl=(br.left-sr.left)/k; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right-cl).toFixed(1)+'px';
@@ -7566,6 +7565,42 @@ html:not(.pp):not(.ipp) :is(#p-social>img,#p-social .hot){translate:-16px 0}   /
 html:not(.pp):not(.ipp) .aibox{left:116.5px}   /* the modal layer starts 6.5 left of the screen */
 html:not(.pp):not(.ipp) .aw-grid{grid-auto-rows:1fr}
 html:not(.pp):not(.ipp) #p-pricing .kit{left:60px;width:1256px}
+/* Highlights (Outdoor, Indoor, Doorbell, Thermostat): the features are tiles, the icon over its name, in a grid (--hlc columns:
+   3 on iPads in landscape and upright iPhones, 4 on upright iPads and iPhones on their side). Tapping a tile works as the list rows did. */
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;display:grid!important;grid-template-columns:repeat(var(--hlc),minmax(0,1fr))!important;gap:8px!important;flex-direction:initial}
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:var(--hlig,10px)!important;width:auto!important;height:auto!important;min-height:var(--hlh,96px)!important;padding:12px 8px!important;margin:0!important;border:0!important;border-radius:20px!important;background:rgba(255,255,255,.045)!important;color:rgba(255,255,255,.62)!important;font-size:var(--hlf,15px)!important;line-height:1.18!important;font-weight:400;letter-spacing:0;text-align:center!important;transition:background .25s,color .25s,transform .12s cubic-bezier(.2,.8,.2,1)}
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button.on{background:#1b2a26!important;color:var(--vg)!important;font-weight:500}
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button:active{transform:scale(.95)}
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button svg{width:var(--hli,28px)!important;height:var(--hli,28px)!important;flex:none}
+#stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;--hlh:88px;--hlf:17px}
+html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;--hlh:88px;--hlf:16px;--hlig:8px}
+@media (min-aspect-ratio:10/19){ html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlh:84px;--hli:24px} }
+/* Upright iPads and iPhones: every product's tiles sit in the same place, 3 across, pinned just above the footer (iPhones keep room under
+   them for the Bird's-eye button); the heading and pictures stack above them */
+html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:62px!important}
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){min-height:calc(4*var(--hlh,88px) + 24px);align-content:start;grid-template-rows:repeat(4,var(--hlh,88px))}   /* always 4 rows tall: the first tile is in the same spot on every product */
+html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:90px!important}   /* clear of the scroll-down arrow */
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button{min-height:0!important;padding:8px 6px!important}
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button span{-webkit-line-clamp:2}
+html.pp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ppFoot,86px) + 14px)!important}
+html.pp #stage #prScroll .icm #icmPhone{top:calc(var(--H) - var(--ppFoot,86px) - 720px)!important}
+html.pp #stage #prScroll .icm #icmPhone.port{top:calc(var(--H) - var(--ppFoot,86px) - 736px)!important}
+html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 904px)!important}
+html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 244px - var(--ppFoot,86px) - 472px)!important}
+@media (min-aspect-ratio:10/19){
+  html.pp #stage #prScroll .icm #icmPhone,html.pp #stage #prScroll .icm #icmPhone.port{top:calc(var(--H) - var(--ppFoot,86px) - 678px)!important}
+  html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 840px)!important}
+  html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 212px - var(--ppFoot,86px) - 456px)!important}
+}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-end!important}
+html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
+html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
+html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important;overflow:hidden!important}
+html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-end!important}
+#stage.phl :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:80px;--hlf:17px;--hlig:8px}
 </style>
 <style id="fmtMenu">
 /* Home footer: the format menu (Tiles | 3D Home: icon beside a small word, a thin line between them) sits just left of the
@@ -7769,7 +7804,7 @@ function end(cancel){if(!st)return;var s=st;st=null;clearTimeout(s.t);
  if(v.paused){s.c.classList.remove('vtp-p');var p=v.play();if(p)p.catch(function(){v.muted=true;v.play().catch(function(){});});}
  else{v.pause();s.c.classList.add('vtp-p');}}
 document.addEventListener('pointerdown',function(e){
- if(e.button>0||!e.isPrimary)return;var c=e.target.closest&&e.target.closest(SEL);if(!c||!active(c))return;
+ if(e.button>0||!e.isPrimary)return;if(e.target.closest&&e.target.closest('.hlz'))return;var c=e.target.closest&&e.target.closest(SEL);if(!c||!active(c))return;
  ui(c);st={c:c,x:e.clientX,y:e.clientY,hold:false,t:setTimeout(function(){if(!st)return;var v=active(st.c);if(!v||v.paused)return;st.hold=true;speed(st.c,2);},300)};},true);
 document.addEventListener('pointermove',function(e){if(st&&!st.hold&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12)end(true);},true);
 document.addEventListener('pointerup',function(){end(false);},true);
@@ -7777,6 +7812,86 @@ document.addEventListener('pointercancel',function(){end(true);},true);
 /* the app starts a clip again (new tab, back on screen): drop the paused sign; any clip loaded fresh plays at 1x */
 document.addEventListener('play',function(e){var c=e.target.closest&&e.target.closest(SEL);if(c)c.classList.remove('vtp-p');},true);
 document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e.target.closest(SEL);if(c&&!c.classList.contains('vtp-f'))e.target.playbackRate=1;},true);
+})();
+</script>
+<style id="hlzCss">
+/* Highlights: enlarge the phone. The corner button grows the phone (or the Thermostat's picture) to fill most of the screen; the tiles,
+   heading and photos fade away and a small bar above it names the highlight, with back / next arrows. The same button shrinks it back. */
+.hlz{position:absolute;z-index:8;top:var(--hlzt,22px);right:var(--hlzr,22px);width:46px;height:46px;border-radius:50%;border:0;padding:0;margin:0;display:grid;place-items:center;
+  background:rgba(18,20,22,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#fff;cursor:pointer;
+  scale:var(--hlzi,1);transform-origin:100% 0;transition:opacity .3s,background .2s;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hlz:active{background:rgba(5,229,175,.3)}
+.hlz svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hlz .hz-in{display:none}.hlbig .hlz .hz-in{display:block}.hlbig .hlz .hz-out{display:none}
+#ocmPhone .hlz,#icmPhone .hlz{--hlzt:4.5%;--hlzr:4%}
+#ocmPhone.port .hlz,#icmPhone.port .hlz{--hlzt:5%;--hlzr:8%}
+#dbmPhone .hlz{--hlzt:28px;--hlzr:28px}
+#thfM .hlz{--hlzt:6px;--hlzr:6px}
+#thfM:not(:has(>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2]))) .hlz{display:none}   /* only the highlights that show the phone */
+.hlzT{transition:translate .55s cubic-bezier(.22,1,.36,1),scale .55s cubic-bezier(.22,1,.36,1),opacity .35s,width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1),left .5s cubic-bezier(.22,1,.36,1)!important}
+.hlbig>:not(.hlzT):not(.hlbar){opacity:0!important;pointer-events:none!important;transition:opacity .3s!important}
+.hlbig>.hlzT{z-index:9!important}
+.dbm-phone.off .hlz,.ocm.solo .ocm-phone .hlz{display:none}
+.hlbar{position:absolute;z-index:10;display:flex;align-items:center;gap:6px;height:56px;padding:0 6px;border-radius:28px;background:rgba(28,30,32,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  color:#fff;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.hlbar.on{opacity:1;pointer-events:auto}
+.hlbar b{font-size:20px;font-weight:500;padding:0 10px;min-width:180px;text-align:center;color:var(--vg)}
+.hlbar button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:transform .12s,background .2s}
+.hlbar button:active{transform:scale(.9);background:rgba(5,229,175,.25)}
+.hlbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="hlzJs">/* Highlights enlarge (see #hlzCss). Works on Outdoor Camera Pro, Indoor Camera Pro, Doorbell Camera Pro and the Thermostat. */
+(function(){
+var MEDIA='#ocmPhone,#icmPhone,#dbmPhone,#thfM';
+var ICO='<svg class="hz-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="hz-in" viewBox="0 0 24 24"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';
+var cur=null;   /* {el, sec, list, bar, s0, sy} while a phone is enlarged */
+function ensure(){ document.querySelectorAll(MEDIA).forEach(function(el){ if(!el.querySelector(':scope>.hlz')){ var b=document.createElement('button'); b.className='hlz'; b.type='button'; b.setAttribute('aria-label','Enlarge'); b.innerHTML=ICO; el.appendChild(b); } }); }
+function listOf(el){ var sec=el.closest('.otab,.psec'); return sec&&sec.querySelector('.dbm-list,#thfL'); }
+function shows(el){ if(el.id==='thfM') return !!el.querySelector(':scope>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2])'); if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
+function num(v,i){ if(!v||v==='none') return i===undefined?1:0; var a=v.split(' ').map(parseFloat); return i===undefined?a[0]:(a[i]||0); }
+/* fit: grow el (with its own transforms kept) into the open part of the screen, centred, room for the bar above */
+function fit(){ if(!cur) return; var el=cur.el, P=el.offsetParent; if(!P) return;
+  var pr=P.getBoundingClientRect(), k=pr.width/P.offsetWidth||1, r=el.getBoundingClientRect(); if(!r.width) return;
+  var cs=getComputedStyle(el), sc=num(cs.scale), tx=num(cs.translate,0), ty=num(cs.translate,1);
+  var o=cs.transformOrigin.split(' ').map(parseFloat), Ox=el.offsetLeft+o[0], Oy=el.offsetTop+o[1];
+  var R0={x:(r.left-pr.left)/k, y:(r.top-pr.top)/k, w:r.width/k, h:r.height/k}, Nw=R0.w/sc, Nh=R0.h/sc;
+  /* the open area: the scroller's box on screen, right of the heading column, clear of the top buttons and the footer */
+  var box=(el.closest('.lpage')||P).getBoundingClientRect(), col=cur.sec.querySelector('.dbm-col,.thc-col');
+  var vw=innerWidth, vh=innerHeight, L=Math.max(box.left,0), Rt=Math.min(box.right,vw), T=Math.max(box.top,0), B=Math.min(box.bottom,vh);
+  var cl=col&&col.getBoundingClientRect(); if(cl&&cl.width&&cl.left>L&&cl.left<L+(Rt-L)/3) L=cl.left-8;
+  var bar=56+14, a={x:(L-pr.left)/k+16, y:(T-pr.top)/k+64+bar, w:(Rt-L)/k-32, h:(B-T)/k-64-bar-84};
+  var s1=Math.min(a.w/Nw,a.h/Nh), W=Nw*s1, H=Nh*s1, R1={x:a.x+(a.w-W)/2, y:a.y+(a.h-H)/2};
+  var f=s1/sc, nx=R1.x-Ox-f*(R0.x-Ox-tx), ny=R1.y-Oy-f*(R0.y-Oy-ty);
+  el.style.setProperty('translate',nx.toFixed(1)+'px '+ny.toFixed(1)+'px','important'); el.style.setProperty('scale',s1.toFixed(4),'important');
+  el.style.setProperty('--hlzi',(cur.s0/s1).toFixed(4));
+  var b=cur.bar; if(b.parentElement!==P) P.appendChild(b); b.style.left=(R1.x+W/2).toFixed(1)+'px'; b.style.top=(R1.y-bar).toFixed(1)+'px'; }
+function name(){ if(!cur) return; var on=cur.list&&cur.list.querySelector('button.on'); cur.bar.querySelector('b').textContent=on?on.textContent.trim():''; }
+function refit(){ fit(); setTimeout(fit,40); setTimeout(fit,560); }
+function open(el){ if(cur) close(); var sec=el.closest('.otab,.psec'); if(!sec) return;
+  var bar=document.createElement('div'); bar.className='hlbar';
+  bar.innerHTML='<button type="button" data-hlstep="-1" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b></b><button type="button" data-hlstep="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+  var box=el.closest('.lpage');
+  cur={el:el,sec:sec,list:listOf(el),bar:bar,s0:num(getComputedStyle(el).scale),box:box};
+  el.classList.add('hlzT'); sec.classList.add('hlbig'); el.querySelector('.hlz').setAttribute('aria-label','Shrink');
+  name(); fit(); requestAnimationFrame(function(){ bar.classList.add('on'); }); setTimeout(fit,560); }
+function close(){ if(!cur) return; var c=cur; cur=null;
+  c.el.style.removeProperty('translate'); c.el.style.removeProperty('scale'); c.el.style.removeProperty('--hlzi');
+  c.sec.classList.remove('hlbig'); c.bar.classList.remove('on'); var z=c.el.querySelector('.hlz'); if(z) z.setAttribute('aria-label','Enlarge');
+  setTimeout(function(){ c.bar.remove(); if(!cur||cur.el!==c.el) c.el.classList.remove('hlzT'); },600); }
+/* back / next: the neighbouring tile that shows the phone (tiles with only a photo are skipped) */
+function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.querySelectorAll('button')), n=bs.length, i=bs.findIndex(function(b){ return b.classList.contains('on'); });
+  for(var j=1;j<=n;j++){ var b=bs[((i+d*j)%n+n)%n]; b.click(); if(shows(cur.el)) break; }
+  name(); refit(); }
+document.addEventListener('click',function(e){ var z=e.target.closest&&e.target.closest('.hlz');
+  if(z){ e.stopPropagation(); e.preventDefault(); var el=z.parentElement; if(cur&&cur.el===el) close(); else open(el); return; }
+  var s=e.target.closest&&e.target.closest('[data-hlstep]'); if(s){ e.stopPropagation(); step(+s.dataset.hlstep); return; }
+  if(cur&&e.target.closest&&e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')) close(); },true);
+/* leaving the section (scrolling away, another page) shrinks it back */
+document.addEventListener('scroll',function(e){ if(!cur||e.target!==cur.box) return; var b=cur.box.getBoundingClientRect(), r=cur.sec.getBoundingClientRect(); if(Math.abs(r.top-b.top)>b.height*.35) close(); },true);
+new MutationObserver(function(){ if(cur&&(!cur.el.isConnected||!cur.sec.closest('.page.on')||cur.sec.dataset.vis==='0')) close(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-vis']});
+addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(fit,1000); } });
+ensure(); setInterval(ensure,1500);   /* the Indoor Camera's Highlights are built when its page opens */
+window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el); },close:close,step:step,state:function(){ return cur&&{name:cur.bar.querySelector('b').textContent}; }};
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->

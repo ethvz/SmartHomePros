@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
   { d: '2026-12-11', t: 'Door counter, new look', s: 'The Door counter is a tidy card now: your three rings side by side and your counters underneath. Shrink it and the pill shows knocks, installs and every counter at a glance. Hold the card to pick it up as the pill and drag it anywhere.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Turn Tools on or off per person', s: 'Admin > People: under Apps, each person now has Tools switches for Calendar, Contacts, Forum and the Door counter. Turned off, that Tool disappears for them everywhere.', go: 'shp:admin', lv: 3 },
   { d: '2026-12-11', t: 'Door counter to go', s: 'Tap the shrink button in the Door counter and it becomes a small pill that floats over every app: tap it to log a knock. Drag its handle to move it, push it off the side to tuck it away, and tap the tab to bring it back.', go: 'shp:doors' },
