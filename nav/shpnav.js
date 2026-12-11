@@ -654,7 +654,7 @@
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'doors', n: 'Door tracker', go: go('doors') },
+      { k: 'doors', n: 'Door counter', go: go('doors') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
@@ -887,7 +887,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door tracker, last on the bar for everyone until they move it) */
+  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -1235,7 +1235,7 @@
     });
   }
   /* open a page from the bar or from More */
-  /* the Door tracker: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
+  /* the Door counter: a card over whatever is open (in the apps through the Dashboard's see-through frame); tap it again, or
      anywhere outside the card, to close it */
   function doorsGo() {
     if (APP === 'home' && !EMBED) { shpClose(); if (document.querySelector('.wov.on[data-k="doors"]')) { if (window.shpcWidget) shpcWidget.close(); return; }

@@ -1,4 +1,4 @@
-/* Door tracker: a Dashboard widget (data-k "doors", #secDoors in index.html), ported from Ethan's Street Genie concept
+/* Door counter: a Dashboard widget (data-k "doors", #secDoors in index.html), ported from Ethan's Street Genie concept
    ("Daily Summary"). Nothing feeds it data yet, so every number is tapped in by the rep:
    - Knock: one tap logs a door knocked, hold takes one off (Street Genie's knock statuses stay in Street Genie).
    - Doors knocked and Installs rings with daily goals (tap a ring: goal stepper + presets). Installs are tapped in by hand.
@@ -96,7 +96,7 @@
       '<span class="rv"><b>' + v + '</b><small>/ ' + g + '</small></span></span>';
   }
   function chip(id, n, big) { return '<button type="button" class="dt-chip' + (big ? ' big' : '') + '" data-dt="c:' + id + '" data-hold aria-label="' + esc(label(id)) + ', ' + n + '. Tap to add one, hold to take one off"><b>' + n + '</b><small>' + esc(shortL(id)) + '</small></button>'; }
-  function wt() { return '<div class="wt"><svg viewBox="0 0 24 24">' + G.door + '</svg><span>Door tracker</span></div>'; }
+  function wt() { return '<div class="wt"><svg viewBox="0 0 24 24">' + G.door + '</svg><span>Door counter</span></div>'; }
 
   /* ---------- widget faces (s 2x2, m 4x2, l 4x4) ---------- */
   function face(sz) {
@@ -118,7 +118,7 @@
     if (/^goal:/.test(mode)) return goalV(mode.split(':')[1]);
     if (/^set:/.test(mode)) return setV(mode.split(':')[1]);
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
-    var h = '<h2>Door tracker <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button></h2>';
+    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button></h2>';
     h += '<div class="dt-big">' +
       '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:doors" aria-label="Change today\u2019s doors knocked">' + ring(dn, gd, 'g', 1) + '</button><span class="tx"><b>Doors knocked</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:doors">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:doors">Goal ' + gd + sv('pen') + '</button></span></span>' +
       '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:knock" aria-label="One less door"' + (d.s.knocked ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button></span></div>' +
@@ -131,7 +131,7 @@
     }).join('') + '</div>';
     if (editing || !D.rows.length) {
       var have = D.rows.map(function (r) { return r.l.toLowerCase(); }), sg = SUGG.filter(function (s) { return have.indexOf(s[1].toLowerCase()) < 0; });
-      h += '<div class="dt-add"><small>Add to your tracker</small>' + (sg.length ? '<div class="dt-sug">' + sg.map(function (s) { return '<button type="button" data-dt="add:' + s[0] + '">' + sv('plus') + esc(s[1]) + '</button>'; }).join('') + '</div>' : '') +
+      h += '<div class="dt-add"><small>Add to your counter</small>' + (sg.length ? '<div class="dt-sug">' + sg.map(function (s) { return '<button type="button" data-dt="add:' + s[0] + '">' + sv('plus') + esc(s[1]) + '</button>'; }).join('') + '</div>' : '') +
         '<form class="dt-own" data-dt-form><input name="l" maxlength="28" placeholder="Your own, e.g. Got a referral" autocomplete="off" aria-label="Your own counter"><button type="submit">Add</button></form></div>';
     }
     return '<div class="dt-full">' + h + '</div>';
@@ -268,7 +268,7 @@
     var sf = e.target.closest && e.target.closest('[data-dt-set]'); if (sf) { e.preventDefault(); setTo(sf.dataset.dtSet, sf.n.value); mode = 'main'; paint(); return; }
     var f = e.target.closest && e.target.closest('[data-dt-form]'); if (!f) return; e.preventDefault();
     var l = f.l.value.replace(/\s+/g, ' ').trim().slice(0, 28); if (!l) return;
-    if (D.rows.some(function (r) { return r.l.toLowerCase() === l.toLowerCase(); })) { toast('Already on your tracker'); return; }
+    if (D.rows.some(function (r) { return r.l.toLowerCase() === l.toLowerCase(); })) { toast('Already on your counter'); return; }
     D.rows.push({ id: 'c' + Date.now().toString(36), l: l }); save(true); paint();
     var i = $('[data-dt-form] input', wx); if (i) i.focus();
   }, true);
