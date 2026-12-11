@@ -53,11 +53,11 @@
   var IDX = null, loading = null;
   function build(json) {
     var items = (json && json.items || []).map(function (it) { return { t: it.t, p: it.p || '', g: it.g, go: it.go, x: it.x || '' }; });
-    var D = window.__shpSearch ? window.__shpSearch() : { ann: [], cal: '', links: [] };
+    var D = window.__shpSearch ? window.__shpSearch() : { ann: [], cal: '' };
     var lv = (window.SHPData && SHPData.me && SHPData.me() && SHPData.me().lv) || 0;
     [['Calendar', 'shp:cal', 'Calendar of events, trainings, competitions, blitzes and holidays. Coming up: ' + D.cal],
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
-     ['Quick links', 'shp:links', D.links.map(function (l) { return l.t + ': ' + l.x; }).join('. ')],
+     ['Door tracker', 'shp:doors', 'Log doors knocked, knock statuses, installs and your own counters; goals and past days.'],
      ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],
      ['Social media library', 'shp:social', 'Recruiting and selling photos and videos to share, with captions.'],
      ['Account settings', 'shp:account', 'Your photo, email and password.'],

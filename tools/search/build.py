@@ -2,7 +2,7 @@
 
 Opens Fast Pitch and Fast Recruit in a headless browser (the sweep's server and sign-in) and records every Fast Pitch
 page, product and tab, and every Fast Recruit section, with the words on it (so questions find their answers).
-Dashboard places (calendar, contacts, quick links, announcements...) are added by the page itself.
+Dashboard places (calendar, contacts, door tracker, announcements...) are added by the page itself.
 
 Run after changing Fast Pitch or Fast Recruit:  ~/.shp-sweep/bin/python tools/search/build.py
 """

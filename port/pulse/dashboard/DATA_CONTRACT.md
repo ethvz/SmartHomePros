@@ -187,6 +187,8 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 40 characters; `v` is JSON.
 - Key `settings` holds the person's Dashboard settings, so they follow them to every device.
 - Key `fr_flows` holds Fast Recruit's custom flows.
+- Key `doors` holds the person's Door tracker (`connect/doors.js`): `{ v: 1, t, goals: { doors, inst }, rows: [{ id, l }], flags, days: { 'YYYY-MM-DD': { t, n, s, inst, g } } }`,
+  the last 400 days. Every number is tapped in by the rep for now; Street Genie / install data can fill it later.
 
 **`feedback(row)`**
 - Inserts into `feedback`. `row` has:
