@@ -266,7 +266,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function lput(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var store = null, storeU = null;
   function S() { var u = uid(); if (!store || storeU !== u) { storeU = u; store = lget('shpc_pc_' + u, null); if (!store || store.v !== 1 || !Array.isArray(store.rows)) store = { v: 1, rows: [], cur: null }; } return store; }
-  function save() { lput('shpc_pc_' + storeU, store); }
+  function save() { if (store && storeU) lput('shpc_pc_' + storeU, store); }
   function tpls() { var t = lget('shpc_pct_' + uid(), null); return t && typeof t === 'object' ? t : { t: 0 }; }
   function tplOf(k) { var t = tpls(); return typeof t[k] === 'string' ? t[k] : TPL0[k]; }
   function newId() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -279,7 +279,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function showPh(p) { var d = digits(p); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? fmt(d) : String(p || '').trim(); }
   function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
   function myName() { var m = lget('shpc_me', null); return first(m && m.n); }
-  function fill(t, c) { return String(t || '').replace(/@name\b/gi, first(c.name) || 'there').replace(/@me\b/gi, myName() || 'your Vivint rep').replace(/[ \t]{2,}/g, ' ').trim(); }
+  function fill(t, c) { var a = first(c.name) || 'there', m = myName() || 'your Vivint rep'; return String(t || '').replace(/@name\b/gi, function () { return a; }).replace(/@me\b/gi, function () { return m; }).replace(/[ \t]{2,}/g, ' ').trim(); }
   function smsHref(c) { var to = telOf(c.phone), b = fill(tplOf(c.kind), c); return 'sms:' + to + (b ? (IOS ? '&' : '?') + 'body=' + encodeURIComponent(b) : ''); }
   function mapHref(a) { return (IOS ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(a); }
   function initials(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
@@ -294,7 +294,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   $('.mc-top').insertBefore(addB, $('.mc-x'));
   var tools = document.createElement('div'); tools.className = 'pc-tools';
   tools.innerHTML = '<button class="pc-tb" type="button" data-a="imp" aria-label="Import from phone contacts">' + svg('imp') + '<span>Import</span></button>' +
-    '<button class="pc-tb" type="button" data-a="tpl" aria-label="Your text message">' + svg('msg') + '<span>Message</span></button>';
+    '<button class="pc-tb" type="button" data-a="tpl" aria-label="My text message">' + svg('msg') + '<span>My text</span></button>';
   $('.mc-bar').appendChild(tools);
   var gr = document.createElement('div'); gr.className = 'pc-gr'; gr.setAttribute('aria-live', 'polite');
   var emp = document.createElement('div'); emp.className = 'pc-emp';
@@ -307,10 +307,10 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (!SN[k]) k = 'corp'; sec = k;
     secB.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.s === k)); b.tabIndex = b.dataset.s === k ? 0 : -1; });
     el.classList.toggle('pc', k !== 'corp'); el.dataset.sec = k;
-    inp.placeholder = k === 'corp' ? 'Search teams, numbers, emails' : 'Search ' + SN[k][1].toLowerCase();
+    inp.placeholder = k === 'corp' ? 'Search teams, numbers, emails' : innerWidth < 700 ? 'Search' : 'Search ' + SN[k][1].toLowerCase();
     addB.setAttribute('aria-label', 'Add a ' + (SN[k][2] || 'contact'));
     if (!quiet) { try { localStorage.setItem('shpc_pcsec', k); } catch (e) {} }
-    sthumb(); if (k === 'corp') { if (small) small.textContent = smallCorp; } apply(); ls.scrollTop = 0;
+    sthumb(); if (k === 'corp') { if (small) small.textContent = smallCorp; requestAnimationFrame(thumb); } apply(); ls.scrollTop = 0;
   }
   secB.forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.s !== sec) setSec(b.dataset.s); }); });
   secEl.addEventListener('keydown', function (e) { var i = secB.findIndex(function (b) { return b.dataset.s === sec; }), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -320,15 +320,17 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function list() { return S().rows.filter(function (r) { return !r.deleted && r.kind === sec; }).sort(function (a, b) { return (b.updated_at || '').localeCompare(a.updated_at || ''); }); }
   function cardP(c, i) {
     var sub = c.address || showPh(c.phone) || c.email || '';
-    var bs = (c.phone ? '<a class="mc-b k-c" href="tel:' + esc(telOf(c.phone)) + '" aria-label="' + esc('Call ' + (c.name || showPh(c.phone))) + '">' + svg('phone') + '<span>Call</span></a>' +
-        '<a class="mc-b k-t pc-sms" href="' + esc(smsHref(c)) + '" aria-label="' + esc('Text ' + (c.name || showPh(c.phone))) + '">' + svg('text') + '<span>Text</span></a>' : '') +
-      (c.email ? '<a class="mc-b k-e" href="mailto:' + esc(c.email) + '" aria-label="' + esc('Email ' + (c.name || c.email)) + '">' + svg('mail') + '<span>Email</span></a>' : '') +
-      (c.address ? '<a class="mc-b k-w pc-map" href="' + esc(mapHref(c.address)) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + c.address) + '">' + svg('map') + '<span>Map</span></a>' : '');
+    /* the same four spots on every card (Call, Text, Email, Map), so a thumb finds them without looking; what a contact lacks stays dimmed */
+    var who = c.name || showPh(c.phone) || c.email || 'contact', off = function (k, ic, lab, cls) { return '<span class="mc-b ' + k + ' pc-off' + (cls || '') + '" aria-hidden="true">' + svg(ic) + '<span>' + lab + '</span></span>'; };
+    var bs = (c.phone ? '<a class="mc-b k-c" href="tel:' + esc(telOf(c.phone)) + '" aria-label="' + esc('Call ' + who) + '">' + svg('phone') + '<span>Call</span></a>' : off('k-c', 'phone', 'Call')) +
+      (c.phone ? '<a class="mc-b k-t pc-sms" href="' + esc(smsHref(c)) + '" aria-label="' + esc('Text ' + who) + '">' + svg('text') + '<span>Text</span></a>' : off('k-t', 'text', 'Text')) +
+      (c.email ? '<a class="mc-b k-e" href="mailto:' + esc(c.email) + '" aria-label="' + esc('Email ' + who) + '">' + svg('mail') + '<span>Email</span></a>' : off('k-e', 'mail', 'Email')) +
+      (c.address ? '<a class="mc-b k-w pc-map" href="' + esc(mapHref(c.address)) + '" target="_blank" rel="noopener" aria-label="' + esc('Map of ' + c.address) + '">' + svg('map') + '<span>Map</span></a>' : off('k-w', 'map', 'Map', ' pc-map'));
     return '<article class="pc-c k-' + c.kind + '" data-id="' + esc(c.id) + '" style="--i:' + Math.min(i, 14) + '">' +
       '<button class="pc-h" type="button" aria-label="' + esc('Open ' + (c.name || 'contact')) + '"><span class="pc-av" aria-hidden="true">' + esc(initials(c.name || c.email || '?')) + '</span>' +
-        '<span class="pc-nm"><b>' + esc(c.name || showPh(c.phone) || c.email || 'No name') + (c.source === 'sale' ? '<em>Sale</em>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + svg('right') + '</button>' +
+        '<span class="pc-nm"><b>' + esc(c.name || showPh(c.phone) || c.email || 'No name') + (c.source === 'sale' ? '<em>' + svg('ok') + 'Sold</em>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + svg('right') + '</button>' +
       (c.notes ? '<p class="pc-nt">' + esc(c.notes) + '</p>' : '') +
-      (bs ? '<div class="mc-bs">' + bs + '</div>' : '') + '</article>';
+      '<div class="mc-bs">' + bs + '</div>' + '</article>';
   }
   function pcRender() {
     if (sec === 'corp') return;
@@ -359,7 +361,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   var layOn = null;
   function pcLay(d, quiet) {
     if (layOn === d) return; var old = layOn; layOn = d;
-    if (old) { if (quiet && old === ed) edSave(true); old.classList.remove('on'); setTimeout(function () { if (layOn !== old) old.hidden = true; }, quiet ? 0 : 380); }
+    if (old) { if (quiet && (old === ed || (old === im && im._ret === ed))) edSave(true); old.classList.remove('on'); setTimeout(function () { if (layOn !== old) old.hidden = true; }, quiet ? 0 : 380); }
     if (d) { d.hidden = false; d.scrollTop = 0; var b = d.querySelector('.pc-lb'); if (b) b.scrollTop = 0; void d.offsetWidth; d.classList.add('on'); setTimeout(function () { var f = d.querySelector('.pc-bk'); if (f) f.focus({ preventScroll: true }); }, 60); }
     el.classList.toggle('pc-layon', !!d);
   }
@@ -368,8 +370,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   /* the contact form */
   var KINDS = SEC.slice(1);
   var ed = layer('pc-ed', 'Contact',
-    '<div class="pc-kind" role="radiogroup" aria-label="Section">' + KINDS.map(function (x) { return '<button type="button" role="radio" data-k="' + x[0] + '" aria-checked="false">' + x[3] + '</button>'; }).join('') + '</div>' +
-    '<button class="pc-fill" type="button">' + svg('imp') + '<span>Fill in from phone contacts</span></button>' +
+    '<div class="pc-fl"><span id="pcKindL">Type</span><div class="pc-kind" role="radiogroup" aria-labelledby="pcKindL">' + KINDS.map(function (x) { return '<button type="button" role="radio" data-k="' + x[0] + '" aria-checked="false">' + x[3] + '</button>'; }).join('') + '</div></div>' +
+    '<button class="pc-fill" type="button">' + svg('imp') + '<span>Import from phone</span></button>' +
     '<label class="pc-fl"><span>Name</span><input name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="120" enterkeyhint="next"></label>' +
     '<label class="pc-fl"><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="40" enterkeyhint="next"></label>' +
     '<label class="pc-fl"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="next"></label>' +
@@ -442,11 +444,11 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   });
 
   /* your text message, one per section */
-  var tp = layer('pc-tp', 'Your text message',
+  var tp = layer('pc-tp', 'My text',
     '<div class="pc-kind" role="radiogroup" aria-label="Section">' + KINDS.map(function (x) { return '<button type="button" role="radio" data-k="' + x[0] + '" aria-checked="false">' + x[1] + '</button>'; }).join('') + '</div>' +
-    '<label class="pc-fl"><span>When you tap Text, Messages opens with this typed in</span><textarea name="tpl" rows="5" maxlength="600"></textarea></label>' +
-    '<div class="pc-chips"><button type="button" data-ins="@name"><b>@name</b> their first name</button><button type="button" data-ins="@me"><b>@me</b> your first name</button></div>' +
-    '<div class="pc-pv"><small>Preview</small><p class="pc-bub"></p></div><button class="pc-rst" type="button">Use the starter message</button>',
+    '<label class="pc-fl"><span>Typed in for you when you tap Text</span><textarea name="tpl" rows="5" maxlength="600"></textarea></label>' +
+    '<div class="pc-chips"><button type="button" data-ins="@name">' + svg('plus') + '<b>@name</b> their first name</button><button type="button" data-ins="@me">' + svg('plus') + '<b>@me</b> your first name</button></div>' +
+    '<div class="pc-pv"><small>Preview</small><p class="pc-bub"></p></div><button class="pc-rst" type="button">Reset to the starter text</button>',
     '<button class="pc-save" type="button">Save</button>');
   var tpT = tp.querySelector('textarea'), tpKind = 'customer', tpDraft = {};
   function tpPaint() { tp.querySelectorAll('.pc-kind button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.k === tpKind)); }); tpT.value = tpDraft[tpKind]; tpPrev(); }
@@ -468,16 +470,15 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* import: Android's contact picker, or a contact card (.vcf) from the Contacts app */
   var imFill = false;
-  var im = layer('pc-im', 'Import from phone',
-    '<ol class="pc-steps"><li><span><b>Open Contacts</b> and tap the person.</span></li><li><span>Tap <b>Share Contact</b>, then <b>Save to Files</b>.</span></li><li><span>Come back here and tap <b>Choose contact file</b>.</span></li></ol>' +
-    '<p class="pc-tip">Several at once: in Contacts, hold a list (or tap Lists), tap <b>Export</b> and save it to Files. Every card in the file is added.</p>' +
+  var im = layer('pc-im', 'Import',
+    '<ol class="pc-steps"><li><span>In <b>Contacts</b>, open the person</span></li><li><span><b>Share Contact</b> › <b>Save to Files</b></span></li><li><span>Back here, <b>Choose contact file</b></span></li></ol>' +
     '<button class="pc-go pc-pick" type="button">' + svg('imp') + 'Choose contact file</button>' +
-    '<p class="pc-tip">iPhone and iPad don’t let web apps read your contacts directly, so the contact card is the way in.</p>');
+    '<p class="pc-tip">Many at once: in Contacts, hold a list › <b>Export</b> › Save to Files.</p>');
   im.querySelector('.pc-pick').addEventListener('click', function () { file.value = ''; file.multiple = !imFill; file.click(); });
   function importAsk(fillOne) {
     imFill = !!fillOne;
     if (PICK) { pickContacts(); return; }
-    im.querySelector('.pc-tip').hidden = imFill; im.querySelector('h2').textContent = imFill ? 'Fill in from phone contacts' : 'Import from phone';
+    im.querySelector('.pc-tip').hidden = imFill;
     var back = layOn; pcLay(im); im._ret = back;
   }
   function pickContacts() {
@@ -494,25 +495,29 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     Promise.all(fs.map(function (f) { return f.text ? f.text() : new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result || '')); }; r.readAsText(f); }); }))
       .then(function (txts) { var cs = []; txts.forEach(function (t) { cs = cs.concat(parseVcf(t)); }); if (!cs.length) { toast('No contact found in that file'); return; } took(cs); });
   });
+  var LIM = { name: 120, phone: 40, email: 200, address: 300, notes: 4000 };   /* the database's limits (supabase.sql) */
+  function fit(r) { Object.keys(LIM).forEach(function (k) { r[k] = String(r[k] || '').trim().slice(0, LIM[k]); }); return r; }
   function took(cs) {
     cs = cs.filter(function (c) { return c.name || c.phone || c.email; }); if (!cs.length) return;
     if (imFill) {   /* fill the open form (only empty boxes) */
-      var c = cs[0]; ['name', 'phone', 'email', 'address'].forEach(function (k) { if (c[k] && !F[k].value.trim()) F[k].value = k === 'phone' ? showPh(c[k]) : c[k]; });
-      if (c.notes && !F.notes.value.trim()) F.notes.value = c.notes;
+      var c = fit(cs[0]); ['name', 'phone', 'email', 'address', 'notes'].forEach(function (k) { if (c[k] && !F[k].value.trim()) F[k].value = k === 'phone' ? showPh(c[k]) : c[k]; });
       if (layOn !== ed) pcLay(ed); toast('Filled in from ' + (c.name || 'the contact')); return;
     }
     var s = S(), k = sec === 'corp' ? 'customer' : sec, t = now(), n = 0, dup = 0;
     cs.forEach(function (c) {
       var d = digits(c.phone).slice(-10), e = (c.email || '').toLowerCase();
       if (s.rows.some(function (r) { return !r.deleted && r.kind === k && ((d && digits(r.phone).slice(-10) === d) || (e && (r.email || '').toLowerCase() === e)); })) { dup++; return; }
-      s.rows.push({ id: newId(), kind: k, name: c.name || '', phone: c.phone || '', email: c.email || '', address: c.address || '', notes: c.notes || '', source: 'import', created_at: t, updated_at: t, deleted: false, dirty: 1 }); n++;
+      s.rows.push(fit({ id: newId(), kind: k, name: c.name, phone: c.phone, email: c.email, address: c.address, notes: c.notes, source: 'import', created_at: t, updated_at: t, deleted: false, dirty: 1 })); n++;
     });
     save(); if (k !== sec) setSec(k); else pcRender(); pcLay(null); pcSyncSoon();
     toast(n ? 'Added ' + n + ' ' + (n === 1 ? SN[k][2] : SN[k][1].toLowerCase()) + (dup ? ' (' + dup + ' already here)' : '') : 'Already in your ' + SN[k][1].toLowerCase());
   }
   /* vCard 2.1 / 3.0 / 4.0 (what iPhone, iPad and Android export): FN or N, the first TEL, EMAIL and ADR, NOTE */
   function parseVcf(txt) {
-    var out = [], cur = null, lines = String(txt || '').replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').replace(/=\n/g, '').split('\n');
+    var out = [], cur = null, raw = String(txt || '').replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n'), lines = [];
+    for (var i = 0; i < raw.length; i++) { var ln = raw[i];   /* quoted-printable soft breaks ("=" at the end), only on those lines */
+      if (/ENCODING=QUOTED-PRINTABLE/i.test(ln.split(':')[0])) while (/=$/.test(ln) && i + 1 < raw.length) ln = ln.slice(0, -1) + raw[++i];
+      lines.push(ln); }
     var un = function (v) { return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); };
     lines.forEach(function (ln) {
       var i = ln.indexOf(':'); if (i < 0) return; var head = ln.slice(0, i), val = ln.slice(i + 1), key = head.split(';')[0].replace(/^item\d+\./i, '').toUpperCase();
@@ -522,7 +527,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       if (key === 'END') { if (!cur.name) cur.name = cur.n; delete cur.n; out.push(cur); cur = null; return; }
       if (key === 'FN' && !cur.name) cur.name = un(val).trim();
       else if (key === 'N' && !cur.n) { var p = val.split(';').map(un); cur.n = [p[3], p[1], p[2], p[0], p[4]].filter(Boolean).join(' ').trim(); }
-      else if (key === 'TEL' && !cur.phone) cur.phone = val.replace(/^tel:/i, '').trim();
+      else if (key === 'TEL' && !cur.phone) cur.phone = val.replace(/^tel:/i, '').replace(/[;,]?\s*(ext|x)\b.*$/i, '').trim();
       else if (key === 'EMAIL' && !cur.email) cur.email = val.trim();
       else if (key === 'ADR' && !cur.address) { var a = val.split(';').map(un).map(function (x) { return x.replace(/\n/g, ' ').trim(); }); cur.address = [[a[0], a[1], a[2]].filter(Boolean).join(' '), a[3], [a[4], a[5]].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
       else if (key === 'NOTE' && !cur.notes) cur.notes = un(val).trim();
@@ -536,28 +541,38 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
 
   /* ---- sync with the account: send this device's changes, then take what changed elsewhere (the newer edit wins) ---- */
   var syncing = 0, syncAgain = 0, syncOff = 0, syncT = 0;
+  var ms = function (t) { return Date.parse(t || '') || 0; };   /* compare times as numbers: the device writes Z, the server +00:00 */
   function pcSyncSoon() { clearTimeout(syncT); syncT = setTimeout(pcSync, 900); }
   function pcSync() {
     var D = window.SHPData; if (syncOff || !D || !D.contactsPull || !D.me || !D.me()) return;
     if (syncing) { syncAgain = 1; return; } syncing = 1;
-    var s = S(), u = storeU, dirty = s.rows.filter(function (r) { return r.dirty; }), sent = {};
+    var s = S(), u = storeU, dirty = s.rows.filter(function (r) { return r.dirty; }).map(fit), sent = {}, ch = 0;
     dirty.forEach(function (r) { sent[r.id] = r.updated_at; });
+    var mine = function () { return uid() === u && store === s; };   /* still the same account and the same copy (another tab may have written one) */
+    var keep = function () { if (mine()) lput('shpc_pc_' + u, s); };
     var fin = function () { syncing = 0; if (syncAgain) { syncAgain = 0; pcSyncSoon(); } };
-    (dirty.length ? D.contactsPush(dirty) : Promise.resolve(null)).then(function () {
-      if (storeU !== u) return null; dirty.forEach(function (r) { if (r.updated_at === sent[r.id]) delete r.dirty; }); save();
-      return D.contactsPull(s.cur);
-    }).then(function (rows) {
-      if (!rows || storeU !== u) return; var by = {}, ch = 0; s.rows.forEach(function (r) { by[r.id] = r; });
+    /* pull from a little before the last row seen: a slow write can land with an earlier time after the last pull; seeing a row twice is harmless */
+    var pull = function (since, pages) { return D.contactsPull(since).then(function (rows) {
+      if (!rows || !mine()) return; var by = {}; s.rows.forEach(function (r) { by[r.id] = r; });
       rows.forEach(function (x) {
-        if (!s.cur || x.synced_at > s.cur) s.cur = x.synced_at;
-        var l = by[x.id]; if (l && l.dirty && (l.updated_at || '') > (x.updated_at || '')) return;   /* this device's newer edit is still on its way up */
+        if (!s.cur || ms(x.synced_at) > ms(s.cur)) s.cur = x.synced_at;
+        var l = by[x.id]; if (l && l.dirty && ms(l.updated_at) > ms(x.updated_at)) return;   /* this device's newer edit is still on its way up */
+        if (l && !l.dirty && ms(l.updated_at) > ms(x.updated_at)) return;
         var n = { id: x.id, kind: x.kind, name: x.name || '', phone: x.phone || '', email: x.email || '', address: x.address || '', notes: x.notes || '', source: x.source || 'manual', ext_id: x.ext_id || null, deleted: !!x.deleted, created_at: x.created_at, updated_at: x.updated_at };
-        if (l) { if (JSON.stringify(Object.assign({}, l, { dirty: undefined })) !== JSON.stringify(Object.assign({}, l, n, { dirty: undefined }))) { Object.assign(l, n); delete l.dirty; ch = 1; } } else if (!n.deleted) { s.rows.push(n); by[n.id] = n; ch = 1; }
+        if (l) { var same = Object.keys(n).every(function (k) { return k === 'updated_at' || k === 'created_at' ? ms(l[k]) === ms(n[k]) : l[k] === n[k]; }); if (!same || l.dirty) { Object.assign(l, n); delete l.dirty; ch = 1; } }
+        else if (!n.deleted) { s.rows.push(n); by[n.id] = n; ch = 1; }
       });
+      if (rows.length >= 1000 && pages < 20) return pull(rows[rows.length - 1].synced_at, pages + 1);   /* a new device with many contacts: keep going */
+    }); };
+    (dirty.length ? D.contactsPush(dirty) : Promise.resolve(null)).then(function () {
+      if (!mine()) return null; s.rows.forEach(function (r) { if (r.dirty && sent[r.id] && r.updated_at === sent[r.id]) delete r.dirty; }); keep();
+      return pull(s.cur ? new Date(ms(s.cur) - 15000).toISOString() : null, 0);
+    }).then(function () {
+      if (!mine()) return; var n0 = s.rows.length;
       s.rows = s.rows.filter(function (r) { return !(r.deleted && !r.dirty); });   /* removed everywhere: let it go */
-      save(); if (ch && el.classList.contains('on')) pcRender();
+      if (s.rows.length !== n0) ch = 1; keep(); if (ch && el.classList.contains('on')) pcRender();
     }).then(fin, function (e) {
-      if (e && /personal_contacts|relation|404|PGRST205/i.test(e.message || '')) syncOff = 1;   /* the database isn't updated yet: this device keeps them */
+      if (e && /PGRST205|42P01|does not exist|Could not find the table/i.test(e.message || '')) syncOff = 1;   /* the database isn't updated yet: this device keeps them, and tries again next visit */
       fin();
     });
   }

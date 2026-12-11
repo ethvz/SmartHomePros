@@ -744,6 +744,7 @@ create table if not exists public.personal_contacts (
 create index if not exists personal_contacts_owner_synced on public.personal_contacts (owner, synced_at);
 create or replace function public.shp_pc_stamp() returns trigger language plpgsql set search_path = public as $$
 begin
+  if tg_op = 'UPDATE' and new.updated_at < old.updated_at then return null; end if;   -- an older edit arriving late never replaces a newer one
   new.synced_at := clock_timestamp();
   if tg_op = 'UPDATE' then new.owner := old.owner; new.created_at := old.created_at; end if;
   return new;
@@ -751,7 +752,7 @@ end $$;
 drop trigger if exists personal_contacts_stamp on public.personal_contacts;
 create trigger personal_contacts_stamp before insert or update on public.personal_contacts for each row execute function public.shp_pc_stamp();
 alter table public.personal_contacts enable row level security;
-revoke all on public.personal_contacts from anon;
+revoke all on public.personal_contacts from anon, authenticated;   -- no deleting: removing one keeps a row with deleted = true
 grant select, insert, update on public.personal_contacts to authenticated;
 drop policy if exists "own contacts" on public.personal_contacts;
 create policy "own contacts" on public.personal_contacts for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());

@@ -151,7 +151,7 @@
 .pc-tools { flex: none; display: flex; gap: 8px; }
 .pc-tb { height: 46px; min-width: 46px; padding: 0 15px 0 12px; border: 0; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; transition: background .2s, transform .15s cubic-bezier(.2,.8,.2,1); }
 .pc-tb:active { transform: scale(.95); background: rgba(255,255,255,.14); transition-duration: .08s; }
-@media (max-width: 699px) { .pc-tb { padding: 0; } .pc-tb span { display: none; } }
+@media (max-width: 699px) { .pc-tools { gap: 6px; } .pc-tb { padding: 0 11px 0 9px; gap: 5px; font-size: 14px; } }
 
 /* the list: one card per person (the Corporate cards' look), tap a card to open it */
 .pc-gr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -164,12 +164,14 @@
 .pc-c.k-prospect .pc-av { background: rgb(var(--y)); } .pc-c.k-recruit .pc-av { background: rgba(255,255,255,.9); }
 .pc-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pc-nm b { display: flex; align-items: center; gap: 7px; font-size: 17.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-nm em { flex: none; font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 8px; color: #000; background: rgb(var(--g)); }
+.pc-nm em { flex: none; display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 8px 2px 6px; border-radius: 8px; color: #000; background: rgb(var(--g)); }
+.pc-nm em svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .pc-nm small { font-size: 13.5px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-h > svg { width: 18px; height: 18px; flex: none; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pc-nt { margin: 0 4px 10px; font-size: 13.5px; line-height: 1.35; color: rgba(255,255,255,.6); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: pre-line; }
 .pc-c .mc-bs { margin-top: 4px; }
-.pc-c .mc-b.pc-map { flex: 0 0 46px; padding: 0; } .pc-c .mc-b.pc-map span { display: none; }   /* Map: the icon says it, so Call / Text / Email keep their words */
+.pc-c .mc-b.pc-map { flex: 0 0 46px; padding: 0; } .pc-c .mc-b.pc-map span { display: none; }
+.pc-c .mc-b.pc-off { opacity: .22; pointer-events: none; }   /* a spot this contact has nothing for: kept, dimmed, so the others never move */   /* Map: the icon says it, so Call / Text / Email keep their words */
 /* nobody here yet */
 .pc-emp { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(28px, 7vh, 70px) 16px 24px; }
 .pc-emp[hidden] { display: none; }
@@ -203,9 +205,9 @@
 .pc-kind button { height: 46px; padding: 0 4px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
 .pc-kind button:active { transform: scale(.96); }
 .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
-.pc-fill, .pc-loc { height: 48px; padding: 0 16px; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-size: 15.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; transition: background .2s, transform .15s; }
-.pc-fill svg, .pc-loc svg { color: rgb(var(--g)); }
-.pc-fill:active, .pc-loc:active { transform: scale(.98); background: rgba(255,255,255,.13); }
+.pc-fill, .pc-loc { height: 48px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-size: 15.5px; font-weight: 600; color: rgb(var(--g)); background: rgba(var(--g), .13); cursor: pointer; transition: background .2s, transform .15s; }
+.pc-fill:active, .pc-loc:active { transform: scale(.98); background: rgba(var(--g), .24); }
+.pc-loc { align-self: flex-start; width: auto !important; margin-left: 0 !important; }
 .pc-loc { margin-top: -6px; }
 .pc-loc.busy { cursor: progress; }
 .pc-loc.busy svg { animation: pcPulse 1s ease-in-out infinite; }
@@ -229,7 +231,8 @@
 .pc-del.arm { color: #fff; background: rgb(225,60,45); }
 /* your text message: insert chips and a preview bubble */
 .pc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
-.pc-chips button { height: 40px; padding: 0 14px; border: 0; border-radius: 20px; font: inherit; font-size: 14px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); cursor: pointer; }
+.pc-chips button { height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 14px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); cursor: pointer; }
+.pc-chips button svg { width: 15px; height: 15px; fill: none; stroke: rgb(var(--g)); stroke-width: 2.6; stroke-linecap: round; }
 .pc-chips button b { color: rgb(var(--g)); font-weight: 700; margin-right: 4px; }
 .pc-chips button:active { background: rgba(255,255,255,.14); }
 .pc-pv { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -248,14 +251,15 @@
 /* Light look (Settings > Dashboard look) */
 html.lt .pc-sec { background: rgba(14,18,22,.049); }
 html.lt .pc-sec button { color: rgba(14,18,22,.7); } html.lt .pc-sec button[aria-selected="true"] { color: #000; }
-html.lt .pc-tb, html.lt .pc-fill, html.lt .pc-loc, html.lt .pc-alt { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
+html.lt .pc-fill, html.lt .pc-loc { color: rgb(0,150,118); }
+html.lt .pc-tb, html.lt .pc-alt { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
 html.lt .pc-c { background: rgba(14,18,22,.04); } html.lt .pc-c:active:not(:has(a:active)) { background: rgba(14,18,22,.07); }
 html.lt .pc-h { color: rgb(14,18,22); } html.lt .pc-nm small, html.lt .pc-nt, html.lt .pc-emp p, html.lt .pc-tip { color: rgba(14,18,22,.58); }
 html.lt .pc-h > svg { stroke: rgba(14,18,22,.4); }
 html.lt .pc-c.k-recruit .pc-av { background: rgba(14,18,22,.12); }
 html.lt .pc-ei.k-recruit { background: rgba(14,18,22,.07); } html.lt .pc-ei.k-recruit svg { stroke: rgb(14,18,22); }
 html.lt .pc-lay { color: rgb(14,18,22); background: rgb(248,249,251); }
-html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-fill svg, html.lt .pc-loc svg, html.lt .pc-chips button b { color: rgb(0,150,118); }
+html.lt .pc-bk, html.lt .pc-rst, html.lt .pc-chips button b { color: rgb(0,150,118); }
 html.lt .pc-kind button { color: rgba(14,18,22,.75); background: rgba(14,18,22,.07); } html.lt .pc-kind button[aria-checked="true"] { color: #000; background: rgb(var(--g)); }
 html.lt .pc-fl > span, html.lt .pc-pv small { color: rgba(14,18,22,.6); }
 html.lt .pc-fl :is(input, textarea) { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pc-fl :is(input, textarea):focus { background: rgba(14,18,22,.1); }

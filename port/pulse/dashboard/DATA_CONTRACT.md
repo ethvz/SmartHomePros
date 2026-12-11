@@ -281,13 +281,15 @@ Managers, admins and owners do not see other people's contacts.
 
 The page keeps its own copy on the device (`connect/contacts.js`, works offline) and syncs both ways:
 
-**`pcPull(since)`** → the current user's rows, oldest `synced_at` first, at most 1000, only `synced_at > since` (or all of
+**`pcPull(since)`** → the current user's rows, oldest `synced_at` first (the page asks from a few seconds before the last
+row it saw, so a row written slowly is not missed), at most 1000, only `synced_at > since` (or all of
 them when `since` is null). Include rows with `deleted = true` so other devices remove them too.
 
 **`pcPush(rows)`** → upsert by `id` (the device makes the id, a UUID). For each row:
 - `owner` is always the current user. A row whose `id` belongs to someone else is refused, not overwritten.
 - `kind` is `customer`, `prospect` or `recruit`; `source` is `manual`, `import` or `sale`.
-- Keep `updated_at` as sent (the device's edit time: the page lets the newer edit win). Set `synced_at` to the server's
+- Keep `updated_at` as sent (the device's edit time). The newer edit wins: when the stored row's `updated_at` is later than
+  the one sent, skip that row (no error). Set `synced_at` to the server's
   own now on every insert and update. Never change `owner` or `created_at` on an update.
 - Lengths: name 120, phone 40, email 200, address 300, notes 4000, ext_id 80.
 
