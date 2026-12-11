@@ -10,27 +10,27 @@
 
 .mc { position: fixed; inset: 0; z-index: 45; visibility: hidden; pointer-events: none; transition: visibility 0s .5s; }
 .mc.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.mc-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .35s; touch-action: none; }
+.mc-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .35s; touch-action: none; }
 .mc.on .mc-scrim { opacity: 1; }
-.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(17,17,17,.95); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform; }
-/* phones: full screen, rises from the bottom */
-.mc-pn { inset: 0; transform: translate3d(0, 104%, 0); transition: transform .48s cubic-bezier(.2,.8,.2,1); }
+/* a Tool: a card over the open page on every screen, smaller than the screen so the page shows around it (--tlm, index.html); X top
+   right, a tap on the scrim around it closes it. Phones: it rises from the bottom; iPads: it floats up */
+.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(17,17,17,.97); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform;
+  inset: max(var(--tlm, 12px), calc(env(safe-area-inset-top) + 8px)) calc(env(safe-area-inset-right) + var(--tlm, 12px)) max(var(--tlm, 12px), calc(env(safe-area-inset-bottom) + 8px)) calc(env(safe-area-inset-left) + var(--tlm, 12px));
+  max-width: 1180px; margin: 0 auto; border-radius: clamp(22px, 3vmin, 32px); transform: translate3d(0, 104%, 0); transition: transform .48s cubic-bezier(.2,.8,.2,1); }
 .mc.on .mc-pn { transform: none; }
-/* iPads / wide screens: big floating card with margins, like Settings */
 @media (min-width: 700px) and (min-height: 560px) {
-  .mc-pn { inset: calc(env(safe-area-inset-top) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-right) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-bottom) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-left) + clamp(16px, 3.4vmin, 40px));
-    max-width: 1180px; margin: 0 auto; border-radius: clamp(24px, 3.6vmin, 36px); background: rgba(17,17,17,.85); transform: translate3d(0, 40px, 0) scale(.97); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .mc-pn { transform: translate3d(0, 40px, 0) scale(.97); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   .mc.on .mc-pn { opacity: 1; }
 }
 
-.mc-hd { flex: none; position: relative; padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) 10px calc(env(safe-area-inset-left) + 16px); touch-action: none; }
+.mc-hd { flex: none; position: relative; padding: 18px 16px 10px; touch-action: none; }
 @media (min-width: 700px) and (min-height: 560px) { .mc-hd { padding: clamp(18px, 3vmin, 28px) clamp(18px, 3vmin, 30px) 12px; } }
-.mc-grab { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 5px); width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.mc-grab { position: absolute; left: 50%; top: 7px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(255,255,255,.22); }
 @media (min-width: 700px) and (min-height: 560px) { .mc-grab { top: 8px; } }
 .mc-top { display: flex; align-items: center; gap: 10px; }
 .mc-top h2 { margin: 0 auto 0 0; min-width: 0; font-size: clamp(26px, 4vmin, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
 .mc-top h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.45); }
-@media (max-width: 380px) { .mc-top h2 small { display: none; } }
+@media (max-width: 440px) { .mc-top h2 small { display: none; } }   /* (a phone's card: the count would run under Save all) */
 .mc-all { flex: none; height: 44px; padding: 0 16px 0 13px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #000; text-decoration: none; background: rgb(var(--g)); box-shadow: 0 6px 18px -6px rgba(var(--g), .6); transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
 .mc-all svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mc-all:active { transform: scale(.95); transition-duration: .08s; }
@@ -60,7 +60,7 @@
 .mc-th { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 10px; background: rgb(var(--g)); transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1); }
 @media (min-width: 700px) { .mc-bar { display: flex; gap: 10px; } .mc-q { flex: 1; } .mc-hd { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: end; } .mc-top { grid-column: 1 / -1; } .mc-f { margin-top: 14px; width: 330px; } }
 
-.mc-ls { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px); scrollbar-width: none; } 
+.mc-ls { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 16px 20px; scrollbar-width: none; } 
 .mc-ls::-webkit-scrollbar { display: none; }
 @media (min-width: 700px) and (min-height: 560px) { .mc-ls { padding: 6px clamp(18px, 3vmin, 30px) clamp(18px, 3vmin, 30px); } }
 .mc-gr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }

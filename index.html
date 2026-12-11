@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
-<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var pq=(location.search.match(/[?&]pg=(calls|cal|forum)\b/)||[])[1],o=d.querySelector(pq?{calls:'.shpn-rcon',cal:'.shpn-rcal',forum:'.shpn-rfm'}[pq]:'.shpn-rhome');if(o)o.classList.add(pq?'shpn-rlit':'shpn-ron');if(pq)h.classList.add('shp-pgld');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script>
+<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script>
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
@@ -71,8 +71,8 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=5">
-<link rel="stylesheet" href="connect/forum.css?v=5">
+<link rel="stylesheet" href="connect/contacts.css?v=6">
+<link rel="stylesheet" href="connect/forum.css?v=6">
 <link rel="stylesheet" href="connect/doors.css?v=5">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
@@ -1172,19 +1172,16 @@ html.shpn-railon .srch { padding-left: var(--shpn-rx, 0px); }
 .brand .annp { display: none !important; }
 .brand .hbm, html.hc-shp .brand .hbm { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .brand .hbm svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-/* ---- full pages (calendar): the enlarge panel at full screen, a back arrow top left ---- */
-.wov.page { padding: 0; }
-.wov.page .scrim { background: rgba(10,10,10,.82); }
-.wov.page .wp { width: 100%; height: 100%; max-height: none; border-radius: 0; background: rgba(17,17,17,.97); box-shadow: none; }
-.wov.page .wb { flex: 1; padding: calc(var(--sat) + clamp(14px, 2.4vmin, 24px)) calc(var(--sar) + var(--pad)) calc(var(--sab) + 24px) calc(var(--sal) + var(--pad)); }
-.wov.page .wx { max-width: 1180px; margin: 0 auto; width: 100%; min-width: 0; box-sizing: border-box; }   /* never wider than the screen (a phone's calendar pushed Day / Week / Month off the side) */
-.wov.page .x { top: calc(var(--sat) + clamp(14px, 2.4vmin, 24px)); right: calc(var(--sar) + var(--pad)); }
-html.shpn-railon .wov.page .wb { padding-left: calc(var(--shpn-rx, 0px) + var(--pad)); }
-/* the full calendar's close stays clear of the iPhone's clock (upright) and notch (sideways): the calendar's own close rules above are stronger than .wov.page .x */
-.wov.page .wp:has(.wb > .wx > .calhd:first-child) .x { top: calc(var(--sat) + clamp(14px, 2.4vmin, 24px) + 3px); right: calc(var(--sar) + var(--pad)); }
-@media (orientation: landscape) and (max-height: 500px) { .wov.page .wp:has(.wb > .wx > .calv) .x { top: calc(var(--sat) + 10px); right: calc(var(--sar) + 12px); }
-  .wov.page .wb:has(> .wx > .calv) { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px); } }
-.wov.page .wx > h2:first-child, .wov.page .wx > .calhd:first-child h2 { font-size: clamp(28px, 4.2vmin, 40px); }
+/* ---- Tools (Calendar here; Contacts, Forum and the Door counter in their own files): a card over the open page, smaller than the
+   screen so the page or app shows around it (--tlm), the X top right, a tap on the dimmed edge closes it ---- */
+:root { --tlm: clamp(10px, 3.6vmin, 40px); }
+.wov.tool { padding: max(var(--tlm), calc(var(--sat) + 8px)) calc(var(--sar) + var(--tlm)) max(var(--tlm), calc(var(--sab) + 8px)) calc(var(--sal) + var(--tlm)); }
+.wov.tool .wp { width: min(1180px, 100%); height: 100%; max-height: none; }
+.wov.tool .wb { flex: 1; }
+.wov.tool .wx { width: 100%; min-width: 0; box-sizing: border-box; }   /* never wider than the card (a phone's calendar pushed Day / Week / Month off the side) */
+.wov.tool .wx > h2:first-child, .wov.tool .wx > .calhd:first-child h2 { font-size: clamp(26px, 4vmin, 36px); }
+:is(.wov.tool, .wov[data-k="doors"]) .scrim { background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+html.lt :is(.wov.tool, .wov[data-k="doors"]) .scrim { background: rgba(10,14,18,.35); }
 
 /* ---- Video library: every video in Fast Pitch and Fast Recruit, filtered by app and kind ---- */
 .vlib { position: fixed; inset: 0; z-index: 46; visibility: hidden; transition: visibility 0s .45s; }
@@ -1705,8 +1702,6 @@ html.lt .annx .axh svg { fill: none; stroke: rgba(14,18,22,.6); }
 html.lt .annx .axh small { color: rgba(14,18,22,.5); }
 html.lt .brand .hbm, html.lt.hc-shp .brand .hbm { background: none !important; box-shadow: none !important; }
 html.lt .brand .hbm svg { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-html.lt .wov.page .scrim { background: rgba(10,14,18,.35); }
-html.lt .wov.page .wp { background: rgb(255,255,255); box-shadow: none; }
 html.lt .vlib .pn { background: rgb(255,255,255); }
 html.lt .vlib .cnt { color: #000; background: rgb(var(--g)); }
 html.lt .vlib .x { background: rgba(14,18,22,.084); }
@@ -2090,7 +2085,7 @@ html.lt body .wov .wb > .wx > .calv, html.lt body .wov .calv { background: #fff;
 html.lt body .wov .call { background: #fff; box-shadow: var(--lt-card); }
 html.lt body .sheet .grp { background: #fff; box-shadow: var(--lt-card); }
 /* pages and sheets: the light grey page */
-html.lt body .wov .wp, html.lt body .wov.page .wp { background: #f2f4f7; }
+html.lt body .wov .wp { background: #f2f4f7; }
 html.lt body .wov .wp { box-shadow: var(--lt-pop); }
 html.lt body .sheet .panel { background: #f2f4f7; box-shadow: var(--lt-pop); }
 /* pop-ups: white */
@@ -2139,7 +2134,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=baf919c3">
+<link rel="stylesheet" href="nav/shpnav.css?v=4e9c9be8">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=32">
 </head>
 <body>
@@ -3442,13 +3437,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function sheet(on) { try { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(on); } catch (e) {} }
   function tfm(a, b) { return 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')'; }
   function seen(a) { return a.width && a.bottom > 0 && a.top < innerHeight; }
-  var PAGES = { cal: 1 };   // widgets that are a window onto a full page of their own (who to call -> the contacts directory)
+  var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
-    wov.classList.toggle('page', !!PAGES[k]);
+    wov.classList.toggle('tool', !!PAGES[k]);
     if (!PAGES[k] && el.dataset.sz === 'xl' && !/[?&]embed=/.test(location.search)) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   /* already full size: just go to it */
     var wx = $(':scope > .wx', el); if (!wx) return;
     cur = { el: el, wx: wx, from: document.activeElement };
@@ -3539,16 +3534,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=4" defer></script>
+<script src="connect/contacts.js?v=5" defer></script>
 <script src="connect/search.js?v=6" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=61" defer></script>
+<script src="connect/whatsnew.js?v=62" defer></script>
 <script src="connect/poc/shp-data.js?v=33" defer></script>
-<script src="connect/poc/shp-poc.js?v=54" defer></script>
-<script src="connect/forum.js?v=5" defer></script>
+<script src="connect/poc/shp-poc.js?v=55" defer></script>
+<script src="connect/forum.js?v=6" defer></script>
 <script src="connect/doors.js?v=5" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=baf919c3" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=4e9c9be8" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
