@@ -202,3 +202,7 @@ html.lt .dt-hd em { color: rgb(0,150,118); }
 /* iPad Safari did not centre the icons in these round buttons with grid alone: flex plus an auto margin on the icon does */
 .dt-pb, .dt-back, .dt-rm { display: flex; align-items: center; justify-content: center; padding: 0; }
 .dt-pb svg, .dt-back svg, .dt-rm svg { display: block; flex: none; margin: auto; }
+/* minimize: a round button beside the panel's X (same look), shrinks the counter to the floating pill (nav/shpnav.js) */
+.dt-min { flex: none; width: 44px; height: 44px; margin-left: 8px; border: 0; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.dt-min:active { transform: scale(.9); background: rgba(255, 255, 255, .2); }
+.dt-min svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }

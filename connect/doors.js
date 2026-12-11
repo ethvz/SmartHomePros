@@ -32,7 +32,7 @@
   var IX = {
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>'
   };
   function sv(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IX[k] + '</svg>'; }
 
@@ -121,7 +121,8 @@
     if (/^goal:/.test(mode)) return goalV(mode.split(':')[1]);
     if (/^set:/.test(mode)) return setV(mode.split(':')[1]);
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
-    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button></h2>';
+    var h = '<h2>Door counter <small>Today</small><button type="button" class="dt-hb" data-dt="hist">' + sv('cal') + 'Past days</button>' +
+      (window.SHPNav && SHPNav.doorsMin ? '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small pill">' + sv('min') + '</button>' : '') + '</h2>';
     h += '<div class="dt-big">' +
       '<div class="dt-tile"><button type="button" class="dt-rb" data-dt="set:doors" aria-label="Change today\u2019s doors knocked">' + ring(dn, gd, 'g', 1) + '</button><span class="tx"><b>Doors knocked</b><span class="dt-gls"><button type="button" class="dt-gl" data-dt="set:doors">Set count' + sv('pen') + '</button><button type="button" class="dt-gl" data-dt="goal:doors">Goal ' + gd + sv('pen') + '</button></span></span>' +
       '<span class="dt-pm"><button type="button" class="dt-pb" data-dt="m:knock" aria-label="One less door"' + (d.s.knocked ? '' : ' disabled') + '>' + sv('minus') + '</button><button type="button" class="dt-kn dt-knb" data-dt="s:knocked" data-hold aria-label="Log a knock">' + sv('plus') + '<span>Knock</span></button></span></div>' +
@@ -261,6 +262,8 @@
       case 'goal': if (inFace) open('goal:' + v[1]); else { mode = 'goal:' + v[1]; paint(); } break;
       case 'hist': hSel = null; if (inFace) open('hist'); else { mode = 'hist'; paint(); } break;
       case 'main': mode = 'main'; paint(); break;
+      /* minimize (Ethan, Dec 11 2026): the counter becomes a small pill floating over every app (nav/shpnav.js pillMake) */
+      case 'min': if (window.shpcWidget) shpcWidget.close(); if (window.SHPNav && SHPNav.doorsMin) SHPNav.doorsMin(); break;
       case 'day': var ds = $('.dt-days', wx); keepX = ds ? ds.scrollLeft : null; hSel = v[1]; paint(); break;
       case 'edit': editing = !editing; paint(); break;
       case 'rm': var rr = b.closest('.dt-row'), id = v[1]; if (rr && rr.animate) rr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200 }).onfinish = function () { D.rows = D.rows.filter(function (r) { return r.id !== id; }); save(true); paint(); }; break;
@@ -289,6 +292,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   addEventListener('storage', function (e) { if (e.key === 'shpd_sb' || e.key === KEY()) { load(); paint(); } });
   setInterval(function () { if (dk() !== today) { today = dk(); paint(); } }, 60e3);
-  window.shpcDoors = { open: open, data: function () { return D; } };
+  window.shpcDoors = { open: open, data: function () { return D; }, reload: function () { load(); paint(); } };
   load(); paint(); setTimeout(function () { pull(true); }, 1200);
 })();

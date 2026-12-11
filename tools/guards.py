@@ -144,6 +144,40 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
       return q().querySelector('.on') && q().querySelector('.on').dataset.dt === b.dataset.dt ? null : 'the tapped day was not chosen'; }""")
 
 
+@guard()
+def door_counter_minimize_pill(page):
+    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake).
+    It must close the counter, show the pill inside the open part of the screen (never over the side bar), log a knock with a
+    tap, tuck away at the right edge leaving a tab when dragged there, come back on a tap of the tab, and go away with X."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); window.shpcDoors && shpcDoors.open(); }"); page.wait_for_timeout(900)
+    if not page.query_selector('.wov.on .dt-min'): return 'no minimize button in the open counter'
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(900)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no pill after minimize';
+      if (document.querySelector('.wov.on')) return 'the counter stayed open';
+      const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
+      if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
+      for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      return null; }""")
+    if r: return r
+    n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
+    page.click('.shpn-dpk'); page.wait_for_timeout(300)
+    r = page.evaluate("""(n0) => { const n = +document.querySelector('.shpn-dpk b').textContent; if (n !== n0 + 1) return 'a tap on the pill did not log a knock (' + n0 + ' -> ' + n + ')';
+      const D = shpcDoors.data(), d = new Date(), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return D.days[k] && D.days[k].s.knocked === n ? null : 'the Dashboard counter did not get the knock'; }""", n0)
+    if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); vw = page.viewport_size['width']
+    page.mouse.move(g['x'] + 10, g['y'] + 20); page.mouse.down(); page.mouse.move(g['x'] - 60, g['y'] - 40, steps=6); page.mouse.move(vw + 40, g['y'] - 40, steps=10); page.mouse.up(); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkr')) return 'dragged past the right edge, the pill did not tuck away';
+      const t = p.querySelector('.shpn-dpt').getBoundingClientRect(); return t.width >= 20 && t.right <= innerWidth + 1 && t.left >= innerWidth - 40 ? null : 'no tab at the right edge ' + JSON.stringify(t); }""")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(700)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); const b = p.getBoundingClientRect(); return !p.classList.contains('dk') && b.right <= innerWidth ? null : 'a tap on the tab did not bring the pill back'; }")
+    if r: return r
+    page.click('.shpn-dpx'); page.wait_for_timeout(500)
+    return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
+
+
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
 @guard('ipad ipad-portrait duo')
