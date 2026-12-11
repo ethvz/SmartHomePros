@@ -371,6 +371,33 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad')
+def highlights_pictures_stay_in_their_section(page):
+    """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
+    background) over the Overview, hiding half the headline and the toggles. The Highlights photos are enlarged and nudged up past
+    their section's top (saved layout edits) and the section let them spill into the one above while scrolling; Doorbell and Indoor
+    Camera Highlights did the same. No Highlights picture may show more than the 36px gap above or below its own section."""
+    out = []
+    for where in ('ocp', 'dbcp', 'icp'):
+        pitch(page, where, 3000)
+        r = page.evaluate(r"""async () => { const l = document.querySelector('.page.on .lpage'); if (!l) return 'page did not open';
+          const sec = [...l.children].find(s => s.classList.contains('dbm') && !s.hidden); if (!sec) return 'no Highlights section';
+          l.style.scrollBehavior = 'auto'; l.scrollTop = sec.offsetTop - 36; await new Promise(r => setTimeout(r, 1200));
+          const op = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (+c.opacity < .05 || c.visibility === 'hidden' || c.display === 'none') return false; } return true; };
+          const spill = () => { const R = sec.getBoundingClientRect(), k = R.height / sec.offsetHeight, cs = getComputedStyle(sec);
+            const cp = /inset\((-?[\d.]+)px/.exec(cs.clipPath || cs.webkitClipPath || ''), lim = cs.overflowY !== 'visible' ? 0 : cp ? -parseFloat(cp[1]) * k : 1e9;
+            for (const el of sec.querySelectorAll('img,video,canvas')) { const q = el.getBoundingClientRect(); if (q.width < 4 || q.height < 4 || !op(el)) continue;
+              let t = q.top, b = q.bottom; for (let a = el.parentElement; a && a !== sec; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowY !== 'visible') { const z = a.getBoundingClientRect(); t = Math.max(t, z.top); b = Math.min(b, z.bottom); } }
+              if (b <= t) continue; const up = Math.min(R.top - t, lim), dn = Math.min(b - R.bottom, lim);
+              if (up > 40 || dn > 40) return (el.dataset.im || el.dataset.fv || el.id || el.tagName) + (up > 40 ? ' shows ' + Math.round(up) + 'px above' : ' shows ' + Math.round(dn) + 'px below'); }
+            return null; };
+          const bs = [...sec.querySelectorAll('.dbm-list button')]; let m = spill(); if (m) return m;
+          for (const b of bs) { b.click(); await new Promise(r => setTimeout(r, 700)); m = spill(); if (m) return b.textContent.trim() + ': ' + m; }
+          return null; }""")
+        if r: out.append(where + ' Highlights: ' + r + ' its section')
+    return '; '.join(out) or None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

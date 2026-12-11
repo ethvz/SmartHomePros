@@ -185,7 +185,7 @@ html.pp #ocScroll .ocm-card{left:0!important;width:600px!important;top:var(--mt)
 html.pp #ocScroll .ocm.solo .ocm-card,html.pp #ocScroll .ocm.bleed .ocm-card{height:var(--mh)!important;-webkit-mask-image:none!important;mask-image:none!important}
 html.pp #ocScroll .ocm-card img{left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%!important;padding:0!important;translate:none!important;scale:none!important}
 html.pp #ocScroll .ocm.bleed .ocm-card img.bleedim{object-fit:cover!important}
-html.pp #ocScroll .ocm-phone{left:20px!important;top:calc(var(--mt) + var(--mh) - var(--phh))!important;transform-origin:0 0;scale:var(--phs)}
+html.pp #ocScroll .ocm-phone{left:calc(300px - 460px * var(--phs))!important;top:calc(var(--mt) + var(--mh) - var(--phh))!important;transform-origin:0 0;scale:var(--phs)}
 html.pp #ocScroll .ocm-phone.port{left:calc(300px - 278px * var(--phs))!important;top:var(--mt)!important}
 html.pp #ocScroll .ocm-svw{left:0!important;right:auto!important;width:600px;top:var(--mt)!important;bottom:auto!important;height:calc(var(--mh) - var(--phh) + 30px);-webkit-mask-image:none!important;mask-image:none!important}
 html.pp #ocScroll .ocm-sv{left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
