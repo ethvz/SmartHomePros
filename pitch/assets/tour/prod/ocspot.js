@@ -44,11 +44,11 @@ export default H => {
     { const [z, y] = W2(uO + 26, vTg); s.lineTo(z, y); }
     for(let k=0;k<=24;k++){ const a = aE + (Math.PI - aE)*k/24; s.lineTo(Zi + Ri*Math.cos(a), Yi + Ri*Math.sin(a)); }
     s.lineTo(Tb, yTop); s.lineTo(dw, yTop); return s; };
-  // the plate runs the full height behind the camera: the mount's wall-plate layer (z 0-7) becomes the top of one long plate, its
-  // bottom corners square so its sides run straight on down into the bracket (side and front renders)
-  { const wp = g.userData.wallPlate; if(wp) wp.visible = false;
-    const s = H.rr4(77, 94.4, [10, 10, 0, 0], 0, (44 + yTop - 1)/2); s.holes.push(H.rr4(71, 87.5, [7, 7, 7, 7], 0, -2.75));
-    const p = ext(s, 6.85, 1, white); M.add(p); p.castShadow = p.receiveShadow = true; }
+  // (no separate plate behind the camera mount: the mount sits straight on the wall, as on the Outdoor Camera Pro.) The mount's
+  // white band runs square into the bracket here, so swap its rounded bottom corners for square ones
+  { const bd = g.userData.band; if(bd) bd.visible = false;
+    const s = rr4(77, 48, [3, 3, 0, 0], 0, -25.5); s.holes.push(rr4(74.6, 46.6, [1.8, 1.8, 0, 0], 0, -25.4));
+    const p = ext(s, 8.95, .3, white); p.position.z = .05; M.add(p); p.castShadow = p.receiveShadow = true; }
   { const j = ext(bShape(0), Wb, 1, white);                 // one solid plate, flat on the wall, full mount width
     j.geometry.rotateY(-Math.PI/2); j.geometry.translate(Wb/2, 0, 0); M.add(j); j.castShadow = j.receiveShadow = true; }
   // the tongue: a plate as wide as the band on the bar top, 1 mm proud, rounded front corners, stopping short of the front edge
