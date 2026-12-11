@@ -5318,17 +5318,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // The clip's first frame (poster, a_<hash>.webp: wide, tall) shows until it plays; only the clip on screen plays, the one
   // fading out stops, and every other clip lets go of its file. A clip that can't play (Low Power Mode, offline without the
   // download) just stays on that first frame.
-  const BGV = { 'opportunity': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
+  const BGV = { 'opportunity': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee', 'pro-highlights'], 'us-annual-salaries': ['0bc67f13fd56508ca65cd9b4079bd790', '49217c2a546fdc379ca12d1bd22f8a9e'], 'career-comparison': ['3d0911494f656d32486ea1b58742cd07', 'c075cd191fc957ad5043ecf8acfb0c85'], 'summer-jobs': ['94f9f4e2ccedc9cc43cc2efe4fc36f01', '26aafecf297ae2e630235ee5c5487e9d'],
     'hourly-comparison': ['b6129ebd10ac2d436de5a2ecf2474454', '2fefa95601b646a81aa41323fb94ebc2'], 'rookie-scenarios': ['25d082d9f9a515a3d59287f008700ad2', '763ac5d89dd70a7784d7f4dfdd7be024'], 'preseason-projections': ['1cc2d75f948ba02c6957d0f5bab00aa0', '25073170910ef8ca95651ea4f484c16b'], 'averages': ['23e284531ec3039e6a607c9fccd01c76', '1a5de751197a45f5a96e582dcee30a41'],
     'actual-earnings': ['8b598d58e5cb1c072cd9732f150d2026', 'e4f636c4e8f30e30a68bbb7b35b163a1'], 'six-streams': ['1702591a166e18731facd7e79f9aa918', 'e082b3dbab6c7bd652ebf7051b606004'], 'pay-scales': ['43a403df3e9a907ba6deef780eb548c0', '60f61bd6454bc8f5d46c51a6d1825066'], 'override-calculator': ['f0010e65ad3f5fecd0c39bf16fb5fdc9', 'e851045a30e99d8b994e6f27a9cf5c2f'],
-    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['289501e7caa1851f6dd453a3709eb92d', '0ac5d5762fd79cf9ff6ccd126b42a2ee'] };
+    'wealth-multiplier': ['ede6ad780648610dee979582e23a660f', 'e9c0acf01204e47703b05d4afe3c5311'], 'three-year-plan': ['daf7a36fb27a00a8ddbf1f6a9097d13a', 'da9ac9d4fe2135a55f310cb0c669b3ba'], 'positions': ['67de06457af190e170945ac459aca834', 'a6c448b79145c4c332ca4ac6d956b3b2'], 'pro-highlights': ['3a3ca7198c6bbb9684d5fd6c2384d0d9', '924bbd7e6150023e017a125f7d6ab37b', 'opportunity'] };
   const bgvSmall = () => PHONE || /iPhone/.test(navigator.userAgent);   // (the iPhone Duo opened shows the iPad layout on an iPhone's memory)
   function bgvSlot(cl, sec) {
     const k = sec.id.slice(4), pv = BGV[k]; if (!pv || !sec.closest('.layer[data-fn="Opportunity.dc.html"]')) return;
     const im = cl.querySelector('img[data-ppl]'); if (!im || !im.parentElement) return;
-    let tall = upright, u = 'vid_bg_' + k + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
+    const ck = pv[2] || k;   // (a section can play another section's clip: Opportunity and Pro Spotlight swapped theirs)
+    let tall = upright, u = 'vid_bg_' + ck + '_' + (tall ? 'p' : 'l') + (bgvSmall() ? 's' : '') + '.mp4';
     // (the claude.ai copy holds only the iPad wide and iPhone tall clips, for its size cap: the other kinds use those, cropped)
-    if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + k + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
+    if (window.PK_MAP && !window.PK_MAP[u]) { tall = !tall; u = 'vid_bg_' + ck + '_' + (tall ? 'ps' : 'l') + '.mp4'; }
     im.dataset.psrc = 'a_' + pv[tall ? 1 : 0] + '.webp'; im.dataset.ppl = '0.3,0.3,0.7,0.7,' + (tall ? '0.5625' : '1.7778');   // (fitPpl: cover, centred, like the clip)
     const v = document.createElement('video'); v.className = 'bgv'; v.dataset.u = u; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
