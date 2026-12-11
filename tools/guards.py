@@ -445,6 +445,26 @@ def smart_hub_whats_new_screens_sit_in_the_panel(page):
       return null; }""")
 
 
+@guard('ipad duo')
+def specs_product_sits_mid_way_to_the_table(page):
+    """2026-12-11: on Doorbell Camera Pro > Specs (iPad landscape, and the Duo) the doorbell hugged the section nav with a wide empty gap
+    before the table. On every landscape Specs page the product sits in the middle of the open space between the section nav and
+    the Specifications table (within 12px), and never overlaps either."""
+    out = []
+    for where in ('dbcp', 'ocp', 'therm', 'lock', 'garage'):
+        pitch(page, where + '/specs', 5000)
+        r = page.evaluate(r"""async () => { const sec = document.querySelector('.page.on [data-t=specs]'); if (!sec) return 'no Specs section';
+          const b = [...sec.querySelectorAll('.fsp.spill button,.dwseg button')].find(x => /Specs/.test(x.textContent)); if (b) b.click();
+          await new Promise(r => setTimeout(r, 2500));
+          const pn = [...sec.querySelectorAll('.fsp-pane')].find(p => p.querySelector(':scope>.fst')); if (!pn) return 'no Specs table';
+          const ims = [...pn.querySelectorAll(':scope>.fsp-im')].map(i => i.getBoundingClientRect()); const q = pn.querySelector(':scope>.fst').getBoundingClientRect();
+          const nav = document.querySelector('#barRight.pnav').getBoundingClientRect(); const a0 = Math.min(...ims.map(a => a.left)), a1 = Math.max(...ims.map(a => a.right));
+          if (a0 < nav.right) return 'the product overlaps the section nav'; if (a1 > q.left) return 'the product overlaps the table';
+          const off = (a0 + a1) / 2 - (nav.right + q.left) / 2; return Math.abs(off) > 12 ? 'the product is ' + Math.round(off) + 'px off the middle of the open space' : null; }""")
+        if r: out.append(where + ': ' + r)
+    return '; '.join(out) or None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
