@@ -331,6 +331,27 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad')
+def preview_products_use_their_own_reflections(page):
+    """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
+    Home's environment and room probes, textures that belong to the house's renderer (another WebGL context) and read as empty in
+    PreView's own renderer. Every product material must reflect a texture the house does not use."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
+    page.wait_for_timeout(1500)
+    r = fr.evaluate("""() => { const T = window.__tour, house = new Set(), bad = [], m0 = T.pv.model; let n = 0;
+      if (T.scene.environment) house.add(T.scene.environment);
+      T.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.envMap) house.add(m.envMap); });
+      if (!m0) return 'no model';
+      m0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { n++; if (!m.envMap || house.has(m.envMap)) bad.push(m.name || m.type); } });
+      return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
+    if r == 'no model': return 'PreView showed no product'
+    return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

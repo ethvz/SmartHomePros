@@ -300,5 +300,5 @@ addEventListener('message', e => { const d = e.data; if (!d || !d.fpTourCtl) ret
   else if (d.fpTourCtl === 'pause') { hidden = true; if (on) camOff(); }
   else if (d.fpTourCtl === 'resume') { hidden = false; if (on) { window.__paused = true; if (mode === 'ar') { want = true; camOn(); } if (!raf) raf = requestAnimationFrame(loop); } } });
 document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) camOff(); else if (!hidden && mode === 'ar') camOn(); });
-T.pv = { setOn, pick, setMode, get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
+T.pv = { setOn, pick, setMode, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
 if (window.parent !== window) parent.postMessage({ fpTour: 'pvReady' }, '*');
