@@ -102,14 +102,14 @@
     [['#ocScroll', '#ocmPhone', '#ocmList', 920, 454], ['#dbScroll', '#dbmPhone', '#dbmList', 372, 748]].forEach(([bq, pq, lq, pw, phh0]) => {
       const box = Q(bq), ph = Q(pq), L = Q(lq); if (!box || !ph || !L) return;
       const sec = L.closest('.otab'), H = window.SH || 1230, st = Q('#stage'), pf = parseFloat(getComputedStyle(st).getPropertyValue('--ppFoot')) || 76;
-      const rows = Math.ceil(L.children.length / 2), bh = H >= 1200 ? 66 : 60, listH = rows * bh + (rows - 1) * 6;
+      const bh = H >= 1200 ? 66 : 60, listH = (L.offsetHeight || Math.ceil(L.children.length / 3) * 96) + (parseFloat(getComputedStyle(L).marginBottom) || 0);   /* the tiles set their own height */
       const head = H < 1100 ? 242 : 260;   /* the headline now starts below the top corner band (74 px lower) */
       /* 24/7 tab: the storage caption gets its own strip under the subtitle, and the media band starts below it */
       const cap = sec.querySelector('.dbm-cap'), hd = sec.querySelector('.dbm-h'); let mt = head, capT = 0;
       if (cap && hd && cap.classList.contains('on')) { capT = hd.offsetTop + hd.offsetHeight + 14; mt = Math.max(head, capT + cap.offsetHeight + 18); }
-      const mh = Math.max(240, H - pf - 14 - listH - 18 - mt);
+      const mh = Math.max(170, H - pf - 14 - listH - 18 - mt);   /* short phones: a smaller picture rather than one over the tiles */
       let phs, phh;
-      if (pw === 920) { const port = ph.classList.contains('port'); phs = port ? mh / 732 : 560 / 920; phh = port ? mh : 454 * phs; }
+      if (pw === 920) { const port = ph.classList.contains('port'); phs = port ? mh / 732 : Math.min(560 / 920, (mh - 6) / 454);   /* short phones: the phone shrinks to stay under the caption */ phh = port ? mh : 454 * phs; }
       else { phs = Math.min(mh / 748, 330 / 372); phh = 748 * phs; }
       const v = { '--capT': capT + 'px', '--lbh': bh + 'px', '--mt': mt + 'px', '--mh': mh + 'px', '--phs': phs.toFixed(4), '--phh': phh.toFixed(1) + 'px' };
       if (pw === 372) { const pl = 16; v['--cl'] = (pl + 372 * phs + 6).toFixed(1) + 'px';
