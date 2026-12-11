@@ -56,7 +56,7 @@
   function build() {
     root = document.createElement('div'); root.className = 'fm'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Forum'); root.setAttribute('aria-hidden', 'true');
     var X = '<button type="button" class="fm-rb fm-x" aria-label="Close">' + ic('x') + '</button>', BK = '<button type="button" class="fm-rb fm-bk" aria-label="Back">' + ic('back') + '</button>';
-    root.innerHTML = '<div class="fm-pn">' +
+    root.innerHTML = '<div class="fm-scrim"></div><div class="fm-pn">' +   /* (a Tool: a card over the open app; a tap on the scrim around it closes it) */
       '<section class="fm-v fm-feed on" data-v="feed"><header class="fm-hd"><h2>Forum</h2><button type="button" class="fm-me" aria-label="My profile"></button><button type="button" class="fm-go fm-new">' + ic('plus') + '<span>Ask</span></button>' + X + '</header>' +
         '<div class="fm-bar"><div class="fm-seg" role="tablist" aria-label="Sort"><i class="fm-th"></i>' + [['hot', 'Hot'], ['new', 'New'], ['top', 'Top']].map(function (s) { return '<button type="button" role="tab" data-sort="' + s[0] + '" aria-selected="' + (s[0] === S.sort) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
         '<div class="fm-tp" role="radiogroup" aria-label="Topic"><button type="button" role="radio" data-topic="" aria-checked="true">All</button>' + D.FORUM_TOPICS.map(function (t) { return '<button type="button" role="radio" data-topic="' + t[0] + '" aria-checked="false">' + t[1] + '</button>'; }).join('') + '</div></div>' +
@@ -215,7 +215,7 @@
       if (t.closest('.fm-rsend')) return sendReport();
       return;
     }
-    if (t.closest('.fm-x')) return close();
+    if (t.closest('.fm-x, .fm-scrim')) return close();
     if (t.closest('.fm-bk')) return back();
     if ((b = t.closest('[data-sort]'))) { S.sort = b.dataset.sort; $$('[data-sort]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); thumb(); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }
     if ((b = t.closest('.fm-feed [data-topic]'))) { S.topic = b.dataset.topic; $$('.fm-feed [data-topic]', root).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); drawFeed(); $('.fm-feed .fm-ls', root).scrollTop = 0; return; }

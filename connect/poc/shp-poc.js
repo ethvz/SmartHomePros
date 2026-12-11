@@ -1498,7 +1498,7 @@
     var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
-    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1 };
+    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
@@ -1536,10 +1536,10 @@
       else if (k === 'appset') { if ($('.gmenu.on')) window.shpcGear(); if (!document.querySelector('.sheet.on') && window.shpcSettings) window.shpcSettings(); }   /* the side bar's download ring while it downloads */
       else if (k === 'feedback') { if (!$('.pz-sh.on.fbs')) { if ($('.gmenu.on')) window.shpcGear(); feedbackSheet(); } }
       else if (k === 'social') { if (!$('.pz-sh.on.soc')) { if ($('.gmenu.on')) window.shpcGear(); socialLib(t); } }
-      else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: the Dashboard's own full pages */
+      else if (k === 'cal' || k === 'calls') {   /* the nav bar's Calendar and Contacts: Tools, a card over the app; a tap outside closes it */
         if ($('.gmenu.on')) window.shpcGear();
         var tries = 0, go = function () { if (window.shpcPage && (k !== 'calls' || window.shpcContacts)) shpcPage.open(k); else if (++tries < 40) setTimeout(go, 75); }; go(); }
-      else if (k === 'forum') {   /* the nav bar's Forum */
+      else if (k === 'forum') {   /* the nav bar's Forum: a Tool card over the app */
         if ($('.gmenu.on')) window.shpcGear();
         var tf = 0, gf = function () { if (window.shpcForum) shpcForum.open(); else if (++tf < 40) setTimeout(gf, 75); }; gf(); }
       else if (k === 'doors') {   /* the nav bar's Door tracker: the tracker card over the app; a tap outside closes it */
