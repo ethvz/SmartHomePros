@@ -152,8 +152,9 @@
 
 
   /* ---------- History: if the grid is taller than the screen (small phones), scale it to fit ---------- */
-  function histFit() {
-    const hx = Q('#ocHist'); if (!hx) return;
+  function histFit() { ['#ocHist', '#dbHist'].forEach(histFit1); }
+  function histFit1(sel) {
+    const hx = Q(sel); if (!hx) return;
     if (!isPP()) { hx.style.removeProperty('transform'); return; }
     hx.style.transform = ''; const H = avail() - 10;
     /* Features and Footage are two panes side by side (#ocHist .hxs): measure only the one showing */
@@ -165,7 +166,7 @@
     if (fn && fn.offsetParent && z > 0) h = Math.max(h, (fn.getBoundingClientRect().bottom - r0.top) / z + 8);
     if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = '50% 0'; hx.style.transform = `scale(${k.toFixed(4)})`; }
   }
-  function histWatch() { const hx = Q('#ocHist'); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }
+  function histWatch() { ['#ocHist', '#dbHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
 
 
   /* ---------- OCP vs Arlo: a second, synced copy of the split clip so each half gets its own full-width row ---------- */

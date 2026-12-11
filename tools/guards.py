@@ -52,6 +52,36 @@ def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
       if (!b || !b.classList.contains('on') || b.getBoundingClientRect().width < 20) return 'no Demo pill above the Modes menu on Alarm'; return null; }""")
 
 
+@guard('ipad ipad-portrait iphone duo')
+def smart_hub_reset_view_is_tappable_and_stays_on_modes(page):
+    """2026-12-11: on Fast Pitch > Smart Hub Pro 2 > Modes, tapping Reset view (it shows after you turn the 3D Hub) jumped to the
+    next section: the down arrow's invisible tap area reached over it, and on bigger iPads, iPhone and the Duo the Modes menu covered
+    it. Reset view must show fully on screen with nothing over it, and a tap on it must reset the view and stay on Modes."""
+    pitch(page, 'hub/modes', 8000)
+    hp = page.evaluate("""() => { const f = document.getElementById('emuF'); if (!f || !f.contentDocument) return null; const fr = f.getBoundingClientRect(), kf = fr.height / f.offsetHeight;
+      const s = f.contentDocument.getElementById('scr'); if (!s) return null; const q = s.getBoundingClientRect();
+      return { x: fr.left + (q.left + q.width * .5) * kf, y: fr.top + (q.bottom + q.height * .12) * kf }; }""")
+    if not hp: return 'the 3D Hub did not load on Modes'
+    page.mouse.move(hp['x'], hp['y']); page.mouse.down()
+    for i in range(1, 13):
+        page.mouse.move(hp['x'] + i * 10, hp['y'] + i * 2); page.wait_for_timeout(30)
+    page.mouse.up(); page.wait_for_timeout(1200)
+    r = page.evaluate("""() => { const f = document.getElementById('emuF'), d = f.contentDocument, fb = d.getElementById('front'); if (!fb) return { err: 'no Reset view button' };
+      if (!fb.classList.contains('on')) return { err: 'Reset view did not appear after turning the 3D Hub' };
+      const fr = f.getBoundingClientRect(), kf = fr.height / f.offsetHeight, q = fb.getBoundingClientRect();
+      const R = [fr.left + q.left * kf, fr.top + q.top * kf, fr.left + q.right * kf, fr.top + q.bottom * kf];
+      if (R[0] < 0 || R[1] < 0 || R[2] > innerWidth || R[3] > innerHeight) return { err: 'Reset view runs off the screen' };
+      for (const [fx, fy] of [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]]) { const x = R[0] + (R[2] - R[0]) * fx, y = R[1] + (R[3] - R[1]) * fy;
+        const t = document.elementFromPoint(x, y); if (t !== f) return { err: 'something covers Reset view: ' + (t ? (t.id || t.className || t.tagName) : 'nothing') };
+        const i = d.elementFromPoint((x - fr.left) / kf, (y - fr.top) / kf); if (!i || !i.closest('#front')) return { err: 'something in the 3D Hub covers Reset view' }; }
+      return { x: (R[0] + R[2]) / 2, y: (R[1] + R[3]) / 2 }; }""")
+    if r.get('err'): return r['err']
+    page.mouse.click(r['x'], r['y']); page.wait_for_timeout(1500)
+    return page.evaluate("""() => { if (HB.tab !== 'modes') return 'tapping Reset view went to ' + HB.tab + ' instead of staying on Modes';
+      if (document.getElementById('emuF').contentDocument.getElementById('front').classList.contains('on')) return 'tapping Reset view did not reset the view';
+      return null; }""")
+
+
 @guard()
 def opportunity_never_flashes_old_photos(page):
     """2026-12-11: on a real iPad, swiping through Opportunity sometimes flashed a section's old photo behind the looping clips.
@@ -372,6 +402,27 @@ def settings_and_menus_open_beside_the_side_bar(page):
 
 
 @guard('ipad')
+def preview_products_use_their_own_reflections(page):
+    """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
+    Home's environment and room probes, textures that belong to the house's renderer (another WebGL context) and read as empty in
+    PreView's own renderer. Every product material must reflect a texture the house does not use."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
+    page.wait_for_timeout(1500)
+    r = fr.evaluate("""() => { const T = window.__tour, house = new Set(), bad = [], m0 = T.pv.model; let n = 0;
+      if (T.scene.environment) house.add(T.scene.environment);
+      T.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.envMap) house.add(m.envMap); });
+      if (!m0) return 'no model';
+      m0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { n++; if (!m.envMap || house.has(m.envMap)) bad.push(m.name || m.type); } });
+      return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
+    if r == 'no model': return 'PreView showed no product'
+    return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
+
+
+@guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
     background) over the Overview, hiding half the headline and the toggles. The Highlights photos are enlarged and nudged up past
@@ -415,6 +466,32 @@ def camera_history_swipes_between_features_and_footage(page):
       await drag(W.left + W.width * .8, W.left + W.width * .2); if (on() !== 'Footage') return 'a swipe to the left did not switch to Footage';
       const p = box.querySelectorAll('.hxp')[1].getBoundingClientRect(); if (Math.abs(p.left - W.left) > W.width * .3) return 'Footage did not slide onto the screen';
       await drag(W.left + W.width * .2, W.left + W.width * .8); if (on() !== 'Features') return 'a swipe to the right did not switch back to Features';
+      return null; }""")
+
+
+@guard()
+def smart_hub_whats_new_screens_sit_in_the_panel(page):
+    """2026-12-11: on Smart Hub > History > What's New the Weather Forecasts picture showed its screen far bigger than the panel's real
+    screen, and Live Video & Two-Way Talk was a bare screen with no Smart Hub around it. Every What's New picture is the same Smart Hub
+    Pro 2 (one bezel, the screen at its real size), Photo Frame is listed (new panel only, also on Historical), the list says the panel
+    keeps getting updates, and nothing runs under the Historical / What's New / Internet Outage pill."""
+    pitch(page, 'hub/hist', 3500)
+    return page.evaluate(r"""async () => { const t = s => new Promise(r => setTimeout(r, s));
+      const tab = k => { const b = document.querySelector('[data-hb3="' + k + '"]'); if (b) b.click(); };
+      tab(1); await t(1500);
+      const ims = [...document.querySelectorAll('#hbNew .th img')]; if (ims.length < 4) return 'What\'s New shows ' + ims.length + ' screens, not 4';
+      const names = [...document.querySelectorAll('#hbNew .th span')].map(e => e.textContent.trim());
+      if (!names.includes('Photo Frame')) return 'Photo Frame missing from What\'s New';
+      const sz = new Set(ims.map(i => i.naturalWidth + 'x' + i.naturalHeight)); if (sz.size !== 1 || ims.some(i => !i.naturalWidth)) return 'What\'s New screens are not all the same Smart Hub picture (' + [...sz].join(', ') + ')';
+      if (!/updates/i.test(document.querySelector('#hbNew .hbnew').textContent)) return 'no "keeps getting updates" item in the What\'s New list';
+      const pill = document.getElementById('hb3').getBoundingClientRect();
+      for (const e of document.querySelectorAll('#hbNew .th, #hbNew .ft')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > pill.top + 1) return '"' + e.textContent.trim().slice(0, 30) + '" runs under the tab pill'; }
+      tab(0); await t(1500);
+      const rows = [...document.querySelectorAll('#hbHist .hbt .rl')]; const pf = rows.find(r => r.textContent.trim() === 'Photo Frame');
+      if (!pf) return 'Photo Frame row missing from Historical';
+      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : '?');
+      if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
+      const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
       return null; }""")
 
 

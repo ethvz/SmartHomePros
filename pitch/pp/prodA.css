@@ -275,7 +275,8 @@ html.pp #p-hub #hbCmp .hbt::-webkit-scrollbar{display:none}
 html.pp #p-hub #hbCmp .hbt>:nth-child(7n+1){position:sticky;left:0;z-index:2;background:#000;box-shadow:8px 0 12px -6px #000}
 html.pp #p-hub #hbScroll #hbCmp .hbt .c{min-height:70px!important;font-size:16px!important}
 html.pp #p-hub #hbScroll #hbCmp .hbt .rl{font-size:17px!important}
-html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:38px!important}
+html.pp #p-hub #hbScroll #hbHist .hbt .c{min-height:36px!important}
+html.pp #p-hub #hbScroll #hbHist .hbt{row-gap:4px!important} /* 17 rows (Photo Frame added) clear the tab pill */
 html.pp #p-hub #hbScroll #hbOut .hbt .c{min-height:88px!important;font-size:17px!important}
 html.pp #p-hub #hbScroll #hbOut .hbt .c small{font-size:14px!important}
 html.pp #p-hub #hbScroll #hbOut .hbt .rl{font-size:17px!important}
