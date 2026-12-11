@@ -462,7 +462,10 @@ body:not(.ishome) #screen::after{display:none;content:"";position:absolute;left:
 .hcmp{display:flex;justify-content:center;padding-top:4px}
 .hx .cpill{position:relative;height:40px;width:118px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 4px 12px rgba(0,0,0,.35)}
 .hx .cpill.on{color:#fff;background:linear-gradient(170deg,rgba(255,255,255,.42),rgba(255,255,255,.14));border-color:rgba(27,251,165,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 6px 18px rgba(0,0,0,.4)}
-#ocHist{overflow:hidden}#ocHist .hxs{display:flex;align-items:flex-start;gap:var(--hxg,400px)}#ocHist .hxp{flex:0 0 100%;min-width:0}
+#ocHist{clip-path:inset(-2000px 0 -2000px 0)}#ocHist .hxs{display:flex;align-items:flex-start;gap:var(--hxg,400px)}#ocHist .hxp{flex:0 0 100%;min-width:0}
+/* (Features has 8 rows plus the Premium Video footnote: on wide screens the rows are a little tighter so it all fits above the footer) */
+html:not(.pp):not(.ipp) #ocHist .hgrid{row-gap:8px;margin-top:10px}html:not(.pp):not(.ipp) #ocHist .hgrid .hd{height:112px;gap:8px}html:not(.pp):not(.ipp) #ocHist .hgrid .hd img{height:64px}
+html:not(.pp):not(.ipp) #ocHist .hc{min-height:60px;padding:7px 14px}html:not(.pp):not(.ipp) #ocHist .hcmp{padding-top:0}html:not(.pp):not(.ipp) #ocHist .dbhfn{margin-top:8px}
 #ocHist .hdnw{display:flex}#ocHist .hdnw.off{pointer-events:none}
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px}
 .fcol .hd{height:auto;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;font-weight:500;margin-bottom:14px}
@@ -3298,6 +3301,7 @@ const HROWS=[['Video',['4K sensor delivers sharpest 1080p video, color, and low-
  ['Detection Technology',['RADAR + Vision AI detects people, cars, and motion','Vision AI detects people and vehicles more accurately','Vision AI recognizes people and vehicles','Motion detection only, no AI recognition']],
  ['Vehicle Protection',['Detects approaching people and deters near vehicles',0,0,0]],
  ['Smart Notifications',['Most accurate person, vehicle, and deterrence alerts yet','Better alerts with improved people and vehicle detection','AI alerts add people and vehicle awareness','Motion-only alerts for basic awareness']],
+ ['AI Video Search*',['Search recorded video by describing what you’re looking for','Search recorded video by describing what you’re looking for',0,0]],
  ['Lighting',['Works with Spotlight Pro for smarter deterrence lighting','Works with Spotlight Pro for deterrence lighting',0,0]],
  ['Recording',['Smart Clips or 10-day continuous playback stored locally for a more reliable and private storage','Smart Clips or 10-day continuous playback stored locally for a more reliable and private storage','Smart Clips or 30-day continuous recording, SmartDrive hardware needed','Smart Clips or 30-day continuous recording, SmartDrive hardware needed']]];
 const HNOTE={day:'<b>Clearer details where it matters most</b>People, pets, and objects (like license plates) stand out more clearly from the background.<b>More natural, true-to-life color</b>Looks closer to what you’d see with your own eyes.<b>Optimized for what matters, not aesthetics</b>ODCP3 prioritizes accuracy so nothing important is lost.',
@@ -3309,7 +3313,7 @@ function histRender(){ const box=$('#ocHist'), foot=OC.hist!=='f', fv=foot?OC.hi
   let h=`<div class="hh"><h2>Historical Comparison</h2>`+TOG('hff',0,0,210,['Features','data-hist="f"'],['Footage',`data-hist="${fv}"`],p)+`<div class="hdnw">`+TOG('hdn',0,0,150,['Day','data-hist="day"'],['Night','data-hist="night"'],fv==='night'?1:0)+`</div></div><div class="hxs"><div class="hxp">`;
   h+=`<div class="hgrid"><div></div>`+HCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I('i_'+k)}" alt="">${n}</div>`).join('');
   HROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
-  h+=`<div></div><div></div>`+[1,2,3].map(n=>`<div class="hcmp"><button class="cpill${OC.hcmp===n?' on':''}" data-hcmp="${n}">Compare</button></div>`).join('')+`</div></div><div class="hxp">`;
+  h+=`<div></div><div></div>`+[1,2,3].map(n=>`<div class="hcmp"><button class="cpill${OC.hcmp===n?' on':''}" data-hcmp="${n}">Compare</button></div>`).join('')+`</div><div class="dbhfn">*AI Video Search requires the Premium Video subscription.</div></div><div class="hxp">`;
   h+=`<div class="fgrid">`+HCOLS.slice(0,3).map(([k,n],c)=>`<div class="fcol"><div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div><img class="big" src="${I(fv+c+'_a')}" alt=""><div class="sm"><img src="${I(fv+c+'_b')}" alt=""><img src="${I(fv+c+'_c')}" alt=""></div>${c?'':`<div class="fnote">${HNOTE[fv]}</div>`}</div>`).join('')+`</div></div></div>`;
   box.innerHTML=h; box.dataset.k=foot?fv:'f'; hxGap(box); histSet(box,p0,false); togGo(box);
   if(p0!==p) requestAnimationFrame(()=>requestAnimationFrame(()=>histSet(box,p,true))); else box.__p=p; }
@@ -3878,13 +3882,14 @@ const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen&nbsp;2)'],['db1','Vivint 
 const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','720p HD video in a wide 16:9 frame']],
  ['Field of View',['180° × 180°: head to toe, packages on the ground included','180° × 180°: head to toe, packages on the ground included','180° side to side in a 16:9 frame, less of the porch floor']],
  ['Detection Technology',['Upgraded AI detects people and packages, plus facial recognition*','AI detects people and packages','Basic motion detection']],
+ ['AI Video Search*',['Search recorded video by describing what you’re looking for',0,0]],
  ['Package Protection',['Detects packages and helps protect them','Detects packages and helps protect them',0]],
  ['Smart Deter',['Red LED light ring and a 90&nbsp;dB warning tone','Red LED light ring and a 65&nbsp;dB warning tone',0]],
  ['Recording',['24/7 recording on a built-in encrypted SD card, keeps recording if Wi-Fi drops','Smart Clips, 24/7 recording with Smart Drive hardware','30-second clips of visitors']]];
 function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=2`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
   let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid dbhg"><div></div>`+DBHCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I(k)}" alt="">${n}</div>`).join('');
   DBHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
-  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`+`<div class="dbhfn">*Facial recognition requires the Premium Video subscription.</div>`; }
+  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`+`<div class="dbhfn">*Facial recognition and AI Video Search require the Premium Video subscription.</div>`; }
 const DBF=[['1080p HDR Camera','The Best Porch Protection'],['2-Way Talk','Hear and Speak Clearly'],['High Speed Memory','Never Miss a Moment'],['180 Degree Lens','See Every Angle'],['Smart Deter','Be Smart'],['Smart Processing Chip','Next Level Processing']];
 const DBT=['Crisp HDR Video','Full 10 Day Recording*','Package Detect','Smart Deter','Light Integration','2-Way Talk','180 Degree View','Customize Everything','Smart Hub'];
 const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['Wider field of view (FOV)','Earlier recording during an event','Fewer dark blind spots and bright image','Sharper detail']],
