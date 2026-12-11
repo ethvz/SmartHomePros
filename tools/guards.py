@@ -398,6 +398,32 @@ def highlights_pictures_stay_in_their_section(page):
     return '; '.join(out) or None
 
 
+@guard()
+def smart_hub_whats_new_screens_sit_in_the_panel(page):
+    """2026-12-11: on Smart Hub > History > What's New the Weather Forecasts picture showed its screen far bigger than the panel's real
+    screen, and Live Video & Two-Way Talk was a bare screen with no Smart Hub around it. Every What's New picture is the same Smart Hub
+    Pro 2 (one bezel, the screen at its real size), Photo Frame is listed (new panel only, also on Historical), the list says the panel
+    keeps getting updates, and nothing runs under the Historical / What's New / Internet Outage pill."""
+    pitch(page, 'hub/hist', 3500)
+    return page.evaluate(r"""async () => { const t = s => new Promise(r => setTimeout(r, s));
+      const tab = k => { const b = document.querySelector('[data-hb3="' + k + '"]'); if (b) b.click(); };
+      tab(1); await t(1500);
+      const ims = [...document.querySelectorAll('#hbNew .th img')]; if (ims.length < 4) return 'What\'s New shows ' + ims.length + ' screens, not 4';
+      const names = [...document.querySelectorAll('#hbNew .th span')].map(e => e.textContent.trim());
+      if (!names.includes('Photo Frame')) return 'Photo Frame missing from What\'s New';
+      const sz = new Set(ims.map(i => i.naturalWidth + 'x' + i.naturalHeight)); if (sz.size !== 1 || ims.some(i => !i.naturalWidth)) return 'What\'s New screens are not all the same Smart Hub picture (' + [...sz].join(', ') + ')';
+      if (!/updates/i.test(document.querySelector('#hbNew .hbnew').textContent)) return 'no "keeps getting updates" item in the What\'s New list';
+      const pill = document.getElementById('hb3').getBoundingClientRect();
+      for (const e of document.querySelectorAll('#hbNew .th, #hbNew .ft')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > pill.top + 1) return '"' + e.textContent.trim().slice(0, 30) + '" runs under the tab pill'; }
+      tab(0); await t(1500);
+      const rows = [...document.querySelectorAll('#hbHist .hbt .rl')]; const pf = rows.find(r => r.textContent.trim() === 'Photo Frame');
+      if (!pf) return 'Photo Frame row missing from Historical';
+      const cells = []; for (let c = pf.nextElementSibling; c && !c.classList.contains('rl'); c = c.nextElementSibling) cells.push(c.querySelector('svg path') ? (c.querySelector('svg path').getAttribute('d').includes('M4') ? 'yes' : 'no') : '?');
+      if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
+      const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
+      return null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
