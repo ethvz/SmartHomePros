@@ -3844,18 +3844,18 @@ document.addEventListener('click',e=>{ if(window.__tipEat&&Date.now()-window.__t
 const DB={f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0};
 /* Doorbell Camera Pro > History: the Outdoor Camera's Historical Comparison layout (.hx/.hgrid), three generations.
    Claims from Vivint's own launch notes (Doorbell Camera 2015, Doorbell Camera Pro Mar 2020, Gen 2 May 2022) and vivint.com
-   (Dec 2026). The 2015 camera's resolution is reported as both 720p and 1080p, so no number is claimed for it. */
-const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen 2)'],['db1','Vivint Doorbell Camera Pro (Gen 1)'],['db0','Vivint Doorbell Camera']];
-const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','HD video in a wide 16:9 frame']],
+   (Dec 2026). 720p for the 2015 camera, 65 dB vs 90 dB and facial recognition (Premium Video) from Ethan, Dec 11 2026. */
+const DBHCOLS=[['db2','Vivint Doorbell Camera Pro (Gen&nbsp;2)'],['db1','Vivint Doorbell Camera Pro (Gen&nbsp;1)'],['db0','Vivint Doorbell Camera']];
+const DBHROWS=[['Video',['Upgraded 1664 × 1664 sensor with improved HDR for truer color and low light','1664 × 1664 sensor with 1080p HDR video','720p HD video in a wide 16:9 frame']],
  ['Field of View',['180° × 180°: head to toe, packages on the ground included','180° × 180°: head to toe, packages on the ground included','180° side to side in a 16:9 frame, less of the porch floor']],
- ['Detection Technology',['Upgraded AI alerts when a person or package arrives or leaves','AI detects people and packages, not pets or passing cars','Alerts when a visitor approaches, no AI recognition']],
- ['Package Protection',['Package protection turns on by itself when a delivery lands','Detects packages and helps protect them',0]],
- ['Smart Deter',['90 dB speaker plus a bigger, brighter LED light ring','Red LED light ring and a warning tone',0]],
+ ['Detection Technology',['Upgraded AI alerts when a person or package arrives or leaves, plus facial recognition*','AI detects people and packages, not pets or passing cars','Alerts when a visitor approaches, no AI recognition']],
+ ['Package Protection',['Detects packages and helps protect them','Detects packages and helps protect them',0]],
+ ['Smart Deter',['Red LED light ring and a 90&nbsp;dB warning tone','Red LED light ring and a 65&nbsp;dB warning tone',0]],
  ['Recording',['24/7 recording on a built-in encrypted SD card, keeps recording if Wi-Fi drops','Smart Clips, 24/7 recording with Smart Drive hardware','30-second clips of visitors']]];
 function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=2`, fd=c=>(DB.hcmp&&c>0&&c!==DB.hcmp)?' fd':'';
   let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid dbhg"><div></div>`+DBHCOLS.map(([k,n],c)=>`<div class="hd${fd(c)}"><img src="${I(k)}" alt="">${n}</div>`).join('');
   DBHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}${fd(c)}">${t||HX}</div>`).join(''); });
-  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`; }
+  box.innerHTML=h+`<div></div><div></div>`+[1,2].map(n=>`<div class="hcmp"><button class="cpill${DB.hcmp===n?' on':''}" data-dbhc="${n}">Compare</button></div>`).join('')+`</div>`+`<div class="dbhfn">*Facial recognition requires the Premium Video subscription.</div>`; }
 const DBF=[['1080p HDR Camera','The Best Porch Protection'],['2-Way Talk','Hear and Speak Clearly'],['High Speed Memory','Never Miss a Moment'],['180 Degree Lens','See Every Angle'],['Smart Deter','Be Smart'],['Smart Processing Chip','Next Level Processing']];
 const DBT=['Crisp HDR Video','Full 10 Day Recording*','Package Detect','Smart Deter','Light Integration','2-Way Talk','180 Degree View','Customize Everything','Smart Hub'];
 const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['Wider field of view (FOV)','Earlier recording during an event','Fewer dark blind spots and bright image','Sharper detail']],
@@ -7568,6 +7568,7 @@ html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(
 #dbScroll .hx .cpill{height:44px}
 .hgrid.dbhg{grid-template-columns:168px repeat(3,1fr)}
 .hgrid.dbhg .hd img{height:92px}
+.dbhfn{margin-top:14px;font-size:13px;color:rgba(255,255,255,.5)}
 #p-dbcp #dbHist .hc,#p-dbcp #dbHist .cpill{background:#262626!important}   /* (the doorbell page's darker mono tiles would set it apart from the Outdoor Camera's table) */
 #p-dbcp #dbHist .hc.p3,#p-dbcp #dbHist .cpill.on{background:#3a3a3a!important}
 /* Outdoor Camera highlights: list icons under the heading's edge */
