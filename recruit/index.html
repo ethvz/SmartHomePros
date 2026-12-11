@@ -1534,8 +1534,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=59f98bea">
-<script src="../nav/shpnav.js?v=59f98bea" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=6d635ee7">
+<script src="../nav/shpnav.js?v=6d635ee7" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -4304,7 +4304,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       + '<div class="dw-in"><div class="dw-tools"><div class="dw-edl"></div><div class="dw-seg" role="tablist" aria-label="Show"><button type="button" data-f="all">All</button><button type="button" data-f="fav" aria-label="Custom flow only">' + SVG_STAR + '<span class="dw-n"></span></button></div>'
       + '<button type="button" class="dw-reset">Clear</button><button type="button" class="dw-ed">' + PENI + '<span>Edit</span></button></div>'
       + '<div class="dw-main"><div class="dw-list"></div><div class="dw-pv" role="button" aria-label="Open this section"><div class="bar"></div><div class="cap"><span></span><b>Open' + DW_ICON.go + '</b></div></div></div>'
-      + '<div class="dw-foot">' + (window.SHPC ? '<button type="button" class="dw-u dw-app" data-shpc-switch title="Switch app" aria-label="Switch app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button>' : '') + '<button type="button" class="dw-u dw-social" title="Social media" aria-label="Social media">' + DW_ICON.social + '<span>Social media</span></button>'
+      + '<div class="dw-foot">' + (window.SHPC ? '<button type="button" class="dw-u dw-app" data-shpc-switch title="Switch app" aria-label="Switch app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button>' : '') + '<button type="button" class="dw-u dw-social" title="Shareable content" aria-label="Shareable content">' + DW_ICON.social + '<span>Shareable content</span></button>'
       + '<button type="button" class="dw-u dw-vid" title="Video Library" aria-label="Video Library">' + DW_ICON.vid + '<span>Video Library</span></button>'
       + (OFFL.can() ? '<button type="button" class="dw-u dw-dl" title="Save offline" aria-label="Save offline">' + DW_ICON.dl + '<span class="nm-dlt">' + OFFL.label() + '</span></button>' : '')
       + '<button type="button" class="dw-u dw-fb" title="Feedback" aria-label="Feedback">' + DW_ICON.fb + '<span>Feedback</span></button>'

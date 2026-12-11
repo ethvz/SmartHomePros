@@ -656,7 +656,7 @@
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
       { k: 'vid', n: 'Video library', go: go('videos') },
-      { k: 'soc', n: 'Social media', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
       { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
     ];
@@ -793,7 +793,7 @@
       snap.forEach(function (x) { x.style.setProperty('transition', 'none', 'important'); }); void m.offsetWidth; snap.forEach(function (x) { x.style.removeProperty('transition'); }); }
     H.classList.add('shpn-open'); corner && corner.querySelector('.shpn-burger').setAttribute('aria-expanded', 'true');
   }
-  /* Recruit's Social media link: the shared library, Recruiting first */
+  /* Recruit's Shareable content link: the shared library, Recruiting first */
   document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.dw .dw-social, #drawer [data-shp-social]'); if (!t) return;
     e.preventDefault(); e.stopPropagation(); social(t.getAttribute('data-shp-social') || (APP === 'pitch' ? 'sell' : 'recruit')); }, true);
   function frWatch() {

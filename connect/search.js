@@ -59,7 +59,7 @@
      ['Who to call', 'shp:calls', 'Phone numbers and texts for Vivint support teams.'],
      ['Door counter', 'shp:doors', 'Count doors knocked, installs and your own counters; goals and past days.'],
      ['Notifications', 'shp:ann', 'Announcements, What\u2019s new and every post.'],
-     ['Social media library', 'shp:social', 'Recruiting and selling photos and videos to share, with captions.'],
+     ['Shareable content', 'shp:social', 'Social media posts to share: recruiting and selling photos and videos, with captions.'],
      ['Account settings', 'shp:account', 'Your photo, email and password.'],
      ['Settings', 'shp:settings', 'Open on launch, offline downloads, What’s New, Add to Home Screen.'],
      ['Admin', 'shp:admin', 'People, roles, divisions and app usage.', 1],
