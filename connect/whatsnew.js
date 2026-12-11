@@ -6,6 +6,7 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-11', t: 'Tools pop up over any app', s: 'Calendar, Contacts, Forum and the Door counter are now Tools: they open as a card right over the app you are in. Tap the X or anywhere outside the card to close it.', go: 'shp:cal' },
   { d: '2026-12-11', t: 'New recruiting stories', s: 'All 12 Fast Recruit stories in Shareable content are rebuilt in the new Opportunity look, with the latest numbers. Save one and post it to your Instagram story.', go: 'shp:social' },
   { d: '2026-12-11', t: 'PreView: see it on the house', s: 'In the 3D Home, PreView puts any product on the customer’s wall or floor through the iPad camera, at real size. Tap the camera on the name pill to freeze a snapshot and share it.', go: 'pitch:3d' },
   { d: '2026-12-11', t: 'Bird’s-eye camera plan', s: 'Find the customer’s home on the map, drop Outdoor and Doorbell cameras, aim them and see the blind spots. On the camera pages, under the section menu.', go: 'pitch:birdseye' },

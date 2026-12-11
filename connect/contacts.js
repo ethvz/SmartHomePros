@@ -60,7 +60,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       '</div></div></article>';
   }
   var el = document.createElement('div');
-  el.className = 'mc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mcT'); el.setAttribute('aria-hidden', 'true');
+  el.className = 'mc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Contacts'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mcT'); el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="mc-scrim"></div><div class="mc-pn">' +
     '<div class="mc-hd"><i class="mc-grab" aria-hidden="true"></i>' +
       '<div class="mc-top"><h2 id="mcT">Contacts<small>' + DEPTS.length + ' teams</small></h2>' +

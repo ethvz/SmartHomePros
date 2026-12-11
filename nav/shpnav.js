@@ -266,12 +266,16 @@
       recruit: function () { if (!window.FR || !FR.snapshot) return ''; var s = FR.snapshot(); return s.page ? s.page + (s.section && s.section !== s.page ? ' › ' + s.section : '') : 'Home'; }
     };
     src = WHERE[APP] || null;
-    function look() { var w = cur; try { w = src ? String(src() || '') : cur; } catch (e) {} if (w !== cur) { cur = w; if (w) add('sec', w, 0, 1); } }
+    /* a Tool open over an app (the Dashboard's see-through frame) counts as that Tool on the Dashboard, as it did when it was a page */
+    var TOOLN = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' }, curT = '';
+    function tool() { var h = document.documentElement; return APP !== 'home' && h.classList.contains('shpn-embon') ? TOOLN[h.getAttribute('data-shpn-emb')] || '' : ''; }
+    function look() { var w = cur; try { w = src ? String(src() || '') : cur; } catch (e) {} if (w !== cur) { cur = w; if (w && !curT) add('sec', w, 0, 1); }
+      var t = tool(); if (t !== curT) { curT = t; if (t) add('sec', t, 0, 1, 'home'); } }
     var lt = 0; function later() { clearTimeout(lt); lt = setTimeout(look, 450); }
     function tick() {
       if (document.hidden) return; frames(); look();
       if (Date.now() - last > IDLE && !playing()) return;
-      add('time', '', TICK, 0); if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); add('scr', scrK(), TICK, 0); if (VER) add('ver', VER, TICK, 0); stamp(); save();
+      add('time', '', TICK, 0); if (curT) add('sec', curT, TICK, 0, 'home'); else if (cur) add('sec', cur, TICK, 0); add('hour', String(new Date().getHours()), TICK, 0); add('scr', scrK(), TICK, 0); if (VER) add('ver', VER, TICK, 0); stamp(); save();
     }
     function flush(bye) {
       save(); if (sending) return;
@@ -645,22 +649,26 @@
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
       + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
     var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
+    var la = document.createElement('div'); la.className = 'shpn-lb shpn-lba'; la.textContent = 'Apps'; card.appendChild(la);
     card.appendChild(selector());
-    var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = 'Pages'; card.appendChild(lb);
-    var g = document.createElement('div'); g.className = 'shpn-g'; card.appendChild(g);
+    /* "Tools" (Calendar, Contacts, Forum, Door counter: cards over the page) above the rest, under the apps (Ethan's names, 2026-12-11) */
+    var grp = function (t) { var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = t; card.appendChild(lb);
+      var gg = document.createElement('div'); gg.className = 'shpn-g'; card.appendChild(gg); return gg; };
+    var g = grp('Tools');
     var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
     var items = [
-      { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'cal', n: 'Calendar', go: go('cal') },
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
+      { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
       { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
     ];
     items.forEach(function (it) {
+      if (it.more) g = grp('More');
       var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
       press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
     });
@@ -1079,7 +1087,7 @@
      fpCanBack / fpBack; Fast Recruit's pages, sections and overlays: FRNAV), then across apps. Every app notes its exact place
      (shpn_last) as you leave it; arriving somewhere new adds that to a trail (this tab's session), and Back with nothing left
      inside the app returns to the last place on the trail. It shows only when there is somewhere to go back to. */
-  var PGS = /^(calls|cal|forum)$/, PGK = APP === 'home' ? ((location.search.match(/[?&]pg=(calls|cal|forum)\b/) || [])[1] || '') : '';
+  var PGK = APP === 'home' ? ((location.search.match(/[?&]pg=(calls|cal|forum)\b/) || [])[1] || '') : '';
   var TOPWIN = (function () { try { return window.top === window; } catch (e) { return false; } })() && !EMBED && !/[?&]peek\b/.test(location.search);
   function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
@@ -1089,7 +1097,7 @@
     var p = location.pathname, q = location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '');
     if (APP === 'pitch') { var w = ''; try { w = window.fpHere ? window.fpHere() : ''; } catch (e) {} return p + q + (w && w !== 'home' ? '#go=' + w : ''); }
     if (APP === 'recruit') return p + q + location.hash;
-    var pk = APP === 'home' ? homeNow() : ''; return PICK + (PGS.test(pk) ? (PICK.indexOf('?') < 0 ? '?' : '&') + 'pg=' + pk : '');
+    return PICK;   /* (the Tools are cards over a place, not places of their own) */
   }
   function noteHere() { if (TOPWIN) ssSet('shpn_last', JSON.stringify({ a: APP, u: here(), t: Date.now() })); }
   if (TOPWIN) {
@@ -1132,7 +1140,6 @@
     }
     if (dw && dw.classList.contains('on')) { shpClose(); return; }
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
-    if (PGS.test(homeNow()) && trail().length) { trailBack(); return; }   /* (a page reached from an app: back to that app) */
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
   }
   function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
@@ -1223,8 +1230,11 @@
       return '<div class="shpn-mr">' + (a.ext ? '<a class="shpn-mi" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-mi"') + ' data-k="' + k + '"><span class="shpn-ri">' + a.ic + '</span><span>' + a.n + '</span>' + (a.ext ? '</a>' : '</button>')
         + '<button type="button" class="shpn-madd" data-k="' + k + '" aria-label="Put ' + a.n + ' back on the bar">' + plus + '</button></div>'; };
     var none = '<p class="shpn-mnone">Hold an icon to take it off the bar</p>';
+    /* the apps, then the Tools (Ethan's names, 2026-12-11), each under its label */
+    var offA = off.filter(function (k) { return RFIX.indexOf(k) < 0; }), offT = off.filter(function (k) { return RFIX.indexOf(k) >= 0; });
+    var sect = function (t, l) { return l.length ? '<div class="shpn-mlb">' + t + '</div>' + l.map(row).join('') : ''; };
     more = document.createElement('div'); more.className = 'shpn-rmp'; more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More');
-    more.innerHTML = '<div class="shpn-ml">' + (off.length ? off.map(row).join('') : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
+    more.innerHTML = '<div class="shpn-ml">' + (off.length ? sect('Apps', offA) + sect('Tools', offT) : none) + '</div><button type="button" class="shpn-medit">Edit bar</button>';
     document.body.appendChild(more); [].forEach.call(more.querySelectorAll('button, a'), press);
     var r = b.getBoundingClientRect(), rr = rail.getBoundingClientRect(), h = more.offsetHeight;
     more.style.left = rr.right + 10 + 'px'; more.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
@@ -1232,7 +1242,9 @@
     more.addEventListener('click', function (e) { var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (t.classList.contains('shpn-medit')) { moreClose(); railEdit(true); return; }
       var k = t.dataset.k; if (!k) return;
-      if (t.classList.contains('shpn-madd')) { var rw = t.parentNode, l = rw.parentNode; rw.remove(); if (!l.children.length) l.innerHTML = none; railShow(k); return; }
+      if (t.classList.contains('shpn-madd')) { var rw = t.parentNode, l = rw.parentNode, lb = rw.previousElementSibling, nx = rw.nextElementSibling; rw.remove();
+        if (lb && lb.classList.contains('shpn-mlb') && (!nx || nx.classList.contains('shpn-mlb'))) lb.remove();   /* (a label left with nothing under it goes too) */
+        if (!l.querySelector('.shpn-mr')) l.innerHTML = none; railShow(k); return; }
       if (t.tagName === 'A') { moreClose(); return; }   /* (the link opens it outside the app) */
       e.preventDefault(); moreClose(); railGo(k, null);
     });
@@ -1247,10 +1259,9 @@
   }
   function railGo(k, t) {
     if (k === 'doors') { doorsGo(); return; }
-    /* Contacts / Calendar / Forum: full pages of their own (the Dashboard's, index.html?pg=), opened like another app; on the Dashboard in place */
-    if (RDK[k]) { if (APP === 'home') { if (homeNow() !== RDK[k]) homePg(RDK[k]); return; }
-      [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
-      leave(PICK + (PICK.indexOf('?') < 0 ? '?' : '&') + 'pg=' + RDK[k], t); return; }
+    /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
+       Door counter); tap the button again, the card's X or anywhere outside it to close it */
+    if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
     var a = rInfo(k); if (!a) return; embClose();
     if (k === APP) { appHome(); return; }   /* the app you are in: back to its own home */
     var G = railGate(); if (G && G.apps && G.apps[k] === false) { toast(a.full + ' is off for you. Ask your manager.'); return; }
@@ -1461,11 +1472,9 @@
     if (now === k) return;
     setTimeout(function () { if (k === 'ann') { if (window.shpcAnn) shpcAnn(); } else if (window.shpcPage) shpcPage.open(k); }, now ? 380 : 0);
   }
-  var pgWas = PGK;
-  function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow(), pg = PGS.test(k) ? k : '';
-    if (pg !== pgWas && !H.classList.contains('shp-pgld')) { if (!pg && pgWas) trailSet([]); pgWas = pg;   /* (back on the Dashboard itself: nothing to go back to) */
-      try { var u = new URL(location.href); if (pg) u.searchParams.set('pg', pg); else u.searchParams.delete('pg'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {} }
-    var hm = rail.querySelector('.shpn-rhome'); if (hm && hm.classList.contains('shpn-ron') === !!pg) hm.classList.toggle('shpn-ron', !pg);
+  /* the Dashboard stays lit under a Tool, and the Tool's own button lights too (as over an app) */
+  function homeLit() { if (!rail || APP !== 'home') return; var k = homeNow();
+    var hm = rail.querySelector('.shpn-rhome'); if (hm && !hm.classList.contains('shpn-ron')) hm.classList.add('shpn-ron');
     [['cal', '.shpn-rcal'], ['calls', '.shpn-rcon'], ['forum', '.shpn-rfm']].forEach(function (p) { var b = rail.querySelector(p[1]); if (b && b.classList.contains('shpn-rlit') !== (k === p[0])) { b.classList.toggle('shpn-rlit', k === p[0]); if (k === p[0]) litInView(b); } });
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
   /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
@@ -1480,7 +1489,7 @@
     if (more) [].forEach.call(more.querySelectorAll('.shpn-mi'), function (x) { var y = x.dataset.k === k; if (x.classList.contains('shpn-mion') !== y) x.classList.toggle('shpn-mion', y); }); }
   /* a scrolling list keeps the lit button in view */
   function litInView(b) { var sc = rail && rail.querySelector('.shpn-rscr'); if (!sc || !H.classList.contains('shpn-rlist') || !sc.contains(b)) return;
-    var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: H.classList.contains('shp-pgld') ? 'auto' : 'smooth' }); }
+    var t = b.offsetTop, pd = 14; if (t < sc.scrollTop + pd || t + b.offsetHeight > sc.scrollTop + sc.clientHeight - pd) sc.scrollTo({ top: Math.max(0, t - (sc.clientHeight - b.offsetHeight) / 2), behavior: 'smooth' }); }
   /* new announcements: a count on the bell (the Dashboard keeps shpc_annn) */
   function annBadge() { if (!rail) return; var n = 0; try { n = +localStorage.getItem('shpc_annn') || 0; } catch (e) {}
     var b = rail.querySelector('.shpn-rann'), i = b && b.querySelector('.shpn-rbdg'); if (!i) return; var t = n ? (n > 9 ? '9+' : String(n)) : '';
@@ -1540,15 +1549,13 @@
     box.addEventListener('click', function (e) { if (Date.now() - ate < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
     box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
-  /* arriving on one of the Dashboard's pages (?pg=calls|cal|forum, from a page button in an app or Back): open it at once, without its
-     opening animation, the Dashboard kept hidden under it (html.shp-pgld) until it shows */
+  /* an older link to one of the Tools as a page of its own (?pg=calls|cal|forum: saved trails, What's New, bookmarks): the Dashboard
+     with that Tool open over it. The address loses its ?pg= so a reload or Back doesn't open it again */
   function pgArrive() {
-    if (!PGK || !TOPWIN) return; H.classList.add('shp-pgld'); var t0 = Date.now();
-    var done = function () { try { document.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} }); } catch (e) {}
-      requestAnimationFrame(function () { requestAnimationFrame(function () { H.classList.remove('shp-pgld'); }); }); };
+    if (!PGK || !TOPWIN) return; var t0 = Date.now();
+    try { var u = new URL(location.href); u.searchParams.delete('pg'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {}
     var tick = function () {
-      if (homeNow() === PGK) { done(); return; }
-      if (Date.now() - t0 > 8000) { H.classList.remove('shp-pgld'); return; }
+      if (homeNow() === PGK || Date.now() - t0 > 8000) return;
       var ready = window.shpcPage && (PGK !== 'calls' || window.shpcContacts) && (PGK !== 'forum' || window.shpcForum) && document.body.classList.contains('pz-in-ok');
       if (ready && !homeNow()) try { if (PGK === 'forum') shpcForum.open(); else shpcPage.open(PGK); } catch (e) {}
       setTimeout(tick, 120);
