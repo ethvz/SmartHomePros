@@ -12,14 +12,14 @@
 .mc.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .mc-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .35s; touch-action: none; }
 .mc.on .mc-scrim { opacity: 1; }
-.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(20,22,24,.94); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform; }
+.mc-pn { position: absolute; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: rgba(17,17,17,.95); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); will-change: transform; }
 /* phones: full screen, rises from the bottom */
 .mc-pn { inset: 0; transform: translate3d(0, 104%, 0); transition: transform .48s cubic-bezier(.2,.8,.2,1); }
 .mc.on .mc-pn { transform: none; }
 /* iPads / wide screens: big floating card with margins, like Settings */
 @media (min-width: 700px) and (min-height: 560px) {
   .mc-pn { inset: calc(env(safe-area-inset-top) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-right) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-bottom) + clamp(16px, 3.4vmin, 40px)) calc(env(safe-area-inset-left) + clamp(16px, 3.4vmin, 40px));
-    max-width: 1180px; margin: 0 auto; border-radius: clamp(24px, 3.6vmin, 36px); background: rgba(24,24,26,.82); transform: translate3d(0, 40px, 0) scale(.97); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+    max-width: 1180px; margin: 0 auto; border-radius: clamp(24px, 3.6vmin, 36px); background: rgba(17,17,17,.85); transform: translate3d(0, 40px, 0) scale(.97); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   .mc.on .mc-pn { opacity: 1; }
 }
 
