@@ -69,8 +69,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
   throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
   close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
-  PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for admins and up only for now:
-  `html.fpadm` (set from shp_gate.role by the `fpadm` script at the top of pitch/index.html) shows anything with class `fpadmo`.
+  PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for everyone since Dec 10 2026: the
+  `fpadm` script at the top of pitch/index.html now always sets `html.fpadm` (it used to check shp_gate.role for admin|owner), which shows anything with class `fpadmo`; put the role check back to hide a future concept.
   PreView is the 3D Home's third format (Tiles | 3D Home | PreView, `data-hm="pv"`; `assets/tour/preview.js`, loaded the first time
   it is turned on): the house stops drawing and the product carousel stays where it is on every screen. An Object | AR switch (AR
   first) and the name pill are centred on the app; the switch sits on Fast Pitch's header row level with Tiles | 3D Home | PreView
@@ -79,7 +79,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   size by its own three.js renderer, upright to gravity and facing the iPad, kept in place by the motion sensors. Safari gives web
   pages no surface tracking (no ARKit, no WebXR), so it appears in the middle of the screen (`spawnDist`: real size, about a third of
   the screen) and the rep moves and sizes it onto the wall or floor. Touch: one finger turns it like a ball, two fingers move it with
-  the fingers, pinch nearer / farther (0.5x to 4x the start distance), twist turns it on the screen, double tap resets; near square-on
+  the fingers, pinch nearer / farther (0.5x to 4x the start distance), twist turns it on the screen, double tap resets; the camera button on the name pill freezes a snapshot (`#pvShot`, Share / Back); near square-on
   it settles square-on; it never leaves the open part of the screen (`keepOn`). The Smart Lock shows only its outside keypad. iOS asks for the motion sensors only on a tap, so the taps that open PreView ask
   (`fpMotionAsk` in pitch/index.html, and the 3D Home close-up's "See it here" pill, which opens PreView on that product). Apple's AR
   Quick Look is no longer used (it cannot show the carousel or take these touches); the `.usdz` files from `tools/ar/export.py` stay in
