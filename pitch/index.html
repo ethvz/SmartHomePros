@@ -7563,11 +7563,33 @@ html:not(.pp):not(.ipp) #p-pricing .kit{left:60px;width:1256px}
 #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button:active{transform:scale(.95)}
 #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button svg{width:var(--hli,28px)!important;height:var(--hli,28px)!important;flex:none}
 #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
-html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:88px;--hlf:17px}
+html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;--hlh:88px;--hlf:17px}
 html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;--hlh:88px;--hlf:16px;--hlig:8px}
-html.pp #stage #prScroll .icm :is(.dbm-list,#icmList){--hlc:4}   /* Indoor Camera: 7 tiles in 2 rows, clear of the app phone above them */
-html.pp #stage #ocScroll .dbm-list{margin-bottom:62px!important}   /* Outdoor Camera's 12 tiles fill the last row: room for the Bird's-eye button over its right end */
-@media (min-aspect-ratio:10/19){ html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlh:78px;--hli:24px} }
+@media (min-aspect-ratio:10/19){ html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlh:84px;--hli:24px} }
+/* Upright iPads and iPhones: every product's tiles sit in the same place, 3 across, pinned just above the footer (iPhones keep room under
+   them for the Bird's-eye button); the heading and pictures stack above them */
+html.pp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:62px!important}
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){min-height:calc(4*var(--hlh,88px) + 24px);align-content:start;grid-template-rows:repeat(4,var(--hlh,88px))}   /* always 4 rows tall: the first tile is in the same spot on every product */
+html.ipp #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){margin-bottom:90px!important}   /* clear of the scroll-down arrow */
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button{min-height:0!important;padding:8px 6px!important}
+html:is(.pp,.ipp) #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL) button span{-webkit-line-clamp:2}
+html.pp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ppFoot,86px) + 14px)!important}
+html.pp #stage #prScroll .icm #icmPhone{top:calc(var(--H) - var(--ppFoot,86px) - 720px)!important}
+html.pp #stage #prScroll .icm #icmPhone.port{top:calc(var(--H) - var(--ppFoot,86px) - 736px)!important}
+html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 904px)!important}
+html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 244px - var(--ppFoot,86px) - 472px)!important}
+@media (min-aspect-ratio:10/19){
+  html.pp #stage #prScroll .icm #icmPhone,html.pp #stage #prScroll .icm #icmPhone.port{top:calc(var(--H) - var(--ppFoot,86px) - 678px)!important}
+  html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 840px)!important}
+  html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 212px - var(--ppFoot,86px) - 456px)!important}
+}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-end!important}
+html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
+html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
+html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important;overflow:hidden!important}
+html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-end!important}
 #stage.phl :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:80px;--hlf:17px;--hlig:8px}
 </style>
 <style id="fmtMenu">

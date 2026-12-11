@@ -38,7 +38,7 @@
     [['#ocScroll', '#ocmPhone', '#ocmList', 920], ['#dbScroll', '#dbmPhone', '#dbmList', 372]].forEach(([bq, pq, lq, pw]) => {
       const box = Q(bq), ph = Q(pq), L = Q(lq); if (!box || !ph || !L) return;
       const sec = L.closest('.otab'), H = window.SH || 1485, pf = foot(), T = top0();
-      const bh = 58, listH = L.offsetHeight || Math.ceil(L.children.length / 4) * 96;   /* the tiles set their own height */
+      const bh = 58, listH = (L.offsetHeight || Math.ceil(L.children.length / 3) * 96) + (parseFloat(getComputedStyle(L).marginBottom) || 0);   /* the tiles set their own height */
       const head = T + 214;
       /* 24/7 tab: the storage caption gets its own strip under the heading, and the band starts below it */
       const cap = sec.querySelector('.dbm-cap'), hd = sec.querySelector('.dbm-h'); let mt = head, capT = 0;
