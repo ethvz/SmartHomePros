@@ -181,7 +181,7 @@ def door_counter_minimize_pill(page):
 @guard()
 def door_counter_every_size_has_every_button(page):
     """2026-12-11 (Ethan): every Door counter tile size (small, medium, large) has the same buttons and numbers: Past days,
-    minimize, the Doors / Installs / Upgrades rings, every tracked counter and Knock, each inside the tile."""
+    the Doors / Installs / Upgrades rings, every tracked counter and Knock, each inside the tile."""
     out = []
     for z in ('s', 'm', 'l'):
         page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(400)
@@ -189,13 +189,63 @@ def door_counter_every_size_has_every_button(page):
         page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
         r = page.evaluate("""() => { const s = document.querySelector('#secDoors'); if (!s) return 'no Door counter tile';
           const R = s.getBoundingClientRect(), have = new Set([...s.querySelectorAll('.wf [data-dt]')].map(b => b.dataset.dt));
-          const want = ['hist', 'min', 'set:doors', 'set:inst', 'set:upg', 's:knocked'].concat(shpcDoors.data().rows.map(r => 'c:' + r.id));
+          if (s.querySelector('.wf [data-dt="min"]')) return 'the tile still has a shrink button (Ethan took it off the tiles)';
+          const want = ['hist', 'set:doors', 'set:inst', 'set:upg', 's:knocked'].concat(shpcDoors.data().rows.map(r => 'c:' + r.id));
           const miss = want.filter(k => !have.has(k)); if (miss.length) return 'missing ' + miss.join(', ');
           for (const b of s.querySelectorAll('.wf [data-dt]')) { if (b.closest('.dt-cl')) continue; const r = b.getBoundingClientRect();
             if (!r.width || r.left < R.left - 1 || r.right > R.right + 1 || r.top < R.top - 1 || r.bottom > R.bottom + 1) return b.dataset.dt + ' sits outside the tile'; }
           return null; }""")
         if r: out.append(z + ': ' + r)
     return '; '.join(out) or None
+
+
+@guard()
+def door_counter_tile_list_stays_put(page):
+    """2026-12-11 (Ethan): tapping one of the lower counters in the Door counter tile scrolled its list back to the top. The list
+    must stay exactly where it is after a tap (and the count must go up)."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(400)
+    page.evaluate("""() => { localStorage.setItem('shpc_wsz', JSON.stringify({ doors: 'm' })); }""")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    page.evaluate("""() => { const D = shpcDoors.data(); ['laugh', 'pkg', 'dm', 'credit', 'c1', 'c2'].forEach((id, i) => { if (!D.rows.some(r => r.id === id)) D.rows.push({ id, l: 'Counter ' + i }); });
+      shpcDoors.open(); shpcWidget.close(true); }""")
+    page.wait_for_timeout(900)
+    return page.evaluate("""async () => { const cl = document.querySelector('#secDoors .dt-cl'); if (!cl) return 'no counter list in the tile';
+      if (cl.scrollHeight <= cl.clientHeight + 4) return 'the list does not scroll (test setup)';
+      cl.scrollTop = cl.scrollHeight; await new Promise(r => setTimeout(r, 200)); const at = cl.scrollTop;
+      const b = [...cl.querySelectorAll('.dt-chip')].pop(), n0 = +b.querySelector('b').textContent; b.click(); await new Promise(r => setTimeout(r, 300));
+      const c2 = document.querySelector('#secDoors .dt-cl'), b2 = [...c2.querySelectorAll('.dt-chip')].pop();
+      if (+b2.querySelector('b').textContent !== n0 + 1) return 'the tap did not count';
+      return Math.abs(c2.scrollTop - at) <= 1 ? null : 'the list jumped from ' + at + ' to ' + c2.scrollTop + ' after a tap'; }""")
+
+
+@guard()
+def door_counter_hold_lifts_into_pill(page):
+    """2026-12-11 (Ethan, new): holding the open Door counter shrinks it into the floating pill under the finger, which follows
+    it. Let go without moving: the full counter bounces back. Drag it: the pill stays where it was dropped, and the next
+    minimize lands in that same spot."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(900)
+    h = page.locator('.wov.on .dt-h').bounding_box(); x, y = h['x'] + 40, h['y'] + h['height'] / 2
+    page.mouse.move(x, y); page.mouse.down(); page.wait_for_timeout(750)
+    r = page.evaluate("() => document.querySelector('.shpn-dpill') ? null : 'holding the counter did not lift it into the pill'")
+    if r: page.mouse.up(); return r
+    page.mouse.up(); page.wait_for_timeout(800)
+    r = page.evaluate("() => document.querySelector('.shpn-dpill') ? 'let go without moving, the pill stayed' : (document.querySelector('.wov.on .dt-full') ? null : 'let go without moving, the counter did not come back')")
+    if r: return r
+    page.mouse.move(x, y); page.mouse.down(); page.wait_for_timeout(750)
+    vs = page.viewport_size; page.mouse.move(x + 20, y + 40, steps=4); page.mouse.move(110, vs['height'] / 2, steps=8); page.mouse.up(); page.wait_for_timeout(900)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'dragged, but no pill';
+      if (document.querySelector('.wov.on')) return 'dragged, but the counter stayed open';
+      if (p.classList.contains('off')) return 'dragged, but the pill is hidden';
+      const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
+      if (b.left < rw || b.right > innerWidth + 1 || b.top < 0 || b.bottom > innerHeight + 1) return 'the dropped pill is off the open screen ' + JSON.stringify([b.left, b.top, b.width, innerWidth, innerHeight, p.className, localStorage.getItem('shpc_dpill')]);
+      window.__dp = { x: b.left, y: b.top }; return null; }""")
+    if r: return r
+    page.click('.shpn-dpe'); page.wait_for_timeout(1200)
+    page.evaluate("() => { if (!document.querySelector('.wov.on')) shpcDoors.open(); }"); page.wait_for_timeout(900)
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(1300)
+    return page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no pill after minimize';
+      const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
 # ---- runner -------------------------------------------------------------------------------------------------------------------
