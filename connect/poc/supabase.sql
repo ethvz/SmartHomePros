@@ -756,3 +756,33 @@ revoke all on public.personal_contacts from anon, authenticated;   -- no deletin
 grant select, insert, update on public.personal_contacts to authenticated;
 drop policy if exists "own contacts" on public.personal_contacts;
 create policy "own contacts" on public.personal_contacts for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+-- ---------- rep locations (Admin > People; nav/shpnav.js SHPWhere) ----------
+-- A rep's general location: the nearest US city (15,000+ people) and state, worked out on the device from the Location permission the
+-- app already has for its maps (Bird's-eye view, Contacts' location pin). Exact coordinates are never sent or stored. One row per
+-- person; it is removed when they turn off Settings > Share my city or turn Location off. Who reads it: the person, managers for
+-- their division's reps, admins and owners everyone (the same people who see that person on the Admin page).
+create table if not exists public.rep_locations (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  city text not null default '' check (length(city) <= 80),
+  state text not null default '' check (state = '' or state ~ '^[A-Z]{2}$'),
+  at timestamptz not null default now()
+);
+create or replace function public.shp_loc_stamp() returns trigger language plpgsql set search_path = public as $$
+begin new.at := now(); return new; end $$;   -- the server's own time
+drop trigger if exists rep_locations_stamp on public.rep_locations;
+create trigger rep_locations_stamp before insert or update on public.rep_locations for each row execute function public.shp_loc_stamp();
+alter table public.rep_locations enable row level security;
+revoke all on public.rep_locations from anon, authenticated;
+grant select, insert, update, delete on public.rep_locations to authenticated;
+drop policy if exists "own location" on public.rep_locations;
+create policy "own location" on public.rep_locations for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid() and public.my_role() is not null);
+-- (security definer: a manager can't read other people's profiles directly)
+create or replace function public.shp_leads(target uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select coalesce(public.my_role() in ('admin','owner'), false)
+     or (public.my_role() = 'manager' and exists (select 1 from public.profiles p where p.id = target and p.role = 'rep' and not p.disabled and p.division = public.my_division())) $$;
+revoke all on function public.shp_leads(uuid) from public, anon;
+grant execute on function public.shp_leads(uuid) to authenticated;
+drop policy if exists "leaders read locations" on public.rep_locations;
+create policy "leaders read locations" on public.rep_locations for select to authenticated using (public.shp_leads(user_id));

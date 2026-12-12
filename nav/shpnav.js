@@ -157,6 +157,74 @@
       set: function (k, v) { if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
+  /* SHPWhere: a rep's general location (nearest city + state) for managers and admins on Admin > People (Ethan, 2026-12-12).
+     - Only when this app already has the Location permission (the one Bird's-eye view and Contacts' location pin ask for): it never
+       asks by itself. With the Permissions API it checks quietly every couple of hours; the map features also hand over each spot they
+       get (saw(lat, lng)). No permission, no update; Location turned off (denied) removes the stored city.
+     - The spot never leaves the device: it is matched to the nearest US city of 15,000+ people on the device (connect/cities.json,
+       from GeoNames cities15000, CC BY 4.0) and only city, state and the time go up (Supabase rep_locations; SHPBackend.whereSet).
+     - Settings > Share my city (shpc_locoff '1' = off, follows the account) stops it and removes the stored city.
+     - Who sees it: managers their division's reps, admins and owners everyone (rep_locations RLS in supabase.sql). */
+  window.SHPWhere = (function () {
+    function lsg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function off() { try { return localStorage.getItem('shpc_locoff') === '1'; } catch (e) { return false; } }
+    function who() { var s = lsg('shpd_sb'); if (s && s.uid) return s.uid; var g = lsg('shp_gate'); return g && g.u || null; }
+    var cities = null;
+    function near(la, lo) {
+      if (!cities) cities = fetch(ROOT + 'connect/cities.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { cities = null; throw e; });
+      return cities.then(function (l) { var k = Math.cos(la * Math.PI / 180), b = null, bd = 1e9;
+        for (var i = 0; i < l.length; i++) { var dy = l[i][0] - la, dx = (l[i][1] - lo) * k, d = dy * dy + dx * dx; if (d < bd) { bd = d; b = l[i]; } }
+        return b && bd < 4 ? { city: b[2], state: b[3] } : null; });   /* (about 200 km: farther than that is outside the US) */
+    }
+    /* send it up: row = { city, state } or null to remove */
+    function put(row) {
+      var u = who(); if (!u) return Promise.resolve(false);
+      if (window.SHPBackend) return SHPBackend.whereSet ? Promise.resolve(SHPBackend.whereSet(row)).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      if (!cfg) { var m = lsg('shpd_where') || {}; if (row) m[u] = { city: row.city, state: row.state, at: new Date().toISOString() }; else delete m[u]; lss('shpd_where', m); return Promise.resolve(true); }   /* (no server: this device keeps it, preview only) */
+      return SHPPrefs._tok().then(function (a) { if (!a) return false;
+        return (row ? SHPPrefs._req(a, 'rep_locations?on_conflict=user_id', { method: 'POST', body: { user_id: a.u, city: row.city, state: row.state, at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' })
+          : SHPPrefs._req(a, 'rep_locations?user_id=eq.' + a.u, { method: 'DELETE', prefer: 'return=minimal' })).then(function () { return true; }); }).catch(function () { return false; });
+    }
+    /* remove the stored city (sharing turned off, or Location turned off) */
+    function clear(force) { var u = who(); if (!u || (!force && lsg('shpw_gone') === u)) return Promise.resolve();
+      return put(null).then(function (ok) { if (ok) { lss('shpw_last', null); lss('shpw_gone', u); } }); }
+    /* a spot from a map feature (or the quiet check) */
+    var busy = 0;
+    function saw(la, lo) {
+      if (window.top !== window) { try { if (top.SHPWhere) return top.SHPWhere.saw(la, lo); } catch (e) {} }
+      if (off() || !who() || busy || !isFinite(la) || !isFinite(lo)) return false;
+      busy = 1; near(la, lo).then(function (c) { if (!c) return;
+        var l = lsg('shpw_last') || {}, u = who();
+        if (l.u === u && l.city === c.city && l.state === c.state && Date.now() - (l.t || 0) < 6 * 3600e3) return;
+        return put(c).then(function (ok) { if (ok) { lss('shpw_last', { u: u, city: c.city, state: c.state, t: Date.now() }); lss('shpw_gone', null); } }); })
+        .catch(function () {}).then(function () { busy = 0; });
+      return true;
+    }
+    /* the quiet check: only with the permission already given (never shows a prompt) */
+    var chkAt = 0;
+    function check() {
+      if (window.top !== window || !who()) return;
+      if (off()) { clear(); return; }
+      if (Date.now() - chkAt < 20 * 60e3 || Date.now() - (lsg('shpw_chk') || 0) < 2 * 3600e3) return; chkAt = Date.now();
+      if (!navigator.permissions || !navigator.permissions.query || !navigator.geolocation) return;
+      navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        if (!p.__shpw) { p.__shpw = 1; try { p.addEventListener('change', function () { if (p.state === 'denied') clear(); }); } catch (e) {} }
+        if (p.state === 'denied') { clear(); return; }
+        if (p.state !== 'granted') return;
+        lss('shpw_chk', Date.now());
+        navigator.geolocation.getCurrentPosition(function (q) { saw(q.coords.latitude, q.coords.longitude); }, function () {}, { enableHighAccuracy: false, timeout: 20000, maximumAge: 3600e3 });
+      }).catch(function () {});
+    }
+    if (window.top === window && !/[?&](peek|embed)\b/.test(location.search)) {
+      setTimeout(check, 8000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(check, 3000); });
+      addEventListener('storage', function (e) { if (e.key === 'shpc_locoff' && off()) clear(); });
+    }
+    return { saw: saw, clear: clear, check: check, on: function () { return !off(); },
+      set: function (on) { try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {} if (!on) return clear(true); lss('shpw_chk', null); chkAt = 0; check(); return Promise.resolve(); } };
+  })();
   /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
@@ -169,7 +237,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -520,33 +588,6 @@
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
-  /* return check (owner's iPads only, temporary, Dec 11 2026): Ethan still saw Fast Pitch jump and resize coming back from another app,
-     which no simulation reproduces. For the first 4 s after each return this notes every size event and every change to the page's
-     size or Fast Pitch's stage, then sends it once as a feedback row ("Return check"), at most 3 a day from a device. */
-  (function () {
-    var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
-    var va = null; try { va = JSON.parse(localStorage.getItem('shpd_viewas') || 'null'); } catch (e) {}   /* (the owner viewing the app as a rep / manager / admin: shp_gate carries that role) */
-    if (!g || (g.role !== 'owner' && !va) || !IPADT || window.top !== window || EMBED || !window.SHPFeedback) return;
-    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck') || '{}') || {}; } catch (e) {}
-    function sz() { var v = window.visualViewport, st = document.getElementById('stage'), b = document.body;
-      var rl = document.querySelector('.shpn-rail'), rr = rl && rl.getBoundingClientRect();
-      return innerWidth + 'x' + innerHeight + ' ch' + document.documentElement.clientHeight + (rr ? ' bar' + Math.round(rr.top) + '/' + Math.round(rr.height) : '') + (v ? ' vv' + Math.round(v.width) + 'x' + Math.round(v.height) : '') + (st ? ' st' + st.style.width + '/' + st.style.height + ' ' + (st.style.getPropertyValue('--sc') || '') + ' ' + st.style.left + ',' + st.style.top : '') + (b && b.style.display ? ' body:' + b.style.display : '') + (b && b.style.height ? ' bh' + b.style.height : ''); }
-    function log(what) { if (!rec) return; var s = sz(); rec.push([Math.round(performance.now() - t0), what, s === last ? '=' : s]); last = s; if (rec.length > 120) rec.shift(); }
-    ['resize', 'orientationchange', 'focus', 'blur', 'pageshow'].forEach(function (ev) { addEventListener(ev, function (e) { log(ev + (e.isTrusted ? '' : '*')); }, true); });
-    if (window.visualViewport) visualViewport.addEventListener('resize', function () { log('vv'); }, true);
-    function watch() { if (!rec) return; var s = sz(); if (s !== last) log('frame'); if (performance.now() - t0 < 4000) requestAnimationFrame(watch); else done(); }
-    function done() { var r = rec; rec = null; if (!r || (cnt[day] || 0) >= 3) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
-      try { localStorage.setItem('shp_rtck', JSON.stringify(cnt)); } catch (e) {}
-      SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
-    var rec0 = '';
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { rec0 = sz(); return; }
-      rec = []; t0 = performance.now(); last = ''; log('visible'); requestAnimationFrame(watch);
-    }, true);
-    /* (iPadOS windowing can switch apps without hiding the page: then only blur / focus tell, so a focus after a blur starts one too) */
-    var blurAt = 0; addEventListener('blur', function () { blurAt = performance.now(); if (!rec) rec0 = sz(); }, true);
-    addEventListener('focus', function () { if (rec || !blurAt || document.hidden) return; rec = []; t0 = performance.now(); last = ''; log('focus-start ' + Math.round(t0 - blurAt) + 'ms away'); requestAnimationFrame(watch); }, true);
-  })();
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
   var SHPW = '<span class="shpn-word"><svg viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>SHP</span>';
@@ -684,6 +725,7 @@
   /* ---------- SHP page: its own menu ---------- */
   var dw = null, lastFocus = null;
   var SEC_IC = {
+    rec: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     doors: '<svg viewBox="0 0 24 24"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -713,6 +755,7 @@
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
+      { k: 'rec', n: 'Recorder', go: function () { recGo(); } },
       { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
@@ -934,6 +977,7 @@
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12h6.2M15.2 12h6.2M18.3 8.9v6.2M13.4 6.6l-2.8 10.8"/></svg>',
+    rec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -949,7 +993,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
+  var RFIX = ['con', 'cal', 'forum', 'doors', 'rec'];   /* (doors: the Door counter, rec: the Recorder, last on the bar for everyone until they move them) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -970,13 +1014,13 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
-  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors') return false;
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors' && t !== 'rec') return false;
     var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
-    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; if (k === 'rec') return { n: 'Recorder', full: 'Recorder', ic: RI.rec }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -1255,6 +1299,7 @@
     if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
     if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
+    if (k === 'rec') return fixBtn('shpn-rrec', 'Recorder', 'Recorder', RI.rec, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
       + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
@@ -1534,9 +1579,29 @@
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
+  /* the Recorder (connect/rec.js + rec.css, Ethan, Dec 12 2026): its own card in this window, so it keeps recording when the card is
+     closed or a Tool opens. Loaded the first time it is wanted, or at once when a recording waits to be continued (shprec_live). */
+  var recP = null;
+  function recLoad() {
+    if (window.SHPRec) return Promise.resolve(window.SHPRec); if (recP) return recP;
+    recP = new Promise(function (res, rej) {
+      if (!document.querySelector('link[href*="connect/rec.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'connect/rec.css?v=1'; document.head.appendChild(l); }
+      var s = document.createElement('script'); s.src = ROOT + 'connect/rec.js?v=1'; s.onload = function () { if (window.SHPRec) res(window.SHPRec); else rej(); }; s.onerror = function () { recP = null; rej(); }; document.head.appendChild(s);
+    });
+    return recP;
+  }
+  function recGo() {
+    if (toolOff('rec')) { toast('Recorder is off for you. Ask your manager.'); return; }
+    close(); embClose(); recLoad().then(function (R) { R.toggle(); }, function () { toast(navigator.onLine === false ? 'The Recorder needs a connection the first time.' : 'Couldn’t open the Recorder. Try again.'); });
+  }
+  if (!EMBED) {
+    try { var rl = JSON.parse(localStorage.getItem('shprec_live') || 'null'); if (rl && rl.id) setTimeout(function () { recLoad().catch(function () {}); }, 600); } catch (e) {}
+    addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'rec-open') { if (window.SHPRec) return; embClose(); recLoad().then(function (R) { R.open(e.data.id || ''); }, function () {}); } });
+  }
   function railGo(k, t) {
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     if (k === 'doors') { doorsGo(); return; }
+    if (k === 'rec') { recGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
@@ -1590,7 +1655,7 @@
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
-      if (k && (RDK[k] || k === 'doors')) { e.preventDefault(); railGo(k, t); return; }
+      if (k && (RDK[k] || k === 'doors' || k === 'rec')) { e.preventDefault(); railGo(k, t); return; }
       if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -1757,6 +1822,7 @@
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
   /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
   function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
+    if (H.classList.contains('shpn-recon')) return 'rec';
     if (m[e]) return m[e];
     if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
     return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
