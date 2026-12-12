@@ -31,7 +31,7 @@
   /* ---------- pieces ---------- */
   function who(p, t, extra) {
     return '<div class="fm-by"><button type="button" class="fm-who"' + (p.gone ? ' disabled' : ' data-u="' + esc(p.id) + '"') + '>' + av(p) + '<b>' + esc(p.n) + '</b></button>' +
-      (p.role === 'admin' || p.role === 'owner' ? '<em class="fm-rl fm-adm">Admin</em>' : p.role === 'manager' ? '<em class="fm-rl">Manager</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
+      (p.role === 'admin' || p.role === 'owner' ? '<em class="fm-rl fm-adm">Admin</em>' : /^(manager|regional|partner)$/.test(p.role) ? '<em class="fm-rl">' + (p.role === 'manager' ? 'Manager' : p.role === 'regional' ? 'Regional' : 'Partner') + '</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
   }
   function votes(kind, x) {
     return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button>' + (D.forumSeeVotes() ? '<button type="button" class="fm-sc" aria-label="See who voted"><b>' + num(x.score) + '</b></button>' : '<b>' + num(x.score) + '</b>') + '<button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
