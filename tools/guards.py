@@ -442,6 +442,23 @@ def preview_products_use_their_own_reflections(page):
     return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def preview_object_product_stays_in_front_of_the_booth(page):
+    """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared
+    behind it. The booth is now drawn as a flat background with the product always on top: pushed back to 4x its start distance
+    (the pinch limit) and to 8x, the product must still change the pixels at its middle."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
+    fr.evaluate("() => window.__tour.pv.setMode('obj')")
+    page.wait_for_timeout(1500)
+    r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
+    bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
+    return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
+
+
 @guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
@@ -607,6 +624,25 @@ def short_window_is_not_healed_on_every_return(page):
         page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus')); }"); page.wait_for_timeout(3000)
         n = page.evaluate('__rs')
         if n: return f'coming back with a status-bar-short window re-fit the app {n} times (return {i + 1})'
+
+
+@guard('ipad')
+def leaving_turn_does_not_refit_fast_pitch(page):
+    """Ethan's iPad Pro 13" return check reports, Dec 11 2026: leaving for another app, iPadOS turns the page upright and back for
+    its snapshot before the page is hidden; Fast Pitch re-fit to it and came back showing the upright layout for a moment. A real
+    turn must still re-fit."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + s.style.transform; })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { window.__seen = []; const s = document.querySelector('#stage'); new MutationObserver(() => __seen.push(s.style.width + '/' + s.style.height)).observe(s, { attributes: true, attributeFilter: ['style'] }); }")
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(120); page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(1200)
+    seen = page.evaluate('__seen'); ws = set(x.split('/')[0] for x in seen)
+    if page.evaluate(box) != before or any(x != before.split('/')[0] for x in ws): return 'a quick upright-and-back turn (iPadOS leaving for another app) re-fit Fast Pitch'
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(1500)
+    if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
 @guard('ipad')
