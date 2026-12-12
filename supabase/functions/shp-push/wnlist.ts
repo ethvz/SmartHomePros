@@ -1,7 +1,7 @@
 /* What's New entries for the 7 AM summary: read connect/whatsnew.js (window.SHP_WN = [ {...}, ... ]) as plain data, never run it.
    A small reader for the object literals that file uses: line and block comments, '...' and "..." strings with escapes, bare keys,
    numbers, true / false / null. Anything else (code) makes it give up, so a broken file sends nothing rather than something wrong. */
-export type WN = { d: string; t: string; s: string; go?: string; lv?: number; div?: string };
+export type WN = { d: string; t: string; s: string; go?: string; lv?: number; div?: string; f?: string };
 
 export function parseWN(src: string): WN[] {
   const at = src.indexOf("SHP_WN");
@@ -68,10 +68,11 @@ export function parseWN(src: string): WN[] {
   return list.flatMap((x) => {
     const o = x as Record<string, unknown>;
     if (!o || typeof o.d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.d) || typeof o.t !== "string" || !o.t) return [];
-    const w: WN = { d: o.d, t: o.t.slice(0, 120), s: typeof o.s === "string" ? o.s.slice(0, 400) : "" };
+    const w: WN = { d: o.d, t: o.t.slice(0, 187), s: typeof o.s === "string" ? o.s.slice(0, 400) : "" };
     if (typeof o.go === "string" && /^(pitch|recruit|shp):[\w\/-]*$/.test(o.go)) w.go = o.go;
     if (typeof o.lv === "number" && o.lv > 0) w.lv = Math.min(3, Math.floor(o.lv));
     if (typeof o.div === "string" && o.div) w.div = o.div.slice(0, 24);
+    if (typeof o.f === "string" && /^[a-z0-9_]{1,24}$/.test(o.f)) w.f = o.f;   /* its feature switch: left out for anyone it's off for */
     return [w];
   }).slice(0, 300);
 }
