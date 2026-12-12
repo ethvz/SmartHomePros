@@ -44,11 +44,23 @@
      The result goes into the person's access.apps, so every place that already hides a turned-off app or Tool (Dashboard tiles,
      side bar, menus, Fast Pitch / Fast Recruit via shp_gate) follows it. To add a feature: one line here, then hide it where
      shp_gate.apps[key] === false (see fpx in pitch/index.html). */
+  var RANKS = ['rep', 'manager', 'director', 'srmanager', 'regional', 'srregional', 'partner'];   /* sales ranks; admin and owner are app powers */
   var FEATS = [
     { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
     { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' }, { g: 'Tools', k: 'rec', n: 'Recorder' },
-    { g: 'Fast Pitch', k: 'fpx', n: 'PreView and Bird’s-eye view' }
+    { g: 'Fast Pitch', k: 'fpx', n: 'PreView and Bird’s-eye view' },
+    /* made for one division or role (Admin > Permissions lists these under "Made for a division or role" so they can be tracked):
+       for = who it was made for; off = where it starts off. Add every new personalization here. */
+    { g: 'Made for a division or role', k: 'frsoon', n: 'Fast Recruit coming-soon sections', app: 'recruit', for: 'Admins and up (being written)', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 }
   ];
+  /* pages inside an app (Admin > Permissions, the drop-down under each app): key fp_<page> for Fast Pitch (pitch/index.html go()),
+     fr_<section> for Fast Recruit (recruit/proto.json sections; recruit/src hides them like coming-soon sections). No rule = on. */
+  var FP_PAGES = [['hub', 'Smart Hub Pro'], ['dbcp', 'Doorbell Camera Pro'], ['ocp', 'Outdoor Camera Pro'], ['therm', 'Thermostat'],
+    ['about', 'About'], ['videos', 'Videos'], ['awards', 'Awards'], ['sign', 'Yard Sign'], ['packages', 'Packages'], ['pricing', 'Pricing Options'], ['protection', 'Protection Plans'],
+    ['playback', 'Video Plans'], ['monitoring', 'Monitoring'], ['comparisons', 'Comparison'], ['history', 'History'], ['install', 'Professional Installation'], ['verify', 'Verify a Rep'],
+    ['nrg', 'NRG'], ['reviews', 'Reviews'], ['compat', 'Compatibility'], ['buyouts', 'Buyouts'], ['military', 'Military'], ['moves', 'Moves'], ['social', 'Social'], ['psa', 'PSA'], ['ai', 'AI Technologies']];
+  function pageKey(app, id) { return ((app === 'pitch' ? 'fp_' : 'fr_') + String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24); }
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
   function permOn(R, f, s) { var v = R && R[f + '|' + s]; return typeof v === 'boolean' ? v : featDef(f, s); }
   /* (in place, so the screens holding this person see the change; access.own keeps the person's own switches) */
@@ -61,11 +73,14 @@
   function applyPerms(m) {
     if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
     var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
-    if (pw !== 'owner') FEATS.forEach(function (x) {
+    /* every catalogued feature, plus any page that has a rule (pages are on unless a rule says otherwise) */
+    var keys = FEATS.map(function (x) { return x.k; }); Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (keys.indexOf(f) < 0) keys.push(f); });
+    if (pw !== 'owner') keys.forEach(function (k) {
       var r, d = false;
-      if (pw === 'admin') r = !permOn(R, x.k, 'role:admin');
-      else { r = !!rk && !permOn(R, x.k, 'role:' + rk); d = !!m.team && !permOn(R, x.k, 'div:' + m.team); }
-      if (r || d) { a[x.k] = false; blk[x.k] = r && d ? 'both' : r ? 'role' : 'div'; } });
+      if (pw === 'admin') r = !permOn(R, k, 'role:admin');
+      else { r = !!rk && !permOn(R, k, 'role:' + rk); d = !!m.team && !permOn(R, k, 'div:' + m.team); }
+      if (r || d) { a[k] = false; blk[k] = r && d ? 'both' : r ? 'role' : 'div'; }
+      else if (a[k] !== false) a[k] = true;   /* (said out loud, so the apps don't fall back to their old role checks: frsoon) */ });
     m.access.apps = a; m.access.ruled = blk; return m;
   }
   /* what a role can do (apps are set per person by the owner) */
@@ -566,7 +581,7 @@
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
     /* permissions (Admin > Permissions): the catalog, the rules as { 'feature|scope': on }, and owners' switches */
-    FEATS: FEATS, permOn: permOn, featDef: featDef,
+    FEATS: FEATS, FP_PAGES: FP_PAGES, pageKey: pageKey, RANKS: RANKS, permOn: permOn, featDef: featDef,
     permRules: function () { return get('perms', null) || {}; },
     /* fetch the rules; when they changed, this person's apps and Tools follow at once (and Fast Pitch / Fast Recruit through shp_gate) */
     refreshPerms: function () {
