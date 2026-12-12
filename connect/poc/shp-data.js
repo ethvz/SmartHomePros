@@ -263,6 +263,10 @@
     /* personal contacts: this device's own copy is the store (connect/contacts.js), nothing to sync to */
     pcPull: function () { return Promise.resolve(null); }, pcPush: function () { return Promise.resolve(null); },
     /* rep locations (nav/shpnav.js SHPWhere keeps them in shpd_where without a server) */
+    /* What's new entries deleted for everyone (no server: this device's list) */
+    wnHidden: function () { return Promise.resolve((get('wnhid', []) || []).map(function (k) { return { k: k }; })); },
+    wnHide: function (k) { var l = get('wnhid', []) || []; if (l.indexOf(k) < 0) l.push(k); put('wnhid', l); return Promise.resolve(); },
+    wnUnhide: function (k) { put('wnhid', (get('wnhid', []) || []).filter(function (x) { return x !== k; })); return Promise.resolve(); },
     locs: function () { var m = get('where', {}) || {}; return Promise.resolve(Object.keys(m).map(function (k) { return Object.assign({ user_id: k }, m[k]); })); },
     fmPost: function (row) { var f = LOCAL.fm(); row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; row.comments = 0; f.p.push(row); put('fm', f); return Promise.resolve(row); },
     fmComment: function (row) { var f = LOCAL.fm(), po = f.p.filter(function (x) { return x.id === row.post; })[0]; if (!po) return Promise.reject(err('That post is gone'));
@@ -470,6 +474,10 @@
     pcPull: function (since) { return SB.rest('personal_contacts?select=*&order=synced_at.asc&limit=1000' + (since ? '&synced_at=gt.' + encodeURIComponent(since) : '')); },
     locs: function () { return SB.rest('rep_locations?select=user_id,city,state,at'); },
     /* push notifications (connect/push.js; supabase.sql push_subs, function shp-push). The sender's public key comes from the function itself */
+    /* What's new entries deleted for everyone (supabase.sql wn_hidden: everyone reads, admins and owners add and remove) */
+    wnHidden: function () { return SB.rest('wn_hidden?select=k&limit=1000'); },
+    wnHide: function (k) { return SB.rest('wn_hidden?on_conflict=k', { method: 'POST', body: { k: k }, prefer: 'resolution=ignore-duplicates,return=minimal' }); },
+    wnUnhide: function (k) { return SB.rest('wn_hidden?k=eq.' + encodeURIComponent(k), { method: 'DELETE', prefer: 'return=minimal' }); },
     pushKey: function () { return fetch(config.supabase.url + '/functions/v1/shp-push?key=1', { headers: { apikey: config.supabase.key } }).then(function (r) { if (!r.ok) throw err('Error ' + r.status); return r.json(); }).then(function (j) { return j.key; }); },
     /* tz: the device's time zone, so the What's new summary comes at 7 AM where the person is (a database without p_tz yet: saved without it) */
     pushSave: function (s) { var b = { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.ua || '' }, go = function (x) { return SB.rest('rpc/shp_push_save', { method: 'POST', body: x }); };
@@ -843,6 +851,12 @@
         source: r.source || 'manual', ext_id: r.ext_id || null, deleted: !!r.deleted, created_at: r.created_at, updated_at: r.updated_at }; })); },
     /* push notifications on this device (connect/push.js): a server that sends them, and someone signed in */
     pushOk: function () { return !!me && !ART && !!B().pushSave; },
+    /* What's new: the keys ("<d> <t>") of entries an admin deleted for everyone; null = can't tell right now. Only admins and owners
+       (their real role, not a preview) delete and undo; the database holds the same rule. */
+    wnHidden: function () { if (!me || !B().wnHidden) return Promise.resolve(null); return B().wnHidden().then(function (l) { return (l || []).map(function (r) { return r.k; }); }, function () { return null; }); },
+    wnCanHide: function () { return !!me && !!B().wnHide && ['admin', 'owner'].indexOf(me.realRole || me.access.role) >= 0 && ROLES[me.access.role].lv >= 2; },
+    wnHide: function (k) { return D.wnCanHide() ? B().wnHide(k) : Promise.reject(err('Admins only')); },
+    wnUnhide: function (k) { return D.wnCanHide() ? B().wnUnhide(k) : Promise.reject(err('Admins only')); },
     pushKey: function () { return B().pushKey(); },
     pushSave: function (s) { if (!D.pushOk()) return Promise.reject(err('Signed out')); put('pushep', s.endpoint); return B().pushSave({ kind: 'web', endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth, ua: s.ua || '', tz: s.tz || '' }); },
     pushDrop: function (endpoint) { put('pushep', null); return me && B().pushDrop ? B().pushDrop(endpoint) : Promise.resolve(); },

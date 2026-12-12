@@ -1800,18 +1800,33 @@
   /* once a day: an entry shows from 7 AM the morning after its date (d), with that morning's push, so the bell's count changes at most
      once a day (Ethan, 2026-12-12). The same rule is in supabase.sql shp_wn_digest. */
   function wnDay() { var n = new Date(); n.setHours(n.getHours() - 7); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }   /* (before 7 AM still counts as yesterday) */
-  function wnList() { var l = window.SHP_WN || [], t = wnDay(); return l.filter(function (w) { return w.d < t && (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div) && !(w.f && !D.can(w.f)) && !D.goOff(w.go); }); }   /* f: a switch the entry is about (Admin > Permissions). div: only that division (admins and up see all) */
+  function wnList(all) { var l = window.SHP_WN || [], t = wnDay(); return l.filter(function (w) { return w.d < t && (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div) && !(w.f && !D.can(w.f)) && !D.goOff(w.go) && (all || !WNH[wnKey(w)]); }); }   /* f: a switch the entry is about (Admin > Permissions). div: only that division (admins and up see all). all: deleted ones too */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
+  /* entries an admin deleted for everyone (supabase.sql wn_hidden): this device keeps the last list it got (shpd_wnhid), so they stay
+     gone offline; fetched again when What's new opens and when the app comes back */
+  var WNH = {}; (function () { try { (JSON.parse(ls('shpd_wnhid') || '[]') || []).forEach(function (k) { WNH[k] = 1; }); } catch (e) {} })();
+  var wnHidAt = 0;
+  function wnHidLoad(now) {
+    if (!D.wnHidden || (!now && Date.now() - wnHidAt < 20e3)) return; wnHidAt = Date.now();
+    D.wnHidden().then(function (l) { if (!l) { wnHidAt = 0; return; } var o = {}; l.forEach(function (k) { o[k] = 1; });
+      var a = Object.keys(o).sort().join('\n'), b = Object.keys(WNH).sort().join('\n'); if (a === b) return;
+      WNH = o; ls('shpd_wnhid', JSON.stringify(Object.keys(o))); if (!wnBusy()) { paintWn(); wnCount(); } });
+  }
+  function wnBusy() { var b = $('.annx .wnp'); return !!(b && b.querySelector('.wnsw.open, .wnsw.mv, .wnsw.gone')); }   /* (never repaint under a finger or an open Delete) */
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
   /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
-  function wnNew() { var l = wnList(), s = ls('shpc_wnseen'); if (!s || !l[0]) return 0; var sd = s.slice(0, 10), n = 0;
-    for (var i = 0; i < l.length; i++) { if (wnKey(l[i]) === s || l[i].d < sd) break; n++; } return n; }
+  function wnNew() { var l = wnList(true), s = ls('shpc_wnseen'); if (!s || !l[0]) return 0; var sd = s.slice(0, 10), n = 0;
+    for (var i = 0; i < l.length; i++) { if (wnKey(l[i]) === s || l[i].d < sd) break; if (!WNH[wnKey(l[i])]) n++; } return n; }   /* (deleted ones still mark the place, so the last one read can be deleted) */
   function paintWn() {
     var box = $('.annx .wnp'); if (!box) return;
     var l = wnList(), k = wnNew();
     /* one card per day, the date on its first row only */
+    /* admins and owners: each row sits in a .wnsw that swipes left to Delete (wnSwipe); everyone else gets plain rows */
+    var adm = D.wnCanHide && D.wnCanHide(); box.classList.toggle('wnadm', !!adm);
     box.innerHTML = l.map(function (w, i) { var first = !i || l[i - 1].d !== w.d;
-      return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + (l.length ? '</div>' : '');
+      var r = '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>';
+      if (adm) r = '<div class="wnsw" data-k="' + esc(wnKey(w)) + '"><button type="button" class="wnx" tabindex="-1" aria-label="Delete for everyone"><span>Delete</span></button>' + r + '</div>';
+      return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + r; }).join('') + (l.length ? '</div>' : '');
     box._l = l;
   }
   function wnCount() { if (window.__annUnread) __annUnread(); }
@@ -1832,7 +1847,7 @@
     }, function () { wnSyncAt = 0; first(); });
   }
   var wnShown = '';
-  document.addEventListener('visibilitychange', function () { if (document.hidden || !window.__wnNew) return; wnSync();
+  document.addEventListener('visibilitychange', function () { if (document.hidden || !window.__wnNew) return; wnSync(); wnHidLoad();
     var d = wnDay(); if (wnShown && d !== wnShown) { paintWn(); wnCount(); } wnShown = d; });   /* (back after 7 AM: the new day's entries show) */
   function wnSetup() {
     var box = $('.annx .wnp'), st = $('#stWn'); if (!box) return;
@@ -1841,12 +1856,17 @@
     ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
     window.__wnNew = wnNew;
     var act = $('.annx .seg [data-t="act"]'); if (act && lv() >= 2) act.hidden = false;   /* Activity: admins and up (inside the apps too) */
-    paintWn(); wnCount();
+    paintWn(); wnCount(); wnHidLoad(true);
     if (box._wired) return; box._wired = 1;
-    box.addEventListener('click', function (e) { var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+    box.addEventListener('click', function (e) {
+      if (box._drag) { e.preventDefault(); return; }   /* (a swipe is not a tap) */
+      var x = e.target.closest('.wnx'); if (x) { wnDel(x.parentNode); return; }
+      var o = box.querySelector('.wnsw.open'); if (o) { wnSnap(o, 0); return; }   /* (a tap with a Delete showing just closes it, like Mail) */
+      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+    wnSwipe(box);
     /* opening the pill counts as seen; its New tags stay until you leave it */
     var ax = $('.annx'), on = false;
-    ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); } else if (on) { on = false; paintWn(); } });
+    ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); wnHidLoad(); } else if (on) { on = false; paintWn(); } });
     new MutationObserver(function () { if (!ax.classList.contains('on') && on) { on = false; paintWn(); } }).observe(ax, { attributes: true, attributeFilter: ['class'] });
     if (st) {
       st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>' + wnPushRow();
@@ -1855,6 +1875,55 @@
         if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
       addEventListener('storage', function (e) { if (e.key === 'shpc_wnpush') { var b = st.querySelector('[data-wnpush]'); if (b) b.setAttribute('aria-checked', String(ls('shpc_wnpush') !== '0')); } });   /* (the account's copy arriving) */
     }
+  }
+  /* admins and owners: swipe a What's new row left to delete it for everyone, like Mail. The row follows the finger and a red Delete
+     grows in the space it leaves (side by side, never on top of each other); let go past a short pull and Delete stays open (tap it),
+     pull past half the row and it goes at once. Deleting is a hide (wn_hidden), with Undo in a toast. The panel's own sideways swipe
+     (index.html, next pill) leaves these rows alone. */
+  var WNO = 88;   /* (how far an open row stays pulled: the Delete button's width) */
+  function wnPos2(sw, x, t) { var r = sw.querySelector('.wnr'), d = sw.querySelector('.wnx'); x = Math.min(0, x);
+    r.style.transition = d.style.transition = t ? 'transform .3s var(--ease, ease), width .3s var(--ease, ease)' : 'none';
+    r.style.transform = x ? 'translateX(' + x + 'px)' : ''; d.style.width = -x + 'px'; sw._x = x; }
+  function wnSnap(sw, x) { wnPos2(sw, x, true); sw.classList.toggle('open', !!x); }
+  function wnSwipe(box) {
+    var g = null;
+    box.addEventListener('pointerdown', function (e) {
+      var sw = e.target.closest('.wnsw'); if (!sw || e.target.closest('.wnx') || (e.pointerType === 'mouse' && e.button)) return;
+      box.querySelectorAll('.wnsw.open').forEach(function (o) { if (o !== sw) wnSnap(o, 0); });
+      g = { sw: sw, x: e.clientX, y: e.clientY, id: e.pointerId, x0: sw._x || 0, lock: 0, dx: 0 };
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!g || e.pointerId !== g.id) return; var dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        g.lock = Math.abs(dx) > Math.abs(dy) * 1.3 && (dx < 0 || g.x0) ? 1 : -1;
+        if (g.lock > 0) { g.sw.classList.add('mv'); try { box.setPointerCapture(g.id); } catch (er) {} } }
+      if (g.lock < 0) return; g.dx = dx;
+      var w = g.sw.offsetWidth, x = g.x0 + dx; if (x > 0) x = x * .2;   /* (a little give past closed) */
+      wnPos2(g.sw, Math.max(-w, x), false);
+    });
+    var end = function (e) {
+      if (!g || e.pointerId !== g.id) return; var s = g; g = null; if (s.lock <= 0) return;
+      s.sw.classList.remove('mv'); box._drag = 1; setTimeout(function () { box._drag = 0; }, 0);
+      var w = s.sw.offsetWidth, x = s.sw._x || 0;
+      if (e.type !== 'pointercancel' && x < -w * .5) wnDel(s.sw);
+      else wnSnap(s.sw, x < -44 && e.type !== 'pointercancel' ? -WNO : 0);
+    };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  }
+  function wnDel(sw) {
+    var k = sw.dataset.k; if (!k || sw.classList.contains('gone')) return;
+    sw.classList.add('gone'); wnPos2(sw, -sw.offsetWidth, true);
+    sw.style.height = sw.offsetHeight + 'px'; void sw.offsetHeight;
+    setTimeout(function () { sw.style.transition = 'height .25s var(--ease, ease)'; sw.style.height = '0px'; }, 220);
+    var done = function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); };
+    setTimeout(done, 480);
+    D.track('wndel');
+    D.wnHide(k).then(function () {
+      toast('Deleted for everyone', 'Undo', function () {
+        delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount();
+        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Check your signal'); });
+      });
+    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Check your signal'); }, 500); });
   }
   /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
      supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
