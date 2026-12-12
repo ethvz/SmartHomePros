@@ -148,12 +148,13 @@ html.ipp #ocScroll>[data-t=specs] .fsp.spot{left:calc(var(--gx) / 2 + 516px - 10
 html.ipp #ocStrip img.fsp-im[src*="oc_f0"]{content:url(../assets/och/c1.webp?v=87)}   /* the red-ring render (as in landscape): its black rim alone vanished into the black page */
 
 /* ---------- History (OCP): the landscape grid, re-spaced to the upright width ---------- */
-html.ipp :is(#ocHist,#dbHist).hx{left:0!important;width:1032px;padding:calc(var(--bT) + 20px) 36px 0 calc(var(--gx) + 30px);box-sizing:border-box}
+html.ipp :is(#ocHist,#dbHist,#icHist).hx{left:0!important;width:1032px;padding:calc(var(--bT) + 20px) 36px 0 calc(var(--gx) + 30px);box-sizing:border-box}
 html.ipp #ocHist .hgrid{grid-template-columns:132px repeat(4,1fr);column-gap:10px;row-gap:12px;margin-top:30px}
 html.ipp #dbHist .hgrid{grid-template-columns:132px repeat(3,1fr);column-gap:10px;row-gap:12px;margin-top:30px}
-html.ipp :is(#ocHist,#dbHist) .hgrid .hd{height:140px;font-size:15px}
-html.ipp :is(#ocHist,#dbHist) .hgrid .rl{font-size:16px}
-html.ipp :is(#ocHist,#dbHist) .hc{min-height:92px;padding:12px 12px;font-size:14px}
+html.ipp #icHist .hgrid{grid-template-columns:132px repeat(2,1fr);column-gap:10px;row-gap:12px;margin-top:30px}
+html.ipp :is(#ocHist,#dbHist,#icHist) .hgrid .hd{height:140px;font-size:15px}
+html.ipp :is(#ocHist,#dbHist,#icHist) .hgrid .rl{font-size:16px}
+html.ipp :is(#ocHist,#dbHist,#icHist) .hc{min-height:92px;padding:12px 12px;font-size:14px}
 /* footage: a column per generation (as in landscape); each column's clips stack, the notes run full width underneath */
 html.ipp #ocHist .fgrid{position:relative;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
 html.ipp #ocHist .fcol .big{aspect-ratio:4/3}
