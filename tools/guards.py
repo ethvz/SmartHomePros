@@ -1066,6 +1066,33 @@ def birdseye_button_is_fully_on_screen_on_iphones(page):
     return None
 
 
+@guard('duo')
+def duo_recruit_star_stays_under_guide(page):
+    """2026-12-12: on the opened iPhone Duo held sideways (side bar hidden), Fast Recruit's star on 3 Year Plan kept drifting down
+    away from Guide, a step every second or so. hdrRow's duoFav measured the star while its 0.6s slide was still running and
+    added the difference again, so it chased its own animation. With the bar hidden and shown, the star must sit still just
+    under Guide on 3 Year Plan and on Retirement calculator."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art&sim=ipad&safe=0,0,20,0'); page.wait_for_timeout(4000)
+        for hs, sec in (('3-year-plan', 'three-year-plan'), ('retirement-calculator', 'wealth-multiplier')):
+            page.evaluate("a => { location.hash = '#' + a; }", hs); page.wait_for_timeout(2500)
+            tops = []
+            for i in range(14):
+                page.wait_for_timeout(450)
+                t = page.evaluate("""(sec) => { const L = [...document.querySelectorAll('.layer')].find(l => !l.__ghost && l.querySelector('#sec-' + sec));
+                  const s = L && L.querySelector('#sec-' + sec + ' > .favpin > .favw .fstar'); if (!s) return null;
+                  const g = [...L.querySelectorAll('[aria-label="Open the recruiting guide"]')].find(e => e.getBoundingClientRect().width > 0);
+                  return [s.getBoundingClientRect().top, g ? g.getBoundingClientRect().bottom : null]; }""", sec)
+                if not t: return 'no star on ' + sec + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+                tops.append(t)
+            ys = [t[0] for t in tops[4:]]
+            if max(ys) - min(ys) > 1.5: return 'the star moves by itself on %s (%d to %d px, side bar %s)' % (sec, min(ys), max(ys), 'shown' if rail == 'on' else 'hidden')
+            if rail == 'off' and tops[-1][1] is not None and not (0 <= tops[-1][0] - tops[-1][1] <= 20):
+                return 'the star is not just under Guide on %s (%d px below it)' % (sec, tops[-1][0] - tops[-1][1])
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
