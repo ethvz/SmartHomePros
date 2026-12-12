@@ -136,9 +136,13 @@ create trigger shp_work_email before insert or update of email on auth.users for
 create or replace function public.shp_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
-    new.role := old.role; new.disabled := old.disabled; new.reports_to := old.reports_to;
+    new.role := old.role; new.disabled := old.disabled;
+    -- an owner may set their own rank and who they report to (an owner can also be, say, an Area Director)
+    if coalesce(public.my_role(), '') <> 'owner' then new.rank := old.rank; new.reports_to := old.reports_to; end if;
     if not public.shp_can_apps(new.id) then new.apps := old.apps; end if;
   end if;
+  -- a sales rank as the role is also the rank (an admin's or owner's rank is set on its own)
+  if new.role in ('rep','manager','director','srmanager','regional','srregional','partner') then new.rank := new.role; end if;
   -- no loops: nobody reports to someone who is already under them
   if new.reports_to is distinct from old.reports_to and new.reports_to is not null and public.shp_under(new.id, new.reports_to) then new.reports_to := old.reports_to; end if;
   -- the profile email only ever follows the sign-in email (shp_on_email)
@@ -155,6 +159,19 @@ begin
 end $$;
 drop trigger if exists shp_guard on public.profiles;
 create trigger shp_guard before update on public.profiles for each row execute function public.shp_guard();
+
+-- sales rank, kept apart from the app power (Ethan, 2026-12-12): Admin and Owner are app powers, not sales ranks. `role` stays
+-- what the app lets someone do (a sales rank, or admin / owner); `rank` is always their sales rank, so an owner or admin can also
+-- be, say, an Area Director with an organization under them. While role is a sales rank, rank follows it (shp_guard).
+alter table public.profiles add column if not exists rank text not null default 'rep';
+alter table public.profiles drop constraint if exists profiles_rank_check;
+alter table public.profiles add constraint profiles_rank_check check (rank in ('rep','manager','director','srmanager','regional','srregional','partner'));
+do $$ begin
+  if exists (select 1 from public.profiles where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role) then
+    alter table public.profiles disable trigger shp_guard;
+    update public.profiles set rank = role where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role;
+    alter table public.profiles enable trigger shp_guard;
+  end if; end $$;
 
 -- turn apps / Tools on or off for someone (leaders: their organization; admins: anyone below admin). Only the app and Tool
 -- keys change, never anything else on the row.
@@ -431,7 +448,7 @@ alter table public.profiles add column if not exists avatar_v text generated alw
 drop view if exists public.people;   -- (a view can't swap a column: avatar -> avatar_v)
 create view public.people as
   select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to,
-    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps from public.profiles
+    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps, rank from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;

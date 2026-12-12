@@ -307,7 +307,7 @@ body.pz-pub { overflow: hidden; }
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
 /* nine roles: one row where it fits, else rows of three */
 .pz-al2 .pz-seg6 { display: flex; flex-wrap: wrap; max-width: 1000px; } .pz-al2 .pz-seg6 button { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
-@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } }
+@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } .pz-al2 .pz-seg7 button { flex-basis: 22%; } }
 @media (max-width: 600px) { .pz-al2 .pz-seg6 button { font-size: 13px; } }
 /* Reports to (Admin > People, owners): a filled pill, no outline */
 .pz-boss { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

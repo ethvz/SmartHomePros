@@ -45,6 +45,9 @@ Vivint's employee data is in Snowflake (the same tables Pulse reads), so people 
   (the supervisor field in Vivint's employee data in Snowflake), refreshed on every visit like division and role. It is
   never typed in the app: the beta's Reports to picker in Admin > People is for testing only and is hidden when
   `window.SHPBackend` exists. A leader whose own leader is not in the app gets `null`.
+- **Rank** (`profiles.rank`) is always the person's sales rank from Vivint (`rep` to `partner`), even when they also hold an app
+  power, so an owner can also be an Area Director with an organization under them (Ethan is both). `role` is the
+  effective value the page acts on: the app power if they have one, otherwise the rank. `rows()` and `restore()` return both.
 - **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
   saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
 - The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
@@ -70,7 +73,7 @@ owner and is never disabled.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.
-- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps`, with no email or phone.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps, rank`, with no email or phone.
   `apps` is filled in only for people in the caller's organization (everyone under them in `reports_to`); for anyone else it is `null`.
 - Ordered by name.
 
