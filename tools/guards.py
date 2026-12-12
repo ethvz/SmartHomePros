@@ -1218,6 +1218,41 @@ def duo_recruit_star_stays_under_guide(page):
     return None
 
 
+@guard('ipad')
+def profile_photos_download_only_once(page):
+    """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
+    announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
+    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos."""
+    import json
+    sw = (sweep.ROOT / 'sw.js').read_text()
+    if 'ann-files' not in sw or 'annPhoto' not in sw: return 'sw.js no longer keeps announcement photos (ann-files) on the device'
+    me, ot, ph = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'data:image/jpeg;base64,' + 'A' * 4000
+    log = []
+    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123'}
+    def fake(r):
+        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        if '/rest/v1/profiles' in u:
+            if 'select=*' in u: return r.fulfill(status=400, headers=hd, content_type='application/json', body='{"message":"the list asked for every column (photos too)"}')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([dict(row(me, 'Test Rep'), email='t@vivint.com', apps={}, watch=[])]))
+        if '/rest/v1/people_avatars' in u:
+            ids = u.split('id=in.(')[1].split(')')[0].split(',')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': i, 'avatar': ph, 'avatar_v': 'abc123abc123'} for i in ids]))
+        if '/rest/v1/people' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([row(me, 'Test Rep'), row(ot, 'Other Person')]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(800)
+    page.evaluate("(me) => { localStorage.setItem('shpd_sb', JSON.stringify({ at: 'x', rt: 'y', uid: me, exp: Date.now() + 36e5 })); }", me)
+    for i in (1, 2):
+        del log[:]; page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(5000)
+        av = page.evaluate("() => window.SHPData ? SHPData.allPeople().then(l => l.map(p => (p.av || '').length)) : null")
+        lists = sum(1 for u in log if '/rest/v1/people?' in u); photos = sum(1 for u in log if 'people_avatars' in u)
+        if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
+        if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
+        if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
