@@ -1362,6 +1362,34 @@
     if (P.offer()) setTimeout(function () { if (!$('.pz-sh.on') && P.offer()) pushOffer(); }, 2500);
   }
 
+  /* ---------- Beta welcome: once per person, the first time they sign in (Ethan, Dec 12 2026). Seen = shpc_betaok holding their
+     account id; that key follows the account (SHPSync, nav/shpnav.js), so it never comes back on another device, and a shared
+     iPad still shows it to the next person. Before showing it on a device that hasn't synced yet, the account's copy is read.
+     The Beta pill beside the title and this card both follow D.config.beta (connect/poc/shp-data.js): set it false when the
+     app leaves beta (or in the Pulse / Snowflake copy) and both go away. ---------- */
+  function betaOn() { return !(D.config && D.config.beta === false); }
+  if (!betaOn()) document.documentElement.classList.add('shp-nobeta');
+  function betaCard(then) {
+    var rows = [['bug', 'Expect a few bugs', 'This is a test version, so some things may break.'], ['rep', 'Things will change', 'Features may look or work differently by launch.'],
+      ['chat', 'Your feedback builds it', 'Found a bug or have an idea? Send it from Feedback in the menu.']];
+    var s = sheet('Welcome to the beta', '<div class="pz-a2 pz-beta"><p class="pz-bt-in"><span class="pz-bt-p">Beta</span>Smart Home Pros is made by sales reps, for sales reps. Help us build the best all-in-one sales tool the industry has ever seen.</p>' +
+      '<div class="pz-a2b">' + rows.map(function (r) { return '<div><span class="gi">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></div>'; }).join('') + '</div>' +
+      '<button type="button" class="pz-go2" data-bt="ok">Let\u2019s go</button><button type="button" class="pz-lnk" data-bt="fb">Send feedback</button></div>', 'sm betaw');
+    var done = 0, fin = function (fb) { if (done) return; done = 1; ls('shpc_betaok', String(ME.id)); removeEventListener('keydown', esc0); D.track('beta:' + (fb ? 'fb' : 'ok'));
+      if (fb) setTimeout(feedbackSheet, 450); else if (then) setTimeout(then, 600); };
+    s.addEventListener('click', function (e) { var b = e.target.closest('[data-bt]');
+      if (b) { closeSheet(s); fin(b.dataset.bt === 'fb'); } else if (e.target.closest('.x') || e.target.classList.contains('scrim')) fin(false); });
+    var esc0 = function (e) { if (e.key === 'Escape' && !done) { fin(false); removeEventListener('keydown', esc0); } }; addEventListener('keydown', esc0);
+  }
+  function maybeBeta(then) {
+    if (!betaOn() || !ME || !ME.id || ls('shpc_betaok') === String(ME.id)) return then && then();
+    var ask = window.SHPPrefs && SHPPrefs._cfg && SHPPrefs._cfg() ? SHPPrefs.get('settings').then(null, function () { return null; }) : Promise.resolve(null);
+    ask.then(function (r) {
+      if (r && r.v && r.v.shpc_betaok === String(ME.id)) { ls('shpc_betaok', String(ME.id)); return then && then(); }
+      setTimeout(function () { if ($('.pz-sh.on')) return then && then(); betaCard(then); }, 700);
+    });
+  }
+
   /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
   function menu() {
     var gm = $('.gmenu'); if (!gm || $('.pz-who', gm)) return;
@@ -1806,7 +1834,7 @@
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (D.mustSwitch()) maybeHomeScreen(); else maybeBeta(maybeHomeScreen);
     if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();

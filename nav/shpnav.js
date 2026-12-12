@@ -249,7 +249,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters. NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -257,7 +257,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
