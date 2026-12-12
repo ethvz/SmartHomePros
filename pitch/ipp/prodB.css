@@ -253,3 +253,6 @@ html.ipp #ocArlo .ocwc-f{margin-top:8px}
 /* compare views (Doorbell + Outdoor): same list-left / stacked-footage layout, inside the upright safe area (cmxFit sizes it) */
 html.ipp :is(#ocArlo,#dbVs) .cmx{left:calc(var(--gx) + 44px)!important;right:36px!important;top:calc(var(--bT) + 24px)!important;bottom:calc(var(--bF) + 24px)!important}
 html.ipp .cmx-h{font-size:54px;gap:22px}html.ipp .cmx-h i{width:80px}
+/* Indoor Camera history footage: the two stills one above the other, centred */
+html.ipp #icHist .fgrid.ichf{grid-template-columns:1fr;gap:22px;margin:30px auto 0;max-width:660px}
+html.ipp #icHist .fcol .hd{margin-bottom:10px}
