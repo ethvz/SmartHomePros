@@ -1,5 +1,6 @@
 /* What's New (Notifications > What's new on the SHP page; Settings has a row that opens it).
-   Only new features and bigger changes, newest first; small fixes and polish stay out.
+   Only new features and bigger changes, newest first; small fixes and polish stay out. d is the day it ships (Mountain time): an entry
+   shows from 7 AM the next morning, with the morning push (shp-poc.js wnList, supabase.sql shp_wn_digest), so the list changes once a day.
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
@@ -8,7 +9,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
-  { d: '2026-12-12', t: 'What’s new every morning', s: 'When the app gets something new, a short summary lands on your lock screen at 7 AM. Turn it off in Settings > What’s new. Home Screen app with notifications on.', go: 'shp:settings' },
+  { d: '2026-12-12', t: 'What’s new every morning', s: 'New features now arrive once a day: at 7 AM they show up here, and a short summary lands on your lock screen. Turn the notification off in Settings > What’s new. Home Screen app with notifications on.', go: 'shp:settings' },
   { d: '2026-12-12', t: 'Welcome to the beta', s: 'Smart Home Pros is in beta: a Beta tag sits by the title, and a welcome card shows once. Spot a bug or have an idea? Tap here to send feedback.', go: 'shp:sendfb' },
   { d: '2026-12-12', t: 'Recruiter override calculator', s: 'Fast Recruit > Override Calculator has a new Recruiter tab with the 2027 Evolution pay scale: see what you earn on your recruits\' sales, and how it comes out of their MGMT group override. The 3 Year Plan has a Recruiter override row too.', go: 'recruit:override-calculator', div: 'evolution' },
   { d: '2026-12-12', t: 'Forum notifications on your lock screen', s: 'Answers to your questions, replies, upvotes and new questions now reach you even when the app is closed. Tap Turn on when the app asks, or use Settings > Forum notifications. Home Screen app only.', go: 'shp:settings' },

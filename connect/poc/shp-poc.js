@@ -1737,7 +1737,10 @@
   /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
      a tap goes straight to the place; each day is its own card, dated on its first row only. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
      and on the pill until the pill is opened. ---------- */
-  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div); }); }   /* div: only that division (admins and up see all) */
+  /* once a day: an entry shows from 7 AM the morning after its date (d), with that morning's push, so the bell's count changes at most
+     once a day (Ethan, 2026-12-12). The same rule is in supabase.sql shp_wn_digest. */
+  function wnDay() { var n = new Date(); n.setHours(n.getHours() - 7); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }   /* (before 7 AM still counts as yesterday) */
+  function wnList() { var l = window.SHP_WN || [], t = wnDay(); return l.filter(function (w) { return w.d < t && (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div); }); }   /* div: only that division (admins and up see all) */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
   /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
@@ -1768,7 +1771,9 @@
       if (w && w !== acc) SHPPrefs.set('wn_seen', w);
     }, function () { wnSyncAt = 0; first(); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && window.__wnNew) wnSync(); });
+  var wnShown = '';
+  document.addEventListener('visibilitychange', function () { if (document.hidden || !window.__wnNew) return; wnSync();
+    var d = wnDay(); if (wnShown && d !== wnShown) { paintWn(); wnCount(); } wnShown = d; });   /* (back after 7 AM: the new day's entries show) */
   function wnSetup() {
     var box = $('.annx .wnp'), st = $('#stWn'); if (!box) return;
     /* first time on this device: nothing is "new" yet. (shpc_wnnew drove the old dot on the gear: gone) */

@@ -1027,7 +1027,8 @@ create trigger push_report after insert on public.forum_reports for each row exe
 -- by the app; Mountain time until a device has sent one) is 7 AM, who haven't had one today, haven't turned it off (Settings >
 -- What's new: shpc_wnpush '0' in user_prefs 'settings'), and have entries they can see (lv = lowest role level, div = that division
 -- only, admins and up see all, the same rule as the app) that are newer than both the last one they read in the app (user_prefs
--- 'wn_seen') and the newest one already sent (push_wn.last). At most the last 7 days. Nothing new = no push.
+-- 'wn_seen') and the newest one already sent (push_wn.last). At most the last 7 days. Nothing new = no push. Entries dated today wait for
+-- tomorrow's summary: the app's list shows them from then too (shp-poc.js wnList), so What's new changes once a day.
 alter table public.push_subs add column if not exists tz text not null default '' check (length(tz) <= 64);
 create table if not exists public.push_wn (user_id uuid primary key references public.profiles(id) on delete cascade, last text not null default '', day date, at timestamptz not null default now());
 alter table public.push_wn enable row level security;
@@ -1073,7 +1074,8 @@ begin
     if exists (select 1 from public.push_wn w where w.user_id = u.id and w.day = today) or not public.shp_wn_on(u.id) then continue; end if;
     lvl := case u.role when 'rep' then 0 when 'admin' then 2 when 'owner' then 3 else 1 end;
     select coalesce(jsonb_agg(x order by i), '[]'::jsonb) into vis from jsonb_array_elements(p_list) with ordinality t(x, i)
-      where (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division);
+      where x->>'d' < to_char(today, 'YYYY-MM-DD')   -- once a day: an entry shows (in the app too) from 7 AM the morning after its date
+        and (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division);
     if jsonb_array_length(vis) = 0 then continue; end if;
     select p.v #>> '{}' into seen from public.user_prefs p where p.user_id = u.id and p.k = 'wn_seen';
     select w.last into lst from public.push_wn w where w.user_id = u.id;
