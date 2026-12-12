@@ -257,27 +257,31 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); }, true);
 
   /* minimize: the open card shrinks down into the pill's spot (nav/shpnav.js doorsMin places the pill and says where) */
-  /* (Dec 12 2026, Ethan: more fluid) the card glides into the tile's spot on one smooth curve and only fades at the very end, while
-     the tile fades in under it, so it reads as one thing changing size. s0: the card's scale at the start (after a pinch). */
+  /* (Dec 12 2026, Ethan: "clunky and stutters", from his iPad screen recording) one smooth morph, transform and opacity only, so iOS
+     runs it on the GPU: the card shrinks evenly (never squashed) towards the tile's spot and fades out early, while the tile (nav/shpnav.js
+     doorsMin) starts at the card's size over it and shrinks into place, fading in. Both start on the same frame. The card is measured as
+     it shows (after a pinch or a drag on the corner arc), so it starts exactly where it was. */
   var EASE = 'cubic-bezier(.32,.72,0,1)';
-  function minimize(b, s0) {
+  function minimize(b) {
     var c = b.closest('.wov.on') && liftCard(), to = null;
     if (!window.SHPNav || !SHPNav.doorsMin) { if (window.shpcWidget) shpcWidget.close(); return; }
     var from = c ? c.getBoundingClientRect() : null;
     to = SHPNav.doorsMin(from && { left: from.left, top: from.top, width: from.width, height: from.height });
     if (!c || !to || !c.animate) { if (window.shpcWidget) shpcWidget.close(); return; }
-    s0 = s0 || 1; c.style.scale = ''; var w = c.offsetWidth, h = c.offsetHeight, r0 = c.getBoundingClientRect();   /* (unscaled box; the pinch's scale goes into the first frame) */
-    var a0 = 'translate(' + ((1 - s0) * w / 2) + 'px,' + ((1 - s0) * h / 2) + 'px) scale(' + s0 + ')';
-    var sx = to.width / w, sy = to.height / h, tx = to.left - r0.left, ty = to.top - r0.top;
-    c.style.transformOrigin = '0 0';
-    var an = c.animate([{ transform: a0, opacity: 1, borderRadius: getComputedStyle(c).borderRadius },
-      { opacity: 1, offset: .55 },
-      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + sx + ',' + sy + ')', opacity: 0, borderRadius: '24px' }],
-      { duration: 460, easing: EASE, fill: 'forwards' });
-    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
-    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; c.style.translate = ''; }, 520); };
-    an.onfinish = fin; setTimeout(fin, 440);   /* (a timer too: over an app this frame is hidden right after, and a hidden frame's animation may never finish) */
+    c.getAnimations().forEach(function (a) { a.cancel(); });
+    c.style.transition = 'none'; c.style.scale = ''; c.style.transformOrigin = '0 0'; c.style.willChange = 'transform, opacity';
+    var w = c.offsetWidth, r0 = c.getBoundingClientRect();   /* (its box without the pinch / drag scale) */
+    var k0 = from.width / w, k1 = to.width / w;
+    var a0 = 'translate(' + (from.left - r0.left) + 'px,' + (from.top - r0.top) + 'px) scale(' + k0 + ')';
+    var a1 = 'translate(' + (to.left - r0.left) + 'px,' + (to.top + (to.height - c.offsetHeight * k1) / 2 - r0.top) + 'px) scale(' + k1 + ')';
+    var an = c.animate([{ transform: a0 }, { transform: a1 }], { duration: 440, easing: EASE, fill: 'forwards' });
+    var ao = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 30, easing: 'linear', fill: 'forwards' });   /* (its own even fade, so the two cross over smoothly) */
+    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 };
+      setTimeout(function () { an.cancel(); ao.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; c.style.translate = ''; c.style.transition = ''; c.style.willChange = ''; }, 520); };
+    an.onfinish = fin; setTimeout(fin, 460);   /* (a timer too: over an app this frame is hidden right after, and a hidden frame's animation may never finish) */
   }
+
 
   /* over an app (Fast Pitch, Fast Recruit: the Dashboard's frame), a tap outside the open counter shrinks it into the pill
      instead of closing it (Ethan, Dec 11 2026). On the Dashboard itself, where the tile is right there, a tap outside still closes. */
@@ -341,10 +345,10 @@
     ate = Date.now() + 450; vib(8);
     var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .4 }], { duration: how === 'swipe' ? 300 : 360, easing: EASE, fill: 'forwards' });
     var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
-    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.translate = ''; }, 520); };
+    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); ao.cancel(); if (sa) sa.cancel(); c.style.translate = ''; }, 520); };
     an.onfinish = fin; setTimeout(fin, 330);   /* (see minimize) */
   }
-  function shrink(s0) { var c = onMain(); if (c) { ate = Date.now() + 450; minimize(c, s0); } }
+  function shrink() { var c = onMain(); if (c) { ate = Date.now() + 450; minimize(c); } }
   /* the grabber */
   document.addEventListener('pointerdown', function (e) {
     var g = e.target.closest && e.target.closest('.wov.on .dt-grab'); if (!g || e.button > 0 || !onMain()) return;
@@ -387,10 +391,10 @@
   document.addEventListener('pointermove', function (e) {
     if (!RZ || e.pointerId !== RZ.id) return; var c = onMain(); if (!c) { RZ = null; return; }
     var dx = e.clientX - RZ.x0, dy = e.clientY - RZ.y0; RZ.m = Math.max(RZ.m, Math.hypot(dx, dy)); if (RZ.m < 8) return;
-    RZ.s = Math.max(.55, Math.min(1, 1 + Math.min(dx / RZ.w0, dy / RZ.h0) * 1.4)); c.style.transformOrigin = '50% 50%'; c.style.scale = RZ.s;
+    RZ.s = Math.max(.45, Math.min(1, Math.max((RZ.w0 + dx) / RZ.w0, (RZ.h0 + dy) / RZ.h0))); c.style.transformOrigin = '0 0'; c.style.scale = RZ.s;   /* (its top left stays put, the corner stays under the finger) */
   }, true);
   function rzEnd(e) { if (!RZ || e.pointerId !== RZ.id) return; var r = RZ; RZ = null; var c = onMain(); if (!c) return; c.classList.remove('dt-sizing'); ate = Date.now() + 300;
-    if (e.type === 'pointerup' && (r.m < 8 || r.s < .92)) { shrink(r.s < 1 ? r.s : 0); return; }
+    if (e.type === 'pointerup' && (r.m < 8 || r.s < .92)) { shrink(); return; }
     c.style.transition = 'scale .25s ' + EASE; c.style.scale = ''; setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 260); }
   document.addEventListener('pointerup', rzEnd, true); document.addEventListener('pointercancel', rzEnd, true);
   /* a double tap on an empty part of the card (two fingers down at once is a pinch, not a double tap) */
@@ -420,7 +424,7 @@
   document.addEventListener('touchend', function (e) {
     var s = TS; if (!s) return; var c = onMain();
     if (s.n === 2) { if (e.touches.length) return; TS = null; if (!c) return;
-      if (s.s < .8) { shrink(s.s); return; }
+      if (s.s < .8) { shrink(); return; }
       c.style.transition = 'scale .25s ' + EASE; c.style.scale = ''; setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 260); return; }
     TS = null; if (!c || L && L.on) return; var t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y, dt = Math.max(1, Date.now() - s.t);
     var ax = Math.abs(dx), ay = Math.abs(dy), d = Math.max(ax, ay); if (d < 70 || d / dt < .55 || dt > 450) return;   /* (a quick flick only) */

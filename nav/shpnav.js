@@ -1769,8 +1769,15 @@
     pillArrive = Date.now() + 1400; pillOn(true);
     if (embOn() && embK === 'doors') setTimeout(function () { if (embOn() && embK === 'doors' && !(pillDrag && pillDrag.ext)) embClose(true); }, 480);   /* (the frame's card has shrunk away and closed by then) */
     if (!pill) return null;
-    var b = pill.getBoundingClientRect();
-    try { pill.classList.add('in'); pill.animate([{ opacity: 0, scale: 1.35 }, { opacity: 0, scale: 1.35, offset: .45 }, { opacity: 1, scale: .96, offset: .8 }, { opacity: 1, scale: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' }); } catch (e) {}
+    pill.getAnimations().forEach(function (a) { a.cancel(); }); pill.classList.add('in'); pillPlace(false); pill.style.transition = 'none';
+    var b = pill.getBoundingClientRect();   /* (its spot, at full size) */
+    try {
+      var end = getComputedStyle(pill).transform, k = from ? from.width / b.width : 1.35, x0 = from ? from.left : b.left - b.width * .175, y0 = from ? from.top + (from.height - b.height * k) / 2 : b.top - b.height * .175;
+      /* (Dec 12 2026, Ethan: it stuttered) transform and opacity only: the tile starts at the card's size over it and shrinks into its spot */
+      pill.style.transformOrigin = '0 0'; pill.style.willChange = 'transform, opacity'; pill.classList.add('mo');   /* (no frosted blur while it moves: iOS redraws a blur every frame) */
+      var an = pill.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(' + k + ')' }, { transform: end }], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)' });
+      pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 30, easing: 'linear', fill: 'backwards' });   /* (an even fade in while the card fades out) */
+      an.onfinish = an.oncancel = function () { if (pill) { pill.style.transformOrigin = ''; pill.style.willChange = ''; pill.style.transition = ''; pill.classList.remove('mo'); } }; } catch (e) {}
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
