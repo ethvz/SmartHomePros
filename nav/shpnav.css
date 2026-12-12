@@ -507,7 +507,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
 html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
-html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
+html.shpn-recon .shpn-rrec, html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
@@ -581,7 +581,8 @@ html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hi
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
 html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .wov) { left: var(--shpn-rx) !important; }   /* (its full pages, Tools and enlarged widgets open beside the bar, as in the apps) */
 html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
-html.shpn-home:not(.shpn-railon):has(body > :is(.mc, .fm, .wov.tool, .wov[data-k="doors"]).on) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn) { opacity: 0 !important; pointer-events: none !important; }   /* (a Tool: they would sit on its card's corners; its X and a tap outside close it) */
+html.shpn-home:not(.shpn-railon):has(body > :is(.mc, .fm, .wov.tool, .wov[data-k="doors"]).on) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn) { opacity: 0 !important; pointer-events: none !important; }
+html.shpn-recon:not(.shpn-railon) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the Recorder card, connect/rec.js: they would sit on its corners) */   /* (a Tool: they would sit on its card's corners; its X and a tap outside close it) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb) { display: none !important; }   /* (menu and your photo = Settings are in the bar; Notifications keep the header's bell, the Dashboard only) */
 html.shpn-home.shpn-hasrail .hero .brand .hbm { display: none !important; }   /* (the menu opens from the bar only: with the bar hidden the header has no menu button; phones, which have no bar, keep theirs) */
@@ -921,7 +922,7 @@ html.shpn-hasrail .shpn-rmn svg { width: 24px; height: 24px; fill: none; stroke:
 html.shpn-hasrail .shpn-rmn:active, html.shpn-hasrail .shpn-rmn.pressed { opacity: .6; }
 html.shpn-hasrail .shpn-rmn:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 html.shpn-rpre body > .shpn-rmn { visibility: hidden; }
-html.shp-duo-in body > .shpn-rmn { zoom: var(--shpn-dz, 1); }
+html.shp-duo-in body > .shpn-rmn, html.shp-duo-in > .shpn-rmn { zoom: var(--shpn-dz, 1); }   /* (its first-frame copy, shprail, sits on html: unzoomed, it was smaller and higher for a frame on the upright Duo) */
 /* its middle on the footer line, in every app from the first frame: where Fast Pitch draws its Vivint wordmark, 34 design px up from the
    bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
    its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */
@@ -1007,3 +1008,10 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
 @media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpill em.go, .shpn-dpill.grab { transition: none; animation: none; } }
 @media (max-width: 430px) { .shpn-dpr small { display: none; } .shpn-dpr { padding: 0 8px 0 5px; } }   /* (an iPhone: the words step aside so more counters fit) */
+
+/* A video playing full screen (Fast Pitch's video player #vlp, the Dashboard's .vplay, Fast Recruit's .vl-pl): only the video's own X and its
+   controls show. The side bar, show / Back, the menu button, the wordmark, the phone corner and the floating download pill step away and come
+   back when it closes (Ethan, 2026-12-12). Visual only: nothing is resized, so the app under the video does not move. */
+@keyframes shpnVfs { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+html:has(#vlp.on, .vplay.on, .vl-pl.on) :is(.shpn-rail, .shpn-rtg, .shpn-rlg, .shpn-rmn, .shpn-corner, .shpn-dpill, .shpn-strip) {
+  animation: shpnVfs .25s ease both !important; pointer-events: none !important; }

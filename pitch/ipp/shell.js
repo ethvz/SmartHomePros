@@ -7,7 +7,7 @@
   /* ---- All Products grid on the upright stage: the landscape grid's three columns become two, so every tile keeps
      roughly its landscape size and the grid runs down to the footer:
        row 1  Outdoor Camera Pro            | Doorbell | Indoor
-       row 2  3 x 3 sensors                 | Smart Hub, then Keypad | App
+       row 2  3 x 3 sensors                 | Smart Hub, then Keypad | App (taller, as in landscape)
        row 3  Lock | Garage / Therm | Plug  | Outdoor Camera Pro with Spotlight                                          ---- */
   const grid = () => {
     const SH = window.SH || 1485, W = 1032, G = 14, X0 = 20.6, Y0 = window.HMT || 51;   /* HMT / HMB: index.html hmGeo (as much room above the tiles as the footer strip below) */
@@ -19,7 +19,8 @@
     const sw = (cw - 2 * G) / 3, sh = (h2 - 2 * G) / 3;
     [['motion', 'glass', 'window'], ['water', 'smokeco', 'fire'], ['pendant', 'fob', 'chime']].forEach((r, ri) =>
       r.forEach((k, ci) => P[k] = [X0 + ci * (sw + G), y2 + ri * (sh + G), sw, sh]));
-    const hh = 2 * sh + G, kh = sh;   /* rows line up: the hub spans the sensors' first two rows, Keypad | App share their last */
+    const kh = Math.round(h2 * 0.45), hh = h2 - G - kh;   /* hub a little shorter, Keypad | App taller (as in landscape): at one sensor row
+       high their pictures were cut off halfway and their names tiny (owner, iPhone Duo upright, Dec 11 2026) */
     P.shp2 = [x1, y2, cw, hh]; P.keypad = [x1, y2 + hh + G, half, kh]; P.app = [x1 + half + G, y2 + hh + G, half, kh];
     const rh = (h3 - G) / 2;
     P.lock = [X0, y3, half, rh]; P.garage = [X0 + half + G, y3, half, rh]; P.therm = [X0, y3 + rh + G, half, rh]; P.plug = [X0 + half + G, y3 + rh + G, half, rh];

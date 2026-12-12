@@ -139,7 +139,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
-  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
@@ -221,7 +221,7 @@ The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redire
 ## Testing
 
 `python3 -m http.server 8766` in the repo root, open http://localhost:8766/index.html?pick (`?pick` skips the
-launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844. The 3D Home exposes
+launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the opened iPhone Duo, iPhone UA: sideways 859x604, upright 604x859 with a ~62pt status bar across the top; guards.py `duo_up()` fakes it). The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
 Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
@@ -238,7 +238,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes; `--quick` = 1180x820 + 820x1180). It runs from the git pre-push
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
   (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.
