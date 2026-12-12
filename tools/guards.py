@@ -442,6 +442,23 @@ def preview_products_use_their_own_reflections(page):
     return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def preview_object_product_stays_in_front_of_the_booth(page):
+    """2026-12-12: in PreView > Object, pinching a product smaller pushed it back past the booth's foam wall and it disappeared
+    behind it. The booth is now drawn as a flat background with the product always on top: pushed back to 4x its start distance
+    (the pinch limit) and to 8x, the product must still change the pixels at its middle."""
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.evaluate("() => window.postMessage({ fpTourCtl: 'pv', on: true, k: 'hub' }, '*')")
+    fr.wait_for_function("() => window.__tour && window.__tour.pv && window.__tour.pv.state.P.model", timeout=40000)
+    fr.evaluate("() => window.__tour.pv.setMode('obj')")
+    page.wait_for_timeout(1500)
+    r = fr.evaluate("() => [1, 4, 8].map(m => window.__tour.pv.probe(m))")
+    bad = [f'{m}x' for m, d in zip((1, 4, 8), r) if d < 6]
+    return f'PreView Object: the product hides behind the booth when pushed back ({", ".join(bad)}; pixel change {r})' if bad else None
+
+
 @guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
