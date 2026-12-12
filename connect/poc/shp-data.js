@@ -469,7 +469,9 @@
     locs: function () { return SB.rest('rep_locations?select=user_id,city,state,at'); },
     /* push notifications (connect/push.js; supabase.sql push_subs, function shp-push). The sender's public key comes from the function itself */
     pushKey: function () { return fetch(config.supabase.url + '/functions/v1/shp-push?key=1', { headers: { apikey: config.supabase.key } }).then(function (r) { if (!r.ok) throw err('Error ' + r.status); return r.json(); }).then(function (j) { return j.key; }); },
-    pushSave: function (s) { return SB.rest('rpc/shp_push_save', { method: 'POST', body: { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.ua || '' } }); },
+    /* tz: the device's time zone, so the What's new summary comes at 7 AM where the person is (a database without p_tz yet: saved without it) */
+    pushSave: function (s) { var b = { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.ua || '' }, go = function (x) { return SB.rest('rpc/shp_push_save', { method: 'POST', body: x }); };
+      if (!s.tz) return go(b); var bt = Object.assign({ p_tz: s.tz }, b); return go(bt).catch(function () { return go(b); }); },
     /* (signing out: the token in hand right now, never a refresh, so a late answer can't sign the device back in) */
     pushDrop: function (endpoint) { var s = get('sb', null); if (!s) return Promise.resolve();
       return fetch(config.supabase.url + '/rest/v1/rpc/shp_push_drop', { method: 'POST', headers: SB.h(s.at), body: JSON.stringify({ p_endpoint: endpoint }) }).then(function () {}); },
@@ -840,7 +842,7 @@
     /* push notifications on this device (connect/push.js): a server that sends them, and someone signed in */
     pushOk: function () { return !!me && !ART && !!B().pushSave; },
     pushKey: function () { return B().pushKey(); },
-    pushSave: function (s) { if (!D.pushOk()) return Promise.reject(err('Signed out')); put('pushep', s.endpoint); return B().pushSave({ kind: 'web', endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth, ua: s.ua || '' }); },
+    pushSave: function (s) { if (!D.pushOk()) return Promise.reject(err('Signed out')); put('pushep', s.endpoint); return B().pushSave({ kind: 'web', endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth, ua: s.ua || '', tz: s.tz || '' }); },
     pushDrop: function (endpoint) { put('pushep', null); return me && B().pushDrop ? B().pushDrop(endpoint) : Promise.resolve(); },
     pushTest: function () { return D.pushOk() && B().pushTest ? B().pushTest() : Promise.reject(err('Signed out')); },
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */

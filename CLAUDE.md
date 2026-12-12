@@ -202,7 +202,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Push notifications switch (per device, `shpc_push` '0' = off, not synced) + Send me a test, and a one-time "Turn on notifications" sheet
   on the Dashboard (`shpc_pushask`, shp-poc.js `pushOffer`). Server: tables `push_subs` / `push_sent` / `push_keys`, rpc `shp_push_event`
   (who gets what, once, under 10 min old), triggers `shp_push_fire` (pg_net) -> edge function `shp-push` (verify_jwt off; makes and keeps
-  its own VAPID keys). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
+  its own VAPID keys). What's new morning summary: at most one push a day at 7 AM in the device's time zone (`push_subs.tz`, Mountain
+  until a device sends one) listing the What's new entries the person can see (lv / div) and hasn't read or been sent (`push_wn`);
+  pg_cron `shp-wn-digest` calls shp-push `{t:'w'}` every 30 min, which reads the live `connect/whatsnew.js` as data (`wnlist.ts`, keep that
+  file plain data) and asks rpc `shp_wn_digest`. Settings > What's new > Morning summary (`shpc_wnpush` '0' = off, follows the account).
+  Its tap opens the one entry's place or Notifications > What's new (`shp:wn`). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
   'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
