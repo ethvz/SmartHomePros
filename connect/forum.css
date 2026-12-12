@@ -211,6 +211,8 @@ html.lt .pz-fmr span small { color: rgba(14,18,22,.5); }
 .fm-ne b { font-size: 20px; font-weight: 700; } .fm-ne small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 .fm-ne .fm-pl { margin-top: 10px; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: rgb(var(--g)); color: #04241e; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .fm-sw:first-child { box-shadow: none; }
+.fm-push[aria-disabled="true"] .tg { opacity: .4; } .fm-push[aria-busy="true"] { cursor: progress; } .fm-pt:disabled { opacity: .5; }
+.fm-pt .ot b { color: rgb(var(--g)); }
 html.lt .fm-nl { background: rgba(0,0,0,.05); } html.lt .fm-n + .fm-n { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); }
 html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; } html.lt .fm-n3, html.lt .fm-n time, html.lt .fm-ne small { color: rgba(14,18,22,.55); }
 
