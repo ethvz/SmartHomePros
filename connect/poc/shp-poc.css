@@ -388,6 +388,10 @@ body.pz-pub { overflow: hidden; }
 .pz-a2 .pz-note { margin: 0 4px; }
 .pz-a2 .pz-lnk { align-self: center; margin-top: -6px; }
 @media (prefers-reduced-motion: reduce) { .pz-a2i { animation: none; } }
+/* ---------- Beta welcome (shp-poc.js betaCard) ---------- */
+.pz-bt-in { margin: 0 4px; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.85); }
+.pz-bt-p { display: inline-flex; align-items: center; height: 22px; margin-right: 8px; padding: 0 9px; border-radius: 999px; vertical-align: 1px; background: rgb(223, 255, 26); color: #000; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pz-beta .pz-go2 { margin-top: 2px; }
 
 /* ---------- New announcement (admins and up): + beside All announcements ---------- */
 .annp { flex: none; width: clamp(44px, 5.6vmin, 50px); height: clamp(44px, 5.6vmin, 50px); border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
