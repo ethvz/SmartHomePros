@@ -669,6 +669,31 @@ def insights_tiles_keep_their_height(page):
 
 
 @guard('ipad ipad-portrait duo')
+def recruit_menu_jump_lands_on_the_section(page):
+    """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
+    next one (Preseason Projections showed its table under the header, Averages' headline below). The menu brings the bar out
+    and it goes away again while the page glides, so the page is re-sized mid-glide and the glide's old pixel target was a
+    third of a screen off. With the bar hidden and shown, a jump down and a jump back up must each land with the picked
+    section's top at the top of the screen."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art#opportunity'); page.wait_for_timeout(4500)
+        for name, sid in (('Commission Calculator', 'pay-scales'), ('Preseason Projections', 'preseason-projections')):
+            page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(900)
+            ok = page.evaluate("nm => { const b = [...document.querySelectorAll('.dw-s')].find(x => x.textContent.trim() === nm); if (!b) return false; b.click(); return true; }", name)
+            if not ok: return 'the menu has no ' + name + ' row'
+            r = page.evaluate("""async (sid) => { const s = document.getElementById('sec-' + sid); if (!s) return 'section ' + sid + ' not found';
+              let e = s.parentElement; while (e && !(e.scrollHeight > e.clientHeight + 10 && getComputedStyle(e).overflowY !== 'visible')) e = e.parentElement;
+              if (!e) return 'no scroller'; let y = -1, still = 0;
+              for (let i = 0; i < 160 && still < 8; i++) { await new Promise(r => setTimeout(r, 100)); if (Math.abs(e.scrollTop - y) < 0.5) still++; else { still = 0; y = e.scrollTop; } }
+              const k = e.getBoundingClientRect().height / (e.offsetHeight || 1);
+              return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
+            if isinstance(r, str): return r
+            if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
+
+
+@guard('ipad ipad-portrait duo')
 def settings_and_menus_open_beside_the_side_bar(page):
     """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the
     Settings sheet's left edge cut off), and with the bar hidden (menu, then photo) the Dashboard's menu jumped to the top right
