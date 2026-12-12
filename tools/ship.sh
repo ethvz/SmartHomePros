@@ -12,6 +12,7 @@
 #      artifact manifest, sw.js versions) are rebuilt instead of conflicting; any other conflict stops here for you to sort out.
 #   4. Checks the combined result: the guards (tools/guards.py) and the screenshot check (tools/shotcheck.py) against what is live.
 #      A guard that fails, or a screen that changed outside --expect, stops here. The side bar check runs in the pre-push hook.
+#   (Before the checks it stamps the app version, nav/ver.js: the "v<month>.<day>.<n>" at the bottom of every menu.)
 #   5. Pushes to main, brings the main checkout (/Users/ethan/Documents/SmartHomePros) up to date when nobody is editing it, and
 #      releases the lock. Then publish the artifact (bash tools/artifact-sync.sh build / publish / mark) and ship that manifest commit.
 # The Dev branch never ships this way (CLAUDE.md: only when Ethan says so, by merging dev from the main checkout).
@@ -45,7 +46,7 @@ done
 trap 'rm -rf "$LOCK"' EXIT
 
 # ---- 3. bring in what is live --------------------------------------------------------------------------------------------------
-GEN='^(recruit/index\.html|recruit/proto\.json|recruit/sw\.js|pitch/offline\.json|sw\.js|\.claude/artifact-manifest\.txt)$'
+GEN='^(recruit/index\.html|recruit/proto\.json|recruit/sw\.js|pitch/offline\.json|nav/ver\.js|sw\.js|\.claude/artifact-manifest\.txt)$'
 rebuild() {   # regenerate what the build writes, from the merged sources ($1 = 1 when Fast Recruit's built files were involved)
   [ "$1" = 1 ] && python3 tools/build.py >/dev/null
   python3 tools/navstamp.py >/dev/null 2>&1
@@ -74,6 +75,12 @@ bring_in() {
   say "brought in what went live meanwhile (generated files rebuilt)."
 }
 bring_in
+# the app version (nav/ver.js, the small number at the bottom of every menu) is made from what ships: one more than what is live
+python3 tools/navstamp.py >/dev/null 2>&1
+if [ -n "$(git status --porcelain -- nav/ver.js index.html pitch/index.html pitch/offline.json)" ]; then
+  git add -- nav/ver.js index.html pitch/index.html pitch/offline.json && git commit -q -m "Stamp the app version"
+fi
+VER="v$(python3 tools/navstamp.py --version 2>/dev/null)"
 [ -z "$(git log origin/main..HEAD --oneline)" ] && { say "nothing new to ship: this copy already matches what is live."; exit 0; }
 
 # ---- 4. check the combined result ------------------------------------------------------------------------------------------------
@@ -97,7 +104,8 @@ sha=$(git rev-parse --short HEAD)
 if [ "$MAIN" != "$PWD" ] && [ "$(git -C "$MAIN" rev-parse --abbrev-ref HEAD)" = "main" ] && [ -z "$(git -C "$MAIN" status --porcelain --untracked-files=no)" ]; then
   git -C "$MAIN" fetch -q origin main && git -C "$MAIN" merge -q --ff-only origin/main 2>/dev/null
 fi
-say "LIVE: $sha is on main (GitHub Pages updates in a few minutes)."
+say "LIVE: $VER ($sha) is on main (GitHub Pages updates in a few minutes)."
+echo "  Version: $VER  (tell Ethan; it shows at the bottom of every menu once a device has the update)"
 echo "  Changed screens: $(python3 -c "import json;r=json.load(open('tools/sweep/last/shotcheck/result.json'));print(', '.join(r['changed']) or 'none')" 2>/dev/null || echo 'not checked')"
 echo "  Next: bash tools/artifact-sync.sh build, publish what it lists, bash tools/artifact-sync.sh mark, commit the manifest and run ship again (--expect none)."
 exit 0

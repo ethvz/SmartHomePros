@@ -738,6 +738,13 @@
     srch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
+  /* the app version (nav/ver.js, written by tools/navstamp.py on every build), small and quiet at the bottom of every menu, so you can
+     tell which build this device is running. It comes with the page (each app's offline helper fetches it like the page), never live. */
+  function verEl() {
+    var v = window.SHP_VER; if (!v) return null;
+    var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
+  }
+  function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
   function shpBuild() {
     dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
@@ -769,6 +776,7 @@
       press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
     });
     [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
+    var ve = verEl(); if (ve) card.appendChild(ve);
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
@@ -846,6 +854,7 @@
         if (b.classList.contains('on') !== on) b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     };
     new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    verAdd(d.querySelector('.m2-f'));
     return true;
   }
 
@@ -888,6 +897,7 @@
       pn.insertBefore(bh, pn.firstChild);
       var hd = m.querySelector('.dw-head'); if (hd) inn.insertBefore(hd, inn.querySelector('.shpn-apps') ? inn.querySelector('.shpn-apps').nextSibling : inn.firstChild);
     }
+    verAdd(m.querySelector('.dw-foot'));
     if (pn && corner) {   /* open out of the corner hamburger (it stays put; the menu card sits above it) */
       m.classList.add('shpn-rv');
       requestAnimationFrame(function () { fromBurger(pn); });

@@ -328,21 +328,45 @@
   /* Settings > Forum notifications: one switch per kind */
   function nSettings(box) {
     if (!box) return; var lab = box.previousElementSibling, me = D.me(); box.parentNode.hidden = !me || fOff(); if (!me || fOff()) return;
-    box.innerHTML = nTypes().map(function (t) { return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + nOn(t[0]) + '" data-fmn="' + t[0] + '"><span class="ot"><b>' + esc(t[1]) + '</b><span class="st">' + esc(t[2]) + '</span></span><span class="tg" aria-hidden="true"></span></button>'; }).join('');
-    if (lab) lab.hidden = false;
+    box.innerHTML = pRow() + nTypes().map(function (t) { return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + nOn(t[0]) + '" data-fmn="' + t[0] + '"><span class="ot"><b>' + esc(t[1]) + '</b><span class="st">' + esc(t[2]) + '</span></span><span class="tg" aria-hidden="true"></span></button>'; }).join('');
+    if (lab) lab.hidden = false; pPaint();
   }
+  /* the push switch for this device (connect/push.js), above the kinds: they pick what comes, this says whether it reaches the lock screen */
+  var PT = { on: 'On this device, even when the app is closed', off: 'Off on this device', ask: 'Tap to allow notifications on this device',
+    denied: 'Blocked in Settings > Notifications > Smart Home Pros', home: 'Works in the Home Screen app' };
+  function pRow() { var P = window.SHPPush; if (!P || !P.supported() && !/iPad|iPhone|iPod/.test(navigator.userAgent)) return '';
+    return '<button type="button" class="dlrow dlauto fm-sw fm-push" role="switch" aria-checked="false" data-push><span class="ot"><b>Push notifications</b><span class="st">&nbsp;</span></span><span class="tg" aria-hidden="true"></span></button>'; }
+  function pPaint(st) { var b = $('#stFm [data-push]'); if (!b) return; var go = function (s) {
+      b.setAttribute('aria-checked', String(s === 'on')); b.setAttribute('aria-disabled', String(s === 'home' || s === 'none')); b.dataset.st = s;
+      b.querySelector('.st').textContent = PT[s] || PT.off;
+      var t = $('#stFm [data-ptest]'); if (s === 'on' && !t) b.insertAdjacentHTML('afterend', '<button type="button" class="dlrow dlauto fm-sw fm-pt" data-ptest><span class="ot"><b>Send me a test</b><span class="st">See how one looks</span></span></button>'); else if (s !== 'on' && t) t.remove(); };
+    if (st) go(st); else window.SHPPush.state().then(go, function () { go('off'); }); }
+  function pTap(b) { var P = window.SHPPush, s = b.dataset.st, tt = window.shpcToast || function () {}; if (!P || b.getAttribute('aria-busy')) return;
+    if (s === 'home') return tt('Add Smart Home Pros to your Home Screen, then open it from there');
+    if (s === 'denied') return tt('Turn them on in Settings > Notifications > Smart Home Pros');
+    if (s === 'none') return;
+    b.setAttribute('aria-busy', 'true');
+    (s === 'on' ? P.off() : P.on()).then(function (r) { b.removeAttribute('aria-busy'); pPaint(r);
+      if (s !== 'on') tt(r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Turn them on in Settings > Notifications > Smart Home Pros' : 'Notifications are off'); },
+      function () { b.removeAttribute('aria-busy'); pPaint(); }); }
   function nWire() {
     var ax = $('.annx'), st = $('#stFm');
     if (ax && !ax.dataset.fmn) { ax.dataset.fmn = '1';
       ax.addEventListener('axtab', function (e) { if (e.detail === 'fm') { nPaint(); nSeen(); nLoad(); } });
       ax.addEventListener('click', function (e) { var b = e.target.closest('.fmp .fm-n'); if (b) return nGo(+b.dataset.post, b.dataset.kind); if (e.target.closest('.fmp [data-nopen]')) nGo(0, ''); }); }
     if (st && !st.dataset.fmn) { st.dataset.fmn = '1';
-      st.addEventListener('click', function (e) { var b = e.target.closest('[data-fmn]'); if (!b) return; var p = nPrefs(), k = b.dataset.fmn, on = !nOn(k);
+      st.addEventListener('click', function (e) {
+        var pb = e.target.closest('[data-push]'); if (pb) return pTap(pb);
+        var tb = e.target.closest('[data-ptest]'); if (tb) { var tt = window.shpcToast || function () {}; tb.disabled = true;
+          window.SHPPush.test().then(function (r) { tb.disabled = false; tt(r && r.sent ? 'Sent. It shows up in a few seconds' : 'Nothing sent. Turn notifications off and on again'); }, function () { tb.disabled = false; tt('Couldn’t send. Check your signal'); }); return; }
+        var b = e.target.closest('[data-fmn]'); if (!b) return; var p = nPrefs(), k = b.dataset.fmn, on = !nOn(k);
         if (on) delete p[k]; else p[k] = 0; lsSet('shpc_fmn', JSON.stringify(p)); b.setAttribute('aria-checked', String(on)); nTold(); }); }
     nSettings(st);
   }
   function nStart() { nWire(); nLoad(); clearInterval(N.timer); N.timer = setInterval(function () { if (!document.hidden) nLoad(); }, 120000); }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && D.me() && N.timer) nLoad(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && D.me() && N.timer) nLoad(); if (!document.hidden) pPaint(); });
+  addEventListener('shppush-ready', function () { nSettings($('#stFm')); });
+  addEventListener('shppush-change', function () { pPaint(); });
   addEventListener('storage', function (e) { if (e.key === 'shpc_fmn' || e.key === 'shpc_fmseen') { nSettings($('#stFm')); nTold(); } });   /* (another tab, or the account's copy arriving) */
 
   window.shpcForum = { open: open, close: close, isOpen: isOpen, reports: reports, openCount: openCount,

@@ -39,6 +39,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Proof the screenshot check works: `~/.shp-sweep/bin/python tools/tests/shotcheck_proof.py` (plants one word on 3 screens; passes
   only when exactly those are flagged on every size). Run it after any change to shotcheck.py.
 - **Report what changed.** Every reply that ships lists the screens ship reports as changed, so Ethan knows where to look.
+- **Say the version.** Every reply that ships (or reports a merged PR) states the app version, e.g. "Version v12.12.3". It is the small
+  "v<month>.<day>.<n>" at the bottom of every menu (Dashboard, Fast Pitch, Fast Recruit; `.shpn-ver`, nav/shpnav.js), so Ethan can check
+  his iPad runs it. `nav/ver.js` is written by `tools/navstamp.py` (every build, artifact-sync and ship.sh) from a fingerprint of the files
+  reps run (Mountain time date; n = live's n + 1 the same day, else 1); `python3 tools/navstamp.py --version` prints it, ship.sh prints it
+  as "Version:". Cloud threads run `python3 tools/navstamp.py` before committing, put the version in the PR description, and after
+  merging main into a PR branch run it again (nav/ver.js is a build-written file: on a conflict take main's copy and re-run). Never edit
+  nav/ver.js by hand. Every app's offline helper fetches nav/ver.js like its page (fresh online, saved copy offline), never cache-first.
 - **Every break Ethan reports gets a guard** in `tools/guards.py` (a check that it stays fixed, proved by failing on the broken
   version), shipped with the fix.
 - **One area per session.** If another session is working on the same page (its worktree branch touches the same files, see
@@ -182,7 +189,12 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
   upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
-  switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
+  switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). Push notifications (lock screen, app closed; iOS 16.4+ Home Screen app only):
+  `connect/push.js` (`SHPPush`), `sw.js` push / notificationclick (a tap opens `index.html?pick&fpost=<id>`), Settings > Forum notifications'
+  Push notifications switch (per device, `shpc_push` '0' = off, not synced) + Send me a test, and a one-time "Turn on notifications" sheet
+  on the Dashboard (`shpc_pushask`, shp-poc.js `pushOffer`). Server: tables `push_subs` / `push_sent` / `push_keys`, rpc `shp_push_event`
+  (who gets what, once, under 10 min old), triggers `shp_push_fire` (pg_net) -> edge function `shp-push` (verify_jwt off; makes and keeps
+  its own VAPID keys). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
   'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
