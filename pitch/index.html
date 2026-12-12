@@ -2410,7 +2410,7 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.35);color:#05E5AF;cursor:pointer;transition:transform 120ms}
 #fpTools button:active{transform:scale(.93)}
 #fpTools button svg{width:26px;height:26px}
-#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5}
+#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5} #fpTools.on.wait{animation:none;opacity:0;transition:none}
 #fpTools button span{display:none}
 #fpTools.wide button{flex-direction:column;gap:4px;border-radius:34px;background:#1c1c1c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #fpTools.wide button svg{width:22px;height:22px}
@@ -6606,9 +6606,13 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const ft=document.createElement('div'); ft.id='fpTools';
   ft.innerHTML=`<button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}<span>Bird’s-eye</span></button>`;
   (tbBar||document.body).appendChild(ft);
+  /* while the section menu slides in (railIn) the button waits, unseen, and is placed once the menu has come to rest, so it never
+     follows the menu's half-way spot and then slides back (Ethan, Dec 12: it must stay centred under the menu) */
+  let pnBusy=false; const pnMoving=pn=>{ if(pnBusy) return true; try{ return pn.getAnimations().some(a=>a.animationName==='railIn'&&a.playState!=='finished'&&a.playState!=='idle'); }catch(e){ return false; } };
   const ftPlace=()=>{ const pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
     const show=!!(adm&&(cur==='ocp'||cur==='dbcp')&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
     ft.classList.toggle('on',show); if(!show) return;
+    ft.classList.toggle('wait',pnMoving(pn));
     ft.classList.toggle('idle',pn.classList.contains('idle'));
     const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
@@ -6618,8 +6622,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
   ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
-  addEventListener('resize',()=>setTimeout(ftPlace,90));
+  let ftF=0; const ftFollow=()=>{ const t0=performance.now(); if(ftF) return; const f=()=>{ ftPlace(); ftF=performance.now()-t0<900?requestAnimationFrame(f):0; }; ftF=requestAnimationFrame(f); };   /* a turn: the stage re-fits over a few frames, keep the button on the menu every frame */
+  addEventListener('resize',()=>{ ftPlace(); ftFollow(); });
   new MutationObserver(()=>requestAnimationFrame(ftPlace)).observe(document.getElementById('barRight'),{childList:true,attributes:true,attributeFilter:['class','style']});
+  try{ const ro=new ResizeObserver(()=>ftPlace()); ro.observe(document.getElementById('barRight')); if(tbBar) ro.observe(tbBar); }catch(e){}   /* a turn or a re-fit moves the menu: follow it in the same frame */
+  { const pn=document.getElementById('barRight'); pn.addEventListener('animationstart',e=>{ if(e.animationName==='railIn'){ pnBusy=true; ftPlace(); } });
+    const done=e=>{ if(e.animationName==='railIn'){ pnBusy=false; ftPlace(); } }; pn.addEventListener('animationend',done); pn.addEventListener('animationcancel',done); }
   /* the All / Sensors / Smart Home / Cameras tabs also filter the 3D house (it stays in 3D) */
   const sendCat=()=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'cat',cat:hcat},'*'); };
   const _ft=flipTo; flipTo=function(c){ const r=_ft.apply(this,arguments); sendCat(); return r; };

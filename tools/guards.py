@@ -628,6 +628,30 @@ def leaving_turn_does_not_refit_fast_pitch(page):
     if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
+@guard('ipad ipad-portrait duo')
+def birdseye_button_stays_centred_under_the_section_menu(page):
+    """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
+    from the menu's half-way spot while the menu slid in, and lagged a turn). Every frame you can see it, once the menu has come to
+    rest, it must be centred under the menu: while the page opens and through a turn."""
+    SAMPLE = """(ms) => { window.__ftS = []; const t0 = performance.now(); const f = () => { const a = document.getElementById('fpTools'), p = document.getElementById('barRight');
+        if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
+          let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
+          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1)); }
+        if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
+    pitch(page, 'home', 3500)
+    page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
+    s = page.evaluate("() => window.__ftS")
+    if not s: return "the Bird's-eye view button never showed beside the section menu on Outdoor Camera Pro"
+    bad = [x for x in s if abs(x) > 1.5]
+    if bad: return "while Outdoor Camera Pro opened, the Bird's-eye view button sat up to %.0f px off the menu's centre" % max(map(abs, bad))
+    w, h = page.viewport_size['width'], page.viewport_size['height']
+    page.evaluate(SAMPLE, 1800); page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(2000)
+    s = page.evaluate("() => window.__ftS"); page.set_viewport_size({'width': w, 'height': h})
+    bad = [x for x in s if abs(x) > 1.5]
+    if bad: return "during a turn the Bird's-eye view button sat up to %.0f px off the menu's centre" % max(map(abs, bad))
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
