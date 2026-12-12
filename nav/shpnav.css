@@ -927,7 +927,7 @@ html.shp-duo-in body > .shpn-rmn, html.shp-duo-in > .shpn-rmn { zoom: var(--shpn
    bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
    its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */
 html.shpn-hasrail .shpn-rmn { bottom: auto; top: calc((var(--shpn-vh, 100dvh) - (12 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1376, var(--shpn-vh, 100dvh) / 1032)) / var(--shpn-dz, 1) - 22px); }
-@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail .shpn-rmn { top: calc((var(--shpn-vh, 100dvh) - (32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376)) / var(--shpn-dz, 1) - 22px); } }
+@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail:not(.shpn-turn) .shpn-rmn { top: calc((var(--shpn-vh, 100dvh) - (32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376)) / var(--shpn-dz, 1) - 22px); } }
 html.shp-duo-in { --shpn-lk: 1.4; }
 /* the wordmark steps right of the button: Fast Recruit's (the bar's own), Fast Pitch's footer one (Pitch's fit, --fpLgL) */
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
@@ -944,7 +944,7 @@ html.shpn-home.shpn-hasrail .sheet { z-index: 55 !important; }
 .shpn-rmsp { display: none; }
 html.shpn-hasrail .shpn-rmsp { display: block; width: 44px; height: 44px; flex: none; }
 html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1376, var(--shpn-vh, 100dvh) / 1032) - 22px * var(--shpn-rz, 1))); }
-@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376) - 22px * var(--shpn-rz, 1))); } }
+@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail:not(.shpn-turn) .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376) - 22px * var(--shpn-rz, 1))); } }
 /* Fast Pitch with the bar open, upright: its stage is narrower, so its footer row (#bar) is moved onto the same line (--fpBarY, its fit()) */
 html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 
@@ -1045,3 +1045,4 @@ html.shpn-hold.shpn-recruit #loading,
 html.shpn-hold.shpn-pitch #vrBg,
 html.shpn-hold .shpn-emb,
 html.shpn-hold .shpn-peek { bottom: calc(100dvh - var(--shpn-vh)) !important; }
+html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; width: var(--shpn-vw) !important; height: var(--shpn-vh) !important; overflow: hidden !important; }

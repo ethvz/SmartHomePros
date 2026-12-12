@@ -44,10 +44,17 @@
     /* (Dec 12: coming back after iPadOS's snapshot turn the window is a 1032x1032 square for ~60 ms; CSS laid every full-screen layer
        out for it. html.shpn-hold + --shpn-vw/--shpn-vh keep them, and the side bar's footer line, at the size they had when you left) */
     var R = document.documentElement;
-    function hold(on) {
+    /* (Dec 12, Ethan's screen recording: for ~0.25 s after coming back iPadOS shows its own picture of the page, taken while it had
+       the window turned upright as you left, stretched to the sideways screen: everything a third too big, then the live page
+       snapped in. While such a turn is held (turn), the page keeps its sideways layout shrunk to the upright window's width
+       (html.shpn-turn, --shpn-ts), so that picture, stretched back, is the page as it really is.) */
+    function hold(on, turn) {
       if (!IPADSA) return;
-      if (on && lw && lh && (innerWidth !== lw || innerHeight !== lh)) { R.style.setProperty('--shpn-vw', lw + 'px'); R.style.setProperty('--shpn-vh', lh + 'px'); R.classList.add('shpn-hold'); }
-      else if (R.classList.contains('shpn-hold')) { R.classList.remove('shpn-hold'); R.style.removeProperty('--shpn-vw'); R.style.removeProperty('--shpn-vh'); }
+      if (on && lw && lh && (innerWidth !== lw || innerHeight !== lh)) {
+        R.style.setProperty('--shpn-vw', lw + 'px'); R.style.setProperty('--shpn-vh', lh + 'px');
+        if (turn || R.classList.contains('shpn-turn')) { R.style.setProperty('--shpn-ts', String(innerWidth / lw)); R.classList.add('shpn-turn'); }
+        else R.classList.add('shpn-hold');
+      } else if (R.classList.contains('shpn-hold') || R.classList.contains('shpn-turn')) { R.classList.remove('shpn-hold', 'shpn-turn'); ['--shpn-vw', '--shpn-vh', '--shpn-ts'].forEach(function (k) { R.style.removeProperty(k); }); }
     }
     function settle() {
       hold(false); back = 0; window.__shpBack = false; if (document.hidden) return;
@@ -62,8 +69,8 @@
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
       if (window.__shpGateLog) try { window.__shpGateLog((e.target === window ? '' : 'vv-') + e.type + ' @gate back' + back); } catch (x) {}   /* (temporary return check, below) */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back === 1) hold(true); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
-      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) hold(true); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; hold(true, true); clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);

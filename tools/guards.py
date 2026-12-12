@@ -962,6 +962,16 @@ def square_return_keeps_the_layout(page):
         page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(900)
         if page.evaluate("document.documentElement.classList.contains('shpn-hold')"): return f'{name} kept holding its old size after the window came back'
         if page.evaluate(BOX, sel) != before: return f'{name} did not come back to its own layout after a square return'
+        # leaving: iPadOS turns the window upright for its snapshot and later shows that picture stretched to the sideways screen
+        # (Ethan's screen recording, Dec 12): the page must keep its sideways layout, shrunk to the upright width
+        page.evaluate("() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 260 ? 3000 : ms, ...a); }")
+        page.set_viewport_size({'width': h, 'height': w}); page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        turned = page.evaluate(BOX, sel); k = w / h
+        def grown(v): n, b = v.rsplit(' ', 1); return n + ' ' + ','.join(str(round(int(x) * k)) for x in b.split(','))
+        bad = [b + ' -> ' + grown(a).split(' ')[-1] for b, a in zip(before, turned) if any(abs(int(x) - int(y)) > 3 for x, y in zip(b.split(' ')[-1].split(','), grown(a).split(' ')[-1].split(',')))]
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(3500)
+        if bad: return f'leaving {name} (iPadOS\'s upright snapshot turn), the page did not keep its sideways layout shrunk to fit: ' + '; '.join(bad)
+        if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
 
 
 @guard('ipad ipad-portrait duo')
