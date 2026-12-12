@@ -793,3 +793,32 @@ html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: 
 html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
 html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
 html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
+
+/* Admin > Permissions (shp-poc.js permView, 2026-12-12): features down the side, roles or divisions across; a dot is on (filled green
+   with a tick, no ring) or off (a ring only, no fill). The feature column stays put while a narrow screen scrolls sideways. */
+.pz-ptb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.pz-ptb .pz-seg button { height: 38px; }
+.pz-pkey { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5); }
+.pz-pkey i.pz-pc { width: 20px; height: 20px; cursor: default; } .pz-pkey i.pz-pc + i { margin-left: 8px; } .pz-pkey i.pz-pc svg { width: 12px; height: 12px; }
+.pz-pwrap { overflow-x: auto; overscroll-behavior: none; scrollbar-width: none; border-radius: 20px; background: rgba(255,255,255,.05); }
+.pz-pwrap::-webkit-scrollbar { display: none; }
+.pz-pgrid { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(var(--pc, 8), 78px); min-width: calc(180px + var(--pc, 8) * 78px); padding: 6px 6px 10px 0; }
+.pz-ph { position: sticky; top: 0; padding: 12px 4px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; color: rgba(255,255,255,.5); display: flex; align-items: flex-end; justify-content: center; line-height: 1.2; }
+.pz-pg { grid-column: 1 / -1; padding: 14px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.38); }
+.pz-pf { position: sticky; left: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 4px 10px 4px 16px; background: #1d1d1d; }
+.pz-ph.pz-pf { z-index: 2; }
+.pz-pf b { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.2; }
+.pz-pf small { margin-top: 2px; font-size: 12px; line-height: 1.25; color: rgb(var(--y, 223,255,26)); opacity: .8; }
+.pz-pcw { display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.pz-pc { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: #000; cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.22); transition: background .2s, box-shadow .2s, transform .15s var(--ease, ease); -webkit-tap-highlight-color: transparent; }
+.pz-pc::before { content: ''; position: absolute; inset: -8px; }   /* (a 48px tap target) */
+.pz-pc svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s var(--ease, ease); }
+.pz-pc.on { background: rgb(var(--g, 5,229,175)); box-shadow: none; }
+.pz-pc.on svg { opacity: 1; transform: none; }
+.pz-pc:active:not(:disabled) { transform: scale(.88); }
+.pz-pc.busy { opacity: .55; }
+.pz-pc:disabled { cursor: default; opacity: 1; }
+.pz-pc:disabled:not(.on) { box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+.pz-pnote { margin-top: 12px; }
+@media (max-width: 600px) { .pz-pgrid { grid-template-columns: 136px repeat(var(--pc, 8), 64px); min-width: 0; } .pz-pf { padding-left: 12px; } .pz-pf b { font-size: 14px; } .pz-ph { font-size: 10.5px; } }

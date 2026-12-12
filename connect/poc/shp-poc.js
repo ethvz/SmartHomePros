@@ -34,7 +34,8 @@
     bug: '<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 7v13M9 7a3 3 0 0 1 6 0M3.5 13h4M16.5 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
     fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
-    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
+    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function initials(n) { return String(n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''); }
@@ -999,15 +1000,69 @@
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (map && mw.offsetWidth) { map.invalidateSize(false); paint(); } }) : null; if (ro) ro.observe(mw);
     return { draw: draw, show: function () { if (map) { map.invalidateSize(false); paint(); } } };
   }
+  /* ---------- Admin > Permissions (Ethan, 2026-12-12): what each role and each division sees, switched here so nobody needs a code
+     change. A grid of features (apps, Tools, Fast Pitch features: D.FEATS) by role or by division; a dot is on (green tick) or off (ring).
+     Someone sees a feature only when their role and their division both have it on and their own switch on People is on. Owners always
+     see everything, so they never lock themselves out; they check a role with View as in Account settings. Owners change it, admins look. ---------- */
+  function permView(box, st) {
+    var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {};
+    var RK = D.ROLE_ORDER.filter(function (k) { return k !== 'owner'; }), G = [];
+    D.FEATS.forEach(function (f) { if (G.indexOf(f.g) < 0) G.push(f.g); });
+    box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By role</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
+      '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p>';
+    var grid = $('.pz-pgrid', box), note = $('.pz-pnote', box);
+    function cols() { return by === 'role' ? RK.map(function (k) { return { s: 'role:' + k, n: D.ROLES[k].s || D.ROLES[k].n }; }) : D.TEAMS.map(function (t) { return { s: 'div:' + t.id, n: t.n }; }); }
+    /* where a feature is off in the other view, so both can be tracked from either */
+    function elsewhere(f, R) {
+      var o = by === 'role' ? D.TEAMS.filter(function (t) { return !D.permOn(R, f, 'div:' + t.id); }).map(function (t) { return t.n; })
+        : RK.filter(function (k) { return !D.permOn(R, f, 'role:' + k); }).map(function (k) { return D.ROLES[k].n + 's'; });
+      return o.length ? 'Off for ' + o.join(', ') : '';
+    }
+    function draw() {
+      var R = D.permRules(), C = cols(), h = '';
+      $$('[data-pby]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.pby === by)); });
+      grid.style.setProperty('--pc', C.length);
+      h += '<div class="pz-ph pz-pf"></div>' + C.map(function (c) { return '<div class="pz-ph">' + esc(c.n) + '</div>'; }).join('');
+      G.forEach(function (g) {
+        h += '<div class="pz-pg">' + esc(g) + '</div>';
+        D.FEATS.filter(function (f) { return f.g === g; }).forEach(function (f) {
+          var ew = elsewhere(f.k, R);
+          h += '<div class="pz-pf"><b>' + esc(f.n) + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
+            var on = D.permOn(R, f.k, c.s);
+            return '<div class="pz-pcw"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+          }).join('');
+        });
+      });
+      grid.innerHTML = h;
+      var W = D.permWho(), last = null;
+      Object.keys(W).forEach(function (k) { var w = W[k]; if (w && w.at && (!last || w.at > last.at)) last = w; });
+      var who = last && last.by ? st.rows.filter(function (r) { return r.p.id === last.by; })[0] : null;
+      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone in that ' + (by === 'role' ? 'role' : 'division') + '. ' : 'Only owners change these. ') +
+        'Someone sees a feature when their role and their division both have it on. A switch on People still turns it off for one person. Owners always see everything' +
+        (ME.canView ? '. To check, use View as in Account settings' : '') + '.' +
+        (last ? '<br>Last change ' + esc(when(Date.parse(last.at), true)) + (who ? ' by ' + esc(who.p.n) : '') + '.' : '');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pby]'); if (b) { by = b.dataset.pby; ls('shpc_pby', by); draw(); return; }
+      var c = e.target.closest('button.pz-pc'); if (!c || c.disabled || !OWN) return;
+      var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
+      busy[k] = 1; c.classList.toggle('on', on); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
+      D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
+        function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
+    });
+    draw(); D.refreshPerms().then(function () { draw(); });
+    return { draw: draw };
+  }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), insOn = false, mv = null;
-    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
+    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
+      if (k === 'perm') { if (!pv) pv = permView(pm, st); else pv.draw(); }
       if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
       /* Map: tapping a person there opens them on People */
       if (k === 'map') { if (!mv) mv = mapView(mp, st, ALL, function (u) { st.open = u; st.f = 'all'; st.q = ''; var si = $('.pz-srch input', s); if (si) si.value = ''; tab('people'); draw();
@@ -1115,7 +1170,7 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
-    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map');
+    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
@@ -1789,6 +1844,8 @@
     try { var h0 = hidden(); $$(':scope > .wg', grid).forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
+    /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
+    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
     try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
     wnSetup();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements

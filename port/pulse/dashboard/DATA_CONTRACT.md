@@ -366,6 +366,21 @@ admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
 
 Without `whereSet` the page sends nothing. In Pulse, the rep's office or market from Vivint data may be a better source.
 
+## 9. Permissions (Admin > Permissions): table `perm_rules`
+
+What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
+owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
+keys `cal calls forum doors rec`, and feature keys like `fpx` = PreView and Bird's-eye view), `scope` (`role:<role>` or
+`div:<division>`), `allowed` (boolean), `updated_at`, `updated_by` (server-set). No row = the default (on).
+
+- `perms()` → every row `{ feature, scope, allowed, updated_at, updated_by }`. Every signed-in person reads them (each device needs them).
+- `permSet(feature, scope, on)`: `on` true/false upserts the row; `null` deletes it (back to the default). **Owners only**,
+  enforced on the server; reject anyone else with "Only owners can change permissions".
+
+The page works out what a person sees: role allows AND division allows AND the person's own `apps` switch is on; owners
+(the effective role, so not while an owner is viewing as another role) always see everything. In Pulse the role and division
+are the Vivint-based ones from section 1, so these rules carry over unchanged. Without `perms` the page shows every feature.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These

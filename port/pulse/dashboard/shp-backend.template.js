@@ -87,6 +87,12 @@
     /* calDel(id): admin/owner only */
     calDel: function (id) { return call('calDel', { id: id }); },
 
+    /* ---------------- 9. permissions (Admin > Permissions, DATA_CONTRACT.md section 9) ---------------- */
+    /* perms(): every perm_rules row { feature, scope, allowed, updated_at, updated_by }; everyone signed in reads them */
+    perms: function () { return call('perms'); },
+    /* permSet(feature, scope, on): true/false upserts, null deletes; owners only (server-enforced) */
+    permSet: function (f, scope, on) { return call('permSet', { feature: f, scope: scope, on: on }); },
+
     /* ---------------- 4. social media library (Phase 3c) ---------------- */
     socs: function () { return call('socs'); },                        /* social_posts rows, newest first, max 300; everyone reads */
     socPost: function (a) { return call('socPost', { a: a }); },       /* a = { lib: 'recruit'|'sell', caption, files }; admin/owner; resolve the new row */
