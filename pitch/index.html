@@ -2,7 +2,7 @@
 <html lang="en">
 <head><script id="fpadm">/* concept features shown only to admins and up (.fpadmo). PreView and Bird's-eye view went to everyone on Dec 10 2026, so for now everyone gets
    the class; to hide a future concept again, put back: if role is admin|owner */
-document.documentElement.classList.add('fpadm')</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=0a69843e"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+document.documentElement.classList.add('fpadm')</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=e83dd7a3"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -2410,7 +2410,7 @@ html:not(.fpadm) .fpadmo{display:none!important}
 #fpTools button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(20,22,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.35);color:#05E5AF;cursor:pointer;transition:transform 120ms}
 #fpTools button:active{transform:scale(.93)}
 #fpTools button svg{width:26px;height:26px}
-#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5}
+#fpTools{transition:opacity .6s ease} #fpTools.idle{opacity:.5} #fpTools.on.wait{animation:none;opacity:0;transition:none}
 #fpTools button span{display:none}
 #fpTools.wide button{flex-direction:column;gap:4px;border-radius:34px;background:#1c1c1c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #fpTools.wide button svg{width:22px;height:22px}
@@ -2940,6 +2940,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
     const t=window.__satPx||0, rt=Math.max(14,t+8), y0=t/sc, y1=Math.max(y0,(rt+58)/sc-66);
     st.style.setProperty('--tbY0',y0.toFixed(1)+'px'); st.style.setProperty('--tbS0',(1-y0/SH).toFixed(4));
     st.style.setProperty('--tbY1',y1.toFixed(1)+'px'); st.style.setProperty('--tbS1',(1-y1/SH).toFixed(4));
+    st.style.setProperty('--ippTd',Math.max(96,Math.round((rt+54)/sc))+'px');   /* upright Duo: the product pages' top reserve, under the show / Back row and the Tiles | 3D Home menu on it (duoFix) */
     { const y2=y1;   /* (Back sits right of the show button now, in the same row: no deeper step) */ st.style.setProperty('--tbY2',y2.toFixed(1)+'px'); st.style.setProperty('--tbS2',(1-y2/SH).toFixed(4)); }   /* (and the round Back button under the show button, when there is somewhere to go back to) */ requestAnimationFrame(()=>{ window.gtPlace&&gtPlace(); window.duoHome&&duoHome(); }); } st.style.setProperty('--fsat',((window.__satPx||0)/sc).toFixed(1)+'px'); window.LYB={sc,cx:bx+bw/2,cy:sb.y+vh/2}; st.style.setProperty('--lpx',phl?Math.ceil(sb.x/sc)+'px':'0px'); if(window.lpFloor) lpFloor(lps);
   st.style.left=(bx+bw/2+Z.x)+'px'; st.style.top=(sb.y+vh/2+Z.y)+'px'; st.style.transformOrigin='50% 50%'; st.style.transform=`translate(-50%,-50%) scale(${sc*Z.z})`;
   /* side bar hidden (iPads): the footer wordmark steps right of the bar's menu button in the bottom left corner (--fpLgL, stage px:
@@ -2967,7 +2968,7 @@ window.gtPlace=function(){ const st=$('#stage'), g=$('#gTitle'), lg=document.que
    stay as narrow as the gaps between tiles (the round Back button may sit on the first tile's corner). hmRow = that row, viewport px. */
 window.hmRow=function(){ const tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&getComputedStyle(tg).display!=='none'?tg.getBoundingClientRect():null;
   if(b&&b.height) return {top:b.top,bottom:b.bottom}; const rt=Math.max(14,(window.__satPx||0)+8); return {top:rt,bottom:rt+44}; };
-window.homeFitOn=function(){ const c=document.documentElement.classList, st=$('#stage'); return c.contains('shpn-hasrail')&&!c.contains('pp')&&!c.contains('ipp')&&!!st&&!st.classList.contains('phl'); };
+window.homeFitOn=function(){ const c=document.documentElement.classList, st=$('#stage'); return c.contains('shpn-hasrail')&&!c.contains('pp')&&(!c.contains('ipp')||c.contains('shp-duo-in'))&&!!st&&!st.classList.contains('phl'); };   /* (the upright Duo too: shrinking its page under the tall status band showed the next category's tiles at the right edge) */
 /* product pages (landscape tablets): the section pill down the left edge is centred, left to right, on the side bar's show / hide button,
    side bar shown or hidden (--pnx: its left, stage px). Never closer than 6 to the stage's left edge (the shown side bar's edge). */
 window.__pnavX=function(){ const R=document.documentElement.classList, st=$('#stage'), bar=$('#bar'), pn=$('#barRight'), tg=document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'); if(!st||!bar||!pn) return;
@@ -2987,10 +2988,10 @@ function orbPlace(row,ly){ const R=document.documentElement, st=$('#stage'), g=$
   const gone=o=>!!o.closest('.page.pt-out,.page:not(.on)');   /* (the page being left keeps its button where it was while it fades: it jumped ~150px) */
   document.querySelectorAll('.dbai.aiorb').forEach(o=>{ if(gone(o)) return; o.style.translate=''; if(!o.offsetWidth||R.classList.contains('pp')) return;
     const r=restRect(o), k=r.width/o.offsetWidth||1; let cy=ly;
-    const band=R.classList.contains('ipp')&&(window.__satPx||0)>=60;   /* upright Duo: in the status band, left of the clock */
-    if(band){ const tg=row&&document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&tg.getBoundingClientRect(); cy=b&&b.height?b.top+b.height/2:42; }
+    const band=R.classList.contains('ipp')&&(window.__satPx||0)>=60;   /* upright Duo: on the show / Back row, under the status band (never in it: iOS keeps those taps) */
+    if(band){ const tg=row&&document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), b=tg&&tg.getBoundingClientRect(); cy=b&&b.height?b.top+b.height/2:(window.__satPx||0)+30; }
     else if(!row){ const sp=g&&g.querySelector('span:not(.out)'); if(!sp||!sp.textContent.trim()) return; const q=restRect(g); if(!q.height||!sp.offsetHeight) return; cy=q.top+(sp.offsetTop+sp.offsetHeight/2)*k; }   /* (the current label, not the one leaving, by its layout box: its slide-in, .in, used to put the button ~20px off, then a timer moved it) */
-    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-(band?128:20)-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
+    const dx=(row||(st&&!st.classList.contains('phl')&&R.classList.contains('shpn-hasrail')))?(innerWidth-20-r.right)/k:0, dy=(cy-(r.top+r.height/2))/k; o.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px'; });
   /* the Tiles | 3D Home menu owns the top right corner on product pages too (#tourBack, same spot as the landing page's): an AI button
      that would touch it steps to its left, on its centre line */
   const tb=document.querySelector('#tourBack.on'), q=tb&&!R.classList.contains('pp')?restRect(tb):null;   /* (where it comes to rest: measured mid-slide, the AI button was re-placed a few px off after the page showed) */
@@ -5063,14 +5064,14 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-vlf]'); i
 IP.nrg='<path d="M13 2.5L5.5 13.5H11L10 21.5l8-11.5h-5.5z"/>';
 IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>';
 /* ===== Menu v2: tiles by importance, card grows out of the hamburger ===== */
-{ const P=[['about','About','about'],['videos','Videos','videos'],['awards','Awards','awards'],['sign','Yard Sign','ysign'],['packages','Packages','packages'],['pricing','Pricing Options','buyouts'],['protection','Protection Plans','protection'],['playback','Video Plans','vid'],['monitoring','Monitoring','monitoring'],['comparisons','Comparison','comparisons']];
-  const S=[['birdseye','Bird’s-eye view','birdseye'],['install','Professional Installation','tools'],['verify','Verify a Rep'],['history','History','hist'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
+{ const P=[['about','About','about'],['videos','Videos','videos'],['awards','Awards','awards'],['sign','Yard Sign','ysign'],['packages','Packages','packages'],['pricing','Pricing Options','buyouts'],['protection','Protection Plans','protection'],['playback','Video Plans','vid'],['monitoring','Monitoring','monitoring'],['comparisons','Comparison','comparisons'],['history','History','hist'],['birdseye','Bird’s-eye view','birdseye']];
+  const S=[['install','Professional Installation','tools'],['verify','Verify a Rep'],['nrg','NRG','nrg'],['reviews','Reviews'],['compat','Compatibility'],['buyouts','Buyouts'],['military','Military'],['moves','Moves'],['social','Social'],['psa','PSA'],['ai','AI Technologies']];
   const ic=k=>SVGI(IP[k]?k:'about',24);
   const d=$('#drawer');
   d.innerHTML=`<div class="m2-h"><img src="assets/logo.svg?v=95" alt="vivint"><span class="sub">Fast Pitch 2027</span><button class="m2-x" id="dclose" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
-   <div class="m2-g">${P.map(([g,l,i])=>`<button class="m2-t" data-go="${g}">${ic(i)}<span>${l}</span></button>`).join('')}</div>
+   <div class="m2-g">${P.map(([g,l,i])=>`<button class="m2-t${g==='birdseye'?' fpadmo':''}" data-go="${g}">${ic(i)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-l">More</div>
-   <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s${g==='birdseye'?' fpadmo':''}" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
+   <div class="m2-sg">${S.map(([g,l,i])=>`<button class="m2-s" data-go="${g}">${ic(i||g)}<span>${l}</span></button>`).join('')}</div>
    <div class="m2-f"><button class="m2-dl" id="dlBtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span id="dlTxt">Download for Offline</span><i id="dlBar"></i></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><button class="m2-dl m2-soc" data-shp-social="sell"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg><span>Shareable content</span></button><button class="m2-dl m2-app" data-shpc-switch><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Switch app</span></button><a data-fb="1" role="button">Feedback</a><a data-toast="Privacy Policy">Privacy Policy</a></div>`;
   /* close X must close even though it's a child: make the svg pass clicks to the button */
   d.querySelector('#dclose svg').style.pointerEvents='none';
@@ -5789,7 +5790,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lpage>.nxpos{position:relative}
 
 /* side rail: slightly larger */
-#bar:not(.home) #barRight.pnav{width:76px!important;padding:6px!important}
+#bar:not(.home) #barRight.pnav{width:76px!important;padding:6px!important;border-radius:999px!important}   /* full half-circle ends (half the width), concentric with the selected item's round highlight: 32px + 6px padding */
 #bar:not(.home) #barRight.pnav .bbtn{width:64px!important;height:64px!important;border-radius:32px!important;gap:4px}
 #bar:not(.home) #barRight.pnav .bbtn span{font-size:10.5px!important}
 #bar:not(.home) #barRight.pnav .bbtn .ic{width:22px!important;height:22px!important}
@@ -6608,9 +6609,13 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   const ft=document.createElement('div'); ft.id='fpTools';
   ft.innerHTML=`<button type="button" data-ft="be" aria-label="Bird’s-eye view: plan camera coverage">${BEI}<span>Bird’s-eye</span></button>`;
   (tbBar||document.body).appendChild(ft);
+  /* while the section menu slides in (railIn) the button waits, unseen, and is placed once the menu has come to rest, so it never
+     follows the menu's half-way spot and then slides back (Ethan, Dec 12: it must stay centred under the menu) */
+  let pnBusy=false; const pnMoving=pn=>{ if(pnBusy) return true; try{ return pn.getAnimations().some(a=>a.animationName==='railIn'&&a.playState!=='finished'&&a.playState!=='idle'); }catch(e){ return false; } };
   const ftPlace=()=>{ const pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
     const show=!!(adm&&(cur==='ocp'||cur==='dbcp')&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
     ft.classList.toggle('on',show); if(!show) return;
+    ft.classList.toggle('wait',pnMoving(pn));
     ft.classList.toggle('idle',pn.classList.contains('idle'));
     const vert=pn.offsetHeight>pn.offsetWidth; ft.classList.toggle('wide',vert);
     const op=ft.offsetParent||tbBar, oR=op.getBoundingClientRect(), sk=(oR.width/op.offsetWidth)||1, pR=pn.getBoundingClientRect();   /* (the footer is scaled with the stage) */
@@ -6620,8 +6625,12 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
   ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
-  addEventListener('resize',()=>setTimeout(ftPlace,90));
+  let ftF=0; const ftFollow=()=>{ const t0=performance.now(); if(ftF) return; const f=()=>{ ftPlace(); ftF=performance.now()-t0<900?requestAnimationFrame(f):0; }; ftF=requestAnimationFrame(f); };   /* a turn: the stage re-fits over a few frames, keep the button on the menu every frame */
+  addEventListener('resize',()=>{ ftPlace(); ftFollow(); });
   new MutationObserver(()=>requestAnimationFrame(ftPlace)).observe(document.getElementById('barRight'),{childList:true,attributes:true,attributeFilter:['class','style']});
+  try{ const ro=new ResizeObserver(()=>ftPlace()); ro.observe(document.getElementById('barRight')); if(tbBar) ro.observe(tbBar); }catch(e){}   /* a turn or a re-fit moves the menu: follow it in the same frame */
+  { const pn=document.getElementById('barRight'); pn.addEventListener('animationstart',e=>{ if(e.animationName==='railIn'){ pnBusy=true; ftPlace(); } });
+    const done=e=>{ if(e.animationName==='railIn'){ pnBusy=false; ftPlace(); } }; pn.addEventListener('animationend',done); pn.addEventListener('animationcancel',done); }
   /* the All / Sensors / Smart Home / Cameras tabs also filter the 3D house (it stays in 3D) */
   const sendCat=()=>{ const f=box.firstChild; if(f&&f.contentWindow) f.contentWindow.postMessage({fpTourCtl:'cat',cat:hcat},'*'); };
   const _ft=flipTo; flipTo=function(c){ const r=_ft.apply(this,arguments); sendCat(); return r; };
@@ -7497,7 +7506,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 }
 </style>
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
-<link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
+<link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=5" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=9"><script src="ipp/prodB.js?v=1" defer></script>
@@ -7566,7 +7575,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<link rel="stylesheet" href="../nav/shpnav.css?v=0a69843e"><script src="../nav/shpnav.js?v=0a69843e" defer></script>
+<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=e83dd7a3"><script src="../nav/shpnav.js?v=e83dd7a3" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -7930,9 +7939,13 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
 <style id="duoFix">
 /* opened Duo: the sidebar button sat on the first letters of the page label */
 html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
-/* opened Duo, upright, side bar hidden: the show / Back row moves up into the status band (the clock only takes its right end),
-   so it no longer sits on a product page's headline and the band is not left empty */
-html.shp-duo-in.ipp.shpn-hasrail:not(.shpn-railon){--shpn-rt:14px}
+/* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
+   the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */
+/* ...so with the side bar hidden the product pages (and Monitoring), which are not stepped down, keep their headlines below that row: their
+   top reserve (--ippT and the copies the ipp layouts take of it) grows to the row's bottom edge; full-bleed photos still reach the top */
+html.shp-duo-in.ipp.shpn-hasrail #stage:not(.phl){--ippT:var(--ippTd,96px)}   /* (side bar open too: the Tiles | 3D Home menu sits on that row) */
+/* (the pages that step down under the row instead (topband) keep the usual reserve, or they would step down twice) */
+html.shp-duo-in.ipp.shpn-hasrail #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-monitoring):not(#p-ai):not(#p-preview):not(#p-birdseye){--ippT:96px;--isT:96px;--ipT:96px;--bT:96px}
 </style>
 
 <script id="appShare">/* Vivint App page: share the store link (iPhone or Android) by text, email or copy */

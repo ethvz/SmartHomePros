@@ -13,6 +13,21 @@ html.ipp #homeTrack,html.ipp #p-home .hpane{height:calc(var(--H,1485px) - var(--
 /* All grid: tiles are placed by ipp/shell.js (two-column portrait grid built like the landscape one) */
 html.ipp #allTiles .ht.abs img.cp{height:60%}
 html.ipp #allTiles .ht .cl{font-size:15px!important}
+/* iPhone Duo upright: the stage shows at ~.58 (a 604-wide screen), so the names are a little bigger to stay readable */
+html.ipp.shp-duo-in #allTiles .ht .cl{white-space:nowrap}
+html.ipp.shp-duo-in #allTiles .ht:is([data-k=dbcp],[data-k=icp],[data-k=ocp],[data-k=ocspot],[data-k=shp2],[data-k=keypad],[data-k=app],[data-k=lock],[data-k=garage],[data-k=therm],[data-k=plug]) .cl{font-size:17px!important}
+/* Keypad | App on the upright Duo: the whole device with its name under it, like every other tile (the landscape artwork, cut off at the
+   tile's bottom with its name baked in small at the top, read as cropped at this size). The phone's whole cut-outs (.ppalt) are reused. */
+html.ipp.shp-duo-in #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img.ppalt,.cl.ppalt){display:block}
+html.ipp.shp-duo-in #allTiles .ht:is([data-k=keypad],[data-k=app])>:is(img:not(.ppalt),.ppcl){display:none!important}
+html.ipp.shp-duo-in #allTiles .ht:is([data-k=keypad],[data-k=app])>img.ppalt{height:66%!important}
+html.ipp.shp-duo-in .hcat .ht .cl{font-size:19px!important}
+/* iPhone Duo upright: the footer's category menu and About | Videos | Yard Sign pill are 1.4x (index.html #bar.home --hmk) on a
+   1032-wide stage, so they ran into each other: tighter buttons, so the wordmark, the menu and the pill each keep clear */
+html.ipp.shp-duo-in #bar.home #barRight.pnav .bbtn{padding-left:10px!important;padding-right:10px!important}
+html.ipp.shp-duo-in #stage:not(.phl) #bar #homeX .bbtn{width:58px!important}
+html.ipp.shp-duo-in #stage:not(.phl) #homeX .hxi{width:58px;transform:translateX(calc(var(--hxi)*60px))}
+html.ipp.shp-duo-in #stage:not(.phl) #bar #homeX{left:calc(100% - 20.6px + 186px*(var(--lgk,1) - 1))}
 /* tiles keep the landscape artwork (same zoom and crop as iPad landscape), centred in each tile */
 /* category panes: the rows dissolve into one 12-column grid so tiles keep landscape proportions on the taller screen */
 html.ipp .hcat{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px!important;

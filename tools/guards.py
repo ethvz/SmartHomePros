@@ -18,7 +18,8 @@ import sweep
 from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True),
-         'duo': (859, 604, True)}   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo': (859, 604, True),
+         'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -357,6 +358,90 @@ def highlights_phones_wear_the_drawn_iphone(page):
           return null; }""", box)
         if r:
             return f'{where}: {r}'
+    return None
+
+
+def duo_up(page, url, rail='off'):
+    """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
+    Dec 11 2026). WebKit here reports no safe area, so the page's probe (Fast Pitch's safeBox) is told 62 and the nav's top row
+    its matching spot (--shpn-rt, as nav/shpnav.css works it out from the safe area: 62 + 8)."""
+    if not getattr(page, '_duoup', 0):
+        page._duoup = 1
+        page.add_init_script("""(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}
+          const g = window.getComputedStyle; window.getComputedStyle = function (e, p) { const c = g.call(window, e, p);
+            if (e && e.id === 'safeProbe') return new Proxy(c, { get(t, k) { if (k === 'paddingTop') return '62px'; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+            return c; }; })()""")
+    page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+    page.goto(sweep.BASE + url); page.wait_for_timeout(400)
+    page.add_style_tag(content='html:root{--shpn-rt:70px}'); page.evaluate("() => dispatchEvent(new Event('resize'))"); page.wait_for_timeout(4500)
+
+
+@guard('duo-up')
+def duo_upright_side_bar_button_below_the_status_bar(page):
+    """2026-12-11: on the opened iPhone Duo held upright, the side bar would not open from Fast Pitch. Fast Pitch alone moved the show /
+    Back row up into the status bar (--shpn-rt 14px), where iOS keeps taps for itself. In every app, with the bar shown or hidden,
+    the show / hide button and Back must sit below the status bar, in the same spot, and a tap on the button must open / close the bar."""
+    for url in ('pitch/index.html?art', 'index.html?pick&art', 'recruit/index.html?art'):
+        for rail in ('off', 'on'):
+            duo_up(page, url, rail)
+            msg = page.evaluate("""() => { const vis = e => e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .05 && e.getBoundingClientRect().width > 0;
+              const tg = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), bk = document.querySelector('body > .shpn-rtg.shpn-rbk');
+              if (!vis(tg)) return 'no show / hide button';
+              for (const [e, n] of [[tg, 'the show / hide button'], [bk, 'Back']]) if (vis(e) && e.getBoundingClientRect().top < 69) return n + ' sits in the status bar (top ' + Math.round(e.getBoundingClientRect().top) + ')';
+              return null; }""")
+            if msg: return msg + ' in ' + url.split('?')[0] + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+            b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box()
+            page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1200)
+            on = page.evaluate("() => document.documentElement.classList.contains('shpn-railon')")
+            if on != (rail == 'off'): return 'a tap on the show / hide button did not ' + ('open' if rail == 'off' else 'close') + ' the bar in ' + url.split('?')[0]
+    return None
+
+
+@guard('duo-up')
+def duo_upright_all_products_fits(page):
+    """2026-12-11: Fast Pitch's All Products page on the opened iPhone Duo held upright: the next category's tiles showed at the right
+    edge (the page was shrunk under the tall status bar), the category menu ran under the About / Videos / Yard Sign pill, and
+    Keypad and Vivint App were cut off halfway with tiny names. With the bar shown and hidden: every tile on screen, no other
+    category's tiles on screen, the footer's wordmark, category menu and pill apart, and Keypad / App show their whole device."""
+    for rail in ('off', 'on'):
+        duo_up(page, 'pitch/index.html?art', rail)
+        msg = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), vis = e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && R(e).width > 1;
+          const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5, W = innerWidth, H = innerHeight;
+          const ts = [...document.querySelectorAll('#allTiles .ht[data-k]')]; if (ts.length < 20) return 'the All Products tiles did not show';
+          for (const t of ts) { const q = R(t); if (q.left < -.5 || q.right > W + .5 || q.top < 0 || q.bottom > H) return t.dataset.k + ' tile runs off the screen'; }
+          for (const t of document.querySelectorAll('#homeTrack .hcat .ht')) { const q = R(t); if (q.width && q.left < W - .5 && q.right > .5) return 'a ' + t.closest('.hcat').dataset.c + ' tile shows at the edge of All Products'; }
+          const ft = [['the Vivint wordmark', document.querySelector('#barlogo')], ['the category menu', document.querySelector('#barRight')], ['About / Videos / Yard Sign', document.querySelector('#homeX')]].filter(([, e]) => vis(e));
+          for (let i = 0; i < ft.length; i++) { const a = R(ft[i][1]); if (a.right > W + .5 || a.left < -.5) return ft[i][0] + ' runs off the screen';
+            for (let j = i + 1; j < ft.length; j++) if (hit(a, R(ft[j][1]))) return ft[i][0] + ' runs into ' + ft[j][0]; }
+          for (const k of ['keypad', 'app']) { const t = document.querySelector('#allTiles .ht[data-k=' + k + ']'), tq = R(t);
+            const im = [...t.querySelectorAll('img')].filter(vis); if (!im.length) return k + ' tile shows no picture';
+            for (const i of im) { const q = R(i); if (q.bottom > tq.bottom + .5 || q.top < tq.top - .5) return k + ' picture is cut off by its tile'; }
+            const nm = [...t.querySelectorAll('.cl, .ppcl, .tl-lb')].filter(vis); if (!nm.length) return k + ' tile has no name';
+            if (nm.some(n => R(n).height < 9)) return k + ' name is tiny'; }
+          return null; }""")
+        if msg: return msg + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+@guard('duo-up')
+def duo_upright_product_pages_clear_of_top_row(page):
+    """2026-12-11 (with the fix above): with the show / Back row under the upright Duo's status bar, product pages must keep their
+    headlines and product pictures clear of it (show / hide, Back, the Tiles | 3D Home menu), bar shown and hidden."""
+    for rail in ('off', 'on'):
+        for where in ('ocp', 'dbcp/feat', 'therm/feat', 'therm/act', 'prod/specs', 'hub/hist'):
+            duo_up(page, 'pitch/index.html?art#go=' + where, rail); page.wait_for_timeout(800)
+            msg = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+              const vis = e => { const q = R(e), cs = getComputedStyle(e); return q.width > 4 && q.height > 4 && q.bottom > 0 && q.top < H && q.right > 0 && q.left < W && cs.visibility !== 'hidden' && +cs.opacity > .05
+                && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+              const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+              const row = [...document.querySelectorAll('body > .shpn-rtg, #tourBack.on')].filter(vis).map(e => [e, R(e)]);
+              const pg = document.querySelector('#screen > .page.on'); if (!pg) return 'no page open';
+              const box = e => { if (e.tagName === 'IMG') return R(e); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };   /* (a heading by its text, not its full-width box) */
+              for (const e of pg.querySelectorAll('h1, h2, img')) { if (!vis(e) || e.closest('#emuLayer')) continue; const q = box(e);
+                if (e.tagName === 'IMG' && (q.width > W * .8 || q.height > H * .8)) continue;   /* (full-bleed photos run under the row on purpose) */
+                for (const [c, r] of row) if (hit(q, r)) return (e.tagName === 'IMG' ? 'a picture' : '"' + e.textContent.trim().slice(0, 30) + '"') + ' sits under ' + (c.id === 'tourBack' ? 'the Tiles | 3D Home menu' : c.classList.contains('shpn-rbk') ? 'Back' : 'the show / hide button'); }
+              return null; }""")
+            if msg: return msg + ' on ' + where + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None
 
 
@@ -732,6 +817,35 @@ def returning_from_another_app_is_still(page):
     if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
 
 
+@guard('ipad ipad-portrait duo')
+def full_screen_video_shows_only_its_x(page):
+    """2026-12-12: a video opened full screen (Fast Pitch's video library, Fast Recruit's Video Library) still had the side bar, Back,
+    the show button and the menu button over it. While it plays only its own X and controls may show; when it closes they come back."""
+    NAV = """() => [...document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-rmn, .shpn-rlg, .shpn-corner')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ')[0])"""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        for app in ('pitch', 'recruit'):
+            if app == 'pitch': pitch(page, 'videos', 4000)
+            else: page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(4000)
+            name = 'Fast Pitch' if app == 'pitch' else 'Fast Recruit'
+            before = page.evaluate(NAV)
+            if not before: return name + ': no side bar buttons to start with' + tag
+            if app == 'pitch': page.evaluate("() => document.querySelector('#p-videos [data-vid]').click()")
+            else:
+                page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(1200)
+                page.evaluate("() => document.querySelector('.dw-vid').click()"); page.wait_for_timeout(1200)
+                page.evaluate("() => document.querySelector('.vl-hero, .vl-c').click()")
+            page.wait_for_timeout(1000)
+            if not page.evaluate("() => !!document.querySelector('#vlp.on, .vl-pl.on')"): return name + ': the video did not open' + tag
+            left = page.evaluate(NAV)
+            if left: return name + ': ' + ', '.join(left) + ' still show over the full-screen video' + tag
+            page.evaluate("() => document.querySelector('#vlp.on .x, .vl-pl.on .vl-px').click()"); page.wait_for_timeout(800)
+            if sorted(page.evaluate(NAV)) != sorted(before): return name + ': the side bar buttons did not come back after the video closed' + tag
+    return None
+
+
 @guard('ipad')
 def short_window_is_not_healed_on_every_return(page):
     """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
@@ -772,6 +886,83 @@ def leaving_turn_does_not_refit_fast_pitch(page):
     if page.evaluate(box) != before or any(x != before.split('/')[0] for x in ws): return 'a quick upright-and-back turn (iPadOS leaving for another app) re-fit Fast Pitch'
     page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(1500)
     if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
+
+
+@guard('ipad ipad-portrait duo')
+def birdseye_button_stays_centred_under_the_section_menu(page):
+    """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
+    from the menu's half-way spot while the menu slid in, and lagged a turn). Every frame you can see it, once the menu has come to
+    rest, it must be centred under the menu: while the page opens and through a turn."""
+    SAMPLE = """(ms) => { window.__ftS = []; const t0 = performance.now(); const f = () => { const a = document.getElementById('fpTools'), p = document.getElementById('barRight');
+        if (a && p && a.classList.contains('on') && +getComputedStyle(a).opacity > .05) { const A = a.firstChild.getBoundingClientRect(), P = p.getBoundingClientRect();
+          let mv = false; try { mv = p.getAnimations().some(x => x.animationName === 'railIn' && x.playState === 'running'); } catch (e) {}
+          if (!mv && P.height > P.width) __ftS.push(+((A.left + A.width / 2) - (P.left + P.width / 2)).toFixed(1)); }
+        if (performance.now() - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
+    pitch(page, 'home', 3500)
+    page.evaluate(SAMPLE, 5000); page.evaluate("() => { location.hash = '#go=ocp'; }"); page.wait_for_timeout(5300)
+    s = page.evaluate("() => window.__ftS")
+    if not s: return "the Bird's-eye view button never showed beside the section menu on Outdoor Camera Pro"
+    bad = [x for x in s if abs(x) > 1.5]
+    if bad: return "while Outdoor Camera Pro opened, the Bird's-eye view button sat up to %.0f px off the menu's centre" % max(map(abs, bad))
+    w, h = page.viewport_size['width'], page.viewport_size['height']
+    page.evaluate(SAMPLE, 1800); page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(2000)
+    s = page.evaluate("() => window.__ftS"); page.set_viewport_size({'width': w, 'height': h})
+    bad = [x for x in s if abs(x) > 1.5]
+    if bad: return "during a turn the Bird's-eye view button sat up to %.0f px off the menu's centre" % max(map(abs, bad))
+
+
+@guard('ipad')
+def no_merge_markers_in_what_ships(page):
+    """2026-12-12: a merge of PR 119 left Git's conflict markers (<<<<<<< / ======= / >>>>>>>) in sw.js, so the Dashboard's offline
+    helper could not load until PR 141. No file reps run may ever contain them."""
+    import re, subprocess
+    root = str(sweep.ROOT); bad = []
+    files = subprocess.run(['git', 'ls-files', '--', 'index.html', 'sw.js', 'dock.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit'],
+                           cwd=root, capture_output=True, text=True).stdout.split()
+    pat = re.compile(r'^(<{7} |>{7} |={7}$)', re.M)
+    for f in files:
+        if not f.endswith(('.js', '.html', '.css', '.json', '.webmanifest')): continue
+        try: t = open(Path(root) / f, encoding='utf-8', errors='replace').read()
+        except OSError: continue
+        if pat.search(t): bad.append(f)
+    return ('merge conflict markers left in ' + ', '.join(bad[:5])) if bad else None
+
+
+@guard('ipad')
+def app_version_matches_what_ships(page):
+    """2026-12-12 (new): every menu shows the app version (nav/ver.js) so Ethan can tell which build a device runs. The number must be
+    the one made from the files that ship: a stale nav/ver.js would name the wrong build."""
+    sys.path.insert(0, str(Path(__file__).parent)); import navstamp
+    navstamp.ROOT = str(sweep.ROOT)
+    cur = navstamp.read_ver(open(Path(sweep.ROOT) / navstamp.VER).read()) if (Path(sweep.ROOT) / navstamp.VER).is_file() else None
+    if not cur: return 'nav/ver.js is missing or unreadable: run python3 tools/navstamp.py'
+    if cur['h'] != navstamp.app_hash(): return 'nav/ver.js is out of date (v%s): run python3 tools/navstamp.py and commit it' % cur['v']
+    return None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def every_menu_ends_with_the_app_version(page):
+    """2026-12-12 (new): the Dashboard, Fast Pitch and Fast Recruit menus each end with a small "v<version>" line (nav/shpnav.js verAdd),
+    the same number as nav/ver.js, under everything else in the menu and overlapping nothing."""
+    want = 'v' + (Path(sweep.ROOT) / 'nav/ver.js').read_text().split("SHP_VER = '")[1].split("'")[0]
+    for name, url in (('Dashboard', 'index.html?pick&art'), ('Fast Pitch', 'pitch/index.html?art'), ('Fast Recruit', 'recruit/index.html?art')):
+        page.goto(sweep.BASE + url); page.wait_for_timeout(5000)
+        page.evaluate("() => SHPNav.open()"); page.wait_for_timeout(1300)
+        st = page.evaluate("""(want) => { const v = document.querySelector('.shpn-ver'); if (!v) return 'no version line in the menu';
+          if (v.textContent !== want) return 'the menu says ' + v.textContent + ', nav/ver.js says ' + want;
+          const r = v.getBoundingClientRect(); if (r.height < 8 || getComputedStyle(v).visibility === 'hidden' || +getComputedStyle(v).opacity < .3) return 'the version line is not visible';
+          const menu = v.closest('.shpn-card, #drawer, .dw-panel'); if (!menu) return 'the version line is outside the menu';
+          v.scrollIntoView({ block: 'nearest' }); const r2 = v.getBoundingClientRect();
+          const hit = document.elementFromPoint(r2.left + Math.min(r2.width, 20) / 2 + 2, r2.top + r2.height / 2);
+          if (hit !== v && !v.contains(hit)) return 'the version line is covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing');
+          const seen = e => { const q = e.getBoundingClientRect(); if (!q.width || !q.height) return null; const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return h && (h === e || e.contains(h)) ? q : null; };
+          for (const e of menu.querySelectorAll('button, a, span, b, img, svg')) { if (e === v || v.contains(e)) continue; const q = seen(e); if (!q) continue;
+            const ox = Math.min(r2.right, q.right) - Math.max(r2.left, q.left), oy = Math.min(r2.bottom, q.bottom) - Math.max(r2.top, q.top);
+            if (ox > 1 && oy > 1) return 'the version line overlaps ' + e.tagName + ' (' + (e.textContent || '').trim().slice(0, 30) + ')';
+            if (q.top > r2.bottom + 1 && ox > 1 && v.parentNode.contains(e)) return 'something sits under the version line: ' + (e.textContent || '').trim().slice(0, 30); }
+          return null; }""", want)
+        if st: return name + ': ' + st
+    return None
 
 
 def main():

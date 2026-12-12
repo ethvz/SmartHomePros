@@ -289,6 +289,32 @@ Only admins and up may see who voted.
 - `posts`: that person's posts, newest first, at most 100.
 - `comments`: `[{ id, score, post }]`, at most 2000.
 
+### 6a. Forum push notifications (optional): `pushKey`, `pushSave`, `pushDrop`, `pushTest`
+
+The beta sends Forum notifications to the lock screen with Web Push (`connect/push.js`, `sw.js`, Supabase function
+`supabase/functions/shp-push`, tables `push_subs` / `push_sent` / `push_keys` in `connect/poc/supabase.sql`). A backend that
+leaves these four methods out simply has no push: the Settings switch and the one-time "Turn on notifications" offer stay hidden.
+
+- **`pushKey()`** -> the server's public VAPID key (base64url, 65 raw bytes). Keep one key pair for good: a new one ends every
+  device's subscription.
+- **`pushSave({ kind, endpoint, p256dh, auth, ua })`.** Store this device's subscription for the current user. `kind` is `web`
+  today (`endpoint` is the push service URL). The native app later sends `kind: 'apns'` with the device token in `endpoint`.
+  The same endpoint signed in by someone else moves to them. At most 10 devices a person (drop the oldest).
+- **`pushDrop(endpoint)`.** Remove it (switch turned off, or sign-out: called with the token in hand, before the session ends).
+- **`pushTest()`** -> `{ sent }`. One "Notifications are on" message to the current user's own devices.
+
+Sending (server side, after each row is saved; once per event, only while it is under 10 minutes old):
+- New comment: `reply` to the parent comment's author; `comment` to the post's author unless they also wrote the parent.
+- New post: `post` to everyone else. Report: `report` to managers and up, not the reporter.
+- Upvote (a vote that becomes +1): `up` to the author; one push per voter and target; the voter is named only to admins and up.
+- Skip people who are disabled, have the Forum turned off (`apps.forum = false`), or turned that kind off: settings key
+  `shpc_fmn` (JSON, `{"up":0}` = upvotes off) inside user_prefs `settings`.
+- Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
+  `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
+- **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
+  Web Push needs the page's own domain and service worker (the Dashboard's `sw.js` is registered on github.io only today:
+  register it on the new domain too). The native app replaces Web Push with APNs behind the same `pushSave` call.
+
 ## 7. Personal contacts (Contacts > Customers / Prospects / Recruits)
 
 Table: `personal_contacts` (`schema.snowflake.sql`; Supabase's copy is in `connect/poc/supabase.sql`). Each rep's own
