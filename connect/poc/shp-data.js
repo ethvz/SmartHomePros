@@ -29,8 +29,8 @@
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
   /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
-  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter', rec: 'Recorder' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true, rec: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
