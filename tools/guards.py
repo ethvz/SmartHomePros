@@ -965,6 +965,46 @@ def every_menu_ends_with_the_app_version(page):
     return None
 
 
+@guard('ipad iphone')
+def coming_back_loads_the_new_version(page):
+    """2026-12-12: Ethan had to swipe the Home Screen app closed to get a new version: iOS keeps the page alive, so coming back kept
+    running the old one. Coming back to the Dashboard, Fast Pitch or Fast Recruit must reload by itself when nav/ver.js names a newer
+    version, at the same place (Fast Pitch's #go= page), but not while something typed is unsent, and only once per version."""
+    page.add_init_script("""(() => { let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    away = "() => { window.__old = 1; window.SHP_VER = '0.0.1'; __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"
+    back = "() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); }"
+    for name, url, wait in (('Dashboard', 'index.html?pick&art', 3000), ('Fast Pitch', 'pitch/index.html?art#go=hub/modes', 5000), ('Fast Recruit', 'recruit/index.html?art', 5000)):
+        page.goto(sweep.BASE + url); page.wait_for_timeout(wait)
+        page.evaluate("() => sessionStorage.removeItem('shpn_upd')")   # (each app starts as if this version were new to the tab)
+        real = page.evaluate("() => window.SHP_VER")
+        if not real: return name + ': no app version on the page'
+        here = page.evaluate("() => window.fpHere ? fpHere() : location.hash")
+        # something typed and not sent: it must wait
+        page.evaluate("""() => { const t = document.createElement('textarea'); t.id = '__typed'; t.value = 'half a message'; document.body.appendChild(t); }""")
+        page.evaluate(away); page.evaluate(back); page.wait_for_timeout(2500)
+        if not page.evaluate("() => !!window.__old"): return name + ': reloaded although something typed was not sent'
+        page.evaluate("() => document.getElementById('__typed').remove()")
+        page.evaluate(away); page.evaluate(back)
+        for _ in range(40):   # (WebKit on Linux can take several seconds to leave a page with videos)
+            page.wait_for_timeout(500)
+            try:
+                if not page.evaluate("() => !!window.__old"): break
+            except Exception: pass
+        page.wait_for_load_state('load'); page.wait_for_timeout(wait)
+        st = page.evaluate("() => ({ old: !!window.__old, v: window.SHP_VER, h: window.fpHere ? fpHere() : location.hash, s: location.search })")
+        if st['old']: return name + ': coming back did not load the newer version'
+        if st['v'] != real: return name + ': reloaded but runs v' + str(st['v'])
+        if st['h'] != here: return name + ' reloaded somewhere else (' + str(st['h']) + ', was ' + str(here) + ')'
+        if name == 'Dashboard' and 'pick' not in st['s']: return 'the Dashboard reloaded without ?pick (it would jump to the launch app)'
+        # the same new version again (a stale copy somewhere): never a second reload
+        page.evaluate("() => { window.__old = 1; window.SHP_VER = '0.0.1'; sessionStorage.setItem('shpn_upd', '%s'); }" % real)
+        page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.evaluate(back); page.wait_for_timeout(2500)
+        if not page.evaluate("() => !!window.__old"): return name + ': reloaded twice for the same version'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

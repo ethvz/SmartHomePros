@@ -127,6 +127,10 @@ def patch_recruit():
     if "u.pathname.includes('/nav/')" not in s:
         s = sub(s, "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname)) {",
                 "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')) {", 'fr sw nav fresh')
+    # scripts and styles fresh too (only pictures and fonts saved-copy-first): an update shows without closing the app
+    if "|\\.webmanifest|\\.js|\\.css)$" not in s:
+        s = sub(s, "/(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')",
+                "/(\\/|\\.html|\\.json|\\.webmanifest|\\.js|\\.css)$/.test(u.pathname) || u.pathname.includes('/nav/')", 'fr sw code fresh')
     open(p, 'w').write(s)
     recruit_nav()
 
