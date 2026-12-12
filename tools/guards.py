@@ -439,6 +439,71 @@ def settings_and_menus_open_beside_the_side_bar(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def highlights_headlines_same_spot_and_clear(page):
+    """2026-12-11: on iPad portrait the Smart Thermostat's picture covered its Highlights headline and subtitle, and the headline sat
+    lower than on the camera pages. Every product's Highlights headline starts at the same height and left edge (within 6px), and no
+    Thermostat picture covers its headline or subtitle."""
+    spots = {}; pitch(page, 'home', 3000)
+    for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
+        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec');
+          for (let i = 0, y = null; i < 20; i++) { const n = s.getBoundingClientRect().top; if (n === y) break; y = n; await new Promise(r => setTimeout(r, 300)); }   /* the page has stopped scrolling */
+          const t = e => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+          const h = s.querySelector('.dbm-h,h2'); if (!h) return 'no headline'; const o = { h: t(h) };
+          const sub = s.querySelector('#thfS'); if (sub) { o.s = t(sub); const m = s.querySelector('#thfM>.on'); if (m) { const q = m.getBoundingClientRect(); o.m = [q.left, q.top, q.right, q.bottom]; } }
+          return o; }""", lst)
+        if isinstance(r, str): return where + ': ' + r
+        spots[where] = r
+    out = []; h0 = spots['ocp']['h']
+    for k, r in spots.items():
+        if abs(r['h'][1] - h0[1]) > 6 or abs(r['h'][0] - h0[0]) > 8: out.append(f"{k} headline at {round(r['h'][0])},{round(r['h'][1])} (Outdoor Camera's at {round(h0[0])},{round(h0[1])})")
+    t = spots['therm']
+    if 'm' in t:
+        for nm in ('h', 's'):
+            a, m = t[nm], t['m']
+            if a[0] < m[2] and m[0] < a[2] and a[1] < m[3] and m[1] < a[3]: out.append('the Thermostat picture covers its ' + ('headline' if nm == 'h' else 'subtitle'))
+    return '; '.join(out) or None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def highlights_tiles_never_move(page):
+    """2026-12-11: on some products the Highlights tiles moved down when a headline or subtitle wrapped to an extra line (Ethan's
+    screen recording). The tiles start at the same spot for every highlight of every product, and no headline reaches into them."""
+    pitch(page, 'home', 3000); tops = {}; out = []
+    for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
+        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec'), seen = new Set();
+          for (const b of [...L.querySelectorAll('button')]) { b.click(); await new Promise(r => setTimeout(r, 450));
+            const h = s.querySelector('#thfS') || s.querySelector('.dbm-h,h2'), g = document.createRange(); g.selectNodeContents(h);
+            const hb = g.getBoundingClientRect().bottom, t = L.getBoundingClientRect().top;
+            if (hb > t + 1) return b.textContent.trim() + ': the headline reaches into the tiles'; seen.add(Math.round(t)); }
+          return [...seen]; }""", lst)
+        if isinstance(r, str): out.append(where + ' ' + r); continue
+        if max(r) - min(r) > 2: out.append(f'{where} tiles move between highlights ({min(r)} to {max(r)})')
+        tops[where] = r[0]
+    if tops and max(tops.values()) - min(tops.values()) > 2: out.append('the tiles start at different heights on different products: ' + ', '.join(f'{k} {v}' for k, v in tops.items()))
+    return '; '.join(out) or None
+
+
+@guard('ipad ipad-portrait iphone')
+def highlights_enlarge_only_on_video_phones(page):
+    """2026-12-11: the enlarge button sat on the Thermostat's still phone picture, half off the phone's screen. It shows only on phones
+    that play a video, sits inside the phone, and a tap outside the enlarged phone shrinks it back."""
+    pitch(page, 'therm/feat', 4000)
+    n = page.evaluate("() => [...document.querySelectorAll('#thfM .hlz')].filter(b => b.offsetWidth && getComputedStyle(b).display !== 'none').length")
+    if n: return 'the Thermostat still pictures show an enlarge button'
+    pitch(page, 'ocp/feat', 4000)
+    r = page.evaluate(r"""async () => { const ph = document.querySelector('#ocmPhone'), b = ph && ph.querySelector('.hlz'); if (!b) return 'no enlarge button on the Outdoor Camera phone';
+      const v = ph.querySelector('video'), p = (v || ph).getBoundingClientRect(), q = b.getBoundingClientRect();
+      if (q.left < p.left || q.right > p.right || q.top < p.top || q.bottom > p.bottom) return 'the enlarge button is not inside the phone screen';
+      b.click(); await new Promise(r => setTimeout(r, 900)); if (!window.__hlz.state()) return 'the enlarge button did not enlarge';
+      const R = ph.getBoundingClientRect(); const x = Math.max(4, R.left - 20) < R.left ? Math.max(4, R.left - 20) : 4, y = innerHeight - 140;
+      const e = document.elementFromPoint(x, y); if (e) e.click(); await new Promise(r => setTimeout(r, 900));
+      return window.__hlz.state() ? 'a tap outside the enlarged phone did not shrink it' : null; }""")
+    return r
+
+
 @guard('ipad')
 def preview_products_use_their_own_reflections(page):
     """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
@@ -458,6 +523,31 @@ def preview_products_use_their_own_reflections(page):
       return bad.length ? bad.length + ' of ' + n + ' materials' : ''; }""")
     if r == 'no model': return 'PreView showed no product'
     return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
+
+
+@guard('ipad ipad-portrait iphone')
+def highlights_photos_keep_their_size_beside_the_phone(page):
+    """2026-12-12: on iPad upright and iPhones the Highlights product photos were placed and sized on their own, so they no longer
+    matched the iPad on its side, and the headlines kept a black area free of photos. Every screen must show each photo at the same
+    size and height next to the phone as the iPad on its side (photo width and top in phone widths), and nothing solid behind the
+    headline."""
+    want = [('ocp/feat', '#ocmList', 3, '#ocmPhone', '#ocmCard', 1.1727, -0.4913), ('icp/feat', '#icmList', 0, '#icmPhone', '#icmCard', 0.5315, -0.5485)]
+    for go, lst, i, ph, card, w0, y0 in want:
+        pitch(page, go, 4000)
+        page.evaluate("([l, i]) => document.querySelectorAll(l + ' button')[i].click()", [lst, i])
+        page.wait_for_timeout(2200)
+        r = page.evaluate(r"""([ph, card]) => { const P = document.querySelector(ph).getBoundingClientRect(), im = document.querySelector(card + '>img.on'); if (!im || !P.width) return null;
+          const r = im.getBoundingClientRect(), k = r.width / im.offsetWidth, cs = getComputedStyle(im), nw = im.naturalWidth, nh = im.naturalHeight;
+          const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, iw = im.offsetWidth - pl - pr, ih = im.offsetHeight - pt - pb;
+          const sc = cs.objectFit === 'contain' ? Math.min(iw / nw, ih / nh) : 0, cw = sc ? nw * sc : iw, ch = sc ? nh * sc : ih;
+          const py = (v => { const a = v.split(' ')[1] || '50%'; return a.indexOf('%') > 0 ? parseFloat(a) / 100 : a === 'top' ? 0 : a === 'bottom' ? 1 : .5; })(cs.objectPosition);
+          const H = document.querySelector('.page.on .dbm-h'), hb = H ? [getComputedStyle(H).backgroundColor, getComputedStyle(H.parentElement).backgroundColor, getComputedStyle(H, '::before').backgroundColor] : [];
+          return { w: cw * k / P.width, y: (r.top + (pt + (ih - ch) * py) * k - P.top) / P.width, solid: hb.filter(c => c && c !== 'transparent' && !/rgba\(.*, 0\)$/.test(c)) }; }""", [ph, card])
+        if not r: return f'{go}: no photo or phone'
+        if abs(r['w'] / w0 - 1) > .06: return f'{go} item {i}: photo is {r["w"]:.2f} phone widths wide, the iPad on its side has {w0:.2f}'
+        if abs(r['y'] - y0) > .06: return f'{go} item {i}: photo top is {r["y"]:.2f} phone widths from the phone top, the iPad on its side has {y0:.2f}'
+        if r['solid']: return f'{go}: something solid behind the headline ({r["solid"][0]})'
+    return None
 
 
 @guard('ipad ipad-portrait iphone duo')

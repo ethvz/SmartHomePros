@@ -144,8 +144,12 @@
     }); }
 
   /* ---- Smart Thermostat Highlights: the picture as large as the room above the feature list allows ---- */
-  function therm(){ const b=$('#thScroll'); if(!b) return; if(!isI()){ if(b.style.getPropertyValue('--ipThk')) b.style.removeProperty('--ipThk'); return; }
-    const H=window.SH||1400, col=b.querySelector(".thc .thc-col"), ct=col&&col.offsetTop>0?col.offsetTop:H-FOOT()-640, v=Math.max(.45,Math.min(1.18,(ct-30-TOP())/700)).toFixed(3);   /* room for the 3-across tiles under the heading */ if(b.style.getPropertyValue('--ipThk')!==v) b.style.setProperty('--ipThk',v); }
+  function therm(){ const b=$('#thScroll'); if(!b) return; if(!isI()){ if(b.style.getPropertyValue('--ipThk')){ b.style.removeProperty('--ipThk'); b.style.removeProperty('--ipThT'); } return; }
+    /* the headline sits at the top and the tiles at the bottom (index.html); the picture fills the room between them, centred */
+    const col=b.querySelector('.thc .thc-col'), sub=b.querySelector('#thfS'), L=b.querySelector('#thfL'); if(L&&!L.__thRO&&window.ResizeObserver){ L.__thRO=1; new ResizeObserver(()=>later()).observe(L); }   /* runs again once the page is on screen */
+    if(!col||!sub||!L||!L.offsetHeight) return;
+    const t0=col.offsetTop+sub.offsetTop+sub.offsetHeight+18, t1=col.offsetTop+L.offsetTop-18, av=t1-t0, v=Math.max(.3,Math.min(1.18,av/700));
+    const k=v.toFixed(3), t=(t0+(av-700*v)/2).toFixed(0)+'px'; if(b.style.getPropertyValue('--ipThk')!==k) b.style.setProperty('--ipThk',k); if(b.style.getPropertyValue('--ipThT')!==t) b.style.setProperty('--ipThT',t); }
 
   /* ---- Smart Hub live 3D view (#emuF): Modes keeps the landscape geometry (the Hub between the two rails); Hardware / Specs
      draw the Hub large at the top with the text in a grid under it. Its messages carry a 'pre' geometry; we swap hw / sp. ---- */

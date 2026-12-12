@@ -2247,7 +2247,7 @@ body.hasbk #gTitle{transform:translateX(118px)}
 .dbm-list button{font-size:19px;height:52px}
 .dbm-phone{left:470px!important;top:104px!important}
 .dbm-card{left:690px!important;top:0!important;width:820px!important;height:964px!important;border-radius:0!important;overflow:visible!important;
-  -webkit-mask-image:radial-gradient(ellipse 60% 54% at 52% 50%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 60% 54% at 52% 50%,#000 50%,transparent 100%)}
+  -webkit-mask-image:radial-gradient(closest-side at 52% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(closest-side at 52% 50%,#000 60%,transparent 100%)}   /* fully clear at the box's edges: no straight cut (Ethan 2026-12-11) */
 .dbm-card img.dflt{padding:90px 140px!important}
 .dbm-phone.big{transform:translate3d(240px,-4px,0) scale(1.06)!important}
 .dbm-hub{left:560px!important;top:120px!important;width:580px!important;height:717px!important}
@@ -6657,13 +6657,14 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
   /* phone centered in the space right of the list, its bottom level with the last list item; photo starts behind the phone and runs off the right edge */
   const balance=()=>{ if(!S) return; const {sec,L,card,ph,cap}=S, box=sec.parentElement, br=box.getBoundingClientRect(), sr=sec.getBoundingClientRect(); if(!sr.width) return; const k=sr.width/sec.offsetWidth;
     const port=ph.classList.contains('port'), w=port?556:920, hh=port?732:454, lr=(L.getBoundingClientRect().right-sr.left)/k, right0=(br.right-sr.left)/k, cx0=(br.left+br.width/2-sr.left)/k+70;
-    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); ph.style.left=pl.toFixed(1)+'px';
-    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:Math.max(300,964-hh-60); ph.style.top=ptop+'px';
+    let pl=port?cx0-w/2+40:Math.min(Math.max(cx0-w/2,lr+28),right0-w-10); if(!port&&sec.closest('#stage.phl')) pl=Math.max(lr+20,right0-ph.offsetWidth-30);   /* iPhone on its side: its smaller phone sits right of the tiles */ ph.style.left=pl.toFixed(1)+'px';
+    const lb=L.lastElementChild&&L.lastElementChild.getBoundingClientRect(); /* list sits high, so the phone sits low and the camera render gets the space above it */ const ptop=port?150:(sec.closest('#stage.phl')&&lb)?Math.round((lb.bottom-sr.top)/k-ph.offsetHeight):Math.max(300,964-hh-60);   /* iPhone on its side: bottom level with the tiles, as on the Outdoor Camera */ ph.style.top=ptop+'px';
     const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4], cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     let cl=pl+w/2-120; if(sec.classList.contains('solo')) cl=lr+30; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right0-cl).toFixed(1)+'px';
     /* product renders: centered over the phone with the base tucked behind its top edge (upright phone: beside it) */
-    card.querySelectorAll('img.rnd').forEach(im=>{ let x,y,bw,bh; if(port){ x=pl+w-70; y=110; bw=Math.min(560,right0-x-10); bh=720; } else if(im.dataset.im==='icm/fov'){ bh=(ptop-24)/.47; bw=bh/.676; x=pl+w/2-bw/2; y=24; } else { bh=ptop+70-24; bw=w*.72; x=pl+w/2-bw/2; y=24; }
-      Object.assign(im.style,{left:(x-cl).toFixed(1)+'px',top:y+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px',right:'auto',bottom:'auto'}); im.classList.toggle('pt',port); });
+    const ipp=document.documentElement.classList.contains('ipp');
+    card.querySelectorAll('img.rnd').forEach(im=>{ let x,y,bw,bh; if(port){ x=pl+w-70; y=110; bw=Math.min(560,right0-x-10); bh=720; } else if(ipp&&im.dataset.im!=='icm/fov'){ /* iPad upright (Ethan 2026-12-11): on the right, its base behind the phone, hanging a little off the right edge, sitting higher */ const hb=S.H?(S.H.getBoundingClientRect().bottom-sr.top)/k:60; y=Math.max(-60,hb+24); bh=Math.max(300,ptop+170-y); bw=Math.min(w*.62,bh*.95); const cw=Math.min(bw,bh*((im.naturalWidth/im.naturalHeight)||.7)); x=(innerWidth-sr.left)/k+cw*.14-bw+cl-(card.getBoundingClientRect().left-sr.left)/k; y-=(card.getBoundingClientRect().top-sr.top)/k+(parseFloat(getComputedStyle(card).paddingTop)||0); }   /* (top is measured from the card's own top) */ else if(im.dataset.im==='icm/fov'){ bh=(ptop-24)/.47; bw=bh/.676; x=pl+w/2-bw/2; y=24; } else { bh=ptop+70-24; bw=w*.72; x=pl+w/2-bw/2; y=24; }
+      Object.assign(im.style,{left:(x-cl).toFixed(1)+'px',top:y+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px',right:'auto',bottom:'auto'}); im.classList.toggle('pt',port); im.classList.toggle('ipr',ipp&&!port&&im.dataset.im!=='icm/fov'); });
     if(sec.classList.contains('solo')){ const lft=(L.getBoundingClientRect().left-sr.left)/k+18; cap.style.left=lft.toFixed(1)+'px'; cap.style.top=(lb?((lb.bottom-sr.top)/k+26):800).toFixed(1)+'px'; }
     else { cap.style.left=(sec.closest('#stage.phl')?Math.max(pl,lr+24):pl).toFixed(1)+'px';   /* iPhone on its side: the storage caption starts right of the tiles */ cap.style.top=Math.max(20,(parseFloat(ph.style.top)||372)-24-cap.offsetHeight).toFixed(1)+'px'; } };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-icm]'); if(!b||!S) return; m=+b.dataset.icm; render(); });
@@ -7446,7 +7447,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=30"><script src="pp/shell.js?v=11" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=8"><script src="pp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=8"><script src="pp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=26"><script src="pp/prodB.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
@@ -7498,7 +7499,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=2" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=9"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=2"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=4"><script src="ipp/sales.js?v=1" defer></script>
@@ -7721,14 +7722,68 @@ html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 244px - var(-
   html.pp #stage #prScroll .icm #icmCard{height:calc(var(--H) - var(--ppFoot,86px) - 840px)!important}
   html.pp #stage #prScroll .icm.solo #icmCard{height:calc(var(--H) - 212px - var(--ppFoot,86px) - 456px)!important}
 }
-html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-end!important}
+/* Thermostat headline in the same spot as the camera pages (top), tiles at the bottom, the picture between them (pp/prodA.js therm) */
+html.pp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ppFoot,86px) + 14px)!important;justify-content:flex-start!important}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ppNavT,84px) + 22px) 0 0!important}
+html.pp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
+html.pp #stage #thScroll .thc #thfL{margin-top:auto!important}
+html.pp #stage #thScroll .thc .th-media{top:var(--thT,96px)!important}
 html.ipp #stage :is(#ocScroll,#dbScroll)>.dbm .dbm-col:has(.dbm-list){left:128px!important;right:56px!important}   /* the same edges as the Indoor Camera and Thermostat tiles */
 html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){bottom:calc(var(--ipBot) + 18px)!important;justify-content:space-between!important}
 html.ipp #stage #prScroll .icm #icmCap{top:calc(var(--ipTop) + 190px)!important}
-html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important;overflow:hidden!important}
+html.ipp #stage #prScroll .icm #icmCard{top:calc(var(--ipTop) + 290px)!important;height:calc(var(--H) - var(--ipTop) - var(--ipBot) - 814px)!important}
 html.ipp #stage #prScroll .icm #icmPhone{bottom:calc(var(--ipBot) + 514px)!important}
-html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:auto!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-end!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL){top:0!important;bottom:calc(var(--ipBot) + 18px)!important;justify-content:flex-start!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) h2{padding:calc(var(--ipTop) + 22px) 0 0!important;font-size:40px!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) .sub{height:calc(2 * 1.4em)!important;overflow:hidden}
+html.ipp #stage #thScroll .thc #thfL{margin-top:auto!important}
+html.ipp #stage #thScroll .thc .th-media{top:var(--ipThT,calc(var(--ipTop) + 4px))!important}
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList){top:0!important;padding-top:0!important}
+html.ipp #stage #prScroll .icm .ocm-col:has(#icmList) .dbm-h{padding:calc(var(--ipTop) + 22px) 18px 0 0!important}
+/* landscape: the Thermostat headline starts where the camera pages' does */
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL){justify-content:flex-start;padding-top:92px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) h2{height:auto;font-size:40px!important;justify-content:flex-start}
 #stage.phl :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:4;--hlh:80px;--hlf:17px;--hlig:8px}
+/* Photos never end in a hard line (Ethan 2026-12-11): every Highlights picture fades out at all four edges of the picture itself
+   (#hlzJs hlFade measures where a 'contain' picture really sits in its box: --fa/--fb left/right, --fc/--fd top/bottom, --fw/--fh fade) */
+html #stage :is(#ocmCard,#icmCard,#dbmCard)>img,html #stage #thfM>img:not(.cut),html #stage #thfM .thm>img:not(.thm-estar),html #stage #thfM .thm>video{
+  -webkit-mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
+  mask-image:linear-gradient(90deg,transparent var(--fa,0px),#000 calc(var(--fa,0px) + var(--fw,7%)),#000 calc(var(--fb,100%) - var(--fw,7%)),transparent var(--fb,100%)),linear-gradient(180deg,transparent var(--fc,0px),#000 calc(var(--fc,0px) + var(--fh,7%)),#000 calc(var(--fd,100%) - var(--fh,7%)),transparent var(--fd,100%))!important;
+  -webkit-mask-composite:source-in!important;mask-composite:intersect!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
+/* the Thermostat's cut-out pictures keep their real edges; only the phone that the picture itself cuts off on the right fades out there */
+html #stage #thfM>img.cut[data-k=a_ctrl2]{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important;mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important}
+/* iPad landscape: the Weather Resistant photo runs to the top, right and bottom edges of the screen; only its left side fades (the card's
+   own left mask). Ethan 2026-12-11 */
+html:not(.pp):not(.ipp) #stage:not(.phl) #ocmCard>img.bleedim{-webkit-mask-image:none!important;mask-image:none!important;margin:0!important;top:0!important;bottom:auto!important;height:calc(100% + 140px)!important}
+html.ipp #stage #prScroll .icm #icmCard img.rnd.ipr{object-position:100% 100%!important;translate:none!important;scale:none!important}   /* (not the saved landscape nudges) */
+/* Highlights tiles never move when a headline or subtitle wraps to another line (Ethan 2026-12-11): the heading block has one fixed
+   height, the same on every product, so the tiles start at the same spot (iPad landscape, Duo, iPhone sideways; upright already is) */
+html:not(.pp):not(.ipp) #stage:not(.phl) .dbm-col:has(.dbm-list){gap:22px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) .dbm-col:has(.dbm-list) .dbm-h{height:180px!important;min-height:0!important;flex:none!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) h2{height:85px!important;flex:none}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) .sub{height:77px!important;min-height:0!important;margin:14px 0 26px!important;flex:none}
+#stage.phl .dbm-col:has(.dbm-list){gap:12px!important}
+#stage.phl .dbm-col:has(.dbm-list) .dbm-h{height:178px!important;min-height:0!important;flex:none!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) h2{height:85px!important;flex:none}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) .sub{height:74px!important;min-height:0!important;margin:12px 0 18px!important;flex:none}
+/* the cards' side fades are masks, and a mask also cuts whatever pokes out of the card's box: grow the box 140px upward (children
+   moved back down) so a picture that reaches above it is no longer cut in a straight line under the top row */
+html #stage :is(#ocmCard,#icmCard){margin-top:-140px!important;padding-top:140px!important;box-sizing:content-box!important;--hlfl:1}   /* --hlfl: pictures fade out at the card bottom (#hlzJs) */
+html #stage :is(#ocmCard,#icmCard)>*{margin-top:140px!important}
+/* upright Indoor Camera: the pictures fade out at the card's bottom (above the phone and tiles) instead of a straight cut (#hlzJs hlFade, --hlfl) */
+html:is(.pp,.ipp) #stage #prScroll .icm #icmCard{overflow:visible!important;--hlfl:1}
+html.ipp #stage #prScroll .icm:not(.solo) #icmCard:has(img.rnd.ipr.on){--hlfl:0}   /* the camera sits on the right, its base hidden behind the phone */
+/* landscape: the Thermostat headline lines up with the camera pages' (same left edge) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:15px!important}
+html.ipp #stage #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:18px!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL){top:63px!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) h2{font-size:40px!important}
+/* Highlights on other screens (Ethan 2026-12-12): photos may sit behind the headline, with no black box; a soft dark glow behind
+   the words keeps them readable (#hlFolJs places the photos) */
+:is(html.pp,html.ipp) #stage .dbm-h,#stage.phl .dbm-h{position:relative;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.75)}
+:is(html.pp,html.ipp) #stage :is(.dbm-h,.dbm-cap.on)::before,#stage.phl :is(.dbm-h,.dbm-cap.on)::before{content:"";position:absolute;z-index:-1;inset:-40px -56px -36px -44px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,0,0,.74),rgba(0,0,0,.55) 50%,rgba(0,0,0,.22) 78%,transparent)}
+:is(html.pp,html.ipp) #stage .dbm-cap,#stage.phl .dbm-cap{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.8)}
 </style>
 <style id="fmtMenu">
 /* Home footer: the format menu (Tiles | 3D Home: icon beside a small word, a thin line between them) sits just left of the
@@ -7954,8 +8009,6 @@ document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e
 #ocmPhone .hlz,#icmPhone .hlz{--hlzt:4.5%;--hlzr:4%}
 #ocmPhone.port .hlz,#icmPhone.port .hlz{--hlzt:5%;--hlzr:8%}
 #dbmPhone .hlz{--hlzt:28px;--hlzr:28px}
-#thfM .hlz{--hlzt:6px;--hlzr:6px}
-#thfM:not(:has(>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2]))) .hlz{display:none}   /* only the highlights that show the phone */
 .hlzT{transition:translate .55s cubic-bezier(.22,1,.36,1),scale .55s cubic-bezier(.22,1,.36,1),opacity .35s,width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1),left .5s cubic-bezier(.22,1,.36,1)!important}
 .hlbig>:not(.hlzT):not(.hlbar){opacity:0!important;pointer-events:none!important;transition:opacity .3s!important}
 .hlbig>.hlzT{z-index:9!important}
@@ -7968,14 +8021,14 @@ document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e
 .hlbar button:active{transform:scale(.9);background:rgba(5,229,175,.25)}
 .hlbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<script id="hlzJs">/* Highlights enlarge (see #hlzCss). Works on Outdoor Camera Pro, Indoor Camera Pro, Doorbell Camera Pro and the Thermostat. */
+<script id="hlzJs">/* Highlights enlarge (see #hlzCss). Works on Outdoor Camera Pro, Indoor Camera Pro and Doorbell Camera Pro (video phones only). */
 (function(){
-var MEDIA='#ocmPhone,#icmPhone,#dbmPhone,#thfM';
+var MEDIA='#ocmPhone,#icmPhone,#dbmPhone';   /* only phones that play a video (the Thermostat's phone shots are stills, Ethan 2026-12-11) */
 var ICO='<svg class="hz-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="hz-in" viewBox="0 0 24 24"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';
 var cur=null;   /* {el, sec, list, bar, s0, sy} while a phone is enlarged */
 function ensure(){ document.querySelectorAll(MEDIA).forEach(function(el){ if(!el.querySelector(':scope>.hlz')){ var b=document.createElement('button'); b.className='hlz'; b.type='button'; b.setAttribute('aria-label','Enlarge'); b.innerHTML=ICO; el.appendChild(b); } }); }
 function listOf(el){ var sec=el.closest('.otab,.psec'); return sec&&sec.querySelector('.dbm-list,#thfL'); }
-function shows(el){ if(el.id==='thfM') return !!el.querySelector(':scope>.on:is([data-k=duo],[data-k=a_ctrl2],[data-k=a_stay],[data-k=a_zone2])'); if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
+function shows(el){ if(![].some.call(el.querySelectorAll('video'),function(v){ return v.src; })) return false; if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
 function num(v,i){ if(!v||v==='none') return i===undefined?1:0; var a=v.split(' ').map(parseFloat); return i===undefined?a[0]:(a[i]||0); }
 /* fit: grow el (with its own transforms kept) into the open part of the screen, centred, room for the bar above */
 function fit(){ if(!cur) return; var el=cur.el, P=el.offsetParent; if(!P) return;
@@ -8013,13 +8066,62 @@ function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.quer
 document.addEventListener('click',function(e){ var z=e.target.closest&&e.target.closest('.hlz');
   if(z){ e.stopPropagation(); e.preventDefault(); var el=z.parentElement; if(cur&&cur.el===el) close(); else open(el); return; }
   var s=e.target.closest&&e.target.closest('[data-hlstep]'); if(s){ e.stopPropagation(); step(+s.dataset.hlstep); return; }
-  if(cur&&e.target.closest&&e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')) close(); },true);
+  if(!cur||!e.target.closest) return;
+  if(e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')){ close(); return; }
+  /* a tap anywhere else outside the phone and its name bar shrinks it back (and does nothing else) */
+  if(!cur.el.contains(e.target)&&!cur.bar.contains(e.target)){ e.stopPropagation(); e.preventDefault(); close(); } },true);
 /* leaving the section (scrolling away, another page) shrinks it back */
 document.addEventListener('scroll',function(e){ if(!cur||e.target!==cur.box) return; var b=cur.box.getBoundingClientRect(), r=cur.sec.getBoundingClientRect(); if(Math.abs(r.top-b.top)>b.height*.35) close(); },true);
 new MutationObserver(function(){ if(cur&&(!cur.el.isConnected||!cur.sec.closest('.page.on')||cur.sec.dataset.vis==='0')) close(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-vis']});
 addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(fit,1000); } });
-ensure(); setInterval(ensure,1500);   /* the Indoor Camera's Highlights are built when its page opens */
+/* soft edges: where a 'contain' picture really sits inside its box, so the fade lands on the picture's own edges */
+var FADE='#ocmCard>img,#icmCard>img,#dbmCard>img,#thfM>img:not(.cut),#thfM .thm>img:not(.thm-estar),#thfM .thm>video';
+function pc(v,i){ var a=(v||'50% 50%').split(' '); var x=a[i]||a[0]; return x.indexOf('%')>0?parseFloat(x)/100:(x==='left'||x==='top'?0:x==='right'||x==='bottom'?1:.5); }
+function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.classList.contains('bleedim')&&!document.querySelector('html.pp,html.ipp,#stage.phl')) return; var w=im.offsetWidth,h=im.offsetHeight,nw=im.naturalWidth||im.videoWidth,nh=im.naturalHeight||im.videoHeight; if(!w||!h||!nw||!nh) return;
+  var cs=getComputedStyle(im), f=cs.objectFit, cw=w, ch=h, sc;
+  if(f==='none'){ cw=nw; ch=nh; }
+  var pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0, pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0, iw=w-pl-pr, ih=h-pt-pb;
+  if(f==='contain'||f==='scale-down'){ sc=Math.min(iw/nw,ih/nh); if(f==='scale-down') sc=Math.min(sc,1); cw=nw*sc; ch=nh*sc; } else if(f!=='none'){ cw=iw; ch=ih; }
+  var x0=pl+(iw-cw)*pc(cs.objectPosition,0), y0=pt+(ih-ch)*pc(cs.objectPosition,1), x1=Math.min(w,x0+cw), y1=Math.min(h,y0+ch); x0=Math.max(0,x0); y0=Math.max(0,y0);
+  var P=im.parentElement; var fol=P&&document.querySelector('html.pp,html.ipp,#stage.phl'), fph=fol&&(P.closest('.psec')||P.parentElement).querySelector('#ocmPhone,#dbmPhone,#icmPhone');
+  if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
+  if(fph){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; y0=Math.max(y0,Math.min(y1-40,(hr.bottom-r3.top)/k3)); } }   /* and fade in below the Tiles | 3D Home row */
+  else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
+  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':Math.max(18,(y1-y0)*.07).toFixed(0)+'px'};
+  for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
+var fro=window.ResizeObserver&&new ResizeObserver(function(){ hlFade(); });
+function watch(){ if(!fro) return; document.querySelectorAll(FADE).forEach(function(im){ if(!im.__hlf){ im.__hlf=1; fro.observe(im); im.addEventListener(im.tagName==='VIDEO'?'loadedmetadata':'load',hlFade); } }); }
+ensure(); watch(); hlFade(); setInterval(function(){ ensure(); watch(); hlFade(); },1500);   /* the Indoor Camera's Highlights are built when its page opens */
 window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el); },close:close,step:step,state:function(){ return cur&&{name:cur.bar.querySelector('b').textContent}; }};
+})();
+</script>
+<script id="hlFolJs">
+/* Highlights on every other screen (iPad upright, iPhone both ways; Ethan 2026-12-12): each product photo keeps the size and the spot
+   it has beside the phone on the iPad on its side. REL = where each photo sits there, measured from the phone's top left, in phone
+   widths (x, y, width, height of the picture itself; a 6th number = it runs off the right edge by that much), per product and list item. The rules go in one style element (#hlFolCss),
+   so the pages' own layout code can keep running underneath. Items without a phone keep their own layout. */
+(function(){
+var REL={"ocp":{"0":[["img[data-im=\"ocm/sd2\"]",0.2835,-0.7852,2.2785,1.0994,1.5406]],"1":[["img[data-im=\"ocm/spotv\"]",-0.6871,-1.1045,2.3743,1.3356,0.6658],["#ocmSvw",-0.6877,-1.1045,2.3755,1.3356,0.6664]],"2":[["img[data-im=\"ocm/detect\"]",0.3114,-0.9067,0.8941,1.3098,0.1841]],"3":[["img[data-im=\"ocm/sensor\"]",0.0001,-0.4913,1.1727,0.8201,0.1513]],"4":[["img[data-im=\"ocm/zoom\"]",0.0704,-0.4848,0.8593,0.4738]],"6":[["img[data-im=\"och/c1\"]",0.3696,-0.4739,0.6521,0.8136,0.0004]],"7":[["img[data-im=\"ocm/fov\"]",-0.2883,-0.6683,1.5768,1.2989,0.267]],"8":[["img[data-im=\"ocm/spk\"]",0.1688,-0.3837,0.6622,1.0649]],"9":[["img[data-im=\"ocm/spk\"]",0.1688,-0.3837,0.6622,1.0649]]},"dbcp":{"0":[["img[data-fv=\"sdz\"]",0.9216,-0.4129,1.375,2.0044,-0.0042]],"1":[["img[data-fv=\"redring\"]",1.0026,0.1934,1.2941,1.6437,-0.0041]],"2":[["img[data-fv=\"scanz\"]",1.0772,0.0098,1.3937,2.0109,0.1701]],"3":[["img[data-fv=\"speaker\"]",1.0026,0.028,1.2941,1.9745,-0.0041]],"4":[["img[data-fv=\"lens\"]",1.0026,0.1828,1.2941,1.6648,-0.0041]],"5":[["img[data-fv=\"speaker\"]",1.0026,0.028,1.2941,1.9745,-0.0041]],"6":[["img[data-fv=\"blue34\"]",1.2586,-0.0101,0.782,2.0507]],"7":[["img[data-fv=\"whitering\"]",1.1098,0.0876,1.2941,1.6437,0.1031]],"8":[["img[data-fv=\"chipz\"]",1.127,0.0111,1.1946,2.0082,0.0208]],"9":[["img[data-fv=\"d\"]",1.275,-0.0101,0.7492,2.0507]],"10":[["img[data-fv=\"d\"]",1.2277,-0.0491,0.7781,2.1299]]},"icp":{"0":[["img[data-im=\"icm/front\"]",0.2404,-0.5486,0.5318,0.8884]],"1":[["img[data-im=\"icm/sd\"]",0.4116,-0.5006,1.0271,0.9467,0.4276]],"2":[["img[data-im=\"icm/fov\"]",-0.5027,-0.3868,2.0052,1.3548,0.4915]],"3":[["img[data-im=\"icm/top\"]",0.1568,-0.3958,0.6782,0.9327]],"4":[["img[data-im=\"icm/spk\"]",0.1261,-0.6876,0.8588,0.9888]],"6":[["img[data-im=\"icm/a5\"]",0.874,-0.0719,0.7112,1.105,-0.0185]]}};
+var SEC=[['ocp','#ocmList','#ocmPhone','#ocmCard'],['dbcp','#dbmList','#dbmPhone','#dbmCard'],['icp','#icmList','#icmPhone','#icmCard']];
+var st=document.createElement('style'); st.id='hlFolCss'; document.head.appendChild(st); var last='', R={};   /* R keeps each photo's last rule, so one fading out stays put */
+function on(){ return !!document.querySelector('html.pp,html.ipp,#stage.phl'); }
+function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=document.querySelector(q[1]), P=document.querySelector(q[2]), C=document.querySelector(q[3]); if(!L||!P||!C) return;
+    var sec=L.closest('.page.on'); if(!sec||!L.offsetParent) return; var b=L.querySelector('button.on'); if(!b) return; var i=[].indexOf.call(L.children,b), E=REL[q[0]][i]; if(!E) return;
+    var pr=P.getBoundingClientRect(); if(!pr.width) return;
+    E.forEach(function(e){ var el=C.querySelector(e[0])||document.querySelector(e[0]); if(!el) return; var op=el.offsetParent; if(!op) return; var orr=op.getBoundingClientRect(), k=orr.width/op.offsetWidth||1;
+      var x=pr.left+e[1]*pr.width; if(e.length>5){ var sr=document.getElementById('stage').getBoundingClientRect(); x=Math.max(x,sr.right+e[5]*pr.width-e[3]*pr.width); }   /* photos that reach the right edge there still reach it */
+      var L0=(x-orr.left)/k-op.clientLeft, T0=(pr.top+e[2]*pr.width-orr.top)/k-op.clientTop, W=e[3]*pr.width/k, H=e[4]*pr.width/k;
+      var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];
+      if(e[0]==='#ocmSvw') s='html #stage #ocmSvw:not(#hlz0)';
+      R[s]=s+'{left:'+L0.toFixed(1)+'px!important;top:'+T0.toFixed(1)+'px!important;width:'+W.toFixed(1)+'px!important;height:'+H.toFixed(1)+'px!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;translate:none!important;scale:none!important;transform:none!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:50% 50%!important;transition:opacity .4s ease!important}\n';
+      if(e[0]==='#ocmSvw') R[s]+='html #stage #ocmSvw:not(#hlz0){overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}html #stage #ocmSvw:not(#hlz0)>video{left:0!important;top:0!important;width:100%!important;height:100%!important;translate:none!important;scale:none!important;transform:none!important;object-fit:fill!important}\n'; });
+    css+='html #stage '+q[3]+':not(#hlz0){overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}\n'; });
+  for(var r in R) css+=R[r];
+  if(css!==last){ last=css; st.textContent=css; } }
+window.__hlFol=run;
+document.addEventListener('click',function(e){ if(e.target.closest('#ocmList,#dbmList,#icmList')){ setTimeout(run,30); setTimeout(run,300); setTimeout(run,950); } },true);
+addEventListener('resize',function(){ setTimeout(run,60); setTimeout(run,400); setTimeout(run,1100); });
+setInterval(run,400);
 })();
 </script>
 <style id="iphCss">
