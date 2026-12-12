@@ -32,10 +32,17 @@
      switcher, and coming back passes through one more before the real size returns. Pages re-fit on every one of those, so
      the return showed the wrong layout for a beat. Size changes are kept from the page while it is hidden and for a moment
      after it returns; then, only if the size really is different from the one it last fit to, it hears a single resize. */
-  if (DUOSA) (function () {
+  /* iPads, Home Screen app (Ethan, 2026-12-11: "the page always stutters" coming back from another app): iPadOS resizes the hidden
+     page too (its app switcher snapshots), so every app re-fit to the snapshot shape while away and again on the way back, on
+     screen. The same gate holds those sizes back. window.__shpBack is true while it waits after a return: the apps' own size
+     checks (Fast Pitch's burst, the re-fit below) wait for it instead of fitting to a size that is about to change. */
+  var IPADT = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var IPADSA = IPADT && window.top === window && !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches));
+  window.__shpBack = false;
+  if (DUOSA || IPADSA) (function () {
     var lw = innerWidth, lh = innerHeight, back = 0, tm = 0;
     function settle() {
-      back = 0; if (document.hidden) return;
+      back = 0; window.__shpBack = false; if (document.hidden) return;
       var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
@@ -46,7 +53,8 @@
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
-    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; return; } back = 1; tm = setTimeout(settle, 450); }, true);
+    if (window.visualViewport) visualViewport.addEventListener('resize', gate, true);   /* (Fast Pitch fits on these too; the settle's window resize covers them) */
+    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; window.__shpBack = false; return; } back = 1; window.__shpBack = true; tm = setTimeout(settle, 450); }, true);
   })();
   /* the screen's short side, for phone / iPad decisions (on iPhones: the window's, since a Duo's screen.* doesn't follow the fold) */
   function scrMin() { return IPH ? Math.min(innerWidth, duoH()) : Math.min(screen.width || 9999, screen.height || 9999); }
@@ -107,8 +115,8 @@
     note(); addEventListener('resize', note);
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
-    addEventListener('pageshow', function () { soon(300); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (DUO) { left = 0; heal(); } soon(300); });
+    addEventListener('pageshow', function () { soon(IPADSA ? 650 : 300); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (DUO) { left = 0; heal(); } soon(IPADSA ? 650 : 300); });   /* (iPad: after the size gate above lets go) */
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
@@ -561,8 +569,8 @@
     var tt = [], last = '', syn = false;
     function dims() { var v = window.visualViewport; return [innerWidth, innerHeight, v ? Math.round(v.width) : 0, v ? Math.round(v.height) : 0].join('x'); }
     addEventListener('resize', function () { if (!syn) last = dims(); });   /* the size the apps last fit to */
-    function check() { if (document.hidden || dims() === last) return; last = dims(); syn = true; try { dispatchEvent(new Event('resize')); } finally { syn = false; } }
-    function refit() { tt.forEach(clearTimeout); tt = [60, 250, 600, 1200, 2000].map(function (ms) { return setTimeout(check, ms); }); }
+    function check() { if (document.hidden || window.__shpBack || dims() === last) return; last = dims(); syn = true; try { dispatchEvent(new Event('resize')); } finally { syn = false; } }
+    function refit() { tt.forEach(clearTimeout); tt = [60, 250, 600, 1200, 2000].map(function (ms) { return setTimeout(check, ms); }); }   /* (60 / 250 wait out an iPad's size gate) */
     last = dims();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refit(); });
     addEventListener('pageshow', refit); addEventListener('focus', refit);

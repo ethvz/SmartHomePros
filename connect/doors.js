@@ -355,7 +355,9 @@
 
   /* a new day, another account, or the app coming back: repaint and read the account's copy */
   var today = dk();
-  function wake() { if (who !== uid()) { load(); pull(true); } else pull(); if (dk() !== today) { today = dk(); } paint(); }
+  /* (repaint only when something changed: a new day or another account. Repainting on every return rebuilt the counter and
+     re-fit the Dashboard in the first frame back from another app, a visible hitch; the account's copy repaints by itself in pull) */
+  function wake() { var acc = who !== uid(), nd = dk() !== today; if (acc) { load(); pull(true); } else pull(); if (nd) today = dk(); if (acc || nd) paint(); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   addEventListener('storage', function (e) { if (e.key === 'shpd_sb' || e.key === KEY()) { load(); paint(); } });
   setInterval(function () { if (dk() !== today) { today = dk(); paint(); } }, 60e3);

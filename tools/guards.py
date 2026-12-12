@@ -300,6 +300,26 @@ def door_counter_tap_outside_in_app_makes_pill(page):
       if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
       return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
 
+@guard()
+def highlights_phones_wear_the_drawn_iphone(page):
+    """The Highlights phone clips had an old iPhone baked into the video. The clips are now cropped to the screen and the app draws
+    one iPhone (thin bezels, Dynamic Island) around them: every phone box has the frame, its clip sits inside the frame's screen,
+    and the enlarge button stays on the screen (Ethan, Dec 11 2026)."""
+    for where, box in (('ocp/feat', '#ocmPhone'), ('dbcp/feat', '#dbmPhone')):
+        pitch(page, where, 5000)
+        r = page.evaluate("""(sel)=>{ const el=document.querySelector(sel); if(!el) return 'no phone box';
+          if(!el.classList.contains('iph')) return 'no drawn iPhone';
+          if(el.querySelectorAll(':scope>.iph-di').length!==1||el.querySelectorAll(':scope>.iph-f').length!==1) return 'frame parts missing';
+          const b=el.getBoundingClientRect(), v=el.querySelector('video').getBoundingClientRect(), z=el.querySelector(':scope>.hlz');
+          if(!b.width) return null;
+          const m=Math.min(b.width,b.height)*0.02;
+          if(v.left<b.left+m||v.top<b.top+m||v.right>b.right-m) return 'the clip runs under the frame';
+          if(z){ const q=z.getBoundingClientRect(); if(q.width&&(q.left<v.left||q.top<v.top||q.right>v.right||q.bottom>v.bottom)) return 'the enlarge button is off the screen'; }
+          return null; }""", box)
+        if r:
+            return f'{where}: {r}'
+    return None
+
 
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
@@ -449,6 +469,26 @@ def highlights_pictures_stay_in_their_section(page):
     return '; '.join(out) or None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def camera_history_swipes_between_features_and_footage(page):
+    """2026-12-11: Ethan asked for a sideways swipe on the Outdoor Camera Pro History page to switch Features and Footage (the toggle
+    following along), and the Pro 3 Smart Notifications cell ended in a lone "yet" that read like a typo. A sideways drag on the
+    section must switch both ways, and that cell must not end in "notifications yet"."""
+    pitch(page, 'ocp/hist', 4000)
+    return page.evaluate(r"""async () => { const box = document.getElementById('ocHist'); if (!box || !box.querySelector('.hxs')) return 'History has no Features | Footage strip';
+      if (/notifications yet/.test(box.textContent)) return 'Smart Notifications still says "notifications yet"';
+      const W = box.getBoundingClientRect(), y = W.top + W.height * .6, on = () => (box.querySelector('.htog button.on') || {}).textContent;
+      const drag = async (x0, x1) => { const t = document.elementFromPoint(x0, y) || box, o = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientY: y };
+        t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0 }));
+        for (let i = 1; i <= 8; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + (x1 - x0) * i / 8 })); await new Promise(r => setTimeout(r, 20)); }
+        document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x1 })); await new Promise(r => setTimeout(r, 1300)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
+      if (on() !== 'Features') return 'History did not open on Features';
+      await drag(W.left + W.width * .8, W.left + W.width * .2); if (on() !== 'Footage') return 'a swipe to the left did not switch to Footage';
+      const p = box.querySelectorAll('.hxp')[1].getBoundingClientRect(); if (Math.abs(p.left - W.left) > W.width * .3) return 'Footage did not slide onto the screen';
+      await drag(W.left + W.width * .2, W.left + W.width * .8); if (on() !== 'Features') return 'a swipe to the right did not switch back to Features';
+      return null; }""")
+
+
 @guard()
 def smart_hub_whats_new_screens_sit_in_the_panel(page):
     """2026-12-11: on Smart Hub > History > What's New the Weather Forecasts picture showed its screen far bigger than the panel's real
@@ -473,6 +513,35 @@ def smart_hub_whats_new_screens_sit_in_the_panel(page):
       if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
       const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
       return null; }""")
+
+
+@guard('ipad ipad-portrait')
+def returning_from_another_app_is_still(page):
+    """Ethan, Dec 11 2026: on the iPad Home Screen app the page stuttered every time he came back from another app. iPadOS resizes
+    the hidden page for its app switcher snapshots, every app re-fit to that shape while away and back again on screen, and Fast
+    Pitch forced three full fits (visibilitychange, focus, pageshow) in the first frame back. The Dashboard's tile clips dropped
+    to their stills when iOS paused them and faded back in."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    box = "(() => { const r = document.querySelector('#stage').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }")
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(400)
+    if page.evaluate(box) != before: return 'Fast Pitch re-fit to the app switcher\'s snapshot shape while it was away'
+    page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(300)
+    n = page.evaluate("""async () => { let n = 0; addEventListener('resize', e => { if (!e.isTrusted) n++; }, true);
+      __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus'));
+      dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); await new Promise(r => setTimeout(r, 1500)); return n; }""")
+    if n: return f'Fast Pitch re-fit {n} times on coming back although the size never changed'
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    kept = page.evaluate("""() => { const v = document.querySelector('.cards video.pv'); if (!v) return 'none';
+      Object.defineProperty(v, 'readyState', { get: () => 4 }); Object.defineProperty(v, 'paused', { get: () => true });
+      v.classList.add('on'); v.dispatchEvent(new Event('pause')); return v.classList.contains('on'); }""")
+    if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
 
 
 def main():
