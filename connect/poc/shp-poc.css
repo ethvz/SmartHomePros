@@ -262,8 +262,8 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-alist .pz-ah .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-you { font-style: normal; margin-left: 6px; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #000; background: rgb(var(--y)); }
 .pz-adv { width: 84px; flex: none; font-size: 13px; color: rgba(255,255,255,.6); }
-.pz-arl { width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
-.pz-arl:is(.r-manager, .r-regional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
+.pz-arl { white-space: nowrap; width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
+.pz-arl:is(.r-manager, .r-director, .r-srmanager, .r-regional, .r-srregional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
 .pz-ast { width: 112px; flex: none; display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,.6); white-space: nowrap; }
 .pz-ast i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: rgba(255,255,255,.25); }
 .pz-ast.s-now { color: rgb(var(--g)); } .pz-ast.s-now i { background: rgb(var(--g)); box-shadow: 0 0 0 4px rgba(var(--g), .2); animation: pzPulse 1.6s ease-in-out infinite; }
@@ -305,8 +305,10 @@ body.pz-pub { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pz-site { transition: opacity .2s; } .pz-site.out { transform: none; } }
 
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
-/* six roles: two rows of three on phones */
-@media (max-width: 600px) { .pz-al2 .pz-seg6 { flex-wrap: wrap; } .pz-al2 .pz-seg6 button { flex: 1 1 30%; font-size: 13.5px; } }
+/* nine roles: one row where it fits, else rows of three */
+.pz-al2 .pz-seg6 { display: flex; flex-wrap: wrap; max-width: 1000px; } .pz-al2 .pz-seg6 button { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
+@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } }
+@media (max-width: 600px) { .pz-al2 .pz-seg6 button { font-size: 13px; } }
 /* Reports to (Admin > People, owners): a filled pill, no outline */
 .pz-boss { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pz-sel { -webkit-appearance: none; appearance: none; height: 40px; min-width: 220px; max-width: 100%; padding: 0 38px 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; outline: none; cursor: pointer; }
@@ -417,7 +419,7 @@ body.pz-pub { overflow: hidden; }
 .pz-atf { max-width: 100%; text-decoration: none; background: rgba(255,255,255,.08); }
 .pz-atf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-vas { margin-top: 18px; }
-.pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 6px; }   /* six roles: two rows of three */
+.pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 4px; }   /* nine roles: rows of three */
 .pz-vas .pz-note { margin: 8px 4px 0; font-size: 13px; color: rgba(255,255,255,.45); }
 
 /* ---------- Social media library (every menu): Recruiting | Selling ---------- */
