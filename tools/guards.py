@@ -193,6 +193,26 @@ def phones_skip_the_3d_home_room_reflections(page):
     return None
 
 
+@guard('ipad iphone')
+def the_3d_home_shares_repeated_shapes(page):
+    """2026-12-12 (crash report #37): the 3D Home kept 65 MB of shapes on an iPhone, 20 MB of it the same product parts stored
+    hundreds of times over. Identical shapes must be shared and normals packed (slimGeo), keeping it under 45 MB."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
+      T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
+        for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
+    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+    if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
+    return None
+
+
 @guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
