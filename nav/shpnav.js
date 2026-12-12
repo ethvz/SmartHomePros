@@ -1468,8 +1468,8 @@
       var now = homeNow(); if (now) homePg(now); setTimeout(function () { if (window.shpcPage) shpcPage.open('doors'); }, now ? 380 : 0); return; }
     close(); embOpen('doors');
   }
-  /* The Door counter, minimized (Ethan, Dec 11 2026): a small pill floating over every app, today's doors and a tap to knock.
-     Grab the handle on its left to move it anywhere (never over the side bar or the top and bottom rows); let it go past the
+  /* The Door counter, minimized (Ethan, Dec 11 2026): a small tile floating over every app (Dec 12: a tile, not the long pill),
+     today's rings and counters, a tap to add one. Grab the handle at its top to move it anywhere (never over the side bar or the top and bottom rows); let it go past the
      left or right edge and it tucks away, leaving a tab there: tap or drag the tab to bring it back. Expand opens the full
      counter again; X puts the pill away. Where it sits and whether it is out: shpc_dpill, per device (not synced). */
   var pill = null, pillT = 0, pillDrag = null;
@@ -1524,7 +1524,7 @@
     if (!pill) return; var o = pillGet(), d = o.dock || '';
     pill.classList.toggle('dk', !!d); ['l', 'r', 't', 'b'].forEach(function (k) { pill.classList.toggle('dk' + k, d === k); });
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
-    var fx = typeof o.fx === 'number' ? o.fx : .5, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: bottom middle) */
+    var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
     else if (d === 't') y = -h + PILL_TAB; else if (d === 'b') y = innerHeight - PILL_TAB;
@@ -1560,12 +1560,12 @@
   function pillMake(at) {
     if (pill || EMBED || toolOff('doors')) return;
     pill = document.createElement('div'); pill.className = 'shpn-dpill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Door counter');
-    pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="17" r="1.7"/><circle cx="9" cy="17" r="1.7"/></svg></button>' +
+    pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 20 12" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="10" cy="3" r="1.7"/><circle cx="17" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="10" cy="9" r="1.7"/><circle cx="17" cy="9" r="1.7"/></svg></button>' +
       '<button type="button" class="shpn-dpk shpn-dpr"><span class="r"></span><b class="n">0</b><small>knocked</small><em></em></button>' +
       '<button type="button" class="shpn-dpi shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">installs</small><em></em></button>' +
       '<button type="button" class="shpn-dpu shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">upgrades</small><em></em></button>' +
       '<span class="shpn-dpcs"></span>' +
-      '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>' +
+      '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button>' +
       '<button type="button" class="shpn-dpx" aria-label="Close the counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
       '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>';
     document.body.appendChild(pill); pillPaint();
@@ -1610,13 +1610,14 @@
       p.dx = p.side === 'l' ? pw - 20 : p.side === 'r' ? 20 : pw / 2; p.dy = p.side === 't' ? ph - 18 : p.side === 'b' ? 18 : ph / 2; } }
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
     var x = cx - p.dx, y = cy - p.dy;
-    x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, x));   /* (it can hang off an edge to tuck away, never over the side bar) */
-    y = Math.max(bx.t - h * .7, Math.min(bx.b - h * .3, y));
+    if (p.ext) { x = Math.max(bx.l, Math.min(bx.r - w, x)); y = Math.max(bx.t, Math.min(bx.b - h, y)); }   /* (lifted off the open counter: the tile, held by its middle, stays whole on the open screen; its handle tucks it away) */
+    else { x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, x));   /* (it can hang off an edge to tuck away, never over the side bar) */
+      y = Math.max(bx.t - h * .7, Math.min(bx.b - h * .3, y)); }
     pill.style.transition = 'none'; pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; p.x = x; p.y = y;
   }
-  function pillAt(cx, cy) {   /* the handle under the finger */
+  function pillAt(cx, cy) {   /* the handle (the tile's top middle) under the finger */
     var p = pillDrag, bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
-    var x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, cx - 18)), y = Math.min(bx.b - h, Math.max(bx.t, cy - h / 2));
+    var x = Math.max(bx.l, Math.min(bx.r - w, cx - w / 2)), y = Math.min(bx.b - h, Math.max(bx.t, cy - 18));
     pill.style.transition = 'none'; pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; if (p) { p.x = x; p.y = y; }
   }
   function pillEnd() {
@@ -1641,7 +1642,7 @@
     pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); }
     var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o);
     pillDrag = { ext: 1, dx: 18, dy: 28, x0: x, y0: y, moved: false }; pillMake({ x: x, y: y });
-    if (pill) pillDrag.dy = pill.offsetHeight / 2;
+    if (pill) { pillDrag.dx = pill.offsetWidth / 2; pillDrag.dy = 18; }
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
   }
   function pillDrop() {
@@ -1666,7 +1667,7 @@
   function pillOn(quiet) { var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o); pillMake(quiet ? { place: 1 } : null); }
   /* the counter's minimize button (connect/doors.js): in an app the counter sits in the Dashboard's frame, which asks this window */
   /* minimize (Ethan, Dec 11 2026): the card shrinks into the pill's spot (connect/doors.js animates the card to the rect this
-     returns, in the caller's own coordinates). First time: bottom middle; after that wherever the pill was last left. In an app the
+     returns, in the caller's own coordinates). First time: bottom right; after that wherever the pill was last left. In an app the
      counter sits in the Dashboard's frame, which calls the top window's copy directly (same site). */
   var pillArrive = 0;
   function doorsMin(from) {
@@ -1676,7 +1677,7 @@
           return r && { left: r.left - fr.left, top: r.top - fr.top, width: r.width, height: r.height }; } } catch (e) {}
       try { parent.postMessage({ shp: 'doors-min' }, location.origin); } catch (e) {} return null;
     }
-    var o = pillGet(); if (typeof o.fx !== 'number') { o.fx = .5; o.fy = 1; pillSet(o); }
+    var o = pillGet(); if (typeof o.fx !== 'number') { o.fx = 1; o.fy = 1; pillSet(o); }
     pillArrive = Date.now() + 1400; pillOn(true);
     if (embOn() && embK === 'doors') setTimeout(function () { if (embOn() && embK === 'doors' && !(pillDrag && pillDrag.ext)) embClose(true); }, 420);   /* (the frame's card has shrunk away by then) */
     if (!pill) return null;

@@ -284,7 +284,8 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
 
 @guard()
 def door_counter_minimize_pill(page):
-    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake).
+    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake);
+    since 2026-12-12 (Ethan) a small tile, not a long bar, with no buttons overlapping.
     It must close the counter, show the pill inside the open part of the screen (never over the side bar), log a knock with a
     tap, tuck away at the right edge leaving a tab when dragged there, come back on a tap of the tab, and go away with X."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
@@ -296,6 +297,9 @@ def door_counter_minimize_pill(page):
       const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
       if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
       for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpi', '.shpn-dpu', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      if (b.width > 240 || b.width / b.height > 1.6) return 'minimized, the counter is a long bar again, not a small tile (Ethan, Dec 12 2026) ' + Math.round(b.width) + 'x' + Math.round(b.height);
+      const k = [...p.querySelectorAll(':scope > button:not(.shpn-dpt), .shpn-dpc')].map(e => e.getBoundingClientRect());
+      for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], c = k[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return 'two buttons on the tile overlap'; }
       return null; }""")
     if r: return r
     n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
