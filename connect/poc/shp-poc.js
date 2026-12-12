@@ -1148,6 +1148,7 @@
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
+      var rankSeg = '<div class="pz-lb">Rank</div><div class="pz-seg pz-seg5 pz-seg6 pz-seg7" role="radiogroup" aria-label="Rank">' + D.ROLE_ORDER.filter(function (k) { return D.ROLES[k].lv < 2; }).map(function (k) { return '<button type="button" role="radio" data-rank="' + k + '" aria-checked="' + (k === p.rank) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>';
       var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
         /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
         '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>';
@@ -1158,9 +1159,11 @@
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         /* leaders (their organization) and admins (anyone below admin): apps and Tools only; role, Reports to and Remove access stay with owners */
-        (!OWN ? (CAN(p) ? swAT + '<p class="pz-note pz-rn">' + (lv() >= 2 ? 'Role and access are changed by an owner.' : 'You can turn apps and tools on or off for anyone in your organization. Role and access are changed by an owner.') + '</p>' : '') : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
-        '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5 pz-seg6" role="radiogroup">' + D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
-        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers and every leader above them see their whole organization (everyone under them, at every level) on the Admin page and team board, and turn apps and tools on or off for them. Until someone reports to them they see their division. They post announcements to their division.', director: 'Area Directors are the group leaders who run the office. For now they see and post like a manager.', srmanager: 'Sr Managers lead managers and area directors. For now they see and post like a manager.', regional: 'Regionals lead managers and sr managers. For now they see and post like a manager.', srregional: 'Sr Regionals lead regionals. For now they see and post like a manager.', partner: 'Partners lead regionals and sr regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
+        (!OWN ? (CAN(p) ? swAT + '<p class="pz-note pz-rn">' + (lv() >= 2 ? 'Role and access are changed by an owner.' : 'You can turn apps and tools on or off for anyone in your organization. Role and access are changed by an owner.') + '</p>' : '') : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access. You can set your own rank and who you report to.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' + rankSeg + (window.SHPBackend ? '' : bossPick(p)) :
+        /* Rank (the sales ladder) and App power (Admin, Owner) are set apart: an owner can also be an Area Director (Ethan, 2026-12-12) */
+        rankSeg +
+        '<div class="pz-lb">App power</div><div class="pz-seg pz-seg5" role="radiogroup" aria-label="App power">' + [['', 'None'], ['admin', 'Admin'], ['owner', 'Owner']].map(function (k) { return '<button type="button" role="radio" data-power="' + k[0] + '" aria-checked="' + (k[0] === p.power) + '"' + (p.disabled ? ' disabled' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
+        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers and every leader above them see their whole organization (everyone under them, at every level) on the Admin page and team board, and turn apps and tools on or off for them. Until someone reports to them they see their division. They post announcements to their division.', director: 'Area Directors are the group leaders who run the office. For now they see and post like a manager.', srmanager: 'Sr Managers lead managers and area directors. For now they see and post like a manager.', regional: 'Regionals lead managers and sr managers. For now they see and post like a manager.', srregional: 'Sr Regionals lead regionals. For now they see and post like a manager.', partner: 'Partners lead regionals and sr regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + (p.power ? ' Their rank, ' + esc(D.ROLES[p.rank].n) + ', places them in the organization.' : '') + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
         swAT + '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
     }
     /* Reports to (owners only, BETA ONLY: in the Snowflake app reports_to comes from Vivint's org chart, so this is hidden there): who this person reports to. Their downline is everyone under them at every level.
@@ -1172,14 +1175,15 @@
       var cur = p.boss && all.filter(function (q) { return q.id === p.boss; })[0], n = D.downline(all, p.id).length;
       return '<div class="pz-lb">Reports to</div><div class="pz-boss"><select class="pz-sel" data-boss aria-label="Reports to"' + (p.disabled ? ' disabled' : '') + '><option value="">No one</option>' +
         (cur && no[cur.id] ? '<option value="' + cur.id + '" selected>' + esc(cur.n) + '</option>' : '') +
-        l.map(function (q) { return '<option value="' + q.id + '"' + (cur && q.id === cur.id ? ' selected' : '') + '>' + esc(q.n + ' · ' + q.roleName) + '</option>'; }).join('') + '</select>' +
+        l.map(function (q) { return '<option value="' + q.id + '"' + (cur && q.id === cur.id ? ' selected' : '') + '>' + esc(q.n + ' · ' + (q.power ? q.roleName + ' · ' : '') + q.rankName) + '</option>'; }).join('') + '</select>' +
         (n ? '<small>' + n + (n === 1 ? ' person reports' : ' people report') + ' up to ' + esc(first(p.n)) + '</small>' : '') + '</div><p class="pz-note pz-rn">Beta only. Vivint’s org chart fills this in once the app runs on Vivint data.</p>';
     }
     function change(uid, o, msg) {
       var r = st.rows.filter(function (x) { return x.p.id === uid; })[0]; if (!r) return;
       var before = JSON.parse(JSON.stringify(r.p));
       /* show it right away; put it back if the save fails */
-      if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; }
+      if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; r.p.power = D.ROLES[o.role].lv >= 2 ? o.role : ''; if (!r.p.power) { r.p.rank = o.role; r.p.rankName = D.ROLES[o.role].n; } }
+      if (o.rank) { r.p.rank = o.rank; r.p.rankName = D.ROLES[o.rank].n; }
       if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; if ('boss' in o) r.p.boss = o.boss || null; draw();
       D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
         function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
@@ -1205,7 +1209,9 @@
       if (!OWN && !CAN(p)) return;
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
       if (!OWN) return;
-      var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (/^(admin|owner)$/.test(rl.dataset.role) ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
+      /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
+      var rk = e.target.closest('[data-rank]'); if (rk && !rk.disabled && rk.dataset.rank !== p.rank) { var k = rk.dataset.rank; change(uid, p.power ? { rank: k } : { role: k, rank: k }, first(p.n) + ' is now ' + (k === 'director' ? 'an ' : 'a ') + D.ROLES[k].n); return; }
+      var pw = e.target.closest('[data-power]'); if (pw && !pw.disabled && pw.dataset.power !== p.power) { var w = pw.dataset.power; change(uid, w ? { role: w } : { role: p.rank }, w ? first(p.n) + ' is now an ' + D.ROLES[w].n.toLowerCase() : first(p.n) + ' no longer has an app power'); return; }
       if (e.target.closest('[data-kill]')) {
         if (p.disabled) { change(uid, { disabled: false }, first(p.n) + ' has access again'); return; }
         var b = e.target.closest('[data-kill]');

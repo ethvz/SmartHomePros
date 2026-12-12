@@ -134,7 +134,9 @@
     var rdiv = r.division || '', canDiv = canView || real === 'admin' || real === 'owner', vd = canDiv ? get('viewdiv', null) : null; vd = vd && vd.u === r.id ? vd.d : null;   /* (kept with the account it is for: other admins in a list keep their own division) */
     var div = vd && DIVS[vd] ? vd : rdiv;
     if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
-    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, canDiv: canDiv, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: div, teamName: DIVS[div] || '', realTeam: rdiv, viewDiv: div !== rdiv ? div : null,
+    /* rank: the sales rank (Rep to Partner); power: the app power ('' | 'admin' | 'owner'), set apart since an owner can also be an Area Director */
+    var power = ROLES[real] && ROLES[real].lv >= 2 ? real : '', rank = !power ? real : ROLES[r.rank] && ROLES[r.rank].lv < 2 ? r.rank : 'rep';
+    return { realRole: real, viewAs: role !== real ? role : null, rank: rank, rankName: ROLES[rank].n, power: power, canView: canView, canDiv: canDiv, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: div, teamName: DIVS[div] || '', realTeam: rdiv, viewDiv: div !== rdiv ? div : null,
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       boss: r.reports_to || null, created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
@@ -212,7 +214,7 @@
     setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
     setApps: function (id, apps) { return LOCAL.update(id, { apps: apps }).then(function (r) { return r.apps; }); },
-    update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
+    update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); if (!u[id].rank && ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; Object.assign(u[id], patch); if (ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
     events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
     usageRows: function () { return Promise.resolve(get('use', []).filter(function (e) { return e.t > Date.now() - 31 * 864e5; }).map(function (e) { return { u: e.u, d: dayNum(new Date(e.t)), a: e.a, n: 1 }; })); },
     anns: function () { return Promise.resolve(get('ann2', [])); },
@@ -375,8 +377,8 @@
     /* profile photos (Supabase download limits, Dec 2026): a row carries avatar_v, a short fingerprint of its photo (supabase.sql), never the
        photo itself. A photo is downloaded (people_avatars) only when its fingerprint is new to this device, then kept here (localStorage,
        then Cache Storage when that is full). Rows that still carry avatar (the database not updated yet, or another backend) are used as they come. */
-    PCOLS: 'id,email,name,phone,division,role,apps,disabled,watch,created_at,last_seen,promoted,badge,reports_to,avatar_v',
-    lite: function (path, full) { if (SB.noV) return SB.rest(full); return SB.rest(path).then(null, function (e) { if (/avatar_v/.test(e.message)) { SB.noV = 1; return SB.rest(full); } throw e; }); },
+    PCOLS: 'id,email,name,phone,division,role,apps,disabled,watch,created_at,last_seen,promoted,badge,reports_to,avatar_v,rank',
+    lite: function (path, full) { if (SB.noV) return SB.rest(full); return SB.rest(path).then(null, function (e) { if (/avatar_v|rank/.test(e.message)) { SB.noV = 1; return SB.rest(full); } throw e; }); },
     avMem: {}, avGet: {},
     avBox: function () { try { return window.caches && caches.open ? caches.open('shp-av-1').then(null, function () { return null; }) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } },
     avLs: function () { return get('av', null) || {}; },   /* (this device: { id: [fingerprint, photo] }; Cache Storage takes over if it ever runs out of room) */
@@ -749,9 +751,9 @@
         if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
         return rows().then(function (l) { if (!canApps(byId(l, uid), l)) throw err('Not allowed'); return B().setApps(uid, o.apps); })
           .then(function (a) { ROWS = null; D.track('perm'); return rows().then(function (l) { var p = byId(l, uid); if (p && a) p.access.apps = Object.assign({}, ALL_APPS, a); return p; }); }); }
-      if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
-      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if ('boss' in o) { if (o.boss === uid) return Promise.reject(err('Someone can’t report to themselves')); patch.reports_to = o.boss || null; } if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
-      return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder) throw err('The founding owner can’t be changed');
+      if (uid === me.id && Object.keys(o).some(function (k) { return k !== 'rank' && k !== 'boss'; })) return Promise.reject(err('You can’t change your own access'));
+      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if (o.rank && ROLES[o.rank] && ROLES[o.rank].lv < 2) patch.rank = o.rank; if ('boss' in o) { if (o.boss === uid) return Promise.reject(err('Someone can’t report to themselves')); patch.reports_to = o.boss || null; } if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
+      return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder && Object.keys(patch).some(function (k) { return k !== 'rank' && k !== 'reports_to'; })) throw err('The founding owner can’t be changed');
         return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
     /* usage */
