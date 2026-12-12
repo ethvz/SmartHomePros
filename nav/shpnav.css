@@ -949,9 +949,9 @@ html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--sh
 html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 
 /* The Door counter, minimized (nav/shpnav.js pillMake): a small tile floating over every app (Ethan, Dec 12 2026: a tile, not the
-   long pill). Top row: expand | handle | − X (icons only, no circles). Then three rings (doors knocked, installs, upgrades, the number
-   inside each), then the tracked counters three to a row; the arc in the bottom right corner resizes it (as the Dashboard's tiles in
-   edit mode). Sized in em from --dz (its size, 0.8 to 1.6). Moved by its handle; tucked past the left or right edge it leaves only a
+   long pill). Top row: handle (top left) | expand − X (icons only, no circles; the same order as the full counter's header). Then three
+   rings (doors knocked, installs, upgrades, the number inside each), then the tracked counters three to a row; the arc in the bottom
+   right corner switches to the full counter (two sizes only, Ethan Dec 12 2026). Sized in em (one size). Moved by its handle; tucked past the left or right edge it leaves only a
    tab (.dk); along the bottom edge too, but never in its middle where iOS's home bar is, and never along the top. Under the frame, menus and the side bar. */
 .shpn-dpill { position: fixed; top: 0; left: 0; z-index: 99987; display: grid; grid-template-columns: repeat(3, 3.5em); column-gap: .25em; row-gap: .25em; font-size: calc(16px * var(--dz, 1));
   box-sizing: border-box; padding: 0 .5em .5em; border-radius: 1.5em; background: rgba(28, 28, 30, .62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);   /* (frosted, see-through: Ethan, Dec 11 2026) */
@@ -961,8 +961,8 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
 .shpn-dpill.drag { scale: 1.04; box-shadow: 0 1.375em 2.75em rgba(0, 0, 0, .55); }
 .shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the top row: open the full counter (left), the handle (middle, six dots on their side), − (tuck into the right edge) and X (right) */
-.shpn-dpg { grid-row: 1; grid-column: 2; display: grid; place-items: center; width: 3.5em; height: 2.25em; cursor: grab; touch-action: none; }
+/* the top row: the handle (top left, six dots on their side), then open the full counter, − (tuck into the right edge) and X (right) */
+.shpn-dpg { grid-row: 1; grid-column: 1; justify-self: start; margin-left: -.375em; display: grid; place-items: center; width: 2.75em; height: 2.25em; cursor: grab; touch-action: none; }
 .shpn-dpg svg { width: 1.125em; height: .6875em; fill: rgba(255, 255, 255, .5); }
 .shpn-dpill.drag .shpn-dpg { cursor: grabbing; }
 .shpn-dpg i, .shpn-dpt i { display: none; }
@@ -996,11 +996,11 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 @keyframes shpnDpGrab { from { opacity: 0; scale: .5; } }
 /* expand, − and X: icons only (Ethan, Dec 12 2026), each with a finger-sized target that stays inside its own spot */
 .shpn-dpe, .shpn-dpm, .shpn-dpx { grid-row: 1; align-self: center; position: relative; display: grid; place-items: center; width: 1.625em; height: 2.25em; transition: transform .12s, opacity .12s; }
-.shpn-dpe { grid-column: 1; justify-self: start; width: 2.25em; margin-left: -.25em; } .shpn-dpm { grid-column: 3; justify-self: start; margin-left: .125em; } .shpn-dpx { grid-column: 3; justify-self: end; margin-right: -.125em; }
+.shpn-dpe { grid-column: 2; justify-self: end; margin-right: -.125em; } .shpn-dpm { grid-column: 3; justify-self: start; margin-left: .125em; } .shpn-dpx { grid-column: 3; justify-self: end; margin-right: -.125em; }
 .shpn-dpe:active, .shpn-dpm:active, .shpn-dpx:active { transform: scale(.86); opacity: .6; }
 .shpn-dpe svg, .shpn-dpm svg, .shpn-dpx svg { width: .9375em; height: .9375em; fill: none; stroke: rgba(255, 255, 255, .82); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-/* the resize arc, along the tile's bottom right corner */
-.shpn-dpz { position: absolute; right: -.375em; bottom: -.375em; width: 2.25em; height: 2.25em; cursor: nwse-resize; touch-action: none; }
+/* the size arc, along the tile's bottom right corner: tap or drag it out for the full counter */
+.shpn-dpz { position: absolute; right: -.375em; bottom: -.375em; width: 2.25em; height: 2.25em; cursor: pointer; touch-action: none; }
 .shpn-dpz svg { position: absolute; right: .465em; bottom: .465em; width: 1.775em; height: 1.775em; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 2.6; stroke-linecap: round; transition: stroke .15s; }
 .shpn-dpill.rsz .shpn-dpz svg { stroke: rgb(5, 229, 175); }
 /* tucked away: only a tab shows at the left or right edge (drag it out, or tap it) */

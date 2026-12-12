@@ -397,8 +397,9 @@ def door_counter_hold_lifts_into_pill(page):
 @guard()
 def door_counter_minus_resize_and_edges(page):
     """2026-12-12 (Ethan, new): the open Door counter and its tile each have a − left of X that tucks it into a tab on the right edge
-    (from full size a tap on the tab brings the full counter back), a corner arc that resizes it, and X / − / shrink as icons with no
-    circle behind them. Tabs go on the left, right or bottom edge only: never the top, and never over iOS's home bar in the middle of
+    (from full size a tap on the tab brings the full counter back), and X / − / shrink as icons with no circle behind them.
+    Later the same day (Ethan): only two sizes. The corner arc switches between them (full -> tile, tile -> full), it never resizes;
+    the tile's handle sits top left and its expand button just left of −, as on the full counter. Tabs go on the left, right or bottom edge only: never the top, and never over iOS's home bar in the middle of
     the bottom. Dragged to the top it stays a tile."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
     page.evaluate("() => { localStorage.removeItem('shpc_dpill'); localStorage.removeItem('shpc_dtsz'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1000)
@@ -407,12 +408,15 @@ def door_counter_minus_resize_and_edges(page):
       const t = document.querySelector('.wov.on .dt-tuck').getBoundingClientRect(), x = document.querySelector('.wov.on .x').getBoundingClientRect();
       return t.right <= x.left + 1 && Math.abs((t.top + t.bottom) / 2 - (x.top + x.bottom) / 2) < 12 ? null : 'the − is not just left of X'; }""")
     if r: return r
-    w0 = page.locator('.wov.on .wp').bounding_box(); z = page.locator('.wov.on .dt-rsz').bounding_box()
-    page.mouse.move(z['x'] + 20, z['y'] + 20); page.mouse.down(); page.mouse.move(z['x'] - 80, z['y'] - 60, steps=6); page.mouse.up(); page.wait_for_timeout(300)
-    w1 = page.locator('.wov.on .wp').bounding_box()
-    if not (w1['height'] < w0['height'] - 40 and w1['width'] <= w0['width'] and abs(w1['x'] - w0['x']) < 3 and abs(w1['y'] - w0['y']) < 3): return 'the corner arc did not resize the open counter from its corner ' + str([w0, w1])
-    r = page.evaluate("() => document.querySelector('.wov.on .dt-tuck').getBoundingClientRect().right <= document.querySelector('.wov.on .x').getBoundingClientRect().left + 1 ? null : 'resized narrow, the − runs under X'")
+    z = page.locator('.wov.on .dt-rsz').bounding_box()
+    page.mouse.move(z['x'] + 20, z['y'] + 20); page.mouse.down(); page.mouse.move(z['x'] - 120, z['y'] - 100, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if page.query_selector('.wov.on .dt-full') or not page.query_selector('.shpn-dpill.in'): return 'dragged in, the corner arc did not shrink the open counter into the tile'
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.style.getPropertyValue('--dz') ? 'the tile still has its own size (' + p.style.getPropertyValue('--dz') + ')' : null; }")
     if r: return r
+    z = page.locator('.shpn-dpz').bounding_box()
+    page.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); page.mouse.down(); page.mouse.move(z['x'] + 70, z['y'] + 60, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'dragged out, the corner arc on the tile did not open the full counter'
+    if page.evaluate("() => !!(document.querySelector('.wov.on .wp').style.width)"): return 'the full counter kept a resized width'
     page.click('.wov.on .dt-tuck'); page.wait_for_timeout(1000)
     r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p && p.classList.contains('dkr') && !document.querySelector('.wov.on') ? null : 'the − on the open counter did not tuck it into the right edge'; }")
     if r: return r
@@ -421,14 +425,14 @@ def door_counter_minus_resize_and_edges(page):
     page.click('.wov.on .dt-min'); page.wait_for_timeout(1300)
     r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no tile';
       for (const s of ['.shpn-dpe', '.shpn-dpm', '.shpn-dpx']) { const b = getComputedStyle(p.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return 'on the tile ' + s + ' has a circle behind it'; }
-      const m = p.querySelector('.shpn-dpm').getBoundingClientRect(), x = p.querySelector('.shpn-dpx').getBoundingClientRect(); return m.right <= x.left + 1 ? null : 'the − on the tile is not left of X'; }""")
+      const R = s => p.querySelector(s).getBoundingClientRect(), g = R('.shpn-dpg'), e = R('.shpn-dpe'), m = R('.shpn-dpm'), x = R('.shpn-dpx'), P = p.getBoundingClientRect();
+      if (m.right > x.left + 1) return 'the − on the tile is not left of X';
+      if (e.right > m.left + 1) return 'the expand button on the tile is not left of −';
+      if (g.right > e.left + 1 || g.left - P.left > 16 || g.top - P.top > 8) return 'the handle is not in the top left corner of the tile';
+      return null; }""")
     if r: return r
     vs = page.viewport_size; g = page.locator('.shpn-dpg').bounding_box()
     page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] / 2, steps=6); page.mouse.up(); page.wait_for_timeout(600)
-    a = page.locator('.shpn-dpill').bounding_box(); z = page.locator('.shpn-dpz').bounding_box()
-    page.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); page.mouse.down(); page.mouse.move(z['x'] + 60, z['y'] + 60, steps=6); page.mouse.up(); page.wait_for_timeout(300)
-    b = page.locator('.shpn-dpill').bounding_box()
-    if not (b['width'] > a['width'] + 20 and abs(b['x'] - a['x']) < 3): return 'the corner arc did not make the tile bigger ' + str([a, b])
     g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, -80, steps=8); page.mouse.up(); page.wait_for_timeout(600)
     r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.classList.contains('dk') ? 'dragged to the top, it turned into a tab (' + p.className + ')' : (p.getBoundingClientRect().top < 0 ? 'dragged to the top, it went off screen' : null); }")
     if r: return r

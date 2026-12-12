@@ -1600,17 +1600,15 @@
     pill.querySelector('.shpn-dpe').addEventListener('click', function () { pillExpand(); });
     pill.querySelector('.shpn-dpx').addEventListener('click', function () { pillOff(true); });
     pill.querySelector('.shpn-dpm').addEventListener('click', function () { pillDock('r'); });   /* (−: straight into a tab on the right edge, Ethan, Dec 12 2026) */
-    /* the resize arc (bottom right corner, as the Dashboard's tiles in edit mode): drag it out to make the tile bigger, in for smaller */
+    /* the corner arc switches between the two sizes (Ethan, Dec 12 2026: only the full counter and this tile, no sizes in between):
+       a tap, or a drag outwards, opens the full counter; a drag back in lets go */
     var Z = null, zp = pill.querySelector('.shpn-dpz');
-    zp.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); var r = pill.getBoundingClientRect();
-      Z = { id: e.pointerId, x0: e.clientX, y0: e.clientY, z0: pillGet().z || 1, w0: r.width, h0: r.height }; pill.classList.add('rsz'); try { zp.setPointerCapture(e.pointerId); } catch (x) {} });
+    zp.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+      Z = { id: e.pointerId, x0: e.clientX, y0: e.clientY, d: 0, m: 0 }; pill.classList.add('rsz'); try { zp.setPointerCapture(e.pointerId); } catch (x) {} });
     zp.addEventListener('pointermove', function (e) { if (!Z || e.pointerId !== Z.id) return;
-      var f = Math.max((Z.w0 + e.clientX - Z.x0) / Z.w0, (Z.h0 + e.clientY - Z.y0) / Z.h0), z = Math.max(.8, Math.min(1.6, Z.z0 * f));
-      var bx = pillBox(), r = pill.getBoundingClientRect(); z = Math.min(z, Z.z0 * (bx.r - r.left) / Z.w0, Z.z0 * (bx.b - r.top) / Z.h0); z = Math.max(.8, z);   /* (never past the open screen) */
-      pill.style.setProperty('--dz', z.toFixed(3)); Z.z = z; });
-    var zEnd = function (e) { if (!Z || e.pointerId !== Z.id) return; var z = Z.z; Z = null; pill.classList.remove('rsz'); if (!z) return;
-      var o = pillGet(), bx = pillBox(), r = pill.getBoundingClientRect(), cl = function (v) { return Math.min(1, Math.max(0, v)); };
-      o.z = +z.toFixed(3); o.fx = cl((r.left - bx.l) / Math.max(1, bx.r - bx.l - r.width)); o.fy = cl((r.top - bx.t) / Math.max(1, bx.b - bx.t - r.height)); pillSet(o); pillNoTap = Date.now() + 300; };
+      Z.d = Math.max(e.clientX - Z.x0, e.clientY - Z.y0); Z.m = Math.max(Z.m, Math.hypot(e.clientX - Z.x0, e.clientY - Z.y0)); });
+    var zEnd = function (e) { if (!Z || e.pointerId !== Z.id) return; var z = Z; Z = null; pill.classList.remove('rsz'); pillNoTap = Date.now() + 300;
+      if (e.type === 'pointerup' && (z.m < 10 || z.d > 24)) pillExpand(); };
     zp.addEventListener('pointerup', zEnd); zp.addEventListener('pointercancel', zEnd);
     /* drag: the handle (and the tab while it is tucked away); a tap on the tab brings it straight back */
     var start = function (e, tab) {
@@ -1671,7 +1669,7 @@
      pinch in: it tucks into the nearest edge; a quick swipe anywhere on it (not the handle, which moves it): it tucks into the edge
      it was swiped towards. pillExpand grows the full counter out of the tile (connect/doors.js reads doorsGrow). */
   var pillNoTap = 0, pillHTap = 0, pillGrowR = null;
-  function pillZoom() { if (pill) { var z = +pillGet().z; pill.style.setProperty('--dz', z >= .8 && z <= 1.6 ? z : 1); } }
+  function pillZoom() { if (pill) pill.style.removeProperty('--dz'); var o = pillGet(); if (o.z) { delete o.z; pillSet(o); } }   /* (one tile size: an older saved size is dropped) */
   function pillDock(side) {
     if (!pill) return; var o = pillGet(), bx = pillBox(), r = pill.getBoundingClientRect(), cl = function (v) { return Math.min(1, Math.max(0, v)); };
     o.fx = cl((r.left - bx.l) / Math.max(1, bx.r - bx.l - r.width)); o.fy = cl((r.top - bx.t) / Math.max(1, bx.b - bx.t - r.height));
@@ -1694,7 +1692,7 @@
     pill.addEventListener('touchstart', function (e) {
       if (pill.classList.contains('dk')) { T = null; return; }
       if (e.touches.length === 2) { T = { n: 2, d0: dist(e.touches), s: 1 }; clearTimeout(pillDrag && pillDrag.t); if (pillDrag && !pillDrag.ext) { pillDrag = null; pill.classList.remove('drag'); } return; }
-      if (e.touches.length === 1 && !e.target.closest('.shpn-dpg, .shpn-dpt')) { var t = e.touches[0], cs = e.target.closest('.shpn-dpcs'); T = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), cs: cs, st: cs ? cs.scrollTop : 0 }; }
+      if (e.touches.length === 1 && !e.target.closest('.shpn-dpg, .shpn-dpt, .shpn-dpz')) { var t = e.touches[0], cs = e.target.closest('.shpn-dpcs'); T = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), cs: cs, st: cs ? cs.scrollTop : 0 }; }
       else T = null;
     }, { passive: true });
     pill.addEventListener('touchmove', function (e) {
