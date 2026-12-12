@@ -725,6 +725,7 @@
   /* ---------- SHP page: its own menu ---------- */
   var dw = null, lastFocus = null;
   var SEC_IC = {
+    rec: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     doors: '<svg viewBox="0 0 24 24"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -754,6 +755,7 @@
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
+      { k: 'rec', n: 'Recorder', go: function () { recGo(); } },
       { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
@@ -975,6 +977,7 @@
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12h6.2M15.2 12h6.2M18.3 8.9v6.2M13.4 6.6l-2.8 10.8"/></svg>',
+    rec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -990,7 +993,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
+  var RFIX = ['con', 'cal', 'forum', 'doors', 'rec'];   /* (doors: the Door counter, rec: the Recorder, last on the bar for everyone until they move them) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -1011,13 +1014,13 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
-  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors') return false;
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors' && t !== 'rec') return false;
     var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
-    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; if (k === 'rec') return { n: 'Recorder', full: 'Recorder', ic: RI.rec }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -1296,6 +1299,7 @@
     if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
     if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
+    if (k === 'rec') return fixBtn('shpn-rrec', 'Recorder', 'Recorder', RI.rec, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
       + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
@@ -1575,9 +1579,29 @@
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
+  /* the Recorder (connect/rec.js + rec.css, Ethan, Dec 12 2026): its own card in this window, so it keeps recording when the card is
+     closed or a Tool opens. Loaded the first time it is wanted, or at once when a recording waits to be continued (shprec_live). */
+  var recP = null;
+  function recLoad() {
+    if (window.SHPRec) return Promise.resolve(window.SHPRec); if (recP) return recP;
+    recP = new Promise(function (res, rej) {
+      if (!document.querySelector('link[href*="connect/rec.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'connect/rec.css?v=1'; document.head.appendChild(l); }
+      var s = document.createElement('script'); s.src = ROOT + 'connect/rec.js?v=1'; s.onload = function () { if (window.SHPRec) res(window.SHPRec); else rej(); }; s.onerror = function () { recP = null; rej(); }; document.head.appendChild(s);
+    });
+    return recP;
+  }
+  function recGo() {
+    if (toolOff('rec')) { toast('Recorder is off for you. Ask your manager.'); return; }
+    close(); embClose(); recLoad().then(function (R) { R.toggle(); }, function () { toast(navigator.onLine === false ? 'The Recorder needs a connection the first time.' : 'Couldn’t open the Recorder. Try again.'); });
+  }
+  if (!EMBED) {
+    try { var rl = JSON.parse(localStorage.getItem('shprec_live') || 'null'); if (rl && rl.id) setTimeout(function () { recLoad().catch(function () {}); }, 600); } catch (e) {}
+    addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'rec-open') { if (window.SHPRec) return; embClose(); recLoad().then(function (R) { R.open(e.data.id || ''); }, function () {}); } });
+  }
   function railGo(k, t) {
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     if (k === 'doors') { doorsGo(); return; }
+    if (k === 'rec') { recGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
@@ -1631,7 +1655,7 @@
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
-      if (k && (RDK[k] || k === 'doors')) { e.preventDefault(); railGo(k, t); return; }
+      if (k && (RDK[k] || k === 'doors' || k === 'rec')) { e.preventDefault(); railGo(k, t); return; }
       if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -1798,6 +1822,7 @@
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
   /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
   function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
+    if (H.classList.contains('shpn-recon')) return 'rec';
     if (m[e]) return m[e];
     if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
     return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
