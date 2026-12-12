@@ -1010,7 +1010,7 @@
   function permView(box, st) {
     var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {}, open = {}, FR = null;
     var RK = D.RANKS.concat(['admin']), G = [];
-    D.FEATS.forEach(function (f) { if (G.indexOf(f.g) < 0) G.push(f.g); });
+    D.FEATS.forEach(function (f) { if (f.g && G.indexOf(f.g) < 0) G.push(f.g); });
     try { open = JSON.parse(ls('shpc_pex') || '{}') || {}; } catch (e) {}
     box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By rank</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
       '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p><div class="pz-preg"></div>';
@@ -1037,7 +1037,7 @@
       var r = rk.length === D.RANKS.length ? 'all ranks' : rk.map(rankName).join(', '), d = dv.length === D.TEAMS.length ? 'every division' : dv.map(function (t) { return t.n; }).join(', ');
       return d + ' · ' + r + (ad ? ' and admins' : ' · not admins');
     }
-    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
+    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = (f.in ? D.APPS[f.in] + ' › ' : '') + f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
       (FR || []).forEach(function (b) { b.l.forEach(function (x) { o[x.k] = 'Fast Recruit › ' + b.n + ' › ' + x.n; }); }); return o; }
     function row(f, C, R, cls, lead) {
       var ew = elsewhere(f.k, R);
@@ -1060,7 +1060,8 @@
           if (!ex) return;
           if (f.k === 'pitch') D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); });
           else if (!FR) h += sub('Loading pages…');
-          else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); });
+          else { D.FEATS.filter(function (y) { return y.in === f.k; }).forEach(function (y) { h += row(y, C, R, 'pz-psub'); });   /* (frsoon: all coming-soon sections) */
+            FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); }); }
         });
       });
       grid.innerHTML = h;

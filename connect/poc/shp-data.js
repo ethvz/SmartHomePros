@@ -52,8 +52,10 @@
     { g: 'Fast Pitch', k: 'fpx', n: 'PreView and Bird’s-eye view' },
     /* made for one division or role (Admin > Permissions lists these under "Made for a division or role" so they can be tracked):
        for = who it was made for; off = where it starts off. Add every new personalization here. */
-    { g: 'Made for a division or role', k: 'frsoon', n: 'Fast Recruit coming-soon sections', app: 'recruit', for: 'Admins and up (being written)', off: RANKS.map(function (r) { return 'role:' + r; }) },
-    { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 }
+    { g: 'Made for a division or role', k: 'rcalc', n: 'Recruiter override calculator', app: 'recruit', for: 'Evolution', off: ['div:puma', 'div:coalition', 'div:triumph', 'div:corporate'], wip: 1 },
+    /* not a personalization, only not out yet (Ethan 2026-12-12): Fast Recruit's coming-soon sections, all at once. It sits at the top of
+       Fast Recruit's drop-down (in:), so a coming-soon section added later starts hidden from the ranks; each one also has its own switch. */
+    { in: 'recruit', k: 'frsoon', n: 'All coming-soon sections', off: RANKS.map(function (r) { return 'role:' + r; }) }
   ];
   /* pages inside an app (Admin > Permissions, the drop-down under each app): key fp_<page> for Fast Pitch (pitch/index.html go()),
      fr_<section> for Fast Recruit (recruit/proto.json sections; recruit/src hides them like coming-soon sections). No rule = on. */
