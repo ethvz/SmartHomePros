@@ -1003,3 +1003,10 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
 @media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpill em.go, .shpn-dpill.grab { transition: none; animation: none; } }
 @media (max-width: 430px) { .shpn-dpr small { display: none; } .shpn-dpr { padding: 0 8px 0 5px; } }   /* (an iPhone: the words step aside so more counters fit) */
+
+/* A video playing full screen (Fast Pitch's video player #vlp, the Dashboard's .vplay, Fast Recruit's .vl-pl): only the video's own X and its
+   controls show. The side bar, show / Back, the menu button, the wordmark, the phone corner and the floating download pill step away and come
+   back when it closes (Ethan, 2026-12-12). Visual only: nothing is resized, so the app under the video does not move. */
+@keyframes shpnVfs { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+html:has(#vlp.on, .vplay.on, .vl-pl.on) :is(.shpn-rail, .shpn-rtg, .shpn-rlg, .shpn-rmn, .shpn-corner, .shpn-dpill, .shpn-strip) {
+  animation: shpnVfs .25s ease both !important; pointer-events: none !important; }
