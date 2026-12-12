@@ -917,7 +917,7 @@ html.shpn-hasrail .shpn-rmn svg { width: 24px; height: 24px; fill: none; stroke:
 html.shpn-hasrail .shpn-rmn:active, html.shpn-hasrail .shpn-rmn.pressed { opacity: .6; }
 html.shpn-hasrail .shpn-rmn:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 html.shpn-rpre body > .shpn-rmn { visibility: hidden; }
-html.shp-duo-in body > .shpn-rmn { zoom: var(--shpn-dz, 1); }
+html.shp-duo-in body > .shpn-rmn, html.shp-duo-in > .shpn-rmn { zoom: var(--shpn-dz, 1); }   /* (its first-frame copy, shprail, sits on html: unzoomed, it was smaller and higher for a frame on the upright Duo) */
 /* its middle on the footer line, in every app from the first frame: where Fast Pitch draws its Vivint wordmark, 34 design px up from the
    bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
    its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */

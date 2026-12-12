@@ -18,7 +18,8 @@ import sweep
 from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True),
-         'duo': (859, 604, True)}   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo': (859, 604, True),
+         'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -299,6 +300,90 @@ def door_counter_tap_outside_in_app_makes_pill(page):
     return page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'a tap outside did not shrink the counter into the pill';
       if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
       return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
+
+
+def duo_up(page, url, rail='off'):
+    """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
+    Dec 11 2026). WebKit here reports no safe area, so the page's probe (Fast Pitch's safeBox) is told 62 and the nav's top row
+    its matching spot (--shpn-rt, as nav/shpnav.css works it out from the safe area: 62 + 8)."""
+    if not getattr(page, '_duoup', 0):
+        page._duoup = 1
+        page.add_init_script("""(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}
+          const g = window.getComputedStyle; window.getComputedStyle = function (e, p) { const c = g.call(window, e, p);
+            if (e && e.id === 'safeProbe') return new Proxy(c, { get(t, k) { if (k === 'paddingTop') return '62px'; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+            return c; }; })()""")
+    page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+    page.goto(sweep.BASE + url); page.wait_for_timeout(400)
+    page.add_style_tag(content='html:root{--shpn-rt:70px}'); page.evaluate("() => dispatchEvent(new Event('resize'))"); page.wait_for_timeout(4500)
+
+
+@guard('duo-up')
+def duo_upright_side_bar_button_below_the_status_bar(page):
+    """2026-12-11: on the opened iPhone Duo held upright, the side bar would not open from Fast Pitch. Fast Pitch alone moved the show /
+    Back row up into the status bar (--shpn-rt 14px), where iOS keeps taps for itself. In every app, with the bar shown or hidden,
+    the show / hide button and Back must sit below the status bar, in the same spot, and a tap on the button must open / close the bar."""
+    for url in ('pitch/index.html?art', 'index.html?pick&art', 'recruit/index.html?art'):
+        for rail in ('off', 'on'):
+            duo_up(page, url, rail)
+            msg = page.evaluate("""() => { const vis = e => e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .05 && e.getBoundingClientRect().width > 0;
+              const tg = document.querySelector('body > .shpn-rtg:not(.shpn-rbk)'), bk = document.querySelector('body > .shpn-rtg.shpn-rbk');
+              if (!vis(tg)) return 'no show / hide button';
+              for (const [e, n] of [[tg, 'the show / hide button'], [bk, 'Back']]) if (vis(e) && e.getBoundingClientRect().top < 69) return n + ' sits in the status bar (top ' + Math.round(e.getBoundingClientRect().top) + ')';
+              return null; }""")
+            if msg: return msg + ' in ' + url.split('?')[0] + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+            b = page.locator('body > .shpn-rtg:not(.shpn-rbk)').bounding_box()
+            page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.wait_for_timeout(1200)
+            on = page.evaluate("() => document.documentElement.classList.contains('shpn-railon')")
+            if on != (rail == 'off'): return 'a tap on the show / hide button did not ' + ('open' if rail == 'off' else 'close') + ' the bar in ' + url.split('?')[0]
+    return None
+
+
+@guard('duo-up')
+def duo_upright_all_products_fits(page):
+    """2026-12-11: Fast Pitch's All Products page on the opened iPhone Duo held upright: the next category's tiles showed at the right
+    edge (the page was shrunk under the tall status bar), the category menu ran under the About / Videos / Yard Sign pill, and
+    Keypad and Vivint App were cut off halfway with tiny names. With the bar shown and hidden: every tile on screen, no other
+    category's tiles on screen, the footer's wordmark, category menu and pill apart, and Keypad / App show their whole device."""
+    for rail in ('off', 'on'):
+        duo_up(page, 'pitch/index.html?art', rail)
+        msg = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), vis = e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && R(e).width > 1;
+          const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5, W = innerWidth, H = innerHeight;
+          const ts = [...document.querySelectorAll('#allTiles .ht[data-k]')]; if (ts.length < 20) return 'the All Products tiles did not show';
+          for (const t of ts) { const q = R(t); if (q.left < -.5 || q.right > W + .5 || q.top < 0 || q.bottom > H) return t.dataset.k + ' tile runs off the screen'; }
+          for (const t of document.querySelectorAll('#homeTrack .hcat .ht')) { const q = R(t); if (q.width && q.left < W - .5 && q.right > .5) return 'a ' + t.closest('.hcat').dataset.c + ' tile shows at the edge of All Products'; }
+          const ft = [['the Vivint wordmark', document.querySelector('#barlogo')], ['the category menu', document.querySelector('#barRight')], ['About / Videos / Yard Sign', document.querySelector('#homeX')]].filter(([, e]) => vis(e));
+          for (let i = 0; i < ft.length; i++) { const a = R(ft[i][1]); if (a.right > W + .5 || a.left < -.5) return ft[i][0] + ' runs off the screen';
+            for (let j = i + 1; j < ft.length; j++) if (hit(a, R(ft[j][1]))) return ft[i][0] + ' runs into ' + ft[j][0]; }
+          for (const k of ['keypad', 'app']) { const t = document.querySelector('#allTiles .ht[data-k=' + k + ']'), tq = R(t);
+            const im = [...t.querySelectorAll('img')].filter(vis); if (!im.length) return k + ' tile shows no picture';
+            for (const i of im) { const q = R(i); if (q.bottom > tq.bottom + .5 || q.top < tq.top - .5) return k + ' picture is cut off by its tile'; }
+            const nm = [...t.querySelectorAll('.cl, .ppcl, .tl-lb')].filter(vis); if (!nm.length) return k + ' tile has no name';
+            if (nm.some(n => R(n).height < 9)) return k + ' name is tiny'; }
+          return null; }""")
+        if msg: return msg + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+@guard('duo-up')
+def duo_upright_product_pages_clear_of_top_row(page):
+    """2026-12-11 (with the fix above): with the show / Back row under the upright Duo's status bar, product pages must keep their
+    headlines and product pictures clear of it (show / hide, Back, the Tiles | 3D Home menu), bar shown and hidden."""
+    for rail in ('off', 'on'):
+        for where in ('ocp', 'dbcp/feat', 'therm/feat', 'therm/act', 'prod/specs', 'hub/hist'):
+            duo_up(page, 'pitch/index.html?art#go=' + where, rail); page.wait_for_timeout(800)
+            msg = page.evaluate("""() => { const R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+              const vis = e => { const q = R(e), cs = getComputedStyle(e); return q.width > 4 && q.height > 4 && q.bottom > 0 && q.top < H && q.right > 0 && q.left < W && cs.visibility !== 'hidden' && +cs.opacity > .05
+                && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+              const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+              const row = [...document.querySelectorAll('body > .shpn-rtg, #tourBack.on')].filter(vis).map(e => [e, R(e)]);
+              const pg = document.querySelector('#screen > .page.on'); if (!pg) return 'no page open';
+              const box = e => { if (e.tagName === 'IMG') return R(e); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };   /* (a heading by its text, not its full-width box) */
+              for (const e of pg.querySelectorAll('h1, h2, img')) { if (!vis(e) || e.closest('#emuLayer')) continue; const q = box(e);
+                if (e.tagName === 'IMG' && (q.width > W * .8 || q.height > H * .8)) continue;   /* (full-bleed photos run under the row on purpose) */
+                for (const [c, r] of row) if (hit(q, r)) return (e.tagName === 'IMG' ? 'a picture' : '"' + e.textContent.trim().slice(0, 30) + '"') + ' sits under ' + (c.id === 'tourBack' ? 'the Tiles | 3D Home menu' : c.classList.contains('shpn-rbk') ? 'Back' : 'the show / hide button'); }
+              return null; }""")
+            if msg: return msg + ' on ' + where + ' (bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
 
 
 # ---- runner -------------------------------------------------------------------------------------------------------------------

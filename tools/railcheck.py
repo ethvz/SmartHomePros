@@ -11,14 +11,19 @@ frame with no bar at all, fails. The lit button, a pressed button and the downlo
 that has something to download) are left out on purpose.
 
 Run:  ~/.shp-sweep/bin/python tools/railcheck.py            (all sizes)
-      ~/.shp-sweep/bin/python tools/railcheck.py --quick    (one landscape + one portrait size)
+      ~/.shp-sweep/bin/python tools/railcheck.py --quick    (one landscape + one portrait iPad size, and the upright Duo)
 Exit code 0 = pass, 1 = the bar moved / blinked, 2 = the check itself could not run.
 """
 import json, os, socket, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SIZES = [(1180, 820), (820, 1180), (1366, 1024), (1024, 1366), (1133, 744), (744, 1133)]
-QUICK = [(1180, 820), (820, 1180)]
+SIZES = [(1180, 820), (820, 1180), (1366, 1024), (1024, 1366), (1133, 744), (744, 1133), (859, 604), (604, 859)]
+QUICK = [(1180, 820), (820, 1180), (604, 859)]
+# the opened iPhone Duo (an iPhone with an iPad-sized window, so it gets the side bar): sideways and upright. Upright, Dec 11 2026, the
+# bar's show button sat up in the status bar in Fast Pitch only and could not be tapped
+DUO = {(859, 604), (604, 859)}
+UA_IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+UA_PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 ROUTE = ['pitch', 'recruit', 'home', 'recruit', 'pitch', 'home']
 
 # runs in every page before its own scripts: keeps the test-only ?art sign-in across bar taps, then samples the bar every frame
@@ -96,7 +101,7 @@ def main():
             br = pw.webkit.launch()
             for (w, h, mode) in [(w, h, m) for (w, h) in (QUICK if quick else SIZES) for m in ('on', 'off')]:
                 c = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, service_workers='block',
-                                   user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+                                   user_agent=UA_PHONE if (w, h) in DUO else UA_IPAD)
                 frames = []
                 c.expose_function('__rcFrame', lambda j: frames.append(json.loads(j)))
                 p = c.new_page()
