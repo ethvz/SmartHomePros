@@ -52,7 +52,7 @@ def app_hash():
         if b is None or f in ('index.html', 'pitch/index.html'):
             d = open(q, 'rb').read()
             if f.endswith('.html'): d = VQ.sub(lambda m: m.group(1) + '?v=', d.decode('utf-8', 'replace')).encode()
-            b = hashlib.sha1(d).hexdigest()
+            b = hashlib.sha1(b'blob %d\0' % len(d) + d).hexdigest()   # (git's own blob id, so a file hashes the same committed or not)
         h.update(f.encode() + b'\0' + b.encode() + b'\n')
     return h.hexdigest()[:10]
 
