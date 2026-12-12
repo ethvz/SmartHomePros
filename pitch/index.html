@@ -2902,8 +2902,11 @@ function safeBox(){ let pr=document.getElementById('safeProbe'); if(!pr){ pr=doc
      band along the bottom. 100lvh (and the screen itself, when the app fills the screen's width) still give the real height. */
   const SA=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches); let lvh=0, full=0;
   if(SA){ let lp=document.getElementById('safeProbeL'); if(!lp){ lp=document.createElement('div'); lp.id='safeProbeL'; lp.style.cssText='position:absolute;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none;z-index:-1'; document.documentElement.appendChild(lp); }
-    lvh=lp.getBoundingClientRect().height||0; const sw=Math.min(screen.width,screen.height), sl=Math.max(screen.width,screen.height), land=Wd>H, scW=land?sl:sw, scH=land?sw:sl;
-    if(Math.abs(Wd-scW)<=4){ full=scH; H=Math.max(H, Math.min(lvh,scH), scH-H<=80?scH:0); } }   /* short by up to a status bar: the whole screen */
+    lvh=lp.getBoundingClientRect().height||0; const sw=Math.min(screen.width,screen.height), sl=Math.max(screen.width,screen.height), land=Wd>innerHeight, scW=land?sl:sw, scH=land?sw:sl;
+    if(Math.abs(Wd-scW)<=4){ full=scH; H=Math.min(scH, Math.max(H, Math.min(lvh,scH), scH-H<=80?scH:0)); } }   /* short by up to a status bar: the whole screen, never more.
+     (Dec 12, Ethan's iPad Pro 13" recording: back from another app, WebKit's 100dvh / 100lvh still held the upright height (1344) for a
+     moment; a fit then grew the stage to 1376x1344, the tiles ran off the bottom and snapped back ~0.4 s later. Sideways or upright is
+     read from innerHeight, which is right on return, and the window is never taller than the screen.) */
   /* home-screen app: after the app switcher iOS (seen on the foldable iPhone Duo) can drop the full-screen (viewport-fit=cover) window and
      leave the app in a smaller window, cut off at the status-bar and home-indicator edges. Always lay out to the real window (never crop),
      remember the largest window seen for this screen + orientation, and if we come back smaller ask iOS to re-apply the full-screen viewport. */

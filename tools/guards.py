@@ -1026,6 +1026,28 @@ def square_return_keeps_the_layout(page):
         if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
 
 
+@guard('ipad')
+def stale_upright_height_does_not_stretch_fast_pitch(page):
+    """Ethan's iPad Pro 13" screen recording, Dec 12 2026 (v12.12.14): back on Fast Pitch's tiles from another app, the page showed
+    stretched taller (tiles running off the bottom, the footer gone) for ~0.4 s and then snapped back. For a moment after the return
+    WebKit's 100dvh / 100lvh still held the upright height (1344) from iPadOS's snapshot turn, and a fit grew the stage to it. WebKit
+    can't make its own units stale here, so the probes Fast Pitch measures them with report the upright height instead."""
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => %d }); Object.defineProperty(screen, 'height', { get: () => %d });
+      window.__stale = 0; const g = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { const r = g.call(this);
+        if (__stale && (this.id === 'safeProbe' || this.id === 'safeProbeL')) return new DOMRect(r.x, r.y, r.width, __stale); return r; }; })()""" % (min(w, h), max(w, h)))
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + Math.round(s.getBoundingClientRect().bottom); })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __stale = %d; dispatchEvent(new Event('resize')); }" % (max(w, h) - 32)); page.wait_for_timeout(400)
+    stale = page.evaluate(box)
+    page.evaluate("() => { __stale = 0; dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(400)
+    if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
