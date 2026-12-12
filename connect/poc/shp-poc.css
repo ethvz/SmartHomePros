@@ -736,3 +736,51 @@ html body .pz-fl :is(input, textarea, select):focus { box-shadow: none !importan
 html.lt body .pz-fl :is(input, textarea, select):focus { background: rgba(14, 18, 22, .1) !important; }
 /* the social library's add tile: an outline only (its faint fill goes) */
 html body .soc-g .soc-add { background: transparent !important; }
+/* Admin > People: a rep's general location (city, state) and when it was last seen there */
+.pz-ainfo > span.pz-aloc small { margin-left: 2px; font-size: 12.5px; color: rgba(255,255,255,.45); }
+/* Admin > Map: a dot at the city of each person (shp-poc.js mapView); dark map, green dots with a soft glow (no rings) */
+.pz-mtb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.pz-mtb .pz-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .pz-mtb .pz-seg::-webkit-scrollbar { display: none; }
+.pz-mtb .pz-seg button { flex: none; height: 38px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pz-mf em { font-style: normal; font-size: 12.5px; font-weight: 700; opacity: .55; } .pz-mf em:empty { display: none; }
+.pz-mf .pz-live { margin: 0 1px 0 -2px; } .pz-mf .s { display: none; }
+@media (max-width: 600px) {
+  .pz-atab { width: 100%; } .pz-atab button { flex: 1; justify-content: center; padding: 0 6px; gap: 5px; } .pz-atab svg { display: none; }
+  .pz-mtb .pz-mf button { flex: 1; justify-content: center; padding: 0 4px; gap: 4px; font-size: 13px; } .pz-mf .l { display: none; } .pz-mf .s { display: inline; } .pz-mf em { font-size: 11.5px; }
+}
+.pz-mapw { position: relative; height: clamp(300px, 58vh, 620px); border-radius: 20px; overflow: hidden; background: #16191b; isolation: isolate; }
+@media (max-width: 600px) { .pz-mapw { height: clamp(260px, 52vh, 480px); border-radius: 16px; } .pz-mf, .pz-mdv { display: flex; width: 100%; } }
+.pz-map { position: absolute; inset: 0; background: #16191b; touch-action: none; }
+.pz-map .leaflet-shadow-pane { opacity: .6; }
+.pz-map.leaflet-container img.leaflet-tile { mix-blend-mode: normal; }   /* (Leaflet's plus-lighter drew light lines where two zoom steps' tiles met) */   /* (the place names, under the dots) */
+.pz-map.leaflet-container .leaflet-control-attribution { background: rgba(0,0,0,.45) !important; color: rgba(255,255,255,.55) !important; font-size: 9.5px !important; padding: 1px 6px !important; border-radius: 6px 0 0 0; }
+.pz-map .leaflet-control-attribution a { color: rgba(255,255,255,.7) !important; }
+.pz-mmsg { position: absolute; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: #16191b; }
+.pz-mmsg[hidden] { display: none; }
+.pz-mhome { position: absolute; z-index: 800; right: 12px; top: 12px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; cursor: pointer; }
+.pz-mhome svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-mhome:active { transform: scale(.92); }
+.leaflet-marker-icon.pz-mdot { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgb(var(--g)); color: #000; box-shadow: 0 0 0 0 rgba(var(--g), 0), 0 0 14px 2px rgba(var(--g), .45); transition: transform .2s var(--ease), box-shadow .2s; cursor: pointer; animation: pzDotIn .35s var(--ease) both; }
+.pz-mdot b { font-size: 12px; font-weight: 700; line-height: 1; }
+.pz-mdot.live { animation: pzDotIn .35s var(--ease) both, pzDotLive 1.8s ease-in-out .35s infinite; }
+.pz-mdot.on { transform: scale(1.25); background: rgb(223, 255, 26); box-shadow: 0 0 18px 4px rgba(223, 255, 26, .55); }
+@keyframes pzDotIn { from { opacity: 0; transform: scale(.4); } }
+@keyframes pzDotLive { 50% { box-shadow: 0 0 26px 9px rgba(var(--g), .5); } }
+.pz-mlist { margin-top: 14px; }
+.pz-mlist .pz-empty { padding: 18px 0; }
+.pz-mh { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 10px; } .pz-mh b { font-size: 17px; } .pz-mh small { font-size: 13.5px; color: rgba(255,255,255,.5); }
+.pz-mx { margin-left: auto; align-self: center; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
+.pz-mx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.pz-mcs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-mc { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border: 0; border-radius: 19px; background: rgba(255,255,255,.07); font: inherit; font-size: 14px; color: #fff; cursor: pointer; }
+.pz-mc i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); box-shadow: 0 0 8px rgba(var(--g), .6); } .pz-mc b { font-size: 13px; color: rgba(255,255,255,.55); }
+.pz-mp { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 16px; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; }
+.pz-mp:active { background: rgba(255,255,255,.06); }
+.pz-mp .nm { flex: 1; min-width: 0; } .pz-mp .nm b { display: block; font-size: 15px; } .pz-mp .nm small { display: block; font-size: 12.5px; color: rgba(255,255,255,.5); }
+.pz-mp > svg { width: 16px; height: 16px; flex: none; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-amap .pz-note { margin-top: 14px; }
+/* light Dashboard: the map itself stays dark; the list under it turns dark-on-light */
+html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: rgb(14,18,22); }
+html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
+html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
+html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }

@@ -19,6 +19,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', rep: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
     bolt: '<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
     door: '<path d="M5 21h14M7 21V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V21"/><path d="M14 12.5h.01"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', up: '<path d="M7 14l5-5 5 5"/>', down: '<path d="M7 10l5 5 5-5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
@@ -31,6 +32,8 @@
     play: '<path d="M8 5.5v13l10.5-6.5z"/>', flag: '<path d="M5.5 21V4M5.5 4.5H17l-2.2 4 2.2 4H5.5"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>', bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
     bug: '<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 7v13M9 7a3 3 0 0 1 6 0M3.5 13h4M16.5 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+    fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
@@ -77,10 +80,10 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
     { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
-  var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
+  var OLD = { doors: ['door', 'Knocks, goals and past days'], rec: ['mic', 'Record pitches and calls'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
+  var EVERY = ['doors', 'rec', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
@@ -568,6 +571,7 @@
     if (dd < 7 && dd > 0) return d.toLocaleDateString([], { weekday: long ? 'long' : 'short' }) + ' ' + tm;
     return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }) + ', ' + tm;
   }
+  function locName(l) { return [l.city, l.state].filter(Boolean).join(', '); }
   function dayNumOf(t) { return D.TODAY - Math.round((new Date(new Date().toDateString()) - new Date(new Date(t).toDateString())) / 864e5); }
   function status(r) {
     var p = r.p, m = p.lastSeen ? (Date.now() - p.lastSeen) / 6e4 : Infinity, last = Math.max(r.last, p.lastSeen ? dayNumOf(p.lastSeen) : -1);
@@ -885,21 +889,134 @@
     });
     load();
   }
+  /* ---------- Admin > Map (Ethan, 2026-12-12): a dot at the city of each person this viewer may see on People, from their shared
+     general location (rep_locations: city + state only, never a spot; Settings > Location > Share my city off = no row, so no dot).
+     The dot sits on the city's centre (connect/cities.json, the same list the device matches against). Kept a very general view:
+     zoom runs from the whole country down to about one state, no closer. Dots near each other on screen merge into one with a count.
+     Filters use the same "last active" as People: Active now = used the app in the last 10 minutes (last_seen, written by the server
+     from real use); Today = since midnight; This week = the last 7 days; This month = the last 30 days; All time = everyone with a city.
+     Map: Leaflet (pitch/assets/cover, loaded the first time Map opens) over Esri's dark gray canvas, online only. ---------- */
+  var LFL = null, CITY = null;
+  function leaflet() {
+    if (!LFL) LFL = new Promise(function (res, rej) { if (window.L && L.map) return res();
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'pitch/assets/cover/leaflet.css'; document.head.appendChild(c);
+      var sc = document.createElement('script'); sc.src = 'pitch/assets/cover/leaflet.js'; sc.onload = function () { res(); }; sc.onerror = function () { LFL = null; rej(new Error('map')); }; document.head.appendChild(sc); });
+    return LFL;
+  }
+  /* "City|ST" -> [lat, lng]; a state's own centre (the middle of its cities) for a city that is not on the list */
+  function cityIndex() {
+    if (!CITY) CITY = fetch('connect/cities.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) {
+      var m = {}, st = {}; l.forEach(function (c) { m[(c[2] + '|' + c[3]).toLowerCase()] = [c[0], c[1]]; var s = st[c[3]] = st[c[3]] || [0, 0, 0]; s[0] += c[0]; s[1] += c[1]; s[2]++; });
+      Object.keys(st).forEach(function (k) { var s = st[k]; m[('|' + k).toLowerCase()] = [s[0] / s[2], s[1] / s[2]]; });
+      return m; }).catch(function (e) { CITY = null; throw e; });
+    return CITY;
+  }
+  var MAPF = [['now', 'Active now', 'Now'], ['day', 'Today', 'Today'], ['wk', 'This week', 'Week'], ['mo', 'This month', 'Month'], ['all', 'All time', 'All']];
+  function mapActive(r, f) {
+    var p = r.p; if (p.disabled) return false; if (f === 'all') return true;
+    if (f === 'now') return status(r)[0] === 'now';
+    var last = Math.max(r.last, p.lastSeen ? dayNumOf(p.lastSeen) : -1);
+    return last >= 0 && last > D.TODAY - ({ day: 1, wk: 7, mo: 30 }[f]);
+  }
+  function mapView(box, st, ALL, toPerson, onDiv) {
+    var f = MAPF.some(function (x) { return x[0] === ls('shpc_amapf'); }) ? ls('shpc_amapf') : 'day', sel = null, map = null, lay = null, idx = null, groups = [];
+    box.innerHTML = '<div class="pz-mtb"><div class="pz-seg pz-mf" role="radiogroup" aria-label="Active">' + MAPF.map(function (x) {
+      return '<button type="button" role="radio" data-mf="' + x[0] + '" aria-checked="' + (x[0] === f) + '">' + (x[0] === 'now' ? '<i class="pz-live"></i>' : '') + '<span class="l">' + x[1] + '</span><span class="s">' + x[2] + '</span><em></em></button>'; }).join('') + '</div>' +
+      (ALL ? '<div class="pz-seg pz-mdv" role="radiogroup" aria-label="Division"><button type="button" role="radio" data-mdv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" data-mdv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="pz-mapw"><div class="pz-map"></div><button type="button" class="pz-mhome" aria-label="Whole country">' + ic('fit') + '</button><div class="pz-mmsg"><div class="pz-load"></div></div></div>' +
+      '<div class="pz-mlist"></div><p class="pz-note">Each dot is the city someone’s app was last near, never their exact spot. People who turned off Share my city, or never allowed Location, are not on the map. Active now means using the app in the last 10 minutes.</p>';
+    var mw = $('.pz-map', box), msg = $('.pz-mmsg', box), list = $('.pz-mlist', box);
+    function fail(t) { msg.innerHTML = '<div class="pz-empty">' + ic('pin') + '<span>' + t + '</span></div>'; msg.hidden = false; }
+    var US = [[25.5, -123.5], [48.5, -68.5]];   /* (the lower 48, trimmed a little so it fills an upright iPad at a whole zoom step) */
+    function home() { if (map) map.fitBounds(US, { animate: true }); }
+    Promise.all([leaflet(), cityIndex()]).then(function (r) {
+      idx = r[1]; if (!box.isConnected) return;
+      map = L.map(mw, { zoomControl: false, attributionControl: true, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 120, worldCopyJump: false,
+        maxBounds: [[8, -179], [72, -50]], maxBoundsViscosity: 1, minZoom: 1, maxZoom: 6, tap: true, bounceAtZoomLimits: false });
+      var E = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_';
+      L.tileLayer(E + 'Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, attribution: 'Esri', className: 'pz-mbase' }).addTo(map);
+      L.tileLayer(E + 'Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, pane: 'shadowPane' }).addTo(map);
+      map.attributionControl.setPrefix(false);
+      lay = L.layerGroup().addTo(map);
+      fit(); map.on('zoomend', paint); map.on('click', function () { if (sel) { sel = null; paint(); } });
+      msg.hidden = true; draw();
+    }, function () { fail('The map needs an internet connection'); });
+    /* whole zoom steps only (tiles drawn between steps show hairline seams): the farthest shows Alaska and Hawaii too, the closest about a state */
+    function fit() { if (!map) return; map.invalidateSize(false); var z = map.getBoundsZoom(US, false, L.point(0, 0)); map.setMinZoom(Math.max(1, z - 1)); map.setMaxZoom(z + 2); home(); }
+    function draw() {
+      var rows = st.rows.filter(function (r) { return r.loc && !(st.div && r.p.team !== st.div); });
+      $$('[data-mdv]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.mdv === (st.div || ''))); });
+      $$('[data-mf]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.mf === f)); $('em', b).textContent = rows.filter(function (r) { return mapActive(r, b.dataset.mf); }).length; });
+      if (!idx) return;
+      var by = {};
+      rows.filter(function (r) { return mapActive(r, f); }).forEach(function (r) {
+        var k = (r.loc.city + '|' + r.loc.state).toLowerCase(), at = idx[k] || idx[('|' + r.loc.state).toLowerCase()]; if (!at) return;
+        (by[k] = by[k] || { k: k, at: at, name: locName(r.loc), ppl: [] }).ppl.push(r); });
+      groups = Object.keys(by).map(function (k) { return by[k]; });
+      paint();
+    }
+    /* merge dots that land within about 30 px of each other at this zoom (biggest first) */
+    function paint() {
+      if (!map) return; lay.clearLayers();
+      var cl = [];
+      groups.slice().sort(function (a, b) { return b.ppl.length - a.ppl.length; }).forEach(function (g) {
+        var pt = map.latLngToLayerPoint(g.at), c = cl.filter(function (c) { return c.pt.distanceTo(pt) < 30; })[0];
+        if (c) c.g.push(g); else cl.push({ pt: pt, g: [g] }); });
+      cl.forEach(function (c) {
+        var n = 0, la = 0, lo = 0, live = false; c.g.forEach(function (g) { var k = g.ppl.length; n += k; la += g.at[0] * k; lo += g.at[1] * k; live = live || g.ppl.some(function (r) { return status(r)[0] === 'now'; }); });
+        var key = c.g.map(function (g) { return g.k; }).sort().join(';'), on = sel && sel.key === key, d = Math.round(Math.min(34, 14 + Math.sqrt(n - 1) * 6));
+        var mk = L.marker([la / n, lo / n], { icon: L.divIcon({ className: 'pz-mdot' + (live ? ' live' : '') + (on ? ' on' : ''), iconSize: [d, d], html: n > 1 ? '<b>' + n + '</b>' : '' }), keyboard: false, riseOnHover: true });
+        mk.on('click', function (e) { L.DomEvent.stop(e); sel = on ? null : { key: key, g: c.g }; if (sel) sel.g = c.g; paint(); });
+        lay.addLayer(mk);
+      });
+      if (sel && !cl.some(function (c) { return c.g.map(function (g) { return g.k; }).sort().join(';') === sel.key; })) sel = null;
+      side(cl);
+    }
+    /* under the map: the people at the tapped dot, or the busiest cities */
+    function side(cl) {
+      var tot = groups.reduce(function (a, g) { return a + g.ppl.length; }, 0);
+      if (sel) {
+        var ppl = []; sel.g.forEach(function (g) { g.ppl.forEach(function (r) { ppl.push({ r: r, c: g.name }); }); });
+        ppl.sort(function (a, b) { return CMP.active(a.r, b.r); });
+        list.innerHTML = '<div class="pz-mh"><b>' + esc(sel.g.length === 1 ? sel.g[0].name : sel.g.length + ' cities nearby') + '</b><small>' + ppl.length + (ppl.length === 1 ? ' person' : ' people') + '</small><button type="button" class="pz-mx" aria-label="Back to all cities">' + ic('x') + '</button></div>' +
+          ppl.map(function (x) { var k = status(x.r); return '<button type="button" class="pz-mp" data-mu="' + x.r.p.id + '">' + av(x.r.p) + '<span class="nm"><b>' + esc(x.r.p.n) + '</b><small>' + esc((sel.g.length > 1 ? x.c + ' · ' : '') + (x.r.p.teamName || x.r.p.roleName)) + '</small></span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + ic('chev') + '</button>'; }).join('');
+        return;
+      }
+      if (!tot) { list.innerHTML = '<div class="pz-empty">' + ic('pin') + '<span>' + (f === 'now' ? 'No one with a city is on right now' : 'No one with a city here yet') + '</span></div>'; return; }
+      list.innerHTML = '<div class="pz-mh"><b>' + tot + (tot === 1 ? ' person' : ' people') + '</b><small>in ' + groups.length + (groups.length === 1 ? ' city' : ' cities') + '</small></div><div class="pz-mcs">' +
+        groups.slice().sort(function (a, b) { return b.ppl.length - a.ppl.length || a.name.localeCompare(b.name); }).map(function (g) { return '<button type="button" class="pz-mc" data-mk="' + esc(g.k) + '"><i></i><span>' + esc(g.name) + '</span><b>' + g.ppl.length + '</b></button>'; }).join('') + '</div>';
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mf]'); if (b) { f = b.dataset.mf; ls('shpc_amapf', f); sel = null; draw(); return; }
+      /* (the same division choice as People) */
+      var dv = e.target.closest('[data-mdv]'); if (dv) { st.div = dv.dataset.mdv; sel = null; draw(); onDiv(); return; }
+      if (e.target.closest('.pz-mhome')) { sel = null; home(); paint(); return; }
+      if (e.target.closest('.pz-mx')) { sel = null; paint(); return; }
+      var c = e.target.closest('[data-mk]'); if (c && map) { var g = groups.filter(function (g) { return g.k === c.dataset.mk; })[0]; if (!g) return;
+        sel = { key: g.k, g: [g] }; map.flyTo(g.at, Math.max(map.getZoom(), map.getMaxZoom() - 1), { duration: .6 }); paint(); return; }
+      var p = e.target.closest('[data-mu]'); if (p) toPerson(p.dataset.mu);
+    });
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { if (map && mw.offsetWidth) { map.invalidateSize(false); paint(); } }) : null; if (ro) ro.observe(mw);
+    return { draw: draw, show: function () { if (map) { map.invalidateSize(false); paint(); } } };
+  }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), insOn = false;
-    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), insOn = false, mv = null;
+    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; ls('shpc_atab', k);
       if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
+      /* Map: tapping a person there opens them on People */
+      if (k === 'map') { if (!mv) mv = mapView(mp, st, ALL, function (u) { st.open = u; st.f = 'all'; st.q = ''; var si = $('.pz-srch input', s); if (si) si.value = ''; tab('people'); draw();
+        var c = $('.pz-ac[data-u="' + u + '"]', list); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, function () { $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.dv === st.div)); }); draw(); }); else mv.show(); }
       if (k === 'ins' && !insOn) { insOn = true; insightsView(ins, st, ALL); } var pn = $('.pn', s); if (pn) pn.scrollTop = 0; }
     var kp = $('.pz-akp', s), list = $('.pz-alist', s);
-    function load() { return Promise.all([D.usage(ALL), D.insights(7).then(null, function () { return null; })]).then(function (r) {
-      var tm = {}; ((r[1] && r[1].people) || []).forEach(function (x) { tm[x.p.id] = x; }); st.noTime = !r[1];
-      st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; return x; }); draw(); }); }
+    function load() { return Promise.all([D.usage(ALL), D.insights(7).then(null, function () { return null; }), D.locations ? D.locations() : {}]).then(function (r) {
+      var tm = {}, lc = r[2] || {}; ((r[1] && r[1].people) || []).forEach(function (x) { tm[x.p.id] = x; }); st.noTime = !r[1];
+      st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; x.loc = lc[x.p.id] || null; return x; }); draw(); if (mv) mv.draw(); }); }
     function shown() {
       var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
@@ -925,13 +1042,15 @@
     }
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
-      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
+      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : OWN && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
     function detail(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+        /* general location: the nearest city to where the rep's app last was, shared from its Location permission (nav/shpnav.js SHPWhere) */
+        (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
@@ -961,10 +1080,10 @@
       if (e.target.closest('.pz-sortb')) { sortMenu(!sw.classList.contains('on')); return; }
       var so = e.target.closest('[data-sort]'); if (so) { sortMenu(false); setSort(so.dataset.sort); return; }
       var at = e.target.closest('[data-atab]'); if (at) { tab(at.dataset.atab); return; }
-      if (e.target.closest('.pz-ains, .pz-arep')) return;
+      if (e.target.closest('.pz-ains, .pz-arep, .pz-amap')) return;
       var f = e.target.closest('[data-f]'); if (f && f.dataset.f === 'open') { var su = st.noTime ? 'used' : 'time'; st.f = 'all'; setSort(st.sort === su ? 'active' : su); return; }
       if (f) { st.f = st.f === f.dataset.f ? 'all' : f.dataset.f; draw(); return; }
-      var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); return; }
+      var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); if (mv) mv.draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
       if (!OWN) return;
@@ -981,10 +1100,10 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
-    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep');
+    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
-    var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && !peo.hidden) load(); }, 60e3);
+    var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
   }
 
   /* ---------- Feedback: the form (every app's Feedback link, SHPNav.feedback) and Settings > Feedback (admins and owners only).
@@ -1503,8 +1622,9 @@
     var m = /^(pitch|recruit|shp):([\w\/-]*)$/.exec(g || ''); if (!m) return;
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
-    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
+    var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
+    if (p === 'rec' && EMB) { try { parent.postMessage({ shp: 'rec-open' }, location.origin); } catch (e) {} var rx = $('.annx.on .x'); if (rx) rx.click(); return; }   /* (the Recorder lives in the app's own window: connect/rec.js) */
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
     if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
@@ -1520,6 +1640,7 @@
     if (p === 'admin') return lv() >= 1 && adminPage();
     if (p === 'insights') { if (lv() < 1) return; ls('shpc_atab', 'ins'); return adminPage(); }
     if (p === 'reports') { if (lv() < 1) return; ls('shpc_atab', 'rep'); return adminPage(); }
+    if (p === 'map') { if (lv() < 1) return; ls('shpc_atab', 'map'); return adminPage(); }
     if (p === 'feedback') return lv() >= 2 ? feedbackPage() : feedbackSheet();
     if (p === 'sendfb') return feedbackSheet();
     if (p === 'newann') return newAnn();

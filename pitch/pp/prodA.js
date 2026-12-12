@@ -88,8 +88,12 @@
     }); }
 
   /* thermostat Features picture: as large as the upright screen leaves room for (headline + feature grid under it) */
-  function therm(){ const b=$('#thScroll'); if(!b) return; if(!isPP()){ b.style.removeProperty('--thk'); return; }
-    const H=window.SH||1032; const col=b.querySelector(".thc .thc-col"), ct=col&&col.offsetTop>0?col.offsetTop:H-footH()-640; b.style.setProperty("--thk",Math.max(.3,Math.min(.82,(ct-20-96)/700)).toFixed(3)); }   /* the tiles sit at the bottom: the picture takes what is left above the heading */
+  function therm(){ const b=$('#thScroll'); if(!b) return; if(!isPP()){ b.style.removeProperty('--thk'); b.style.removeProperty('--thT'); return; }
+    /* the headline sits at the top and the tiles at the bottom (index.html); the picture fills the room between them, centred */
+    const col=b.querySelector('.thc .thc-col'), sub=b.querySelector('#thfS'), L=b.querySelector('#thfL'); if(L&&!L.__thRO&&window.ResizeObserver){ L.__thRO=1; new ResizeObserver(()=>later()).observe(L); }   /* runs again once the page is on screen */
+    if(!col||!sub||!L||!L.offsetHeight) return;
+    const t0=col.offsetTop+sub.offsetTop+sub.offsetHeight+12, t1=col.offsetTop+L.offsetTop-12, av=t1-t0, v=Math.max(.2,Math.min(.82,av/700));
+    b.style.setProperty('--thk',v.toFixed(3)); b.style.setProperty('--thT',(t0+(av-700*v)/2).toFixed(0)+'px'); }
 
   /* Smart Hub live 3D view (#emuF): in pp, tell it to draw the Hub centred and full width (Modes), and at the top
      (Hardware / Specs) with the text in a grid below. Its messages carry a 'pre' geometry; we swap it for ours. */

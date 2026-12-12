@@ -29,8 +29,8 @@
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
   /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
-  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter', rec: 'Recorder' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true, rec: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -182,6 +182,8 @@
     fmThread: function (id) { var f = LOCAL.fm(); return Promise.resolve({ post: f.p.filter(function (x) { return x.id === id; })[0] || null, comments: f.c.filter(function (x) { return x.post === id; }), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
     /* personal contacts: this device's own copy is the store (connect/contacts.js), nothing to sync to */
     pcPull: function () { return Promise.resolve(null); }, pcPush: function () { return Promise.resolve(null); },
+    /* rep locations (nav/shpnav.js SHPWhere keeps them in shpd_where without a server) */
+    locs: function () { var m = get('where', {}) || {}; return Promise.resolve(Object.keys(m).map(function (k) { return Object.assign({ user_id: k }, m[k]); })); },
     fmPost: function (row) { var f = LOCAL.fm(); row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; row.comments = 0; f.p.push(row); put('fm', f); return Promise.resolve(row); },
     fmComment: function (row) { var f = LOCAL.fm(), po = f.p.filter(function (x) { return x.id === row.post; })[0]; if (!po) return Promise.reject(err('That post is gone'));
       row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; f.c.push(row); po.comments = (po.comments || 0) + 1; put('fm', f); return Promise.resolve(row); },
@@ -329,6 +331,7 @@
     fmThread: function (id) { return Promise.all([SB.rest('forum_posts?select=*&id=eq.' + (+id)), SB.rest('forum_comments?select=*&post=eq.' + (+id) + '&order=created_at.asc&limit=1000'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { post: (r[0] || [])[0] || null, comments: r[1] || [], votes: r[2] || [] }; }, SB.fmMissing); },
     /* personal contacts (personal_contacts, only your own rows): what changed on the server since t, and send this device's changes */
     pcPull: function (since) { return SB.rest('personal_contacts?select=*&order=synced_at.asc&limit=1000' + (since ? '&synced_at=gt.' + encodeURIComponent(since) : '')); },
+    locs: function () { return SB.rest('rep_locations?select=user_id,city,state,at'); },
     pcPush: function (rows) { return SB.rest('personal_contacts?on_conflict=id', { method: 'POST', body: rows, prefer: 'resolution=merge-duplicates,return=minimal' }); },
     fmPost: function (row) { return SB.rest('forum_posts', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
     fmComment: function (row) { return SB.rest('forum_comments', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
@@ -621,6 +624,10 @@
         .sort(function (a, b) { return b.t - a.t; }); }); },
     /* personal contacts (Contacts > Customers / Prospects / Recruits): rows as in personal_contacts (supabase.sql). null = no server
        to sync with (artifact, demo): the device's copy is all there is. Signed out: nothing. */
+    /* general locations (city, state, time) of the people this person may see on the Admin page, by id; {} when none
+       (rep_locations: the database only returns the rows a manager, admin or owner may read) */
+    locations: function () { if (!me || !me.access.caps.usage || !B().locs) return Promise.resolve({});
+      return B().locs().then(function (l) { var m = {}; (l || []).forEach(function (r) { if (r && r.user_id && (r.city || r.state)) m[r.user_id] = { city: r.city || '', state: r.state || '', at: r.at ? Date.parse(r.at) : null }; }); return m; }, function () { return {}; }); },
     contactsPull: function (since) { if (!me) return Promise.resolve(null); return B().pcPull ? B().pcPull(since || null) : Promise.resolve(null); },
     contactsPush: function (rows) { if (!me) return Promise.reject(err('Signed out')); if (!rows || !rows.length || !B().pcPush) return Promise.resolve(null);
       return B().pcPush(rows.map(function (r) { return { id: r.id, kind: r.kind, name: r.name || '', phone: r.phone || '', email: r.email || '', address: r.address || '', notes: r.notes || '',

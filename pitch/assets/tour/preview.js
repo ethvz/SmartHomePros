@@ -94,7 +94,12 @@ function lend(o) { if (o && ENV) o.traverse(x => { if (!x.isMesh) return; for (c
   LENT.set(m, [m.envMap, m.envMapIntensity]); if (!m.envMap) m.envMapIntensity = .7;   // (parts lit only by the house's room light get PreView's, as before)
   m.envMap = ENV; m.needsUpdate = true; } }); }
 function giveBack() { for (const [m, [t, i]] of LENT) if (m.envMap === ENV) { m.envMap = t; m.envMapIntensity = i; m.needsUpdate = true; } LENT.clear(); }
-function draw() { lend(P.model); R.render(scene, cam); }
+/* Object: the booth is drawn first as a flat picture behind everything, then the product on top with the depth cleared, so
+   however far it is pushed back or however small it is pinched it never slips behind the foam (lights and reflections unchanged) */
+function draw() { lend(P.model);
+  if (!booth || !booth.visible) { R.render(scene, cam); return; }
+  R.autoClear = false; R.clear(); holder.visible = false; R.render(scene, cam);
+  R.clearDepth(); holder.visible = true; booth.visible = false; R.render(scene, cam); booth.visible = true; R.autoClear = true; }
 cam.add(key, fill); scene.add(cam);   // the lights follow the iPad, like a photographer's light
 
 /* a soft contact shadow under floor products (AR) */
@@ -300,5 +305,12 @@ addEventListener('message', e => { const d = e.data; if (!d || !d.fpTourCtl) ret
   else if (d.fpTourCtl === 'pause') { hidden = true; if (on) camOff(); }
   else if (d.fpTourCtl === 'resume') { hidden = false; if (on) { window.__paused = true; if (mode === 'ar') { want = true; camOn(); } if (!raf) raf = requestAnimationFrame(loop); } } });
 document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) camOff(); else if (!hidden && mode === 'ar') camOn(); });
-T.pv = { setOn, pick, setMode, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
+/* (for tools/guards.py) push the product to m times its start distance, draw, and read the screen's colour at its middle */
+function probe(m) { const d = spawnDist() * m; P.pos.copy(cam.position).addScaledVector(fwd(), d); place();
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'), v = P.pos.clone().project(cam);
+  const X = Math.round((v.x + 1) / 2 * c.width) - 4, Y = Math.round((1 - v.y) / 2 * c.height) - 4;
+  const grab = () => { draw(); x.clearRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0); return [...x.getImageData(X, Y, 9, 9).data]; };
+  const a = grab(); P.model.visible = false; const b = grab(); P.model.visible = true; centre();
+  let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]); return diff / (a.length / 4); }   // 0 = the product is not on screen
+T.pv = { setOn, pick, setMode, probe, get model() { return P.model; }, /* (for tools/guards.py) */ get state() { return { on, mode, k: P.k, live: !!stream, motion, fov: cam.fov, P: { turn: +(P.q.angleTo(new THREE.Quaternion()) * 180 / Math.PI).toFixed(1), dist: +P.pos.distanceTo(cam.position).toFixed(3), wall: P.wall, pos: P.pos.toArray().map(v => +v.toFixed(3)), model: !!P.model } }; } };
 if (window.parent !== window) parent.postMessage({ fpTour: 'pvReady' }, '*');

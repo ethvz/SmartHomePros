@@ -3,9 +3,11 @@
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
+     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), rec (Recorder), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
+  { d: '2026-12-12', t: 'Team map', s: 'Admin dashboard > Map shows a dot at the city of each person you can see on People. Filter by Active now, Today, This week, This month or All time, and tap a dot to see who is there.', go: 'shp:map', lv: 1 },
+  { d: '2026-12-12', t: 'Recorder', s: 'Record a pitch or a recruiting call (ask first!), then listen back and read the transcript to coach yourself. Recordings stay on your device and only you can see them. On the side bar and the Dashboard.', go: 'shp:rec' },
   { d: '2026-12-11', t: 'Indoor Camera history', s: 'Indoor Camera Pro has a History section: the Pro side by side with the older Vivint Ping camera, from person detection to the smoke alarm listener.', go: 'pitch:icp/hist' },
   { d: '2026-12-11', t: 'Doorbell Camera history', s: 'Doorbell Camera Pro has a History section: the original Doorbell Camera, Pro Gen 1 and Pro Gen 2 side by side. Tap Compare to set Gen 2 against either one.', go: 'pitch:dbcp/hist' },
   { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
