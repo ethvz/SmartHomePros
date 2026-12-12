@@ -167,6 +167,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
   `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. Unseen entries
   count on the bell and the What's new pill until that pill is opened (`shpc_wnseen`; `shpc_wnnew` and the gear dot are gone).
+  Admins and owners swipe an entry left to delete it for everyone, like Mail (`wnSwipe` / `wnDel` in shp-poc.js, red Delete grows beside the row, Undo toast):
+  a hide, not an erase: its key `<d> <t>` goes in Supabase `wn_hidden` (everyone reads; only admin/owner add or remove, by RLS), cached in `shpd_wnhid`;
+  the 7 AM push skips hidden entries and any entry whose `f` or `go` is switched off for that person (`shp_feat_ok` / `shp_go_ok` mirror applyPerms / goOff: keep them in step).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
