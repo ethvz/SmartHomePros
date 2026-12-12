@@ -57,7 +57,7 @@
     var row = function (k, i, t, s) { return '<button type="button" data-cs="' + k + '"><span class="gi">' + i + '</span><span class="gt"><b>' + t + '</b><small>' + s + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; };
     b.addEventListener('click', function (e) {
       e.stopPropagation();
-      var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && m.team ? '?div=' + encodeURIComponent(m.team) : ''); WC = FEED.replace(/^https?:/, 'webcal:');
+      var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && (m.realTeam || m.team) ? '?div=' + encodeURIComponent(m.realTeam || m.team) : '');   /* (their own division: a calendar subscription outlives a division preview) */ WC = FEED.replace(/^https?:/, 'webcal:');
       var s = sheet('Subscribe', '<p class="pz-note" style="margin:0 4px 14px">Season dates, incentives, blitzes and pay dates in your own calendar. Anything added here shows there too.</p><div class="pz-gal">' +
         row('o365', ic('cal'), 'Outlook', 'Work or school account') + row('apple', ic('cal'), 'iPhone, iPad or Mac', 'Apple Calendar') + row('google', ic('cal'), 'Google Calendar', 'Gmail account') +
         row('outlook', ic('cal'), 'Outlook.com', 'Personal Microsoft account') + row('copy', ic('copy'), 'Copy link', 'For any other calendar app') + '</div>', 'sm');
@@ -1253,12 +1253,15 @@
       (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
-      '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
+      '</div>' + (ME.canDiv ? '<div class="pz-vas">' + (ME.canView ? '<div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
-        '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
+        '</div><div class="pz-lb pz-vdl">In the division</div>' : '<div class="pz-lb">View the app in the division</div>') + '<div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
+        D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="' + (ME.team === t.id) + '" data-vd="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') +
+        '</div><p class="pz-note">' + (ME.canView ? 'Only you can do this' : 'Only admins and owners can do this') + '. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
     var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
-    s.addEventListener('click', function (e) { var b = e.target.closest('[data-va]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
-      $$('[data-va]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); D.viewAs(b.dataset.va);
+    s.addEventListener('click', function (e) { var b = e.target.closest('[data-va],[data-vd]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
+      var k = b.dataset.va ? 'va' : 'vd'; $$('[data-' + k + ']', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+      if (k === 'va') D.viewAs(b.dataset.va); else D.viewDiv(b.dataset.vd);   /* (the division preview: what a division sees, this device only) */
       setTimeout(function () { try { (window.top || window).location.reload(); } catch (x) { location.reload(); } }, 250); });
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
@@ -1800,7 +1803,7 @@
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
-    if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
+    if (ME.viewAs || ME.viewDiv) setTimeout(function () { toast('Viewing as ' + [ME.viewAs ? ME.roleName : '', ME.viewDiv ? ME.teamName : ''].filter(Boolean).join(' · '), 'Back to me', function () { D.viewAs('owner'); D.viewDiv(null); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
