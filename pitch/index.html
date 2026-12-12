@@ -3913,7 +3913,7 @@ const ICHROWS=[['Video',['1080p HD with 2x HDR for truer color in bright and dar
    Footage = one still from each camera in the same room (Ethan, Dec 12 2026); the Pro's old .vivint mark is painted out and the
    current Vivint logo laid on top, nothing cropped. The Ping still keeps its own faint mark. */
 const ICH={hist:0};
-function icHist(){ const box=$('#icHist'); if(!box) return; const I=k=>`assets/hist/${k}.webp?v=1`, p=ICH.hist, p0=box.__p==null?p:box.__p;
+function icHist(){ const box=$('#icHist'); if(!box) return; const I=k=>`assets/hist/${k}.webp?v=2`, p=ICH.hist, p0=box.__p==null?p:box.__p;
   let h=`<div class="hh"><h2>Historical Comparison</h2>`+TOG('ihf',0,0,210,['Features','data-ihf="0"'],['Footage','data-ihf="1"'],p)+`</div><div class="hxs"><div class="hxp"><div class="hgrid ichg"><div></div>`+ICHCOLS.map(([k,n])=>`<div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div>`).join('');
   ICHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}">${t||HX}</div>`).join(''); });
   h+=`</div></div><div class="hxp"><div class="fgrid ichf">`+ICHCOLS.map(([k,n])=>`<div class="fcol"><div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div><img class="big" src="${I('icf'+k.slice(-1))}" alt="${n} footage"></div>`).join('')+`</div></div></div>`;
@@ -7663,7 +7663,7 @@ html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(
 #icHist .hc.p3{background:#3a3a3a!important}
 #icHist{overflow:hidden}#icHist .hxs{display:flex;align-items:flex-start;gap:var(--hxg,400px)}#icHist .hxp{flex:0 0 100%;min-width:0}
 .fgrid.ichf{grid-template-columns:repeat(2,1fr);gap:22px;margin-top:22px}
-.ichf .big{aspect-ratio:auto;height:auto;object-fit:contain}
+.ichf .big{aspect-ratio:1157/650;height:auto;object-fit:cover}
 #p-dbcp #dbHist .hc,#p-dbcp #dbHist .cpill{background:#262626!important}   /* (the doorbell page's darker mono tiles would set it apart from the Outdoor Camera's table) */
 #p-dbcp #dbHist .hc.p3,#p-dbcp #dbHist .cpill.on{background:#3a3a3a!important}
 /* Outdoor Camera highlights: list icons under the heading's edge */
