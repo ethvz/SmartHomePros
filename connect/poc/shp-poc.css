@@ -736,3 +736,5 @@ html body .pz-fl :is(input, textarea, select):focus { box-shadow: none !importan
 html.lt body .pz-fl :is(input, textarea, select):focus { background: rgba(14, 18, 22, .1) !important; }
 /* the social library's add tile: an outline only (its faint fill goes) */
 html body .soc-g .soc-add { background: transparent !important; }
+/* Admin > People: a rep's general location (city, state) and when it was last seen there */
+.pz-ainfo > span.pz-aloc small { margin-left: 2px; font-size: 12.5px; color: rgba(255,255,255,.45); }
