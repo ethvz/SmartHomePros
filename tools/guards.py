@@ -53,6 +53,24 @@ def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
 
 
 @guard('ipad ipad-portrait iphone duo')
+def smart_hub_modes_open_on_cameras_first(page):
+    """2026-12-12: Ethan asked for Cameras to be the first Smart Hub mode and the one Modes opens on (it was fifth, after Alarm, and
+    Disarmed opened). The menu must read Cameras, Disarmed, Armed Away, Panic, Alarm, Always On, Photo Frame, open on Cameras with
+    the 3D Hub showing Cameras, and each button must still open its own mode."""
+    pitch(page, 'hub/modes', 5000)
+    want = ['Cameras', 'Disarmed', 'Armed Away', 'Panic', 'Alarm', 'Always On', 'Photo Frame']
+    r = page.evaluate("""() => { const b = [...document.querySelectorAll('#hbModes .hbm')];
+      return { names: b.map(x => x.textContent.trim()), on: b.filter(x => x.classList.contains('on')).map(x => x.textContent.trim()),
+        m: HB.m, ids: b.map(x => +x.dataset.hbm) }; }""")
+    if r['names'] != want: return 'the Modes menu reads ' + ', '.join(r['names'])
+    if r['on'] != ['Cameras'] or r['m'] != 4: return 'Modes opened on ' + (', '.join(r['on']) or 'nothing') + ' instead of Cameras'
+    if r['ids'] != [4, 0, 1, 2, 3, 5, 6]: return 'a Modes button opens the wrong mode: ' + str(r['ids'])
+    return page.evaluate("""() => { const b = [...document.querySelectorAll('#hbModes .hbm')].find(x => x.textContent.trim() === 'Disarmed'); b.click();
+      const on = [...document.querySelectorAll('#hbModes .hbm.on')].map(x => x.textContent.trim());
+      return HB.m === 0 && on.join() === 'Disarmed' ? null : 'tapping Disarmed lit ' + on.join() + ' (mode ' + HB.m + ')'; }""")
+
+
+@guard('ipad ipad-portrait iphone duo')
 def smart_hub_reset_view_is_tappable_and_stays_on_modes(page):
     """2026-12-11: on Fast Pitch > Smart Hub Pro 2 > Modes, tapping Reset view (it shows after you turn the 3D Hub) jumped to the
     next section: the down arrow's invisible tap area reached over it, and on bigger iPads, iPhone and the Duo the Modes menu covered
