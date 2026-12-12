@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent / 'sweep'))
 import sweep
 from playwright.sync_api import sync_playwright
 
-SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True),
+SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
          'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
@@ -988,6 +988,19 @@ def every_menu_ends_with_the_app_version(page):
             if (q.top > r2.bottom + 1 && ox > 1 && v.parentNode.contains(e)) return 'something sits under the version line: ' + (e.textContent || '').trim().slice(0, 30); }
           return null; }""", want)
         if st: return name + ': ' + st
+    return None
+
+
+@guard('iphone iphone-landscape')
+def birdseye_button_is_fully_on_screen_on_iphones(page):
+    """2026-12-12: on an iPhone held sideways the Bird's-eye view button sat above the right end of the section menu, which runs
+    past the screen's edge, so the button was half off screen. It must be fully on screen, clear of the edge."""
+    pitch(page, 'ocp', 6000)
+    r = page.evaluate("""() => { const a = document.getElementById('fpTools'); if (!a || !a.classList.contains('on')) return null;
+        const b = a.firstChild.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom, innerWidth, innerHeight]; }""")
+    if not r: return "the Bird's-eye view button doesn't show on Outdoor Camera Pro"
+    l, rt, t, bt, W, H = r
+    if l < 4 or rt > W - 4 or t < 0 or bt > H: return "the Bird's-eye view button runs off the screen (%d..%d of %d px wide)" % (l, rt, W)
     return None
 
 
