@@ -1997,7 +1997,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 102;
+const TOURV = 103;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2956,7 +2956,34 @@ function capTextures(max0, maxLight = max0){ const seen = new Set();
             get(){ if(ver !== t.source.version){ ver = t.source.version; cache = small(); } return cache; } });
         } else { const c = small(); if(im.close) im.close(); t.image = c; }   // loaded images never change: swap once, free the big one
         t.needsUpdate = true; } catch(e){} } }); }
-Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+/* (crash report #37) Shape diet, run once everything is built and before anything is drawn. The product models (48 of the house's
+   65 MB of shapes on an iPhone) build many identical parts over and over (screws, LEDs, grilles: ~880 copies, ~20 MB): meshes whose
+   shapes are byte-for-byte the same now share one. Normals are packed from 32-bit floats into 8-bit (what glTF files use), a
+   quarter of the size; nothing changes them after this point. Looks the same; ?nodiet skips it for comparison. */
+function slimGeo(){
+  if(/[?&]nodiet\b/.test(location.search)) return { shared:0, packed:0 };
+  const arrs = g => { const out = []; for(const k of Object.keys(g.attributes).sort()){ const a = g.attributes[k]; if(a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute) return null;
+      out.push(k + ':' + a.itemSize + ':' + (a.normalized ? 1 : 0), a.array); } if(g.index) out.push('i', g.index.array); return out; };
+  const hashOf = list => { let h = 2166136261 >>> 0; for(const x of list){ if(typeof x === 'string'){ for(let i = 0; i < x.length; i++) h = Math.imul(h ^ x.charCodeAt(i), 16777619); continue; }
+      const u = x.byteLength % 4 ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : new Uint32Array(x.buffer, x.byteOffset, x.byteLength >> 2);
+      h = Math.imul(h ^ u.length, 16777619); for(let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return h >>> 0; };
+  const same = (a, b) => { if(a.length !== b.length) return false; for(let i = 0; i < a.length; i++){ const x = a[i], y = b[i]; if(typeof x === 'string'){ if(x !== y) return false; continue; }
+      if(x.constructor !== y.constructor || x.length !== y.length) return false; for(let j = 0; j < x.length; j++) if(x[j] !== y[j] && !(x[j] !== x[j] && y[j] !== y[j])) return false; } return true; };
+  const ok = g => g && g.isBufferGeometry && !g.isInstancedBufferGeometry && !Object.keys(g.morphAttributes).length;
+  const seen = new Map(), keep = new Map(); let shared = 0, packed = 0;
+  scene.traverse(o => { if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !ok(o.geometry)) return; const g = o.geometry;
+    if(!seen.has(g)){ const l = arrs(g); if(!l){ seen.set(g, g); return; }
+      const key = hashOf(l) + '|' + g.drawRange.start + ',' + g.drawRange.count + '|' + g.groups.map(q => q.start + ',' + q.count + ',' + q.materialIndex).join(';');
+      const bucket = keep.get(key) || []; let hit = null; for(const c of bucket) if(same(c.l, l)){ hit = c.g; break; }
+      if(hit){ seen.set(g, hit); shared++; } else { bucket.push({ g, l }); keep.set(key, bucket); seen.set(g, g); } }
+    const to = seen.get(g); if(to !== g){ o.geometry = to; } });
+  for(const [g, to] of seen) if(to !== g) g.dispose();
+  for(const g of new Set(seen.values())){ const n = g.attributes.normal; if(!n || n.isInterleavedBufferAttribute || !(n.array instanceof Float32Array) || n.itemSize !== 3) continue;
+    const a = n.array, q = new Int8Array(a.length); for(let i = 0; i < a.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round(a[i]*127)));
+    g.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); packed++; }
+  return { shared, packed }; }
+window.__slim = null;
+Promise.all([assetsReady, ...MODEL_P]).then(() => { try { window.__slim = slimGeo(); } catch(e){ console.warn('slim', e); } if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
