@@ -74,6 +74,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="stylesheet" href="connect/contacts.css?v=8">
 <link rel="stylesheet" href="connect/forum.css?v=6">
 <link rel="stylesheet" href="connect/doors.css?v=10">
+<link rel="stylesheet" href="connect/rec.css?v=1">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -2137,7 +2138,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=dbca30d3">
+<link rel="stylesheet" href="nav/shpnav.css?v=0a69843e">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=33">
 </head>
 <body>
@@ -2241,6 +2242,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   <section class="more" aria-label="More">
     <div class="in">
       <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
+      <div class="wg sec" data-k="rec" data-n="Recorder" id="secRec" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open the Recorder"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
         <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
@@ -3371,7 +3373,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 
   /* resize: tap the corner for a menu of sizes, or pull it; the widget snaps to whichever size is nearest the finger.
      The calendar also goes wide (8 x 4), on screens with room for it. */
-  function fits() { return Object.keys(SZ); }
+  function fits(el) { return Object.keys(SZ).filter(function (k) { return k !== 'xl' || !el || !!el.querySelector(':scope > .wx'); }); }   /* (Full size shows the widget's whole section: only widgets that have one, not the Recorder, which opens its own card) */
   var M = null;
   function closeSize() { if (!M) return; var m = M.box; M = null; m.classList.add('out'); setTimeout(function () { m.remove(); }, 200); }
   function sizeMenu(el) {
@@ -3463,7 +3465,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
-    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
+    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors' || k === 'rec') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
+    if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; }   /* the Recorder is its own card (connect/rec.js): it keeps recording when closed */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
@@ -3497,8 +3500,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum'; },
-    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'rec' || k === 'calls' || k === 'videos' || k === 'forum'; },
+    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; } if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
 })();
 </script>
@@ -3561,13 +3564,14 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=71" defer></script>
-<script src="connect/poc/shp-data.js?v=36" defer></script>
-<script src="connect/poc/shp-poc.js?v=57" defer></script>
+<script src="connect/whatsnew.js?v=72" defer></script>
+<script src="connect/poc/shp-data.js?v=37" defer></script>
+<script src="connect/poc/shp-poc.js?v=58" defer></script>
 <script src="connect/forum.js?v=7" defer></script>
 <script src="connect/doors.js?v=11" defer></script>
+<script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=dbca30d3" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=0a69843e" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

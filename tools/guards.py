@@ -158,6 +158,27 @@ def offline_helper_without_a_worker_is_no_crash(page):
 
 
 @guard()
+def recorder_asks_consent_before_the_microphone(page):
+    """2026-12-12 (new): the Recorder (connect/rec.js) must never open the microphone straight from a tap on Record. Every
+    recording starts from the consent pop-up (ask the other person first, training only, never post), and Cancel records nothing.
+    The card opens from the side bar / widget and has an X; recordings stay on the device (no network request carries audio)."""
+    page.add_init_script("""(() => { window.__gum = 0; const md = navigator.mediaDevices; if (md) md.getUserMedia = () => { window.__gum++; return Promise.reject(new DOMException('test', 'NotAllowedError')); }; })()""")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => window.SHPRec && SHPRec.open()"); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const o = document.querySelector('.rc-ov.on'); if (!o) return 'the Recorder card did not open';
+      if (!o.querySelector('.rc-x')) return 'the card has no X'; const b = o.querySelector('.rc-rec'); if (!b) return 'no Record button'; b.click(); return null; }""")
+    if r: return r
+    page.wait_for_timeout(500)
+    r = page.evaluate("""() => { const c = document.querySelector('.rc-cf.on'); if (!c) return 'Record did not show the consent pop-up';
+      const t = c.textContent; if (!/Ask first/.test(t) || !/Never post or share/.test(t) || !/everyone/.test(t)) return 'the pop-up lost its consent / privacy wording';
+      if (window.__gum) return 'the microphone was asked for before anyone agreed';
+      c.querySelector('.rc-no').click(); return null; }""")
+    if r: return r
+    page.wait_for_timeout(400)
+    return page.evaluate("() => window.__gum ? 'Cancel still opened the microphone' : SHPRec.state() !== 'idle' ? 'Cancel left a recording going' : document.querySelector('.rc-cf.on') ? 'the pop-up did not close' : null")
+
+
+@guard()
 def door_tracker_plus_minus_are_centred(page):
     """2026-12-11: on Ethan's iPad the - and + in the Door tracker's round buttons sat left of centre (grid centring alone did
     not hold in iPad Safari). Each round button must centre its icon with flex and an auto margin, and the icon must sit dead centre."""
