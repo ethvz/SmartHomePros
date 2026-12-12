@@ -38,6 +38,58 @@ $$ select role from public.profiles where id = auth.uid() and not disabled $$;
 create or replace function public.my_division() returns text language sql stable security definer set search_path = public as
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
 
+-- ---------- role tiers: the reporting tree (2026-12-12) ----------
+-- seniority as a number: rep 0, manager 1 (MGMT Group Leader), area director 2 (the group leader who runs the office),
+-- sr manager 3, regional 4, sr regional 5, partner 6, admin 7, owner 8
+-- (the levels above Manager are earned: not every organization has each one, so a Manager may report straight to a Regional)
+create or replace function public.role_rank(r text) returns int language sql immutable as
+$$ select case r when 'rep' then 0 when 'manager' then 1 when 'director' then 2 when 'srmanager' then 3 when 'regional' then 4 when 'srregional' then 5 when 'partner' then 6 when 'admin' then 7 when 'owner' then 8 end $$;
+-- is `target` somewhere under `boss` in the reporting tree? (walks up from target; at most 25 levels, so a bad loop can't hang)
+create or replace function public.shp_under(boss uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  with recursive up(id, depth) as (
+    select reports_to, 1 from public.profiles where id = target
+    union all
+    select p.reports_to, up.depth + 1 from public.profiles p join up on p.id = up.id where up.depth < 25 and p.reports_to is not null)
+  select boss is not null and target is not null and boss <> target and exists (select 1 from up where id = boss) $$;
+revoke all on function public.shp_under(uuid, uuid) from public, anon;
+grant execute on function public.shp_under(uuid, uuid) to authenticated;
+-- is `target` in the signed-in person's downline?
+create or replace function public.shp_in_downline(target uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select public.my_role() is not null and public.shp_under(auth.uid(), target) $$;
+revoke all on function public.shp_in_downline(uuid) from public, anon;
+grant execute on function public.shp_in_downline(uuid) to authenticated;
+
+-- who a leader looks after (step 2, 2026-12-12): their whole organization, every level under them (not just direct reports).
+-- Day one, before anyone reports to them, a leader keeps the old view: their division. Admins and owners see everyone.
+-- everyone under the signed-in person, at every level (walks down; at most 25 levels, so a bad loop can't hang)
+create or replace function public.shp_my_downline() returns setof uuid language sql stable security definer set search_path = public as $$
+  with recursive d(id, depth) as (
+    select id, 1 from public.profiles where reports_to = auth.uid()
+    union
+    select p.id, d.depth + 1 from public.profiles p join d on p.reports_to = d.id where d.depth < 25)
+  select distinct id from d where id is distinct from auth.uid() $$;
+revoke all on function public.shp_my_downline() from public, anon;
+grant execute on function public.shp_my_downline() to authenticated;
+-- everyone whose numbers the signed-in person may see (Insights, Shareable stats): themselves, plus admins and owners everyone,
+-- leaders their organization (or, while nobody reports to them yet, their division)
+create or replace function public.shp_seen_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div,
+                     exists (select 1 from public.profiles c where c.reports_to = auth.uid()) as has_org)
+  select p.id from public.profiles p, me where me.role in ('admin','owner')
+  union select auth.uid() from me where me.role is not null
+  union select x from public.shp_my_downline() x, me where me.role in ('manager','director','srmanager','regional','srregional','partner') and me.has_org
+  union select p.id from public.profiles p, me where me.role in ('manager','director','srmanager','regional','srregional','partner') and not me.has_org and p.division = me.div $$;
+revoke all on function public.shp_seen_ids() from public, anon;
+grant execute on function public.shp_seen_ids() to authenticated;
+-- may the signed-in person turn apps and Tools on or off for `target`? (owners: anyone, through the table as before)
+-- admins: anyone below admin; leaders: anyone in their organization below admin. Never their own. Role, Reports to and
+-- Remove access stay with owners.
+create or replace function public.shp_can_apps(target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(target is not null and target <> auth.uid() and exists (select 1 from public.profiles t where t.id = target and t.role not in ('admin','owner')
+    and (public.my_role() = 'admin' or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and public.shp_under(auth.uid(), target)))), false) $$;
+revoke all on function public.shp_can_apps(uuid) from public, anon;
+grant execute on function public.shp_can_apps(uuid) to authenticated;
+
 -- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep;
 -- Corporate sign-ups start with Fast Pitch only
 -- Vivint badge ID: asked at sign-up (accounts from before badge IDs add it once); not asked at sign-in
@@ -84,7 +136,8 @@ create trigger shp_work_email before insert or update of email on auth.users for
 create or replace function public.shp_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
-    new.role := old.role; new.apps := old.apps; new.disabled := old.disabled; new.reports_to := old.reports_to;
+    new.role := old.role; new.disabled := old.disabled; new.reports_to := old.reports_to;
+    if not public.shp_can_apps(new.id) then new.apps := old.apps; end if;
   end if;
   -- no loops: nobody reports to someone who is already under them
   if new.reports_to is distinct from old.reports_to and new.reports_to is not null and public.shp_under(new.id, new.reports_to) then new.reports_to := old.reports_to; end if;
@@ -102,6 +155,20 @@ begin
 end $$;
 drop trigger if exists shp_guard on public.profiles;
 create trigger shp_guard before update on public.profiles for each row execute function public.shp_guard();
+
+-- turn apps / Tools on or off for someone (leaders: their organization; admins: anyone below admin). Only the app and Tool
+-- keys change, never anything else on the row.
+create or replace function public.shp_set_apps(target uuid, p_apps jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare a jsonb;
+begin
+  if not public.shp_can_apps(target) then raise exception 'Not allowed' using errcode = '42501'; end if;
+  update public.profiles set apps = apps || coalesce((select jsonb_object_agg(key, value) from jsonb_each(coalesce(p_apps, '{}'::jsonb))
+      where key in ('home','pitch','recruit','pulse','book','cal','calls','forum','doors','rec') and jsonb_typeof(value) = 'boolean'), '{}'::jsonb)
+    where id = target returning apps into a;
+  return a;
+end $$;
+revoke all on function public.shp_set_apps(uuid, jsonb) from public, anon;
+grant execute on function public.shp_set_apps(uuid, jsonb) to authenticated;
 
 drop policy if exists "read profiles" on public.profiles;
 create policy "read profiles" on public.profiles for select to authenticated
@@ -209,13 +276,13 @@ end $$;
 drop trigger if exists shp_usage_seen on public.usage;
 create trigger shp_usage_seen after insert on public.usage for each row execute function public.shp_usage_seen();
 
--- last 30 days, counted per person, day and app: admins and the owner see everyone, managers their division, others themselves
+-- last 30 days, counted per person, day and app: admins and the owner see everyone, leaders their organization, others themselves
 create or replace function public.usage_summary() returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('u', x.user_id, 'd', x.day, 'a', x.a, 'n', x.n)), '[]'::jsonb) from (
     select u.user_id, (u.t at time zone 'America/Denver')::date as day, u.a, count(*)::int as n
     from public.usage u join public.profiles p on p.id = u.user_id
     where u.t > now() - interval '31 days'
-      and (public.my_role() in ('admin','owner') or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and p.division = public.my_division()) or u.user_id = auth.uid())
+      and u.user_id in (select public.shp_seen_ids())
     group by 1, 2, 3) x $$;
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
@@ -272,12 +339,12 @@ end $$;
 revoke all on function public.shp_track(jsonb, text) from public, anon;
 grant execute on function public.shp_track(jsonb, text) to authenticated;
 
--- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, managers their division,
+-- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, leaders their organization,
 -- everyone else only themselves. Per person: time today, this week (from Monday) and all time.
 create or replace function public.shp_insights(p_days int default 7) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
   v as (select u.* from public.usage_daily u join public.profiles p on p.id = u.user_id, me
-        where me.role is not null and (me.role in ('admin','owner') or (me.role in ('manager','director','srmanager','regional','srregional','partner') and p.division = me.div) or u.user_id = auth.uid())),
+        where me.role is not null and u.user_id in (select public.shp_seen_ids())),
   r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)))
   select jsonb_build_object(
     'users', (select coalesce(jsonb_agg(x), '[]') from (select v.user_id as u,
@@ -339,11 +406,11 @@ revoke all on public.social_shares from anon;
 drop policy if exists "log shares" on public.social_shares;
 create policy "log shares" on public.social_shares for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
 grant insert on public.social_shares to authenticated;
--- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, managers: their division)
+-- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, leaders: their organization)
 create or replace function public.shp_social_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div),
   s as (select x.*, p.name from public.social_shares x join public.profiles p on p.id = x.user_id, me
-        where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
+        where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and x.user_id in (select public.shp_seen_ids())
           and x.at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))))
   select coalesce(jsonb_agg(y order by y.shares desc, y.total desc), '[]'::jsonb) from (
     select s.k, max(s.lib) as lib, max(s.th) as th, max(s.cap) as cap, count(*) filter (where act = 'share') as shares,
@@ -363,7 +430,8 @@ alter table public.profiles add constraint profiles_avatar_len check (length(ava
 alter table public.profiles add column if not exists avatar_v text generated always as (case when avatar = '' then '' else left(md5(avatar), 12) end) stored;
 drop view if exists public.people;   -- (a view can't swap a column: avatar -> avatar_v)
 create view public.people as
-  select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to from public.profiles
+  select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to,
+    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;
@@ -797,32 +865,13 @@ create policy "own location" on public.rep_locations for all to authenticated
 -- (security definer: a manager can't read other people's profiles directly)
 create or replace function public.shp_leads(target uuid) returns boolean language sql stable security definer set search_path = public as
 $$ select coalesce(public.my_role() in ('admin','owner'), false)
-     or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and exists (select 1 from public.profiles p where p.id = target and p.role = 'rep' and not p.disabled and p.division = public.my_division())) $$;
+     or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and target <> auth.uid() and exists (select 1 from public.profiles p where p.id = target and not p.disabled
+       and (public.shp_under(auth.uid(), target)
+         or (p.role = 'rep' and p.division = public.my_division() and not exists (select 1 from public.profiles c where c.reports_to = auth.uid()))))) $$;
 revoke all on function public.shp_leads(uuid) from public, anon;
 grant execute on function public.shp_leads(uuid) to authenticated;
 drop policy if exists "leaders read locations" on public.rep_locations;
 create policy "leaders read locations" on public.rep_locations for select to authenticated using (public.shp_leads(user_id));
-
--- ---------- role tiers: the reporting tree (2026-12-12) ----------
--- seniority as a number: rep 0, manager 1 (MGMT Group Leader), area director 2 (the group leader who runs the office),
--- sr manager 3, regional 4, sr regional 5, partner 6, admin 7, owner 8
--- (the levels above Manager are earned: not every organization has each one, so a Manager may report straight to a Regional)
-create or replace function public.role_rank(r text) returns int language sql immutable as
-$$ select case r when 'rep' then 0 when 'manager' then 1 when 'director' then 2 when 'srmanager' then 3 when 'regional' then 4 when 'srregional' then 5 when 'partner' then 6 when 'admin' then 7 when 'owner' then 8 end $$;
--- is `target` somewhere under `boss` in the reporting tree? (walks up from target; at most 25 levels, so a bad loop can't hang)
-create or replace function public.shp_under(boss uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
-  with recursive up(id, depth) as (
-    select reports_to, 1 from public.profiles where id = target
-    union all
-    select p.reports_to, up.depth + 1 from public.profiles p join up on p.id = up.id where up.depth < 25 and p.reports_to is not null)
-  select boss is not null and target is not null and boss <> target and exists (select 1 from up where id = boss) $$;
-revoke all on function public.shp_under(uuid, uuid) from public, anon;
-grant execute on function public.shp_under(uuid, uuid) to authenticated;
--- is `target` in the signed-in person's downline?
-create or replace function public.shp_in_downline(target uuid) returns boolean language sql stable security definer set search_path = public as
-$$ select public.my_role() is not null and public.shp_under(auth.uid(), target) $$;
-revoke all on function public.shp_in_downline(uuid) from public, anon;
-grant execute on function public.shp_in_downline(uuid) to authenticated;
 
 -- ---------- push notifications (Forum: on the lock screen even with the app closed; connect/push.js, supabase/functions/shp-push) ----------
 -- A device that turns notifications on saves its Web Push subscription here (one row per device, the newest sign-in on it owns it).

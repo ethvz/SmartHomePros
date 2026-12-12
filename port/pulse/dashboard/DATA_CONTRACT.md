@@ -25,8 +25,9 @@ e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 Seniority: rep < manager < director < srmanager < regional < srregional < partner < admin < owner (Fast Recruit's path to
 progression). The levels above manager are earned, so not every organization has each one: a manager may report
 straight to a regional, a regional straight to a partner. "Level" is what the role may do: every rank from manager to
-partner is a leader (level 1). Today a leader looks after the reps of their own division; the next step scopes every
-leader to their **downline** (everyone under them in `reports_to`, at every level) instead.
+partner is a leader (level 1). A leader looks after their whole **organization**: everyone under them in `reports_to`, at
+every level, not just the people who report to them directly. A leader nobody reports to yet keeps the day-one view: their
+own division (reps only on the People list and Map). Call this set "who I see" below.
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
 
@@ -69,7 +70,8 @@ owner and is never disabled.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.
-- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to`, with no email or phone.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps`, with no email or phone.
+  `apps` is filled in only for people in the caller's organization (everyone under them in `reports_to`); for anyone else it is `null`.
 - Ordered by name.
 
 **`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:
@@ -77,8 +79,8 @@ owner and is never disabled.
   always change it.
 - `role` from the page is an **override**, set by an owner in Admin: save it in `role_override` (or clear it when it
   matches the Vivint role), and return the effective role (see below). `division` is never written from the page.
-- Only an owner changes `role`, `apps` or `disabled`, and never on their own row. Otherwise those keys silently keep
-  their old value.
+- Only an owner changes `role`, `apps` or `disabled` here, and never on their own row. Otherwise those keys silently keep
+  their old value. (Leaders and admins change `apps` through `setApps` below.)
 - If the founding owner's row (`role = 'owner'` and `promoted = false`) is changed, it stays `role = 'owner'` and
   `disabled = false`.
 - `promoted` is `true` when an owner makes someone else owner.
@@ -91,8 +93,15 @@ owner and is never disabled.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
   It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
-  (Door counter), `rec` (Recorder). An owner sets them per person in Admin > People > Tools; a Tool that is off leaves that person's side bar,
+  (Door counter), `rec` (Recorder). An owner sets them per person in Admin > People > Apps and Tools (leaders and admins too, through `setApps`); a Tool that is off leaves that person's side bar,
   menus, Dashboard widgets, search and Forum notifications. In Pulse these could come from Vivint role data instead.
+
+**`setApps(id, apps)` → the person's new `apps` object.** Leaders and admins turn apps and Tools on or off:
+- Allowed when the caller is an admin and the person is below admin, or the caller is a leader (manager to partner) and the
+  person is in their organization (under them in `reports_to`, at any level) and below admin. Never your own row.
+  Otherwise reject with `Not allowed`. (Owners use `update`.)
+- Only the keys `home pitch recruit pulse book cal calls forum doors rec` with `true`/`false` values change; merge them into
+  the saved `apps` and ignore anything else. Nothing else on the row changes. Role, Reports to and Remove access stay owner-only.
 
 **Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
 `setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
@@ -154,7 +163,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - It never rejects.
 
 **`socStats(days)`**
-- Managers (their division), admins and owners (everyone); everyone else gets `[]`.
+- Leaders (who they see: their organization, or their division until anyone reports to them), admins and owners (everyone); everyone else gets `[]`.
 - Covers the last `days` days and returns one object per `k`:
   - `{ k, lib, th, cap, shares, saves, copies, total, last, who }`
   - `who` is `[{ u, name, sh, n, last }]`.
@@ -170,7 +179,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 **`usageRows()`**
 - Covers the last 31 days, grouped by user, day (America/Denver) and `a`.
 - Returns `[{ u: user_id, d: 'YYYY-MM-DD', a, n: count }]`.
-- Admins and owners see everyone; managers their division; everyone else only themself.
+- Admins and owners see everyone; leaders who they see (their organization, or their division until anyone reports to them); everyone else only themself.
 
 **`track(rows, batch)`**
 - Records app time and sections into `usage_daily`, a running total per `(user_id, day, app, kind, k)`.
@@ -185,7 +194,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - If any `time` row with `ms > 0` is for today or yesterday, set `profiles.last_seen = now()`.
 
 **`insights(days)` → one object**
-- Visibility: admins and owners see everyone; managers their division; everyone else only themself.
+- Visibility: admins and owners see everyone; leaders their organization (or their division until anyone reports to them); everyone else only themself.
 - "Today" is America/Denver; the range is the last `days` days (1–365).
 - Every list is a JSON array:
   - `users`: `[{ u, today, week, total, rng, rdays, first, days30, sess30, apps: {app: ms}, last }]`, from `kind='time'`
@@ -358,8 +367,8 @@ number of users; company-wide, point it at a Vivint geocoder instead (`connect/c
 A rep's general location: `user_id`, `city`, `state` (2 letters), `at` (server time). The device matches its own Location
 fix to the nearest US city of 15,000+ people (`connect/cities.json`) and sends only city and state; coordinates never leave
 the device. It sends only when the app already has the Location permission, and removes the row when the rep turns off
-Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, managers for their division's reps,
-admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
+Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, leaders for everyone in their organization
+(or their division's reps until anyone reports to them), admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
 
 - `SHPBackend.whereSet(row)`: `{ city, state }` upserts the signed-in person's row; `null` deletes it. Resolve when done.
 - `locs()` (on the object `SHPData` uses as its backend): rows `{ user_id, city, state, at }` this person may read.

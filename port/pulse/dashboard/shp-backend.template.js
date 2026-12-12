@@ -43,7 +43,8 @@
        Resolve null only if this person must not use the Dashboard at all. A row with disabled=true is shown "removed". */
     restore: function () { return call('restore'); },
     /* rows(): admins and owners get every profiles row (all columns); everyone else gets the people view:
-       [{ id, name, division, role, disabled, last_seen, avatar, created_at }] ordered by name */
+       [{ id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps }] ordered by name
+       (apps only for people in the caller's organization, else null) */
     rows: function () { return call('rows'); },
     /* update(id, patch): change one profile; resolve the updated row. patch keys can be: name, phone, badge, avatar,
        watch, role, apps, disabled. Server rules (enforce them, silently keeping the old value when not allowed):
@@ -53,6 +54,9 @@
          records in Pulse (DATA_CONTRACT.md, "Roles and divisions come from Vivint"); division is never written from here;
        - email, created_at, last_seen are never written from here. Reject 'Not allowed' if the row is not theirs and they are not an owner. */
     update: function (id, patch) { return call('update', { id: id, patch: patch }); },
+    /* setApps(id, apps): a leader (for their organization) or an admin turns apps and Tools on or off; resolve the new apps
+       object. Rules in DATA_CONTRACT.md ("setApps"); reject 'Not allowed' otherwise */
+    setApps: function (id, apps) { return call('setApps', { id: id, apps: apps }); },
     signOut: function () { return Promise.resolve(); },   /* Pulse owns sign-out */
 
     /* not used inside Pulse (sign-in is Pulse's): keep these exactly as they are */
