@@ -561,6 +561,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
   html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] > div[style*="margin-top: 16px"] { flex: 1; display: flex; flex-direction: column; }
   html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] > div[style*="margin-top: 16px"] > div { flex: 1 1 0; height: auto !important; min-height: 50px; }
+  /* 3 Year Plan with the Recruiter override row (html.frrc): one more row, so on iPads every row is 1px shorter and the table starts 4px higher */
+  html.frrc:not(.pph) #sec-three-year-plan :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 28px !important; }
+  html.frrc:not(.pph) #sec-three-year-plan [data-name="Glass card"] > div:first-child { top: 16px !important; bottom: 16px !important; }
   /* iPhone upright, 3 Year Plan: the table fills its tile — slim row titles that stay put, three years across with no gap at
      the right, more years scroll sideways inside the tile; the rows share out the height */
   html.pph #sec-three-year-plan [data-name="Row labels"] { width: 150px !important; padding-left: 10px !important; display: flex; flex-direction: column; }
@@ -591,6 +594,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] { height: 40px !important; }
   html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] { height: 54px !important; }
   html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span { font-size: 21px !important; }
+  html.pph #sec-override-calculator [data-name="Recruiter levels"] div[style*="padding: 0 14px"][style*="height: 40px"] { height: 40px !important; }   /* six recruiter pay levels: shorter rows so the comparison stays inside its tile */
   html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span > span { font-size: inherit !important; padding: 3px 6px !important; }
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] > span > div { font-size: 13px !important; letter-spacing: .1em !important; line-height: 16px !important; }
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > div:first-child[style*="color: #05E5AF"] { font-size: 16px !important; }   /* (the green label is always the row's first child; a :has() on a style attribute here restyled the whole page on every scroll frame) */
@@ -1538,8 +1542,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=3171e8ce">
-<script src="../nav/shpnav.js?v=3171e8ce" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=4430ded1">
+<script src="../nav/shpnav.js?v=4430ded1" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -1951,6 +1955,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const STD = SOONOFF || OFFS.size > 0;
   const PHKEEP = SOONOFF || !OFFS.size;   // (someone who may see coming-soon sections but has a section turned off: those show as normal sections)
   if (STD) document.documentElement.classList.add('std');
+  // Recruiter override (2027 Evolution pay scale, Opportunity > Override Calculator and 3 Year Plan): the Dashboard's Admin > Permissions
+  // switch 'rcalc' (shp_gate.apps) decides; without that switch, Evolution reps, admins and owners only (shp_gate.div / role)
+  try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'), sw = g && g.apps ? g.apps.rcalc : undefined;
+    if (g && (sw === true || (sw !== false && (g.role === 'admin' || g.role === 'owner' || g.div === 'evolution')))) document.documentElement.classList.add('frrc'); } catch (e) {}
   const PHS = new Set(); let phSt = null;
   function phAdd(sid) { if (!sid || PHS.has(sid)) return; PHS.add(sid);
     if (!phSt) { phSt = document.createElement('style'); phSt.id = 'phSecs'; document.head.appendChild(phSt); }

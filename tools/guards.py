@@ -445,6 +445,26 @@ def door_counter_minus_resize_and_edges(page):
     return page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'the − on the tile did not tuck it into the right edge'")
 
 
+@guard()
+def door_counter_shrink_is_smooth(page):
+    """2026-12-12 (Ethan, screen recording: "the minimize animation is clunky and stutters"): the shrink from the open Door counter to
+    the tile may animate only transform and opacity (iOS runs those on the GPU; a border radius or size animation runs on the main
+    thread and stutters), the card must shrink evenly (no squashed scale(x, y)), and the tile has no frosted blur while it morphs."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const before = new Set(document.getAnimations()); document.querySelector('.wov.on .dt-min').click();
+      const c = document.querySelector('.wov .wp'), p = document.querySelector('.shpn-dpill'); if (!p) return 'no tile after the shrink';
+      const ok = new Set(['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset']);
+      const mine = document.getAnimations().filter(a => !before.has(a) && a.effect && (a.effect.target === c || a.effect.target === p));
+      if (mine.filter(a => a.effect.target === c).length === 0 || mine.filter(a => a.effect.target === p).length === 0) return 'the card and the tile should both animate';
+      for (const a of mine) for (const k of a.effect.getKeyframes()) for (const n of Object.keys(k)) {
+        if (!ok.has(n)) return 'the shrink animates ' + n + ' (only transform and opacity run smoothly on iOS)';
+        if (n === 'transform') { const m = /scale\(([-\d.e]+)\s*,\s*([-\d.e]+)\)/.exec(k[n]); if (m && Math.abs(+m[1] - +m[2]) > 0.001) return 'the card is squashed while it shrinks: ' + k[n]; } }
+      const bf = getComputedStyle(p).webkitBackdropFilter || getComputedStyle(p).backdropFilter;
+      if (bf && bf !== 'none') return 'the tile keeps its frosted blur while it morphs (' + bf + ')';
+      return null; }""")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -1323,6 +1343,36 @@ def profile_photos_download_only_once(page):
         if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
         if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
         if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
+    return None
+
+
+@guard('ipad ipad-portrait iphone duo-up')
+def recruiter_override_only_for_evolution_admins_owners(page):
+    """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
+    Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
+    (shp_gate.div / role, html.frrc; Admin > Permissions switch shp_gate.apps.rcalc wins when it is set). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
+    FP+ and a $100 MGMT override it is $12,000, 40% of that $30,000 pool, and every number stays inside its tile."""
+    def open_as(gate, where):
+        page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
+        page.evaluate("(g) => { localStorage.setItem('shp_gate', g); localStorage.removeItem('fr_lastpos'); sessionStorage.clear(); }", gate)
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + where); page.wait_for_timeout(4500)
+    js = """(sid) => { const s = document.querySelector(sid); if (!s) return null; const vis = e => !!e && e.getClientRects().length > 0;
+      const t = [...s.querySelectorAll('button')].find(b => b.textContent.trim() === 'Recruiter'), row = s.querySelector('[data-name="Recruiter override row"]');
+      let out = 0; s.querySelectorAll('[data-name="Glass card"]').forEach(c => { const cb = c.getBoundingClientRect(); if (!cb.height) return;
+        c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > cb.bottom + 2) out = (e.textContent || e.tagName).trim().slice(0, 40) + ' ' + Math.round(r.bottom - cb.bottom) + 'px'; }); });
+      return { tab: vis(t), row: vis(row), out, txt: s.innerText.replace(/\\s+/g, ' ') }; }"""
+    for gate, ok in (('{"u":"t","role":"rep","div":"puma"}', False), ('{"u":"t","role":"manager","div":"triumph"}', False),
+                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True),
+                     ('{"u":"t","role":"rep","div":"evolution","apps":{"rcalc":false}}', False), ('{"u":"t","role":"rep","div":"puma","apps":{"rcalc":true}}', True)):   # (Admin > Permissions switch rcalc wins)
+        open_as(gate, 'override-calculator'); r = page.evaluate(js, '#sec-override-calculator')
+        if not r: return 'the Override Calculator did not open'
+        if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the Recruiter tiles for %s (%s)' % (gate, r['out'])   # (MGMT view: Duo upright had a 2px overhang before this)
+        if ok and ('$12,000' not in r['txt'] or '40%' not in r['txt']): return 'the recruiter override at 300 FP+ / 125 personal / $100 is not $12,000 (40% of the pool)'
+        open_as(gate, '3-year-plan'); r = page.evaluate(js, '#sec-three-year-plan')
+        if not r or not page.evaluate("() => !!document.querySelector('#sec-three-year-plan [data-name=\"Plan year\"]')"): return 'the 3 Year Plan did not open'
+        if r['row'] != ok: return 'the 3 Year Plan Recruiter override row is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the 3 Year Plan tile for %s (%s)' % (gate, r['out'])
     return None
 
 
