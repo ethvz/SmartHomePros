@@ -1448,13 +1448,14 @@
   }
 
   /* ---------- push notifications: offered once per device in the Home Screen app (iOS only asks for permission after a tap).
-     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch. ---------- */
+     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch
+     (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'New questions', 'Jump in while a question is fresh.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies, upvotes, new questions', 'When someone replies to you, upvotes what you wrote or asks something.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
-      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings &gt; Forum notifications.</p>' +
+      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +
       '<button type="button" class="pz-go2" data-pn="go">Turn on</button><button type="button" class="pz-lnk" data-pn="later">Not now</button></div>', 'sm a2hs');
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pn]'); if (!b) return; D.track('pushask:' + b.dataset.pn); closeSheet(s);
@@ -1734,7 +1735,7 @@
   }
 
   /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
-     a tap goes straight to the place. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
+     a tap goes straight to the place; each day is its own card, dated on its first row only. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
      and on the pill until the pill is opened. ---------- */
   function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div); }); }   /* div: only that division (admins and up see all) */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
@@ -1745,8 +1746,9 @@
   function paintWn() {
     var box = $('.annx .wnp'); if (!box) return;
     var l = wnList(), k = wnNew();
-    box.innerHTML = '<div class="grp wng">' + l.map(function (w, i) {
-      return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + '</div>';
+    /* one card per day, the date on its first row only */
+    box.innerHTML = l.map(function (w, i) { var first = !i || l[i - 1].d !== w.d;
+      return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + (l.length ? '</div>' : '');
     box._l = l;
   }
   function wnCount() { if (window.__annUnread) __annUnread(); }
@@ -1782,9 +1784,18 @@
     ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); } else if (on) { on = false; paintWn(); } });
     new MutationObserver(function () { if (!ax.classList.contains('on') && on) { on = false; paintWn(); } }).observe(ax, { attributes: true, attributeFilter: ['class'] });
     if (st) {
-      st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>';
-      st.addEventListener('click', function (e) { if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
+      st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>' + wnPushRow();
+      st.addEventListener('click', function (e) {
+        var sw = e.target.closest('[data-wnpush]'); if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; ls('shpc_wnpush', on ? null : '0'); sw.setAttribute('aria-checked', String(on)); D.track('wnpush:' + (on ? 'on' : 'off')); return; }
+        if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
+      addEventListener('storage', function (e) { if (e.key === 'shpc_wnpush') { var b = st.querySelector('[data-wnpush]'); if (b) b.setAttribute('aria-checked', String(ls('shpc_wnpush') !== '0')); } });   /* (the account's copy arriving) */
     }
+  }
+  /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
+     supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
+     it reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js). */
+  function wnPushRow() {
+    return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
   /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
@@ -1793,7 +1804,7 @@
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
-    if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
+    if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
     if (p === 'rec' && EMB) { try { parent.postMessage({ shp: 'rec-open' }, location.origin); } catch (e) {} var rx = $('.annx.on .x'); if (rx) rx.click(); return; }   /* (the Recorder lives in the app's own window: connect/rec.js) */
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
