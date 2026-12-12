@@ -1054,3 +1054,6 @@ html.shpn-hold.shpn-pitch #vrBg,
 html.shpn-hold .shpn-emb,
 html.shpn-hold .shpn-peek { bottom: calc(100dvh - var(--shpn-vh)) !important; }
 html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; width: var(--shpn-vw) !important; height: var(--shpn-vh) !important; overflow: hidden !important; }
+
+/* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
+html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }

@@ -234,3 +234,6 @@ html.lt .fm-n1 { color: rgba(14,18,22,.8); } html.lt .fm-n1 b { color: #0e1216; 
 .fm-vr.fm-sk { cursor: default; flex-direction: row; padding: 6px 8px; } .fm-vr.fm-sk i { display: block; height: 14px; border-radius: 7px; }
 .fm-ve { padding: 26px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--f2); text-align: center; }
 .fm-ve svg { width: 30px; height: 30px; fill: none; stroke: var(--f3); stroke-width: 1.7; stroke-linejoin: round; } .fm-ve b { font-size: 16px; font-weight: 600; } .fm-ve small { font-size: 13.5px; color: var(--f3); }
+
+/* Permissions > Forum > Post and comment switched off for this person: reading only */
+.fm.fm-nopost .fm-new, .fm.fm-nopost .fm-first, .fm.fm-nopost .fm-cmp, .fm.fm-nopost .fm-re, .fm.fm-nopost .fm-thread .fm-cm { display: none !important; }

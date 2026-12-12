@@ -92,7 +92,7 @@
     calDel: function (id) { return call('calDel', { id: id }); },
 
     /* ---------------- 9. permissions (Admin > Permissions, DATA_CONTRACT.md section 9) ---------------- */
-    /* perms(): every perm_rules row { feature, scope, allowed, updated_at, updated_by }; everyone signed in reads them */
+    /* perms(): perm_rules rows { feature, scope, allowed, updated_at, updated_by }: every role:/div: row, and user:<id> rows only the person's own (admins and owners: all) */
     perms: function () { return call('perms'); },
     /* permSet(feature, scope, on): true/false upserts, null deletes; owners only (server-enforced) */
     permSet: function (f, scope, on) { return call('permSet', { feature: f, scope: scope, on: on }); },
