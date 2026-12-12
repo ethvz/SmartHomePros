@@ -1724,7 +1724,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const wasStk = stk; stk = STACK && PHONE && portrait;
     const nh = stk ? Math.max(1024, Math.round(W / ar)) : PORTRAIT && portrait ? Math.max(1024, Math.round(W / ar)) : (!portrait && ar < W / 1024 ? Math.round(W / ar) : 1024);
     FW = !portrait && ar > W / 1024 ? Math.round(1024 * ar) : W; upright = portrait;
-    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0]; });
+    const saved = [...frame.querySelectorAll('.layer')].map(l => { const sc = scrollerOf(l); return [l, sc, sc ? vScroll(sc) : 0, sc && sc.__springTgt != null ? vScroll(sc, sc.__springTgt) : null]; });   // (and where a gliding jump is headed, in the same page units)
     H = nh;
     scale = Math.min(vw / FW, vh / H);
     EDT = edge && safeTop ? Math.round(safeTop / scale) : 0; frame.style.setProperty('--edgeT', EDT + 'px');   // (upright iPhone: each section's content starts below the clock, its photo runs to the top)
@@ -1748,7 +1748,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (relayout) frame.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
-    if (relayout) saved.forEach(([l, sc, v]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });
+    if (relayout) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
     viewport.style.width = Math.round(FW * scale) + 'px';
     viewport.style.height = Math.round(H * scale) + 'px';
     // The page is designed 1466 wide and shrunk to the screen. Shrunk with zoom it is drawn at its size on screen; shrunk with
@@ -2100,10 +2100,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // everything already on screen is then shown, exactly as in landscape.
   // Custom flow with sections in your own order: they're shown in that order, but the page's code still sees them in
   // their original order (its backgrounds, animations and side menu all depend on it). sc.__fperm maps between the two.
-  function vScroll(sc) { const v = vScroll0(sc), m = sc.__fperm; if (!m) return v; const x = m.find(q => v < q.vt + q.h) || m[m.length - 1]; return x.nt + Math.min(x.h, Math.max(0, v - x.vt)); }
+  function vScroll(sc, y) { const v = vScroll0(sc, y), m = sc.__fperm; if (!m) return v; const x = m.find(q => v < q.vt + q.h) || m[m.length - 1]; return x.nt + Math.min(x.h, Math.max(0, v - x.vt)); }
   function rScroll(sc, n) { const m = sc.__fperm; if (m) { const x = m.find(q => q.h && n >= q.nt && n < q.nt + q.h) || m.find(q => n <= q.nt) || m[m.length - 1]; n = x.vt + Math.min(x.h, Math.max(0, n - x.nt)); } return rScroll0(sc, n); }
-  function vScroll0(sc) {
-    const y = sc.scrollTop; if (H === 1024 || stk) return y;
+  function vScroll0(sc, y0) {
+    const y = y0 == null ? sc.scrollTop : y0; if (H === 1024 || stk) return y;
     const m = secMap(sc); if (!m.length) return y;
     return Math.max(0, posP(m, y + H) - 1024);
   }
@@ -5508,19 +5508,20 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
     let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let lastZ = null, relT = 0;
-    const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
+    const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
       stopSpring(); springing = true;
       // kill native momentum (iOS) before driving the scroll ourselves
       sc.style.overflowY = 'hidden'; sc.style.scrollBehavior = 'auto';
       let x = sc.scrollTop - to, v = Math.max(-1.1, Math.min(1.1, v0 || 0)) * 1000, t0 = performance.now();   // capped carry-over speed: no big overshoot
+      sc.__springTgt = to; sc.__retarget = nt => { to = nt; sc.__springTgt = nt; x = sc.scrollTop - nt; };   // (the page re-sized mid-glide: same section, new pixels)
       const K = 300, C = 32; // stiffness / damping: quick, settles with no visible bounce
       const step = now => {
         const dt = Math.min(0.032, (now - t0) / 1000); t0 = now;
         const a = -K * x - C * v; v += a * dt; const x0 = x; x += v * dt;
         if (x0 !== 0 && Math.sign(x) !== Math.sign(x0)) { x = 0; v = 0; }   // (never past the section edge: a flick's carry-over used to swing the page past it and back)
         sc.scrollTop = to + x;
-        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; landed = to; landT = performance.now(); return; }
+        if (Math.abs(x) < Math.max(0.5, tol() * 0.4) && Math.abs(v) < 8) { sc.scrollTop = to; sc.style.overflowY = ''; sc.style.scrollBehavior = ''; springing = false; anim = 0; sc.__springTgt = null; sc.__retarget = null; landed = to; landT = performance.now(); return; }
         anim = requestAnimationFrame(step);
       };
       // (scrolling stays locked until the spring lands, so leftover momentum can't push it past the section edge afterwards)
