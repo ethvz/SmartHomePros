@@ -445,6 +445,26 @@ def door_counter_minus_resize_and_edges(page):
     return page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'the − on the tile did not tuck it into the right edge'")
 
 
+@guard()
+def door_counter_shrink_is_smooth(page):
+    """2026-12-12 (Ethan, screen recording: "the minimize animation is clunky and stutters"): the shrink from the open Door counter to
+    the tile may animate only transform and opacity (iOS runs those on the GPU; a border radius or size animation runs on the main
+    thread and stutters), the card must shrink evenly (no squashed scale(x, y)), and the tile has no frosted blur while it morphs."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const before = new Set(document.getAnimations()); document.querySelector('.wov.on .dt-min').click();
+      const c = document.querySelector('.wov .wp'), p = document.querySelector('.shpn-dpill'); if (!p) return 'no tile after the shrink';
+      const ok = new Set(['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset']);
+      const mine = document.getAnimations().filter(a => !before.has(a) && a.effect && (a.effect.target === c || a.effect.target === p));
+      if (mine.filter(a => a.effect.target === c).length === 0 || mine.filter(a => a.effect.target === p).length === 0) return 'the card and the tile should both animate';
+      for (const a of mine) for (const k of a.effect.getKeyframes()) for (const n of Object.keys(k)) {
+        if (!ok.has(n)) return 'the shrink animates ' + n + ' (only transform and opacity run smoothly on iOS)';
+        if (n === 'transform') { const m = /scale\(([-\d.e]+)\s*,\s*([-\d.e]+)\)/.exec(k[n]); if (m && Math.abs(+m[1] - +m[2]) > 0.001) return 'the card is squashed while it shrinks: ' + k[n]; } }
+      const bf = getComputedStyle(p).webkitBackdropFilter || getComputedStyle(p).backdropFilter;
+      if (bf && bf !== 'none') return 'the tile keeps its frosted blur while it morphs (' + bf + ')';
+      return null; }""")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
