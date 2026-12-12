@@ -255,18 +255,30 @@
           function () { throw err('No connection. Check your signal and try again.'); });
     },
     keep: function (j) { if (!j || !j.access_token) return null; var s = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id }; put('sb', s); return s; },
-    tok: function () {
+    /* the sign-in ticket for a server call, renewed when it is about to run out. force: renew it now (the server said it had
+       already run out, e.g. a renewal right after an iPad woke failed on a network that was not back yet and kept the old one).
+       Calls made together share one renewal, so the refresh token is used once. */
+    tok: function (force) {
       var s = get('sb', null); if (!s) return Promise.resolve(null);
-      if (s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
-      return SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
+      if (!force && s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
+      if (SB._rf && SB._rf.rt === s.rt) return SB._rf.p;
+      var p = SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
         function (e) { if (/connection/i.test(e.message)) return s.at; put('sb', null); return null; });
+      SB._rf = { rt: s.rt, p: p }; p.then(function () { if (SB._rf && SB._rf.p === p) SB._rf = null; });
+      return p;
     },
-    rest: function (path, opt) {
-      opt = opt || {};
-      return SB.tok().then(function (t) {
-        if (!t) throw err('Signed out');
+    rest: function (path, opt, again) {
+      opt = opt || {}; var sent = null;
+      return SB.tok(again === true).then(function (t) {
+        if (!t) throw err('Signed out'); sent = t;
         return fetch(config.supabase.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: SB.h(t, opt.prefer ? { Prefer: opt.prefer } : null), body: opt.body ? JSON.stringify(opt.body) : undefined });
-      }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); });
+      }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          /* the server says the ticket ran out: renew it (once; calls made together share it) and try again */
+          if (!again && r.status === 401 && /jwt expired/i.test(t)) { var s = get('sb', null); return s && s.at !== sent ? SB.rest(path, opt, 2) : SB.rest(path, opt, true); }
+          throw err(SB.msg(j, r.status));
+        }
+        return j; }); });
     },
     me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
       return SB.rest('profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0]; if (r) put('mecache', r); return r || null; },
