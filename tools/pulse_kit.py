@@ -26,7 +26,7 @@ TREES = ['connect', 'nav']
 FILES = ['index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png',
          'pitch/assets/fonts/VivintSans-Light.woff', 'pitch/assets/fonts/VivintSans-Regular.woff',
          'pitch/assets/fonts/VivintSans-Medium.woff', 'pitch/assets/fonts/VivintSans-Bold.woff',
-         'pitch/assets/icon-192.png', 'pitch/assets/logo.svg', 'pitch/assets/vl/imagine.webp', 'pitch/assets/vl/imagine_loop.mp4',
+         'pitch/assets/icon-192.png', 'pitch/assets/logo.svg', 'pitch/assets/cover/leaflet.js', 'pitch/assets/cover/leaflet.css', 'pitch/assets/cover/LEAFLET-LICENSE.txt', 'pitch/assets/vl/imagine.webp', 'pitch/assets/vl/imagine_loop.mp4',
          'recruit/icon.png', 'recruit/proto.json', 'recruit/a_470ace19f4f41e262a08af30291d0034.webp']
 SKIP = re.compile(r'^(connect/site/|connect/poc/supabase\.sql$|connect/poc/README\.md$)|(^|/)\.DS_Store$')
 DOCS = ['START_HERE.md', 'COCO_PROMPT.md', 'dashboard/SPEC.md', 'dashboard/DATA_CONTRACT.md', 'dashboard/ACCEPTANCE.md',
