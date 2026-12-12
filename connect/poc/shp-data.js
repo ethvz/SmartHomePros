@@ -281,7 +281,9 @@
         return j; }); });
     },
     me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
-      return SB.rest('profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0]; if (r) put('mecache', r); return r || null; },
+      return SB.lite('profiles?select=' + SB.PCOLS + '&id=eq.' + s.uid, 'profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0];
+        if (r && !('avatar' in r)) { var c = get('mecache', null); if (c && c.id === r.id && c.avatar_v === r.avatar_v) r.avatar = c.avatar || ''; }
+        return r ? SB.photos([r]).then(function (x) { put('mecache', x[0]); return x[0]; }) : null; },
         function (e) { if (/Signed out/.test(e.message)) return null; return get('mecache', null); }); },
     signUp: function (f) {
       return SB.auth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(f.email), password: f.password,
@@ -302,7 +304,7 @@
       }
       return SB.me();
     },
-    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
     verify: function (email, code) {
       var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
@@ -315,7 +317,41 @@
     setPassword: function (id, pw, old) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw, current_password: old }, 'PUT', t); }); },
     newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
-    rows: function () { return me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.rest('profiles?select=*&order=name') : SB.rest('people?select=*&order=name'); },
+    rows: function () { return (me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')).then(SB.photos); },
+    /* profile photos (Supabase download limits, Dec 2026): a row carries avatar_v, a short fingerprint of its photo (supabase.sql), never the
+       photo itself. A photo is downloaded (people_avatars) only when its fingerprint is new to this device, then kept here (localStorage,
+       then Cache Storage when that is full). Rows that still carry avatar (the database not updated yet, or another backend) are used as they come. */
+    PCOLS: 'id,email,name,phone,division,role,apps,disabled,watch,created_at,last_seen,promoted,badge,reports_to,avatar_v',
+    lite: function (path, full) { if (SB.noV) return SB.rest(full); return SB.rest(path).then(null, function (e) { if (/avatar_v/.test(e.message)) { SB.noV = 1; return SB.rest(full); } throw e; }); },
+    avMem: {}, avGet: {},
+    avBox: function () { try { return window.caches && caches.open ? caches.open('shp-av-1').then(null, function () { return null; }) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } },
+    avLs: function () { return get('av', null) || {}; },   /* (this device: { id: [fingerprint, photo] }; Cache Storage takes over if it ever runs out of room) */
+    avKey: function (r) { return 'https://shp.local/av/' + r.id + '/' + r.avatar_v; },
+    photos: function (list) {
+      list = list || []; var need = list.filter(function (r) { return r && !('avatar' in r) && 'avatar_v' in r; });
+      if (!need.length) return Promise.resolve(list);
+      return SB.avBox().then(function (box) {
+        return Promise.all(need.map(function (r) { if (!r.avatar_v) { r.avatar = ''; return null; }
+          var k = SB.avKey(r); if (SB.avMem[k] != null) { r.avatar = SB.avMem[k]; return null; }
+          var ls = SB.avLs()[r.id]; if (ls && ls[0] === r.avatar_v) { r.avatar = SB.avMem[k] = ls[1]; return null; }
+          return (box ? box.match(k).then(function (m) { return m ? m.text() : null; }, function () { return null; }) : Promise.resolve(null)).then(function (t) { if (t != null) { r.avatar = SB.avMem[k] = t; return null; } return r; });
+        })).then(function (x) {
+          var miss = x.filter(Boolean); if (!miss.length) return list;
+          /* (a photo already on its way for another list is waited for, not asked for again) */
+          var ask = miss.filter(function (r) { return !SB.avGet[SB.avKey(r)]; }), parts = [];
+          for (var i = 0; i < ask.length; i += 40) parts.push(ask.slice(i, i + 40));
+          parts.forEach(function (g) {
+            var q = SB.rest('people_avatars?select=id,avatar,avatar_v&id=in.(' + g.map(function (r) { return r.id; }).join(',') + ')').then(function (a) {
+              var got = {}, ls = SB.avLs(), lsOk = true; (a || []).forEach(function (p) { got[p.id] = p; var k = SB.avKey(p); SB.avMem[k] = p.avatar || ''; ls[p.id] = [p.avatar_v, p.avatar || '']; });
+              try { localStorage.setItem(NS + 'av', JSON.stringify(ls)); } catch (e) { lsOk = false; }
+              if (!lsOk && box) (a || []).forEach(function (p) { try { box.put(SB.avKey(p), new Response(p.avatar || '', { headers: { 'Content-Type': 'text/plain' } })).catch(function () {}); } catch (e) {} });
+              return got; }, function () { return {}; });
+            g.forEach(function (r) { var k = SB.avKey(r); SB.avGet[k] = q.then(function (got) { delete SB.avGet[k]; return got[r.id] ? got[r.id].avatar || '' : ''; }); });
+          });
+          return Promise.all(miss.map(function (r) { return SB.avGet[SB.avKey(r)].then(function (a) { r.avatar = a; }); })).then(function () { return list; });
+        });
+      });
+    },
     update: function (id, patch) { return SB.rest('profiles?id=eq.' + id, { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (a) { if (!a || !a[0]) throw err('Not allowed'); return a[0]; }); },
     events: function (list) { return SB.rest('usage', { method: 'POST', body: list.map(function (e) { return { a: e.a, t: new Date(e.t).toISOString() }; }) }); },
     usageRows: function () { return SB.rest('rpc/usage_summary', { method: 'POST', body: {} }).then(function (a) { return (a || []).map(function (x) { return { u: x.u, d: dayNum(new Date(x.d + 'T12:00:00')), a: x.a, n: x.n }; }); }); },
@@ -376,7 +412,7 @@
       var path = 'a/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '.' + ext;
       return SB.tok().then(function (t) {
         if (!t) throw err('Signed out');
-        return fetch(config.supabase.url + '/storage/v1/object/ann-files/' + path, { method: 'POST', headers: { apikey: config.supabase.key, Authorization: 'Bearer ' + t, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f.blob || f });
+        return fetch(config.supabase.url + '/storage/v1/object/ann-files/' + path, { method: 'POST', headers: { apikey: config.supabase.key, Authorization: 'Bearer ' + t, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }, body: f.blob || f });   /* (a file's name is new each time and never overwritten: phones may keep it for a year) */
       }).then(function (r) { if (!r.ok) throw err(r.status === 404 || r.status === 400 ? 'Attachments need the latest database update (supabase.sql).' : 'Couldn’t upload ' + (f.name || 'a file') + '. Try again.');
         return config.supabase.url + '/storage/v1/object/public/ann-files/' + path; },
         function (e) { if (e.shp) throw e; throw err('No connection. Check your signal and try again.'); });
@@ -392,7 +428,8 @@
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
-  function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
+  var ROWSP = null;   /* (one download for the screens that ask at the same moment) */
+  function rows() { return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
   function under(list, id) {

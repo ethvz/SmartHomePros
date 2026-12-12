@@ -358,11 +358,19 @@ grant execute on function public.shp_social_stats(int) to authenticated;
 alter table public.profiles add column if not exists avatar text not null default '';
 alter table public.profiles drop constraint if exists profiles_avatar_len;
 alter table public.profiles add constraint profiles_avatar_len check (length(avatar) < 150000);   -- a small square JPEG (data URL)
-create or replace view public.people as
-  select id, name, division, role, disabled, last_seen, avatar, created_at, reports_to from public.profiles
+-- lists carry only a short fingerprint of each photo (avatar_v); the app downloads a photo (people_avatars) only when its fingerprint
+-- is new to that device, and keeps it (Dec 2026: the photos inside every people list were most of the project's download use)
+alter table public.profiles add column if not exists avatar_v text generated always as (case when avatar = '' then '' else left(md5(avatar), 12) end) stored;
+drop view if exists public.people;   -- (a view can't swap a column: avatar -> avatar_v)
+create view public.people as
+  select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;
+create or replace view public.people_avatars as
+  select id, avatar, avatar_v from public.profiles where public.my_role() is not null;
+revoke all on public.people_avatars from anon;
+grant select on public.people_avatars to authenticated;
 -- the profile email follows the sign-in email when someone changes it
 create or replace function public.shp_on_email() returns trigger language plpgsql security definer set search_path = public as $$
 begin
