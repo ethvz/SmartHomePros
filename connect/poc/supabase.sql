@@ -643,6 +643,7 @@ create policy "read forum posts" on public.forum_posts for select to authenticat
 drop policy if exists "add forum posts" on public.forum_posts;
 create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
 drop policy if exists "delete forum posts" on public.forum_posts;
+-- (Forum and announcement write rules are set again at the end of this file: Permissions, part 2)
 create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "read forum comments" on public.forum_comments;
 create policy "read forum comments" on public.forum_comments for select to authenticated using (public.my_role() is not null);
@@ -1049,3 +1050,60 @@ drop policy if exists "owners change perms" on public.perm_rules;
 create policy "owners change perms" on public.perm_rules for update to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
 drop policy if exists "owners remove perms" on public.perm_rules;
 create policy "owners remove perms" on public.perm_rules for delete to authenticated using (public.my_role() = 'owner');
+
+-- ---------- Permissions, part 2 (Ethan, 2026-12-12) ----------
+-- 1. One person's own setting: a rule whose scope is user:<their id> wins over their rank and division (Admin > People > a card >
+--    Permissions). Only that person, admins and owners read those rows; only owners write any rule (unchanged).
+-- 2. shp_perm(feature, default_off): the same rule the app uses (connect/poc/shp-data.js applyPerms), on the server, so the
+--    switches that guard writing really hold: Forum > Post and comment (fmpost), Forum > Delete other people's posts and comments
+--    (fmdel, Managers and up to start), Announcements (ann) and Announcements > Post announcements (annpost, every rank but Rep).
+--    Owners: always. A person's own setting, then: admins the Admins column; everyone else their rank AND their division.
+--    default_off lists where it starts off with no rule (must match `off:` in FEATS).
+-- Safe to run more than once.
+alter table public.perm_rules drop constraint if exists perm_rules_scope_check;
+alter table public.perm_rules add constraint perm_rules_scope_check
+  check (scope ~ '^(role|div):[a-z0-9_]{1,24}$' or scope ~ '^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+drop policy if exists "read perms" on public.perm_rules;
+create policy "read perms" on public.perm_rules for select to authenticated
+  using (public.my_role() is not null and (scope not like 'user:%' or scope = 'user:' || auth.uid()::text or public.my_role() in ('admin','owner')));
+
+alter table public.profiles add column if not exists rank text not null default 'rep';   -- (role tiers step 2b; already there)
+create or replace function public.shp_perm(f text, def_off text[] default '{}') returns boolean language sql stable security definer set search_path = public as $$
+  with me as (
+    select id, role, division,
+      case when role in ('rep','manager','director','srmanager','regional','srregional','partner') then role else rank end as rk
+    from public.profiles where id = auth.uid() and not disabled),
+  r as (select scope, allowed from public.perm_rules where feature = f)
+  select coalesce((select case
+    when me.role = 'owner' then true
+    when exists (select 1 from r where r.scope = 'user:' || me.id::text) then (select allowed from r where r.scope = 'user:' || me.id::text)
+    when me.role = 'admin' then coalesce((select allowed from r where r.scope = 'role:admin'), not ('role:admin' = any(def_off)))
+    else coalesce((select allowed from r where r.scope = 'role:' || me.rk), not (('role:' || me.rk) = any(def_off)))
+     and coalesce((select allowed from r where r.scope = 'div:' || me.division), not (('div:' || me.division) = any(def_off)))
+    end from me), false) $$;
+revoke all on function public.shp_perm(text, text[]) from public, anon;
+grant execute on function public.shp_perm(text, text[]) to authenticated;
+
+-- Forum: everyone deletes their own; someone else's needs fmdel. Posting and commenting need fmpost.
+drop policy if exists "add forum posts" on public.forum_posts;
+create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum posts" on public.forum_posts;
+create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+drop policy if exists "add forum comments" on public.forum_comments;
+create policy "add forum comments" on public.forum_comments for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum comments" on public.forum_comments;
+create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+
+-- Announcements: seeing them needs ann (your own always show); posting needs ann and annpost. Who an announcement can go to is
+-- unchanged: admins and owners anyone, everyone else their own division.
+drop policy if exists "read announcements" on public.announcements;
+create policy "read announcements" on public.announcements for select to authenticated
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (aud = 'all' or division = public.my_division() or public.my_role() in ('admin','owner')))));
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner') or (aud = 'division' and division = public.my_division())));
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])));

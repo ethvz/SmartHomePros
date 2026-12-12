@@ -46,7 +46,7 @@
     window.homeLayout = function () {
       orig.apply(this, arguments);
       if (!IPP()) return;
-      const P = grid();
+      const P = window.tileClose ? tileClose(grid(), 14) : grid();   /* (tiles of pages switched off: the rest close up) */
       $$('#allTiles .ht[data-k]').forEach(el => { const r = P[el.dataset.k]; if (!r) return; const [x, y, w, h] = r;
         Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px' }); });
     };
