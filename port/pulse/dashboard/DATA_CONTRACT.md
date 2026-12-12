@@ -370,7 +370,7 @@ Without `whereSet` the page sends nothing. In Pulse, the rep's office or market 
 
 What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
 owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
-keys `cal calls forum doors rec`, and feature keys like `fpx` = PreView and Bird's-eye view), `scope` (`role:<role>` or
+keys `cal calls forum doors rec`, feature keys like `fpx` = PreView and Bird's-eye view and `frsoon` = Fast Recruit's coming-soon sections, and page keys `fp_<page>` / `fr_<section>`, at most 24 characters), `scope` (`role:<role>` or
 `div:<division>`), `allowed` (boolean), `updated_at`, `updated_by` (server-set). No row = the default (on).
 
 - `perms()` → every row `{ feature, scope, allowed, updated_at, updated_by }`. Every signed-in person reads them (each device needs them).
