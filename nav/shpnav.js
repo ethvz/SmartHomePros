@@ -47,9 +47,14 @@
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
     }
+    /* iPads: as you leave for another app, iPadOS turns the page upright and back (its app switcher snapshot) a moment BEFORE it
+       says the page is going away, and Fast Pitch re-fit to that upright shape; coming back showed the upright layout for ~0.15 s
+       before it snapped to landscape (Ethan's iPad Pro 13", return check reports, Dec 11 2026). So a turn while on screen is held
+       for a moment too: one that turns straight back is never seen by the apps; a real turn reaches them 260 ms after it settles. */
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
@@ -80,7 +85,12 @@
   (function () {
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
-    var best = {}, seen = duoSeen, t = 0, left = 0;
+    var best = {}, seen = duoSeen, t = 0, left = 0, preW = 0, preH = 0;
+    /* windows that stayed short after every try (iOS 26+ Home Screen apps on iPads are sized one status bar short for good,
+       WebKit 301108; Fast Pitch lays out to the full screen itself): healing them again only hid and re-showed the whole page
+       and re-fit every app on each return, the jump Ethan still saw coming back to Fast Pitch (Dec 11 2026). Kept per device. */
+    var stuck = {}; try { stuck = JSON.parse(localStorage.getItem('shp_shorth') || '{}') || {}; } catch (e) {}
+    function sk() { return innerWidth + 'x' + innerHeight; }
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
     function hold() { if (!DUO) return; var w = seen[innerWidth] || 0; if (w) H.style.setProperty('min-height', w + 'px', 'important'); else H.style.removeProperty('min-height'); }
     function note() {
@@ -103,12 +113,14 @@
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
       var want = full();
       if (want - innerHeight <= 4) return;   /* full */
+      if (!DUO) { try { stuck = JSON.parse(localStorage.getItem('shp_shorth') || '{}') || {}; } catch (e) {} if (stuck[sk()]) return; }   /* this size never grows: nothing to heal (learned in any app) */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
       hold();
       b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
       setTimeout(function () {
         note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
         if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
+        else if (!DUO && full() - innerHeight > 4) { stuck[sk()] = 1; try { localStorage.setItem('shp_shorth', JSON.stringify(stuck)); } catch (e) {} }
       }, 60);
     }
     function soon(ms) { left = 3; clearTimeout(t); t = setTimeout(heal, ms); }
@@ -116,7 +128,12 @@
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
     addEventListener('pageshow', function () { soon(IPADSA ? 650 : 300); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (DUO) { left = 0; heal(); } soon(IPADSA ? 650 : 300); });   /* (iPad: after the size gate above lets go) */
+    /* coming back: only a window that came back smaller than it left needs healing (iPad: after the size gate above lets go) */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { preW = innerWidth; preH = innerHeight; return; }
+      if (DUO) { left = 0; heal(); soon(300); return; }
+      setTimeout(function () { if (document.hidden) return; if (Math.abs(innerWidth - preW) > 4 || innerHeight < preH - 4) soon(10); }, IPADSA ? 650 : 300);
+    });
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
@@ -140,6 +157,74 @@
       set: function (k, v) { if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
+  /* SHPWhere: a rep's general location (nearest city + state) for managers and admins on Admin > People (Ethan, 2026-12-12).
+     - Only when this app already has the Location permission (the one Bird's-eye view and Contacts' location pin ask for): it never
+       asks by itself. With the Permissions API it checks quietly every couple of hours; the map features also hand over each spot they
+       get (saw(lat, lng)). No permission, no update; Location turned off (denied) removes the stored city.
+     - The spot never leaves the device: it is matched to the nearest US city of 15,000+ people on the device (connect/cities.json,
+       from GeoNames cities15000, CC BY 4.0) and only city, state and the time go up (Supabase rep_locations; SHPBackend.whereSet).
+     - Settings > Share my city (shpc_locoff '1' = off, follows the account) stops it and removes the stored city.
+     - Who sees it: managers their division's reps, admins and owners everyone (rep_locations RLS in supabase.sql). */
+  window.SHPWhere = (function () {
+    function lsg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function off() { try { return localStorage.getItem('shpc_locoff') === '1'; } catch (e) { return false; } }
+    function who() { var s = lsg('shpd_sb'); if (s && s.uid) return s.uid; var g = lsg('shp_gate'); return g && g.u || null; }
+    var cities = null;
+    function near(la, lo) {
+      if (!cities) cities = fetch(ROOT + 'connect/cities.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { cities = null; throw e; });
+      return cities.then(function (l) { var k = Math.cos(la * Math.PI / 180), b = null, bd = 1e9;
+        for (var i = 0; i < l.length; i++) { var dy = l[i][0] - la, dx = (l[i][1] - lo) * k, d = dy * dy + dx * dx; if (d < bd) { bd = d; b = l[i]; } }
+        return b && bd < 4 ? { city: b[2], state: b[3] } : null; });   /* (about 200 km: farther than that is outside the US) */
+    }
+    /* send it up: row = { city, state } or null to remove */
+    function put(row) {
+      var u = who(); if (!u) return Promise.resolve(false);
+      if (window.SHPBackend) return SHPBackend.whereSet ? Promise.resolve(SHPBackend.whereSet(row)).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      if (!cfg) { var m = lsg('shpd_where') || {}; if (row) m[u] = { city: row.city, state: row.state, at: new Date().toISOString() }; else delete m[u]; lss('shpd_where', m); return Promise.resolve(true); }   /* (no server: this device keeps it, preview only) */
+      return SHPPrefs._tok().then(function (a) { if (!a) return false;
+        return (row ? SHPPrefs._req(a, 'rep_locations?on_conflict=user_id', { method: 'POST', body: { user_id: a.u, city: row.city, state: row.state, at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' })
+          : SHPPrefs._req(a, 'rep_locations?user_id=eq.' + a.u, { method: 'DELETE', prefer: 'return=minimal' })).then(function () { return true; }); }).catch(function () { return false; });
+    }
+    /* remove the stored city (sharing turned off, or Location turned off) */
+    function clear(force) { var u = who(); if (!u || (!force && lsg('shpw_gone') === u)) return Promise.resolve();
+      return put(null).then(function (ok) { if (ok) { lss('shpw_last', null); lss('shpw_gone', u); } }); }
+    /* a spot from a map feature (or the quiet check) */
+    var busy = 0;
+    function saw(la, lo) {
+      if (window.top !== window) { try { if (top.SHPWhere) return top.SHPWhere.saw(la, lo); } catch (e) {} }
+      if (off() || !who() || busy || !isFinite(la) || !isFinite(lo)) return false;
+      busy = 1; near(la, lo).then(function (c) { if (!c) return;
+        var l = lsg('shpw_last') || {}, u = who();
+        if (l.u === u && l.city === c.city && l.state === c.state && Date.now() - (l.t || 0) < 6 * 3600e3) return;
+        return put(c).then(function (ok) { if (ok) { lss('shpw_last', { u: u, city: c.city, state: c.state, t: Date.now() }); lss('shpw_gone', null); } }); })
+        .catch(function () {}).then(function () { busy = 0; });
+      return true;
+    }
+    /* the quiet check: only with the permission already given (never shows a prompt) */
+    var chkAt = 0;
+    function check() {
+      if (window.top !== window || !who()) return;
+      if (off()) { clear(); return; }
+      if (Date.now() - chkAt < 20 * 60e3 || Date.now() - (lsg('shpw_chk') || 0) < 2 * 3600e3) return; chkAt = Date.now();
+      if (!navigator.permissions || !navigator.permissions.query || !navigator.geolocation) return;
+      navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        if (!p.__shpw) { p.__shpw = 1; try { p.addEventListener('change', function () { if (p.state === 'denied') clear(); }); } catch (e) {} }
+        if (p.state === 'denied') { clear(); return; }
+        if (p.state !== 'granted') return;
+        lss('shpw_chk', Date.now());
+        navigator.geolocation.getCurrentPosition(function (q) { saw(q.coords.latitude, q.coords.longitude); }, function () {}, { enableHighAccuracy: false, timeout: 20000, maximumAge: 3600e3 });
+      }).catch(function () {});
+    }
+    if (window.top === window && !/[?&](peek|embed)\b/.test(location.search)) {
+      setTimeout(check, 8000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(check, 3000); });
+      addEventListener('storage', function (e) { if (e.key === 'shpc_locoff' && off()) clear(); });
+    }
+    return { saw: saw, clear: clear, check: check, on: function () { return !off(); },
+      set: function (on) { try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {} if (!on) return clear(true); lss('shpw_chk', null); chkAt = 0; check(); return Promise.resolve(); } };
+  })();
   /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
@@ -152,7 +237,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }

@@ -513,3 +513,10 @@ html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick{display:flex!important;overflow
 html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick::-webkit-scrollbar{display:none}
 html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick button{flex:0 0 auto!important}
 html.pp #stage :is(#ocScroll,#dbScroll) .xw-pick button span{overflow:visible;text-overflow:clip}
+
+/* Indoor Camera history footage: the two stills one above the other */
+html.pp #icHist .fgrid.ichf{grid-template-columns:1fr;gap:16px;margin-top:16px}
+html.pp #icHist .fcol .hd{font-size:13.5px;margin-bottom:8px}
+html.pp #icHist .fcol .hd img{height:52px}
+html.pp #icHist .fcol .big{border-radius:12px}
+html.pp #prScroll #icHist .htog{margin-left:0;left:auto!important;top:auto!important;bottom:auto!important;width:210px!important;height:56px!important}   /* (not the product pages' bottom pill: it sits under the headline like the Outdoor table's) */

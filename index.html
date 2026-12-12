@@ -633,6 +633,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .dlauto:active .tg::after { width: 31px; } .dlauto[aria-checked="true"]:active .tg::after { transform: translateX(16px); }
 html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto .tg { background: rgba(0,0,0,.14); }
 @media (prefers-reduced-motion: reduce) { .dlauto .tg, .dlauto .tg::after { transition: none; } }
+.dlauto.lcsw, html.lt .dlauto.lcsw { box-shadow: none; }
 .dlrow .pct { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
 .dlrow .ok { width: 24px; height: 24px; border-radius: 50%; background: rgb(var(--g)); display: none; place-items: center; }
 .dlrow .ok svg { width: 13px; height: 13px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -2136,8 +2137,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=5417b51b">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=32">
+<link rel="stylesheet" href="nav/shpnav.css?v=d9f63b2b">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=33">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2341,6 +2342,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       <button class="dlrow dlauto" role="switch" aria-checked="true"><span class="oi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/><path d="M12 8.5v4l2.5 1.5"/></svg></span><span class="ot"><b>Download updates automatically</b><span class="st">Saves the app and its updates in the background</span></span><span class="tg" aria-hidden="true"></span>
     </div>
     <p class="note" id="dlNote">Every page, photo and video is saved so the apps work with no signal. Automatic downloads keep it up to date in the background.</p>
+    <div class="lb">Location</div>
+    <div class="grp">
+      <button class="dlrow dlauto lcsw" role="switch" aria-checked="true"><span class="oi"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span class="ot"><b>Share my city</b><span class="st">Your managers see the city you’re in, never your exact location</span></span><span class="tg" aria-hidden="true"></span></button>
+    </div>
+    <p class="note">Only while Location is on for this app (Bird’s-eye view and Contacts use it). Turning this off removes your city right away. The maps keep working.</p>
     </div>
     <div>
     <div class="lb">What’s new</div>
@@ -2421,12 +2427,20 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     if (!DL().start()) toast('Connect to the internet to download'); });
   drow.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drow.click(); } });
   /* automatic downloads (Download updates automatically, on unless turned off; shpc_autodl '0' = off) */
-  var auto = sh.querySelector('.dlauto');
+  var auto = sh.querySelector('.dlauto:not(.lcsw)');
   function AUTO_ON() { try { return localStorage.getItem('shpc_autodl') !== '0'; } catch (e) { return true; } }
   function paintAuto() { auto.setAttribute('aria-checked', String(AUTO_ON())); auto.disabled = !OK; paintDl(); }
   auto.addEventListener('click', function () { var on = !AUTO_ON(); try { localStorage.setItem('shpc_autodl', on ? '1' : '0'); } catch (e) {} paintAuto();
     if (on && DL()) DL().refresh(); });
   paintAuto();
+  /* Share my city (shpc_locoff '1' = off; nav/shpnav.js SHPWhere): on by default, off stops it and removes the stored city */
+  var lcsw = sh.querySelector('.lcsw');
+  function LOC_ON() { try { return localStorage.getItem('shpc_locoff') !== '1'; } catch (e) { return true; } }
+  function paintLoc() { lcsw.setAttribute('aria-checked', String(LOC_ON())); }
+  lcsw.addEventListener('click', function () { var on = !LOC_ON(); if (window.SHPWhere) SHPWhere.set(on); else try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {}
+    paintLoc(); toast(on ? 'Sharing your city' : 'Your city is no longer shared'); });
+  addEventListener('storage', function (e) { if (e.key === 'shpc_locoff') paintLoc(); });
+  paintLoc();
   /* the page's one toast: toast(msg) or toast(msg, 'Undo', fn) */
   function toast(msg, act, fn) {
     var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -3544,16 +3558,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=8" defer></script>
+<script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=69" defer></script>
-<script src="connect/poc/shp-data.js?v=35" defer></script>
-<script src="connect/poc/shp-poc.js?v=56" defer></script>
+<script src="connect/whatsnew.js?v=71" defer></script>
+<script src="connect/poc/shp-data.js?v=36" defer></script>
+<script src="connect/poc/shp-poc.js?v=57" defer></script>
 <script src="connect/forum.js?v=7" defer></script>
 <script src="connect/doors.js?v=11" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=5417b51b" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=d9f63b2b" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

@@ -94,6 +94,13 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .cam.on{box-shadow:0 0 0 6px rgba(5,229,175,.35),0 4px 14px rgba(0,0,0,.55)}
 .aim{width:30px;height:30px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 7px rgba(5,229,175,.28),0 3px 10px rgba(0,0,0,.45);display:grid;place-items:center}
 .aim svg{width:16px;height:16px;color:#062a20}
+/* you are here: a blue dot with a soft pulse (Ethan asked for blue, like Maps), shown until the first camera goes down. Soft glows only, no ring. */
+.here{width:22px;height:22px;position:relative;pointer-events:none}
+.here i{position:absolute;inset:4px;border-radius:50%;background:#1a8cff;box-shadow:0 0 4px 2px rgba(255,255,255,.8),0 0 10px 4px rgba(26,140,255,.35),0 2px 6px rgba(0,0,0,.4)}
+.here::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(26,140,255,.45);animation:herep 2s ease-out infinite}
+@keyframes herep{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.leaflet-marker-icon.hereM{transition:opacity .35s}
+.leaflet-marker-icon.hereM.off{opacity:0}
 .dist{background:#101415;color:#fff;font:700 13px/1 "Vivint Sans",sans-serif;padding:6px 9px;border-radius:12px;white-space:nowrap;transform:translate(-50%,-150%);display:inline-block}
 /* Plans sheet */
 #plans{position:absolute;right:18px;top:calc(var(--ft) + 58px);z-index:700;width:min(340px,calc(100vw - 36px));max-height:calc(100% - var(--ft) - var(--fb) - 90px);overflow-y:auto;
@@ -117,7 +124,7 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* phones and narrow frames: labels give way to icons, the tray shows pictures only */
 @media (max-width:700px){ #blind span,#plansB span{display:none} #blind,#plansB{width:48px;padding:0;justify-content:center} #tray button{padding:0 8px 0 6px} #tray button span{display:none} }
 @media (max-width:420px){ #top{left:10px;right:10px;gap:6px} #find{flex-basis:auto} }
-@media (prefers-reduced-motion:reduce){ #tray,#card,#plans,#toast,#mask,#hint{transition:none} }
+@media (prefers-reduced-motion:reduce){ .here::before{animation:none;opacity:.35;transform:scale(1.8)} #tray,#card,#plans,#toast,#mask,#hint{transition:none} }
 </style></head><body>
 <div id="map"></div>
 <canvas id="mask"></canvas>
@@ -210,12 +217,12 @@ function addCam(t){
   const n = plan.cams.length, S = map.getSize(), a = n * 2.4, k = n ? 64 + 18 * Math.floor(n / 6) : 0;
   const ll = map.containerPointToLatLng([S.x / 2 + Math.cos(a) * k, S.y / 2 + Math.sin(a) * k]);
   const c = { id:uid(), t, ll:[ll.lat, ll.lng], az:180, r:D.r };
-  plan.cams.push(c); drawCam(c); select(c.id); hint(); save();
+  plan.cams.push(c); drawCam(c); select(c.id); hint(); save(); here.sync();
   if(map.getZoom() < 18.5) map.flyTo(ll, 19.5, { duration:.6 });
 }
 function delCam(id){ const o = cams.get(id); if(!o) return; [o.cone, o.light, o.pin, o.aim].forEach(l => l && l.remove()); cams.delete(id);
-  plan.cams = plan.cams.filter(c => c.id !== id); select(null); save(); mask.draw(); }
-function clearMap(){ for(const o of cams.values()) [o.cone, o.light, o.pin, o.aim].forEach(l => l && l.remove()); cams.clear(); select(null); }
+  plan.cams = plan.cams.filter(c => c.id !== id); select(null); save(); mask.draw(); here.sync(); }
+function clearMap(){ for(const o of cams.values()) [o.cone, o.light, o.pin, o.aim].forEach(l => l && l.remove()); cams.clear(); select(null); here.sync(); }
 map.on('click', () => { if(sel) select(null); closePlans(); sugOff(); });
 $('#cDel').addEventListener('click', () => sel && delCam(sel));
 $('#cDone').addEventListener('click', () => select(null));
@@ -266,10 +273,30 @@ function go(ll, z, name){
 }
 $('#me').addEventListener('click', () => { const b = $('#me'); if(!navigator.geolocation) return toast('Location isn’t available here');
   b.classList.add('busy');
-  navigator.geolocation.getCurrentPosition(p => { b.classList.remove('busy'); const ll = [p.coords.latitude, p.coords.longitude];
+  navigator.geolocation.getCurrentPosition(p => { b.classList.remove('busy'); here.set(p); const ll = [p.coords.latitude, p.coords.longitude];
       fetch(GEO + 'reverseGeocode?f=json&location=' + ll[1] + ',' + ll[0]).then(r => r.json()).then(j => { const a = j.address && (j.address.Match_addr || j.address.LongLabel); if(a){ q.value = a; $('#find').classList.add('has'); } go(ll, 20, a || null); })
         .catch(() => go(ll, 20, null)); },
     () => { b.classList.remove('busy'); toast('Turn on Location for Fast Pitch to use this'); }, { enableHighAccuracy:true, timeout:12000, maximumAge:30000 }); });
+/* ---------- you are here: on open, ask for the device's location (kept on this device: never saved or sent by this page), fly there and show
+   a blue dot; the dot steps aside once the plan has a camera and comes back if every camera is removed. Denied or unavailable: today's map. ---------- */
+const here = (() => { let ll = null, acc = 1e9, mk = null, wid = null, flown = false;
+  const show = () => !!ll && !(plan && plan.cams.length);
+  const paint = () => { if(!ll) return; if(!mk) mk = L.marker(ll, { interactive:false, keyboard:false, zIndexOffset:-1000,
+      icon:L.divIcon({ className:'hereM', iconSize:[22,22], iconAnchor:[11,11], html:'<div class="here"><i></i></div>' }) }).addTo(map);
+    else mk.setLatLng(ll); const e = mk.getElement(); if(e) e.classList.toggle('off', !show()); };
+  /* how close to zoom: a sharp fix goes to the rooftop, a rough one (Wi-Fi only iPads) stays wider so it doesn't land on the wrong house */
+  const zFor = a => a <= 35 ? 19.5 : a <= 120 ? 18 : a <= 600 ? 16 : 14;
+  const fix = (p, fly) => { ll = L.latLng(p.coords.latitude, p.coords.longitude); acc = p.coords.accuracy || 1e9; paint(); share(p);
+    if(fly && !flown && !(plan && (plan.name || plan.cams.length))){ flown = true; map.flyTo(ll, zFor(acc), { duration: map.getZoom() < 10 ? 1.6 : .9 }); hint(); } };
+  const stop = () => { if(wid != null){ try { navigator.geolocation.clearWatch(wid); } catch(e){} wid = null; } };
+  const watch = fly => { if(wid != null || !navigator.geolocation) return;
+    try { wid = navigator.geolocation.watchPosition(p => fix(p, fly), () => stop(), { enableHighAccuracy:true, timeout:15000, maximumAge:30000 }); } catch(e){ wid = null; } };
+  /* keep watching only while the dot shows and the page is on screen (saves battery) */
+  const sync = () => { paint(); if(show() && !document.hidden) watch(false); else if(ll) stop(); };
+  document.addEventListener('visibilitychange', sync);
+  map.on('dragstart', () => { flown = true; });   /* the rep already moved the map: a late fix doesn't pull it away */
+  return { start(fly){ if(!navigator.geolocation) return; flown = !fly; watch(true); }, set(p){ fix(p, false); }, sync, get ll(){ return ll; } }; })();
+
 function hint(){ $('#hint').classList.toggle('gone', !!(plan && (plan.name || plan.cams.length)) || map.getZoom() >= 15); }
 map.on('zoomend', hint);
 
@@ -295,7 +322,7 @@ function pull(){ const P = prefs(); if(!P) return Promise.resolve(); return P.ge
   if(plan){ const n = all.find(p => p.id === plan.id); if(n && n.del) newPlan(); } if($('#plans').classList.contains('on')) paintPlans(); }).catch(() => {}); }
 function openPlan(id){ const p = all.find(x => x.id === id && !x.del); if(!p) return; clearMap(); plan = JSON.parse(JSON.stringify(p));
   q.value = plan.name || ''; $('#find').classList.toggle('has', !!plan.name); plan.cams.forEach(c => drawCam(c));
-  if(plan.c) map.setView(plan.c, plan.z || 20, { animate:false }); closePlans(); hint(); mask.draw(); }
+  if(plan.c) map.setView(plan.c, plan.z || 20, { animate:false }); closePlans(); hint(); mask.draw(); here.sync(); }
 function delPlan(id){ const i = all.findIndex(x => x.id === id); if(i < 0) return; all[i] = { id, del:true, at:Date.now() }; if(plan && plan.id === id){ newPlan(); hint(); } store(); paintPlans(); }
 const ago = t => { const d = (Date.now() - t) / 864e5; if(d < 1) return 'Today'; if(d < 2) return 'Yesterday'; return new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric' }); };
 function paintPlans(){ const L = live(), el = $('#plans');
@@ -311,6 +338,11 @@ $('#plans').addEventListener('click', e => { const o = e.target.closest('[data-i
   if(e.target.closest('#pNew')){ newPlan(); closePlans(); hint(); q.focus(); } });
 
 function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
+/* the app's general-location sharing (nav/shpnav.js SHPWhere, Admin > People): only the nearest city goes up, worked out on the device,
+   never this spot. Settings > Share my city turns it off. */
+let shareAt = 0;
+function share(p){ if(Date.now() - shareAt < 10 * 60e3) return; shareAt = Date.now();
+  try { const W = top.SHPWhere || parent.SHPWhere; if(W) W.saw(p.coords.latitude, p.coords.longitude); } catch(e){} }
 
 /* ---------- the page's top: just under Fast Pitch's page title (in this frame's pixels; the stage is scaled to fit) ---------- */
 function topSync(){ try { const f = frameElement, P = parent.document, t = P.getElementById('gTitle'); if(!f || !t) return;
@@ -318,8 +350,9 @@ function topSync(){ try { const f = frameElement, P = parent.document, t = P.get
   if(r.height) document.documentElement.style.setProperty('--ft', Math.max(14, Math.round((r.bottom - fr.top) / k + 14)) + 'px'); } catch(e){} map.invalidateSize(); }
 topSync(); addEventListener('resize', topSync); setTimeout(topSync, 600);
 
-/* start: the plan you had open last, else an empty map of the country */
-{ const last = live()[0]; if(last && Date.now() - last.at < 12 * 3600e3) openPlan(last.id); hint(); pull(); }
-window.__cover = { map, get plan(){ return plan; }, addCam, select, mask, openPlan, all: () => all, DEV };
+/* start: the plan you had open last, else your location (or an empty map of the country) */
+{ const last = live()[0], back = last && Date.now() - last.at < 12 * 3600e3; if(back) openPlan(last.id); hint(); pull();
+  here.start(!back); }   /* the dot always; the fly-to only on a fresh map (a plan you just had open stays put) */
+window.__cover = { map, here, get plan(){ return plan; }, addCam, select, mask, openPlan, all: () => all, DEV };
 </script>
 </body></html>
