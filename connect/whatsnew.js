@@ -6,7 +6,6 @@
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
 window.SHP_WN = [
-  { d: '2026-12-12', t: 'Share my city', s: 'When Location is on for the app, your managers can see the city you’re in on the Admin page, never your exact location. Turn it off any time in Settings.', go: 'shp:settings' },
   { d: '2026-12-11', t: 'Indoor Camera history', s: 'Indoor Camera Pro has a History section: the Pro side by side with the older Vivint Ping camera, from person detection to the smoke alarm listener.', go: 'pitch:icp/hist' },
   { d: '2026-12-11', t: 'Doorbell Camera history', s: 'Doorbell Camera Pro has a History section: the original Doorbell Camera, Pro Gen 1 and Pro Gen 2 side by side. Tap Compare to set Gen 2 against either one.', go: 'pitch:dbcp/hist' },
   { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
