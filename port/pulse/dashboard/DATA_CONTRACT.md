@@ -325,7 +325,7 @@ Sending (server side, after each row is saved; once per event, only while it is 
 - New post: `post` to everyone else. Report: `report` to managers and up, not the reporter.
 - Upvote (a vote that becomes +1): `up` to the author; one push per voter and target; the voter is named only to admins and up.
 - Skip people who are disabled, have the Forum turned off (`apps.forum = false`), or turned that kind off: settings key
-  `shpc_fmn` (JSON, `{"up":0}` = upvotes off) inside user_prefs `settings`.
+  `shpc_fmn` (JSON, `{"up":0}` = upvotes off; new posts are opt-in, `{"post":1}` = on) inside user_prefs `settings`.
 - Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
   `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
 - **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.

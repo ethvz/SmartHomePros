@@ -1451,7 +1451,7 @@
      "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch. ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'New questions', 'Jump in while a question is fresh.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'New posts, if you want them', 'Turn them on in Settings > Forum notifications.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
       '<p class="pz-note">Even when the app is closed. Pick which ones in Settings &gt; Forum notifications.</p>' +

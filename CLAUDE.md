@@ -188,7 +188,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
-  upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
+  upvotes (counted; named only to admins and up), new posts (opt-in: off until turned on, `{"post":1}`), and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). Push notifications (lock screen, app closed; iOS 16.4+ Home Screen app only):
   `connect/push.js` (`SHPPush`), `sw.js` push / notificationclick (a tap opens `index.html?pick&fpost=<id>`), Settings > Forum notifications'
   Push notifications switch (per device, `shpc_push` '0' = off, not synced) + Send me a test, and a one-time "Turn on notifications" sheet

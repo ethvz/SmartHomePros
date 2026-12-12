@@ -1,4 +1,4 @@
-/* Smart Home Pros: push notifications on this device (Forum answers, replies, upvotes, new questions and, for managers and up,
+/* Smart Home Pros: push notifications on this device (Forum answers, replies, upvotes, new posts (opt-in) and, for managers and up,
    reports), on the lock screen even with the app closed.
    On by default: once permission is given, the device subscribes by itself on every Dashboard visit. iOS only asks for permission
    after a tap, so the Dashboard offers it once (shp-poc.js, "Turn on notifications"); Settings > Forum notifications has the switch.

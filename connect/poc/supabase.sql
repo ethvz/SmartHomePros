@@ -915,21 +915,26 @@ $$ delete from public.push_subs where endpoint = p_endpoint and user_id = auth.u
 revoke all on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) from public, anon;
 grant execute on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) to authenticated;
 
--- a Forum notification kind this person still wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off)
+-- a Forum notification kind this person wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off).
+-- New posts ('post') are opt-in (Ethan 2026-12-12): only '{"post":1}' turns them on; every other kind is on until set to 0.
 create or replace function public.shp_fmn_on(p_user uuid, p_kind text) returns boolean language plpgsql stable set search_path = public as $$
 declare s text;
 begin
   select v->'v'->>'shpc_fmn' into s from public.user_prefs where user_id = p_user and k = 'settings';
+  if p_kind = 'post' then
+    if s is null or s = '' then return false; end if;
+    return coalesce(s::jsonb ->> 'post', '') = '1';
+  end if;
   if s is null or s = '' then return true; end if;
   return coalesce(s::jsonb ->> p_kind, '') <> '0';
-exception when others then return true;
+exception when others then return p_kind <> 'post';
 end $$;
 -- may hear about it: has the Forum, not removed, wants this kind (reports: managers and up)
 create or replace function public.shp_push_ok(p_user uuid, p_kind text) returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.profiles pr where pr.id = p_user and not pr.disabled and coalesce(pr.apps->>'forum', '') <> 'false'
     and (p_kind <> 'report' or pr.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
 
--- who hears about one event, and what it says. p_t: 'c' comment, 'p' question, 'v' upvote (p_id = target, p_kind post|comment,
+-- who hears about one event, and what it says. p_t: 'c' comment, 'p' new post, 'v' upvote (p_id = target, p_kind post|comment,
 -- p_user = voter), 'r' report, 't' a test to p_user's own devices. Returns nothing a second time, or for anything older than 10 minutes.
 create or replace function public.shp_push_event(p_t text, p_id bigint, p_kind text default null, p_user uuid default null)
 returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
@@ -953,7 +958,7 @@ begin
     if a is null then return; end if;
     insert into public.push_sent (k) values ('p:' || p_id) on conflict do nothing; if not found then return; end if;
     select coalesce(nullif(name, ''), 'Someone') into who from public.profiles where id = a;
-    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New question from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New post from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
       from public.push_subs s where s.kind = 'web' and s.user_id <> a and public.shp_push_ok(s.user_id, 'post');
   elsif p_t = 'v' and p_kind in ('post','comment') and p_user is not null then
     if not exists (select 1 from public.forum_votes v where v.user_id = p_user and v.kind = p_kind and v.target = p_id and v.v = 1) then return; end if;

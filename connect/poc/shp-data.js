@@ -786,9 +786,9 @@
        Admin dashboard. Ids are numbers. */
     FORUM_TOPICS: [['general', 'General'], ['sales', 'Sales'], ['recruiting', 'Recruiting'], ['products', 'Products'], ['wins', 'Wins']],
     FORUM_REASONS: [['profanity', 'Profanity'], ['inappropriate', 'Inappropriate'], ['false', 'False claim'], ['other', 'Something else']],
-    /* forum notifications: the kinds a person can turn on or off in Settings ('report' is for managers and up) */
+    /* forum notifications: the kinds a person can turn on or off in Settings ('report' is for managers and up; 'post' starts off, forum.js NOPT) */
     FORUM_NOTIF: [['comment', 'Comments on your posts', 'Someone answers a question you asked'], ['reply', 'Replies to your comments', 'Someone replies to something you wrote'],
-      ['up', 'Upvotes', 'Your post or comment gets upvoted'], ['post', 'New questions', 'Someone asks a new question'], ['report', 'Reports to review', 'Someone flags a post or comment']],
+      ['up', 'Upvotes', 'Your post or comment gets upvoted'], ['post', 'New posts', 'Every new post in the Forum'], ['report', 'Reports to review', 'Someone flags a post or comment']],
     forumActivity: function () { if (!me) return Promise.resolve([]);
       return Promise.all([B().fmActivity(), rows()]).then(function (r) { return (r[0] || []).filter(function (x) { return x.kind !== 'report' || D.forumMod(); }).map(function (x) {
         return { kind: x.kind, t: Date.parse(x.at) || 0, by: x.actor ? D._fmWho(r[1], x.actor) : null, post: x.post, title: x.title || '', snip: String(x.snip || '').replace(/\s+/g, ' ').slice(0, 160), n: +x.n || 1 }; })

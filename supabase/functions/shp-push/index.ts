@@ -1,7 +1,7 @@
 /* Smart Home Pros push sender: Forum notifications on the lock screen, even with the app closed (Web Push; iPhone / iPad need
    iOS 16.4+ and the Home Screen app).
    - POST {t, id, kind?, user?}: one Forum event, sent by the database itself (supabase.sql shp_push_fire, through pg_net) after a
-     comment, question, upvote or report is saved. Who hears about it, and what it says, comes from rpc shp_push_event, which also
+     comment, new post, upvote or report is saved. Who hears about it, and what it says, comes from rpc shp_push_event, which also
      makes sure each event goes out once and only while it is fresh, so a call made by anyone else can't send anything new.
    - POST {op: 'test'} with the person's sign-in (Authorization: Bearer <access token>): "Notifications are on" to their own devices.
    - GET ?key: the public VAPID key the app subscribes with (connect/push.js).
