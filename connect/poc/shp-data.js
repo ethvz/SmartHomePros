@@ -23,9 +23,12 @@
   var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
 
   /* ---------- roles, divisions, apps ---------- */
-  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order (Rep < Manager < Regional < Partner < Admin < Owner).
-     Regional and Partner are leaders like a Manager (lv 1). Who reports to whom is profiles.reports_to (boss), set by an owner. */
-  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, regional: { n: 'Regional', lv: 1, rk: 2 }, partner: { n: 'Partner', lv: 1, rk: 3 }, admin: { n: 'Admin', lv: 2, rk: 4 }, owner: { n: 'Owner', lv: 3, rk: 5 } };
+  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order
+     (Rep < Manager < Area Director < Sr Manager < Regional < Sr Regional < Partner < Admin < Owner, Fast Recruit's path to progression).
+     Manager = MGMT Group Leader; Area Director = the group leader who runs the office. Every level from Manager to Partner is a
+     leader (lv 1); the levels above Manager are earned, so not every organization has each one. Who reports to whom is profiles.reports_to (boss): Vivint's org chart in the Snowflake app, set by an owner in the beta. */
+  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, director: { n: 'Area Director', s: 'Area Dir.', lv: 1, rk: 2 }, srmanager: { n: 'Sr Manager', lv: 1, rk: 3 },
+    regional: { n: 'Regional', lv: 1, rk: 4 }, srregional: { n: 'Sr Regional', lv: 1, rk: 5 }, partner: { n: 'Partner', lv: 1, rk: 6 }, admin: { n: 'Admin', lv: 2, rk: 7 }, owner: { n: 'Owner', lv: 3, rk: 8 } };
   var ROLE_ORDER = Object.keys(ROLES);
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
@@ -252,18 +255,30 @@
           function () { throw err('No connection. Check your signal and try again.'); });
     },
     keep: function (j) { if (!j || !j.access_token) return null; var s = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id }; put('sb', s); return s; },
-    tok: function () {
+    /* the sign-in ticket for a server call, renewed when it is about to run out. force: renew it now (the server said it had
+       already run out, e.g. a renewal right after an iPad woke failed on a network that was not back yet and kept the old one).
+       Calls made together share one renewal, so the refresh token is used once. */
+    tok: function (force) {
       var s = get('sb', null); if (!s) return Promise.resolve(null);
-      if (s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
-      return SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
+      if (!force && s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
+      if (SB._rf && SB._rf.rt === s.rt) return SB._rf.p;
+      var p = SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
         function (e) { if (/connection/i.test(e.message)) return s.at; put('sb', null); return null; });
+      SB._rf = { rt: s.rt, p: p }; p.then(function () { if (SB._rf && SB._rf.p === p) SB._rf = null; });
+      return p;
     },
-    rest: function (path, opt) {
-      opt = opt || {};
-      return SB.tok().then(function (t) {
-        if (!t) throw err('Signed out');
+    rest: function (path, opt, again) {
+      opt = opt || {}; var sent = null;
+      return SB.tok(again === true).then(function (t) {
+        if (!t) throw err('Signed out'); sent = t;
         return fetch(config.supabase.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: SB.h(t, opt.prefer ? { Prefer: opt.prefer } : null), body: opt.body ? JSON.stringify(opt.body) : undefined });
-      }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); });
+      }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          /* the server says the ticket ran out: renew it (once; calls made together share it) and try again */
+          if (!again && r.status === 401 && /jwt expired/i.test(t)) { var s = get('sb', null); return s && s.at !== sent ? SB.rest(path, opt, 2) : SB.rest(path, opt, true); }
+          throw err(SB.msg(j, r.status));
+        }
+        return j; }); });
     },
     me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
       return SB.rest('profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0]; if (r) put('mecache', r); return r || null; },
@@ -468,7 +483,7 @@
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* the founding owner's role preview: 'rep' | 'manager' | 'regional' | 'partner' | 'admin', or 'owner' for their own view again (the page reloads) */
+    /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */
     check: checkUp,
