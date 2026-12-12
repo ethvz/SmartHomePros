@@ -420,6 +420,7 @@ body.pz-pub { overflow: hidden; }
 .pz-atf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-vas { margin-top: 18px; }
 .pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 4px; }   /* nine roles: rows of three */
+.pz-vas .pz-vdl { margin-top: 14px; } .pz-vas .pz-seg button[data-vd] { flex: 0 0 calc((100% - 4px) / 3); }   /* divisions: the same rows of three as the roles */
 .pz-vas .pz-note { margin: 8px 4px 0; font-size: 13px; color: rgba(255,255,255,.45); }
 
 /* ---------- Social media library (every menu): Recruiting | Selling ---------- */

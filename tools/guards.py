@@ -394,6 +394,53 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard()
+def door_counter_minus_resize_and_edges(page):
+    """2026-12-12 (Ethan, new): the open Door counter and its tile each have a − left of X that tucks it into a tab on the right edge
+    (from full size a tap on the tab brings the full counter back), a corner arc that resizes it, and X / − / shrink as icons with no
+    circle behind them. Tabs go on the left, right or bottom edge only: never the top, and never over iOS's home bar in the middle of
+    the bottom. Dragged to the top it stays a tile."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); localStorage.removeItem('shpc_dtsz'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1000)
+    r = page.evaluate("""() => { for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x', '.wov.on .dt-rsz', '.wov.on .dt-grab']) if (!document.querySelector(s)) return 'the open counter is missing ' + s;
+      for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x']) { const b = getComputedStyle(document.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return s + ' has a circle behind it (' + b + ')'; }
+      const t = document.querySelector('.wov.on .dt-tuck').getBoundingClientRect(), x = document.querySelector('.wov.on .x').getBoundingClientRect();
+      return t.right <= x.left + 1 && Math.abs((t.top + t.bottom) / 2 - (x.top + x.bottom) / 2) < 12 ? null : 'the − is not just left of X'; }""")
+    if r: return r
+    w0 = page.locator('.wov.on .wp').bounding_box(); z = page.locator('.wov.on .dt-rsz').bounding_box()
+    page.mouse.move(z['x'] + 20, z['y'] + 20); page.mouse.down(); page.mouse.move(z['x'] - 80, z['y'] - 60, steps=6); page.mouse.up(); page.wait_for_timeout(300)
+    w1 = page.locator('.wov.on .wp').bounding_box()
+    if not (w1['height'] < w0['height'] - 40 and w1['width'] <= w0['width'] and abs(w1['x'] - w0['x']) < 3 and abs(w1['y'] - w0['y']) < 3): return 'the corner arc did not resize the open counter from its corner ' + str([w0, w1])
+    r = page.evaluate("() => document.querySelector('.wov.on .dt-tuck').getBoundingClientRect().right <= document.querySelector('.wov.on .x').getBoundingClientRect().left + 1 ? null : 'resized narrow, the − runs under X'")
+    if r: return r
+    page.click('.wov.on .dt-tuck'); page.wait_for_timeout(1000)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p && p.classList.contains('dkr') && !document.querySelector('.wov.on') ? null : 'the − on the open counter did not tuck it into the right edge'; }")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'tucked from full size, a tap on the tab did not bring the full counter back'
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(1300)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no tile';
+      for (const s of ['.shpn-dpe', '.shpn-dpm', '.shpn-dpx']) { const b = getComputedStyle(p.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return 'on the tile ' + s + ' has a circle behind it'; }
+      const m = p.querySelector('.shpn-dpm').getBoundingClientRect(), x = p.querySelector('.shpn-dpx').getBoundingClientRect(); return m.right <= x.left + 1 ? null : 'the − on the tile is not left of X'; }""")
+    if r: return r
+    vs = page.viewport_size; g = page.locator('.shpn-dpg').bounding_box()
+    page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] / 2, steps=6); page.mouse.up(); page.wait_for_timeout(600)
+    a = page.locator('.shpn-dpill').bounding_box(); z = page.locator('.shpn-dpz').bounding_box()
+    page.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); page.mouse.down(); page.mouse.move(z['x'] + 60, z['y'] + 60, steps=6); page.mouse.up(); page.wait_for_timeout(300)
+    b = page.locator('.shpn-dpill').bounding_box()
+    if not (b['width'] > a['width'] + 20 and abs(b['x'] - a['x']) < 3): return 'the corner arc did not make the tile bigger ' + str([a, b])
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, -80, steps=8); page.mouse.up(); page.wait_for_timeout(600)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.classList.contains('dk') ? 'dragged to the top, it turned into a tab (' + p.className + ')' : (p.getBoundingClientRect().top < 0 ? 'dragged to the top, it went off screen' : null); }")
+    if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] + 80, steps=10); page.mouse.up(); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkb')) return 'dragged past the bottom, no tab (' + p.className + ')';
+      const t = p.querySelector('.shpn-dpt').getBoundingClientRect(), m = innerWidth / 2, k = Math.min(innerWidth, innerHeight) < 600 ? 84 : 174; return t.right <= m - k || t.left >= m + k ? null : 'the bottom tab sits over the home bar in the middle ' + JSON.stringify([t.left, t.right, innerWidth]); }""")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 40, t['y'] + 10); page.wait_for_timeout(700)
+    page.click('.shpn-dpm'); page.wait_for_timeout(900)
+    return page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'the − on the tile did not tuck it into the right edge'")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -1026,6 +1073,28 @@ def square_return_keeps_the_layout(page):
         if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
 
 
+@guard('ipad')
+def stale_upright_height_does_not_stretch_fast_pitch(page):
+    """Ethan's iPad Pro 13" screen recording, Dec 12 2026 (v12.12.14): back on Fast Pitch's tiles from another app, the page showed
+    stretched taller (tiles running off the bottom, the footer gone) for ~0.4 s and then snapped back. For a moment after the return
+    WebKit's 100dvh / 100lvh still held the upright height (1344) from iPadOS's snapshot turn, and a fit grew the stage to it. WebKit
+    can't make its own units stale here, so the probes Fast Pitch measures them with report the upright height instead."""
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => %d }); Object.defineProperty(screen, 'height', { get: () => %d });
+      window.__stale = 0; const g = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { const r = g.call(this);
+        if (__stale && (this.id === 'safeProbe' || this.id === 'safeProbeL')) return new DOMRect(r.x, r.y, r.width, __stale); return r; }; })()""" % (min(w, h), max(w, h)))
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + Math.round(s.getBoundingClientRect().bottom); })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __stale = %d; dispatchEvent(new Event('resize')); }" % (max(w, h) - 32)); page.wait_for_timeout(400)
+    stale = page.evaluate(box)
+    page.evaluate("() => { __stale = 0; dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(400)
+    if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
@@ -1263,6 +1332,9 @@ def main():
         for name, sizes, f in GUARDS:
             if a.match.lower() not in name.lower(): continue
             for s in sizes:
+                # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
+                # a fresh browser every 40 checks; every check still runs exactly as before
+                if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
                 ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
