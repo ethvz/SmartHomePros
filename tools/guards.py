@@ -912,6 +912,23 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
 
 
 @guard('ipad')
+def no_merge_markers_in_what_ships(page):
+    """2026-12-12: a merge of PR 119 left Git's conflict markers (<<<<<<< / ======= / >>>>>>>) in sw.js, so the Dashboard's offline
+    helper could not load until PR 141. No file reps run may ever contain them."""
+    import re, subprocess
+    root = str(sweep.ROOT); bad = []
+    files = subprocess.run(['git', 'ls-files', '--', 'index.html', 'sw.js', 'dock.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit'],
+                           cwd=root, capture_output=True, text=True).stdout.split()
+    pat = re.compile(r'^(<{7} |>{7} |={7}$)', re.M)
+    for f in files:
+        if not f.endswith(('.js', '.html', '.css', '.json', '.webmanifest')): continue
+        try: t = open(Path(root) / f, encoding='utf-8', errors='replace').read()
+        except OSError: continue
+        if pat.search(t): bad.append(f)
+    return ('merge conflict markers left in ' + ', '.join(bad[:5])) if bad else None
+
+
+@guard('ipad')
 def app_version_matches_what_ships(page):
     """2026-12-12 (new): every menu shows the app version (nav/ver.js) so Ethan can tell which build a device runs. The number must be
     the one made from the files that ship: a stale nav/ver.js would name the wrong build."""
