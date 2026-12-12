@@ -1701,7 +1701,7 @@
   /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
      a tap goes straight to the place. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
      and on the pill until the pill is opened. ---------- */
-  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return !w.lv || lv() >= w.lv; }); }
+  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div); }); }   /* div: only that division (admins and up see all) */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
   /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
