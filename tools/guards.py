@@ -394,6 +394,77 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard()
+def door_counter_minus_resize_and_edges(page):
+    """2026-12-12 (Ethan, new): the open Door counter and its tile each have a − left of X that tucks it into a tab on the right edge
+    (from full size a tap on the tab brings the full counter back), and X / − / shrink as icons with no circle behind them.
+    Later the same day (Ethan): only two sizes. The corner arc switches between them (full -> tile, tile -> full), it never resizes;
+    the tile's handle sits top left and its expand button just left of −, as on the full counter. Tabs go on the left, right or bottom edge only: never the top, and never over iOS's home bar in the middle of
+    the bottom. Dragged to the top it stays a tile."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); localStorage.removeItem('shpc_dtsz'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1000)
+    r = page.evaluate("""() => { for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x', '.wov.on .dt-rsz', '.wov.on .dt-grab']) if (!document.querySelector(s)) return 'the open counter is missing ' + s;
+      for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x']) { const b = getComputedStyle(document.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return s + ' has a circle behind it (' + b + ')'; }
+      const t = document.querySelector('.wov.on .dt-tuck').getBoundingClientRect(), x = document.querySelector('.wov.on .x').getBoundingClientRect();
+      return t.right <= x.left + 1 && Math.abs((t.top + t.bottom) / 2 - (x.top + x.bottom) / 2) < 12 ? null : 'the − is not just left of X'; }""")
+    if r: return r
+    z = page.locator('.wov.on .dt-rsz').bounding_box()
+    page.mouse.move(z['x'] + 20, z['y'] + 20); page.mouse.down(); page.mouse.move(z['x'] - 120, z['y'] - 100, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if page.query_selector('.wov.on .dt-full') or not page.query_selector('.shpn-dpill.in'): return 'dragged in, the corner arc did not shrink the open counter into the tile'
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.style.getPropertyValue('--dz') ? 'the tile still has its own size (' + p.style.getPropertyValue('--dz') + ')' : null; }")
+    if r: return r
+    z = page.locator('.shpn-dpz').bounding_box()
+    page.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); page.mouse.down(); page.mouse.move(z['x'] + 70, z['y'] + 60, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'dragged out, the corner arc on the tile did not open the full counter'
+    if page.evaluate("() => !!(document.querySelector('.wov.on .wp').style.width)"): return 'the full counter kept a resized width'
+    page.click('.wov.on .dt-tuck'); page.wait_for_timeout(1000)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p && p.classList.contains('dkr') && !document.querySelector('.wov.on') ? null : 'the − on the open counter did not tuck it into the right edge'; }")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'tucked from full size, a tap on the tab did not bring the full counter back'
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(1300)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no tile';
+      for (const s of ['.shpn-dpe', '.shpn-dpm', '.shpn-dpx']) { const b = getComputedStyle(p.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return 'on the tile ' + s + ' has a circle behind it'; }
+      const R = s => p.querySelector(s).getBoundingClientRect(), g = R('.shpn-dpg'), e = R('.shpn-dpe'), m = R('.shpn-dpm'), x = R('.shpn-dpx'), P = p.getBoundingClientRect();
+      if (m.right > x.left + 1) return 'the − on the tile is not left of X';
+      if (e.right > m.left + 1) return 'the expand button on the tile is not left of −';
+      if (g.right > e.left + 1 || g.left - P.left > 16 || g.top - P.top > 8) return 'the handle is not in the top left corner of the tile';
+      return null; }""")
+    if r: return r
+    vs = page.viewport_size; g = page.locator('.shpn-dpg').bounding_box()
+    page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] / 2, steps=6); page.mouse.up(); page.wait_for_timeout(600)
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, -80, steps=8); page.mouse.up(); page.wait_for_timeout(600)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.classList.contains('dk') ? 'dragged to the top, it turned into a tab (' + p.className + ')' : (p.getBoundingClientRect().top < 0 ? 'dragged to the top, it went off screen' : null); }")
+    if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] + 80, steps=10); page.mouse.up(); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkb')) return 'dragged past the bottom, no tab (' + p.className + ')';
+      const t = p.querySelector('.shpn-dpt').getBoundingClientRect(), m = innerWidth / 2, k = Math.min(innerWidth, innerHeight) < 600 ? 84 : 174; return t.right <= m - k || t.left >= m + k ? null : 'the bottom tab sits over the home bar in the middle ' + JSON.stringify([t.left, t.right, innerWidth]); }""")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 40, t['y'] + 10); page.wait_for_timeout(700)
+    page.click('.shpn-dpm'); page.wait_for_timeout(900)
+    return page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'the − on the tile did not tuck it into the right edge'")
+
+
+@guard()
+def door_counter_shrink_is_smooth(page):
+    """2026-12-12 (Ethan, screen recording: "the minimize animation is clunky and stutters"): the shrink from the open Door counter to
+    the tile may animate only transform and opacity (iOS runs those on the GPU; a border radius or size animation runs on the main
+    thread and stutters), the card must shrink evenly (no squashed scale(x, y)), and the tile has no frosted blur while it morphs."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const before = new Set(document.getAnimations()); document.querySelector('.wov.on .dt-min').click();
+      const c = document.querySelector('.wov .wp'), p = document.querySelector('.shpn-dpill'); if (!p) return 'no tile after the shrink';
+      const ok = new Set(['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset']);
+      const mine = document.getAnimations().filter(a => !before.has(a) && a.effect && (a.effect.target === c || a.effect.target === p));
+      if (mine.filter(a => a.effect.target === c).length === 0 || mine.filter(a => a.effect.target === p).length === 0) return 'the card and the tile should both animate';
+      for (const a of mine) for (const k of a.effect.getKeyframes()) for (const n of Object.keys(k)) {
+        if (!ok.has(n)) return 'the shrink animates ' + n + ' (only transform and opacity run smoothly on iOS)';
+        if (n === 'transform') { const m = /scale\(([-\d.e]+)\s*,\s*([-\d.e]+)\)/.exec(k[n]); if (m && Math.abs(+m[1] - +m[2]) > 0.001) return 'the card is squashed while it shrinks: ' + k[n]; } }
+      const bf = getComputedStyle(p).webkitBackdropFilter || getComputedStyle(p).backdropFilter;
+      if (bf && bf !== 'none') return 'the tile keeps its frosted blur while it morphs (' + bf + ')';
+      return null; }""")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -1026,6 +1097,28 @@ def square_return_keeps_the_layout(page):
         if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
 
 
+@guard('ipad')
+def stale_upright_height_does_not_stretch_fast_pitch(page):
+    """Ethan's iPad Pro 13" screen recording, Dec 12 2026 (v12.12.14): back on Fast Pitch's tiles from another app, the page showed
+    stretched taller (tiles running off the bottom, the footer gone) for ~0.4 s and then snapped back. For a moment after the return
+    WebKit's 100dvh / 100lvh still held the upright height (1344) from iPadOS's snapshot turn, and a fit grew the stage to it. WebKit
+    can't make its own units stale here, so the probes Fast Pitch measures them with report the upright height instead."""
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => %d }); Object.defineProperty(screen, 'height', { get: () => %d });
+      window.__stale = 0; const g = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { const r = g.call(this);
+        if (__stale && (this.id === 'safeProbe' || this.id === 'safeProbeL')) return new DOMRect(r.x, r.y, r.width, __stale); return r; }; })()""" % (min(w, h), max(w, h)))
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + Math.round(s.getBoundingClientRect().bottom); })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __stale = %d; dispatchEvent(new Event('resize')); }" % (max(w, h) - 32)); page.wait_for_timeout(400)
+    stale = page.evaluate(box)
+    page.evaluate("() => { __stale = 0; dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(400)
+    if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
@@ -1253,6 +1346,36 @@ def profile_photos_download_only_once(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo-up')
+def recruiter_override_only_for_evolution_admins_owners(page):
+    """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
+    Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
+    (shp_gate.div / role, html.frrc; Admin > Permissions switch shp_gate.apps.rcalc wins when it is set). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
+    FP+ and a $100 MGMT override it is $12,000, 40% of that $30,000 pool, and every number stays inside its tile."""
+    def open_as(gate, where):
+        page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
+        page.evaluate("(g) => { localStorage.setItem('shp_gate', g); localStorage.removeItem('fr_lastpos'); sessionStorage.clear(); }", gate)
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + where); page.wait_for_timeout(4500)
+    js = """(sid) => { const s = document.querySelector(sid); if (!s) return null; const vis = e => !!e && e.getClientRects().length > 0;
+      const t = [...s.querySelectorAll('button')].find(b => b.textContent.trim() === 'Recruiter'), row = s.querySelector('[data-name="Recruiter override row"]');
+      let out = 0; s.querySelectorAll('[data-name="Glass card"]').forEach(c => { const cb = c.getBoundingClientRect(); if (!cb.height) return;
+        c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > cb.bottom + 2) out = (e.textContent || e.tagName).trim().slice(0, 40) + ' ' + Math.round(r.bottom - cb.bottom) + 'px'; }); });
+      return { tab: vis(t), row: vis(row), out, txt: s.innerText.replace(/\\s+/g, ' ') }; }"""
+    for gate, ok in (('{"u":"t","role":"rep","div":"puma"}', False), ('{"u":"t","role":"manager","div":"triumph"}', False),
+                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True),
+                     ('{"u":"t","role":"rep","div":"evolution","apps":{"rcalc":false}}', False), ('{"u":"t","role":"rep","div":"puma","apps":{"rcalc":true}}', True)):   # (Admin > Permissions switch rcalc wins)
+        open_as(gate, 'override-calculator'); r = page.evaluate(js, '#sec-override-calculator')
+        if not r: return 'the Override Calculator did not open'
+        if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the Recruiter tiles for %s (%s)' % (gate, r['out'])   # (MGMT view: Duo upright had a 2px overhang before this)
+        if ok and ('$12,000' not in r['txt'] or '40%' not in r['txt']): return 'the recruiter override at 300 FP+ / 125 personal / $100 is not $12,000 (40% of the pool)'
+        open_as(gate, '3-year-plan'); r = page.evaluate(js, '#sec-three-year-plan')
+        if not r or not page.evaluate("() => !!document.querySelector('#sec-three-year-plan [data-name=\"Plan year\"]')"): return 'the 3 Year Plan did not open'
+        if r['row'] != ok: return 'the 3 Year Plan Recruiter override row is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the 3 Year Plan tile for %s (%s)' % (gate, r['out'])
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
@@ -1263,6 +1386,9 @@ def main():
         for name, sizes, f in GUARDS:
             if a.match.lower() not in name.lower(): continue
             for s in sizes:
+                # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
+                # a fresh browser every 40 checks; every check still runs exactly as before
+                if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
                 ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
