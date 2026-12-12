@@ -8189,12 +8189,21 @@ setInterval(run,400);
 /* Garage app: the phone sits over a picture that has the old phone drawn in it; the black box hides it */
 .gph{position:absolute;left:224px;top:36px;width:448px;height:900px;z-index:1;pointer-events:none;background:#000;box-shadow:0 0 0 10px #000}
 .gph>video{z-index:1}
+/* loading still: the first frame of the clip that is (or is about to be) on the screen, under the videos, so the phone never shows a
+   black or empty screen while a clip loads, online or offline (oc/ph#_s.webp, db/ph#_s.webp, p/icph#_s.webp; listed in offline.json) */
+.iph>.iph-ps{transition:opacity .35s ease}
+.dbm-phone.still>.iph-ps{opacity:.25}.dbm-phone.still:has(>video.rdy)>.iph-ps,.dbm-phone.chm>.iph-ps{opacity:0}
 </style>
 <script id="iphJs">/* builds the frame parts into each phone box (see #iphCss) */
 (function(){
 var BOX='#ocmPhone,#icmPhone,#dbmPhone';
 var PARTS='<i class="iph-b b1"></i><i class="iph-b b2"></i><i class="iph-b b3"></i><i class="iph-b b4"></i><i class="iph-b b5"></i><i class="iph-f"></i><i class="iph-di"></i>';
-function frame(el){ if(el.classList.contains('iph')) return; el.classList.add('iph'); el.insertAdjacentHTML('beforeend',PARTS); }
+/* loading still (first child, so it sits under both video layers): follows the clip whose src was set last */
+function still(u){ return u&&/\.mp4/.test(u)?u.replace(/\.mp4(\?.*)?$/,'_s.webp?v=1'):''; }
+function poster(box,v){ var im=box.querySelector(':scope>.iph-ps'); if(!im) return; var u=still(v&&v.getAttribute('src')); if(u&&im.getAttribute('src')!==u) im.src=u; }
+function frame(el){ if(el.classList.contains('iph')) return; el.classList.add('iph'); el.insertAdjacentHTML('beforeend',PARTS);
+  el.insertAdjacentHTML('afterbegin','<img class="iph-st iph-ps" alt="" aria-hidden="true" draggable="false">');
+  var vs=[].slice.call(el.querySelectorAll(':scope>video[src]')); poster(el,vs.filter(function(v){ return !v.classList.contains('rdy'); })[0]||vs.filter(function(v){ return v.classList.contains('top'); })[0]||vs[0]); }
 function garage(){ var sec=document.querySelector('#prScroll .psec[data-t=gphone]'); if(!sec||sec.querySelector('.gph')) return;
   var g=document.createElement('div'); g.className='gph iph'; g.innerHTML='<img class="iph-st" alt="">'; var v=sec.querySelector('video.ovid'); if(v) g.appendChild(v);
   g.insertAdjacentHTML('beforeend',PARTS); var hl=sec.querySelector(':scope>.hl'); if(hl) sec.insertBefore(g,hl); else sec.appendChild(g);
@@ -8205,6 +8214,7 @@ function ensure(){ document.querySelectorAll(BOX).forEach(frame); garage();
   document.querySelectorAll('#ocmPhone,#icmPhone').forEach(function(el){ el.classList.toggle('cut',el.classList.contains('port')); }); }
 ensure(); setInterval(ensure,1500);
 new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].target; if(t.id==='ocmPhone'||t.id==='icmPhone') t.classList.toggle('cut',t.classList.contains('port')); } }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].target, box=v.parentElement; if(v.tagName!=='VIDEO'||!box||!box.matches(BOX)) continue; frame(box); poster(box,v); } }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['src']});
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->

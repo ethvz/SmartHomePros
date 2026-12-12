@@ -387,6 +387,34 @@ def highlights_phones_wear_the_drawn_iphone(page):
     return None
 
 
+@guard()
+def highlights_phones_never_show_a_black_screen(page):
+    """Ethan, Dec 12 2026: the Highlights phones sometimes showed a black screen while their clips loaded. Each phone now has the
+    clip's first frame as a still under the video. With every clip held back (as on a slow connection), each phone must still
+    show a loaded picture filling its screen."""
+    page.route('**/*.mp4*', lambda r: r.abort())
+    try:
+        for where, box, steps in (('ocp/feat', '#ocmPhone', ((None, 'oc/ph2_s'), ('[data-ocm="4"]', 'oc/ph3_s'))),
+                                  ('dbcp/feat', '#dbmPhone', ((None, 'db/ph1_s'), ('[data-dbm="2"]', 'db/ph1fov3_s'))), ('icp/feat', '#icmPhone', ((None, 'p/icph0_s'),))):
+            pitch(page, where, 4500)
+            for step, want in steps:
+                if step:
+                    page.evaluate("s => document.querySelector(s).click()", step); page.wait_for_timeout(900)
+                r = page.evaluate("""([sel,want])=>{ const el=document.querySelector(sel); if(!el) return 'no phone box';
+                  const b=el.getBoundingClientRect(); if(!b.width) return 'phone box not on screen';
+                  const im=el.querySelector(':scope>.iph-ps'); if(!im) return 'no loading still in the phone';
+                  if(!im.complete||!im.naturalWidth) return 'loading still did not load ('+(im.getAttribute('src')||'no src')+')';
+                  if(!im.src.includes('/assets/'+want)) return 'still is not the clip on screen ('+im.src+', want '+want+')';
+                  if(+getComputedStyle(im).opacity<.9||getComputedStyle(im).visibility!=='visible') return 'loading still is hidden';
+                  const q=im.getBoundingClientRect(); if(q.width<b.width*.85||q.height<b.height*.75) return 'loading still does not fill the screen';
+                  return null; }""", [box, want])
+                if r:
+                    return f'{where}{" after a tap" if step else ""}: {r}'
+    finally:
+        page.unroute('**/*.mp4*')
+    return None
+
+
 def duo_up(page, url, rail='off'):
     """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
     Dec 11 2026). WebKit here reports no safe area, so the page's probe (Fast Pitch's safeBox) is told 62 and the nav's top row
