@@ -1,7 +1,8 @@
 /* Fast Pitch offline service worker.
    - "Download for offline" (from the menu) precaches every file in offline.json.
    - Pages: network first, cached copy when offline.
-   - Assets: exact cached copy if present, otherwise network (and keep a copy); offline falls back to any cached version of the same file.
+   - Code (js, css, json, html): network first, cached copy when offline (so updates show without closing the app).
+   - Other assets (pictures, models): exact cached copy if present, otherwise network (and keep a copy); offline falls back to any cached version of the same file.
    - Video/audio: answers Range requests from the cache so iOS can play/scrub offline. */
 const CACHE = 'fp-offline-v5'; /* r2: pages always bypass the HTTP cache so updates show on next launch */
 const SCOPE = self.registration.scope;
@@ -17,6 +18,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
    page; they go through the asset path below (precached from offline.json, exact copy). */
 const isPage = req => (req.mode === 'navigate' || req.destination === 'document') && [SCOPE, SCOPE + 'index.html'].includes(bare(req.url));
 const bare = url => { const u = new URL(url); u.search = ''; u.hash = ''; return u.href; };
+const CODE = /\.(js|mjs|css|json|html|webmanifest)$/i;   /* code and data: network first (below) */
 
 async function rangeFrom(res, req) {
   const range = req.headers.get('range');
@@ -81,6 +83,25 @@ self.addEventListener('fetch', e => {
         if (r && r.ok) c.put(plain, r.clone());
         return r;
       } catch (err) { return (await c.match(plain, { ignoreSearch: true })) || Response.error(); }
+    })());
+    return;
+  }
+  /* code (scripts, styles, data, the frames' pages): fresh from the network when online, so an update shows on the next open even
+     when a file kept its name; the saved copy only offline or when the network takes over 4 s. Pictures, models and videos below stay
+     saved-copy-first (big, and they get new names when they change). */
+  if (CODE.test(url.pathname) && !req.headers.get('range')) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE), plain = new Request(req.url, { headers: {} });
+      const saved = async () => (await c.match(plain)) || (await c.match(bare(req.url), { ignoreSearch: true }));
+      const net = fetch(plain, { cache: 'no-cache' }).then(r => { if (r && r.ok) c.put(plain, r.clone()); return r; });
+      net.catch(() => {});   /* (answered from the saved copy first: a late failure is fine) */
+      try {
+        const r = await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej('t'), 4000))]);
+        return r && r.ok ? r : ((await saved()) || r);
+      } catch (err) {
+        if (err === 't') { const hit = await saved(); if (hit) return hit; try { return await net; } catch (x) {} }
+        return (await saved()) || Response.error();
+      }
     })());
     return;
   }

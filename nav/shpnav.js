@@ -1222,6 +1222,49 @@
     addEventListener('pagehide', noteHere);
     document.addEventListener('visibilitychange', function () { if (document.hidden) noteHere(); });
   }
+  /* Always the newest version (Ethan, Dec 12 2026). An app left open on the Home Screen keeps running the version it opened with
+     until it is swiped closed. So coming back to it asks the network for nav/ver.js (the menu's version number; every offline helper
+     fetches it fresh) and, when a newer version is live, reloads by itself right where you were (here(): Fast Pitch's #go= place,
+     Fast Recruit's section, the Dashboard). Only on coming back, never while in use, never offline (the ask fails and nothing
+     happens), and not while a recording runs or something typed has not been sent (it waits for the next return). One reload per
+     new version per session, so a stale copy somewhere can never make it reload on every return. */
+  var SHPFresh = (function () {
+    if (!TOPWIN) return null;
+    var asking = false;
+    function typed() {
+      var docs = [document]; try { for (var i = 0; i < frames.length; i++) { try { if (frames[i].document) docs.push(frames[i].document); } catch (e) {} } } catch (e) {}
+      return docs.some(function (d) {
+        return [].some.call(d.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=number], input[type=url], [contenteditable=""], [contenteditable=true]'), function (el) {
+          var v = el.isContentEditable && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA' ? (el.textContent || '') : (el.value || '');
+          return v.trim() && v !== (el.defaultValue || '') && !el.readOnly && !el.disabled;
+        });
+      });
+    }
+    function busy() {
+      try { if (localStorage.getItem('shprec_live')) return true; } catch (e) {}   /* a recording going, or waiting for Continue */
+      return typed();
+    }
+    function go(v) {
+      ssSet('shpn_upd', v); try { noteHere(); } catch (e) {}
+      var u = APP === 'home' && /[?&]pick\b/.test(location.search) ? location.pathname + location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '') : here();
+      if (APP === 'home' && /[?&]art\b/.test(location.search) && !/[?&]art\b/.test(u)) u += (u.indexOf('?') < 0 ? '?' : '&') + 'art';   /* (the Dashboard: as it is, but always ?pick so the launch setting can't send it elsewhere) */
+      try { var a = new URL(u, location.href).href; if (a !== location.href) history.replaceState(history.state, '', a); } catch (e) {}
+      leaving = true; location.reload();
+    }
+    function check() {
+      var run = window.SHP_VER; if (asking || leaving || !run || document.hidden || navigator.onLine === false || !window.fetch) return;
+      asking = true;
+      fetch(ROOT + 'nav/ver.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var m = /SHP_VER\s*=\s*'([^']+)'/.exec(t || ''), v = m && m[1];
+        if (!v || v === run || ssGet('shpn_upd') === v || document.hidden || busy()) return;
+        go(v);
+      }).catch(function () {}).then(function () { asking = false; });
+    }
+    var away = 0;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away = Date.now(); else if (away) setTimeout(check, 250); });
+    addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(check, 250); });
+    return { check: check };
+  })();
   function appCan() {
     if (APP === 'pitch') { if (document.body.classList.contains('menu')) return true; try { if (window.fpCanBack) return !!window.fpCanBack(); } catch (e) {} var b = document.body.classList; return !b.contains('ishome') || !!document.querySelector('.modal.on'); }
     if (APP === 'recruit') { if (document.querySelector('.dw')) return true; try { if (window.FRNAV) return !!window.FRNAV.can(); } catch (e) {} return false; }
