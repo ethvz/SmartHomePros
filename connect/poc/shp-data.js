@@ -332,6 +332,14 @@
     /* personal contacts (personal_contacts, only your own rows): what changed on the server since t, and send this device's changes */
     pcPull: function (since) { return SB.rest('personal_contacts?select=*&order=synced_at.asc&limit=1000' + (since ? '&synced_at=gt.' + encodeURIComponent(since) : '')); },
     locs: function () { return SB.rest('rep_locations?select=user_id,city,state,at'); },
+    /* push notifications (connect/push.js; supabase.sql push_subs, function shp-push). The sender's public key comes from the function itself */
+    pushKey: function () { return fetch(config.supabase.url + '/functions/v1/shp-push?key=1', { headers: { apikey: config.supabase.key } }).then(function (r) { if (!r.ok) throw err('Error ' + r.status); return r.json(); }).then(function (j) { return j.key; }); },
+    pushSave: function (s) { return SB.rest('rpc/shp_push_save', { method: 'POST', body: { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.ua || '' } }); },
+    /* (signing out: the token in hand right now, never a refresh, so a late answer can't sign the device back in) */
+    pushDrop: function (endpoint) { var s = get('sb', null); if (!s) return Promise.resolve();
+      return fetch(config.supabase.url + '/rest/v1/rpc/shp_push_drop', { method: 'POST', headers: SB.h(s.at), body: JSON.stringify({ p_endpoint: endpoint }) }).then(function () {}); },
+    pushTest: function () { return SB.tok().then(function (t) { if (!t) throw err('Signed out');
+      return fetch(config.supabase.url + '/functions/v1/shp-push', { method: 'POST', headers: SB.h(t), body: '{"op":"test"}' }); }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw err(j.error || 'Error ' + r.status); return j; }); }); },
     pcPush: function (rows) { return SB.rest('personal_contacts?on_conflict=id', { method: 'POST', body: rows, prefer: 'resolution=merge-duplicates,return=minimal' }); },
     fmPost: function (row) { return SB.rest('forum_posts', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
     fmComment: function (row) { return SB.rest('forum_comments', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
@@ -480,7 +488,9 @@
         me = null; if (r) setMe(r); else gate(); if (me) seen(); return me;
       });
     },
-    signOut: function () { flush(); me = null; gate(); return B().signOut(); },
+    /* (this device stops getting the account's push notifications first: connect/push.js keeps its subscription in pushep) */
+    signOut: function () { var ep = get('pushep', null); if (ep && me && B().pushDrop) B().pushDrop(ep).catch(function () {}); put('pushep', null);
+      flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
     workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
     /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
@@ -632,6 +642,12 @@
     contactsPush: function (rows) { if (!me) return Promise.reject(err('Signed out')); if (!rows || !rows.length || !B().pcPush) return Promise.resolve(null);
       return B().pcPush(rows.map(function (r) { return { id: r.id, kind: r.kind, name: r.name || '', phone: r.phone || '', email: r.email || '', address: r.address || '', notes: r.notes || '',
         source: r.source || 'manual', ext_id: r.ext_id || null, deleted: !!r.deleted, created_at: r.created_at, updated_at: r.updated_at }; })); },
+    /* push notifications on this device (connect/push.js): a server that sends them, and someone signed in */
+    pushOk: function () { return !!me && !ART && !!B().pushSave; },
+    pushKey: function () { return B().pushKey(); },
+    pushSave: function (s) { if (!D.pushOk()) return Promise.reject(err('Signed out')); put('pushep', s.endpoint); return B().pushSave({ kind: 'web', endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth, ua: s.ua || '' }); },
+    pushDrop: function (endpoint) { put('pushep', null); return me && B().pushDrop ? B().pushDrop(endpoint) : Promise.resolve(); },
+    pushTest: function () { return D.pushOk() && B().pushTest ? B().pushTest() : Promise.reject(err('Signed out')); },
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */
     forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting someone else's post or comment: admins and up only, not managers; everyone deletes their own) */
     _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.realRole || p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },

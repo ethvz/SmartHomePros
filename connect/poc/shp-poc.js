@@ -1299,7 +1299,9 @@
     share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/>', add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
     dots: '<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>', inst: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 20.5h8"/>',
     full: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9V8h1M16 9V8h-1M8 15v1h1M16 15v1h-1"/>', off: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/>',
-    tap: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/><path d="M9.5 9.5l2 2 3.5-4"/>'
+    tap: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/><path d="M9.5 9.5l2 2 3.5-4"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>', chat: '<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>',
+    up: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>'
   };
   function hi(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + HI[k] + '</svg>'; }
   function homeScreen() {
@@ -1323,6 +1325,26 @@
   function maybeHomeScreen() {
     if (INSTALLED || ls('shpc_a2hs')) return;
     ls('shpc_a2hs', 'shown'); setTimeout(function () { if (!$('.pz-sh.on')) homeScreen(); }, 900);
+  }
+
+  /* ---------- push notifications: offered once per device in the Home Screen app (iOS only asks for permission after a tap).
+     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch. ---------- */
+  function pushOffer() {
+    var P = window.SHPPush; ls('shpc_pushask', '1');
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'New questions', 'Jump in while a question is fresh.']];
+    var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
+      '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
+      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings &gt; Forum notifications.</p>' +
+      '<button type="button" class="pz-go2" data-pn="go">Turn on</button><button type="button" class="pz-lnk" data-pn="later">Not now</button></div>', 'sm a2hs');
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pn]'); if (!b) return; D.track('pushask:' + b.dataset.pn); closeSheet(s);
+      if (b.dataset.pn === 'go') P.on().then(function (r) { toast(r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Turn them on in Settings > Notifications > Smart Home Pros' : 'Notifications are off. Turn them on in Settings'); });
+    });
+  }
+  function maybePush() {
+    var P = window.SHPPush; if (!P || window.top !== window) return;
+    P.sync();
+    if (P.offer()) setTimeout(function () { if (!$('.pz-sh.on') && P.offer()) pushOffer(); }, 2500);
   }
 
   /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
@@ -1770,6 +1792,7 @@
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();
+    if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
