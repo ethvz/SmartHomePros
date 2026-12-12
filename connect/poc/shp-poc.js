@@ -588,7 +588,7 @@
     'new': function (a, b) { return (b.p.created || 0) - (a.p.created || 0) || byName(a, b); },
     old: function (a, b) { return (a.p.created || Infinity) - (b.p.created || Infinity) || byName(a, b); },
     az: byName,
-    role: function (a, b) { return D.ROLES[b.p.role].lv - D.ROLES[a.p.role].lv || byName(a, b); }
+    role: function (a, b) { return D.ROLES[b.p.role].rk - D.ROLES[a.p.role].rk || byName(a, b); }
   };
   /* time spent: 0m, 45m, 2h 05m, 312h */
   function dur(ms) { ms = +ms || 0; if (ms > 0 && ms < 60e3) return Math.round(ms / 1e3) + 's'; var m = Math.round(ms / 60e3); if (m < 60) return m + 'm'; var h = Math.floor(m / 60); return h >= 100 ? h + 'h' : h + 'h ' + ('0' + (m % 60)).slice(-2) + 'm'; }
@@ -941,23 +941,38 @@
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
         (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
-        '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5" role="radiogroup">' + ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
-        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division on the Admin page and team board, and post announcements to their division.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' +
+        '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5 pz-seg6" role="radiogroup">' + D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
+        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division on the Admin page and team board, and post announcements to their division.', regional: 'Regionals lead managers. For now they see and post like a manager.', partner: 'Partners lead regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
         '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
         /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
         '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>' +
         '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
+    }
+    /* Reports to (owners only, BETA ONLY: in the Snowflake app reports_to comes from Vivint's org chart, so this is hidden there): who this person reports to. Their downline is everyone under them at every level.
+       Leaders only (Manager and up), never the person or anyone already under them (no loops). */
+    function bossPick(p) {
+      var all = st.rows.map(function (x) { return x.p; }), no = {}; no[p.id] = 1; D.downline(all, p.id).forEach(function (q) { no[q.id] = 1; });
+      var l = all.filter(function (q) { return !no[q.id] && !q.disabled && D.ROLES[q.role].lv >= 1; })
+        .sort(function (a, b) { return D.ROLES[b.role].rk - D.ROLES[a.role].rk || a.n.localeCompare(b.n); });
+      var cur = p.boss && all.filter(function (q) { return q.id === p.boss; })[0], n = D.downline(all, p.id).length;
+      return '<div class="pz-lb">Reports to</div><div class="pz-boss"><select class="pz-sel" data-boss aria-label="Reports to"' + (p.disabled ? ' disabled' : '') + '><option value="">No one</option>' +
+        (cur && no[cur.id] ? '<option value="' + cur.id + '" selected>' + esc(cur.n) + '</option>' : '') +
+        l.map(function (q) { return '<option value="' + q.id + '"' + (cur && q.id === cur.id ? ' selected' : '') + '>' + esc(q.n + ' · ' + q.roleName) + '</option>'; }).join('') + '</select>' +
+        (n ? '<small>' + n + (n === 1 ? ' person reports' : ' people report') + ' up to ' + esc(first(p.n)) + '</small>' : '') + '</div><p class="pz-note pz-rn">Beta only. Vivint’s org chart fills this in once the app runs on Vivint data.</p>';
     }
     function change(uid, o, msg) {
       var r = st.rows.filter(function (x) { return x.p.id === uid; })[0]; if (!r) return;
       var before = JSON.parse(JSON.stringify(r.p));
       /* show it right away; put it back if the save fails */
       if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; }
-      if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; draw();
+      if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; if ('boss' in o) r.p.boss = o.boss || null; draw();
       D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
         function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
     }
     s.addEventListener('input', function (e) { if (e.target.type === 'search') { st.q = e.target.value; draw(); } });
+    s.addEventListener('change', function (e) { var b = e.target.closest('[data-boss]'), c = b && b.closest('.pz-ac'); if (!c || !OWN) return;
+      var p = (st.rows.filter(function (x) { return x.p.id === c.dataset.u; })[0] || {}).p, v = b.value || null, to = v && st.rows.filter(function (x) { return x.p.id === v; })[0];
+      if (p) change(p.id, { boss: v }, first(p.n) + (to ? ' now reports to ' + first(to.p.n) : ' reports to no one')); });
     var sw = $('.pz-sortw', s);
     function sortMenu(on) { sw.classList.toggle('on', on); $('.pz-sortb', s).setAttribute('aria-expanded', String(on)); }
     function setSort(k) { st.sort = k; ls('shpc_asort', k); draw(); }
@@ -1125,7 +1140,7 @@
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
       '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
-        ['rep', 'manager', 'admin', 'owner'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
+        D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
         '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
     var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
     s.addEventListener('click', function (e) { var b = e.target.closest('[data-va]'); if (!b || b.getAttribute('aria-checked') === 'true') return;

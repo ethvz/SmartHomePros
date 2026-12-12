@@ -23,7 +23,10 @@
   var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
 
   /* ---------- roles, divisions, apps ---------- */
-  var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
+  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order (Rep < Manager < Regional < Partner < Admin < Owner).
+     Regional and Partner are leaders like a Manager (lv 1). Who reports to whom is profiles.reports_to (boss), set by an owner. */
+  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, regional: { n: 'Regional', lv: 1, rk: 2 }, partner: { n: 'Partner', lv: 1, rk: 3 }, admin: { n: 'Admin', lv: 2, rk: 4 }, owner: { n: 'Owner', lv: 3, rk: 5 } };
+  var ROLE_ORDER = Object.keys(ROLES);
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
@@ -80,7 +83,7 @@
     if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
     return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: r.division || '', teamName: DIVS[r.division] || '',
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
-      created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
+      boss: r.reports_to || null, created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
   var BADGE = /^[A-Za-z0-9-]{3,20}$/;   /* Vivint badge ID: letters, numbers and dashes */
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
@@ -368,6 +371,13 @@
   function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
   function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
+  /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
+  function under(list, id) {
+    var kids = {}, out = [], seen = {}; seen[id] = 1;
+    list.forEach(function (p) { if (p.boss) (kids[p.boss] = kids[p.boss] || []).push(p); });
+    (function walk(b) { (kids[b] || []).forEach(function (p) { if (seen[p.id]) return; seen[p.id] = 1; out.push(p); walk(p.id); }); })(id);
+    return out;
+  }
   /* who someone looks after: a manager their division's reps, admins and the owner everyone */
   function scope(list) {
     var lv = ROLES[me.role].lv;
@@ -443,14 +453,14 @@
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
-    config: config, ROLES: ROLES, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
     server: SERVER, art: ART, recovering: false,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* the founding owner's role preview: 'rep' | 'manager' | 'admin', or 'owner' for their own view again (the page reloads) */
+    /* the founding owner's role preview: 'rep' | 'manager' | 'regional' | 'partner' | 'admin', or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */
     check: checkUp,
@@ -580,7 +590,7 @@
     setAccess: function (uid, o) {
       if (!D.isOwner()) return Promise.reject(err('Only an owner can change access'));
       if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
-      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
+      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if ('boss' in o) { if (o.boss === uid) return Promise.reject(err('Someone can’t report to themselves')); patch.reports_to = o.boss || null; } if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
       return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder) throw err('The founding owner can’t be changed');
         return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
