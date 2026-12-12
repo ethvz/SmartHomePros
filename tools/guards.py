@@ -556,7 +556,10 @@ def short_window_is_not_healed_on_every_return(page):
       Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
       Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true });
       window.__rs = 0; addEventListener('resize', e => { if (!e.isTrusted) __rs++; }, true); })()""")
-    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(6000)
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000)
+    try: page.wait_for_function("localStorage.getItem('shp_shorth')", timeout=25000)   # (the first open on a device learns the size once; slow machines take a while)
+    except Exception: pass   # (the old code never learns it)
+    page.wait_for_timeout(1500)
     for i in range(2):
         page.evaluate("() => { __rs = 0; __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(300)
         page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus')); }"); page.wait_for_timeout(3000)

@@ -108,7 +108,7 @@
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
       var want = full();
       if (want - innerHeight <= 4) return;   /* full */
-      if (!DUO && stuck[sk()]) return;   /* this size never grows: nothing to heal */
+      if (!DUO) { try { stuck = JSON.parse(localStorage.getItem('shp_shorth') || '{}') || {}; } catch (e) {} if (stuck[sk()]) return; }   /* this size never grows: nothing to heal (learned in any app) */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
       hold();
       b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
