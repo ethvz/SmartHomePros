@@ -52,10 +52,19 @@
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
   function permOn(R, f, s) { var v = R && R[f + '|' + s]; return typeof v === 'boolean' ? v : featDef(f, s); }
   /* (in place, so the screens holding this person see the change; access.own keeps the person's own switches) */
+  /* Admin and Owner are app powers, separate from sales rank (Ethan 2026-12-12: he is Owner and also an Area Director in Evolution).
+     Owner power: everything. Admin power: the Admins column ('role:admin'), whatever their rank or division. Everyone else: their
+     sales rank AND their division. rank / power come from the person when the data has them (role tiers work), else from role. */
+  var POWERS = { admin: 1, owner: 1 };
+  function rankOf(m) { return m.rank || (POWERS[m.role] ? null : m.role); }
+  function powerOf(m) { return m.power || (POWERS[m.role] ? m.role : null); }
   function applyPerms(m) {
     if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
-    var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {};
-    if (m.role !== 'owner') FEATS.forEach(function (x) { var r = !permOn(R, x.k, 'role:' + m.role), d = !!m.team && !permOn(R, x.k, 'div:' + m.team);
+    var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
+    if (pw !== 'owner') FEATS.forEach(function (x) {
+      var r, d = false;
+      if (pw === 'admin') r = !permOn(R, x.k, 'role:admin');
+      else { r = !!rk && !permOn(R, x.k, 'role:' + rk); d = !!m.team && !permOn(R, x.k, 'div:' + m.team); }
       if (r || d) { a[x.k] = false; blk[x.k] = r && d ? 'both' : r ? 'role' : 'div'; } });
     m.access.apps = a; m.access.ruled = blk; return m;
   }

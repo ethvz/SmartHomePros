@@ -1002,16 +1002,17 @@
   }
   /* ---------- Admin > Permissions (Ethan, 2026-12-12): what each role and each division sees, switched here so nobody needs a code
      change. A grid of features (apps, Tools, Fast Pitch features: D.FEATS) by role or by division; a dot is on (green tick) or off (ring).
-     Someone sees a feature only when their role and their division both have it on and their own switch on People is on. Owners always
-     see everything, so they never lock themselves out; they check a role with View as in Account settings. Owners change it, admins look. ---------- */
+     Admin and Owner are app powers, not sales ranks (Ethan 2026-12-12), so: someone sees a feature when their sales rank and their
+     division both have it on; anyone with Admin power follows the Admins column instead; Owners always see everything (no lock-outs; they
+     check with View as in Account settings). A switch on People still turns it off for one person. Owners change it, admins look. ---------- */
   function permView(box, st) {
     var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {};
     var RK = D.ROLE_ORDER.filter(function (k) { return k !== 'owner'; }), G = [];
     D.FEATS.forEach(function (f) { if (G.indexOf(f.g) < 0) G.push(f.g); });
-    box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By role</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
+    box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By rank</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
       '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p>';
     var grid = $('.pz-pgrid', box), note = $('.pz-pnote', box);
-    function cols() { return by === 'role' ? RK.map(function (k) { return { s: 'role:' + k, n: D.ROLES[k].s || D.ROLES[k].n }; }) : D.TEAMS.map(function (t) { return { s: 'div:' + t.id, n: t.n }; }); }
+    function cols() { return by === 'role' ? RK.map(function (k) { return { s: 'role:' + k, n: k === 'admin' ? 'Admins' : D.ROLES[k].s || D.ROLES[k].n, pw: k === 'admin' }; }) : D.TEAMS.map(function (t) { return { s: 'div:' + t.id, n: t.n }; }); }
     /* where a feature is off in the other view, so both can be tracked from either */
     function elsewhere(f, R) {
       var o = by === 'role' ? D.TEAMS.filter(function (t) { return !D.permOn(R, f, 'div:' + t.id); }).map(function (t) { return t.n; })
@@ -1022,14 +1023,14 @@
       var R = D.permRules(), C = cols(), h = '';
       $$('[data-pby]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.pby === by)); });
       grid.style.setProperty('--pc', C.length);
-      h += '<div class="pz-ph pz-pf"></div>' + C.map(function (c) { return '<div class="pz-ph">' + esc(c.n) + '</div>'; }).join('');
+      h += '<div class="pz-ph pz-pf"></div>' + C.map(function (c) { return '<div class="pz-ph' + (c.pw ? ' pz-ppw' : '') + '">' + (c.pw ? '<small>App power</small>' : '') + esc(c.n) + '</div>'; }).join('');
       G.forEach(function (g) {
         h += '<div class="pz-pg">' + esc(g) + '</div>';
         D.FEATS.filter(function (f) { return f.g === g; }).forEach(function (f) {
           var ew = elsewhere(f.k, R);
           h += '<div class="pz-pf"><b>' + esc(f.n) + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
             var on = D.permOn(R, f.k, c.s);
-            return '<div class="pz-pcw"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+            return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
           }).join('');
         });
       });
@@ -1037,8 +1038,8 @@
       var W = D.permWho(), last = null;
       Object.keys(W).forEach(function (k) { var w = W[k]; if (w && w.at && (!last || w.at > last.at)) last = w; });
       var who = last && last.by ? st.rows.filter(function (r) { return r.p.id === last.by; })[0] : null;
-      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone in that ' + (by === 'role' ? 'role' : 'division') + '. ' : 'Only owners change these. ') +
-        'Someone sees a feature when their role and their division both have it on. A switch on People still turns it off for one person. Owners always see everything' +
+      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. ' : 'Only owners change these. ') +
+        'Someone sees a feature when their sales rank and their division both have it on. Admin and Owner are app powers on top of a rank: admins follow the Admins column in every division, owners always see everything. A switch on People still turns it off for one person' +
         (ME.canView ? '. To check, use View as in Account settings' : '') + '.' +
         (last ? '<br>Last change ' + esc(when(Date.parse(last.at), true)) + (who ? ' by ' + esc(who.p.n) : '') + '.' : '');
     }
