@@ -88,8 +88,8 @@
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
-  function toolOff(k) { if (ME) return !D.toolOn(k); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
-  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
+  function toolOff(k) { if (ME) return !D.toolOn(k) || (k === 'ann' && !D.can('ann')); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
+  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).concat(['ann']).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
   function hiddenOwn() {
     var h = null; try { h = JSON.parse(ls(HIDE_K()) || 'null'); } catch (e) {}
     var admin = !!ME && lv() >= 2;
@@ -490,7 +490,7 @@
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
-    window.shpcNewAnn = lv() >= 1 ? function () { newAnn(); } : null;
+    window.shpcNewAnn = D.can('ann') && D.can('annpost') ? function () { newAnn(); } : null;   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   function pickRender(box) {
@@ -1010,7 +1010,7 @@
   function permView(box, st) {
     var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {}, open = {}, FR = null;
     var RK = D.RANKS.concat(['admin']), G = [];
-    D.FEATS.forEach(function (f) { if (G.indexOf(f.g) < 0) G.push(f.g); });
+    D.FEATS.forEach(function (f) { if (f.g && G.indexOf(f.g) < 0) G.push(f.g); });
     try { open = JSON.parse(ls('shpc_pex') || '{}') || {}; } catch (e) {}
     box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By rank</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
       '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p><div class="pz-preg"></div>';
@@ -1037,16 +1037,17 @@
       var r = rk.length === D.RANKS.length ? 'all ranks' : rk.map(rankName).join(', '), d = dv.length === D.TEAMS.length ? 'every division' : dv.map(function (t) { return t.n; }).join(', ');
       return d + ' · ' + r + (ad ? ' and admins' : ' · not admins');
     }
-    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
+    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = (f.in ? featName(f.in) + ' › ' : '') + f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
       (FR || []).forEach(function (b) { b.l.forEach(function (x) { o[x.k] = 'Fast Recruit › ' + b.n + ' › ' + x.n; }); }); return o; }
     function row(f, C, R, cls, lead) {
-      var ew = elsewhere(f.k, R);
+      var ew = [f.d, elsewhere(f.k, R)].filter(Boolean).join(' · ');
       return '<div class="pz-pf' + (cls ? ' ' + cls : '') + '">' + (lead || '') + '<b>' + esc(f.n) + (f.soon ? '<em class="pz-psoon">Soon</em>' : '') + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
         var on = D.permOn(R, f.k, c.s);
         return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
       }).join('');
     }
     function sub(t) { return '<div class="pz-psg">' + esc(t) + '</div>'; }
+    function featName(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
     function draw() {
       var R = D.permRules(), C = cols(), h = '';
       $$('[data-pby]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.pby === by)); });
@@ -1055,26 +1056,28 @@
       G.forEach(function (g) {
         h += '<div class="pz-pg">' + esc(g) + '</div>';
         D.FEATS.filter(function (f) { return f.g === g; }).forEach(function (f) {
-          var pages = f.k === 'pitch' || f.k === 'recruit', ex = pages && open[f.k];
-          h += row(f, C, R, pages ? 'pz-pex' : '', pages ? '<button type="button" class="pz-pdd' + (ex ? ' on' : '') + '" data-pex="' + f.k + '" aria-expanded="' + !!ex + '" aria-label="' + esc(f.n) + ' pages">' + ic('down') + '</button>' : '');
+          /* a drop-down: what is inside it (FEATS with in:), then, for Fast Pitch and Fast Recruit, their pages */
+          var kids = D.FEATS.filter(function (y) { return y.in === f.k; }), pages = f.k === 'pitch' || f.k === 'recruit', dd = pages || kids.length, ex = dd && open[f.k];
+          h += row(f, C, R, dd ? 'pz-pex' : '', dd ? '<button type="button" class="pz-pdd' + (ex ? ' on' : '') + '" data-pex="' + f.k + '" aria-expanded="' + !!ex + '" aria-label="' + esc(f.n) + (pages ? ' pages' : ' settings') + '">' + ic('down') + '</button>' : '');
           if (!ex) return;
-          if (f.k === 'pitch') D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); });
-          else if (!FR) h += sub('Loading pages…');
-          else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); });
+          kids.forEach(function (y) { h += row(y, C, R, 'pz-psub'); });
+          if (f.k === 'pitch') { h += sub('Pages'); D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); }); }
+          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); }); }
         });
       });
       grid.innerHTML = h;
       var W = D.permWho(), last = null;
       Object.keys(W).forEach(function (k) { var w = W[k]; if (w && w.at && (!last || w.at > last.at)) last = w; });
       var who = last && last.by ? st.rows.filter(function (r) { return r.p.id === last.by; })[0] : null;
-      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. Tap the arrow beside Fast Pitch or Fast Recruit for their pages. ' : 'Only owners change these. ') +
+      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. Tap an arrow to see what is inside an app or Tool. ' : 'Only owners change these. ') +
         'Someone sees a feature when their sales rank and their division both have it on. Admin and Owner are app powers on top of a rank: admins follow the Admins column in every division, owners always see everything. A switch on People still turns it off for one person' +
         (ME.canView ? '. To check, use View as in Account settings' : '') + '.' +
         (last ? '<br>Last change ' + esc(when(Date.parse(last.at), true)) + (who ? ' by ' + esc(who.p.n) : '') + '.' : '');
       /* tracking: what was made for one division or role (and who has it now), then every switch that is off right now */
-      var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {};
-      Object.keys(R).forEach(function (k) { if (R[k] === false) { var p = k.split('|'); (offs[p[0]] = offs[p[0]] || []).push(p[1]); } });
-      D.FEATS.forEach(function (f) { (f.off || []).forEach(function (s) { if (!(f.k + '|' + s in R)) (offs[f.k] = offs[f.k] || []).push(s); }); });
+      var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {}, ks = Object.keys(N), SC = RK.map(function (k) { return 'role:' + k; }).concat(D.TEAMS.map(function (t) { return 'div:' + t.id; }));
+      Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (ks.indexOf(f) < 0) ks.push(f); });
+      /* every switch that is off for a rank or a division (a person's own settings show on their card in People) */
+      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
       var scName = function (s) { var p = s.split(':'); return p[0] === 'div' ? D.DIVS[p[1]] || p[1] : rankName(p[1]); };
       reg.innerHTML = '<div class="pz-lb">Made for a division or role</div><div class="pz-pmade">' + mine.map(function (f) {
           return '<div class="pz-pmi"><b>' + esc(f.n) + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b><span>' + esc(D.APPS[f.app] || '') + ' · made for ' + esc(f.for) + '</span><small>Now: ' + esc(onFor(f.k, R)) + '</small></div>'; }).join('') + '</div>' +
@@ -1134,7 +1137,7 @@
         return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + (k[0] === 'now' ? ' live' + (now ? '' : ' zero') : '') + '"><b>' + (k[0] === 'now' ? '<i class="pz-live"></i>' : '') + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
       $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
       $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
-      var l = shown();
+      var l = shown(); PU = D.permUsers();
       list.innerHTML = l.length ? l.map(row).join('') : '<div class="pz-empty big">' + ic('users') + '<span>' + (R.length ? 'No one matches' : 'No accounts yet') + '</span></div>';
       if (st.open) { var c = $('.pz-ac[data-u="' + st.open + '"]', list); if (c) { $('.pz-ab', c).innerHTML = detail(st.rows.filter(function (r) { return r.p.id === st.open; })[0]); c.classList.add('on'); } }
     }
@@ -1142,10 +1145,43 @@
     function CAN(p) { return !OWN && D.canApps(p, st.rows.map(function (x) { return x.p; })); }
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
-      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
+      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + (ALL && PU[p.id] ? '<i class="pz-pov" title="Has their own permissions" aria-label="Has their own permissions">' + ic('key') + '</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(D.ROLES[p.role].s || p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + ((OWN || CAN(p)) && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : (OWN || CAN(p)) && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
-    function detail(r) {
+    /* Permissions, at the bottom of an open card (admins and up see it, owners change it): every switch on the Permissions tab for
+       this one person, filled from their rank and division. A change that differs from those is kept for them alone (perm_rules
+       scope user:<id>) and their closed card shows a key (Ethan 2026-12-12) */
+    var PU = {}, FRP = null;
+    function permBox(p) {
+      if (!ALL) return '';
+      var o = st.pp === p.id, n = PU[p.id] || 0;
+      var h = '<button type="button" class="pz-ppd' + (o ? ' on' : '') + '" data-ppd aria-expanded="' + o + '">' + ic('key') + '<span>Permissions</span>' + (n ? '<em>' + n + ' set for ' + esc(first(p.n)) + '</em>' : '') + ic('down') + '</button>';
+      if (!o) return h;
+      if (p.role === 'owner') return h + '<p class="pz-note pz-rn">Owners always see everything.</p>';
+      var line = function (k, nm, cls) {
+        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = (u !== undefined ? u : b) && own !== false;
+        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled ? '' : ' disabled') + '><span>' + esc(nm) +
+          (u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+      var G = []; D.FEATS.forEach(function (f) { if (f.g && f.g !== 'Made for a division or role' && G.indexOf(f.g) < 0) G.push(f.g); });
+      var body = G.map(function (g) { return '<div class="pz-lb">' + esc(g) + '</div><div class="pz-sws pz-psws">' + D.FEATS.filter(function (f) { return f.g === g; }).map(function (f) {
+          var t = line(f.k, f.n); D.FEATS.filter(function (y) { return y.in === f.k; }).forEach(function (y) { t += line(y.k, y.n, 'pz-pss'); });
+          if (f.k === 'pitch' || f.k === 'recruit') { var pg = f.k === 'pitch' ? D.FP_PAGES.map(function (x) { return [D.pageKey('pitch', x[0]), x[1]]; }) : (FRP || []), po = st.ppg === f.k;
+            t += '<button type="button" class="pz-ppg' + (po ? ' on' : '') + '" data-ppg="' + f.k + '" aria-expanded="' + po + '"><span>' + (f.k === 'pitch' ? 'Pages' : 'Sections') + (pg.length ? ' (' + pg.length + ')' : '') + '</span>' + ic('down') + '</button>';
+            if (po) pg.forEach(function (x) { t += line(x[0], x[1], 'pz-pss'); }); }
+          return t; }).join('') + '</div>'; }).join('');
+      var mine = D.FEATS.filter(function (f) { return f.for; });
+      if (mine.length) body += '<div class="pz-lb">Made for a division or role</div><div class="pz-sws pz-psws">' + mine.map(function (f) { return line(f.k, f.n); }).join('') + '</div>';
+      return h + '<div class="pz-pbox">' + body + '<p class="pz-note pz-rn">' + (OWN ? 'Filled in from ' + esc(first(p.n)) + '’s rank and division. Change one to set it for ' + esc(first(p.n)) + ' alone; set it back to match and it follows them again.' : 'Only owners change these.') + '</p></div>';
+    }
+    function frPages() {
+      if (FRP) return; FRP = [];
+      fetch('recruit/proto.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (P) { var l = [];
+        Object.keys(P.boards || {}).forEach(function (fn) { var S = (P.boards[fn].sections || []).filter(function (x) { return x.sid; }); if (S.length < 2) return;
+          S.slice(1).forEach(function (x) { l.push([D.pageKey('recruit', x.sid), S[0].name + ' › ' + x.name]); }); });
+        FRP = l; if (st.pp) draw(); }, function () {});
+    }
+    function detail(r) { var h = detail0(r); return h.slice(0, -6) + permBox(r.p) + '</div>'; }
+    function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
       var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
@@ -1202,6 +1238,15 @@
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); if (mv) mv.draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
+      if (e.target.closest('[data-ppd]')) { st.pp = st.pp === uid ? null : uid; frPages(); draw(); return; }
+      var pgb = e.target.closest('[data-ppg]'); if (pgb) { st.ppg = st.ppg === pgb.dataset.ppg ? null : pgb.dataset.ppg; draw(); return; }
+      var pk = e.target.closest('[data-pk]');
+      if (pk) { if (!OWN || pk.disabled) return;
+        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !((u0 !== undefined ? u0 : b0) && own0 !== false);
+        pk.setAttribute('aria-checked', String(nv));
+        if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
+        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
+        return; }
       if (!OWN && !CAN(p)) return;
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
       if (!OWN) return;
@@ -1522,9 +1567,16 @@
   window.shpcGear = function () { var g = $('.gear'); if (g) g.click(); };
 
   /* ---------- app tiles: locked when an app is turned off for this person; every open is counted ---------- */
+  /* an app turned off for this person is not there at all (Ethan 2026-12-12: as if it didn't exist), and the tiles left close up */
   function locks() {
-    $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off);
-      var b = $(':scope > .pz-lk', c); if (off && !b) { b = document.createElement('span'); b.className = 'pz-lk'; b.innerHTML = ic('lock'); c.appendChild(b); } else if (!off && b) b.remove(); });
+    var cs = $('.cards'), on = [];
+    $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off); c.classList.remove('pz-wide');
+      var b = $(':scope > .pz-lk', c); if (b) b.remove(); if (!off) on.push(c); });
+    if (!cs) return; var n = on.length < 4 ? on.length : 0; ['pz-n1', 'pz-n2', 'pz-n3'].forEach(function (x) { cs.classList.toggle(x, x === 'pz-n' + n); });
+    if (n === 3) on[2].classList.add('pz-wide');
+    /* the rest of the Dashboard's switches (Admin > Permissions): announcements, posting them, Add to calendar */
+    var H = document.documentElement; H.classList.toggle('shp-noann', !D.can('ann')); H.classList.toggle('shp-noannpost', !D.can('annpost')); H.classList.toggle('shp-nocaladd', !D.can('caladd'));
+    window.__annOff = !D.can('ann'); if (!!window.shpcNewAnn !== (D.can('ann') && D.can('annpost'))) annPlus(); else if (window.__annRe) window.__annRe();
   }
   addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.cards > .card[data-k]'); if (!c || !ME || body.classList.contains('wedit')) return;
@@ -1579,9 +1631,11 @@
       .sort(function (a, b) { return ord.indexOf(a.k) - ord.indexOf(b.k); });
     return fresh.concat(placed);   /* anything new (not placed yet) shows first */
   }
+  function socLibs() { return LIBS.filter(function (l) { return D.can(l[0] === 'sell' ? 'fpsoc' : 'frsoc'); }); }   /* (Selling = Fast Pitch's, Recruiting = Fast Recruit's) */
   function socialLib(lib) {
-    lib = lib === 'sell' ? 'sell' : 'recruit';
-    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
+    var LS = socLibs(); if (!LS.length) return;
+    lib = lib === 'sell' ? 'sell' : 'recruit'; if (!LS.some(function (l) { return l[0] === lib; })) lib = LS[0][0];
+    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library"' + (LS.length < 2 ? ' hidden' : '') + '>' + LS.map(function (l) {
       return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
       '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
     var g = $('.soc-g', s), admin = lv() >= 2;
@@ -1737,7 +1791,7 @@
   /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
      a tap goes straight to the place; each day is its own card, dated on its first row only. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
      and on the pill until the pill is opened. ---------- */
-  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div); }); }   /* div: only that division (admins and up see all) */
+  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div) && !(w.f && !D.can(w.f)) && !D.goOff(w.go); }); }   /* f: a switch the entry is about (Admin > Permissions) */   /* div: only that division (admins and up see all) */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
   /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
@@ -1957,7 +2011,7 @@
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
-      if (urg) setTimeout(function () { toast('📣 ' + urg.title, 'Open', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, 1400);
+      if (urg && D.can('ann')) setTimeout(function () { toast('📣 ' + urg.title, 'Open', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, 1400);
     });
     /* new day, new numbers; the app may sit open for hours */
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);

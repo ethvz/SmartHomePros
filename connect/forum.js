@@ -239,6 +239,7 @@
   function sheet(on) { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(on); else document.documentElement.classList.toggle('shp-sheet', on); }
   function open(postId) {
     if (!me()) return; if (window.shpcToolOff && shpcToolOff('forum')) return; if (!root) build();
+    root.classList.toggle('fm-nopost', !!(D.forumPost && !D.forumPost()));   /* (Permissions > Forum > Post and comment off: no way to write, nothing hints at it) */
     $('.fm-me', root).innerHTML = av(me());
     if (!isOpen()) {
       root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
