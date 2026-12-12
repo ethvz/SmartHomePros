@@ -41,8 +41,23 @@
   window.__shpBack = false;
   if (DUOSA || IPADSA) (function () {
     var lw = innerWidth, lh = innerHeight, back = 0, tm = 0;
+    /* (Dec 12: coming back after iPadOS's snapshot turn the window is a 1032x1032 square for ~60 ms; CSS laid every full-screen layer
+       out for it. html.shpn-hold + --shpn-vw/--shpn-vh keep them, and the side bar's footer line, at the size they had when you left) */
+    var R = document.documentElement;
+    /* (Dec 12, Ethan's screen recording: for ~0.25 s after coming back iPadOS shows its own picture of the page, taken while it had
+       the window turned upright as you left, stretched to the sideways screen: everything a third too big, then the live page
+       snapped in. While such a turn is held (turn), the page keeps its sideways layout shrunk to the upright window's width
+       (html.shpn-turn, --shpn-ts), so that picture, stretched back, is the page as it really is.) */
+    function hold(on, turn) {
+      if (!IPADSA) return;
+      if (on && lw && lh && (innerWidth !== lw || innerHeight !== lh)) {
+        R.style.setProperty('--shpn-vw', lw + 'px'); R.style.setProperty('--shpn-vh', lh + 'px');
+        if (turn || R.classList.contains('shpn-turn')) { R.style.setProperty('--shpn-ts', String(innerWidth / lw)); R.classList.add('shpn-turn'); }
+        else R.classList.add('shpn-hold');
+      } else if (R.classList.contains('shpn-hold') || R.classList.contains('shpn-turn')) { R.classList.remove('shpn-hold', 'shpn-turn'); ['--shpn-vw', '--shpn-vh', '--shpn-ts'].forEach(function (k) { R.style.removeProperty(k); }); }
+    }
     function settle() {
-      back = 0; window.__shpBack = false; if (document.hidden) return;
+      hold(false); back = 0; window.__shpBack = false; if (document.hidden) return;
       var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
@@ -54,13 +69,13 @@
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
       if (window.__shpGateLog) try { window.__shpGateLog((e.target === window ? '' : 'vv-') + e.type + ' @gate back' + back); } catch (x) {}   /* (temporary return check, below) */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
-      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) hold(true); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; hold(true, true); clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
     if (window.visualViewport) visualViewport.addEventListener('resize', gate, true);   /* (Fast Pitch fits on these too; the settle's window resize covers them) */
-    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; window.__shpBack = false; return; } back = 1; window.__shpBack = true; tm = setTimeout(settle, 450); }, true);
+    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; window.__shpBack = false; hold(false); return; } back = 1; window.__shpBack = true; hold(true); tm = setTimeout(settle, 450); }, true);
   })();
   /* the screen's short side, for phone / iPad decisions (on iPhones: the window's, since a Duo's screen.* doesn't follow the fold) */
   function scrMin() { return IPH ? Math.min(innerWidth, duoH()) : Math.min(screen.width || 9999, screen.height || 9999); }
@@ -596,7 +611,7 @@
     var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
     var va = null; try { va = JSON.parse(localStorage.getItem('shpd_viewas') || 'null'); } catch (e) {}   /* (the owner viewing the app as a rep / manager / admin: shp_gate carries that role) */
     if (!g || (g.role !== 'owner' && !va) || !IPADT || window.top !== window || EMBED || !window.SHPFeedback) return;
-    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck') || '{}') || {}; } catch (e) {}
+    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck2') || '{}') || {}; } catch (e) {}
     function sz() { var v = window.visualViewport, st = document.getElementById('stage'), b = document.body;
       var rl = document.querySelector('.shpn-rail'), rr = rl && rl.getBoundingClientRect();
       var so = screen.orientation && screen.orientation.type, wo = window.orientation;
@@ -608,12 +623,13 @@
     window.__shpGateLog = log;   /* (sees the size events the gate holds back, which never reach the listeners here) */
     function watch() { if (!rec) return; var s = sz(); if (s !== last) log('frame'); if (performance.now() - t0 < 4000) requestAnimationFrame(watch); else done(); }
     function done() { var r = rec; rec = null; if (!r || (cnt[day] || 0) >= 6) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
-      try { localStorage.setItem('shp_rtck', JSON.stringify(cnt)); } catch (e) {}
+      try { localStorage.setItem('shp_rtck2', JSON.stringify(cnt)); } catch (e) {}
       SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, leave: leave, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
     var rec0 = '', leave = [];
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { rec0 = sz(); var n = performance.now(); leave = pre.map(function (x) { return [x[0] - Math.round(n), x[1], x[2]]; }); pre = []; return; }
       rec = []; t0 = performance.now(); last = ''; log('visible'); requestAnimationFrame(watch);
+      setTimeout(function () { try { SHPFeedback.flush(); } catch (e) {} }, 6000);   /* (Dec 12: none arrived from v12.12.7; a report kept for later went out only when the app opened fresh) */
     }, true);
     /* (Dec 12: also a page opened by a reload, e.g. the auto-update reloading on return, labelled with what reloaded it) */
     try { var nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type === 'reload') { rec = []; t0 = 0; last = ''; log('reload' + (sessionStorage.getItem('shpn_upd') ? ' (auto-update ' + sessionStorage.getItem('shpn_upd') + ')' : '')); requestAnimationFrame(watch); } } catch (e) {}

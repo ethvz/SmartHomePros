@@ -741,13 +741,13 @@ html.shpn-recruit:not(.shpn-railon) body .dw.shpn-dwc .dw-panel { padding-left: 
   html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: min(720px, calc(100vw - 60px)) !important; top: 0 !important; bottom: 0 !important; padding-top: 12px !important; padding-bottom: 12px !important; }
 }
 /* upright iPhone: the whole screen */
-@media (orientation: portrait) and (max-width: 599px) {
+@media (max-aspect-ratio: 999/1000) and (max-width: 599px) {
   .shpn-card, html.shpn-home .shpn-card { width: 100vw !important; right: 0 !important; padding-left: 16px !important; padding-right: 16px !important; box-shadow: none !important; }
   html.shpn-recruit body .dw.shpn-dwc .dw-panel { width: 100vw !important; right: 0 !important; box-shadow: none !important; }
 }
 /* upright iPhone, while a menu is open: the master navigation bar down the left edge (menu = X to close, Dashboard, Back, the apps,
    your photo = Settings); it unrolls with the menu as one black panel, and the menu sits right of it. Closed menu: no bar. */
-@media (orientation: portrait) and (max-width: 599px) {
+@media (max-aspect-ratio: 999/1000) and (max-width: 599px) {
   html:not(.shpn-hasrail) .shpn-rail { display: flex; position: fixed; top: 0; left: 0; bottom: 0; z-index: 2147483001; width: var(--shpn-pw); box-sizing: border-box;
     flex-direction: column; align-items: center; justify-content: space-between; padding: var(--shpn-rt) 0 max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px));
     background: #000; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; -webkit-user-select: none; user-select: none;
@@ -926,8 +926,8 @@ html.shp-duo-in body > .shpn-rmn, html.shp-duo-in > .shpn-rmn { zoom: var(--shpn
 /* its middle on the footer line, in every app from the first frame: where Fast Pitch draws its Vivint wordmark, 34 design px up from the
    bottom of its 1376x1032 stage (54 on the upright 1032x1376 one; the Duo's wordmark is 1.4x), the stage scaled to fit. Fast Recruit lines
    its own wordmark and Create Custom Flow up to the same line (alignFlowRow). Divided by the Duo's zoom, which also zooms top. */
-html.shpn-hasrail .shpn-rmn { bottom: auto; top: calc((100dvh - (12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032)) / var(--shpn-dz, 1) - 22px); }
-@media (orientation: portrait) { html.shpn-hasrail .shpn-rmn { top: calc((100dvh - (32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376)) / var(--shpn-dz, 1) - 22px); } }
+html.shpn-hasrail .shpn-rmn { bottom: auto; top: calc((var(--shpn-vh, 100dvh) - (12 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1376, var(--shpn-vh, 100dvh) / 1032)) / var(--shpn-dz, 1) - 22px); }
+@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail:not(.shpn-turn) .shpn-rmn { top: calc((var(--shpn-vh, 100dvh) - (32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376)) / var(--shpn-dz, 1) - 22px); } }
 html.shp-duo-in { --shpn-lk: 1.4; }
 /* the wordmark steps right of the button: Fast Recruit's (the bar's own), Fast Pitch's footer one (Pitch's fit, --fpLgL) */
 html.shpn-recruit.shpn-hasrail:not(.shpn-railon) .shpn-rlg { left: calc(66px + env(safe-area-inset-left, 0px)); }
@@ -943,8 +943,8 @@ html.shpn-home.shpn-hasrail .sheet { z-index: 55 !important; }
    the Vivint wordmark): open, the bar keeps its spot free under your photo (.shpn-rmsp; the bar's bottom padding puts it on that line) */
 .shpn-rmsp { display: none; }
 html.shpn-hasrail .shpn-rmsp { display: block; width: 44px; height: 44px; flex: none; }
-html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--shpn-lk, 1)) * min(100vw / 1376, 100dvh / 1032) - 22px * var(--shpn-rz, 1))); }
-@media (orientation: portrait) { html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(100vw / 1032, 100dvh / 1376) - 22px * var(--shpn-rz, 1))); } }
+html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1376, var(--shpn-vh, 100dvh) / 1032) - 22px * var(--shpn-rz, 1))); }
+@media (max-aspect-ratio: 999/1000) { html.shpn-hasrail:not(.shpn-turn) .shpn-rail { padding-bottom: max(0px, calc((32 + 22 * var(--shpn-lk, 1)) * min(var(--shpn-vw, 100vw) / 1032, var(--shpn-vh, 100dvh) / 1376) - 22px * var(--shpn-rz, 1))); } }
 /* Fast Pitch with the bar open, upright: its stage is narrower, so its footer row (#bar) is moved onto the same line (--fpBarY, its fit()) */
 html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 
@@ -1017,3 +1017,34 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 @keyframes shpnVfs { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 html:has(#vlp.on, .vplay.on, .vl-pl.on) :is(.shpn-rail, .shpn-rtg, .shpn-rlg, .shpn-rmn, .shpn-corner, .shpn-dpill, .shpn-strip) {
   animation: shpnVfs .25s ease both !important; pointer-events: none !important; }
+
+/* iPads, Home Screen app: coming back from another app the first time after leaving a screen, iPadOS hands the page back in a
+   1032x1032 square for about 60 ms (its app switcher snapshot turn) before the real size returns, and every full-screen layer
+   re-laid out for it (Ethan, Dec 12 2026: "it stutters the first time I come back"). The gate in shpnav.js (html.shpn-hold) keeps
+   them at the size they had when you left until the window is back. Apps add their own full-screen layers here. */
+html.shpn-hold.shpn-home .bg,
+html.shpn-hold.shpn-home body > .app,
+html.shpn-hold.shpn-recruit #stage,
+html.shpn-hold.shpn-recruit #loading,
+html.shpn-hold.shpn-pitch #vrBg,
+html.shpn-hold .shpn-emb,
+html.shpn-hold .shpn-peek,
+html.shpn-hold.shpn-home .brand,
+html.shpn-hold.shpn-home .annx,
+html.shpn-hold.shpn-home .story,
+html.shpn-hold.shpn-home .evp,
+html.shpn-hold.shpn-home .sheet,
+html.shpn-hold.shpn-home .wov,
+html.shpn-hold.shpn-home .vlib,
+html.shpn-hold.shpn-home .mc,
+html.shpn-hold.shpn-home .srch,
+html.shpn-hold.shpn-home .pz-in,
+html.shpn-hold.shpn-home .pz-site { right: calc(100vw - var(--shpn-vw)) !important; }
+html.shpn-hold.shpn-home .bg,
+html.shpn-hold.shpn-home body > .app,
+html.shpn-hold.shpn-recruit #stage,
+html.shpn-hold.shpn-recruit #loading,
+html.shpn-hold.shpn-pitch #vrBg,
+html.shpn-hold .shpn-emb,
+html.shpn-hold .shpn-peek { bottom: calc(100dvh - var(--shpn-vh)) !important; }
+html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; width: var(--shpn-vw) !important; height: var(--shpn-vh) !important; overflow: hidden !important; }
