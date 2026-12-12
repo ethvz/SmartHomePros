@@ -1332,6 +1332,9 @@ def main():
         for name, sizes, f in GUARDS:
             if a.match.lower() not in name.lower(): continue
             for s in sizes:
+                # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
+                # a fresh browser every 40 checks; every check still runs exactly as before
+                if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
                 ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1

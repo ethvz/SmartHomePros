@@ -198,6 +198,17 @@ CREATE HYBRID TABLE IF NOT EXISTS forum_reports (
   handled_at  TIMESTAMP_TZ
 );
 
+-- Permissions (Admin > Permissions, DATA_CONTRACT.md section 9): one row per switch an owner moved off its default (on).
+-- Everyone reads; only owners write (enforce in the service).
+CREATE TABLE IF NOT EXISTS perm_rules (
+  feature     VARCHAR(24) NOT NULL,                     -- pitch recruit pulse book cal calls forum doors rec fpx ...
+  scope       VARCHAR(30) NOT NULL,                     -- role:<role> or div:<division>
+  allowed     BOOLEAN NOT NULL,
+  updated_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  updated_by  VARCHAR(64),
+  PRIMARY KEY (feature, scope)
+);
+
 -- The founding owner (fill in the id Pulse gives Ethan's sign-in):
 -- INSERT INTO profiles (id, email, name, role, promoted, division, apps, watch)
 --   (and set role_override = 'owner' on that row so the daily refresh keeps him owner)
