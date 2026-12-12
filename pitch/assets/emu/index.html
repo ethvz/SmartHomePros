@@ -23,8 +23,10 @@ body:not(.modes) #mode{opacity:0!important;pointer-events:none!important}
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:26px;align-items:center;font:500 15px/1 VS,Helvetica,Arial,sans-serif;color:rgba(255,255,255,.62);letter-spacing:.01em;transition:opacity .6s;pointer-events:none;white-space:nowrap}
 #hint span{display:flex;align-items:center;gap:9px}
 #hint i{width:7px;height:7px;border-radius:50%;background:#05E5AF;box-shadow:0 0 10px #05E5AF}
-#front{position:fixed;left:50%;bottom:58px;transform:translate(-50%,16px);opacity:0;pointer-events:none;height:40px;padding:0 20px;border-radius:20px;border:0;background:rgba(40,40,42,.9);color:#fff;font:500 15px VS,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:9px;transition:opacity .35s,transform .45s cubic-bezier(.22,.8,.24,1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer}
-#front.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+/* Reset view: on the same row as Wall mounted | Tabletop, just right of it (only its icon where the label has no room), or in the switch's own spot when the switch is hidden. It used to sit at the bottom, where the Modes menu covered it on bigger iPads, iPhone and the Duo, and the next-section arrow's tap area took its taps (Ethan, 2026-12-11). */
+#front{position:fixed;left:50%;top:118px;transform:translateY(-8px);opacity:0;pointer-events:none;height:42px;padding:0 20px;border-radius:21px;border:0;background:rgba(40,40,42,.9);color:#fff;font:500 15px VS,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:opacity .35s,transform .45s cubic-bezier(.22,.8,.24,1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer;z-index:6}
+#front.on{opacity:1;transform:none;pointer-events:auto}
+#front.ic{width:42px;padding:0}#front.ic span{display:none}
 #front svg{flex:none}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font:14px VS,Helvetica,Arial,sans-serif;transition:opacity .6s;pointer-events:none}
 #load i{width:28px;height:28px;border-radius:50%;border:2.5px solid #333;border-top-color:#05E5AF;animation:sp .9s linear infinite}
@@ -526,7 +528,7 @@ body.one #scr{box-shadow:none;border-radius:0}body.one #hint{display:none}
 <div id="stage"><canvas id="gl"></canvas><div id="vig"></div><div id="dim"></div><div id="css"></div></div>
 <div id="mode" data-m="wall"><i class="ind"></i><button data-m="wall" class="on"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="11" height="8" rx="1.5"/><path d="M1 1v14"/></svg>Wall mounted</button><button data-m="table"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 2.5h8l1.5 8h-11z"/><path d="M8 10.5V14M4.5 14h7"/></svg>Tabletop</button></div>
 <div id="hint"><span><i></i>Tap the screen to use it</span><span><i></i>Drag around it to turn it</span></div>
-<button id="front" title="Reset view"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#05E5AF" stroke-width="2" stroke-linecap="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2 2v3.3h3.3"/></svg>Reset view</button>
+<button id="front" title="Reset view"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#05E5AF" stroke-width="2" stroke-linecap="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2 2v3.3h3.3"/></svg><span>Reset view</span></button>
 <div id="load"><i></i></div>
 <div id="scrHost"><div id="scr"></div></div>
 <script>/* hand-drawn icon set matching the Smart Hub UI */
@@ -1452,6 +1454,12 @@ function want(){ const P = presets(), v = lp(P.modes, lp(P.hw, P.sp, FR.qt), FR.
 let snap = true;
 ctl.addEventListener('start', () => { FR.follow = false; });
 const fb = document.getElementById('front'); fb.onclick = () => { FR.follow = true; };
+/* where Reset view goes when it appears: right of the Wall mounted | Tabletop switch (icon only if the label would run off the frame); in the switch's spot when it is hidden */
+const placeFront = () => { const me = document.getElementById('mode'), g = 12; fb.classList.remove('ic'); let w = fb.offsetWidth, x, y;
+  const m = me.getBoundingClientRect(), on = document.body.classList.contains('modes') && m.width > 0;
+  if(on){ if(m.right + g + w + g > innerWidth){ fb.classList.add('ic'); w = fb.offsetWidth; } x = m.right + g; y = m.top + (m.height - fb.offsetHeight)/2; }
+  else { x = (innerWidth - w)/2; y = parseFloat(me.style.top) || 118; }
+  fb.style.left = Math.round(x) + 'px'; fb.style.top = Math.round(y) + 'px'; };
 
 /* precise pointer → screen px (for sliders, drag-scroll, edge swipes) */
 const rc = new THREE.Raycaster(), pl = new THREE.Plane(), v2 = new THREE.Vector2(), hit = new THREE.Vector3(), inv = new THREE.Matrix4();
@@ -1503,7 +1511,7 @@ function loop(){
   if(ledPulse && ledOn){ const k = .5+.5*Math.sin(performance.now()/170); ledM.color.copy(LEDC).multiplyScalar(.35+.65*k); down.intensity = .8+2.6*k; dirty = 1; } else down.intensity = 2.4;
   if(!dirty) return; dirty--;
   syncCSS(); renderRooms(); cssCam.copy(cam); cssCam.position.multiplyScalar(F); cssCam.near=cam.near*F; cssCam.far=cam.far*F; cssCam.updateProjectionMatrix(); cssCam.updateMatrixWorld(); css.render(cssScene, cssCam);
-  fb.classList.toggle('on', !FR.follow);
+  if(!FR.follow && !fb.classList.contains('on')) placeFront(); fb.classList.toggle('on', !FR.follow);
   const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));
   const off = Math.abs(THREE.MathUtils.radToDeg(s.theta)) + Math.abs(THREE.MathUtils.radToDeg(s.phi) - 90);
   /* glass glare: always a soft sheen, the streak slides as the view turns */
