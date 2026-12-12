@@ -161,6 +161,7 @@
     setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
     setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
+    setApps: function (id, apps) { return LOCAL.update(id, { apps: apps }).then(function (r) { return r.apps; }); },
     update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); Object.assign(u[id], patch); if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
     events: function (list) { var a = get('use', []); a = a.concat(list); if (a.length > 5000) a = a.slice(-5000); put('use', a); return Promise.resolve(); },
     usageRows: function () { return Promise.resolve(get('use', []).filter(function (e) { return e.t > Date.now() - 31 * 864e5; }).map(function (e) { return { u: e.u, d: dayNum(new Date(e.t)), a: e.a, n: 1 }; })); },
@@ -316,6 +317,7 @@
     newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
     rows: function () { return me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.rest('profiles?select=*&order=name') : SB.rest('people?select=*&order=name'); },
+    setApps: function (id, apps) { return SB.rest('rpc/shp_set_apps', { method: 'POST', body: { target: id, p_apps: apps } }); },
     update: function (id, patch) { return SB.rest('profiles?id=eq.' + id, { method: 'PATCH', body: patch, prefer: 'return=representation' }).then(function (a) { if (!a || !a[0]) throw err('Not allowed'); return a[0]; }); },
     events: function (list) { return SB.rest('usage', { method: 'POST', body: list.map(function (e) { return { a: e.a, t: new Date(e.t).toISOString() }; }) }); },
     usageRows: function () { return SB.rest('rpc/usage_summary', { method: 'POST', body: {} }).then(function (a) { return (a || []).map(function (x) { return { u: x.u, d: dayNum(new Date(x.d + 'T12:00:00')), a: x.a, n: x.n }; }); }); },
@@ -401,10 +403,21 @@
     (function walk(b) { (kids[b] || []).forEach(function (p) { if (seen[p.id]) return; seen[p.id] = 1; out.push(p); walk(p.id); }); })(id);
     return out;
   }
-  /* who someone looks after: a manager their division's reps, admins and the owner everyone */
+  /* who someone looks after: a leader their whole organization (everyone under them at every level), admins and the owner
+     everyone. Until anyone reports to a leader, they keep the old view: their division's reps (the server's shp_seen_ids does the same) */
   function scope(list) {
-    var lv = ROLES[me.role].lv;
+    var lv = ROLES[me.role].lv, org = lv === 1 ? under(list, me.id) : [];
+    if (org.length) return org.filter(function (p) { return !p.disabled; });
     return list.filter(function (p) { return p.id !== me.id && !p.disabled && (lv >= 2 || (lv === 1 && p.team === me.team && p.role === 'rep')); });
+  }
+  /* may I turn apps and Tools on or off for p? owners: anyone but the founding owner; admins: anyone below admin; leaders: anyone in
+     their organization below admin (server: shp_can_apps). Never yourself. `list` is everyone I can see (for the reporting tree) */
+  function canApps(p, list) {
+    if (!me || !p || p.id === me.id || p.founder) return false;
+    var lv = ROLES[me.role].lv, pl = (ROLES[p.role] || ROLES.rep).lv;
+    if (lv >= 3) return true;
+    if (pl >= 2) return false;
+    return lv === 2 || (lv === 1 && under(list || [], me.id).some(function (q) { return q.id === p.id; }));
   }
 
   /* ---------- usage ---------- */
@@ -476,7 +489,7 @@
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
-    config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
     server: SERVER, art: ART, recovering: false,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
@@ -613,7 +626,11 @@
     markRead: function (id) { var r = get('read_' + me.id, {}); r[id] = 1; put('read_' + me.id, r); return Promise.resolve(); },
     /* owners' controls: role (owners can make owners), apps, access. Nobody changes their own; the founding owner stays */
     setAccess: function (uid, o) {
-      if (!D.isOwner()) return Promise.reject(err('Only an owner can change access'));
+      /* leaders and admins: apps and Tools only, through shp_set_apps (the server checks it is someone they may change) */
+      if (!D.isOwner()) { var ks = Object.keys(o); if (!o.apps || ks.length !== 1 || !B().setApps) return Promise.reject(err('Only an owner can change access'));
+        if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
+        return rows().then(function (l) { if (!canApps(byId(l, uid), l)) throw err('Not allowed'); return B().setApps(uid, o.apps); })
+          .then(function (a) { ROWS = null; D.track('perm'); return rows().then(function (l) { var p = byId(l, uid); if (p && a) p.access.apps = Object.assign({}, ALL_APPS, a); return p; }); }); }
       if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
       var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if ('boss' in o) { if (o.boss === uid) return Promise.reject(err('Someone can’t report to themselves')); patch.reports_to = o.boss || null; } if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
       return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder) throw err('The founding owner can’t be changed');
