@@ -47,9 +47,14 @@
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
     }
+    /* iPads: as you leave for another app, iPadOS turns the page upright and back (its app switcher snapshot) a moment BEFORE it
+       says the page is going away, and Fast Pitch re-fit to that upright shape; coming back showed the upright layout for ~0.15 s
+       before it snapped to landscape (Ethan's iPad Pro 13", return check reports, Dec 11 2026). So a turn while on screen is held
+       for a moment too: one that turns straight back is never seen by the apps; a real turn reaches them 260 ms after it settles. */
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
