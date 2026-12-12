@@ -149,7 +149,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in Notifications > Announcements. Posted ones join the
   header circles (`window.__annDb`) and open as a card in the story viewer, where admins and up edit or remove them. Ethan's account
-  (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`), and in any division (`shpd_viewdiv`: `me.team` is the previewed division, `me.realTeam` the saved one; this device only, never saved to the server; the calendar feed keeps the real one). Apps read the division from `shp_gate.div` / `SHPNav.div()` for division-only features.
+  (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`), and in any division (admins and owners can too; `shpd_viewdiv` {u, d}, only for that account: `me.team` is the previewed division, `me.realTeam` the saved one; this device only, never saved to the server; the calendar feed keeps the real one). Apps read the division from `shp_gate.div` / `SHPNav.div()` for division-only features.
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.

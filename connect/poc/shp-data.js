@@ -83,10 +83,11 @@
     /* the founding owner can look at the app as a rep, manager or admin (this device only; the server still knows them as owner) */
     var real = role, founder = real === 'owner' && !r.promoted, canView = founder || (ART && real === 'owner'), va = canView ? get('viewas', null) : null;   /* (the artifact's own owner is Ethan too) */
     if (va && ROLES[va] && va !== real) role = va;
-    /* ...and as any division sees it (this device only too: the saved division and the server's division scope never change) */
-    var rdiv = r.division || '', vd = canView ? get('viewdiv', null) : null, div = vd && DIVS[vd] ? vd : rdiv;
+    /* ...and as any division sees it, as can admins and other owners (this device only too: the saved division and the server's division scope never change) */
+    var rdiv = r.division || '', canDiv = canView || real === 'admin' || real === 'owner', vd = canDiv ? get('viewdiv', null) : null; vd = vd && vd.u === r.id ? vd.d : null;   /* (kept with the account it is for: other admins in a list keep their own division) */
+    var div = vd && DIVS[vd] ? vd : rdiv;
     if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
-    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: div, teamName: DIVS[div] || '', realTeam: rdiv, viewDiv: div !== rdiv ? div : null,
+    return { realRole: real, viewAs: role !== real ? role : null, canView: canView, canDiv: canDiv, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: div, teamName: DIVS[div] || '', realTeam: rdiv, viewDiv: div !== rdiv ? div : null,
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       boss: r.reports_to || null, created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
@@ -525,7 +526,7 @@
     /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* ...and their division preview: a division key, or their own division (or null) for their own view again (the page reloads) */
-    viewDiv: function (k) { if (!me || !me.canView) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? k : null); },
+    viewDiv: function (k) { if (!me || !me.canDiv) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? { u: me.id, d: k } : null); },
     /* accounts */
     check: checkUp,
     signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },

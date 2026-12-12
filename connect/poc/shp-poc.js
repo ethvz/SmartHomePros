@@ -1253,11 +1253,11 @@
       (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
-      '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
+      '</div>' + (ME.canDiv ? '<div class="pz-vas">' + (ME.canView ? '<div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
-        '</div><div class="pz-lb pz-vdl">In the division</div><div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
+        '</div><div class="pz-lb pz-vdl">In the division</div>' : '<div class="pz-lb">View the app in the division</div>') + '<div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
         D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="' + (ME.team === t.id) + '" data-vd="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') +
-        '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
+        '</div><p class="pz-note">' + (ME.canView ? 'Only you can do this' : 'Only admins and owners can do this') + '. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
     var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
     s.addEventListener('click', function (e) { var b = e.target.closest('[data-va],[data-vd]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
       var k = b.dataset.va ? 'va' : 'vd'; $$('[data-' + k + ']', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
