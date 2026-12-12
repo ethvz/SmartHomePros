@@ -47,9 +47,14 @@
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
     }
+    /* iPads: as you leave for another app, iPadOS turns the page upright and back (its app switcher snapshot) a moment BEFORE it
+       says the page is going away, and Fast Pitch re-fit to that upright shape; coming back showed the upright layout for ~0.15 s
+       before it snapped to landscape (Ethan's iPad Pro 13", return check reports, Dec 11 2026). So a turn while on screen is held
+       for a moment too: one that turns straight back is never seen by the apps; a real turn reaches them 260 ms after it settles. */
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, 140); } return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
@@ -80,7 +85,12 @@
   (function () {
     var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     if (!sa || window.top !== window) return;
-    var best = {}, seen = duoSeen, t = 0, left = 0;
+    var best = {}, seen = duoSeen, t = 0, left = 0, preW = 0, preH = 0;
+    /* windows that stayed short after every try (iOS 26+ Home Screen apps on iPads are sized one status bar short for good,
+       WebKit 301108; Fast Pitch lays out to the full screen itself): healing them again only hid and re-showed the whole page
+       and re-fit every app on each return, the jump Ethan still saw coming back to Fast Pitch (Dec 11 2026). Kept per device. */
+    var stuck = {}; try { stuck = JSON.parse(localStorage.getItem('shp_shorth') || '{}') || {}; } catch (e) {}
+    function sk() { return innerWidth + 'x' + innerHeight; }
     function k() { return innerWidth > innerHeight ? 'L' : 'P'; }
     function hold() { if (!DUO) return; var w = seen[innerWidth] || 0; if (w) H.style.setProperty('min-height', w + 'px', 'important'); else H.style.removeProperty('min-height'); }
     function note() {
@@ -103,12 +113,14 @@
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   /* keyboard still up */
       var want = full();
       if (want - innerHeight <= 4) return;   /* full */
+      if (!DUO) { try { stuck = JSON.parse(localStorage.getItem('shp_shorth') || '{}') || {}; } catch (e) {} if (stuck[sk()]) return; }   /* this size never grows: nothing to heal (learned in any app) */
       var b = document.body; if (!b) return; var sx = scrollX, sy = scrollY;
       hold();
       b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; scrollTo(sx, sy);
       setTimeout(function () {
         note(); try { dispatchEvent(new Event('resize')); } catch (e) {}
         if (full() - innerHeight > 4 && left-- > 0) { clearTimeout(t); t = setTimeout(heal, 500); }   /* still short: iOS may not have settled yet */
+        else if (!DUO && full() - innerHeight > 4) { stuck[sk()] = 1; try { localStorage.setItem('shp_shorth', JSON.stringify(stuck)); } catch (e) {} }
       }, 60);
     }
     function soon(ms) { left = 3; clearTimeout(t); t = setTimeout(heal, ms); }
@@ -116,7 +128,12 @@
     addEventListener('focusout', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) soon(160); }, true);
     addEventListener('orientationchange', function () { soon(450); });
     addEventListener('pageshow', function () { soon(IPADSA ? 650 : 300); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (DUO) { left = 0; heal(); } soon(IPADSA ? 650 : 300); });   /* (iPad: after the size gate above lets go) */
+    /* coming back: only a window that came back smaller than it left needs healing (iPad: after the size gate above lets go) */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { preW = innerWidth; preH = innerHeight; return; }
+      if (DUO) { left = 0; heal(); soon(300); return; }
+      setTimeout(function () { if (document.hidden) return; if (Math.abs(innerWidth - preW) > 4 || innerHeight < preH - 4) soon(10); }, IPADSA ? 650 : 300);
+    });
     if (document.readyState === 'complete') soon(300); else addEventListener('load', function () { soon(300); });
   })();
   try { if (localStorage.getItem('shpc_dwpv') === '0') H.classList.add('shpn-nopv'); } catch (e) {}   /* Fast Recruit menu: screen previews hidden */
@@ -502,6 +519,33 @@
     function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
+  })();
+  /* return check (owner's iPads only, temporary, Dec 11 2026): Ethan still saw Fast Pitch jump and resize coming back from another app,
+     which no simulation reproduces. For the first 4 s after each return this notes every size event and every change to the page's
+     size or Fast Pitch's stage, then sends it once as a feedback row ("Return check"), at most 3 a day from a device. */
+  (function () {
+    var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
+    var va = null; try { va = JSON.parse(localStorage.getItem('shpd_viewas') || 'null'); } catch (e) {}   /* (the owner viewing the app as a rep / manager / admin: shp_gate carries that role) */
+    if (!g || (g.role !== 'owner' && !va) || !IPADT || window.top !== window || EMBED || !window.SHPFeedback) return;
+    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck') || '{}') || {}; } catch (e) {}
+    function sz() { var v = window.visualViewport, st = document.getElementById('stage'), b = document.body;
+      var rl = document.querySelector('.shpn-rail'), rr = rl && rl.getBoundingClientRect();
+      return innerWidth + 'x' + innerHeight + ' ch' + document.documentElement.clientHeight + (rr ? ' bar' + Math.round(rr.top) + '/' + Math.round(rr.height) : '') + (v ? ' vv' + Math.round(v.width) + 'x' + Math.round(v.height) : '') + (st ? ' st' + st.style.width + '/' + st.style.height + ' ' + (st.style.getPropertyValue('--sc') || '') + ' ' + st.style.left + ',' + st.style.top : '') + (b && b.style.display ? ' body:' + b.style.display : '') + (b && b.style.height ? ' bh' + b.style.height : ''); }
+    function log(what) { if (!rec) return; var s = sz(); rec.push([Math.round(performance.now() - t0), what, s === last ? '=' : s]); last = s; if (rec.length > 120) rec.shift(); }
+    ['resize', 'orientationchange', 'focus', 'blur', 'pageshow'].forEach(function (ev) { addEventListener(ev, function (e) { log(ev + (e.isTrusted ? '' : '*')); }, true); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { log('vv'); }, true);
+    function watch() { if (!rec) return; var s = sz(); if (s !== last) log('frame'); if (performance.now() - t0 < 4000) requestAnimationFrame(watch); else done(); }
+    function done() { var r = rec; rec = null; if (!r || (cnt[day] || 0) >= 3) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
+      try { localStorage.setItem('shp_rtck', JSON.stringify(cnt)); } catch (e) {}
+      SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
+    var rec0 = '';
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { rec0 = sz(); return; }
+      rec = []; t0 = performance.now(); last = ''; log('visible'); requestAnimationFrame(watch);
+    }, true);
+    /* (iPadOS windowing can switch apps without hiding the page: then only blur / focus tell, so a focus after a blur starts one too) */
+    var blurAt = 0; addEventListener('blur', function () { blurAt = performance.now(); if (!rec) rec0 = sz(); }, true);
+    addEventListener('focus', function () { if (rec || !blurAt || document.hidden) return; rec = []; t0 = performance.now(); last = ''; log('focus-start ' + Math.round(t0 - blurAt) + 'ms away'); requestAnimationFrame(watch); }, true);
   })();
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
