@@ -157,6 +157,74 @@
       set: function (k, v) { if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
+  /* SHPWhere: a rep's general location (nearest city + state) for managers and admins on Admin > People (Ethan, 2026-12-12).
+     - Only when this app already has the Location permission (the one Bird's-eye view and Contacts' location pin ask for): it never
+       asks by itself. With the Permissions API it checks quietly every couple of hours; the map features also hand over each spot they
+       get (saw(lat, lng)). No permission, no update; Location turned off (denied) removes the stored city.
+     - The spot never leaves the device: it is matched to the nearest US city of 15,000+ people on the device (connect/cities.json,
+       from GeoNames cities15000, CC BY 4.0) and only city, state and the time go up (Supabase rep_locations; SHPBackend.whereSet).
+     - Settings > Share my city (shpc_locoff '1' = off, follows the account) stops it and removes the stored city.
+     - Who sees it: managers their division's reps, admins and owners everyone (rep_locations RLS in supabase.sql). */
+  window.SHPWhere = (function () {
+    function lsg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function off() { try { return localStorage.getItem('shpc_locoff') === '1'; } catch (e) { return false; } }
+    function who() { var s = lsg('shpd_sb'); if (s && s.uid) return s.uid; var g = lsg('shp_gate'); return g && g.u || null; }
+    var cities = null;
+    function near(la, lo) {
+      if (!cities) cities = fetch(ROOT + 'connect/cities.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { cities = null; throw e; });
+      return cities.then(function (l) { var k = Math.cos(la * Math.PI / 180), b = null, bd = 1e9;
+        for (var i = 0; i < l.length; i++) { var dy = l[i][0] - la, dx = (l[i][1] - lo) * k, d = dy * dy + dx * dx; if (d < bd) { bd = d; b = l[i]; } }
+        return b && bd < 4 ? { city: b[2], state: b[3] } : null; });   /* (about 200 km: farther than that is outside the US) */
+    }
+    /* send it up: row = { city, state } or null to remove */
+    function put(row) {
+      var u = who(); if (!u) return Promise.resolve(false);
+      if (window.SHPBackend) return SHPBackend.whereSet ? Promise.resolve(SHPBackend.whereSet(row)).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+      var cfg = window.SHPPrefs && SHPPrefs._cfg();
+      if (!cfg) { var m = lsg('shpd_where') || {}; if (row) m[u] = { city: row.city, state: row.state, at: new Date().toISOString() }; else delete m[u]; lss('shpd_where', m); return Promise.resolve(true); }   /* (no server: this device keeps it, preview only) */
+      return SHPPrefs._tok().then(function (a) { if (!a) return false;
+        return (row ? SHPPrefs._req(a, 'rep_locations?on_conflict=user_id', { method: 'POST', body: { user_id: a.u, city: row.city, state: row.state, at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' })
+          : SHPPrefs._req(a, 'rep_locations?user_id=eq.' + a.u, { method: 'DELETE', prefer: 'return=minimal' })).then(function () { return true; }); }).catch(function () { return false; });
+    }
+    /* remove the stored city (sharing turned off, or Location turned off) */
+    function clear(force) { var u = who(); if (!u || (!force && lsg('shpw_gone') === u)) return Promise.resolve();
+      return put(null).then(function (ok) { if (ok) { lss('shpw_last', null); lss('shpw_gone', u); } }); }
+    /* a spot from a map feature (or the quiet check) */
+    var busy = 0;
+    function saw(la, lo) {
+      if (window.top !== window) { try { if (top.SHPWhere) return top.SHPWhere.saw(la, lo); } catch (e) {} }
+      if (off() || !who() || busy || !isFinite(la) || !isFinite(lo)) return false;
+      busy = 1; near(la, lo).then(function (c) { if (!c) return;
+        var l = lsg('shpw_last') || {}, u = who();
+        if (l.u === u && l.city === c.city && l.state === c.state && Date.now() - (l.t || 0) < 6 * 3600e3) return;
+        return put(c).then(function (ok) { if (ok) { lss('shpw_last', { u: u, city: c.city, state: c.state, t: Date.now() }); lss('shpw_gone', null); } }); })
+        .catch(function () {}).then(function () { busy = 0; });
+      return true;
+    }
+    /* the quiet check: only with the permission already given (never shows a prompt) */
+    var chkAt = 0;
+    function check() {
+      if (window.top !== window || !who()) return;
+      if (off()) { clear(); return; }
+      if (Date.now() - chkAt < 20 * 60e3 || Date.now() - (lsg('shpw_chk') || 0) < 2 * 3600e3) return; chkAt = Date.now();
+      if (!navigator.permissions || !navigator.permissions.query || !navigator.geolocation) return;
+      navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        if (!p.__shpw) { p.__shpw = 1; try { p.addEventListener('change', function () { if (p.state === 'denied') clear(); }); } catch (e) {} }
+        if (p.state === 'denied') { clear(); return; }
+        if (p.state !== 'granted') return;
+        lss('shpw_chk', Date.now());
+        navigator.geolocation.getCurrentPosition(function (q) { saw(q.coords.latitude, q.coords.longitude); }, function () {}, { enableHighAccuracy: false, timeout: 20000, maximumAge: 3600e3 });
+      }).catch(function () {});
+    }
+    if (window.top === window && !/[?&](peek|embed)\b/.test(location.search)) {
+      setTimeout(check, 8000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(check, 3000); });
+      addEventListener('storage', function (e) { if (e.key === 'shpc_locoff' && off()) clear(); });
+    }
+    return { saw: saw, clear: clear, check: check, on: function () { return !off(); },
+      set: function (on) { try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {} if (!on) return clear(true); lss('shpw_chk', null); chkAt = 0; check(); return Promise.resolve(); } };
+  })();
   /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
@@ -169,7 +237,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
