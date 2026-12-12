@@ -544,6 +544,26 @@ def returning_from_another_app_is_still(page):
     if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
 
 
+@guard('ipad')
+def short_window_is_not_healed_on_every_return(page):
+    """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
+    iPads get a window one status bar short for good (WebKit 301108); nav/shpnav.js kept "healing" it after each return, hiding and
+    re-showing the whole page and re-fitting every app four times in two seconds."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => innerHeight + 24 }); Object.defineProperty(screen, 'height', { get: () => innerWidth });
+      let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true });
+      window.__rs = 0; addEventListener('resize', e => { if (!e.isTrusted) __rs++; }, true); })()""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(6000)
+    for i in range(2):
+        page.evaluate("() => { __rs = 0; __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(300)
+        page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus')); }"); page.wait_for_timeout(3000)
+        n = page.evaluate('__rs')
+        if n: return f'coming back with a status-bar-short window re-fit the app {n} times (return {i + 1})'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
