@@ -214,7 +214,7 @@ The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redire
 ## Testing
 
 `python3 -m http.server 8766` in the repo root, open http://localhost:8766/index.html?pick (`?pick` skips the
-launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844. The 3D Home exposes
+launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the opened iPhone Duo, iPhone UA: sideways 859x604, upright 604x859 with a ~62pt status bar across the top; guards.py `duo_up()` fakes it). The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
 Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
@@ -231,7 +231,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes; `--quick` = 1180x820 + 820x1180). It runs from the git pre-push
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
   (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.
