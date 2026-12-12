@@ -1257,7 +1257,7 @@ def profile_photos_download_only_once(page):
 def recruiter_override_only_for_evolution_admins_owners(page):
     """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
     Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
-    (shp_gate.div / role, html.frrc). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
+    (shp_gate.div / role, html.frrc; Admin > Permissions switch shp_gate.apps.rcalc wins when it is set). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
     FP+ and a $100 MGMT override it is $12,000, 40% of that $30,000 pool, and every number stays inside its tile."""
     def open_as(gate, where):
         page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
@@ -1269,7 +1269,8 @@ def recruiter_override_only_for_evolution_admins_owners(page):
         c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > cb.bottom + 2) out = (e.textContent || e.tagName).trim().slice(0, 40) + ' ' + Math.round(r.bottom - cb.bottom) + 'px'; }); });
       return { tab: vis(t), row: vis(row), out, txt: s.innerText.replace(/\\s+/g, ' ') }; }"""
     for gate, ok in (('{"u":"t","role":"rep","div":"puma"}', False), ('{"u":"t","role":"manager","div":"triumph"}', False),
-                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True)):
+                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True),
+                     ('{"u":"t","role":"rep","div":"evolution","apps":{"rcalc":false}}', False), ('{"u":"t","role":"rep","div":"puma","apps":{"rcalc":true}}', True)):   # (Admin > Permissions switch rcalc wins)
         open_as(gate, 'override-calculator'); r = page.evaluate(js, '#sec-override-calculator')
         if not r: return 'the Override Calculator did not open'
         if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)

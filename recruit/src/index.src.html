@@ -1924,8 +1924,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // coming-soon sections: only admins and owners see them (shp_gate from the SHP page; reps and managers get the finished ones)
   const STD = (() => { try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.role && g.role !== 'admin' && g.role !== 'owner'); } catch (e) { return false; } })();
   if (STD) document.documentElement.classList.add('std');
-  // Recruiter override (2027 Evolution pay scale, Opportunity > Override Calculator and 3 Year Plan): Evolution reps, admins and owners only (shp_gate.div from the Dashboard)
-  try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); if (g && (g.role === 'admin' || g.role === 'owner' || g.div === 'evolution')) document.documentElement.classList.add('frrc'); } catch (e) {}
+  // Recruiter override (2027 Evolution pay scale, Opportunity > Override Calculator and 3 Year Plan): the Dashboard's Admin > Permissions
+  // switch 'rcalc' (shp_gate.apps) decides; without that switch, Evolution reps, admins and owners only (shp_gate.div / role)
+  try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'), sw = g && g.apps ? g.apps.rcalc : undefined;
+    if (g && (sw === true || (sw !== false && (g.role === 'admin' || g.role === 'owner' || g.div === 'evolution')))) document.documentElement.classList.add('frrc'); } catch (e) {}
   const PHS = new Set(); let phSt = null;
   function phAdd(sid) { if (!sid || PHS.has(sid)) return; PHS.add(sid);
     if (!phSt) { phSt = document.createElement('style'); phSt.id = 'phSecs'; document.head.appendChild(phSt); }
