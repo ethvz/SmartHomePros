@@ -32,7 +32,7 @@ CREATE HYBRID TABLE IF NOT EXISTS profiles (
 -- Titles not listed count as 'rep'. Admin and owner are never given by title (only by an owner, in role_override).
 CREATE HYBRID TABLE IF NOT EXISTS role_map (
   vivint_title VARCHAR(200) PRIMARY KEY,
-  role         VARCHAR(10) NOT NULL                     -- rep | manager | regional | partner
+  role         VARCHAR(10) NOT NULL                     -- rep | manager | director | srmanager | regional | srregional | partner
 );
 
 CREATE HYBRID TABLE IF NOT EXISTS announcements (

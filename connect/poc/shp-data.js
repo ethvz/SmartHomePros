@@ -23,9 +23,12 @@
   var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
 
   /* ---------- roles, divisions, apps ---------- */
-  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order (Rep < Manager < Regional < Partner < Admin < Owner).
-     Regional and Partner are leaders like a Manager (lv 1). Who reports to whom is profiles.reports_to (boss), set by an owner. */
-  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, regional: { n: 'Regional', lv: 1, rk: 2 }, partner: { n: 'Partner', lv: 1, rk: 3 }, admin: { n: 'Admin', lv: 2, rk: 4 }, owner: { n: 'Owner', lv: 3, rk: 5 } };
+  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order
+     (Rep < Manager < Area Director < Sr Manager < Regional < Sr Regional < Partner < Admin < Owner, Fast Recruit's path to progression).
+     Manager = MGMT Group Leader; Area Director = the group leader who runs the office. Every level from Manager to Partner is a
+     leader (lv 1); the levels above Manager are earned, so not every organization has each one. Who reports to whom is profiles.reports_to (boss): Vivint's org chart in the Snowflake app, set by an owner in the beta. */
+  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, director: { n: 'Area Director', s: 'Area Dir.', lv: 1, rk: 2 }, srmanager: { n: 'Sr Manager', lv: 1, rk: 3 },
+    regional: { n: 'Regional', lv: 1, rk: 4 }, srregional: { n: 'Sr Regional', lv: 1, rk: 5 }, partner: { n: 'Partner', lv: 1, rk: 6 }, admin: { n: 'Admin', lv: 2, rk: 7 }, owner: { n: 'Owner', lv: 3, rk: 8 } };
   var ROLE_ORDER = Object.keys(ROLES);
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
@@ -480,7 +483,7 @@
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* the founding owner's role preview: 'rep' | 'manager' | 'regional' | 'partner' | 'admin', or 'owner' for their own view again (the page reloads) */
+    /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */
     check: checkUp,
