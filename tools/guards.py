@@ -609,6 +609,25 @@ def short_window_is_not_healed_on_every_return(page):
         if n: return f'coming back with a status-bar-short window re-fit the app {n} times (return {i + 1})'
 
 
+@guard('ipad')
+def leaving_turn_does_not_refit_fast_pitch(page):
+    """Ethan's iPad Pro 13" return check reports, Dec 11 2026: leaving for another app, iPadOS turns the page upright and back for
+    its snapshot before the page is hidden; Fast Pitch re-fit to it and came back showing the upright layout for a moment. A real
+    turn must still re-fit."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + s.style.transform; })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { window.__seen = []; const s = document.querySelector('#stage'); new MutationObserver(() => __seen.push(s.style.width + '/' + s.style.height)).observe(s, { attributes: true, attributeFilter: ['style'] }); }")
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(120); page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(1200)
+    seen = page.evaluate('__seen'); ws = set(x.split('/')[0] for x in seen)
+    if page.evaluate(box) != before or any(x != before.split('/')[0] for x in ws): return 'a quick upright-and-back turn (iPadOS leaving for another app) re-fit Fast Pitch'
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(1500)
+    if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
