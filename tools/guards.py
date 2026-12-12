@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent / 'sweep'))
 import sweep
 from playwright.sync_api import sync_playwright
 
-SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True),
+SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
          'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
@@ -1028,6 +1028,19 @@ def coming_back_loads_the_new_version(page):
         page.evaluate("() => { window.__old = 1; window.SHP_VER = '0.0.1'; sessionStorage.setItem('shpn_upd', '%s'); }" % real)
         page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.evaluate(back); page.wait_for_timeout(2500)
         if not page.evaluate("() => !!window.__old"): return name + ': reloaded twice for the same version'
+    return None
+
+
+@guard('iphone iphone-landscape')
+def birdseye_button_is_fully_on_screen_on_iphones(page):
+    """2026-12-12: on an iPhone held sideways the Bird's-eye view button sat above the right end of the section menu, which runs
+    past the screen's edge, so the button was half off screen. It must be fully on screen, clear of the edge."""
+    pitch(page, 'ocp', 6000)
+    r = page.evaluate("""() => { const a = document.getElementById('fpTools'); if (!a || !a.classList.contains('on')) return null;
+        const b = a.firstChild.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom, innerWidth, innerHeight]; }""")
+    if not r: return "the Bird's-eye view button doesn't show on Outdoor Camera Pro"
+    l, rt, t, bt, W, H = r
+    if l < 4 or rt > W - 4 or t < 0 or bt > H: return "the Bird's-eye view button runs off the screen (%d..%d of %d px wide)" % (l, rt, W)
     return None
 
 

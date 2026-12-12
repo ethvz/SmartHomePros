@@ -6612,6 +6612,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
   /* while the section menu slides in (railIn) the button waits, unseen, and is placed once the menu has come to rest, so it never
      follows the menu's half-way spot and then slides back (Ethan, Dec 12: it must stay centred under the menu) */
   let pnBusy=false; const pnMoving=pn=>{ if(pnBusy) return true; try{ return pn.getAnimations().some(a=>a.animationName==='railIn'&&a.playState!=='finished'&&a.playState!=='idle'); }catch(e){ return false; } };
+  let sProbe=null; const safeR=()=>{ if(!sProbe){ sProbe=document.createElement('div'); sProbe.style.cssText='position:fixed;right:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right)'; document.body.appendChild(sProbe); } return sProbe.offsetWidth||0; };
   const ftPlace=()=>{ const pn=document.getElementById('barRight'), adm=document.documentElement.classList.contains('fpadm');
     const show=!!(adm&&(cur==='ocp'||cur==='dbcp')&&pn&&pn.classList.contains('pnav')&&pn.offsetWidth&&!document.body.classList.contains('wcOn'));
     ft.classList.toggle('on',show); if(!show) return;
@@ -6622,7 +6623,9 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     const L=(pR.left-oR.left)/sk, T=(pR.top-oR.top)/sk, W=pR.width/sk, H=pR.height/sk, b=ft.firstChild, c=getComputedStyle(pn);
     if(vert){ const D=Math.round(W); b.style.width=b.style.height=D+'px'; b.style.background=c.backgroundColor==='rgba(0, 0, 0, 0)'?'':c.backgroundColor; b.style.borderRadius="50%";   /* a circle as wide as the menu, centred under it (Ethan, Dec 11: never smaller than the pill) */
       ft.style.left=(L+(W-D)/2)+'px'; ft.style.top=(T+H+10)+'px'; }
-    else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); ft.style.left=(L+W-56)+'px'; ft.style.top=(T-56-14)+'px'; } };
+    else { ['width','height','background','borderRadius'].forEach(k=>b.style[k]=''); let x=L+W-56;
+      /* iPhone on its side: the menu runs past the screen's right edge, so the button stops 10 px (plus the notch side) inside the screen (Ethan, Dec 12) */
+      const bw=b.getBoundingClientRect().width||56*sk, maxX=(innerWidth-10-safeR()-oR.left-bw)/sk; if(x>maxX) x=maxX; ft.style.left=x+'px'; ft.style.top=(T-56-14)+'px'; } };
   ft.addEventListener('click',e=>{ const b=e.target.closest('[data-ft]'); if(!b) return; e.stopPropagation(); go('birdseye'); });
   { const _s2=show; show=function(){ const r=_s2.apply(this,arguments); requestAnimationFrame(ftPlace); setTimeout(ftPlace,120); return r; }; }
   let ftF=0; const ftFollow=()=>{ const t0=performance.now(); if(ftF) return; const f=()=>{ ftPlace(); ftF=performance.now()-t0<900?requestAnimationFrame(f):0; }; ftF=requestAnimationFrame(f); };   /* a turn: the stage re-fits over a few frames, keep the button on the menu every frame */
