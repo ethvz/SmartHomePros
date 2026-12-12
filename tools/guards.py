@@ -1253,6 +1253,35 @@ def profile_photos_download_only_once(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone duo-up')
+def recruiter_override_only_for_evolution_admins_owners(page):
+    """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
+    Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
+    (shp_gate.div / role, html.frrc). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
+    FP+ and a $100 MGMT override it is $12,000, 40% of that $30,000 pool, and every number stays inside its tile."""
+    def open_as(gate, where):
+        page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
+        page.evaluate("(g) => { localStorage.setItem('shp_gate', g); localStorage.removeItem('fr_lastpos'); sessionStorage.clear(); }", gate)
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + where); page.wait_for_timeout(4500)
+    js = """(sid) => { const s = document.querySelector(sid); if (!s) return null; const vis = e => !!e && e.getClientRects().length > 0;
+      const t = [...s.querySelectorAll('button')].find(b => b.textContent.trim() === 'Recruiter'), row = s.querySelector('[data-name="Recruiter override row"]');
+      let out = 0; s.querySelectorAll('[data-name="Glass card"]').forEach(c => { const cb = c.getBoundingClientRect(); if (!cb.height) return;
+        c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > cb.bottom + 2) out = (e.textContent || e.tagName).trim().slice(0, 40) + ' ' + Math.round(r.bottom - cb.bottom) + 'px'; }); });
+      return { tab: vis(t), row: vis(row), out, txt: s.innerText.replace(/\\s+/g, ' ') }; }"""
+    for gate, ok in (('{"u":"t","role":"rep","div":"puma"}', False), ('{"u":"t","role":"manager","div":"triumph"}', False),
+                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True)):
+        open_as(gate, 'override-calculator'); r = page.evaluate(js, '#sec-override-calculator')
+        if not r: return 'the Override Calculator did not open'
+        if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the Recruiter tiles for %s (%s)' % (gate, r['out'])   # (MGMT view: Duo upright had a 2px overhang before this)
+        if ok and ('$12,000' not in r['txt'] or '40%' not in r['txt']): return 'the recruiter override at 300 FP+ / 125 personal / $100 is not $12,000 (40% of the pool)'
+        open_as(gate, '3-year-plan'); r = page.evaluate(js, '#sec-three-year-plan')
+        if not r or not page.evaluate("() => !!document.querySelector('#sec-three-year-plan [data-name=\"Plan year\"]')"): return 'the 3 Year Plan did not open'
+        if r['row'] != ok: return 'the 3 Year Plan Recruiter override row is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the 3 Year Plan tile for %s (%s)' % (gate, r['out'])
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

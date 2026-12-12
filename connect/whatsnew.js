@@ -4,8 +4,9 @@
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
      'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), rec (Recorder), calls, settings
-   lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
+   lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-12', t: 'Recruiter override calculator', s: 'Fast Recruit > Override Calculator has a new Recruiter tab with the 2027 Evolution pay scale: see what you earn on your recruits\' sales, and how it comes out of their MGMT group override. The 3 Year Plan has a Recruiter override row too.', go: 'recruit:override-calculator', div: 'evolution' },
   { d: '2026-12-12', t: 'Forum notifications on your lock screen', s: 'Answers to your questions, replies, upvotes and new questions now reach you even when the app is closed. Tap Turn on when the app asks, or use Settings > Forum notifications. Home Screen app only.', go: 'shp:settings' },
   { d: '2026-12-12', t: 'Team map', s: 'Admin dashboard > Map shows a dot at the city of each person you can see on People. Filter by Active now, Today, This week, This month or All time, and tap a dot to see who is there.', go: 'shp:map', lv: 1 },
   { d: '2026-12-12', t: 'Recorder', s: 'Record a pitch or a recruiting call (ask first!), then listen back and read the transcript to coach yourself. Recordings stay on your device and only you can see them. On the side bar and the Dashboard.', go: 'shp:rec' },
