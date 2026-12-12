@@ -13,14 +13,19 @@ e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 | role | level | in short |
 |---|---|---|
 | `rep` | 0 | every new person |
-| `manager` | 1 | leads reps |
-| `regional` | 1 | leads managers |
-| `partner` | 1 | leads regionals |
+| `manager` | 1 | MGMT Group Leader: leads reps |
+| `director` | 1 | Area Director: the MGMT Group Leader who runs the office |
+| `srmanager` | 1 | Sr Manager: leads managers and area directors |
+| `regional` | 1 | leads managers and sr managers |
+| `srregional` | 1 | Sr Regional: leads regionals |
+| `partner` | 1 | leads regionals and sr regionals |
 | `admin` | 2 | sees and manages everyone |
 | `owner` | 3 | admin + changes people's role, apps and access |
 
-Seniority: rep < manager < regional < partner < admin < owner. "Level" is what the role may do: manager, regional and
-partner are all leaders (level 1). Today a leader looks after the reps of their own division; the next step scopes every
+Seniority: rep < manager < director < srmanager < regional < srregional < partner < admin < owner (Fast Recruit's path to
+progression). The levels above manager are earned, so not every organization has each one: a manager may report
+straight to a regional, a regional straight to a partner. "Level" is what the role may do: every rank from manager to
+partner is a leader (level 1). Today a leader looks after the reps of their own division; the next step scopes every
 leader to their **downline** (everyone under them in `reports_to`, at every level) instead.
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
@@ -31,8 +36,9 @@ Vivint's employee data is in Snowflake (the same tables Pulse reads), so people 
 - **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
   `corporate`.
 - **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
-  table matches Vivint job titles (or job codes) to `rep`, `manager`, `regional` or `partner`, for example field sales
-  reps → `rep`, team leads → `manager`, regional managers → `regional`, partners → `partner`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
+  table matches Vivint job titles (or job codes) to `rep`, `manager`, `director`, `srmanager`, `regional`, `srregional` or `partner`
+  (Fast Recruit's path to progression: Sales Rep, Team Lead, MGMT Group Leader, Area Director, Senior Manager, Regional,
+  Sr Regional, Partner. Sales Rep and Team Lead → `rep`, MGMT Group Leader → `manager`, Area Director → `director`). Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
   confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
 - **Reports to** (`profiles.reports_to`, the profile id of the person's direct leader) comes from Vivint's org chart
   (the supervisor field in Vivint's employee data in Snowflake), refreshed on every visit like division and role. It is
