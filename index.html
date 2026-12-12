@@ -156,8 +156,8 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 .brand .t .mk.shpm { height: calc(clamp(26px, 3.9vmin, 38px) * 1.25) !important; width: auto; box-sizing: border-box; border: 2px solid #fff; border-radius: 24% / 14%; padding: 0;
   filter: drop-shadow(0 2px 10px rgba(0,0,0,.35)); }   /* silhouette image; the rounded frame is a CSS border so it is even on every side */
 @media (max-width: 700px) { .brand .t .mk.shpm { height: 30px !important; } }
-@media (max-width: 700px) and (orientation: portrait) { .brand .t .mk.shpm { height: 36px !important; } }
-@media (max-width: 700px) and (orientation: portrait) { .brand .t .tl { display: none; } .brand .t .ts { display: inline; font-size: 30px; letter-spacing: .02em; } .brand .t .mk { height: calc(30px * .73); } }
+@media (max-width: 700px) and (max-aspect-ratio: 999/1000) { .brand .t .mk.shpm { height: 36px !important; } }
+@media (max-width: 700px) and (max-aspect-ratio: 999/1000) { .brand .t .tl { display: none; } .brand .t .ts { display: inline; font-size: 30px; letter-spacing: .02em; } .brand .t .mk { height: calc(30px * .73); } }
 
 /* ---- news: story circles ---- */
 .news { flex: none; margin: clamp(14px, 2.6vmin, 26px) calc(-1 * var(--pad)) 0; padding: 4px var(--pad) 6px; display: flex; gap: clamp(12px, 2vmin, 20px); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 var(--pad);
@@ -185,8 +185,13 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 
 /* ---- the four apps ---- */
 .spacer { flex: 1 1 auto; min-height: clamp(18px, 6vh, 140px); }
+/* iPad Home Screen app, leaving for another app: iPadOS turns the window upright for its snapshot and shpnav keeps the page sideways,
+   shrunk to fit (html.shpn-turn); window-height units would read the upright height, so they use the height you left at (--shpn-vh) */
+html.shpn-turn .hero { --peek: clamp(64px, calc(var(--shpn-vh) * .09), 92px); min-height: calc(var(--shpn-vh) - var(--peek)); }
+html.shpn-turn .spacer { min-height: clamp(18px, calc(var(--shpn-vh) * .06), 140px); }
+html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px); }
 .cards { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); height: clamp(250px, 44vh, 400px); width: 100%; max-width: 1240px; margin: 0 auto; }
-@media (orientation: portrait) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, 48vh, 600px); } }
+@media (max-aspect-ratio: 999/1000) { html:not(.shpn-turn) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, 48vh, 600px); } }
 .card { position: relative; display: block; overflow: hidden; border: 0; padding: 0; margin: 0; border-radius: clamp(20px, 2.8vmin, 30px); background: #161616; color: #fff; text-align: left; cursor: pointer; font: inherit; text-decoration: none;
   box-shadow: 0 30px 60px -28px rgba(0,0,0,.95);
   opacity: 0; transform: translateY(26px) scale(.98); animation: in .8s var(--ease) forwards; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
@@ -401,7 +406,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 /* the Calendar card on upright phones (Ethan's design sweep, 2026-12-12): the month name had no room beside +, Today and the arrows
    ("December..."), and the grid scrolled inside the card with its last week hidden. The name gets its own line, the whole month shows,
    and the card itself scrolls for the key and Add to my calendar below it. */
-@media (max-width: 600px) and (orientation: portrait) {
+@media (max-width: 600px) and (max-aspect-ratio: 999/1000) {
   html .wov .calbar { flex-wrap: wrap; row-gap: 10px; }
   html .wov .calbar .ttl { flex: 1 0 100%; margin-right: 0; }
   html .wov .calbar .cadd { margin-right: auto; }
@@ -895,17 +900,17 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 .card.book .ph { background: #1a1410; container-type: size; }
 .card.book .ph .pv { --s: max(124cqw, 150cqh);   /* 150%: the clip's name caption (78-90% down the frame) falls below the tile at every tile shape */ inset: auto; width: var(--s); height: var(--s); left: calc(50cqw - .405 * var(--s)); top: clamp(100cqh - var(--s), 40cqh - .36 * var(--s), 0px); }
 /* iPad portrait: the landscape layout (four tall tiles in a row), not the phone's 2x2 */
-@media (orientation: portrait) and (min-width: 700px) {
-  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, 29vh, 410px); }
-  .calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card .nm { font-size: clamp(20px, 2.9vw, 30px); white-space: nowrap; }
-  .card .ln { font-size: 13px; }
-  .card .tag { display: none; }
+@media (max-aspect-ratio: 999/1000) and (min-width: 700px) {
+  html:not(.shpn-turn) .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, 29vh, 410px); }
+  html:not(.shpn-turn) .calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not(.shpn-turn) .card .nm { font-size: clamp(20px, 2.9vw, 30px); white-space: nowrap; }
+  html:not(.shpn-turn) .card .ln { font-size: 13px; }
+  html:not(.shpn-turn) .card .tag { display: none; }
 }
 /* 4-up rows: every description takes the same height so the four titles line up */
 @media (min-width: 601px) { .card .ln { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.6em; overflow: hidden; } }
-@media (min-width: 601px) and (orientation: portrait) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
-@media (orientation: portrait) and (min-width: 700px) { .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
+@media (min-width: 601px) and (max-aspect-ratio: 999/1000) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
+@media (max-aspect-ratio: 999/1000) and (min-width: 700px) { html:not(.shpn-turn) .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
 /* narrow iPads: bell-only announcements button (as on phones) so the story circles have room; their row fades at the edges */
 /* Notifications: a round bell (new announcements + new What's new) at every size */
 .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
@@ -1106,7 +1111,7 @@ body.wedit .hstrip { opacity: .35; }
   min-width: clamp(150px, 17vw, 210px); background-color: rgba(0,0,0,.45); box-shadow: 0 2px 10px rgba(0,0,0,.3); transition: background-color .2s, transform .12s ease-out; }
 .srp svg { width: 21px; height: 21px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; flex: none; }
 @media (hover: hover) { .srp:hover { background-color: rgba(255,255,255,.16); } } .srp:active { transform: scale(.95); }
-@media (max-width: 999px) and (orientation: portrait), (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 999px) and (max-aspect-ratio: 999/1000), (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
   .srp { width: clamp(44px, 5.6vmin, 50px); min-width: 0; padding: 0; justify-content: center; } .srp span { display: none; } }
 @media (orientation: landscape) and (max-height: 500px) { .srp { width: 44px; height: 44px; } }
 @media (max-width: 700px) { .brand .srp { margin-left: auto; } .brand .srp ~ .annb, .brand .srp ~ .annp { margin-left: 0; } }
@@ -2150,7 +2155,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=8becbb9f">
+<link rel="stylesheet" href="nav/shpnav.css?v=58042ea7">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=36">
 </head>
 <body>
@@ -3577,15 +3582,15 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=74" defer></script>
-<script src="connect/poc/shp-data.js?v=42" defer></script>
-<script src="connect/poc/shp-poc.js?v=63" defer></script>
+<script src="connect/poc/shp-data.js?v=43" defer></script>
+<script src="connect/poc/shp-poc.js?v=64" defer></script>
 <script src="connect/forum.js?v=10" defer></script>
 <script src="connect/push.js?v=1" defer></script>
-<script src="connect/doors.js?v=11" defer></script>
+<script src="connect/doors.js?v=13" defer></script>
 <script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=8becbb9f" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=58042ea7" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

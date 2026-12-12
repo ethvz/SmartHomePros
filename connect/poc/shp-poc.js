@@ -324,14 +324,14 @@
         : '<a class="pz-chip pz-atf" href="' + u + '" target="_blank" rel="noopener" download="' + esc(f.n) + '">' + ic('doc') + '<span>' + esc(f.n) + '</span></a>'; }).join('') + '</div>';
   }
   /* ---------- New announcement (admins and up): the + beside All announcements ---------- */
-  function shrink(f) {   /* photos: at most 2000 px (1200 when kept on this device only), as JPEG; everything else as is */
-    var max = D.server() && !D.art ? 2000 : 1200;
+  function shrink(f) {   /* photos: at most 1600 px (1200 when kept on this device only), as JPEG; everything else as is (every phone downloads each photo once: keep them small) */
+    var max = D.server() && !D.art ? 1600 : 1200;
     if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)) return Promise.resolve({ blob: f, name: f.name, type: f.type, size: f.size });
     return new Promise(function (res) {
       var url = URL.createObjectURL(f), im = new Image();
       im.onload = function () { var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
         c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        c.toBlob(function (b) { res(b ? { blob: b, name: (f.name || 'photo').replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: b.size } : { blob: f, name: f.name, type: f.type, size: f.size }); }, 'image/jpeg', .85); };
+        c.toBlob(function (b) { res(b && (b.size < f.size || f.type !== 'image/jpeg') ? { blob: b, name: (f.name || 'photo').replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: b.size } : { blob: f, name: f.name, type: f.type, size: f.size }); }, 'image/jpeg', .78); };
       im.onerror = function () { URL.revokeObjectURL(url); res({ blob: f, name: f.name, type: f.type, size: f.size }); };
       im.src = url;
     });
@@ -1242,9 +1242,9 @@
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var w = im.naturalWidth, h = im.naturalHeight, n = Math.min(w, h), S = 320, c = document.createElement('canvas'); c.width = c.height = S;
+        var w = im.naturalWidth, h = im.naturalHeight, n = Math.min(w, h), S = 256, c = document.createElement('canvas'); c.width = c.height = S;
         var x = c.getContext('2d'); x.fillStyle = '#222'; x.fillRect(0, 0, S, S); x.drawImage(im, (w - n) / 2, (h - n) / 2, n, n, 0, 0, S, S); URL.revokeObjectURL(url);
-        var q = .86, d = c.toDataURL('image/jpeg', q); while (d.length > 140000 && q > .4) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d);
+        var q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 40000 && q > .4) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d);
       };
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file isn’t a photo we can open. Try another one.')); };
       im.src = url;

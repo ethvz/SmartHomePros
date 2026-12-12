@@ -193,6 +193,26 @@ def phones_skip_the_3d_home_room_reflections(page):
     return None
 
 
+@guard('ipad iphone')
+def the_3d_home_shares_repeated_shapes(page):
+    """2026-12-12 (crash report #37): the 3D Home kept 65 MB of shapes on an iPhone, 20 MB of it the same product parts stored
+    hundreds of times over. Identical shapes must be shared and normals packed (slimGeo), keeping it under 45 MB."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
+      T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
+        for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
+    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+    if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
+    return None
+
+
 @guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
@@ -264,7 +284,8 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
 
 @guard()
 def door_counter_minimize_pill(page):
-    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake).
+    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake);
+    since 2026-12-12 (Ethan) a small tile, not a long bar, with no buttons overlapping.
     It must close the counter, show the pill inside the open part of the screen (never over the side bar), log a knock with a
     tap, tuck away at the right edge leaving a tab when dragged there, come back on a tap of the tab, and go away with X."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
@@ -276,6 +297,9 @@ def door_counter_minimize_pill(page):
       const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
       if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
       for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpi', '.shpn-dpu', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      if (b.width > 240 || b.width / b.height > 1.6) return 'minimized, the counter is a long bar again, not a small tile (Ethan, Dec 12 2026) ' + Math.round(b.width) + 'x' + Math.round(b.height);
+      const k = [...p.querySelectorAll(':scope > button:not(.shpn-dpt), .shpn-dpc')].map(e => e.getBoundingClientRect());
+      for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], c = k[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return 'two buttons on the tile overlap'; }
       return null; }""")
     if r: return r
     n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
@@ -964,6 +988,44 @@ def leaving_turn_does_not_refit_fast_pitch(page):
     if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
+@guard('ipad')
+def square_return_keeps_the_layout(page):
+    """Ethan, Dec 12 2026: "it stutters the first time I come back" (every page). After iPadOS's app switcher snapshot turn the
+    window comes back as a square (1032x1032 on his iPad Pro 13") for ~60 ms; CSS counted a square as upright and every full-screen
+    layer re-laid out for it: the Dashboard flipped to its upright tiles, Fast Recruit's page narrowed, the bar's menu button moved."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']; q = min(w, h)
+    BOX = """(sel) => sel.map(s => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect();
+      return s + ' ' + [r.left, r.top, r.width, r.height].map(Math.round).join(','); })"""
+    for name, url, sel in (('Fast Pitch', 'pitch/index.html?art', ['#stage', '.shpn-rmn']), ('Fast Recruit', 'recruit/index.html?art', ['#stage', '#viewport', '.shpn-rmn']),
+                           ('the Dashboard', 'index.html?pick&art', ['.cards', '.cards > :nth-child(2)', 'main.app', '.shpn-rmn'])):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.goto(sweep.BASE + url); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+        before = page.evaluate(BOX, sel)
+        page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(250)
+        page.set_viewport_size({'width': q, 'height': q}); page.wait_for_timeout(80)
+        page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(40)
+        sq = page.evaluate(BOX, sel)
+        bad = [b + ' -> ' + a.split(' ')[-1] for b, a in zip(before, sq) if b != a]
+        if bad: return f'coming back to {name} through a square window moved: ' + '; '.join(bad)
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(900)
+        if page.evaluate("document.documentElement.classList.contains('shpn-hold')"): return f'{name} kept holding its old size after the window came back'
+        if page.evaluate(BOX, sel) != before: return f'{name} did not come back to its own layout after a square return'
+        # leaving: iPadOS turns the window upright for its snapshot and later shows that picture stretched to the sideways screen
+        # (Ethan's screen recording, Dec 12): the page must keep its sideways layout, shrunk to the upright width
+        page.evaluate("() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 260 ? 3000 : ms, ...a); }")
+        page.set_viewport_size({'width': h, 'height': w}); page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        turned = page.evaluate(BOX, sel); k = w / h
+        def grown(v): n, b = v.rsplit(' ', 1); return n + ' ' + ','.join(str(round(int(x) * k)) for x in b.split(','))
+        bad = [b + ' -> ' + grown(a).split(' ')[-1] for b, a in zip(before, turned) if any(abs(int(x) - int(y)) > 3 for x, y in zip(b.split(' ')[-1].split(','), grown(a).split(' ')[-1].split(',')))]
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(3500)
+        if bad: return f'leaving {name} (iPadOS\'s upright snapshot turn), the page did not keep its sideways layout shrunk to fit: ' + '; '.join(bad)
+        if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
@@ -1153,6 +1215,41 @@ def duo_recruit_star_stays_under_guide(page):
             if max(ys) - min(ys) > 1.5: return 'the star moves by itself on %s (%d to %d px, side bar %s)' % (sec, min(ys), max(ys), 'shown' if rail == 'on' else 'hidden')
             if rail == 'off' and tops[-1][1] is not None and not (0 <= tops[-1][0] - tops[-1][1] <= 20):
                 return 'the star is not just under Guide on %s (%d px below it)' % (sec, tops[-1][0] - tops[-1][1])
+    return None
+
+
+@guard('ipad')
+def profile_photos_download_only_once(page):
+    """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
+    announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
+    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos."""
+    import json
+    sw = (sweep.ROOT / 'sw.js').read_text()
+    if 'ann-files' not in sw or 'annPhoto' not in sw: return 'sw.js no longer keeps announcement photos (ann-files) on the device'
+    me, ot, ph = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'data:image/jpeg;base64,' + 'A' * 4000
+    log = []
+    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123'}
+    def fake(r):
+        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        if '/rest/v1/profiles' in u:
+            if 'select=*' in u: return r.fulfill(status=400, headers=hd, content_type='application/json', body='{"message":"the list asked for every column (photos too)"}')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([dict(row(me, 'Test Rep'), email='t@vivint.com', apps={}, watch=[])]))
+        if '/rest/v1/people_avatars' in u:
+            ids = u.split('id=in.(')[1].split(')')[0].split(',')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': i, 'avatar': ph, 'avatar_v': 'abc123abc123'} for i in ids]))
+        if '/rest/v1/people' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([row(me, 'Test Rep'), row(ot, 'Other Person')]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(800)
+    page.evaluate("(me) => { localStorage.setItem('shpd_sb', JSON.stringify({ at: 'x', rt: 'y', uid: me, exp: Date.now() + 36e5 })); }", me)
+    for i in (1, 2):
+        del log[:]; page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(5000)
+        av = page.evaluate("() => window.SHPData ? SHPData.allPeople().then(l => l.map(p => (p.av || '').length)) : null")
+        lists = sum(1 for u in log if '/rest/v1/people?' in u); photos = sum(1 for u in log if 'people_avatars' in u)
+        if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
+        if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
+        if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
     return None
 
 
