@@ -37,6 +37,37 @@
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
   var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter', rec: 'Recorder' };
   var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true, rec: true };
+  /* Permissions (Admin > Permissions, Ethan 2026-12-12): what each role and each division sees, switched by owners in the app.
+     A rule is feature + scope ('role:<role>' or 'div:<division>') + on/off (table perm_rules, supabase.sql). No rule = the feature's
+     default: on, unless its scope is listed in off (a division-only feature lists the other divisions). A person sees a feature only
+     when their role AND their division allow it AND their own switch (Admin > People) is on. Owners always see everything.
+     The result goes into the person's access.apps, so every place that already hides a turned-off app or Tool (Dashboard tiles,
+     side bar, menus, Fast Pitch / Fast Recruit via shp_gate) follows it. To add a feature: one line here, then hide it where
+     shp_gate.apps[key] === false (see fpx in pitch/index.html). */
+  var FEATS = [
+    { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
+    { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' }, { g: 'Tools', k: 'rec', n: 'Recorder' },
+    { g: 'Fast Pitch', k: 'fpx', n: 'PreView and Bird’s-eye view' }
+  ];
+  function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
+  function permOn(R, f, s) { var v = R && R[f + '|' + s]; return typeof v === 'boolean' ? v : featDef(f, s); }
+  /* (in place, so the screens holding this person see the change; access.own keeps the person's own switches) */
+  /* Admin and Owner are app powers, separate from sales rank (Ethan 2026-12-12: he is Owner and also an Area Director in Evolution).
+     Owner power: everything. Admin power: the Admins column ('role:admin'), whatever their rank or division. Everyone else: their
+     sales rank AND their division. rank / power come from the person when the data has them (role tiers work), else from role. */
+  var POWERS = { admin: 1, owner: 1 };
+  function rankOf(m) { return m.rank || (POWERS[m.role] ? null : m.role); }
+  function powerOf(m) { return m.power || (POWERS[m.role] ? m.role : null); }
+  function applyPerms(m) {
+    if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
+    var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
+    if (pw !== 'owner') FEATS.forEach(function (x) {
+      var r, d = false;
+      if (pw === 'admin') r = !permOn(R, x.k, 'role:admin');
+      else { r = !!rk && !permOn(R, x.k, 'role:' + rk); d = !!m.team && !permOn(R, x.k, 'div:' + m.team); }
+      if (r || d) { a[x.k] = false; blk[x.k] = r && d ? 'both' : r ? 'role' : 'div'; } });
+    m.access.apps = a; m.access.ruled = blk; return m;
+  }
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -177,6 +208,9 @@
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     socLay: function () { return Promise.resolve(get('soclay', {})); },
     cals: function () { return Promise.resolve(get('cal', [])); },
+    /* permissions (this device only without a server): [{ feature, scope, allowed }] */
+    perms: function () { return Promise.resolve(get('permrules', [])); },
+    permSet: function (f, sc, on) { var l = get('permrules', []).filter(function (x) { return !(x.feature === f && x.scope === sc); }); if (on != null) l.push({ feature: f, scope: sc, allowed: !!on, updated_at: new Date().toISOString(), updated_by: me ? me.id : null }); put('permrules', l); return Promise.resolve(); },
     /* usage insights from this device's own record (nav/shpnav.js SHPTrack keeps it in shpd_ev when there is no server) */
     insights: function (days) { return Promise.resolve(insightsOf(get('ev', []), days)); },
     /* social shares on this device (shpd_soshare) */
@@ -370,6 +404,14 @@
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
+    /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
+       null = the table is not there yet (keep what this device has) */
+    perms: function () { return SB.rest('perm_rules?select=feature,scope,allowed,updated_at,updated_by').then(function (r) { return r || []; }, function () { return null; }); },
+    permSet: function (f, sc, on) {
+      var q = SB.rest(on == null ? 'perm_rules?feature=eq.' + encodeURIComponent(f) + '&scope=eq.' + encodeURIComponent(sc) : 'perm_rules?on_conflict=feature,scope',
+        on == null ? { method: 'DELETE' } : { method: 'POST', body: { feature: f, scope: sc, allowed: !!on, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=representation' });
+      return q.then(function (r) { if (on != null && Array.isArray(r) && !r.length) throw err('Only owners can change permissions'); },
+        function (e) { if (/perm_rules|relation|404|PGRST205/i.test(e.message)) throw err('Permissions need the latest database update (supabase.sql).'); if (/row-level|42501|permission/i.test(e.message)) throw err('Only owners can change permissions'); throw e; }); },
     /* every share, save and caption copy in the social library (social_shares), and the per-post totals with who (shp_social_stats) */
     socShare: function (a) { return SB.rest('social_shares', { method: 'POST', body: a, prefer: 'return=minimal' }).then(null, function () {}); },
     socStats: function (days) { return SB.rest('rpc/shp_social_stats', { method: 'POST', body: { p_days: days || 30 } }).then(function (r) { return r || []; }, function () { return []; }); },
@@ -425,7 +467,7 @@
 
   /* ---------- session ---------- */
   var me = null, ROWS = null;
-  function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = norm(r); gate(); return me; }
+  function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; me = applyPerms(norm(r)); gate(); return me; }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
   function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch() } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
@@ -523,6 +565,24 @@
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
+    /* permissions (Admin > Permissions): the catalog, the rules as { 'feature|scope': on }, and owners' switches */
+    FEATS: FEATS, permOn: permOn, featDef: featDef,
+    permRules: function () { return get('perms', null) || {}; },
+    /* fetch the rules; when they changed, this person's apps and Tools follow at once (and Fast Pitch / Fast Recruit through shp_gate) */
+    refreshPerms: function () {
+      var b = B(); if (!b.perms) return Promise.resolve(false);
+      return b.perms().then(function (l) { if (!l) return false; var R = {}, who = {};
+        l.forEach(function (x) { if (x && x.feature && x.scope) { R[x.feature + '|' + x.scope] = !!x.allowed; who[x.feature + '|' + x.scope] = { at: x.updated_at || null, by: x.updated_by || null }; } });
+        put('permwho', who); var ch = JSON.stringify(R) !== JSON.stringify(get('perms', null) || {}); put('perms', R);
+        if (ch && me) { applyPerms(me); gate(); } return ch; }, function () { return false; });
+    },
+    permWho: function () { return get('permwho', null) || {}; },
+    /* on: true / false, or null = back to the default. Owners only (the server checks too) */
+    setPerm: function (f, sc, on) {
+      if (!me || me.realRole !== 'owner') return Promise.reject(err('Only owners can change permissions'));
+      if (on != null && on === featDef(f, sc)) on = null;   /* (the default: no rule kept) */
+      return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
+        put('perms', R); put('permwho', w); applyPerms(me); gate(); }); },
     /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* ...and their division preview: a division key, or their own division (or null) for their own view again (the page reloads) */

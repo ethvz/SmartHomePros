@@ -971,3 +971,32 @@ drop trigger if exists push_vote on public.forum_votes;
 create trigger push_vote after insert or update of v on public.forum_votes for each row execute function public.shp_push_fire();
 drop trigger if exists push_report on public.forum_reports;
 create trigger push_report after insert on public.forum_reports for each row execute function public.shp_push_fire();
+
+-- ---------- permissions: what each role and each division sees (Admin > Permissions, 2026-12-12) ----------
+-- One row per switch an owner moved away from its default: feature (an app, Tool or feature key from FEATS in shp-data.js) +
+-- scope ('role:<role>' or 'div:<division>') + allowed. No row = the default (on). A person sees a feature only when their role
+-- AND their division allow it AND their own apps switch is on; owners always see everything (worked out in the app, shp-data.js).
+-- Everyone signed in reads the rules (each device needs them); only owners add, change or remove them.
+create table if not exists public.perm_rules (
+  feature text not null check (feature ~ '^[a-z0-9_]{1,24}$'),
+  scope text not null check (scope ~ '^(role|div):[a-z0-9_]{1,24}$'),
+  allowed boolean not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid() references public.profiles(id) on delete set null,
+  primary key (feature, scope)
+);
+create or replace function public.shp_perm_stamp() returns trigger language plpgsql set search_path = public as $$
+begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;   -- the server's own time and the real owner
+drop trigger if exists perm_rules_stamp on public.perm_rules;
+create trigger perm_rules_stamp before insert or update on public.perm_rules for each row execute function public.shp_perm_stamp();
+alter table public.perm_rules enable row level security;
+revoke all on public.perm_rules from anon, authenticated;
+grant select, insert, update, delete on public.perm_rules to authenticated;
+drop policy if exists "read perms" on public.perm_rules;
+create policy "read perms" on public.perm_rules for select to authenticated using (public.my_role() is not null);
+drop policy if exists "owners add perms" on public.perm_rules;
+create policy "owners add perms" on public.perm_rules for insert to authenticated with check (public.my_role() = 'owner');
+drop policy if exists "owners change perms" on public.perm_rules;
+create policy "owners change perms" on public.perm_rules for update to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
+drop policy if exists "owners remove perms" on public.perm_rules;
+create policy "owners remove perms" on public.perm_rules for delete to authenticated using (public.my_role() = 'owner');
