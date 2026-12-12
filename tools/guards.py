@@ -531,6 +531,28 @@ def specs_product_sits_mid_way_to_the_table(page):
           const nav = document.querySelector('#barRight.pnav').getBoundingClientRect(); const a0 = Math.min(...ims.map(a => a.left)), a1 = Math.max(...ims.map(a => a.right));
           if (a0 < nav.right) return 'the product overlaps the section nav'; if (a1 > q.left) return 'the product overlaps the table';
           const off = (a0 + a1) / 2 - (nav.right + q.left) / 2; return Math.abs(off) > 12 ? 'the product is ' + Math.round(off) + 'px off the middle of the open space' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone duo')
+def camera_history_ai_video_search_row_and_footnote_show(page):
+    """2026-12-11: Ethan asked for an AI Video Search* row on both camera History tables (Outdoor Camera Pro 3 and Pro 2, Doorbell Camera
+    Pro Gen 2) with a footnote that it needs the Premium Video plan. The row, the footnote and the Compare pills must all be on screen
+    (not cut off by the box, under the footer, or past the bottom), on every size."""
+    out = []
+    for where, box, yes in (('ocp/hist', 'ocHist', 2), ('dbcp/hist', 'dbHist', 1)):
+        pitch(page, where, 4000)
+        r = page.evaluate(r"""async ([id, yes]) => { const b = document.getElementById(id); if (!b) return 'no table';
+          const sc = b.closest('.lpage'), sec = b.closest('.otab'); if (sc && sec) { sc.style.scrollBehavior = 'auto'; sc.scrollTop = sec.offsetTop; await new Promise(r => setTimeout(r, 900)); }
+          const rl = [...b.querySelectorAll('.rl')].find(x => /^AI Video Search\*$/.test(x.textContent.trim())); if (!rl) return 'no "AI Video Search*" row';
+          const cells = []; for (let x = rl.nextElementSibling; x && x.classList.contains('hc'); x = x.nextElementSibling) cells.push(x);
+          const n = cells.filter(c => !c.querySelector('svg')).length; if (n !== yes) return 'AI Video Search is ticked on ' + n + ' cameras, not ' + yes;
+          const fn = [...b.querySelectorAll('.dbhfn')].find(x => /AI Video Search.*Premium Video/.test(x.textContent)); if (!fn) return 'no Premium Video footnote for AI Video Search';
+          const H = innerHeight, foot = document.querySelector('#bar'), fb = foot ? foot.getBoundingClientRect() : null;
+          for (const [el, what] of [[fn, 'the footnote'], [b.querySelector('.hcmp:last-of-type .cpill') || b.querySelector('.cpill'), 'a Compare pill']]) {
+            const q = el.getBoundingClientRect(); if (q.height < 2) return what + ' has no size';
+            if (q.bottom > H + 1) return what + ' runs off the bottom of the screen';
+            const hit = document.elementFromPoint(q.left + Math.min(20, q.width / 2), q.top + q.height / 2); if (!hit || !(el === hit || el.contains(hit))) return what + ' is covered or cut off'; }
+          return null; }""", [box, yes])
         if r: out.append(where + ': ' + r)
     return '; '.join(out) or None
 
