@@ -817,6 +817,35 @@ def returning_from_another_app_is_still(page):
     if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
 
 
+@guard('ipad ipad-portrait duo')
+def full_screen_video_shows_only_its_x(page):
+    """2026-12-12: a video opened full screen (Fast Pitch's video library, Fast Recruit's Video Library) still had the side bar, Back,
+    the show button and the menu button over it. While it plays only its own X and controls may show; when it closes they come back."""
+    NAV = """() => [...document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-rmn, .shpn-rlg, .shpn-corner')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ')[0])"""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        tag = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        for app in ('pitch', 'recruit'):
+            if app == 'pitch': pitch(page, 'videos', 4000)
+            else: page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(4000)
+            name = 'Fast Pitch' if app == 'pitch' else 'Fast Recruit'
+            before = page.evaluate(NAV)
+            if not before: return name + ': no side bar buttons to start with' + tag
+            if app == 'pitch': page.evaluate("() => document.querySelector('#p-videos [data-vid]').click()")
+            else:
+                page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(1200)
+                page.evaluate("() => document.querySelector('.dw-vid').click()"); page.wait_for_timeout(1200)
+                page.evaluate("() => document.querySelector('.vl-hero, .vl-c').click()")
+            page.wait_for_timeout(1000)
+            if not page.evaluate("() => !!document.querySelector('#vlp.on, .vl-pl.on')"): return name + ': the video did not open' + tag
+            left = page.evaluate(NAV)
+            if left: return name + ': ' + ', '.join(left) + ' still show over the full-screen video' + tag
+            page.evaluate("() => document.querySelector('#vlp.on .x, .vl-pl.on .vl-px').click()"); page.wait_for_timeout(800)
+            if sorted(page.evaluate(NAV)) != sorted(before): return name + ': the side bar buttons did not come back after the video closed' + tag
+    return None
+
+
 @guard('ipad')
 def short_window_is_not_healed_on_every_return(page):
     """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
