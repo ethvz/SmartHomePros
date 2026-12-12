@@ -73,7 +73,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=8">
 <link rel="stylesheet" href="connect/forum.css?v=7">
-<link rel="stylesheet" href="connect/doors.css?v=10">
+<link rel="stylesheet" href="connect/doors.css?v=11">
 <link rel="stylesheet" href="connect/rec.css?v=1">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
@@ -2155,7 +2155,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=58042ea7">
+<link rel="stylesheet" href="nav/shpnav.css?v=d7a7c478">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=36">
 </head>
 <body>
@@ -3482,6 +3482,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
+    wp.style.translate = ''; wp.style.scale = ''; wp.style.width = ''; wp.style.height = '';   /* (the Door counter's own spot and size, if moved or resized: connect/doors.js puts them back) */
     if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors' || k === 'rec') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
     if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; }   /* the Recorder is its own card (connect/rec.js): it keeps recording when closed */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
@@ -3586,11 +3587,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/poc/shp-poc.js?v=63" defer></script>
 <script src="connect/forum.js?v=10" defer></script>
 <script src="connect/push.js?v=1" defer></script>
-<script src="connect/doors.js?v=13" defer></script>
+<script src="connect/doors.js?v=14" defer></script>
 <script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=58042ea7" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=d7a7c478" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

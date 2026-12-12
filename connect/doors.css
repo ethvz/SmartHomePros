@@ -244,3 +244,25 @@ html.lt .dt-hd em { color: rgb(0,150,118); }
 .dt-cg .dt-cl { -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); padding-bottom: 10px; }
 /* tiny tiles (upright iPad small): the title row keeps its icon and buttons, the words step aside */
 @container (max-width: 200px) { .dt-wt > span:not(.dt-wtb) { display: none; } }
+
+/* the grabber at the top of the open counter (Ethan, Dec 12 2026): drag to move it, tap to tuck it into the edge, double tap to shrink it */
+.wov .dt-grab { position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0; width: 88px; height: 16px; border: 0; padding: 0; margin: 0; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.wov .dt-grab i { display: block; width: 40px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: rgba(255, 255, 255, .32); transition: background .15s, width .15s; }
+.wov .dt-grab:active i, .wov .dt-moving .dt-grab i { width: 48px; background: rgba(255, 255, 255, .6); }
+.wov .dt-moving { cursor: grabbing; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); }
+html.lt .wov .dt-grab i { background: rgba(0, 0, 0, .22); }
+
+/* −, shrink and X on the open counter: icons only, no circles (Ethan, Dec 12 2026) */
+.dt-full .dt-min, .dt-full .dt-tuck { flex: none; width: 36px; height: 40px; border: 0; padding: 0; margin: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .12s, opacity .12s; }
+.dt-full .dt-min:active, .dt-full .dt-tuck:active { transform: scale(.86); opacity: .6; background: none; }
+.dt-full .dt-tuck svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.wov[data-k="doors"] .x { background: none; width: 40px; }
+.wov[data-k="doors"] .x:active { background: none; opacity: .6; }
+html.lt .dt-full .dt-min svg, html.lt .dt-full .dt-tuck svg { stroke: rgb(14, 18, 22); }
+/* the resize arc, along the card's bottom right corner */
+.wov .dt-rsz { position: absolute; z-index: 2; right: 0; bottom: 0; width: 40px; height: 40px; cursor: nwse-resize; touch-action: none; }
+.wov .dt-rsz svg { position: absolute; right: 5px; bottom: 5px; width: 24px; height: 24px; fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 3.2; stroke-linecap: round; transition: stroke .15s; }
+.wov .dt-sizing .dt-rsz svg { stroke: rgb(5, 229, 175); }
+html.lt .wov .dt-rsz svg { stroke: rgba(0, 0, 0, .3); }
+.wov[data-k="doors"] .x:focus { outline: none; }
+@media (max-width: 430px) { .dt-full > h2.dt-h { white-space: nowrap; } .dt-full > h2.dt-h > small { display: none; } }   /* (an iPhone: room for −, shrink and X beside the title) */
