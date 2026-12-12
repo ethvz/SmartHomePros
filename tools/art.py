@@ -34,8 +34,9 @@ def files_under(d):
 # Dashboard's (connect/social/fr_*), so the artifact's recruit/social.html reads those instead; Marketing's full commercials
 # stay on GitHub Pages too (in the artifact their buttons show the YouTube link), and so do Fast Pitch's commercials
 # (product page Videos sections and the video library show their posters there); connect/ocr stays out too: the artifact
-# can't serve its .gz language file (and is near the 256 MiB cap)
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine)[a-z0-9_]+\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+)$')
+# can't serve its .gz language file (and is near the 256 MiB cap). 2026-12-12 (Ethan OK'd): the Imagine commercial and the
+# Doorbell page's seasons loop (it shows seasons.jpg) left out too, to make room for the 3D Home's compressed textures (ktx.jpg)
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine_loop\.)[a-z0-9_]+\.mp4|pitch/assets/db/seasons\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+)$')
 def copy(rel):
     r = rel.replace(os.sep, '/')
     if ART_SKIP.match(r): return
