@@ -1053,6 +1053,41 @@ def coming_back_loads_the_new_version(page):
     return None
 
 
+@guard('ipad')
+def an_expired_sign_in_ticket_is_renewed_not_an_error(page):
+    """2026-12-12 (crash reports #38, #34): an iPad woke after 45 minutes and the Dashboard's next server call went out with a sign-in
+    ticket the server had already expired ("Unhandled: JWT expired"). This happens when the renewal right after waking fails on a
+    network that is not back yet, so the old ticket is sent. The app must renew the ticket and try once more, quietly."""
+    sb = 'https://clnfoxrdymusstlmiepi.supabase.co/'
+    seen = {'refresh': 0}
+    def server(route):
+        r = route.request; u = r.url; auth = r.headers.get('authorization', '')
+        if '/auth/v1/token' in u:
+            seen['refresh'] += 1
+            return route.fulfill(status=200, content_type='application/json',
+                                 body='{"access_token":"NEW","refresh_token":"R2","expires_in":3600,"user":{"id":"u1"}}')
+        if auth == 'Bearer OLD':
+            return route.fulfill(status=401, content_type='application/json', body='{"code":"PGRST303","message":"JWT expired"}')
+        if '/rest/v1/profiles' in u or '/rest/v1/people' in u:
+            return route.fulfill(status=200, content_type='application/json',
+                                 body='[{"id":"u1","name":"Test Rep","email":"t@vivint.com","role":"rep","division":"puma"}]')
+        return route.fulfill(status=200, content_type='application/json', body='[]')
+    page.route(sb + '**', server)
+    page.route(sweep.BASE + '__jwt.html', lambda r: r.fulfill(status=200, content_type='text/html',
+               body='<!doctype html><script src="connect/poc/shp-data.js"></script>'))
+    page.goto(sweep.BASE + '__jwt.html'); page.wait_for_timeout(300)
+    # the ticket this device holds still looks good for 30 minutes, but the server says it ran out (a phone's sleep, a wrong clock)
+    page.evaluate("() => localStorage.setItem('shpd_sb', JSON.stringify({ at: 'OLD', rt: 'R1', exp: Date.now() + 1800e3, uid: 'u1' }))")
+    r = page.evaluate("""async () => { const D = window.SHPData, out = {};
+        try { const m = await D.session(); out.me = !!m; } catch (e) { out.me = 'threw ' + e.message; }
+        try { await D.announcements(); out.ann = 'ok'; } catch (e) { out.ann = e.message; }
+        return out; }""")
+    if r['me'] is not True: return 'signing back in after an expired ticket lost the account (%s)' % r['me']
+    if r['ann'] != 'ok': return 'a server call after an expired ticket failed: ' + str(r['ann'])
+    if seen['refresh'] != 1: return 'the ticket was renewed %d times (expected once)' % seen['refresh']
+    return None
+
+
 @guard('iphone iphone-landscape')
 def birdseye_button_is_fully_on_screen_on_iphones(page):
     """2026-12-12: on an iPhone held sideways the Bird's-eye view button sat above the right end of the section menu, which runs
