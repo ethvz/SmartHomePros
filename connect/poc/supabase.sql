@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   name text not null default '',
   phone text not null default '',
   division text not null default 'evolution' check (division in ('evolution','puma','coalition','triumph','corporate')),
-  role text not null default 'rep' check (role in ('rep','manager','regional','partner','admin','owner')),
+  role text not null default 'rep' check (role in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner')),
   apps jsonb not null default '{"pitch":true,"recruit":true,"pulse":true,"book":true}',
   disabled boolean not null default false,
   watch jsonb not null default '[]',
@@ -22,10 +22,10 @@ alter table public.profiles add column if not exists promoted boolean not null d
 alter table public.profiles alter column role set default 'rep';
 alter table public.profiles drop constraint if exists profiles_role_check;
 do $$ begin if to_regclass('public.profiles') is not null and exists (select 1 from pg_trigger where tgname = 'shp_guard') then
-  alter table public.profiles disable trigger shp_guard; update public.profiles set role = 'rep' where role not in ('rep','manager','regional','partner','admin','owner'); alter table public.profiles enable trigger shp_guard;
-else update public.profiles set role = 'rep' where role not in ('rep','manager','regional','partner','admin','owner'); end if; end $$;
-alter table public.profiles add constraint profiles_role_check check (role in ('rep','manager','regional','partner','admin','owner'));
--- role tiers (2026-12-12): Rep < Manager < Regional < Partner < Admin < Owner. Regional and Partner lead like a Manager.
+  alter table public.profiles disable trigger shp_guard; update public.profiles set role = 'rep' where role not in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'); alter table public.profiles enable trigger shp_guard;
+else update public.profiles set role = 'rep' where role not in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'); end if; end $$;
+alter table public.profiles add constraint profiles_role_check check (role in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'));
+-- role tiers (2026-12-12): Rep < Manager < Area Director < Sr Manager < Regional < Sr Regional < Partner < Admin < Owner. Every level from Manager up leads like a Manager.
 -- reports_to = who this person reports to (set by an owner in Admin > People in the beta; from Vivint's records in the Snowflake
 -- app). A leader's downline is everyone under them at every level (shp_in_downline, further down).
 alter table public.profiles add column if not exists reports_to uuid references public.profiles(id) on delete set null;
@@ -138,14 +138,14 @@ create policy "read announcements" on public.announcements for select to authent
 drop policy if exists "post announcements" on public.announcements;
 create policy "post announcements" on public.announcements for insert to authenticated
   with check (author = auth.uid() and (public.my_role() in ('admin','owner')
-    or (public.my_role() in ('manager','regional','partner') and aud = 'division' and division = public.my_division())));
+    or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and aud = 'division' and division = public.my_division())));
 -- attachments (photos / files) on an announcement: [{ n: name, u: address, ty: type, sz: bytes }], files in the ann-files bucket
 alter table public.announcements add column if not exists files jsonb not null default '[]'::jsonb;
 insert into storage.buckets (id, name, public, file_size_limit) values ('ann-files', 'ann-files', true, 26214400)
   on conflict (id) do update set public = true, file_size_limit = 26214400;
 drop policy if exists "post announcement files" on storage.objects;
 create policy "post announcement files" on storage.objects for insert to authenticated
-  with check (bucket_id = 'ann-files' and public.my_role() in ('manager','regional','partner','admin','owner'));
+  with check (bucket_id = 'ann-files' and public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 drop policy if exists "delete announcements" on public.announcements;
 create policy "delete announcements" on public.announcements for delete to authenticated
   using (author = auth.uid() or public.my_role() in ('admin','owner'));
@@ -215,7 +215,7 @@ create or replace function public.usage_summary() returns jsonb language sql sta
     select u.user_id, (u.t at time zone 'America/Denver')::date as day, u.a, count(*)::int as n
     from public.usage u join public.profiles p on p.id = u.user_id
     where u.t > now() - interval '31 days'
-      and (public.my_role() in ('admin','owner') or (public.my_role() in ('manager','regional','partner') and p.division = public.my_division()) or u.user_id = auth.uid())
+      and (public.my_role() in ('admin','owner') or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and p.division = public.my_division()) or u.user_id = auth.uid())
     group by 1, 2, 3) x $$;
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
@@ -277,7 +277,7 @@ grant execute on function public.shp_track(jsonb, text) to authenticated;
 create or replace function public.shp_insights(p_days int default 7) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
   v as (select u.* from public.usage_daily u join public.profiles p on p.id = u.user_id, me
-        where me.role is not null and (me.role in ('admin','owner') or (me.role in ('manager','regional','partner') and p.division = me.div) or u.user_id = auth.uid())),
+        where me.role is not null and (me.role in ('admin','owner') or (me.role in ('manager','director','srmanager','regional','srregional','partner') and p.division = me.div) or u.user_id = auth.uid())),
   r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)))
   select jsonb_build_object(
     'users', (select coalesce(jsonb_agg(x), '[]') from (select v.user_id as u,
@@ -343,7 +343,7 @@ grant insert on public.social_shares to authenticated;
 create or replace function public.shp_social_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div),
   s as (select x.*, p.name from public.social_shares x join public.profiles p on p.id = x.user_id, me
-        where me.role in ('manager','regional','partner','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
+        where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
           and x.at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))))
   select coalesce(jsonb_agg(y order by y.shares desc, y.total desc), '[]'::jsonb) from (
     select s.k, max(s.lib) as lib, max(s.th) as th, max(s.cap) as cap, count(*) filter (where act = 'share') as shares,
@@ -580,10 +580,10 @@ create policy "own forum votes" on public.forum_votes for all to authenticated u
 drop policy if exists "read forum votes" on public.forum_votes;
 create policy "read forum votes" on public.forum_votes for select to authenticated using (public.my_role() in ('admin','owner'));
 drop policy if exists "managers read forum reports" on public.forum_reports;
-create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','regional','partner','admin','owner'));
+create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 drop policy if exists "managers settle forum reports" on public.forum_reports;
 create policy "managers settle forum reports" on public.forum_reports for update to authenticated
-  using (public.my_role() in ('manager','regional','partner','admin','owner')) with check (public.my_role() in ('manager','regional','partner','admin','owner'));
+  using (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner')) with check (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 
 -- new posts and comments: start at zero, a daily limit, and a reply to a reply hangs under the same first comment
 create or replace function public.forum_guard() returns trigger language plpgsql security definer set search_path = public as $$
@@ -712,7 +712,7 @@ language sql stable security definer set search_path = public as $$
     union all
     select 'report', r.created_at, r.reporter, r.post, coalesce(p.title, ''), left(r.snap, 160), 1
       from public.forum_reports r left join public.forum_posts p on p.id = r.post, me, since
-      where me.role in ('manager','regional','partner','admin','owner') and r.status = 'open' and r.reporter is distinct from me.id and r.created_at > since.t
+      where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and r.status = 'open' and r.reporter is distinct from me.id and r.created_at > since.t
   ) x (kind, at, actor, post, title, snip, n) order by at desc limit 150;
 $$;
 revoke all on function public.shp_forum_activity() from public, anon;
@@ -789,16 +789,18 @@ create policy "own location" on public.rep_locations for all to authenticated
 -- (security definer: a manager can't read other people's profiles directly)
 create or replace function public.shp_leads(target uuid) returns boolean language sql stable security definer set search_path = public as
 $$ select coalesce(public.my_role() in ('admin','owner'), false)
-     or (public.my_role() in ('manager','regional','partner') and exists (select 1 from public.profiles p where p.id = target and p.role = 'rep' and not p.disabled and p.division = public.my_division())) $$;
+     or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and exists (select 1 from public.profiles p where p.id = target and p.role = 'rep' and not p.disabled and p.division = public.my_division())) $$;
 revoke all on function public.shp_leads(uuid) from public, anon;
 grant execute on function public.shp_leads(uuid) to authenticated;
 drop policy if exists "leaders read locations" on public.rep_locations;
 create policy "leaders read locations" on public.rep_locations for select to authenticated using (public.shp_leads(user_id));
 
 -- ---------- role tiers: the reporting tree (2026-12-12) ----------
--- seniority as a number: rep 0, manager 1, regional 2, partner 3, admin 4, owner 5
+-- seniority as a number: rep 0, manager 1 (MGMT Group Leader), area director 2 (the group leader who runs the office),
+-- sr manager 3, regional 4, sr regional 5, partner 6, admin 7, owner 8
+-- (the levels above Manager are earned: not every organization has each one, so a Manager may report straight to a Regional)
 create or replace function public.role_rank(r text) returns int language sql immutable as
-$$ select case r when 'rep' then 0 when 'manager' then 1 when 'regional' then 2 when 'partner' then 3 when 'admin' then 4 when 'owner' then 5 end $$;
+$$ select case r when 'rep' then 0 when 'manager' then 1 when 'director' then 2 when 'srmanager' then 3 when 'regional' then 4 when 'srregional' then 5 when 'partner' then 6 when 'admin' then 7 when 'owner' then 8 end $$;
 -- is `target` somewhere under `boss` in the reporting tree? (walks up from target; at most 25 levels, so a bad loop can't hang)
 create or replace function public.shp_under(boss uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
   with recursive up(id, depth) as (
@@ -868,7 +870,7 @@ end $$;
 -- may hear about it: has the Forum, not removed, wants this kind (reports: managers and up)
 create or replace function public.shp_push_ok(p_user uuid, p_kind text) returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.profiles pr where pr.id = p_user and not pr.disabled and coalesce(pr.apps->>'forum', '') <> 'false'
-    and (p_kind <> 'report' or pr.role in ('manager','regional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
+    and (p_kind <> 'report' or pr.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
 
 -- who hears about one event, and what it says. p_t: 'c' comment, 'p' question, 'v' upvote (p_id = target, p_kind post|comment,
 -- p_user = voter), 'r' report, 't' a test to p_user's own devices. Returns nothing a second time, or for anything older than 10 minutes.
