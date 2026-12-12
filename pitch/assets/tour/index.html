@@ -2136,7 +2136,7 @@ const wrap = a => { while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.P
 function poseFor(view, theta){ const s=new THREE.Spherical(view.r, view.phi, theta ?? view.theta); return {pos:view.target.clone().add(new THREE.Vector3().setFromSpherical(s)), target:view.target.clone()}; }
 const sheetMQ = matchMedia('(max-width:760px), (max-aspect-ratio:1/1)');
 /* landscape: the carousel stands down the left edge (html.rl) */
-const railMQ = matchMedia('(orientation:landscape)'), isRL = () => railMQ.matches;
+const railMQ = matchMedia('(min-aspect-ratio:1/1)'), isRL = () => railMQ.matches;
 { const set = () => document.documentElement.classList.toggle('rl', railMQ.matches); set(); railMQ.addEventListener ? railMQ.addEventListener('change', set) : railMQ.addListener(set); }
 /* the part of the screen the product can use in a close-up: right of the carousel (landscape), left of the benefit list (or above
    it on an upright phone), under the top bar and above the product bar / the carousel */

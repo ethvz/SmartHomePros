@@ -984,6 +984,44 @@ def leaving_turn_does_not_refit_fast_pitch(page):
     if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
+@guard('ipad')
+def square_return_keeps_the_layout(page):
+    """Ethan, Dec 12 2026: "it stutters the first time I come back" (every page). After iPadOS's app switcher snapshot turn the
+    window comes back as a square (1032x1032 on his iPad Pro 13") for ~60 ms; CSS counted a square as upright and every full-screen
+    layer re-laid out for it: the Dashboard flipped to its upright tiles, Fast Recruit's page narrowed, the bar's menu button moved."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']; q = min(w, h)
+    BOX = """(sel) => sel.map(s => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect();
+      return s + ' ' + [r.left, r.top, r.width, r.height].map(Math.round).join(','); })"""
+    for name, url, sel in (('Fast Pitch', 'pitch/index.html?art', ['#stage', '.shpn-rmn']), ('Fast Recruit', 'recruit/index.html?art', ['#stage', '#viewport', '.shpn-rmn']),
+                           ('the Dashboard', 'index.html?pick&art', ['.cards', '.cards > :nth-child(2)', 'main.app', '.shpn-rmn'])):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.goto(sweep.BASE + url); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+        before = page.evaluate(BOX, sel)
+        page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(250)
+        page.set_viewport_size({'width': q, 'height': q}); page.wait_for_timeout(80)
+        page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(40)
+        sq = page.evaluate(BOX, sel)
+        bad = [b + ' -> ' + a.split(' ')[-1] for b, a in zip(before, sq) if b != a]
+        if bad: return f'coming back to {name} through a square window moved: ' + '; '.join(bad)
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(900)
+        if page.evaluate("document.documentElement.classList.contains('shpn-hold')"): return f'{name} kept holding its old size after the window came back'
+        if page.evaluate(BOX, sel) != before: return f'{name} did not come back to its own layout after a square return'
+        # leaving: iPadOS turns the window upright for its snapshot and later shows that picture stretched to the sideways screen
+        # (Ethan's screen recording, Dec 12): the page must keep its sideways layout, shrunk to the upright width
+        page.evaluate("() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 260 ? 3000 : ms, ...a); }")
+        page.set_viewport_size({'width': h, 'height': w}); page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        turned = page.evaluate(BOX, sel); k = w / h
+        def grown(v): n, b = v.rsplit(' ', 1); return n + ' ' + ','.join(str(round(int(x) * k)) for x in b.split(','))
+        bad = [b + ' -> ' + grown(a).split(' ')[-1] for b, a in zip(before, turned) if any(abs(int(x) - int(y)) > 3 for x, y in zip(b.split(' ')[-1].split(','), grown(a).split(' ')[-1].split(',')))]
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(3500)
+        if bad: return f'leaving {name} (iPadOS\'s upright snapshot turn), the page did not keep its sideways layout shrunk to fit: ' + '; '.join(bad)
+        if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed

@@ -1538,8 +1538,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=8becbb9f">
-<script src="../nav/shpnav.js?v=8becbb9f" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=0aad5d9c">
+<script src="../nav/shpnav.js?v=0aad5d9c" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -6533,7 +6533,7 @@ body.ly-crop #lyInsp{opacity:.98}
   #lyModal .row{flex-wrap:wrap}
   #lyModal button{flex:1}
 }
-@media (max-width:600px) and (orientation:portrait){ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp.peek{transform:none} }
+@media (max-width:600px) and (max-aspect-ratio:999/1000){ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp.peek{transform:none} }
 body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:text;-webkit-user-select:text!important;user-select:text!important}
 `; document.head.appendChild(st);
   const mk=(tag,id,html)=>{ const e=document.createElement(tag); e.id=id; if(html!=null) e.innerHTML=html; document.body.appendChild(e); return e; };

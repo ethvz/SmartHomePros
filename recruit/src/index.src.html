@@ -6507,7 +6507,7 @@ body.ly-crop #lyInsp{opacity:.98}
   #lyModal .row{flex-wrap:wrap}
   #lyModal button{flex:1}
 }
-@media (max-width:600px) and (orientation:portrait){ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp.peek{transform:none} }
+@media (max-width:600px) and (max-aspect-ratio:999/1000){ body.ly-on.ly-has:not(.ly-noinsp) #lyInsp.peek{transform:none} }
 body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:text;-webkit-user-select:text!important;user-select:text!important}
 `; document.head.appendChild(st);
   const mk=(tag,id,html)=>{ const e=document.createElement(tag); e.id=id; if(html!=null) e.innerHTML=html; document.body.appendChild(e); return e; };
