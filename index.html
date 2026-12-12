@@ -398,6 +398,16 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
   .tdy { padding: 0 12px; }
   .calbar { gap: 6px; } .calbar .ttl { font-size: 20px; }   /* phone: "November 2026" fits beside Today and the arrows */
 }
+/* the Calendar card on upright phones (Ethan's design sweep, 2026-12-12): the month name had no room beside +, Today and the arrows
+   ("December..."), and the grid scrolled inside the card with its last week hidden. The name gets its own line, the whole month shows,
+   and the card itself scrolls for the key and Add to my calendar below it. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html .wov .calbar { flex-wrap: wrap; row-gap: 10px; }
+  html .wov .calbar .ttl { flex: 1 0 100%; margin-right: 0; }
+  html .wov .calbar .cadd { margin-right: auto; }
+  html .wov .wb > .wx:has(> .calv) { flex: none; }
+  html .wov .wb > .wx > .calv { flex: none; min-height: 0; overflow: visible; }
+}
 /* event detail */
 .evp { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); visibility: hidden; }
 .evp .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; }
