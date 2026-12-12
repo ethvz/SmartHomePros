@@ -822,6 +822,10 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const n =
   b.querySelector('button').onclick = function(){ this.textContent = 'Loading…'; SS('tourLost', '2'); location.reload(); };
   document.body.appendChild(b); }, false);
 const SMALL = TOUCH && Math.min(screen.width, screen.height) < 500;   // phone: no MSAA buffers (its screen is already dense)
+/* (crash report #37) iPhones and the older 2-3 GB iPads (810x1080 and smaller: iPad 5th-9th gen, Air 2/3) still ran out of memory in
+   the house on v450. They skip the room reflection probes: those doubled the shader programs (212 -> 116 on an iPhone) and look
+   the same at a phone's size. Everything else stays as it is. */
+const SLIM = LITE || SMALL || (TOUCH && Math.min(screen.width, screen.height) <= 810 && Math.max(screen.width, screen.height) <= 1080);
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!LITE && !SMALL, powerPreference:'high-performance'});
 /* three's own compileAsync threw from its timer when a material was let go before its shader was ready (crash report #32): the same wait, without the throw */
 renderer.compileAsync = function(sc, cam, tg){ let H; try{ H = renderer.compile(sc, cam, tg || null); }catch(e){ return Promise.resolve(sc); }
@@ -1993,7 +1997,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 101;
+const TOURV = 102;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
@@ -2952,7 +2956,7 @@ function capTextures(max0, maxLight = max0){ const seen = new Set();
             get(){ if(ver !== t.source.version){ ver = t.source.version; cache = small(); } return cache; } });
         } else { const c = small(); if(im.close) im.close(); t.image = c; }   // loaded images never change: swap once, free the big one
         t.needsUpdate = true; } catch(e){} } }); }
-Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!LITE && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
+Promise.all([assetsReady, ...MODEL_P]).then(() => { if(PHONE || LITE) capTextures(512, 1024); else if(TOUCH) capTextures(1024, 2048); }).then(() => { try { if(!SLIM && !STUDIO) roomProbes(); } catch(e){ console.warn('probe', e); } window.__ld && __ld.p(2, 0); return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]); }).catch(() => {}).then(() => { window.__warm = true; }).then(() => setTimeout(() => (window.__ld ? __ld.finish : f => f())(() => { $('#loading').classList.add('done'); if(!STUDIO) overview(true); setTimeout(()=>setHint('Drag to look around · Pinch to zoom · Tap a ring'), 1400); }), 120));
 
 /* reflections of the real room: once the house is built, the lit great room and the night street are each captured into a small
    cube map, and the glossy surfaces (floors, counters, cabinet fronts, tile, the TV; outside: doors and trim) reflect those
@@ -3057,7 +3061,7 @@ const SPL = (() => {
 // test hooks for review
 window.__tour = { focus:k=>focus(byKey[k]), overview, state, camera, controls, scene, THREE, MODELS, renderer,
   house: {clear, pull, hop, glide, glidePath, focusPose, garagePanels:GARAGE.panels, garageTrack:GARAGE.track, garageTrackY:GARAGE.track.yCeil, garageMats:GDM, frontDoor:FRONT_DOOR, lights:LIGHTS, plugLamp:PLUG_LAMP, RJ, NAV, setDH, setView, route, walk, inHouse, roomAt, EYE, FL} };
-Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL });   // for the live demo
+Object.assign(window.__tour, { flyTo, byKey, PRODUCTS, setHint, homeView, dhView, poseFor, sheetMQ, TOURV, RANCH, DH, SPL, SLIM });   // for the live demo
 window.__tour.fx = Object.assign(POST.fx || {}, { env:ENV, contact:CONTACT });   // realism passes: bloom state (info(), bloom(on)), environments, contact-shadow planes
 /* PreView (preview.js, the AR mode): loaded only the first time Fast Pitch turns it on (admins and up for now) */
 addEventListener('message', e => { const d = e.data; if(!d || d.fpTourCtl !== 'pv' || window.__tour.pv) return;

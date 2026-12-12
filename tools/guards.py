@@ -171,6 +171,28 @@ def the_3d_home_uses_compressed_textures(page):
     return ('3D Home texture loader: ' + bad[0][:150]) if bad else None
 
 
+@guard('ipad iphone')
+def phones_skip_the_3d_home_room_reflections(page):
+    """2026-12-12 (crash report #37, still on v450): iPhones ran out of memory in the 3D Home. Phones and the older 2-3 GB iPads skip
+    the room reflection probes, which doubled the shader programs; newer iPads keep them."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; phone = w < 600
+    page.add_init_script("try{ Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5});"   # (the test browser's
+        f" Object.defineProperty(Screen.prototype,'width',{{get:()=>{w}}}); Object.defineProperty(Screen.prototype,'height',{{get:()=>{h}}}); }}catch(e){{}}")   # screen is a desktop's)
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(1500)
+    r = page.evaluate("() => { const T = document.querySelector('#tour3d>iframe').contentWindow.__tour; return { slim: T.SLIM, programs: T.renderer.info.programs.length }; }")
+    if phone and not r['slim']: return 'the phone 3D Home is not in light mode (room reflections are on)'
+    if phone and r['programs'] > 160: return f"the phone 3D Home compiled {r['programs']} shader programs (light mode should stay under 160)"
+    if not phone and r['slim']: return 'a newer iPad got the light 3D Home (only phones and older iPads should)'
+    return None
+
+
 @guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
