@@ -306,6 +306,19 @@ from the account.
 The address lookup (Use my location) calls OpenStreetMap's public Nominatim from the device. Its policy allows a moderate
 number of users; company-wide, point it at a Vivint geocoder instead (`connect/contacts.js`, search for `nominatim`).
 
+## 8. Rep locations (Admin > People): table `rep_locations`
+
+A rep's general location: `user_id`, `city`, `state` (2 letters), `at` (server time). The device matches its own Location
+fix to the nearest US city of 15,000+ people (`connect/cities.json`) and sends only city and state; coordinates never leave
+the device. It sends only when the app already has the Location permission, and removes the row when the rep turns off
+Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, managers for their division's reps,
+admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
+
+- `SHPBackend.whereSet(row)`: `{ city, state }` upserts the signed-in person's row; `null` deletes it. Resolve when done.
+- `locs()` (on the object `SHPData` uses as its backend): rows `{ user_id, city, state, at }` this person may read.
+
+Without `whereSet` the page sends nothing. In Pulse, the rep's office or market from Vivint data may be a better source.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
