@@ -3122,7 +3122,7 @@ function show(p){ document.body.classList.toggle('ishome',p==='home'); try{ if(p
   $$('.scroll',el).forEach(s=>s.scrollTop=0);
   clearTimeout(show.__un); show.__un=setTimeout(()=>{ $$('.page:not(.on) video[src]').forEach(v=>{ if(v.closest('.page.on')) return; v.pause(); v.dataset.lsrc=v.getAttribute('src'); v.removeAttribute('src'); try{ v.load(); }catch(e){} }); },1500);   // videos on pages you left let go of their memory (iPads closed the app after a few product pages); they load again when their page opens
 }
-function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:0,tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
+function go(p){ closeMenu(); closeModals(); if(p==='monitoring'){ monTab=0; const m=$('#monScroll'); if(m) m.scrollTop=0; } if(p==='hub'){Object.assign(HB,{m:HBO[0],tab:'hero',noted:false,x:0}); if($('#hbX')) hb3Set(0,false); $('#hbScroll').scrollTop=0;} if(p==='dbcp'){Object.assign(DB,{f:0,p:0,c:null,tab:'hero',noted:false,hcmp:0}); dbHist(); $('#dbScroll').scrollTop=0;} if(p==='ocp'){Object.assign(OC,{mode:'p3',tab:'hero',spot:false,light:false,deter:false,feat:0,tip:false,phone:0,spec:'f',specSpot:false,hist:null,hcmp:0,arlo:false}); $('#ocScroll').scrollTop=0; ocRender();} if(p===cur) return; if(/^(ocp|dbcp|hub|therm|monitoring|prod)$/.test(p)) window.__fresh=p; stack.push(p); show(p); }
 /* deep links from What's New (Settings): #go=<page>[/<tab>] opens that page (and tab); #go=3d the 3D Home */
 function deepGo(){ const m=/^#go=([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   closeMenu(); closeModals();
@@ -4029,7 +4029,9 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-dbf],[dat
   if(d.dbtab!==undefined){ return dbTab(d.dbtab); } });
 
 /* ===== Smart Hub Pro 2 logic ===== */
-const HB={m:0,tab:'hero',noted:false}; const HBV='?v=60';
+/* HBO: the order the Modes menu shows the modes in (Cameras first, and Modes opens on it). Each mode keeps its number in HBM,
+   which its icon, video, the 3D Hub and the Alarm demo use */
+const HBO=[4,0,1,2,3,5,6]; const HB={m:HBO[0],tab:'hero',noted:false}; const HBV='?v=60';
 const HBM=['Disarmed','Armed Away','Panic','Alarm','Cameras','Always On','Photo Frame'];
 const YES=(d)=>`<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg>`;
 const NO='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#777" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>';
@@ -4038,7 +4040,7 @@ function hbTable(cols,rows,lw){ const n=cols.length;
   return `<div class="hbt" style="grid-template-columns:${lw}px repeat(${n},1fr)"><div></div>`+cols.map(c=>`<div class="hd">${c.img?`<div class="${c.well?'well':''}"><img src="assets/hb/${c.img}.webp${HBV}&r=70" alt=""></div>`:''}${c.n}${c.s?`<small>${c.s}</small>`:''}</div>`).join('')+
    rows.map(([l,...v])=>`<div class="rl">${l}</div>`+v.map((x,i)=>`<div class="c${i?'':' me'}">${hbCell(x,!i)}</div>`).join('')).join('')+`</div>`; }
 function hbBuild(){
-  $('#hbModes').innerHTML=HBM.map((n,i)=>`<div class="hbm" data-hbm="${i}"><img src="assets/hb/mi${i}.png${HBV}" alt="">${n}</div>`).join('');
+  $('#hbModes').innerHTML=HBO.map(i=>`<div class="hbm" data-hbm="${i}"><img src="assets/hb/mi${i}.png${HBV}" alt="">${HBM[i]}</div>`).join('');
   const CO=[['l',62,166,'Battery & Cellular Backup','Smart Hub Pro 2 keeps working even if the power or internet goes out',[362,180,558,180,558,278]],
    ['l',62,388,'Upgraded Processor','Load cameras, access your system, and more quickly.',[270,424,410,424]],
    ['l',62,612,'Enhanced Wi-Fi Connectivity','The improved antennas facilitate a strong, reliable system connection throughout the home.',[290,678,455,678]],
@@ -4081,7 +4083,7 @@ const hbDemo=(()=>{ let A=null, b=null;
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
   return {sync, stop}; })();
 function hbRender(){ if(!$('#hbModes').children.length) hbBuild();
-  $$('#hbModes .hbm').forEach((b,i)=>b.classList.toggle('on',i===HB.m));
+  $$('#hbModes .hbm').forEach(b=>b.classList.toggle('on',+b.dataset.hbm===HB.m));
   hbDemo.sync();
   const vs=$$('#hbPanel video'), u=`assets/hb/m${HB.m}.mp4${HBV}`, live=!!$('#hbPanel').closest('[data-vis="1"]');
   const top=vs.find(x=>x.classList.contains('top'));
@@ -4230,7 +4232,7 @@ fpDock($('#barRight'),{ items:'.bbtn', active:()=>{ const rail=$('#barRight'), r
   addEventListener('message',e=>{ const d=e.data; if(!d||d.fpEmu!=='wheel'||e.source!==f.contentWindow) return; const now=Date.now(); if(Math.abs(d.dy)<12||now-lastJ<750) return; lastJ=now;
     const o=order(), i=o.indexOf(HB.tab), t=o[Math.max(0,Math.min(o.length-1,i+(d.dy>0?1:-1)))]; if(t) jump(box,t); });
   /* the Modes buttons drive the Hub's screen */
-  hbRender=function(){ if(!$('#hbModes').children.length) hbBuild(); $$('#hbModes .hbm').forEach((b,i)=>b.classList.toggle('on',i===HB.m)); hbDemo.sync(); post({fpEmu:'mode',m:HB.m}); };
+  hbRender=function(){ if(!$('#hbModes').children.length) hbBuild(); $$('#hbModes .hbm').forEach(b=>b.classList.toggle('on',+b.dataset.hbm===HB.m)); hbDemo.sync(); post({fpEmu:'mode',m:HB.m}); };
 })();
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-hbm],[data-hbtab]'); if(!t) return;
   if(t.dataset.hbm!==undefined){ HB.m=+t.dataset.hbm; return hbRender(); }
@@ -5673,7 +5675,7 @@ const stripHot=(hot,attr)=>hot.replace(new RegExp('<div class="hot"[^>]*'+attr+'
   const _pr=prRender; prRender=function(k){ const out=_pr.apply(this,arguments); $$('#prScroll .psec').forEach(sec=>sec.classList.toggle('lvon',!!sec.querySelector('.lvmask'))); return out; };
   try{ if($('#prScroll').children.length) prRender(); }catch(e){} }
 /* Doorbell Camera + Smart Hub lists that used PNG icons */
-{ const swap=(sel,set)=>$$(sel).forEach((el,i)=>{ const im=el.querySelector('img'); const k=set[i]; if(!im||!k) return; const [ic,c]=Array.isArray(k)?k:[k,'']; im.outerHTML=LSV(ic,el.matches('.dbf-row')?32:34,c); });
+{ const swap=(sel,set)=>$$(sel).forEach((el,i)=>{ const im=el.querySelector('img'); const k=set[el.dataset.hbm!==undefined?+el.dataset.hbm:i]; if(!im||!k) return; const [ic,c]=Array.isArray(k)?k:[k,'']; im.outerHTML=LSV(ic,el.matches('.dbf-row')?32:34,c); });
   swap('#dbfList .dbf-row',LV.dbf); swap('#dbTiles .dbt',LV.dbt); swap('#hbModes .hbm',LV.hbm); swap('#hbNew .ft',LV.wi); }
 
 /* ===== History: Fast Recruit's swipeable timeline wheel, written for customers ===== */
