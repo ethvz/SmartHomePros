@@ -609,6 +609,43 @@ def short_window_is_not_healed_on_every_return(page):
         if n: return f'coming back with a status-bar-short window re-fit the app {n} times (return {i + 1})'
 
 
+@guard('ipad')
+def app_version_matches_what_ships(page):
+    """2026-12-12 (new): every menu shows the app version (nav/ver.js) so Ethan can tell which build a device runs. The number must be
+    the one made from the files that ship: a stale nav/ver.js would name the wrong build."""
+    sys.path.insert(0, str(Path(__file__).parent)); import navstamp
+    navstamp.ROOT = str(sweep.ROOT)
+    cur = navstamp.read_ver(open(Path(sweep.ROOT) / navstamp.VER).read()) if (Path(sweep.ROOT) / navstamp.VER).is_file() else None
+    if not cur: return 'nav/ver.js is missing or unreadable: run python3 tools/navstamp.py'
+    if cur['h'] != navstamp.app_hash(): return 'nav/ver.js is out of date (v%s): run python3 tools/navstamp.py and commit it' % cur['v']
+    return None
+
+
+@guard('ipad ipad-portrait iphone duo')
+def every_menu_ends_with_the_app_version(page):
+    """2026-12-12 (new): the Dashboard, Fast Pitch and Fast Recruit menus each end with a small "v<version>" line (nav/shpnav.js verAdd),
+    the same number as nav/ver.js, under everything else in the menu and overlapping nothing."""
+    want = 'v' + (Path(sweep.ROOT) / 'nav/ver.js').read_text().split("SHP_VER = '")[1].split("'")[0]
+    for name, url in (('Dashboard', 'index.html?pick&art'), ('Fast Pitch', 'pitch/index.html?art'), ('Fast Recruit', 'recruit/index.html?art')):
+        page.goto(sweep.BASE + url); page.wait_for_timeout(5000)
+        page.evaluate("() => SHPNav.open()"); page.wait_for_timeout(1300)
+        st = page.evaluate("""(want) => { const v = document.querySelector('.shpn-ver'); if (!v) return 'no version line in the menu';
+          if (v.textContent !== want) return 'the menu says ' + v.textContent + ', nav/ver.js says ' + want;
+          const r = v.getBoundingClientRect(); if (r.height < 8 || getComputedStyle(v).visibility === 'hidden' || +getComputedStyle(v).opacity < .3) return 'the version line is not visible';
+          const menu = v.closest('.shpn-card, #drawer, .dw-panel'); if (!menu) return 'the version line is outside the menu';
+          v.scrollIntoView({ block: 'nearest' }); const r2 = v.getBoundingClientRect();
+          const hit = document.elementFromPoint(r2.left + Math.min(r2.width, 20) / 2 + 2, r2.top + r2.height / 2);
+          if (hit !== v && !v.contains(hit)) return 'the version line is covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing');
+          const seen = e => { const q = e.getBoundingClientRect(); if (!q.width || !q.height) return null; const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return h && (h === e || e.contains(h)) ? q : null; };
+          for (const e of menu.querySelectorAll('button, a, span, b, img, svg')) { if (e === v || v.contains(e)) continue; const q = seen(e); if (!q) continue;
+            const ox = Math.min(r2.right, q.right) - Math.max(r2.left, q.left), oy = Math.min(r2.bottom, q.bottom) - Math.max(r2.top, q.top);
+            if (ox > 1 && oy > 1) return 'the version line overlaps ' + e.tagName + ' (' + (e.textContent || '').trim().slice(0, 30) + ')';
+            if (q.top > r2.bottom + 1 && ox > 1 && v.parentNode.contains(e)) return 'something sits under the version line: ' + (e.textContent || '').trim().slice(0, 30); }
+          return null; }""", want)
+        if st: return name + ': ' + st
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()

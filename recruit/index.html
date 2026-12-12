@@ -1537,6 +1537,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
+<script src="../nav/ver.js" defer></script>
 <link rel="stylesheet" href="../nav/shpnav.css?v=05b45409">
 <script src="../nav/shpnav.js?v=05b45409" defer></script>
 </head>

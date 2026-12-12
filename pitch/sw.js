@@ -71,6 +71,19 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  /* the app version (nav/ver.js, the small number in the menu): fetched like the page, fresh when online and the saved copy when not,
+     so it always names the build that is running (a cache-first copy would keep showing an old number on a new page) */
+  if (bare(req.url) === new URL('../nav/ver.js', SCOPE).href) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE), plain = new Request(bare(req.url));
+      try {
+        const r = await Promise.race([fetch(plain, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej('t'), 4000))]);
+        if (r && r.ok) c.put(plain, r.clone());
+        return r;
+      } catch (err) { return (await c.match(plain, { ignoreSearch: true })) || Response.error(); }
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const plain = new Request(req.url, { headers: {} });

@@ -256,6 +256,10 @@ html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; fle
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: var(--m-tilep); }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: calc(16 * var(--mu)); height: calc(16 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- the app version (nav/ver.js): one small quiet line at the very bottom of every menu, under everything else ---------- */
+.shpn-ver { flex: none; display: block; margin: calc(10 * var(--mu, 1px)) 0 0; padding: 0 2px; font: 500 calc(11 * var(--mu, 1px))/1.2 var(--m-f, 'Vivint Sans', Helvetica, Arial, sans-serif);
+  letter-spacing: .02em; color: var(--m-tx3, rgba(235, 235, 245, .46)); opacity: .8; -webkit-user-select: none; user-select: none; }
+.shpn-card > .shpn-ver { margin-top: auto; padding-top: 14px; }
 /* ---------- footer: quiet chips, then plain links ---------- */
 html.shpn-pitch body #drawer .m2-f, html.shpn-recruit body .dw.shpn-dwc .dw-foot {
   display: flex !important; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--mu)) !important; margin: calc(14 * var(--mu)) 0 0 !important; padding: calc(12 * var(--mu)) 0 0 !important;

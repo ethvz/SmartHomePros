@@ -39,6 +39,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Proof the screenshot check works: `~/.shp-sweep/bin/python tools/tests/shotcheck_proof.py` (plants one word on 3 screens; passes
   only when exactly those are flagged on every size). Run it after any change to shotcheck.py.
 - **Report what changed.** Every reply that ships lists the screens ship reports as changed, so Ethan knows where to look.
+- **Say the version.** Every reply that ships (or reports a merged PR) states the app version, e.g. "Version v12.12.3". It is the small
+  "v<month>.<day>.<n>" at the bottom of every menu (Dashboard, Fast Pitch, Fast Recruit; `.shpn-ver`, nav/shpnav.js), so Ethan can check
+  his iPad runs it. `nav/ver.js` is written by `tools/navstamp.py` (every build, artifact-sync and ship.sh) from a fingerprint of the files
+  reps run (Mountain time date; n = live's n + 1 the same day, else 1); `python3 tools/navstamp.py --version` prints it, ship.sh prints it
+  as "Version:". Cloud threads run `python3 tools/navstamp.py` before committing, put the version in the PR description, and after
+  merging main into a PR branch run it again (nav/ver.js is a build-written file: on a conflict take main's copy and re-run). Never edit
+  nav/ver.js by hand. Every app's offline helper fetches nav/ver.js like its page (fresh online, saved copy offline), never cache-first.
 - **Every break Ethan reports gets a guard** in `tools/guards.py` (a check that it stays fixed, proved by failing on the broken
   version), shipped with the fix.
 - **One area per session.** If another session is working on the same page (its worktree branch touches the same files, see
