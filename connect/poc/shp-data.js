@@ -23,14 +23,17 @@
   var ART = /(^|\.)claudeusercontent\.com$/.test(location.hostname) || /[?&]art\b/.test(location.search);
 
   /* ---------- roles, divisions, apps ---------- */
-  var ROLES = { rep: { n: 'Rep', lv: 0 }, manager: { n: 'Manager', lv: 1 }, admin: { n: 'Admin', lv: 2 }, owner: { n: 'Owner', lv: 3 } };
+  /* lv = what the role may do (0 rep, 1 leader, 2 admin, 3 owner); rk = seniority order (Rep < Manager < Regional < Partner < Admin < Owner).
+     Regional and Partner are leaders like a Manager (lv 1). Who reports to whom is profiles.reports_to (boss), set by an owner. */
+  var ROLES = { rep: { n: 'Rep', lv: 0, rk: 0 }, manager: { n: 'Manager', lv: 1, rk: 1 }, regional: { n: 'Regional', lv: 1, rk: 2 }, partner: { n: 'Partner', lv: 1, rk: 3 }, admin: { n: 'Admin', lv: 2, rk: 4 }, owner: { n: 'Owner', lv: 3, rk: 5 } };
+  var ROLE_ORDER = Object.keys(ROLES);
   var DIVS = { evolution: 'Evolution', puma: 'Puma', coalition: 'Coalition', triumph: 'Triumph', corporate: 'Corporate' };   // Corporate: corporate employees, no sales division
   var TEAMS = Object.keys(DIVS).map(function (k) { return { id: k, n: DIVS[k] }; });
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
   /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
-  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter', rec: 'Recorder' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true, rec: true };
   /* what a role can do (apps are set per person by the owner) */
   function caps(role) { var lv = (ROLES[role] || ROLES.rep).lv; return { widgets: true, people: true, post: lv >= 1, usage: lv >= 1, perms: lv >= 3 }; }
   /* the owner's email, as its SHA-256 fingerprint */
@@ -80,7 +83,7 @@
     if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
     return { realRole: real, viewAs: role !== real ? role : null, canView: canView, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: r.division || '', teamName: DIVS[r.division] || '',
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
-      created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
+      boss: r.reports_to || null, created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
   }
   var BADGE = /^[A-Za-z0-9-]{3,20}$/;   /* Vivint badge ID: letters, numbers and dashes */
   function err(m) { var e = new Error(m); e.shp = 1; return e; }
@@ -185,6 +188,8 @@
     fmThread: function (id) { var f = LOCAL.fm(); return Promise.resolve({ post: f.p.filter(function (x) { return x.id === id; })[0] || null, comments: f.c.filter(function (x) { return x.post === id; }), votes: f.v.filter(function (x) { return x.user_id === me.id; }) }); },
     /* personal contacts: this device's own copy is the store (connect/contacts.js), nothing to sync to */
     pcPull: function () { return Promise.resolve(null); }, pcPush: function () { return Promise.resolve(null); },
+    /* rep locations (nav/shpnav.js SHPWhere keeps them in shpd_where without a server) */
+    locs: function () { var m = get('where', {}) || {}; return Promise.resolve(Object.keys(m).map(function (k) { return Object.assign({ user_id: k }, m[k]); })); },
     fmPost: function (row) { var f = LOCAL.fm(); row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; row.comments = 0; f.p.push(row); put('fm', f); return Promise.resolve(row); },
     fmComment: function (row) { var f = LOCAL.fm(), po = f.p.filter(function (x) { return x.id === row.post; })[0]; if (!po) return Promise.reject(err('That post is gone'));
       row.id = f.n++; row.created_at = new Date().toISOString(); row.score = 0; f.c.push(row); po.comments = (po.comments || 0) + 1; put('fm', f); return Promise.resolve(row); },
@@ -334,6 +339,15 @@
     fmThread: function (id) { return Promise.all([SB.rest('forum_posts?select=*&id=eq.' + (+id)), SB.rest('forum_comments?select=*&post=eq.' + (+id) + '&order=created_at.asc&limit=1000'), SB.rest('forum_votes?select=kind,target,v&user_id=eq.' + me.id + '&limit=5000')]).then(function (r) { return { post: (r[0] || [])[0] || null, comments: r[1] || [], votes: r[2] || [] }; }, SB.fmMissing); },
     /* personal contacts (personal_contacts, only your own rows): what changed on the server since t, and send this device's changes */
     pcPull: function (since) { return SB.rest('personal_contacts?select=*&order=synced_at.asc&limit=1000' + (since ? '&synced_at=gt.' + encodeURIComponent(since) : '')); },
+    locs: function () { return SB.rest('rep_locations?select=user_id,city,state,at'); },
+    /* push notifications (connect/push.js; supabase.sql push_subs, function shp-push). The sender's public key comes from the function itself */
+    pushKey: function () { return fetch(config.supabase.url + '/functions/v1/shp-push?key=1', { headers: { apikey: config.supabase.key } }).then(function (r) { if (!r.ok) throw err('Error ' + r.status); return r.json(); }).then(function (j) { return j.key; }); },
+    pushSave: function (s) { return SB.rest('rpc/shp_push_save', { method: 'POST', body: { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.ua || '' } }); },
+    /* (signing out: the token in hand right now, never a refresh, so a late answer can't sign the device back in) */
+    pushDrop: function (endpoint) { var s = get('sb', null); if (!s) return Promise.resolve();
+      return fetch(config.supabase.url + '/rest/v1/rpc/shp_push_drop', { method: 'POST', headers: SB.h(s.at), body: JSON.stringify({ p_endpoint: endpoint }) }).then(function () {}); },
+    pushTest: function () { return SB.tok().then(function (t) { if (!t) throw err('Signed out');
+      return fetch(config.supabase.url + '/functions/v1/shp-push', { method: 'POST', headers: SB.h(t), body: '{"op":"test"}' }); }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw err(j.error || 'Error ' + r.status); return j; }); }); },
     pcPush: function (rows) { return SB.rest('personal_contacts?on_conflict=id', { method: 'POST', body: rows, prefer: 'resolution=merge-duplicates,return=minimal' }); },
     fmPost: function (row) { return SB.rest('forum_posts', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
     fmComment: function (row) { return SB.rest('forum_comments', { method: 'POST', body: row, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, SB.fmMissing); },
@@ -370,6 +384,13 @@
   function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
   function rows() { return ROWS ? Promise.resolve(ROWS) : B().rows().then(function (r) { ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
+  /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
+  function under(list, id) {
+    var kids = {}, out = [], seen = {}; seen[id] = 1;
+    list.forEach(function (p) { if (p.boss) (kids[p.boss] = kids[p.boss] || []).push(p); });
+    (function walk(b) { (kids[b] || []).forEach(function (p) { if (seen[p.id]) return; seen[p.id] = 1; out.push(p); walk(p.id); }); })(id);
+    return out;
+  }
   /* who someone looks after: a manager their division's reps, admins and the owner everyone */
   function scope(list) {
     var lv = ROLES[me.role].lv;
@@ -455,14 +476,14 @@
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
-    config: config, ROLES: ROLES, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
+    config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
     server: SERVER, art: ART, recovering: false,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
     /* a Tool this person may use (signed out, or a key that is not a Tool: true) */
     toolOn: function (k) { return !(me && TOOLS[k] && me.access.apps[k] === false); },
-    /* the founding owner's role preview: 'rep' | 'manager' | 'admin', or 'owner' for their own view again (the page reloads) */
+    /* the founding owner's role preview: 'rep' | 'manager' | 'regional' | 'partner' | 'admin', or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); },
     /* accounts */
     check: checkUp,
@@ -492,7 +513,9 @@
         me = null; if (r) setMe(r); else gate(); if (me) seen(); return me;
       });
     },
-    signOut: function () { flush(); me = null; gate(); return B().signOut(); },
+    /* (this device stops getting the account's push notifications first: connect/push.js keeps its subscription in pushep) */
+    signOut: function () { var ep = get('pushep', null); if (ep && me && B().pushDrop) B().pushDrop(ep).catch(function () {}); put('pushep', null);
+      flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
     workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
     /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
@@ -592,7 +615,7 @@
     setAccess: function (uid, o) {
       if (!D.isOwner()) return Promise.reject(err('Only an owner can change access'));
       if (uid === me.id) return Promise.reject(err('You can’t change your own access'));
-      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
+      var patch = {}; if (o.role && ROLES[o.role]) patch.role = o.role; if ('boss' in o) { if (o.boss === uid) return Promise.reject(err('Someone can’t report to themselves')); patch.reports_to = o.boss || null; } if (o.apps) patch.apps = o.apps; if ('disabled' in o) patch.disabled = !!o.disabled;
       return rows().then(function (l) { var t = byId(l, uid); if (t && t.founder) throw err('The founding owner can’t be changed');
         return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
@@ -638,10 +661,20 @@
         .sort(function (a, b) { return b.t - a.t; }); }); },
     /* personal contacts (Contacts > Customers / Prospects / Recruits): rows as in personal_contacts (supabase.sql). null = no server
        to sync with (artifact, demo): the device's copy is all there is. Signed out: nothing. */
+    /* general locations (city, state, time) of the people this person may see on the Admin page, by id; {} when none
+       (rep_locations: the database only returns the rows a manager, admin or owner may read) */
+    locations: function () { if (!me || !me.access.caps.usage || !B().locs) return Promise.resolve({});
+      return B().locs().then(function (l) { var m = {}; (l || []).forEach(function (r) { if (r && r.user_id && (r.city || r.state)) m[r.user_id] = { city: r.city || '', state: r.state || '', at: r.at ? Date.parse(r.at) : null }; }); return m; }, function () { return {}; }); },
     contactsPull: function (since) { if (!me) return Promise.resolve(null); return B().pcPull ? B().pcPull(since || null) : Promise.resolve(null); },
     contactsPush: function (rows) { if (!me) return Promise.reject(err('Signed out')); if (!rows || !rows.length || !B().pcPush) return Promise.resolve(null);
       return B().pcPush(rows.map(function (r) { return { id: r.id, kind: r.kind, name: r.name || '', phone: r.phone || '', email: r.email || '', address: r.address || '', notes: r.notes || '',
         source: r.source || 'manual', ext_id: r.ext_id || null, deleted: !!r.deleted, created_at: r.created_at, updated_at: r.updated_at }; })); },
+    /* push notifications on this device (connect/push.js): a server that sends them, and someone signed in */
+    pushOk: function () { return !!me && !ART && !!B().pushSave; },
+    pushKey: function () { return B().pushKey(); },
+    pushSave: function (s) { if (!D.pushOk()) return Promise.reject(err('Signed out')); put('pushep', s.endpoint); return B().pushSave({ kind: 'web', endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth, ua: s.ua || '' }); },
+    pushDrop: function (endpoint) { put('pushep', null); return me && B().pushDrop ? B().pushDrop(endpoint) : Promise.resolve(); },
+    pushTest: function () { return D.pushOk() && B().pushTest ? B().pushTest() : Promise.reject(err('Signed out')); },
     forumMod: function () { return !!me && ROLES[me.role].lv >= 1; },   /* (sees and settles reports) */
     forumDel: function () { return !!me && ROLES[me.role].lv >= 2; },   /* (deleting someone else's post or comment: admins and up only, not managers; everyone deletes their own) */
     _fmWho: function (l, id) { var p = id === me.id ? me : byId(l, id); return p ? { id: p.id, n: p.n, av: p.av || '', roleName: p.roleName, role: p.realRole || p.role, teamName: p.teamName, created: p.created } : { id: id || '', n: 'Former member', av: '', roleName: '', role: 'rep', teamName: '', gone: true }; },

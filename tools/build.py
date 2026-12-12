@@ -67,7 +67,7 @@ DOCK = '<script src="../dock.js?v=8" defer></script>\n'   # the shared editor do
 # the shared navigation (nav/: corner logo + hamburger, menu with the app selector), versioned by content so the
 # Fast Recruit offline helper (cache-first for scripts) picks up every change
 NAV_FILES = ('nav/shpnav.css', 'nav/shpnav.js')
-NAV_RE = r'<link rel="stylesheet" href="\.\./nav/shpnav\.css[^"]*">\n<script src="\.\./nav/shpnav\.js[^"]*" defer></script>\n'
+NAV_RE = r'(?:<script src="\.\./nav/ver\.js[^"]*" defer></script>\n)?<link rel="stylesheet" href="\.\./nav/shpnav\.css[^"]*">\n<script src="\.\./nav/shpnav\.js[^"]*" defer></script>\n'
 
 
 def nav_ver():   # same version as tools/navstamp.py
@@ -109,28 +109,10 @@ def patch_recruit():
     if '.dw-foot .dw-app' not in s:
         s = s.replace('</style>', '  .dw-foot .dw-app { grid-column: 1 / -1; } .dw.short .dw-foot .dw-app span { display: inline; }   /* Smart Home Pros */\n'
                    '  .dw:not(.short) .dw-foot .dw-vid, .dw:not(.short) .dw-foot:has(.dw-vid) .dw-app { grid-column: auto; } .dw.short .dw-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* Video Library beside Switch app */\n</style>', 1)
-    # shared navigation (nav/shpnav.*): the corner logo + hamburger and the app selector in the menu
-    nv = nav_ver()
-    s = re.sub(NAV_RE, '', s)
-    assert '</head>' in s, 'patch target missing: fr nav include'
-    s = s.replace('</head>', '<link rel="stylesheet" href="../nav/shpnav.css?v=%s">\n<script src="../nav/shpnav.js?v=%s" defer></script>\n</head>' % (nv, nv), 1)
     open(p, 'w', encoding='utf-8').write(gate(s))
     p = os.path.join(ROOT, 'recruit/social.html'); t = gate(open(p, encoding='utf-8').read()); open(p, 'w', encoding='utf-8').write(t)
     p = os.path.join(ROOT, 'recruit/sw.js'); s = open(p).read()
     s = sub(s, 'ks.filter(k => k !== V && k !== MC && k !== META)', "ks.filter(k => k.startsWith('fast-recruit-') && k !== V)", 'fr sw caches')
-    # the offline helper also keeps the shared navigation; its cache name follows the nav version so a nav change refreshes it
-    m = re.search(r"const V = '(fast-recruit-[0-9a-f]+)(?:-n[0-9a-f]+)?', PRE = \[(?:\"\.\./nav/shpnav\.css\", \"\.\./nav/shpnav\.js\", )?", s)
-    assert m, 'patch target missing: fr sw nav'
-    s = s[:m.start()] + "const V = '%s-n%s', PRE = [\"../nav/shpnav.css\", \"../nav/shpnav.js\", " % (m.group(1), nv) + s[m.end():]
-    # each saved file's content fingerprint (HS): an update keeps every saved picture that did not change instead of fetching them all
-    # again (the cache name changes with every build and every nav change, and the old cache used to be thrown away whole)
-    pre = json.loads(re.search(r"PRE = (\[.*?\])", s).group(1)); hs = {}
-    for f in pre:
-        q = os.path.normpath(os.path.join(ROOT, 'recruit', f))
-        if os.path.isfile(q): hs[f] = hashlib.sha1(open(q, 'rb').read()).hexdigest()[:10]
-    hl = 'const HS = %s;' % json.dumps(hs, separators=(',', ':'))
-    if re.search(r'^const HS = .*;$', s, re.M): s = re.sub(r'^const HS = .*;$', lambda m: hl, s, count=1, flags=re.M)
-    else: i = s.index('\n', s.index("const V = '")) + 1; s = s[:i] + hl + '\n' + s[i:]
     if 'const carry = ' not in s:
         s = sub(s, "self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));",
                 "// an update first carries over every saved file whose fingerprint did not change (__hs, kept with each copy), then fetches the rest\n"
@@ -145,6 +127,39 @@ def patch_recruit():
     if "u.pathname.includes('/nav/')" not in s:
         s = sub(s, "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname)) {",
                 "if (e.request.mode === 'navigate' || /(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')) {", 'fr sw nav fresh')
+    # scripts and styles fresh too (only pictures and fonts saved-copy-first): an update shows without closing the app
+    if "|\\.webmanifest|\\.js|\\.css)$" not in s:
+        s = sub(s, "/(\\/|\\.html|\\.json|\\.webmanifest)$/.test(u.pathname) || u.pathname.includes('/nav/')",
+                "/(\\/|\\.html|\\.json|\\.webmanifest|\\.js|\\.css)$/.test(u.pathname) || u.pathname.includes('/nav/')", 'fr sw code fresh')
+    open(p, 'w').write(s)
+    recruit_nav()
+
+
+def recruit_nav():
+    """Fast Recruit's built page loads the shared navigation by version, and the app version (nav/ver.js, the menu's small number);
+    the offline helper keeps both. nav/ver.js has no fingerprint (HS): the helper fetches /nav/ fresh and saves what it got, like the
+    page, so the number always matches the page that is running, and a new number never makes the helper fetch everything again."""
+    nv = nav_ver()
+    p = os.path.join(ROOT, 'recruit/index.html'); s = open(p, encoding='utf-8').read()
+    s = re.sub(NAV_RE, '', s)
+    assert '</head>' in s, 'patch target missing: fr nav include'
+    s = s.replace('</head>', '<script src="../nav/ver.js" defer></script>\n<link rel="stylesheet" href="../nav/shpnav.css?v=%s">\n<script src="../nav/shpnav.js?v=%s" defer></script>\n</head>' % (nv, nv), 1)
+    open(p, 'w', encoding='utf-8').write(s)
+    p = os.path.join(ROOT, 'recruit/sw.js'); s = open(p).read()
+    # the offline helper also keeps the shared navigation; its cache name follows the nav version so a nav change refreshes it
+    m = re.search(r"const V = '(fast-recruit-[0-9a-f]+)(?:-n[0-9a-f]+)?', PRE = \[(?:\"\.\./nav/shpnav\.css\", \"\.\./nav/shpnav\.js\", )?(?:\"\.\./nav/ver\.js\", )?", s)
+    assert m, 'patch target missing: fr sw nav'
+    s = s[:m.start()] + "const V = '%s-n%s', PRE = [\"../nav/shpnav.css\", \"../nav/shpnav.js\", \"../nav/ver.js\", " % (m.group(1), nv) + s[m.end():]
+    # each saved file's content fingerprint (HS): an update keeps every saved picture that did not change instead of fetching them all
+    # again (the cache name changes with every build and every nav change, and the old cache used to be thrown away whole)
+    pre = json.loads(re.search(r"PRE = (\[.*?\])", s).group(1)); hs = {}
+    for f in pre:
+        if f == '../nav/ver.js': continue
+        q = os.path.normpath(os.path.join(ROOT, 'recruit', f))
+        if os.path.isfile(q): hs[f] = hashlib.sha1(open(q, 'rb').read()).hexdigest()[:10]
+    hl = 'const HS = %s;' % json.dumps(hs, separators=(',', ':'))
+    if re.search(r'^const HS = .*;$', s, re.M): s = re.sub(r'^const HS = .*;$', lambda m: hl, s, count=1, flags=re.M)
+    else: i = s.index('\n', s.index("const V = '")) + 1; s = s[:i] + hl + '\n' + s[i:]
     open(p, 'w').write(s)
 
 

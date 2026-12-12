@@ -13,9 +13,15 @@ e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 | role | level | in short |
 |---|---|---|
 | `rep` | 0 | every new person |
-| `manager` | 1 | looks after the reps of their own division |
+| `manager` | 1 | leads reps |
+| `regional` | 1 | leads managers |
+| `partner` | 1 | leads regionals |
 | `admin` | 2 | sees and manages everyone |
 | `owner` | 3 | admin + changes people's role, apps and access |
+
+Seniority: rep < manager < regional < partner < admin < owner. "Level" is what the role may do: manager, regional and
+partner are all leaders (level 1). Today a leader looks after the reps of their own division; the next step scopes every
+leader to their **downline** (everyone under them in `reports_to`, at every level) instead.
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
 
@@ -25,9 +31,13 @@ Vivint's employee data is in Snowflake (the same tables Pulse reads), so people 
 - **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
   `corporate`.
 - **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
-  table matches Vivint job titles (or job codes) to `rep` or `manager`, for example field sales reps → `rep`, and
-  team leads, regional and division managers → `manager`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
+  table matches Vivint job titles (or job codes) to `rep`, `manager`, `regional` or `partner`, for example field sales
+  reps → `rep`, team leads → `manager`, regional managers → `regional`, partners → `partner`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
   confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
+- **Reports to** (`profiles.reports_to`, the profile id of the person's direct leader) comes from Vivint's org chart
+  (the supervisor field in Vivint's employee data in Snowflake), refreshed on every visit like division and role. It is
+  never typed in the app: the beta's Reports to picker in Admin > People is for testing only and is hidden when
+  `window.SHPBackend` exists. A leader whose own leader is not in the app gets `null`.
 - **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
   saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
 - The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
@@ -53,7 +63,7 @@ owner and is never disabled.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.
-- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at`, with no email or phone.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to`, with no email or phone.
 - Ordered by name.
 
 **`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:
@@ -73,7 +83,7 @@ owner and is never disabled.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
   It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
-  (Door counter). An owner sets them per person in Admin > People > Tools; a Tool that is off leaves that person's side bar,
+  (Door counter), `rec` (Recorder). An owner sets them per person in Admin > People > Tools; a Tool that is off leaves that person's side bar,
   menus, Dashboard widgets, search and Forum notifications. In Pulse these could come from Vivint role data instead.
 
 **Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
@@ -203,6 +213,9 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - Key `fr_flows` holds Fast Recruit's custom flows.
 - Key `doors` holds the person's Door counter (`connect/doors.js`): `{ v: 1, t, goals: { doors, inst, upg }, rows: [{ id, l }], flags, days: { 'YYYY-MM-DD': { t, n, s, inst, upg, g } } }`,
   the last 400 days. Every number is tapped in by the rep for now; Street Genie / install data can fill it later.
+- The Recorder (`connect/rec.js`) keeps nothing on the server: recordings and transcripts stay in the device's IndexedDB
+  (`shp-rec`, behind `window.SHPRecStore`), filed per person. Nobody else, admins included, can see them. Moving them to
+  Snowflake would need Vivint legal sign-off on storing customer and recruit voices first.
 
 **`feedback(row)`**
 - Inserts into `feedback`. `row` has:
@@ -287,6 +300,32 @@ Only admins and up may see who voted.
 - `posts`: that person's posts, newest first, at most 100.
 - `comments`: `[{ id, score, post }]`, at most 2000.
 
+### 6a. Forum push notifications (optional): `pushKey`, `pushSave`, `pushDrop`, `pushTest`
+
+The beta sends Forum notifications to the lock screen with Web Push (`connect/push.js`, `sw.js`, Supabase function
+`supabase/functions/shp-push`, tables `push_subs` / `push_sent` / `push_keys` in `connect/poc/supabase.sql`). A backend that
+leaves these four methods out simply has no push: the Settings switch and the one-time "Turn on notifications" offer stay hidden.
+
+- **`pushKey()`** -> the server's public VAPID key (base64url, 65 raw bytes). Keep one key pair for good: a new one ends every
+  device's subscription.
+- **`pushSave({ kind, endpoint, p256dh, auth, ua })`.** Store this device's subscription for the current user. `kind` is `web`
+  today (`endpoint` is the push service URL). The native app later sends `kind: 'apns'` with the device token in `endpoint`.
+  The same endpoint signed in by someone else moves to them. At most 10 devices a person (drop the oldest).
+- **`pushDrop(endpoint)`.** Remove it (switch turned off, or sign-out: called with the token in hand, before the session ends).
+- **`pushTest()`** -> `{ sent }`. One "Notifications are on" message to the current user's own devices.
+
+Sending (server side, after each row is saved; once per event, only while it is under 10 minutes old):
+- New comment: `reply` to the parent comment's author; `comment` to the post's author unless they also wrote the parent.
+- New post: `post` to everyone else. Report: `report` to managers and up, not the reporter.
+- Upvote (a vote that becomes +1): `up` to the author; one push per voter and target; the voter is named only to admins and up.
+- Skip people who are disabled, have the Forum turned off (`apps.forum = false`), or turned that kind off: settings key
+  `shpc_fmn` (JSON, `{"up":0}` = upvotes off) inside user_prefs `settings`.
+- Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
+  `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
+- **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
+  Web Push needs the page's own domain and service worker (the Dashboard's `sw.js` is registered on github.io only today:
+  register it on the new domain too). The native app replaces Web Push with APNs behind the same `pushSave` call.
+
 ## 7. Personal contacts (Contacts > Customers / Prospects / Recruits)
 
 Table: `personal_contacts` (`schema.snowflake.sql`; Supabase's copy is in `connect/poc/supabase.sql`). Each rep's own
@@ -316,6 +355,19 @@ from the account.
 
 The address lookup (Use my location) calls OpenStreetMap's public Nominatim from the device. Its policy allows a moderate
 number of users; company-wide, point it at a Vivint geocoder instead (`connect/contacts.js`, search for `nominatim`).
+
+## 8. Rep locations (Admin > People): table `rep_locations`
+
+A rep's general location: `user_id`, `city`, `state` (2 letters), `at` (server time). The device matches its own Location
+fix to the nearest US city of 15,000+ people (`connect/cities.json`) and sends only city and state; coordinates never leave
+the device. It sends only when the app already has the Location permission, and removes the row when the rep turns off
+Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, managers for their division's reps,
+admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
+
+- `SHPBackend.whereSet(row)`: `{ city, state }` upserts the signed-in person's row; `null` deletes it. Resolve when done.
+- `locs()` (on the object `SHPData` uses as its backend): rows `{ user_id, city, state, at }` this person may read.
+
+Without `whereSet` the page sends nothing. In Pulse, the rep's office or market from Vivint data may be a better source.
 
 ## Errors the page knows
 

@@ -39,6 +39,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Proof the screenshot check works: `~/.shp-sweep/bin/python tools/tests/shotcheck_proof.py` (plants one word on 3 screens; passes
   only when exactly those are flagged on every size). Run it after any change to shotcheck.py.
 - **Report what changed.** Every reply that ships lists the screens ship reports as changed, so Ethan knows where to look.
+- **Say the version.** Every reply that ships (or reports a merged PR) states the app version, e.g. "Version v12.12.3". It is the small
+  "v<month>.<day>.<n>" at the bottom of every menu (Dashboard, Fast Pitch, Fast Recruit; `.shpn-ver`, nav/shpnav.js), so Ethan can check
+  his iPad runs it. `nav/ver.js` is written by `tools/navstamp.py` (every build, artifact-sync and ship.sh) from a fingerprint of the files
+  reps run (Mountain time date; n = live's n + 1 the same day, else 1); `python3 tools/navstamp.py --version` prints it, ship.sh prints it
+  as "Version:". Cloud threads run `python3 tools/navstamp.py` before committing, put the version in the PR description, and after
+  merging main into a PR branch run it again (nav/ver.js is a build-written file: on a conflict take main's copy and re-run). Never edit
+  nav/ver.js by hand. Every app's offline helper fetches nav/ver.js like its page (fresh online, saved copy offline), never cache-first.
 - **Every break Ethan reports gets a guard** in `tools/guards.py` (a check that it stays fixed, proved by failing on the broken
   version), shipped with the fix.
 - **One area per session.** If another session is working on the same page (its worktree branch touches the same files, see
@@ -132,7 +139,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
-  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
+  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
   (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
@@ -182,7 +189,12 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
   upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
-  switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). In-app only, no push notifications.
+  switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). Push notifications (lock screen, app closed; iOS 16.4+ Home Screen app only):
+  `connect/push.js` (`SHPPush`), `sw.js` push / notificationclick (a tap opens `index.html?pick&fpost=<id>`), Settings > Forum notifications'
+  Push notifications switch (per device, `shpc_push` '0' = off, not synced) + Send me a test, and a one-time "Turn on notifications" sheet
+  on the Dashboard (`shpc_pushask`, shp-poc.js `pushOffer`). Server: tables `push_subs` / `push_sent` / `push_keys`, rpc `shp_push_event`
+  (who gets what, once, under 10 min old), triggers `shp_push_fire` (pg_net) -> edge function `shp-push` (verify_jwt off; makes and keeps
+  its own VAPID keys). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
   'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
@@ -214,7 +226,7 @@ The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redire
 ## Testing
 
 `python3 -m http.server 8766` in the repo root, open http://localhost:8766/index.html?pick (`?pick` skips the
-launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844. The 3D Home exposes
+launch redirect). Check iPad landscape 1180x820, portrait 820x1180 and iPhone 390x844 (and the opened iPhone Duo, iPhone UA: sideways 859x604, upright 604x859 with a ~62pt status bar across the top; guards.py `duo_up()` fakes it). The 3D Home exposes
 `window.__tour` (camera, controls, scene, focus(k), overview(), MODELS) for scripted checks: `__tour.MODELS.k()` builds
 one product on its own for close inspection.
 Guards: `~/.shp-sweep/bin/python tools/guards.py [name]` (about a minute): one WebKit check per thing that broke before.
@@ -231,7 +243,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes; `--quick` = 1180x820 + 820x1180). It runs from the git pre-push
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
   (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.

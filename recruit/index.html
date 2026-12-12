@@ -1537,8 +1537,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=e618f912">
-<script src="../nav/shpnav.js?v=e618f912" defer></script>
+<script src="../nav/ver.js" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=a1dcc7b2">
+<script src="../nav/shpnav.js?v=a1dcc7b2" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -6859,8 +6860,13 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   function duoFav() {
     if (!duoC()) { if (R.style.getPropertyValue('--duoFY')) R.style.removeProperty('--duoFY'); return; }
     var g = [].filter.call(document.querySelectorAll('.board [aria-label="Open the recruiting guide"]'), function (e) { var k = e.closest('.layer'); return !(k && k.__ghost) && e.getBoundingClientRect().width > 0; })[0];
-    var f = [].filter.call(document.querySelectorAll('.board section[id^="sec-"] > .favpin > .favw'), function (e) { var q = e.getBoundingClientRect(); return q.width > 0 && q.top > -40 && q.top < innerHeight / 3; })[0];
-    if (!g || !f || !f.offsetHeight) return;
+    var gl = g && g.closest('.layer') || document, fs = gl.querySelectorAll('.board section[id^="sec-"] > .favpin > .favw');   /* (the star on Guide's own page: the current section's first) */
+    var f = gl.querySelector('.board section.frcur > .favpin > .favw') || [].filter.call(fs, function (e) { var q = e.getBoundingClientRect(); return q.width > 0 && q.top > -40 && q.top < innerHeight / 3; })[0];
+    if (!g || !f || !f.offsetHeight || !f.getBoundingClientRect().width) return;
+    /* never measured while it is still sliding to its last spot (0.6s): the difference was added again and the star walked away
+       from Guide a step at a time (Dec 12 2026); look again once it has stopped */
+    var mv = function (e) { return e.getAnimations && e.getAnimations().some(function (a) { return a.playState === 'running' && (!a.transitionProperty || /translate|scale|transform/.test(a.transitionProperty)); }); };
+    if (mv(f) || mv(g)) { clearTimeout(duoFav.t); duoFav.t = setTimeout(soon, 700); return; }
     var gb = g.getBoundingClientRect().bottom, q = f.getBoundingClientRect(), kt = q.height / f.offsetHeight / (parseFloat(getComputedStyle(f).scale) || 1);
     var cur = parseFloat(R.style.getPropertyValue('--duoFY')) || 0, want = cur + (gb + 7 - q.top) / kt;
     if (Math.abs(want - cur) * kt >= .5) R.style.setProperty('--duoFY', want.toFixed(1) + 'px');

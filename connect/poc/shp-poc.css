@@ -263,7 +263,7 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-you { font-style: normal; margin-left: 6px; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #000; background: rgb(var(--y)); }
 .pz-adv { width: 84px; flex: none; font-size: 13px; color: rgba(255,255,255,.6); }
 .pz-arl { width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
-.pz-arl.r-manager { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
+.pz-arl:is(.r-manager, .r-regional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
 .pz-ast { width: 112px; flex: none; display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,.6); white-space: nowrap; }
 .pz-ast i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: rgba(255,255,255,.25); }
 .pz-ast.s-now { color: rgb(var(--g)); } .pz-ast.s-now i { background: rgb(var(--g)); box-shadow: 0 0 0 4px rgba(var(--g), .2); animation: pzPulse 1.6s ease-in-out infinite; }
@@ -305,6 +305,13 @@ body.pz-pub { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pz-site { transition: opacity .2s; } .pz-site.out { transform: none; } }
 
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
+/* six roles: two rows of three on phones */
+@media (max-width: 600px) { .pz-al2 .pz-seg6 { flex-wrap: wrap; } .pz-al2 .pz-seg6 button { flex: 1 1 30%; font-size: 13.5px; } }
+/* Reports to (Admin > People, owners): a filled pill, no outline */
+.pz-boss { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pz-sel { -webkit-appearance: none; appearance: none; height: 40px; min-width: 220px; max-width: 100%; padding: 0 38px 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; outline: none; cursor: pointer; }
+.pz-sel:disabled { opacity: .4; cursor: default; }
+.pz-boss small { font-size: 13px; color: rgba(255,255,255,.5); }
 
 /* ---------- profile photos ---------- */
 .pz-av { overflow: hidden; } .pz-av.ph { background: #222; } .pz-av img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -410,7 +417,7 @@ body.pz-pub { overflow: hidden; }
 .pz-atf { max-width: 100%; text-decoration: none; background: rgba(255,255,255,.08); }
 .pz-atf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-vas { margin-top: 18px; }
-.pz-vas .pz-seg { display: flex; } .pz-vas .pz-seg button { flex: 1; padding: 0 6px; }
+.pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 6px; }   /* six roles: two rows of three */
 .pz-vas .pz-note { margin: 8px 4px 0; font-size: 13px; color: rgba(255,255,255,.45); }
 
 /* ---------- Social media library (every menu): Recruiting | Selling ---------- */
@@ -739,3 +746,51 @@ html body .pz-fl :is(input, textarea, select):focus { box-shadow: none !importan
 html.lt body .pz-fl :is(input, textarea, select):focus { background: rgba(14, 18, 22, .1) !important; }
 /* the social library's add tile: an outline only (its faint fill goes) */
 html body .soc-g .soc-add { background: transparent !important; }
+/* Admin > People: a rep's general location (city, state) and when it was last seen there */
+.pz-ainfo > span.pz-aloc small { margin-left: 2px; font-size: 12.5px; color: rgba(255,255,255,.45); }
+/* Admin > Map: a dot at the city of each person (shp-poc.js mapView); dark map, green dots with a soft glow (no rings) */
+.pz-mtb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.pz-mtb .pz-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .pz-mtb .pz-seg::-webkit-scrollbar { display: none; }
+.pz-mtb .pz-seg button { flex: none; height: 38px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pz-mf em { font-style: normal; font-size: 12.5px; font-weight: 700; opacity: .55; } .pz-mf em:empty { display: none; }
+.pz-mf .pz-live { margin: 0 1px 0 -2px; } .pz-mf .s { display: none; }
+@media (max-width: 600px) {
+  .pz-atab { width: 100%; } .pz-atab button { flex: 1; justify-content: center; padding: 0 6px; gap: 5px; } .pz-atab svg { display: none; }
+  .pz-mtb .pz-mf button { flex: 1; justify-content: center; padding: 0 4px; gap: 4px; font-size: 13px; } .pz-mf .l { display: none; } .pz-mf .s { display: inline; } .pz-mf em { font-size: 11.5px; }
+}
+.pz-mapw { position: relative; height: clamp(300px, 58vh, 620px); border-radius: 20px; overflow: hidden; background: #16191b; isolation: isolate; }
+@media (max-width: 600px) { .pz-mapw { height: clamp(260px, 52vh, 480px); border-radius: 16px; } .pz-mf, .pz-mdv { display: flex; width: 100%; } }
+.pz-map { position: absolute; inset: 0; background: #16191b; touch-action: none; }
+.pz-map .leaflet-shadow-pane { opacity: .6; }
+.pz-map.leaflet-container img.leaflet-tile { mix-blend-mode: normal; }   /* (Leaflet's plus-lighter drew light lines where two zoom steps' tiles met) */   /* (the place names, under the dots) */
+.pz-map.leaflet-container .leaflet-control-attribution { background: rgba(0,0,0,.45) !important; color: rgba(255,255,255,.55) !important; font-size: 9.5px !important; padding: 1px 6px !important; border-radius: 6px 0 0 0; }
+.pz-map .leaflet-control-attribution a { color: rgba(255,255,255,.7) !important; }
+.pz-mmsg { position: absolute; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: #16191b; }
+.pz-mmsg[hidden] { display: none; }
+.pz-mhome { position: absolute; z-index: 800; right: 12px; top: 12px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; cursor: pointer; }
+.pz-mhome svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-mhome:active { transform: scale(.92); }
+.leaflet-marker-icon.pz-mdot { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgb(var(--g)); color: #000; box-shadow: 0 0 0 0 rgba(var(--g), 0), 0 0 14px 2px rgba(var(--g), .45); transition: transform .2s var(--ease), box-shadow .2s; cursor: pointer; animation: pzDotIn .35s var(--ease) both; }
+.pz-mdot b { font-size: 12px; font-weight: 700; line-height: 1; }
+.pz-mdot.live { animation: pzDotIn .35s var(--ease) both, pzDotLive 1.8s ease-in-out .35s infinite; }
+.pz-mdot.on { transform: scale(1.25); background: rgb(223, 255, 26); box-shadow: 0 0 18px 4px rgba(223, 255, 26, .55); }
+@keyframes pzDotIn { from { opacity: 0; transform: scale(.4); } }
+@keyframes pzDotLive { 50% { box-shadow: 0 0 26px 9px rgba(var(--g), .5); } }
+.pz-mlist { margin-top: 14px; }
+.pz-mlist .pz-empty { padding: 18px 0; }
+.pz-mh { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 10px; } .pz-mh b { font-size: 17px; } .pz-mh small { font-size: 13.5px; color: rgba(255,255,255,.5); }
+.pz-mx { margin-left: auto; align-self: center; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
+.pz-mx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.pz-mcs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-mc { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border: 0; border-radius: 19px; background: rgba(255,255,255,.07); font: inherit; font-size: 14px; color: #fff; cursor: pointer; }
+.pz-mc i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); box-shadow: 0 0 8px rgba(var(--g), .6); } .pz-mc b { font-size: 13px; color: rgba(255,255,255,.55); }
+.pz-mp { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 16px; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; }
+.pz-mp:active { background: rgba(255,255,255,.06); }
+.pz-mp .nm { flex: 1; min-width: 0; } .pz-mp .nm b { display: block; font-size: 15px; } .pz-mp .nm small { display: block; font-size: 12.5px; color: rgba(255,255,255,.5); }
+.pz-mp > svg { width: 16px; height: 16px; flex: none; fill: none; stroke: rgba(255,255,255,.4); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-amap .pz-note { margin-top: 14px; }
+/* light Dashboard: the map itself stays dark; the list under it turns dark-on-light */
+html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: rgb(14,18,22); }
+html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
+html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
+html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }

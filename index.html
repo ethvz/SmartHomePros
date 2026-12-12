@@ -72,8 +72,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=8">
-<link rel="stylesheet" href="connect/forum.css?v=6">
+<link rel="stylesheet" href="connect/forum.css?v=7">
 <link rel="stylesheet" href="connect/doors.css?v=10">
+<link rel="stylesheet" href="connect/rec.css?v=1">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -397,6 +398,16 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
   .tdy { padding: 0 12px; }
   .calbar { gap: 6px; } .calbar .ttl { font-size: 20px; }   /* phone: "November 2026" fits beside Today and the arrows */
 }
+/* the Calendar card on upright phones (Ethan's design sweep, 2026-12-12): the month name had no room beside +, Today and the arrows
+   ("December..."), and the grid scrolled inside the card with its last week hidden. The name gets its own line, the whole month shows,
+   and the card itself scrolls for the key and Add to my calendar below it. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html .wov .calbar { flex-wrap: wrap; row-gap: 10px; }
+  html .wov .calbar .ttl { flex: 1 0 100%; margin-right: 0; }
+  html .wov .calbar .cadd { margin-right: auto; }
+  html .wov .wb > .wx:has(> .calv) { flex: none; }
+  html .wov .wb > .wx > .calv { flex: none; min-height: 0; overflow: visible; }
+}
 /* event detail */
 .evp { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); visibility: hidden; }
 .evp .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; }
@@ -633,6 +644,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .dlauto:active .tg::after { width: 31px; } .dlauto[aria-checked="true"]:active .tg::after { transform: translateX(16px); }
 html.lt .dlauto { box-shadow: inset 0 1px 0 rgba(0,0,0,.07); } html.lt .dlauto .tg { background: rgba(0,0,0,.14); }
 @media (prefers-reduced-motion: reduce) { .dlauto .tg, .dlauto .tg::after { transition: none; } }
+.dlauto.lcsw, html.lt .dlauto.lcsw { box-shadow: none; }
 .dlrow .pct { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
 .dlrow .ok { width: 24px; height: 24px; border-radius: 50%; background: rgb(var(--g)); display: none; place-items: center; }
 .dlrow .ok svg { width: 13px; height: 13px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -1952,9 +1964,11 @@ html.lt .pz-srch input:focus { box-shadow: inset 0 0 0 2px rgb(var(--g)); }
 html.lt .pz-you { color: #000; background: rgb(var(--y)); }
 html.lt .pz-adv { color: rgba(14,18,22,.6); }
 html.lt .pz-arl { color: rgba(14,18,22,.75); background: rgba(14,18,22,.056); }
-html.lt .pz-arl.r-manager { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); }
+html.lt .pz-arl:is(.r-manager, .r-regional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); }
 html.lt .pz-arl.r-admin { color: rgb(0,150,118); background: rgba(var(--g), .13); }
 html.lt .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
+html.lt .pz-sel { color: #000; background-color: rgba(14,18,22,.056); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+html.lt .pz-boss small { color: rgba(14,18,22,.5); }
 html.lt .pz-ast { color: rgba(14,18,22,.6); }
 html.lt .pz-ast i { background: rgba(14,18,22,.1); }
 html.lt .pz-ast.s-now { color: rgb(0,150,118); }
@@ -2136,8 +2150,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=e618f912">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=33">
+<link rel="stylesheet" href="nav/shpnav.css?v=a1dcc7b2">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=36">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2240,6 +2254,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   <section class="more" aria-label="More">
     <div class="in">
       <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
+      <div class="wg sec" data-k="rec" data-n="Recorder" id="secRec" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open the Recorder"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
         <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
@@ -2341,6 +2356,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       <button class="dlrow dlauto" role="switch" aria-checked="true"><span class="oi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/><path d="M12 8.5v4l2.5 1.5"/></svg></span><span class="ot"><b>Download updates automatically</b><span class="st">Saves the app and its updates in the background</span></span><span class="tg" aria-hidden="true"></span>
     </div>
     <p class="note" id="dlNote">Every page, photo and video is saved so the apps work with no signal. Automatic downloads keep it up to date in the background.</p>
+    <div class="lb">Location</div>
+    <div class="grp">
+      <button class="dlrow dlauto lcsw" role="switch" aria-checked="true"><span class="oi"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span class="ot"><b>Share my city</b><span class="st">Your managers see the city you’re in, never your exact location</span></span><span class="tg" aria-hidden="true"></span></button>
+    </div>
+    <p class="note">Only while Location is on for this app (Bird’s-eye view and Contacts use it). Turning this off removes your city right away. The maps keep working.</p>
     </div>
     <div>
     <div class="lb">What’s new</div>
@@ -2421,12 +2441,20 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     if (!DL().start()) toast('Connect to the internet to download'); });
   drow.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drow.click(); } });
   /* automatic downloads (Download updates automatically, on unless turned off; shpc_autodl '0' = off) */
-  var auto = sh.querySelector('.dlauto');
+  var auto = sh.querySelector('.dlauto:not(.lcsw)');
   function AUTO_ON() { try { return localStorage.getItem('shpc_autodl') !== '0'; } catch (e) { return true; } }
   function paintAuto() { auto.setAttribute('aria-checked', String(AUTO_ON())); auto.disabled = !OK; paintDl(); }
   auto.addEventListener('click', function () { var on = !AUTO_ON(); try { localStorage.setItem('shpc_autodl', on ? '1' : '0'); } catch (e) {} paintAuto();
     if (on && DL()) DL().refresh(); });
   paintAuto();
+  /* Share my city (shpc_locoff '1' = off; nav/shpnav.js SHPWhere): on by default, off stops it and removes the stored city */
+  var lcsw = sh.querySelector('.lcsw');
+  function LOC_ON() { try { return localStorage.getItem('shpc_locoff') !== '1'; } catch (e) { return true; } }
+  function paintLoc() { lcsw.setAttribute('aria-checked', String(LOC_ON())); }
+  lcsw.addEventListener('click', function () { var on = !LOC_ON(); if (window.SHPWhere) SHPWhere.set(on); else try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {}
+    paintLoc(); toast(on ? 'Sharing your city' : 'Your city is no longer shared'); });
+  addEventListener('storage', function (e) { if (e.key === 'shpc_locoff') paintLoc(); });
+  paintLoc();
   /* the page's one toast: toast(msg) or toast(msg, 'Undo', fn) */
   function toast(msg, act, fn) {
     var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -3357,7 +3385,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 
   /* resize: tap the corner for a menu of sizes, or pull it; the widget snaps to whichever size is nearest the finger.
      The calendar also goes wide (8 x 4), on screens with room for it. */
-  function fits() { return Object.keys(SZ); }
+  function fits(el) { return Object.keys(SZ).filter(function (k) { return k !== 'xl' || !el || !!el.querySelector(':scope > .wx'); }); }   /* (Full size shows the widget's whole section: only widgets that have one, not the Recorder, which opens its own card) */
   var M = null;
   function closeSize() { if (!M) return; var m = M.box; M = null; m.classList.add('out'); setTimeout(function () { m.remove(); }, 200); }
   function sizeMenu(el) {
@@ -3449,7 +3477,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
-    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
+    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors' || k === 'rec') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
+    if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; }   /* the Recorder is its own card (connect/rec.js): it keeps recording when closed */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
@@ -3483,8 +3512,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum'; },
-    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'rec' || k === 'calls' || k === 'videos' || k === 'forum'; },
+    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; } if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
 })();
 </script>
@@ -3544,16 +3573,19 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=8" defer></script>
+<script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=68" defer></script>
-<script src="connect/poc/shp-data.js?v=36" defer></script>
-<script src="connect/poc/shp-poc.js?v=57" defer></script>
-<script src="connect/forum.js?v=7" defer></script>
+<script src="connect/whatsnew.js?v=74" defer></script>
+<script src="connect/poc/shp-data.js?v=40" defer></script>
+<script src="connect/poc/shp-poc.js?v=62" defer></script>
+<script src="connect/forum.js?v=9" defer></script>
+<script src="connect/push.js?v=1" defer></script>
 <script src="connect/doors.js?v=12" defer></script>
+<script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=e618f912" data-app="home" defer></script>
+<script src="nav/ver.js" defer></script>
+<script src="nav/shpnav.js?v=a1dcc7b2" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
