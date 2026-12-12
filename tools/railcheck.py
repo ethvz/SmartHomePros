@@ -108,7 +108,7 @@ def main():
                 p = c.new_page()
                 errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
                 p.goto(B + 'index.html?pick&art'); p.wait_for_timeout(2500)
-                p.evaluate("()=>{localStorage.setItem('shpc_dlsig','x');localStorage.setItem('shpc_a2hs','1');localStorage.setItem('shpc_rail','%s');localStorage.setItem('shpc_autodl','0')}" % mode)
+                p.evaluate("()=>{localStorage.setItem('shpc_dlsig','x');localStorage.setItem('shpc_a2hs','1');localStorage.setItem('shpc_betaok','art-owner');localStorage.setItem('shpc_rail','%s');localStorage.setItem('shpc_autodl','0')}" % mode)
                 # warm every page once so each has saved its layout for this size (a first-ever visit has nothing to copy)
                 for u in ['pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art']:
                     p.goto(B + u); p.wait_for_timeout(3000)

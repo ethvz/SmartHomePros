@@ -12,6 +12,7 @@
 (function () {
   'use strict';
   var config = {
+    beta: true,   /* the Beta pill beside the Dashboard title and the one-time Beta welcome (shp-poc.js maybeBeta): false when the app leaves beta */
     supabase: { url: 'https://clnfoxrdymusstlmiepi.supabase.co', key: 'sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G' }        /* e.g. url: 'https://abcd1234.supabase.co', key: 'eyJ...' (the anon / publishable key, safe in a web page) */
   };
   /* window.SHPBackend (optional, loaded before this file): a host's own server in place of Supabase, e.g. Pulse on Snowflake

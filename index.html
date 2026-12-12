@@ -152,6 +152,12 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
   .brand .annp { margin-left: auto; } .brand .annp + .annb { margin-left: 0; } }   /* the + groups with bell, gear and photo on the right */
 @media (max-width: 420px) { .brand { gap: 8px; } }   /* phone: menu, title, +, bell, gear and photo fit inside the 16px margins */
 .brand .t .ts { display: none; }
+/* Beta pill beside the title (Ethan, Dec 12 2026): lime fill, no outline. Gone when SHPData.config.beta is false (html.shp-nobeta, shp-poc.js) */
+.brand .t .beta { flex: none; display: inline-flex; align-items: center; height: clamp(20px, 2.6vmin, 24px); margin-left: calc(-1 * clamp(2px, .4vmin, 4px)); padding: 0 clamp(8px, 1vmin, 10px);
+  border-radius: 999px; background: rgb(223, 255, 26); color: #000; font-size: clamp(11px, 1.4vmin, 13px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+  box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+html.shp-nobeta .brand .t .beta { display: none; }
+@media (max-width: 420px) { .brand .t .beta { height: 18px; padding: 0 6px; font-size: 10px; letter-spacing: .06em; } }
 /* SHP mark (the rep silhouette badge, owner 2026-11-27): taller than the title's capitals, like a badge */
 .brand .t .mk.shpm { height: calc(clamp(26px, 3.9vmin, 38px) * 1.25) !important; width: auto; box-sizing: border-box; border: 2px solid #fff; border-radius: 24% / 14%; padding: 0;
   filter: drop-shadow(0 2px 10px rgba(0,0,0,.35)); }   /* silhouette image; the rounded frame is a CSS border so it is even on every side */
@@ -2025,7 +2031,7 @@ html.lt .pz-a2i { box-shadow: 0 10px 30px rgba(16,24,32,.113), 0 0 0 1px rgba(16
 html.lt .pz-a2b > div { background: rgba(14,18,22,.042); }
 html.lt .pz-a2b .gi { background: rgba(var(--g), .14); box-shadow: none; }
 html.lt .pz-a2b .gi svg { fill: none; stroke: rgb(0,150,118); }
-html.lt .pz-a2b small { color: rgba(14,18,22,.55); }
+html.lt .pz-a2b small { color: rgba(14,18,22,.55); } html.lt .pz-bt-in { color: rgba(14,18,22,.8); }
 html.lt .pz-a2s li { color: rgba(14,18,22,.85); }
 html.lt .pz-a2s li::before { background: rgb(var(--g)); }
 html.lt .pz-a2k { color: rgb(14,18,22); background: rgba(14,18,22,.084); }
@@ -2155,8 +2161,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=da9e07aa">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=38">
+<link rel="stylesheet" href="nav/shpnav.css?v=4430ded1">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=39">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2164,7 +2170,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   <div class="hero">
   <header class="brand">
     <button class="hbm" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" width="177" height="300" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b></div>
+    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" width="177" height="300" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b><span class="beta" aria-hidden="true">Beta</span></div>
     <nav class="news" aria-label="New announcements"></nav>
     <button type="button" class="srp" aria-label="Search or ask" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search or ask</span></button>
     <button class="gear" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg></button>
@@ -3582,16 +3588,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=74" defer></script>
-<script src="connect/poc/shp-data.js?v=45" defer></script>
-<script src="connect/poc/shp-poc.js?v=66" defer></script>
+<script src="connect/whatsnew.js?v=76" defer></script>
+<script src="connect/poc/shp-data.js?v=46" defer></script>
+<script src="connect/poc/shp-poc.js?v=67" defer></script>
 <script src="connect/forum.js?v=10" defer></script>
 <script src="connect/push.js?v=1" defer></script>
 <script src="connect/doors.js?v=16" defer></script>
 <script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=da9e07aa" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=4430ded1" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

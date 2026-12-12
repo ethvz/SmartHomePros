@@ -138,7 +138,7 @@ def lis(run, page, label, l0):
 
 def sign_in(page):
     page.goto(BASE + 'index.html?pick&art', wait_until='load'); page.wait_for_timeout(2500)
-    page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.evaluate("() => { localStorage.setItem('shpc_dlsig', 'x'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
 
 
 def sweep_dash(run, page):
