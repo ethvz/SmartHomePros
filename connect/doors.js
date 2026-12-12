@@ -125,8 +125,11 @@
     if (/^set:/.test(mode)) return setV(mode.split(':')[1]);
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
     /* the Street Genie feel (Ethan, Dec 11 2026): a compact card, the three rings side by side, a tidy list, Edit at the foot */
-    var h = '<h2 class="dt-h">Door counter <small>Today</small><span class="dt-hx"><button type="button" class="dt-ib dt-ibl" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
-      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small tile">' + sv('min') + '</button></span></h2>';
+    var h = '<button type="button" class="dt-grab" aria-label="Move the counter. Tap to tuck it into the edge, double tap to shrink it"><i></i></button>' +
+      '<h2 class="dt-h">Door counter <small>Today</small><span class="dt-hx"><button type="button" class="dt-ib dt-ibl" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
+      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small tile">' + sv('min') + '</button>' +
+      '<button type="button" class="dt-tuck" data-dt="tuck" aria-label="Tuck the counter into the right edge">' + sv('minus') + '</button></span></h2>' +
+      '<span class="dt-rsz" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M20 4.5A15.5 15.5 0 0 1 4.5 20"/></svg></span>';
     h += '<div class="dt-big">' + bigTile(d, 'doors', dn, gd, 'g', '') + bigTile(d, 'inst', d.inst || 0, gi, 'y', '<span class="dt-fp">FP+ <i>with Pulse</i></span>') + bigTile(d, 'upg', d.upg || 0, goal(d, 'upg'), 'u', '') + '</div>';
     h += '<div class="dt-rows' + (editing ? ' ed' : '') + '">' + D.rows.map(function (r) { var n = d.n[r.id] || 0;
       return '<div class="dt-row">' + (editing ? '<button type="button" class="dt-rm" data-dt="rm:' + r.id + '" aria-label="Remove ' + esc(r.l) + '">' + sv('minus') + '</button>' : '') + '<span class="l">' + esc(r.l) + '</span>' +
@@ -254,18 +257,26 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); }, true);
 
   /* minimize: the open card shrinks down into the pill's spot (nav/shpnav.js doorsMin places the pill and says where) */
-  function minimize(b) {
+  /* (Dec 12 2026, Ethan: more fluid) the card glides into the tile's spot on one smooth curve and only fades at the very end, while
+     the tile fades in under it, so it reads as one thing changing size. s0: the card's scale at the start (after a pinch). */
+  var EASE = 'cubic-bezier(.32,.72,0,1)';
+  function minimize(b, s0) {
     var c = b.closest('.wov.on') && liftCard(), to = null;
     if (!window.SHPNav || !SHPNav.doorsMin) { if (window.shpcWidget) shpcWidget.close(); return; }
     var from = c ? c.getBoundingClientRect() : null;
     to = SHPNav.doorsMin(from && { left: from.left, top: from.top, width: from.width, height: from.height });
     if (!c || !to || !c.animate) { if (window.shpcWidget) shpcWidget.close(); return; }
-    var sx = to.width / from.width, sy = to.height / from.height, tx = to.left - from.left, ty = to.top - from.top;
+    s0 = s0 || 1; c.style.scale = ''; var w = c.offsetWidth, h = c.offsetHeight, r0 = c.getBoundingClientRect();   /* (unscaled box; the pinch's scale goes into the first frame) */
+    var a0 = 'translate(' + ((1 - s0) * w / 2) + 'px,' + ((1 - s0) * h / 2) + 'px) scale(' + s0 + ')';
+    var sx = to.width / w, sy = to.height / h, tx = to.left - r0.left, ty = to.top - r0.top;
     c.style.transformOrigin = '0 0';
-    var an = c.animate([{ transform: 'none', opacity: 1, borderRadius: getComputedStyle(c).borderRadius }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + sx + ',' + sy + ')', opacity: 0, borderRadius: '28px' }],
-      { duration: 380, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
-    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
-    an.onfinish = function () { if (window.shpcWidget) shpcWidget.close(true); setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; }, 520); };
+    var an = c.animate([{ transform: a0, opacity: 1, borderRadius: getComputedStyle(c).borderRadius },
+      { opacity: 1, offset: .55 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + sx + ',' + sy + ')', opacity: 0, borderRadius: '24px' }],
+      { duration: 460, easing: EASE, fill: 'forwards' });
+    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.transformOrigin = ''; c.style.translate = ''; }, 520); };
+    an.onfinish = fin; setTimeout(fin, 440);   /* (a timer too: over an app this frame is hidden right after, and a hidden frame's animation may never finish) */
   }
 
   /* over an app (Fast Pitch, Fast Recruit: the Dashboard's frame), a tap outside the open counter shrinks it into the pill
@@ -312,6 +323,127 @@
   document.addEventListener('pointerup', liftEnd, true); document.addEventListener('pointercancel', liftEnd, true);
   document.addEventListener('touchmove', function (e) { if (L && L.on) e.preventDefault(); }, { passive: false, capture: true });   /* (held: the card does not scroll under the finger) */
 
+  /* ---------- gestures on the open counter (Ethan, Dec 12 2026) ----------
+     - the grabber at the top: drag to move the card anywhere; let it go past an edge and it tucks into a tab on that side; a tap tucks
+       it into the right edge; a double tap shrinks it to the small tile
+     - a double tap on an empty part of the card, or a pinch in: shrink it to the small tile
+     - a quick swipe in any direction: it tucks into a tab on that side (a swipe up or down that the list can scroll stays a scroll)
+     Tucked from full size, a tap on the tab brings the full counter back (nav/shpnav.js doorsDock). Where it was moved to lasts until it
+     closes (POS, the panel's CSS translate, so the panel's own open / close animations still run on transform). */
+  var POS = { x: 0, y: 0 }, GR = null, gTap = 0, cTap = null, TS = null;
+  function onMain() { var c = liftCard(); return c && $('.dt-full', c) && mode === 'main' && !editing ? c : null; }
+  function setPos(c) { c.style.translate = POS.x || POS.y ? Math.round(POS.x) + 'px ' + Math.round(POS.y) + 'px' : ''; }
+  function quiet(t) { return !t.closest('button, input, textarea, select, a, form, label, [data-hold], .dt-days, .x, .dt-grab, .dt-rsz'); }
+  function dock(side, how) {   /* the card slides out past that edge and a tab is left there */
+    var c = onMain(); if (!c || !window.SHPNav || !SHPNav.doorsDock) return;
+    var r = c.getBoundingClientRect(), dx = side === 'l' ? -(r.right + 20) : side === 'r' ? innerWidth - r.left + 20 : 0, dy = side === 't' ? -(r.bottom + 20) : side === 'b' ? innerHeight - r.top + 20 : 0;
+    SHPNav.doorsDock(side, { left: r.left, top: r.top, width: r.width, height: r.height });
+    ate = Date.now() + 450; vib(8);
+    var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .4 }], { duration: how === 'swipe' ? 300 : 360, easing: EASE, fill: 'forwards' });
+    var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.translate = ''; }, 520); };
+    an.onfinish = fin; setTimeout(fin, 330);   /* (see minimize) */
+  }
+  function shrink(s0) { var c = onMain(); if (c) { ate = Date.now() + 450; minimize(c, s0); } }
+  /* the grabber */
+  document.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.wov.on .dt-grab'); if (!g || e.button > 0 || !onMain()) return;
+    e.preventDefault(); e.stopPropagation();
+    GR = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: POS.x, py: POS.y, moved: false };
+    try { g.setPointerCapture(e.pointerId); } catch (x) {}
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!GR || e.pointerId !== GR.id) return; var c = onMain(); if (!c) { GR = null; return; }
+    var dx = e.clientX - GR.x0, dy = e.clientY - GR.y0;
+    if (!GR.moved) { if (Math.hypot(dx, dy) < 6) return; GR.moved = true; c.classList.add('dt-moving'); }
+    POS = { x: GR.px + dx, y: GR.py + dy }; setPos(c);
+  }, true);
+  function grabEnd(e) {
+    if (!GR || e.pointerId !== GR.id) return; var g = GR; GR = null; var c = onMain(); if (!c) return; c.classList.remove('dt-moving');
+    if (!g.moved) {   /* a tap: wait a moment for a second tap (shrink); one tap tucks it into the right edge */
+      var now = Date.now(); if (now - gTap < 320) { gTap = 0; shrink(); return; } gTap = now;
+      setTimeout(function () { if (gTap === now) { gTap = 0; dock('r', 'tap'); } }, 320); return;
+    }
+    var r = c.getBoundingClientRect(), L0 = (window.SHPNav && SHPNav.railW && !/[?&]embed=/.test(location.search) ? SHPNav.railW() : 0);
+    var past = { l: (L0 - r.left) / r.width, r: (r.right - innerWidth) / r.width, t: (0 - r.top) / r.height, b: (r.bottom - innerHeight) / r.height };
+    var best = 'l'; ['r', 'b'].forEach(function (k) { if (past[k] > past[best]) best = k; });   /* (never a tab along the top: Ethan, Dec 12 2026) */
+    if (past[best] > .22) { dock(best, 'drag'); return; }
+    /* still on screen: nudge it fully back inside */
+    var nx = Math.max(L0 - r.left, 0) + Math.min(innerWidth - r.right, 0), ny = Math.max(-r.top, 0) + Math.min(innerHeight - r.bottom, 0);
+    if (nx || ny) { POS = { x: POS.x + nx, y: POS.y + ny }; c.style.transition = 'translate .3s ' + EASE; setPos(c); setTimeout(function () { c.style.transition = ''; }, 320); }
+  }
+  document.addEventListener('pointerup', grabEnd, true); document.addEventListener('pointercancel', grabEnd, true);
+  /* the size arc in the card's bottom right corner (Ethan, Dec 12 2026: two sizes only, the full counter and the small tile): a tap,
+     or a drag inwards, shrinks it into the tile; the card follows the finger down as it goes. Dragged back out, it stays full size. */
+  try { localStorage.removeItem('shpc_dtsz'); } catch (x) {}   /* (the old saved card size, from when the arc resized it) */
+  var RZ = null;
+  function setSz(c) { c.style.width = ''; c.style.height = ''; }
+  document.addEventListener('pointerdown', function (e) {
+    var z = e.target.closest && e.target.closest('.wov.on .dt-rsz'); if (!z || e.button > 0) return; var c = onMain(); if (!c) return;
+    e.preventDefault(); e.stopPropagation(); var r = c.getBoundingClientRect();
+    RZ = { id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, s: 1, m: 0 }; c.classList.add('dt-sizing');
+    try { z.setPointerCapture(e.pointerId); } catch (x) {}
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!RZ || e.pointerId !== RZ.id) return; var c = onMain(); if (!c) { RZ = null; return; }
+    var dx = e.clientX - RZ.x0, dy = e.clientY - RZ.y0; RZ.m = Math.max(RZ.m, Math.hypot(dx, dy)); if (RZ.m < 8) return;
+    RZ.s = Math.max(.55, Math.min(1, 1 + Math.min(dx / RZ.w0, dy / RZ.h0) * 1.4)); c.style.transformOrigin = '50% 50%'; c.style.scale = RZ.s;
+  }, true);
+  function rzEnd(e) { if (!RZ || e.pointerId !== RZ.id) return; var r = RZ; RZ = null; var c = onMain(); if (!c) return; c.classList.remove('dt-sizing'); ate = Date.now() + 300;
+    if (e.type === 'pointerup' && (r.m < 8 || r.s < .92)) { shrink(r.s < 1 ? r.s : 0); return; }
+    c.style.transition = 'scale .25s ' + EASE; c.style.scale = ''; setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 260); }
+  document.addEventListener('pointerup', rzEnd, true); document.addEventListener('pointercancel', rzEnd, true);
+  /* a double tap on an empty part of the card (two fingers down at once is a pinch, not a double tap) */
+  var act = 0, multi = 0;
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.wov.on .wp')) { if (++act > 1) { multi = 1; cTap = null; } } }, true);
+  document.addEventListener('pointercancel', function () { act = Math.max(0, act - 1); if (!act) multi = 0; }, true);
+  document.addEventListener('pointerup', function (e) { var mu = multi; act = Math.max(0, act - 1); if (!act) multi = 0; if (mu) cTap = null; }, true);
+  document.addEventListener('pointerup', function (e) { if (multi || act) return;
+    var c = e.target.closest && e.target.closest('.wov.on .wp'); if (!c || c !== onMain() || !quiet(e.target) || (TS && TS.n > 1) || Date.now() < ate) return;
+    var now = Date.now();
+    if (cTap && now - cTap.t < 320 && Math.hypot(e.clientX - cTap.x, e.clientY - cTap.y) < 40) { cTap = null; shrink(); return; }
+    cTap = { t: now, x: e.clientX, y: e.clientY };
+  }, true);
+  /* pinch in (shrink) and quick swipes (tuck), with touches: a swipe still arrives while the list scrolls */
+  function tDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  document.addEventListener('touchstart', function (e) {
+    var c = e.target.closest && e.target.closest('.wov.on .wp'); if (!c || c !== onMain() || GR) { TS = null; return; }
+    if (e.touches.length === 2) { if (L) { clearTimeout(L.t); L = null; } TS = { n: 2, d0: tDist(e.touches), s: 1 }; return; }
+    if (e.touches.length === 1 && !(e.target.closest('.dt-days, input, textarea, .dt-rsz'))) { var t = e.touches[0];
+      var sc = e.target.closest('.wb'); TS = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), st: sc ? sc.scrollTop : 0, sc: sc }; }
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!TS) return; if (TS.n === 2 && e.touches.length === 2) { e.preventDefault(); var c = onMain(); if (!c) return;
+      TS.s = Math.max(.55, Math.min(1.06, tDist(e.touches) / TS.d0)); c.style.transformOrigin = '50% 50%'; c.style.scale = TS.s; return; }
+    if (TS.n === 1 && e.touches.length > 1) TS = null;
+  }, { passive: false, capture: true });
+  document.addEventListener('touchend', function (e) {
+    var s = TS; if (!s) return; var c = onMain();
+    if (s.n === 2) { if (e.touches.length) return; TS = null; if (!c) return;
+      if (s.s < .8) { shrink(s.s); return; }
+      c.style.transition = 'scale .25s ' + EASE; c.style.scale = ''; setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 260); return; }
+    TS = null; if (!c || L && L.on) return; var t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y, dt = Math.max(1, Date.now() - s.t);
+    var ax = Math.abs(dx), ay = Math.abs(dy), d = Math.max(ax, ay); if (d < 70 || d / dt < .55 || dt > 450) return;   /* (a quick flick only) */
+    if (ax > ay * 1.3) { if (s.sc && s.sc.scrollWidth > s.sc.clientWidth + 1) return; dock(dx > 0 ? 'r' : 'l', 'swipe'); return; }
+    if (ay > ax * 1.3) { var sc = s.sc; if (sc && (sc.scrollTop !== s.st || sc.scrollHeight > sc.clientHeight + 1 && (dy < 0 ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1 : sc.scrollTop > 0))) return;   /* (the list scrolled, or could) */
+      if (dy > 0) dock('b', 'swipe'); }   /* (a swipe up does nothing: no tabs along the top) */
+  }, { capture: true });
+  document.addEventListener('touchcancel', function () { var s = TS; TS = null; var c = onMain(); if (s && s.n === 2 && c) { c.style.scale = ''; c.style.transformOrigin = ''; } }, { capture: true });
+  /* opening: where it was moved to, and grown out of the tile or tab when it came from there (nav/shpnav.js doorsGrow) */
+  (function () { var wov = document.querySelector('.wov'); if (!wov || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (!wov.classList.contains('on') || wov.dataset.k !== 'doors') return; var c = liftCard(); if (!c) return;
+      c.style.scale = ''; setSz(c); setPos(c);
+      var g = null; try { var T = window.parent !== window && parent.SHPNav ? parent.SHPNav : window.SHPNav; g = T && T.doorsGrow ? T.doorsGrow() : null;
+        if (g && window.parent !== window && window.frameElement) { var fr = frameElement.getBoundingClientRect(); g = { left: g.left - fr.left, top: g.top - fr.top, width: g.width, height: g.height }; } } catch (x) {}
+      if (!g || !c.animate) return;
+      requestAnimationFrame(function () { var b = c.getBoundingClientRect(); if (!b.width) return;
+        c.getAnimations().forEach(function (a) { a.cancel(); }); c.style.transformOrigin = '0 0';
+        var an = c.animate([{ transform: 'translate(' + (g.left - b.left) + 'px,' + (g.top - b.top) + 'px) scale(' + (g.width / b.width) + ',' + (g.height / b.height) + ')', opacity: 0, borderRadius: '24px' },
+          { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: EASE });
+        an.onfinish = function () { c.style.transformOrigin = ''; }; });
+    }).observe(wov, { attributes: true, attributeFilter: ['class', 'data-k'] }); })();
+
   /* ---------- taps (on the tile and in the enlarged panel) ---------- */
   function open(m) { if (window.shpcToolOff && shpcToolOff('doors')) return; mode = m || 'main'; editing = false; paint(); if (window.shpcWidget) shpcWidget.open('doors'); }   /* (an xl tile just scrolls into view, except over an app) */
   document.addEventListener('click', function (e) {
@@ -329,6 +461,7 @@
       case 'main': mode = 'main'; paint(); break;
       /* minimize (Ethan, Dec 11 2026): the counter becomes a small pill floating over every app (nav/shpnav.js pillMake) */
       case 'min': minimize(b); break;
+      case 'tuck': dock('r', 'tap'); break;   /* (−: straight into a tab on the right edge, Ethan, Dec 12 2026) */
       case 'day': var ds = $('.dt-days', wx); keepX = ds ? ds.scrollLeft : null; hSel = v[1]; paint(); break;
       case 'edit': editing = !editing; paint(); break;
       case 'rm': var rr = b.closest('.dt-row'), id = v[1]; if (rr && rr.animate) rr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 200 }).onfinish = function () { D.rows = D.rows.filter(function (r) { return r.id !== id; }); save(true); paint(); }; break;

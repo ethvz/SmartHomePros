@@ -949,66 +949,71 @@ html.shpn-hasrail .shpn-rail { padding-bottom: max(0px, calc((12 + 22 * var(--sh
 html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 
 /* The Door counter, minimized (nav/shpnav.js pillMake): a small tile floating over every app (Ethan, Dec 12 2026: a tile, not the
-   long pill). Top row: expand | handle | X. Then three rings (doors knocked, installs, upgrades, the number inside each), then the
-   tracked counters three to a row. Moved by its handle; tucked past an edge it leaves only a tab (.dk). Under the frame, menus and the side bar. */
-.shpn-dpill { position: fixed; top: 0; left: 0; z-index: 99987; display: grid; grid-template-columns: repeat(3, 56px); column-gap: 4px; row-gap: 4px;
-  box-sizing: border-box; padding: 0 8px 8px; border-radius: 24px; background: rgba(28, 28, 30, .62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);   /* (frosted, see-through: Ethan, Dec 11 2026) */
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .45); color: #fff; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
+   long pill). Top row: handle (top left) | expand − X (icons only, no circles; the same order as the full counter's header). Then three
+   rings (doors knocked, installs, upgrades, the number inside each), then the tracked counters three to a row; the arc in the bottom
+   right corner switches to the full counter (two sizes only, Ethan Dec 12 2026). Sized in em (one size). Moved by its handle; tucked past the left or right edge it leaves only a
+   tab (.dk); along the bottom edge too, but never in its middle where iOS's home bar is, and never along the top. Under the frame, menus and the side bar. */
+.shpn-dpill { position: fixed; top: 0; left: 0; z-index: 99987; display: grid; grid-template-columns: repeat(3, 3.5em); column-gap: .25em; row-gap: .25em; font-size: calc(16px * var(--dz, 1));
+  box-sizing: border-box; padding: 0 .5em .5em; border-radius: 1.5em; background: rgba(28, 28, 30, .62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);   /* (frosted, see-through: Ethan, Dec 11 2026) */
+  box-shadow: 0 .875em 2.125em rgba(0, 0, 0, .45); color: #fff; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; opacity: 0; scale: .86; transition: opacity .2s, scale .2s; }
 .shpn-dpill.in { opacity: 1; scale: 1; }
 .shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
-.shpn-dpill.drag { scale: 1.04; box-shadow: 0 22px 44px rgba(0, 0, 0, .55); }
+.shpn-dpill.drag { scale: 1.04; box-shadow: 0 1.375em 2.75em rgba(0, 0, 0, .55); }
 .shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the top row: open the full counter (left), the handle (middle, six dots on their side), X (right) */
-.shpn-dpg { grid-row: 1; grid-column: 2; display: grid; place-items: center; width: 56px; height: 36px; cursor: grab; touch-action: none; }
-.shpn-dpg svg { width: 18px; height: 11px; fill: rgba(255, 255, 255, .5); }
+/* the top row: the handle (top left, six dots on their side), then open the full counter, − (tuck into the right edge) and X (right) */
+.shpn-dpg { grid-row: 1; grid-column: 1; justify-self: start; margin-left: -.375em; display: grid; place-items: center; width: 2.75em; height: 2.25em; cursor: grab; touch-action: none; }
+.shpn-dpg svg { width: 1.125em; height: .6875em; fill: rgba(255, 255, 255, .5); }
 .shpn-dpill.drag .shpn-dpg { cursor: grabbing; }
 .shpn-dpg i, .shpn-dpt i { display: none; }
 /* the Street Genie rings (Ethan, Dec 11 2026): doors knocked, installs, upgrades. Tap any of them, or a counter, for +1; hold for -1. */
-.shpn-dpr { grid-row: 2; position: relative; display: grid; grid-template-rows: 44px auto; justify-items: center; align-items: center; row-gap: 3px; width: 56px; padding: 4px 0 6px !important;
-  border-radius: 16px !important; transition: transform .12s, background .15s; }
+.shpn-dpr { grid-row: 2; position: relative; display: grid; grid-template-rows: 2.75em auto; justify-items: center; align-items: center; row-gap: .1875em; width: 3.5em; padding: .25em 0 .375em !important;
+  border-radius: 1em !important; transition: transform .12s, background .15s; }
 .shpn-dpr:active { transform: scale(.94); background: rgba(255, 255, 255, .08) !important; }
-.shpn-dpr .r { grid-row: 1; grid-column: 1; display: block; width: 44px; height: 44px; }
-.shpn-dpr .rg { display: block; width: 44px; height: 44px; transform: rotate(-90deg); overflow: visible; }
+.shpn-dpr .r { grid-row: 1; grid-column: 1; display: block; width: 2.75em; height: 2.75em; }
+.shpn-dpr .rg { display: block; width: 2.75em; height: 2.75em; transform: rotate(-90deg); overflow: visible; }
 .shpn-dpr .rg circle { fill: none; stroke-width: 2.6; stroke: rgba(255, 255, 255, .14); }
 .shpn-dpr .rg .pr { stroke-linecap: round; transition: stroke-dasharray .4s cubic-bezier(.2,.85,.2,1); }
 .shpn-dpk .rg .pr { stroke: rgb(5, 229, 175); } .shpn-dpi .rg .pr { stroke: rgb(223, 255, 26); } .shpn-dpu .rg .pr { stroke: #fff; }
 .shpn-dpr.hit .rg { filter: drop-shadow(0 0 4px rgba(5, 229, 175, .6)); } .shpn-dpi.hit .rg { filter: drop-shadow(0 0 4px rgba(223, 255, 26, .55)); } .shpn-dpu.hit .rg { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .45)); }
 .shpn-dpill b, .shpn-dpill small { text-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
-.shpn-dpr b { grid-row: 1; grid-column: 1; font-size: 17px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.shpn-dpr small { grid-row: 2; grid-column: 1; font-size: 10.5px; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, .55); white-space: nowrap; }
+.shpn-dpr b { grid-row: 1; grid-column: 1; font-size: 1.0625em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.shpn-dpr small { grid-row: 2; grid-column: 1; font-size: .65625em; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, .55); white-space: nowrap; }
 /* the tracked counters, three to a row; more than two rows scroll up and down inside the tile */
-.shpn-dpcs { grid-row: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 84px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.shpn-dpcs { grid-row: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .25em; max-height: 5.25em; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .shpn-dpcs:empty { display: none; }
 .shpn-dpcs::-webkit-scrollbar { display: none; }
-.shpn-dpc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 40px; padding: 0 2px !important; border-radius: 12px !important;
+.shpn-dpc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1875em; min-width: 0; height: 2.5em; padding: 0 .125em !important; border-radius: .75em !important;
   background: rgba(255, 255, 255, .07) !important; transition: transform .12s, background .15s; }
 .shpn-dpc:active { transform: scale(.94); background: rgba(255, 255, 255, .14) !important; }
-.shpn-dpc b { font-size: 15px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.shpn-dpc small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, .55); white-space: nowrap; }
-.shpn-dpill em { position: absolute; left: 50%; top: -2px; font-style: normal; font-size: 15px; font-weight: 700; color: rgb(5, 229, 175); opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
+.shpn-dpc b { font-size: .9375em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.shpn-dpc small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .59375em; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, .55); white-space: nowrap; }
+.shpn-dpill em { position: absolute; left: 50%; top: -.125em; font-style: normal; font-size: .9375em; font-weight: 700; color: rgb(5, 229, 175); opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
 .shpn-dpill em.neg { color: rgb(255, 120, 110); }
 .shpn-dpill em.go { animation: shpnDpUp .7s ease-out; }
-@keyframes shpnDpUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+@keyframes shpnDpUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -2em); } }
 .shpn-dpill.grab { transition: opacity .2s, scale .2s; animation: shpnDpGrab .28s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes shpnDpGrab { from { opacity: 0; scale: .5; } }
-.shpn-dpe, .shpn-dpx { grid-row: 1; align-self: center; position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 2px; border-radius: 50% !important; background: rgba(255, 255, 255, .1) !important; transition: transform .12s, background .15s; }
-.shpn-dpe { grid-column: 1; justify-self: start; } .shpn-dpx { grid-column: 3; justify-self: end; }
-.shpn-dpe::before, .shpn-dpx::before { content: ''; position: absolute; width: 44px; height: 44px; }   /* (a finger-sized target around the small circle) */
-.shpn-dpe:active, .shpn-dpx:active { transform: scale(.9); background: rgba(255, 255, 255, .2) !important; }
-.shpn-dpe svg, .shpn-dpx svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-/* tucked away: only a tab shows at the edge (drag it out, or tap it) */
+/* expand, − and X: icons only (Ethan, Dec 12 2026), each with a finger-sized target that stays inside its own spot */
+.shpn-dpe, .shpn-dpm, .shpn-dpx { grid-row: 1; align-self: center; position: relative; display: grid; place-items: center; width: 1.625em; height: 2.25em; transition: transform .12s, opacity .12s; }
+.shpn-dpe { grid-column: 2; justify-self: end; margin-right: -.125em; } .shpn-dpm { grid-column: 3; justify-self: start; margin-left: .125em; } .shpn-dpx { grid-column: 3; justify-self: end; margin-right: -.125em; }
+.shpn-dpe:active, .shpn-dpm:active, .shpn-dpx:active { transform: scale(.86); opacity: .6; }
+.shpn-dpe svg, .shpn-dpm svg, .shpn-dpx svg { width: .9375em; height: .9375em; fill: none; stroke: rgba(255, 255, 255, .82); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* the size arc, along the tile's bottom right corner: tap or drag it out for the full counter */
+.shpn-dpz { position: absolute; right: -.375em; bottom: -.375em; width: 2.25em; height: 2.25em; cursor: pointer; touch-action: none; }
+.shpn-dpz svg { position: absolute; right: .465em; bottom: .465em; width: 1.775em; height: 1.775em; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 2.6; stroke-linecap: round; transition: stroke .15s; }
+.shpn-dpill.rsz .shpn-dpz svg { stroke: rgb(5, 229, 175); }
+/* tucked away: only a tab shows at the left or right edge (drag it out, or tap it) */
 .shpn-dpt { display: none; }
 .shpn-dpill.dk > :not(.shpn-dpt) { visibility: hidden; }
 .shpn-dpill.dk .shpn-dpt { display: block; position: absolute; top: 0; bottom: 0; width: 26px; cursor: grab; touch-action: none; }
 .shpn-dpill.dkr .shpn-dpt { left: 0; } .shpn-dpill.dkl .shpn-dpt { right: 0; }
 .shpn-dpill.dk .shpn-dpt::after { content: ''; position: absolute; top: 50%; height: 40px; margin-top: -20px; left: 11px; width: 4px; border-radius: 2px; background: rgb(5, 229, 175); }
-/* along the top or bottom edge: a short strip with a sideways tab (the rest of it waits off screen) */
-.shpn-dpill.dkt, .shpn-dpill.dkb { width: 96px; overflow: hidden; }
-.shpn-dpill.dkt .shpn-dpt, .shpn-dpill.dkb .shpn-dpt { left: 0; right: 0; width: auto; height: 26px; top: auto; bottom: auto; }
-.shpn-dpill.dkt .shpn-dpt { bottom: 0; } .shpn-dpill.dkb .shpn-dpt { top: 0; }
-.shpn-dpill.dkt .shpn-dpt::after, .shpn-dpill.dkb .shpn-dpt::after { top: 11px; bottom: auto; left: 50%; width: 40px; height: 4px; margin-top: 0; margin-left: -20px; }
 .shpn-dpill.dk { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
+/* along the bottom edge: a short strip with a sideways tab (the rest of it waits off screen) */
+.shpn-dpill.dkb { width: 96px; overflow: hidden; }
+.shpn-dpill.dkb .shpn-dpt { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 26px; }
+.shpn-dpill.dkb .shpn-dpt::after { top: 11px; left: 50%; width: 40px; height: 4px; margin-top: 0; margin-left: -20px; }
 @media (prefers-reduced-motion: reduce) { .shpn-dpill, .shpn-dpill em.go, .shpn-dpill.grab { transition: none; animation: none; } }
 
 /* A video playing full screen (Fast Pitch's video player #vlp, the Dashboard's .vplay, Fast Recruit's .vl-pl): only the video's own X and its
