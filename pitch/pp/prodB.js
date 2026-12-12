@@ -152,17 +152,21 @@
 
 
   /* ---------- History: if the grid is taller than the screen (small phones), scale it to fit ---------- */
-  function histFit() { ['#ocHist', '#dbHist'].forEach(histFit1); }
+  function histFit() { ['#ocHist', '#dbHist', '#icHist'].forEach(histFit1); }
   function histFit1(sel) {
     const hx = Q(sel); if (!hx) return;
     if (!isPP()) { hx.style.removeProperty('transform'); return; }
-    hx.style.transform = ''; const H = avail() - 10, last = hx.lastElementChild; let h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
+    hx.style.transform = ''; const H = avail() - 10;
+    /* Features and Footage are two panes side by side (#ocHist .hxs): measure only the one showing */
+    const pn = hx.querySelectorAll('.hxs > .hxp'), pane = pn.length ? pn[hx.dataset.k && hx.dataset.k !== 'f' ? 1 : 0] : hx, last = hx.lastElementChild;
+    let h = last ? last.offsetTop + last.offsetHeight + 8 : 0;
     /* the footage notes hang below their grid (absolute), so measure them too */
-    const fn = hx.querySelector('.fnote'), r0 = hx.getBoundingClientRect(), z = r0.width / (hx.offsetWidth || 1);
+    const fn = pane.querySelector('.fnote'), r0 = hx.getBoundingClientRect(), z = r0.width / (hx.offsetWidth || 1);
+    if (pn.length && z > 0) h = (pane.getBoundingClientRect().bottom - r0.top) / z + 8;
     if (fn && fn.offsetParent && z > 0) h = Math.max(h, (fn.getBoundingClientRect().bottom - r0.top) / z + 8);
     if (h > H && h > 0) { const k = H / h; hx.style.transformOrigin = '50% 0'; hx.style.transform = `scale(${k.toFixed(4)})`; }
   }
-  function histWatch() { ['#ocHist', '#dbHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
+  function histWatch() { ['#ocHist', '#dbHist', '#icHist'].forEach(sel => { const hx = Q(sel); if (!hx || hx.__ppw) return; hx.__ppw = 1; new MutationObserver(() => requestAnimationFrame(histFit)).observe(hx, { childList: true }); }); }
 
 
   /* ---------- OCP vs Arlo: a second, synced copy of the split clip so each half gets its own full-width row ---------- */
@@ -219,7 +223,7 @@
 
   function spinFit() { const v = (avail() / 1032).toFixed(4); ['#ocScroll', '#dbScroll'].forEach(q => { const b = Q(q); if (b && b.style.getPropertyValue('--spk') !== v) b.style.setProperty('--spk', v); }); }
 
-  function layout() { stripMode(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } aiLayout(); cmLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
+  function layout() { stripMode(); histWatch(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } aiLayout(); cmLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
   /* the gallery photos are lazy: once their product page is open, fetch them all so a dot-jump never shows a black slide */
   function galEager(sec) { sec.querySelectorAll('.hgl img[loading=lazy]').forEach(im => { im.loading = 'eager'; }); }
   function secWatch() { ['#p-ocp', '#p-dbcp'].forEach(q => { const el = Q(q); if (!el || el.__ppo) return; el.__ppo = 1;

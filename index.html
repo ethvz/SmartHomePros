@@ -2136,7 +2136,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=0fa9aa9e">
+<link rel="stylesheet" href="nav/shpnav.css?v=ed0de007">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=32">
 </head>
 <body>
@@ -2215,16 +2215,23 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       st.style.backgroundPosition = getComputedStyle(v).objectPosition || '50% 50%';
       v.controls = false; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
       v.addEventListener('playing', function () { v.classList.add('on'); });
-      ['pause', 'error', 'emptied', 'stalled', 'abort'].forEach(function (e) { v.addEventListener(e, function () { if (v.paused || e === 'error') v.classList.remove('on'); }); });
+      /* (a paused clip keeps showing its frame: iOS pauses them all when you switch apps, and dropping to the still and fading the
+         clip back in made every tile blink on each return. Only a clip with no picture to show goes back to the still) */
+      ['pause', 'error', 'emptied', 'stalled', 'abort'].forEach(function (e) { v.addEventListener(e, function () { if (e === 'error' || e === 'emptied' || e === 'abort' || (v.paused && v.readyState < 2)) v.classList.remove('on'); }); });
       v.addEventListener('error', function () { setTimeout(play, 4000); });
     });
     // a tile scrolled off screen stops its clip and starts again when it comes back
     var off = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; v.__off = !e.isIntersecting; if (v.__off) { try { v.pause(); } catch (x) {} } else play(); }); }) : null;
     if (off) vs.forEach(function (v) { off.observe(v); });
     function play() { if (peek || document.hidden) return; vs.forEach(function (v) { if (!v.paused || !v.getAttribute('src') || v.__off) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }); }
+    /* back from another app: the first frames go to the page itself, then the clips start again one at a time (four video
+       decoders starting in the same frame as the return was a visible hitch on iPads) */
+    var bk = 0; function back() { if (peek || document.hidden || bk) return; bk = 1; var i = 0;
+      setTimeout(function nx() { bk = 0; if (document.hidden) return; while (i < vs.length && (!vs[i].paused || !vs[i].getAttribute('src') || vs[i].__off)) i++;
+        if (i >= vs.length) return; bk = 1; try { var p = vs[i++].play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} setTimeout(nx, 120); }, 250); }
     play();
-    addEventListener('load', play); addEventListener('pageshow', play); addEventListener('focus', play);
-    document.addEventListener('visibilitychange', play);
+    addEventListener('load', play); addEventListener('pageshow', back); addEventListener('focus', back);
+    document.addEventListener('visibilitychange', back);
     ['touchstart', 'pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, play, { passive: true, capture: true }); });
   })();
   </script>
@@ -3540,13 +3547,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=8" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=68" defer></script>
+<script src="connect/whatsnew.js?v=69" defer></script>
 <script src="connect/poc/shp-data.js?v=35" defer></script>
 <script src="connect/poc/shp-poc.js?v=56" defer></script>
 <script src="connect/forum.js?v=7" defer></script>
-<script src="connect/doors.js?v=10" defer></script>
+<script src="connect/doors.js?v=11" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
-<script src="nav/shpnav.js?v=0fa9aa9e" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=ed0de007" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

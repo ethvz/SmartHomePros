@@ -301,6 +301,26 @@ def door_counter_tap_outside_in_app_makes_pill(page):
       if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
       return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
 
+@guard()
+def highlights_phones_wear_the_drawn_iphone(page):
+    """The Highlights phone clips had an old iPhone baked into the video. The clips are now cropped to the screen and the app draws
+    one iPhone (thin bezels, Dynamic Island) around them: every phone box has the frame, its clip sits inside the frame's screen,
+    and the enlarge button stays on the screen (Ethan, Dec 11 2026)."""
+    for where, box in (('ocp/feat', '#ocmPhone'), ('dbcp/feat', '#dbmPhone')):
+        pitch(page, where, 5000)
+        r = page.evaluate("""(sel)=>{ const el=document.querySelector(sel); if(!el) return 'no phone box';
+          if(!el.classList.contains('iph')) return 'no drawn iPhone';
+          if(el.querySelectorAll(':scope>.iph-di').length!==1||el.querySelectorAll(':scope>.iph-f').length!==1) return 'frame parts missing';
+          const b=el.getBoundingClientRect(), v=el.querySelector('video').getBoundingClientRect(), z=el.querySelector(':scope>.hlz');
+          if(!b.width) return null;
+          const m=Math.min(b.width,b.height)*0.02;
+          if(v.left<b.left+m||v.top<b.top+m||v.right>b.right-m) return 'the clip runs under the frame';
+          if(z){ const q=z.getBoundingClientRect(); if(q.width&&(q.left<v.left||q.top<v.top||q.right>v.right||q.bottom>v.bottom)) return 'the enlarge button is off the screen'; }
+          return null; }""", box)
+        if r:
+            return f'{where}: {r}'
+    return None
+
 
 def duo_up(page, url, rail='off'):
     """Open url as the upright opened iPhone Duo's Home Screen app: its status bar is ~62pt tall across the top (Ethan's screenshot,
@@ -534,6 +554,26 @@ def highlights_pictures_stay_in_their_section(page):
     return '; '.join(out) or None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def camera_history_swipes_between_features_and_footage(page):
+    """2026-12-11: Ethan asked for a sideways swipe on the Outdoor Camera Pro History page to switch Features and Footage (the toggle
+    following along), and the Pro 3 Smart Notifications cell ended in a lone "yet" that read like a typo. A sideways drag on the
+    section must switch both ways, and that cell must not end in "notifications yet"."""
+    pitch(page, 'ocp/hist', 4000)
+    return page.evaluate(r"""async () => { const box = document.getElementById('ocHist'); if (!box || !box.querySelector('.hxs')) return 'History has no Features | Footage strip';
+      if (/notifications yet/.test(box.textContent)) return 'Smart Notifications still says "notifications yet"';
+      const W = box.getBoundingClientRect(), y = W.top + W.height * .6, on = () => (box.querySelector('.htog button.on') || {}).textContent;
+      const drag = async (x0, x1) => { const t = document.elementFromPoint(x0, y) || box, o = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientY: y };
+        t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0 }));
+        for (let i = 1; i <= 8; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + (x1 - x0) * i / 8 })); await new Promise(r => setTimeout(r, 20)); }
+        document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x1 })); await new Promise(r => setTimeout(r, 1300)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
+      if (on() !== 'Features') return 'History did not open on Features';
+      await drag(W.left + W.width * .8, W.left + W.width * .2); if (on() !== 'Footage') return 'a swipe to the left did not switch to Footage';
+      const p = box.querySelectorAll('.hxp')[1].getBoundingClientRect(); if (Math.abs(p.left - W.left) > W.width * .3) return 'Footage did not slide onto the screen';
+      await drag(W.left + W.width * .2, W.left + W.width * .8); if (on() !== 'Features') return 'a swipe to the right did not switch back to Features';
+      return null; }""")
+
+
 @guard()
 def smart_hub_whats_new_screens_sit_in_the_panel(page):
     """2026-12-11: on Smart Hub > History > What's New the Weather Forecasts picture showed its screen far bigger than the panel's real
@@ -558,6 +598,119 @@ def smart_hub_whats_new_screens_sit_in_the_panel(page):
       if (cells.join() !== 'yes,no,no') return 'Historical Photo Frame row should be yes / no / no, is ' + cells.join(' / ');
       const last = rows[rows.length - 1].getBoundingClientRect(); if (last.bottom > pill.top + 1) return 'the last Historical row runs under the tab pill';
       return null; }""")
+
+
+@guard('ipad duo')
+def specs_product_sits_mid_way_to_the_table(page):
+    """2026-12-11: on Doorbell Camera Pro > Specs (iPad landscape, and the Duo) the doorbell hugged the section nav with a wide empty gap
+    before the table. On every landscape Specs page the product sits in the middle of the open space between the section nav and
+    the Specifications table (within 12px), and never overlaps either."""
+    out = []
+    for where in ('dbcp', 'ocp', 'therm', 'lock', 'garage'):
+        pitch(page, where + '/specs', 5000)
+        r = page.evaluate(r"""async () => { const sec = document.querySelector('.page.on [data-t=specs]'); if (!sec) return 'no Specs section';
+          const b = [...sec.querySelectorAll('.fsp.spill button,.dwseg button')].find(x => /Specs/.test(x.textContent)); if (b) b.click();
+          await new Promise(r => setTimeout(r, 2500));
+          const pn = [...sec.querySelectorAll('.fsp-pane')].find(p => p.querySelector(':scope>.fst')); if (!pn) return 'no Specs table';
+          const ims = [...pn.querySelectorAll(':scope>.fsp-im')].map(i => i.getBoundingClientRect()); const q = pn.querySelector(':scope>.fst').getBoundingClientRect();
+          const nav = document.querySelector('#barRight.pnav').getBoundingClientRect(); const a0 = Math.min(...ims.map(a => a.left)), a1 = Math.max(...ims.map(a => a.right));
+          if (a0 < nav.right) return 'the product overlaps the section nav'; if (a1 > q.left) return 'the product overlaps the table';
+          const off = (a0 + a1) / 2 - (nav.right + q.left) / 2; return Math.abs(off) > 12 ? 'the product is ' + Math.round(off) + 'px off the middle of the open space' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone duo')
+def camera_history_ai_video_search_row_and_footnote_show(page):
+    """2026-12-11: Ethan asked for an AI Video Search* row on both camera History tables (Outdoor Camera Pro 3 and Pro 2, Doorbell Camera
+    Pro Gen 2) with a footnote that it needs the Premium Video plan. The row, the footnote and the Compare pills must all be on screen
+    (not cut off by the box, under the footer, or past the bottom), on every size."""
+    out = []
+    for where, box, yes in (('ocp/hist', 'ocHist', 2), ('dbcp/hist', 'dbHist', 1)):
+        pitch(page, where, 4000)
+        r = page.evaluate(r"""async ([id, yes]) => { const b = document.getElementById(id); if (!b) return 'no table';
+          const sc = b.closest('.lpage'), sec = b.closest('.otab'); if (sc && sec) { sc.style.scrollBehavior = 'auto'; sc.scrollTop = sec.offsetTop; await new Promise(r => setTimeout(r, 900)); }
+          const rl = [...b.querySelectorAll('.rl')].find(x => /^AI Video Search\*$/.test(x.textContent.trim())); if (!rl) return 'no "AI Video Search*" row';
+          const cells = []; for (let x = rl.nextElementSibling; x && x.classList.contains('hc'); x = x.nextElementSibling) cells.push(x);
+          const n = cells.filter(c => !c.querySelector('svg')).length; if (n !== yes) return 'AI Video Search is ticked on ' + n + ' cameras, not ' + yes;
+          const fn = [...b.querySelectorAll('.dbhfn')].find(x => /AI Video Search.*Premium Video/.test(x.textContent)); if (!fn) return 'no Premium Video footnote for AI Video Search';
+          const H = innerHeight, foot = document.querySelector('#bar'), fb = foot ? foot.getBoundingClientRect() : null;
+          for (const [el, what] of [[fn, 'the footnote'], [b.querySelector('.hcmp:last-of-type .cpill') || b.querySelector('.cpill'), 'a Compare pill']]) {
+            const q = el.getBoundingClientRect(); if (q.height < 2) return what + ' has no size';
+            if (q.bottom > H + 1) return what + ' runs off the bottom of the screen';
+            const hit = document.elementFromPoint(q.left + Math.min(20, q.width / 2), q.top + q.height / 2); if (!hit || !(el === hit || el.contains(hit))) return what + ' is covered or cut off'; }
+          return null; }""", [box, yes])
+        if r: out.append(where + ': ' + r)
+    return '; '.join(out) or None
+
+
+@guard('ipad ipad-portrait')
+def returning_from_another_app_is_still(page):
+    """Ethan, Dec 11 2026: on the iPad Home Screen app the page stuttered every time he came back from another app. iPadOS resizes
+    the hidden page for its app switcher snapshots, every app re-fit to that shape while away and back again on screen, and Fast
+    Pitch forced three full fits (visibilitychange, focus, pageshow) in the first frame back. The Dashboard's tile clips dropped
+    to their stills when iOS paused them and faded back in."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    box = "(() => { const r = document.querySelector('#stage').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }")
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(400)
+    if page.evaluate(box) != before: return 'Fast Pitch re-fit to the app switcher\'s snapshot shape while it was away'
+    page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(300)
+    n = page.evaluate("""async () => { let n = 0; addEventListener('resize', e => { if (!e.isTrusted) n++; }, true);
+      __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus'));
+      dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); await new Promise(r => setTimeout(r, 1500)); return n; }""")
+    if n: return f'Fast Pitch re-fit {n} times on coming back although the size never changed'
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    kept = page.evaluate("""() => { const v = document.querySelector('.cards video.pv'); if (!v) return 'none';
+      Object.defineProperty(v, 'readyState', { get: () => 4 }); Object.defineProperty(v, 'paused', { get: () => true });
+      v.classList.add('on'); v.dispatchEvent(new Event('pause')); return v.classList.contains('on'); }""")
+    if kept is not True: return 'a Dashboard tile clip paused by iOS dropped to its still (it blinks on every return)'
+
+
+@guard('ipad')
+def short_window_is_not_healed_on_every_return(page):
+    """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
+    iPads get a window one status bar short for good (WebKit 301108); nav/shpnav.js kept "healing" it after each return, hiding and
+    re-showing the whole page and re-fitting every app four times in two seconds."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => innerHeight + 24 }); Object.defineProperty(screen, 'height', { get: () => innerWidth });
+      let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true });
+      window.__rs = 0; addEventListener('resize', e => { if (!e.isTrusted) __rs++; }, true); })()""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000)
+    try: page.wait_for_function("localStorage.getItem('shp_shorth')", timeout=25000)   # (the first open on a device learns the size once; slow machines take a while)
+    except Exception: pass   # (the old code never learns it)
+    page.wait_for_timeout(1500)
+    for i in range(2):
+        page.evaluate("() => { __rs = 0; __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(300)
+        page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('focus')); }"); page.wait_for_timeout(3000)
+        n = page.evaluate('__rs')
+        if n: return f'coming back with a status-bar-short window re-fit the app {n} times (return {i + 1})'
+
+
+@guard('ipad')
+def leaving_turn_does_not_refit_fast_pitch(page):
+    """Ethan's iPad Pro 13" return check reports, Dec 11 2026: leaving for another app, iPadOS turns the page upright and back for
+    its snapshot before the page is hidden; Fast Pitch re-fit to it and came back showing the upright layout for a moment. A real
+    turn must still re-fit."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + s.style.transform; })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { window.__seen = []; const s = document.querySelector('#stage'); new MutationObserver(() => __seen.push(s.style.width + '/' + s.style.height)).observe(s, { attributes: true, attributeFilter: ['style'] }); }")
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(120); page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(1200)
+    seen = page.evaluate('__seen'); ws = set(x.split('/')[0] for x in seen)
+    if page.evaluate(box) != before or any(x != before.split('/')[0] for x in ws): return 'a quick upright-and-back turn (iPadOS leaving for another app) re-fit Fast Pitch'
+    page.set_viewport_size({'width': h, 'height': w}); page.wait_for_timeout(1500)
+    if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
 def main():
