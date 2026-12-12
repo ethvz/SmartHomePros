@@ -32,7 +32,7 @@
   var IX = {
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>', cd: '<path d="M6 9.5l6 6 6-6"/>'
+    door: G.door, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', min: '<path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/>'
   };
   function sv(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IX[k] + '</svg>'; }
 
@@ -126,7 +126,7 @@
     var d = peek(dk()), dn = doors(d), gd = goal(d, 'doors'), gi = goal(d, 'inst');
     /* the Street Genie feel (Ethan, Dec 11 2026): a compact card, the three rings side by side, a tidy list, Edit at the foot */
     var h = '<h2 class="dt-h">Door counter <small>Today</small><span class="dt-hx"><button type="button" class="dt-ib dt-ibl" data-dt="hist" aria-label="Past days">' + sv('cal') + '</button>' +
-      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small tile">' + sv('cd') + '</button></span></h2>';
+      '<button type="button" class="dt-min" data-dt="min" aria-label="Shrink the counter to a small tile">' + sv('min') + '</button></span></h2>';
     h += '<div class="dt-big">' + bigTile(d, 'doors', dn, gd, 'g', '') + bigTile(d, 'inst', d.inst || 0, gi, 'y', '<span class="dt-fp">FP+ <i>with Pulse</i></span>') + bigTile(d, 'upg', d.upg || 0, goal(d, 'upg'), 'u', '') + '</div>';
     h += '<div class="dt-rows' + (editing ? ' ed' : '') + '">' + D.rows.map(function (r) { var n = d.n[r.id] || 0;
       return '<div class="dt-row">' + (editing ? '<button type="button" class="dt-rm" data-dt="rm:' + r.id + '" aria-label="Remove ' + esc(r.l) + '">' + sv('minus') + '</button>' : '') + '<span class="l">' + esc(r.l) + '</span>' +
