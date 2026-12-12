@@ -373,30 +373,25 @@
     if (nx || ny) { POS = { x: POS.x + nx, y: POS.y + ny }; c.style.transition = 'translate .3s ' + EASE; setPos(c); setTimeout(function () { c.style.transition = ''; }, 320); }
   }
   document.addEventListener('pointerup', grabEnd, true); document.addEventListener('pointercancel', grabEnd, true);
-  /* the resize arc in the card's bottom right corner (Ethan, Dec 12 2026, as the Dashboard's tiles in edit mode): drag to size the
-     card; its top left corner stays put. Kept on this device (shpc_dtsz). */
-  var SZ = null; try { SZ = JSON.parse(localStorage.getItem('shpc_dtsz') || 'null'); } catch (x) {}
+  /* the size arc in the card's bottom right corner (Ethan, Dec 12 2026: two sizes only, the full counter and the small tile): a tap,
+     or a drag inwards, shrinks it into the tile; the card follows the finger down as it goes. Dragged back out, it stays full size. */
+  try { localStorage.removeItem('shpc_dtsz'); } catch (x) {}   /* (the old saved card size, from when the arc resized it) */
   var RZ = null;
-  function szMax() { var L0 = window.SHPNav && SHPNav.railW && !/[?&]embed=/.test(location.search) ? SHPNav.railW() : 0; return { w: innerWidth - L0 - 16, h: innerHeight - 16 }; }
-  function setSz(c) { if (!SZ) { c.style.width = ''; c.style.height = ''; return; } var m = szMax(), w = Math.min(SZ.w, m.w); c.style.width = w + 'px'; c.style.height = Math.min(SZ.h, m.h) + 'px'; fitHead(c, w, m.w); }
-  function fitHead(c, w, mw) {   /* never so narrow that the title row runs under X: widen it until the row fits */
-    var t = $('.dt-tuck', c), x = $('.x', c), n = 0, hit = function () { return t && x && t.getBoundingClientRect().right > x.getBoundingClientRect().left - 2; };
-    while (hit() && w < mw && ++n < 80) { w = Math.min(mw, w + 8); c.style.width = w + 'px'; } return w; }
+  function setSz(c) { c.style.width = ''; c.style.height = ''; }
   document.addEventListener('pointerdown', function (e) {
     var z = e.target.closest && e.target.closest('.wov.on .dt-rsz'); if (!z || e.button > 0) return; var c = onMain(); if (!c) return;
     e.preventDefault(); e.stopPropagation(); var r = c.getBoundingClientRect();
-    RZ = { id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, px: POS.x, py: POS.y }; c.classList.add('dt-sizing');
+    RZ = { id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, s: 1, m: 0 }; c.classList.add('dt-sizing');
     try { z.setPointerCapture(e.pointerId); } catch (x) {}
   }, true);
   document.addEventListener('pointermove', function (e) {
-    if (!RZ || e.pointerId !== RZ.id) return; var c = onMain(); if (!c) { RZ = null; return; } var m = szMax();
-    var w = Math.max(300, Math.min(m.w, RZ.w0 + e.clientX - RZ.x0)), h = Math.max(260, Math.min(m.h, RZ.h0 + e.clientY - RZ.y0));
-    c.style.width = w + 'px'; c.style.height = h + 'px'; w = fitHead(c, w, m.w);
-    POS = { x: RZ.px + (w - RZ.w0) / 2, y: RZ.py + (h - RZ.h0) / 2 }; setPos(c);   /* (the panel is centred: move it by half so its top left stays under the same spot) */
-    RZ.w = w; RZ.h = h;
+    if (!RZ || e.pointerId !== RZ.id) return; var c = onMain(); if (!c) { RZ = null; return; }
+    var dx = e.clientX - RZ.x0, dy = e.clientY - RZ.y0; RZ.m = Math.max(RZ.m, Math.hypot(dx, dy)); if (RZ.m < 8) return;
+    RZ.s = Math.max(.55, Math.min(1, 1 + Math.min(dx / RZ.w0, dy / RZ.h0) * 1.4)); c.style.transformOrigin = '50% 50%'; c.style.scale = RZ.s;
   }, true);
-  function rzEnd(e) { if (!RZ || e.pointerId !== RZ.id) return; var r = RZ; RZ = null; var c = onMain(); if (c) c.classList.remove('dt-sizing'); ate = Date.now() + 300;
-    if (r.w) { SZ = { w: Math.round(r.w), h: Math.round(r.h) }; try { localStorage.setItem('shpc_dtsz', JSON.stringify(SZ)); } catch (x) {} } }
+  function rzEnd(e) { if (!RZ || e.pointerId !== RZ.id) return; var r = RZ; RZ = null; var c = onMain(); if (!c) return; c.classList.remove('dt-sizing'); ate = Date.now() + 300;
+    if (e.type === 'pointerup' && (r.m < 8 || r.s < .92)) { shrink(r.s < 1 ? r.s : 0); return; }
+    c.style.transition = 'scale .25s ' + EASE; c.style.scale = ''; setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 260); }
   document.addEventListener('pointerup', rzEnd, true); document.addEventListener('pointercancel', rzEnd, true);
   /* a double tap on an empty part of the card (two fingers down at once is a pinch, not a double tap) */
   var act = 0, multi = 0;
@@ -414,7 +409,7 @@
   document.addEventListener('touchstart', function (e) {
     var c = e.target.closest && e.target.closest('.wov.on .wp'); if (!c || c !== onMain() || GR) { TS = null; return; }
     if (e.touches.length === 2) { if (L) { clearTimeout(L.t); L = null; } TS = { n: 2, d0: tDist(e.touches), s: 1 }; return; }
-    if (e.touches.length === 1 && !(e.target.closest('.dt-days, input, textarea'))) { var t = e.touches[0];
+    if (e.touches.length === 1 && !(e.target.closest('.dt-days, input, textarea, .dt-rsz'))) { var t = e.touches[0];
       var sc = e.target.closest('.wb'); TS = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), st: sc ? sc.scrollTop : 0, sc: sc }; }
   }, { passive: true, capture: true });
   document.addEventListener('touchmove', function (e) {
