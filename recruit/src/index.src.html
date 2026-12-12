@@ -1902,7 +1902,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const html = pr.html.replace(/<img\b([^>]*?)\ssrc="(?![^"]*\{\{)/g, '<img$1 data-vsrc="');
     const host = document.createElement('div'); host.className = 'board';
     host.innerHTML = html;
-    host.querySelectorAll('section[id^="sec-"]').forEach(x => { if (x.dataset.placeholder || x.querySelector('[data-name="Placeholder"]')) { x.dataset.ph = '1'; phAdd(x.id.slice(4)); } });
+    host.querySelectorAll('section[id^="sec-"]').forEach(x => { if (offSid(x.id.slice(4)) || (PHKEEP && (x.dataset.placeholder || x.querySelector('[data-name="Placeholder"]')))) { x.dataset.ph = '1'; phAdd(x.id.slice(4)); } });
     const binds = bind(host, loops);
     let raf = 0;
     const render = () => { raf = 0; if (owner.__dead) return; withOwner(owner, () => apply(binds, inst.renderVals ? inst.renderVals() : {})); if (host.__onrender) host.__onrender(); };
@@ -1922,7 +1922,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // sections that still show only a "coming soon" placeholder: faded in every menu, and skipped by scroll snapping and the
   // next-section arrow (tapping them in a menu still goes there). proto.json flags them (ph); pages built here add any it missed.
   // coming-soon sections: only admins and owners see them (shp_gate from the SHP page; reps and managers get the finished ones)
-  const STD = (() => { try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return !!(g && g.role && g.role !== 'admin' && g.role !== 'owner'); } catch (e) { return false; } })();
+  // Admin > Permissions (Dashboard): "Fast Recruit coming-soon sections" (frsoon, admins and up to start) and single sections turned off
+  // for this person (fr_<section> false), hidden the same way as coming-soon sections. A gate from before Permissions: the old role check.
+  const GATE = (() => { try { return JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) { return null; } })(), GA = (GATE && GATE.apps) || {};
+  const frKey = sid => ('fr_' + String(sid).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24);
+  const OFFS = new Set(Object.keys(GA).filter(k => /^fr_/.test(k) && GA[k] === false));
+  const offSid = sid => OFFS.has(frKey(sid));
+  const SOONOFF = 'frsoon' in GA ? GA.frsoon === false : !!(GATE && GATE.role && GATE.role !== 'admin' && GATE.role !== 'owner');
+  const STD = SOONOFF || OFFS.size > 0;
+  const PHKEEP = SOONOFF || !OFFS.size;   // (someone who may see coming-soon sections but has a section turned off: those show as normal sections)
   if (STD) document.documentElement.classList.add('std');
   // Recruiter override (2027 Evolution pay scale, Opportunity > Override Calculator and 3 Year Plan): the Dashboard's Admin > Permissions
   // switch 'rcalc' (shp_gate.apps) decides; without that switch, Evolution reps, admins and owners only (shp_gate.div / role)
@@ -1937,7 +1945,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     phSt.textContent = nv + ', ' + nm + ' { opacity: .45 !important; }\n'
       + [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + " { content: 'Coming soon'; display: block; font-size: 9px; line-height: 11px; font-weight: 600; letter-spacing: .2em; color: #05E5AF; }\n"
       + [...PHS].map(x => '.nm-sec[data-sid="' + x + '"]::after').join(', ') + " { content: 'Soon'; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #05E5AF; border: 1px solid rgba(5,229,175,.5); }"; }
-  const phFromProto = () => { if (P) Object.values(P.boards).forEach(b => (b.sections || []).forEach(x => { if (x.ph) phAdd(x.sid); })); };
+  const phFromProto = () => { if (P) Object.values(P.boards).forEach(b => (b.sections || []).forEach(x => { if ((x.ph && PHKEEP) || offSid(x.sid)) { x.ph = 1; phAdd(x.sid); } else if (x.ph) delete x.ph; })); };
   function syncSecs(fn, d) {
     const B = P && P.boards[fn], m = d && d.script && /this\.sections = (\[.*?\]);/.exec(d.script); if (!B || !B.sections || !m) return;
     const S = JSON.parse(m[1]), by = {}; B.sections.forEach(x => { by[x.sid] = x; });
