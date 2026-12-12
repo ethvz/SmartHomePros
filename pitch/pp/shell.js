@@ -74,7 +74,7 @@
       const pp = PP(), home = bar.classList.contains('home'), items = [...rail.children].filter(e => e.matches('.bbtn') && e.id !== 'amtBtn');
       const flat = pp && !home && rail.classList.contains('pnav') && !bar.classList.contains('hx-ctr') && items.length > 0;
       if (rail.classList.contains('pph') !== flat) rail.classList.toggle('pph', flat);
-      /* up to 5 named tabs; more = big icon tabs, 5 in view, that scroll sideways */
+      /* up to 5 named tabs; more = icon + name tabs packed close that scroll sideways, the edge one cut in half */
       const ico = flat && items.length > 5;
       if (rail.classList.contains('ico') !== ico) rail.classList.toggle('ico', ico);
       if (bar.classList.contains('ppnav') !== flat) bar.classList.toggle('ppnav', flat);
@@ -88,12 +88,26 @@
   let lastOn = null;
   function railFade() {
     const sc = rail.classList.contains('pph') && rail.classList.contains('ico'), max = rail.scrollWidth - rail.clientWidth;
-    const l = sc && rail.scrollLeft > 2 ? '28px' : '0px', r = sc && rail.scrollLeft < max - 2 ? '28px' : '0px';
-    if (rail.style.getPropertyValue('--ppFL') !== l) rail.style.setProperty('--ppFL', l);
-    if (rail.style.getPropertyValue('--ppFR') !== r) rail.style.setProperty('--ppFR', r);
+    const l = sc && rail.scrollLeft > 2 ? '1' : '0', r = sc && rail.scrollLeft < max - 2 ? '1' : '0';
+    if (rail.style.getPropertyValue('--ppOL') !== l) rail.style.setProperty('--ppOL', l);
+    if (rail.style.getPropertyValue('--ppOR') !== r) rail.style.setProperty('--ppOR', r);
+  }
+  /* scrolling nav: the same side padding on every tab, chosen so that (scrolled to the start) the pill's right end cuts a tab in half */
+  function railPad() {
+    const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
+    if (!sc) { if (rail.style.getPropertyValue('--ppBP')) rail.style.removeProperty('--ppBP'); return; }
+    const its = [...rail.children].filter(e => e.matches('.bbtn') && e.offsetWidth); if (its.length < 2) return;
+    const p0 = parseFloat(getComputedStyle(its[0]).paddingLeft) || 0, gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+    const w = its.map(b => Math.max(b.offsetWidth - 2 * p0, 34)), W = rail.clientWidth - 14;   /* (cut a little inside the round end, where the tab still reads) */
+    let p = 11, used = 0;
+    for (let k = 1; k < its.length; k++) {
+      used += w[k - 1] + gap; const q = (W - used - w[k] / 2) / (2 * k + 1);
+      if (q < 6) break; if (q <= 22) p = q;
+    }
+    const v = p.toFixed(1) + 'px'; if (rail.style.getPropertyValue('--ppBP') !== v) rail.style.setProperty('--ppBP', v);
   }
   function railView(force) {
-    const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
+    railPad(); const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
     if (!sc) { if (rail.scrollLeft) rail.scrollLeft = 0; lastOn = null; railFade(); return; }
     const on = rail.querySelector('.bbtn.on');
     if (on && (on !== lastOn || force)) {
