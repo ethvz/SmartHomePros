@@ -3681,7 +3681,7 @@ function prBuild(){ const box=$('#prScroll'); box.dataset.id=PR.id; PR.st={}; pr
   ?`<div class="psec" data-t="specs" data-vis="0"><div class="strip"><img alt=""><img alt=""></div>${FSP(578,869,220,60)}<div class="hl"></div></div>`
   :`<div class="psec" data-t="${t}" data-vis="0"><img class="full" alt=""><video class="ovid" muted playsinline loop hidden></video><div class="hl"></div><div class="tip">${TIPX}<div class="tt"></div></div></div>`}).join('');
   $$('.xvid video[data-lsrc]',box).forEach(v=>{ v.__u=v.dataset.lsrc; v.src=v.__u; v.removeAttribute('data-lsrc'); });   /* (this Videos section is built after the page opened) */
-  box.scrollTop=0; icHist(); prRender(); }
+  box.scrollTop=0; ICH.hist=0; icHist(); prRender(); }
 function prRender(only){ const box=$('#prScroll');
   [...box.children].forEach(sec=>{ const t=sec.dataset.t; if(only&&only!==t) return; if(sec.classList.contains('xs')||sec.classList.contains('icm')||t==='hist'||t==='which'||t==='sens'||t==='emu') return; if(t==='hero'&&(LHERO[PR.id]||PR.id==='app')) return; const r=secRender(PR.id,t,PR.st[t]);
     if(t==='hero'&&PR.id==='window'){ if(!sec.__drag) stripSet(sec,PR.door?1:0,false); return; }
@@ -3901,7 +3901,7 @@ function dbHist(){ const box=$('#dbHist'); if(!box) return; const I=k=>`assets/h
    camera (CES Jan 2016, later called the Vivint Indoor Camera). Sources: Vivint's Indoor Camera Pro article and product page,
    the Ping launch notes and Vivint's Ping article (Dec 2026). The Ping's field of view is quoted as 140° and 155°, so no number.
    Ethan, Dec 11 2026: the Ping is motion only with no custom zones, both have the one-touch callout, the Pro listens for smoke alarms. */
-const ICHCOLS=[['ic1','Vivint Indoor Camera Pro'],['ic0','Vivint Ping Camera']];
+const ICHCOLS=[['ic1','Vivint Indoor Camera Pro'],['ic0','Vivint Ping Indoor Camera']];
 const ICHROWS=[['Video',['1080p HD with 2x HDR for truer color in bright and dark rooms','1080p HD video']],
  ['Field of View',['150° × 80° wide-angle view','Wide-angle lens']],
  ['Detection Technology',['AI person detection with customizable zones','Basic motion detection']],
@@ -3909,10 +3909,33 @@ const ICHROWS=[['Video',['1080p HD with 2x HDR for truer color in bright and dar
  ['Smoke & CO Alarms',['Listens for smoke and CO alarms and alerts your phone',0]],
  ['Two-Way Talk',['Two-way talk plus a one-touch callout button','Two-way talk plus a one-touch callout button']],
  ['Recording',['24/7 recording on a built-in SD card, keeps recording if Wi-Fi drops','20-second motion clips, 24/7 recording with Smart Drive hardware']]];
-function icHist(){ const box=$('#icHist'); if(!box) return; const I=k=>`assets/hist/i_${k}.webp?v=1`;
-  let h=`<div class="hh"><h2>Historical Comparison</h2></div><div class="hgrid ichg"><div></div>`+ICHCOLS.map(([k,n])=>`<div class="hd"><img src="${I(k)}" alt="">${n}</div>`).join('');
+/* Features | Footage: two panes side by side, as in the Outdoor Camera's table (histSet slides them; a sideways swipe drags them).
+   Footage = one still from each camera in the same room (Ethan, Dec 12 2026); the Pro's old .vivint mark is painted out and the
+   current Vivint logo laid on top, nothing cropped. The Ping still keeps its own faint mark. */
+const ICH={hist:0};
+function icHist(){ const box=$('#icHist'); if(!box) return; const I=k=>`assets/hist/${k}.webp?v=1`, p=ICH.hist, p0=box.__p==null?p:box.__p;
+  let h=`<div class="hh"><h2>Historical Comparison</h2>`+TOG('ihf',0,0,210,['Features','data-ihf="0"'],['Footage','data-ihf="1"'],p)+`</div><div class="hxs"><div class="hxp"><div class="hgrid ichg"><div></div>`+ICHCOLS.map(([k,n])=>`<div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div>`).join('');
   ICHROWS.forEach(([l,cells])=>{ h+=`<div class="rl">${l}</div>`+cells.map((t,c)=>`<div class="hc${c?'':' p3'}">${t||HX}</div>`).join(''); });
-  box.innerHTML=h+`</div>`; }
+  h+=`</div></div><div class="hxp"><div class="fgrid ichf">`+ICHCOLS.map(([k,n])=>`<div class="fcol"><div class="hd"><img src="${I('i_'+k)}" alt="">${n}</div><img class="big" src="${I('icf'+k.slice(-1))}" alt="${n} footage"></div>`).join('')+`</div></div></div>`;
+  box.innerHTML=h; box.dataset.k=p?'v':'f'; hxGap(box); histSet(box,p0,false); togGo(box);
+  if(p0!==p) requestAnimationFrame(()=>requestAnimationFrame(()=>histSet(box,p,true))); else box.__p=p; }
+document.addEventListener('click',e=>{ const b=e.target.closest('#icHist [data-ihf]'); if(!b) return; ICH.hist=+b.dataset.ihf; icHist(); });
+/* drag between Features and Footage (the Outdoor Camera's swipe, on the Indoor Camera's History section) */
+(function(){ let d=null; const sec=()=>$('#prScroll .psec[data-t=hist]');
+  document.addEventListener('pointerdown',e=>{ const s=sec(), box=$('#icHist'); if(d||!e.isPrimary||!s||!box||!s.contains(e.target)||e.target.closest('.hh')||!box.querySelector('.hxs')) return;
+    hxGap(box); d={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,box,p0:ICH.hist,w:box.getBoundingClientRect().width||1}; },{passive:true});
+  document.addEventListener('pointermove',e=>{ if(!d||!e.isPrimary) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!d.axis){ if(Math.abs(dx)<10&&Math.abs(dy)<10) return; d.axis=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y'; if(d.axis!=='x'){ d=null; return; } }
+    let p=d.p0-dx/d.w; if(p<0) p*=.3; if(p>1) p=1+(p-1)*.3; d.p=p; histSet(d.box,p,false); },{passive:true});
+  const end=e=>{ if(!d) return; const s0=d; d=null; if(s0.axis!=='x') return; swiped=Date.now();
+    const dx=e?e.clientX-s0.x:0, v=dx/Math.max(Date.now()-s0.t,1), p=s0.p??s0.p0;
+    const t=!e?s0.p0:Math.abs(v)>.3?(v<0?1:0):(p>.5?1:0);
+    if(t===s0.p0){ histSet(s0.box,t,true); return; }
+    ICH.hist=t; icHist(); };
+  document.addEventListener('pointerup',end,{passive:true}); document.addEventListener('pointercancel',()=>end(null));
+  addEventListener('resize',()=>{ const b=$('#icHist'); if(b&&b.querySelector('.hxs')){ hxGap(b); histSet(b,ICH.hist,false); } });
+  document.addEventListener('touchstart',e=>{ if(d&&e.touches.length>1){ const s0=d; d=null; if(s0.axis==='x') histSet(s0.box,s0.p0,true); } },{passive:true});
+})();
 const DBF=[['1080p HDR Camera','The Best Porch Protection'],['2-Way Talk','Hear and Speak Clearly'],['High Speed Memory','Never Miss a Moment'],['180 Degree Lens','See Every Angle'],['Smart Deter','Be Smart'],['Smart Processing Chip','Next Level Processing']];
 const DBT=['Crisp HDR Video','Full 10 Day Recording*','Package Detect','Smart Deter','Light Integration','2-Way Talk','180 Degree View','Customize Everything','Smart Hub'];
 const DBC=[['arlo','Arlo','Arlo Video Doorbell 2K (2<sup>nd</sup> Gen)','bat',['Wider field of view (FOV)','Earlier recording during an event','Fewer dark blind spots and bright image','Sharper detail']],
@@ -7422,7 +7445,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=30"><script src="pp/shell.js?v=11" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=8"><script src="pp/prodA.js?v=3" defer></script>
-<link rel="stylesheet" href="pp/prodB.css?v=25"><script src="pp/prodB.js?v=7" defer></script>
+<link rel="stylesheet" href="pp/prodB.css?v=26"><script src="pp/prodB.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
 <link rel="stylesheet" href="pp/brand.css?v=5"><script src="pp/brand.js?v=1" defer></script>
@@ -7474,7 +7497,7 @@ html.pp #stage #cmPP h2{left:var(--ppLx)!important;top:calc(var(--ppNavT,84px) +
 <link rel="stylesheet" href="ipp/shell.css?v=4"><script src="ipp/shell.js?v=4" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=2" defer></script>
-<link rel="stylesheet" href="ipp/prodB.css?v=8"><script src="ipp/prodB.js?v=1" defer></script>
+<link rel="stylesheet" href="ipp/prodB.css?v=9"><script src="ipp/prodB.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=2"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=4"><script src="ipp/sales.js?v=1" defer></script>
 <style id="fpPress">
@@ -7638,6 +7661,9 @@ html:not(.pp):not(.ipp) #stage.lnav .page:not(.pt-out) .lpage,html:not(.pp):not(
 .hgrid.ichg .hd img{height:92px}
 #icHist .hc{background:#262626!important}
 #icHist .hc.p3{background:#3a3a3a!important}
+#icHist{overflow:hidden}#icHist .hxs{display:flex;align-items:flex-start;gap:var(--hxg,400px)}#icHist .hxp{flex:0 0 100%;min-width:0}
+.fgrid.ichf{grid-template-columns:repeat(2,1fr);gap:22px;margin-top:22px}
+.ichf .big{aspect-ratio:auto;height:auto;object-fit:contain}
 #p-dbcp #dbHist .hc,#p-dbcp #dbHist .cpill{background:#262626!important}   /* (the doorbell page's darker mono tiles would set it apart from the Outdoor Camera's table) */
 #p-dbcp #dbHist .hc.p3,#p-dbcp #dbHist .cpill.on{background:#3a3a3a!important}
 /* Outdoor Camera highlights: list icons under the heading's edge */
