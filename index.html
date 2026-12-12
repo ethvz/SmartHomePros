@@ -72,7 +72,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=8">
-<link rel="stylesheet" href="connect/forum.css?v=7">
+<link rel="stylesheet" href="connect/forum.css?v=8">
 <link rel="stylesheet" href="connect/doors.css?v=12">
 <link rel="stylesheet" href="connect/rec.css?v=1">
 <script>
@@ -556,6 +556,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
+.annx .wnp .grp + .grp { margin-top: 12px; }   /* (one card per day: connect/poc/shp-poc.js paintWn) */
 .annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
@@ -1940,6 +1941,7 @@ html.lt .pz-ah .pz-apn { color: rgba(14,18,22,.5); }
 html.lt .pz-ah > svg { fill: none; stroke: rgba(14,18,22,.5); }
 html.lt .pz-lb { color: rgba(14,18,22,.4); }
 html.lt .pz-sw { color: rgb(14,18,22); background: rgba(14,18,22,.06); }
+html.lt .pz-ppd { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pz-ppg { color: rgba(14,18,22,.65); } html.lt .pz-psw span small { color: rgba(14,18,22,.55); } html.lt .pz-psw.pz-pmine span small { color: rgb(var(--gd, 4,150,115)); }
 html.lt .pz-rst { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
 html.lt .pz-in { background: radial-gradient(120% 80% at 50% 0%, rgba(var(--g), .16), transparent 60%), rgba(6,8,9,.82); }
 html.lt .pz-ic p { color: rgba(255,255,255,.6); }
@@ -2161,8 +2163,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=4430ded1">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=40">
+<link rel="stylesheet" href="nav/shpnav.css?v=1cc95aa1">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=41">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2544,7 +2546,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
      ('annh:<id>' archived, 'annr:<id>' removed; connect/poc/shp-poc.js shpcAnnHide / shpcAnnDel), so everyone sees the same */
   var DBP = [], AREM = {}, AARC = {}, ARCH = [], ASIG = '';
   function applyAnn() {
-    var all = DBP.concat(STATIC);
+    var all = window.__annOff ? [] : DBP.concat(STATIC);   /* (Permissions > Announcements off for this person: none, anywhere) */
+    try { $('[data-t="ann"]', axSeg).hidden = !!window.__annOff; } catch (e) {}
     POSTS = all.filter(function (p) { return !AREM[p.id] && !AARC[p.id]; });
     ARCH = ANNADM ? all.filter(function (p) { return AARC[p.id] && !AREM[p.id]; }) : [];
     /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
@@ -2553,7 +2556,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
-  function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
+  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
   window.__annRe = function () { applyAnn(); };   /* (shp-poc.js, when it learns who may post) */
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
@@ -2821,7 +2824,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
-    var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) t = 'ann';
+    var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) { var f0 = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; })[0]; t = f0 ? f0.dataset.t : 'ann'; }
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
     ['ann', 'wn', 'fm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
@@ -3586,18 +3589,18 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=9" defer></script>
-<script src="connect/search.js?v=7" defer></script>
+<script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=76" defer></script>
-<script src="connect/poc/shp-data.js?v=48" defer></script>
-<script src="connect/poc/shp-poc.js?v=69" defer></script>
-<script src="connect/forum.js?v=10" defer></script>
-<script src="connect/push.js?v=1" defer></script>
+<script src="connect/whatsnew.js?v=78" defer></script>
+<script src="connect/poc/shp-data.js?v=50" defer></script>
+<script src="connect/poc/shp-poc.js?v=72" defer></script>
+<script src="connect/forum.js?v=11" defer></script>
+<script src="connect/push.js?v=2" defer></script>
 <script src="connect/doors.js?v=16" defer></script>
 <script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=4430ded1" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=1cc95aa1" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

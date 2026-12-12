@@ -660,6 +660,7 @@ create policy "read forum posts" on public.forum_posts for select to authenticat
 drop policy if exists "add forum posts" on public.forum_posts;
 create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
 drop policy if exists "delete forum posts" on public.forum_posts;
+-- (Forum and announcement write rules are set again at the end of this file: Permissions, part 2)
 create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "read forum comments" on public.forum_comments;
 create policy "read forum comments" on public.forum_comments for select to authenticated using (public.my_role() is not null);
@@ -1038,6 +1039,102 @@ create trigger push_vote after insert or update of v on public.forum_votes for e
 drop trigger if exists push_report on public.forum_reports;
 create trigger push_report after insert on public.forum_reports for each row execute function public.shp_push_fire();
 
+-- ---------- What's new on the lock screen: one summary a day at 7 AM (2026-12-12; connect/whatsnew.js, supabase/functions/shp-push) ----------
+-- Every 30 minutes the schedule below calls shp-push {t:'w'}; the function reads the live connect/whatsnew.js and asks
+-- shp_wn_digest who gets a summary now: people with push on a device, whose local time (the newest device's time zone, saved
+-- by the app; Mountain time until a device has sent one) is 7 AM, who haven't had one today, haven't turned it off (Settings >
+-- What's new: shpc_wnpush '0' in user_prefs 'settings'), and have entries they can see (lv = lowest role level, div = that division
+-- only, admins and up see all, the same rule as the app) that are newer than both the last one they read in the app (user_prefs
+-- 'wn_seen') and the newest one already sent (push_wn.last). At most the last 7 days. Nothing new = no push. Entries dated today wait for
+-- tomorrow's summary: the app's list shows them from then too (shp-poc.js wnList), so What's new changes once a day.
+alter table public.push_subs add column if not exists tz text not null default '' check (length(tz) <= 64);
+create table if not exists public.push_wn (user_id uuid primary key references public.profiles(id) on delete cascade, last text not null default '', day date, at timestamptz not null default now());
+alter table public.push_wn enable row level security;
+revoke all on public.push_wn from anon, authenticated;
+-- shp_push_save now also keeps the device's time zone (a name Postgres knows, else the one it had)
+drop function if exists public.shp_push_save(text, text, text, text);
+create or replace function public.shp_push_save(p_endpoint text, p_p256dh text, p_auth text, p_ua text default '', p_tz text default '')
+returns void language plpgsql security definer set search_path = public as $$
+declare z text := '';
+begin
+  if public.my_role() is null then raise exception 'Not signed in'; end if;
+  if p_endpoint !~ '^https://' or length(p_endpoint) > 1000 or length(coalesce(p_p256dh, '')) not between 60 and 200 or length(coalesce(p_auth, '')) not between 10 and 100 then raise exception 'Bad subscription'; end if;
+  if coalesce(p_tz, '') <> '' and length(p_tz) <= 64 and exists (select 1 from pg_timezone_names where name = p_tz) then z := p_tz; end if;
+  insert into public.push_subs (endpoint, user_id, kind, p256dh, auth, ua, tz) values (p_endpoint, auth.uid(), 'web', p_p256dh, p_auth, left(coalesce(p_ua, ''), 300), z)
+    on conflict (endpoint) do update set user_id = auth.uid(), p256dh = excluded.p256dh, auth = excluded.auth, ua = excluded.ua, seen_at = now(),
+      tz = case when excluded.tz <> '' then excluded.tz else public.push_subs.tz end;
+  delete from public.push_subs where user_id = auth.uid() and endpoint in (select endpoint from public.push_subs where user_id = auth.uid() order by seen_at desc offset 10);
+end $$;
+revoke all on function public.shp_push_save(text, text, text, text, text) from public, anon;
+grant execute on function public.shp_push_save(text, text, text, text, text) to authenticated;
+
+-- the morning summary still wanted (Settings > What's new > Morning summary; on until turned off)
+create or replace function public.shp_wn_on(p_user uuid) returns boolean language plpgsql stable set search_path = public as $$
+begin
+  return coalesce((select v->'v'->>'shpc_wnpush' from public.user_prefs where user_id = p_user and k = 'settings'), '') <> '0';
+exception when others then return true;
+end $$;
+
+-- p_list: the What's new entries, newest first [{d, t, s, go, lv, div}]. Returns the devices to send to and what each says.
+create or replace function public.shp_wn_digest(p_list jsonb)
+returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
+declare u record; z text; today date; lvl int; vis jsonb; seen text; lst text; mark text; e jsonb; k text; n int; ttl text[]; one jsonb; pi int; pj int;
+begin
+  if jsonb_typeof(p_list) <> 'array' then return; end if;
+  for u in
+    select pr.id, pr.role, pr.division, (select s.tz from public.push_subs s where s.user_id = pr.id and s.kind = 'web' order by (s.tz <> '') desc, s.seen_at desc limit 1) as tz
+      from public.profiles pr
+      where not pr.disabled and exists (select 1 from public.push_subs s where s.user_id = pr.id and s.kind = 'web')
+  loop
+    z := coalesce(nullif(u.tz, ''), 'America/Denver');
+    begin today := (now() at time zone z)::date; if extract(hour from now() at time zone z) <> 7 then continue; end if;
+    exception when others then continue; end;
+    if exists (select 1 from public.push_wn w where w.user_id = u.id and w.day = today) or not public.shp_wn_on(u.id) then continue; end if;
+    lvl := case u.role when 'rep' then 0 when 'admin' then 2 when 'owner' then 3 else 1 end;
+    select coalesce(jsonb_agg(x order by i), '[]'::jsonb) into vis from jsonb_array_elements(p_list) with ordinality t(x, i)
+      where x->>'d' < to_char(today, 'YYYY-MM-DD')   -- once a day: an entry shows (in the app too) from 7 AM the morning after its date
+        and (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division);
+    if jsonb_array_length(vis) = 0 then continue; end if;
+    select p.v #>> '{}' into seen from public.user_prefs p where p.user_id = u.id and p.k = 'wn_seen';
+    select w.last into lst from public.push_wn w where w.user_id = u.id;
+    seen := nullif(seen, ''); lst := nullif(lst, '');
+    -- the later of the two marks (the one higher in the list; an entry since removed: by its date)
+    if seen is null or lst is null then mark := coalesce(seen, lst);
+    else
+      select min(i) into pi from jsonb_array_elements(vis) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = seen;
+      select min(i) into pj from jsonb_array_elements(vis) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = lst;
+      mark := case when pi is not null and pj is not null then case when pi <= pj then seen else lst end
+                   when left(seen, 10) >= left(lst, 10) then seen else lst end;
+    end if;
+    k := (vis->0->>'d') || ' ' || (vis->0->>'t');
+    if mark is null then   -- never read nor sent anything: start from here, no flood of old entries
+      insert into public.push_wn (user_id, last, day) values (u.id, k, null) on conflict (user_id) do update set last = excluded.last, at = now();
+      continue;
+    end if;
+    n := 0; ttl := '{}'; one := null;
+    for e in select x from jsonb_array_elements(vis) with ordinality t(x, i) order by i loop
+      if (e->>'d') || ' ' || (e->>'t') = mark or e->>'d' < left(mark, 10) or (e->>'d')::date < today - 7 then exit; end if;
+      n := n + 1; ttl := ttl || (e->>'t'); if n = 1 then one := e; end if;
+    end loop;
+    if n = 0 then continue; end if;
+    -- once a day: whoever records today's first sends it
+    insert into public.push_wn as w (user_id, last, day) values (u.id, k, today)
+      on conflict (user_id) do update set last = excluded.last, day = excluded.day, at = now() where w.day is distinct from excluded.day;
+    if not found then continue; end if;
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object(
+        'title', case when n = 1 then 'New: ' || (one->>'t') else n || ' new things in Smart Home Pros' end,
+        'body', left(case when n = 1 then coalesce(one->>'s', '') else array_to_string(ttl[1:6], ' · ') || case when n > 6 then ' and more' else '' end end, 230),
+        'go', case when n = 1 then coalesce(one->>'go', 'shp:wn') else 'shp:wn' end, 'kind', 'wn', 'tag', 'wn-' || to_char(today, 'MMDD'))
+      from public.push_subs s where s.user_id = u.id and s.kind = 'web';
+  end loop;
+end $$;
+revoke all on function public.shp_wn_on(uuid), public.shp_wn_digest(jsonb) from public, anon, authenticated;
+grant execute on function public.shp_wn_on(uuid), public.shp_wn_digest(jsonb) to service_role;
+
+-- the schedule: every 30 minutes (so 7 AM is caught in every time zone, half-hour ones too)
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('shp-wn-digest', '0,30 * * * *', $c$ select net.http_post(url := 'https://clnfoxrdymusstlmiepi.supabase.co/functions/v1/shp-push', body := '{"t":"w"}'::jsonb, headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 60000) $c$);
+
 -- ---------- permissions: what each role and each division sees (Admin > Permissions, 2026-12-12) ----------
 -- One row per switch an owner moved away from its default: feature (an app, Tool or feature key from FEATS in shp-data.js) +
 -- scope ('role:<role>' or 'div:<division>') + allowed. No row = the default (on). A person sees a feature only when their role
@@ -1066,3 +1163,60 @@ drop policy if exists "owners change perms" on public.perm_rules;
 create policy "owners change perms" on public.perm_rules for update to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
 drop policy if exists "owners remove perms" on public.perm_rules;
 create policy "owners remove perms" on public.perm_rules for delete to authenticated using (public.my_role() = 'owner');
+
+-- ---------- Permissions, part 2 (Ethan, 2026-12-12) ----------
+-- 1. One person's own setting: a rule whose scope is user:<their id> wins over their rank and division (Admin > People > a card >
+--    Permissions). Only that person, admins and owners read those rows; only owners write any rule (unchanged).
+-- 2. shp_perm(feature, default_off): the same rule the app uses (connect/poc/shp-data.js applyPerms), on the server, so the
+--    switches that guard writing really hold: Forum > Post and comment (fmpost), Forum > Delete other people's posts and comments
+--    (fmdel, Managers and up to start), Announcements (ann) and Announcements > Post announcements (annpost, every rank but Rep).
+--    Owners: always. A person's own setting, then: admins the Admins column; everyone else their rank AND their division.
+--    default_off lists where it starts off with no rule (must match `off:` in FEATS).
+-- Safe to run more than once.
+alter table public.perm_rules drop constraint if exists perm_rules_scope_check;
+alter table public.perm_rules add constraint perm_rules_scope_check
+  check (scope ~ '^(role|div):[a-z0-9_]{1,24}$' or scope ~ '^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+drop policy if exists "read perms" on public.perm_rules;
+create policy "read perms" on public.perm_rules for select to authenticated
+  using (public.my_role() is not null and (scope not like 'user:%' or scope = 'user:' || auth.uid()::text or public.my_role() in ('admin','owner')));
+
+alter table public.profiles add column if not exists rank text not null default 'rep';   -- (role tiers step 2b; already there)
+create or replace function public.shp_perm(f text, def_off text[] default '{}') returns boolean language sql stable security definer set search_path = public as $$
+  with me as (
+    select id, role, division,
+      case when role in ('rep','manager','director','srmanager','regional','srregional','partner') then role else rank end as rk
+    from public.profiles where id = auth.uid() and not disabled),
+  r as (select scope, allowed from public.perm_rules where feature = f)
+  select coalesce((select case
+    when me.role = 'owner' then true
+    when exists (select 1 from r where r.scope = 'user:' || me.id::text) then (select allowed from r where r.scope = 'user:' || me.id::text)
+    when me.role = 'admin' then coalesce((select allowed from r where r.scope = 'role:admin'), not ('role:admin' = any(def_off)))
+    else coalesce((select allowed from r where r.scope = 'role:' || me.rk), not (('role:' || me.rk) = any(def_off)))
+     and coalesce((select allowed from r where r.scope = 'div:' || me.division), not (('div:' || me.division) = any(def_off)))
+    end from me), false) $$;
+revoke all on function public.shp_perm(text, text[]) from public, anon;
+grant execute on function public.shp_perm(text, text[]) to authenticated;
+
+-- Forum: everyone deletes their own; someone else's needs fmdel. Posting and commenting need fmpost.
+drop policy if exists "add forum posts" on public.forum_posts;
+create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum posts" on public.forum_posts;
+create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+drop policy if exists "add forum comments" on public.forum_comments;
+create policy "add forum comments" on public.forum_comments for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum comments" on public.forum_comments;
+create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+
+-- Announcements: seeing them needs ann (your own always show); posting needs ann and annpost. Who an announcement can go to is
+-- unchanged: admins and owners anyone, everyone else their own division.
+drop policy if exists "read announcements" on public.announcements;
+create policy "read announcements" on public.announcements for select to authenticated
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (aud = 'all' or division = public.my_division() or public.my_role() in ('admin','owner')))));
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner') or (aud = 'division' and division = public.my_division())));
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])));

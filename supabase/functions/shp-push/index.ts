@@ -4,14 +4,20 @@
      comment, question, upvote or report is saved. Who hears about it, and what it says, comes from rpc shp_push_event, which also
      makes sure each event goes out once and only while it is fresh, so a call made by anyone else can't send anything new.
    - POST {op: 'test'} with the person's sign-in (Authorization: Bearer <access token>): "Notifications are on" to their own devices.
+   - POST {t: 'w'}: the What's new summary, called every 30 minutes by the database's schedule (supabase.sql, pg_cron "shp-wn-digest").
+     The entries come from the live connect/whatsnew.js (read as data, wnlist.ts); rpc shp_wn_digest picks the people whose
+     local time is 7 AM, who haven't had today's yet and have entries they can see and haven't seen, and records each one sent,
+     so calling it again (or by anyone else) sends nothing new.
    - GET ?key: the public VAPID key the app subscribes with (connect/push.js).
    The VAPID key pair is made here the first time and kept in push_keys (only the server can read it): no secret to set by hand.
    Deployed with verify_jwt off (the database's call carries no sign-in). Redeploy with the Supabase MCP / CLI after editing. */
 import { makeVapid, send, type Vapid } from "./webpush.ts";
+import { parseWN } from "./wnlist.ts";
 
 const API = Deno.env.get("SUPABASE_URL") || "https://clnfoxrdymusstlmiepi.supabase.co";
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const SUB = Deno.env.get("PUSH_SUB") || "https://ethvz.github.io/SmartHomePros/";   /* who to contact about these pushes (VAPID "sub") */
+const WN_URL = Deno.env.get("WN_URL") || "https://ethvz.github.io/SmartHomePros/connect/whatsnew.js";   /* What's new, as reps have it */
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -36,13 +42,13 @@ async function keys(): Promise<Vapid> {
   return KEYS;
 }
 
-type Row = { endpoint: string; p256dh: string; auth: string; msg: { title: string; body: string; post?: number; kind: string; tag: string } };
+type Row = { endpoint: string; p256dh: string; auth: string; msg: { title: string; body: string; post?: number; go?: string; kind: string; tag: string } };
 async function deliver(rows: Row[]) {
   const v = await keys(); let sent = 0, gone = 0, failed = 0;
   for (let i = 0; i < rows.length; i += 40) {
     await Promise.all(rows.slice(i, i + 40).map(async (r) => {
       try {
-        const st = await send(r, r.msg, v, SUB, { ttl: r.msg.kind === "test" ? 600 : 86400, topic: r.msg.kind === "up" ? r.msg.tag : undefined });
+        const st = await send(r, r.msg, v, SUB, { ttl: r.msg.kind === "test" ? 600 : r.msg.kind === "wn" ? 21600 : 86400, topic: r.msg.kind === "up" || r.msg.kind === "wn" ? r.msg.tag : undefined });
         if (st === 404 || st === 410) { gone++; await rpc("shp_push_gone", { p_endpoint: r.endpoint }); }
         else if (st >= 200 && st < 300) sent++;
         else { failed++; console.log("push", st, new URL(r.endpoint).host); }
@@ -64,6 +70,13 @@ Deno.serve(async (req) => {
       const me = u && u.ok ? await u.json() : null;
       if (!me || !me.id) return json({ error: "Sign in first" }, 401);
       return json(await deliver(await rpc("shp_push_event", { p_t: "t", p_id: 0, p_kind: null, p_user: me.id }) || []));
+    }
+    if (b && b.t === "w") {
+      const r = await fetch(WN_URL + "?t=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
+      if (!r.ok) throw new Error("whatsnew " + r.status);
+      const list = parseWN(await r.text());
+      const rows = list.length ? await rpc("shp_wn_digest", { p_list: list }) || [] : [];
+      return json(rows.length ? await deliver(rows) : { sent: 0 });
     }
     if (!b || !/^[cpvr]$/.test(b.t) || !(+b.id > 0)) return json({ error: "bad event" }, 400);
     const rows = await rpc("shp_push_event", { p_t: b.t, p_id: +b.id, p_kind: b.kind || null, p_user: b.user || null }) || [];

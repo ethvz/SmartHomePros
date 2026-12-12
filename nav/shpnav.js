@@ -249,7 +249,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters, the Beta welcome seen (shpc_betaok). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -257,7 +257,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -1077,8 +1077,13 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
-  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors' && t !== 'rec') return false;
-    var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  /* (and an app turned off is not on the bar, in More or in the menus at all: Ethan 2026-12-12, as if it didn't exist; 'soc' =
+     Shareable content, gone when both its libraries are off) */
+  function gOff(t) { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t === 'soc') return gOff('fpsoc') && gOff('frsoc');
+    if (!/^(cal|calls|forum|doors|rec|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
+  /* each app's own Shareable content link goes with its library's switch (fpsoc: Fast Pitch's Selling, frsoc: Fast Recruit's Recruiting) */
+  try { H.classList.toggle('shpn-nofpsoc', gOff('fpsoc')); H.classList.toggle('shpn-nofrsoc', gOff('frsoc')); } catch (e) {}
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };

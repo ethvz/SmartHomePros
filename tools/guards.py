@@ -645,7 +645,7 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
                 for (const g of gd) if (hit(q, g.getBoundingClientRect())) return nm + ' covers Guide on ' + where;
                 if (duo && q.right > innerWidth - 84 && q.top < 120) return nm + ' sits under the clock / battery column on ' + where; }
               if (duo) for (const g of gd) { const q = g.getBoundingClientRect(); if (q.right > innerWidth - 84 && q.top < 120) return 'Guide sits under the clock / battery column on ' + where; }
-              if (!sw.some(b => /Sales Rep|Management Group/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
+              if (!sw.some(b => /Sales Rep|Management Group|MGMT Group|Recruiter/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
               return null; }""", [duo, sec])
             if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None
@@ -666,6 +666,31 @@ def insights_tiles_keep_their_height(page):
         if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
         if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
       return null; }""")
+
+
+@guard('ipad ipad-portrait duo')
+def recruit_menu_jump_lands_on_the_section(page):
+    """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
+    next one (Preseason Projections showed its table under the header, Averages' headline below). The menu brings the bar out
+    and it goes away again while the page glides, so the page is re-sized mid-glide and the glide's old pixel target was a
+    third of a screen off. With the bar hidden and shown, a jump down and a jump back up must each land with the picked
+    section's top at the top of the screen."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art#opportunity'); page.wait_for_timeout(4500)
+        for name, sid in (('Commission Calculator', 'pay-scales'), ('Preseason Projections', 'preseason-projections')):
+            page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(900)
+            ok = page.evaluate("nm => { const b = [...document.querySelectorAll('.dw-s')].find(x => x.textContent.trim() === nm); if (!b) return false; b.click(); return true; }", name)
+            if not ok: return 'the menu has no ' + name + ' row'
+            r = page.evaluate("""async (sid) => { const s = document.getElementById('sec-' + sid); if (!s) return 'section ' + sid + ' not found';
+              let e = s.parentElement; while (e && !(e.scrollHeight > e.clientHeight + 10 && getComputedStyle(e).overflowY !== 'visible')) e = e.parentElement;
+              if (!e) return 'no scroller'; let y = -1, still = 0;
+              for (let i = 0; i < 160 && still < 8; i++) { await new Promise(r => setTimeout(r, 100)); if (Math.abs(e.scrollTop - y) < 0.5) still++; else { still = 0; y = e.scrollTop; } }
+              const k = e.getBoundingClientRect().height / (e.offsetHeight || 1);
+              return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
+            if isinstance(r, str): return r
+            if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
 
 
 @guard('ipad ipad-portrait duo')
@@ -1346,12 +1371,32 @@ def profile_photos_download_only_once(page):
     return None
 
 
+@guard('ipad')
+def view_as_preview_reaches_the_apps(page):
+    """Dec 12 2026: Ethan used View as Rep + In the division Puma from Account settings over Fast Recruit and still saw the Evolution-only
+    Recruiter calculator. The preview only wrote shpd_viewas / shpd_viewdiv and the app reloaded with the old shp_gate (owner, Evolution).
+    Picking a preview must rewrite shp_gate at once (role, division, Permissions switches), so the reloaded app follows it."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    g = page.evaluate("() => { if (!window.SHPData || !SHPData.me()) return null; SHPData.viewAs('rep'); SHPData.viewDiv('puma'); return JSON.parse(localStorage.getItem('shp_gate') || 'null'); }")
+    if not g: return 'the artifact owner did not sign in'
+    if g.get('role') != 'rep' or g.get('div') != 'puma': return 'View as Rep in Puma left shp_gate at %s / %s' % (g.get('role'), g.get('div'))
+    if (g.get('apps') or {}).get('rcalc') is not False: return 'View as a Puma rep did not turn the Evolution recruiter calculator off in shp_gate'
+    page.goto(sweep.BASE + 'recruit/index.html?art#override-calculator'); page.wait_for_timeout(4500)
+    if page.evaluate("() => document.documentElement.classList.contains('frrc')"): return 'Fast Recruit still shows the Recruiter calculator to a previewed Puma rep'
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    g = page.evaluate("() => { SHPData.viewAs('owner'); SHPData.viewDiv(null); return JSON.parse(localStorage.getItem('shp_gate') || 'null'); }")
+    if not g or g.get('role') != 'owner' or g.get('div') != 'evolution': return 'Back to me did not put shp_gate back (%s)' % g
+    return None
+
+
 @guard('ipad ipad-portrait iphone duo-up')
 def recruiter_override_only_for_evolution_admins_owners(page):
     """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
     Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
     (shp_gate.div / role, html.frrc; Admin > Permissions switch shp_gate.apps.rcalc wins when it is set). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
-    FP+ and a $100 MGMT override it is $12,000, 40% of that $30,000 pool, and every number stays inside its tile."""
+    FP+ and a $100 MGMT override it is $12,000, and every number stays inside its tile.
+    Ethan removed the "Paid from MGMT pool" row (Dec 12 2026): it must not come back."""
     def open_as(gate, where):
         page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
         page.evaluate("(g) => { localStorage.setItem('shp_gate', g); localStorage.removeItem('fr_lastpos'); sessionStorage.clear(); }", gate)
@@ -1368,7 +1413,8 @@ def recruiter_override_only_for_evolution_admins_owners(page):
         if not r: return 'the Override Calculator did not open'
         if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)
         if ok and r['out']: return 'something sticks out of the Recruiter tiles for %s (%s)' % (gate, r['out'])   # (MGMT view: Duo upright had a 2px overhang before this)
-        if ok and ('$12,000' not in r['txt'] or '40%' not in r['txt']): return 'the recruiter override at 300 FP+ / 125 personal / $100 is not $12,000 (40% of the pool)'
+        if ok and '$12,000' not in r['txt']: return 'the recruiter override at 300 FP+ / 125 personal is not $12,000'
+        if ok and 'mgmt pool' in r['txt'].lower(): return 'the Paid from MGMT pool row is back on the Recruiter calculator (Ethan had it removed)'
         open_as(gate, '3-year-plan'); r = page.evaluate(js, '#sec-three-year-plan')
         if not r or not page.evaluate("() => !!document.querySelector('#sec-three-year-plan [data-name=\"Plan year\"]')"): return 'the 3 Year Plan did not open'
         if r['row'] != ok: return 'the 3 Year Plan Recruiter override row is %s for %s' % ('missing' if ok else 'shown', gate)

@@ -382,10 +382,18 @@ Without `whereSet` the page sends nothing. In Pulse, the rep's office or market 
 
 What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
 owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
-keys `cal calls forum doors rec`, feature keys like `fpx` = PreView and Bird's-eye view and `frsoon` = Fast Recruit's coming-soon sections, and page keys `fp_<page>` / `fr_<section>`, at most 24 characters), `scope` (`role:<role>` or
-`div:<division>`), `allowed` (boolean), `updated_at`, `updated_by` (server-set). No row = the default (on).
+keys `cal calls forum doors rec`, `ann` (announcements), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
+view, `fpsoc` / `frsoc` each app's Shareable content, `frsoon` Fast Recruit's coming-soon sections, `caladd` Add to calendar, `annpost`
+post announcements, `fmpost` post and comment, `fmdel` delete other people's posts and comments, `rcalc`; the old `fpx` still counts for
+`fppv` and `fpbe` until they have their own rows), and page keys `fp_<page>` / `fr_<section>`, at most 24 characters), `scope`
+(`role:<role>`, `div:<division>`, or `user:<person id>` = that one person's own setting, which wins over their rank and division),
+`allowed` (boolean), `updated_at`, `updated_by` (server-set). No row = the default (on, unless the feature's `off:` in FEATS says otherwise).
 
-- `perms()` → every row `{ feature, scope, allowed, updated_at, updated_by }`. Every signed-in person reads them (each device needs them).
+- `perms()` → every row `{ feature, scope, allowed, updated_at, updated_by }`: every role and division row, but `user:` rows only
+  the person's own (admins and owners: all).
+- The server checks the switches that guard writing (supabase.sql `shp_perm`): `fmpost` to post or comment, `fmdel` to delete
+  someone else's post or comment (Managers and up to start; everyone deletes their own), `ann` to read announcements and `annpost`
+  to post one (every rank but Rep to start). The Snowflake port needs the same checks on its own write calls.
 - `permSet(feature, scope, on)`: `on` true/false upserts the row; `null` deletes it (back to the default). **Owners only**,
   enforced on the server; reject anyone else with "Only owners can change permissions".
 

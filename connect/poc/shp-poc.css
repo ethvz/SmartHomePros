@@ -851,3 +851,31 @@ html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
 .pz-poff > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 16px; font-size: 14px; }
 .pz-poff > div + div { border-top: 1px solid rgba(255,255,255,.06); }   /* (table divider lines) */
 .pz-poff b { font-weight: 600; } .pz-poff span { color: rgba(255,255,255,.55); font-size: 13px; }
+/* Admin > People: a person's Permissions (permBox in shp-poc.js) and the key on a card with their own settings */
+.pz-pov { display: inline-flex; vertical-align: -3px; margin-left: 7px; color: rgb(var(--g)); }
+.pz-pov svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ppd { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 16px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(0,0,0,.2); text-align: left; cursor: pointer; }
+.pz-ppd > span { flex: 1; }
+.pz-ppd em { font-style: normal; font-size: 12px; font-weight: 600; color: rgb(var(--g)); }
+.pz-ppd svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ppd > svg:last-child { transition: transform .25s var(--ease); }
+.pz-ppd.on > svg:last-child { transform: rotate(180deg); }
+.pz-pbox { padding: 4px 2px 0; }
+.pz-psws { grid-template-columns: 1fr; }
+.pz-psw span small { display: block; margin-top: 2px; font-size: 12px; color: rgba(255,255,255,.55); }
+.pz-psw.pz-pmine span small { color: rgb(var(--g)); }
+.pz-psw.pz-pss { margin-left: 22px; font-size: 14px; background: rgba(0,0,0,.12); }
+.pz-ppg { display: flex; align-items: center; gap: 8px; margin-left: 22px; padding: 6px 14px; border: 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); background: none; cursor: pointer; text-align: left; }
+.pz-ppg svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.pz-ppg.on svg { transform: rotate(180deg); }
+/* Dashboard: an app turned off for this person is not there at all (no lock), and the other tiles close up */
+.cards > .card.pz-lock { display: none !important; }
+.cards.pz-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.cards.pz-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; }
+.cards.pz-n1 { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; }
+@media (max-width: 600px) {
+  .cards.pz-n3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .cards.pz-n3 > .card.pz-wide { grid-column: span 2; }
+}
+/* Permissions > Calendar > Add to calendar off: no subscribe button */
+html.shp-nocaladd .pz-sub-b { display: none !important; }
