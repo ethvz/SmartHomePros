@@ -76,17 +76,19 @@
   }
 
   /* ---------- changes ---------- */
+  /* each change goes to Insights too (nav/shpnav.js SHPTrack.door; in an app it reaches the app's own copy) */
+  function tr(k, by) { if (!by) return; try { if (window.SHPTrack && SHPTrack.door) SHPTrack.door(k, by); } catch (e) {} }
   function knock(k, by) {
     var d = day(), before = doors(d), n = (d.s[k] || 0) + by; if (n < 0) return false;
     if (n) d.s[k] = n; else delete d.s[k];
-    save(); var after = doors(d);
+    save(); var after = doors(d); tr('doors', after - before);
     if (by > 0 && before < goal(d, 'doors') && after >= goal(d, 'doors')) setTimeout(function () { toast('Door goal hit · ' + after + ' knocked'); }, 500);
     return true;
   }
   function count(id, by) {
     var d = day(), n = (MAN[id] ? d[id] || 0 : d.n[id] || 0) + by; if (n < 0) return false;
-    if (MAN[id]) { d[id] = n; save(); if (by > 0 && n === goal(d, id)) setTimeout(function () { toast((id === 'inst' ? 'Install' : 'Upgrade') + ' goal hit · ' + n + ' today'); }, 500); return true; }
-    if (n) d.n[id] = n; else delete d.n[id]; save(); return true;
+    if (MAN[id]) { d[id] = n; save(); tr(id, by); if (by > 0 && n === goal(d, id)) setTimeout(function () { toast((id === 'inst' ? 'Install' : 'Upgrade') + ' goal hit · ' + n + ' today'); }, 500); return true; }
+    if (n) d.n[id] = n; else delete d.n[id]; save(); tr('row', by); return true;
   }
   function label(id) { if (MAN[id]) return GNAME[id]; var r = D.rows.filter(function (x) { return x.id === id; })[0]; return r ? r.l : id; }
   function shortL(id) { if (MAN[id]) return GNAME[id]; if (SHORT[id]) return SHORT[id]; var l = label(id).split(' ')[0]; return l.length > 10 ? l.slice(0, 10) : l; }
@@ -159,9 +161,9 @@
       '<p class="dt-note">Tap the number to type it in. <button type="button" class="dt-gl" data-dt="goal:' + k + '">Goal ' + goal(d, k) + sv('pen') + '</button></p><button type="button" class="dt-done" data-dt="setok:' + k + '">Save</button></div>';
   }
   function setTo(k, n) {
-    n = Math.max(0, Math.min(999, Math.round(+n || 0))); var d = day();
+    n = Math.max(0, Math.min(999, Math.round(+n || 0))); var d = day(), was = k === 'doors' ? doors(d) : d[k] || 0;
     if (k === 'doors') { d.s = n ? { knocked: n } : {}; } else if (MAN[k]) d[k] = n;   /* (the count you set is the day's count) */
-    save();
+    save(); tr(k, (k === 'doors' ? doors(d) : d[k] || 0) - was);
   }
   function goalV(k) {
     var v = D.goals[k];

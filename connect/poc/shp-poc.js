@@ -671,13 +671,13 @@
     var R = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], days = +(ls('shpc_irng') || 7), X = null, KN = null, S = [], fresh = false;
     var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
     var IO = {}; try { IO = JSON.parse(ls('shpc_iord') || '{}') || {}; } catch (e) {}
-    var ALLX = {}, SOP = {};
+    var ALLX = {}, SOP = {}, DS = null, dcb = /^(doors|inst|upg)$/.test(ls('shpc_idcb') || '') ? ls('shpc_idcb') : 'doors';
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
     var body = $('.pz-ibody', box);
     function load() { body.innerHTML = '<div class="pz-load"></div>';
-      Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; })]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; fresh = true; draw(); },
+      Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; }), D.doorStats ? D.doorStats(days).then(null, function () { return null; }) : null]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; DS = Array.isArray(r[3]) ? r[3] : null; fresh = true; draw(); },
         function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
     var CI = 0;
     function card(t, html, cls, ico) { return '<div class="pz-icd' + (cls ? ' ' + cls : '') + '" style="--i:' + (CI++) + '"><div class="pz-ih">' + (ico ? '<span class="pz-ihi">' + ic(ico) + '</span>' : '') + '<span>' + t + '</span></div>' + html + '</div>'; }
@@ -711,12 +711,36 @@
     function flowRows(x) { var fm = {}; ((KN && KN.flow) || []).forEach(function (k) { fm[k] = { k: k, n: 0, u: 0 }; });
       (x.flow || []).forEach(function (r) { var o = fm[r.k] || (fm[r.k] = { k: r.k, n: 0, u: 0 }); o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); }); return Object.keys(fm).map(function (k) { return fm[k]; }); }
     function featRows(x) { var tm = {}; FEAT.forEach(function (k) { tm[k] = { k: k, n: 0, u: 0 }; });
-      (x.taps || []).forEach(function (r) { if (/^(signin|signup|perm|email|password|home|post|social-add)$/.test(r.k) || /^a2hs:/.test(r.k)) return; var k = /^cal:/.test(r.k) ? 'cal:*' : r.k, o = tm[k] || (tm[k] = { k: k, n: 0, u: 0 }); o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); });
+      (x.taps || []).forEach(function (r) { if (/^(signin|signup|perm|email|password|home|post|social-add)$/.test(r.k) || /^(a2hs|dc):/.test(r.k)) return; var k = /^cal:/.test(r.k) ? 'cal:*' : r.k, o = tm[k] || (tm[k] = { k: k, n: 0, u: 0 }); o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); });
       return Object.keys(tm).map(function (k) { return tm[k]; }); }
     function tlab(r) { return r.k === 'cal:*' ? 'Add to my calendar' : tapName(r.k); }
     function dts(t) { var d = new Date(t); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
     function md(s) { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
     function ago(t) { var m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : md(t); }
+    /* the Door counter (Ethan, Dec 11 2026): what reps logged (each person's own counter, D.doorStats -> shp_doors_insights) and
+       how the counter itself is used (nav/shpnav.js SHPTrack.door: 'dc:' taps, and opening it as the Dashboard place 'Door counter').
+       Without the per-person totals yet (database not updated), the team totals come from the logged changes instead. */
+    function dcTap(x, k) { var o = { n: 0, u: 0 }; (x.taps || []).forEach(function (r) { if (r.k === 'dc:' + k) { o.n += +r.n || 0; o.u = Math.max(o.u, +r.users || 0); } }); return o; }
+    function dcNet(x, k) { return Math.max(0, dcTap(x, k + '+').n - dcTap(x, k + '-').n); }
+    function doorsCard(x, P) {
+      var who = {}; P.forEach(function (r) { who[r.p.id] = r.p; });
+      var L = (DS || []).filter(function (r) { return who[r.u]; }).map(function (r) { return { p: who[r.u], doors: +r.doors || 0, inst: +r.inst || 0, upg: +r.upg || 0, days: +r.days || 0, last: r.last || '' }; });
+      var sum = function (k) { return L.reduce(function (a, r) { return a + r[k]; }, 0); };
+      var tDoors = DS ? sum('doors') : dcNet(x, 'doors'), tInst = DS ? sum('inst') : dcNet(x, 'inst'), tUpg = DS ? sum('upg') : dcNet(x, 'upg');
+      var lg = DS ? L.length : Math.max(dcTap(x, 'doors+').u, dcTap(x, 'inst+').u, dcTap(x, 'upg+').u, dcTap(x, 'row+').u);
+      var op = { n: 0, u: 0 }; (x.secs || []).forEach(function (r) { if (r.a === 'home' && r.k === 'Door counter') { op.n += +r.n || 0; op.u = Math.max(op.u, +r.users || 0); } });
+      var pill = dcTap(x, 'pill+'), via = dcTap(x, 'viapill+');
+      var use = [op.n ? 'Opened ' + pl(op.n, 'time', 'times') + ' by ' + pl(op.u, 'person', 'people') : 'Not opened as a card yet',
+        pill.n ? 'Minimized to the pill ' + pl(pill.n, 'time', 'times') : '', via.n ? pl(via.n, 'tap', 'taps') + ' on the pill' : ''].filter(Boolean).join(' · ');
+      var tiles = '<div class="pz-ins2 pz-idc4"><div class="ok"><b>' + tDoors + '</b><small>Doors knocked</small></div><div class="y"><b>' + tInst + '</b><small>Installs</small></div><div class="u"><b>' + tUpg + '</b><small>Upgrades</small></div><div><b>' + lg + '</b><small>' + (lg === 1 ? 'Person counting' : 'People counting') + '</small></div></div>';
+      var V = { doors: function (r) { return r.doors; }, inst: function (r) { return r.inst; }, upg: function (r) { return r.upg; } }, NM = { doors: ['door', 'doors'], inst: ['install', 'installs'], upg: ['upgrade', 'upgrades'] };
+      var LS = L.slice().sort(function (a, b) { return V[dcb](b) - V[dcb](a) || b.doors - a.doors || a.p.n.localeCompare(b.p.n); });
+      var list = !DS ? '<p class="pz-itip2">Each person’s totals show here after the next database update.</p>' : LS.length ? '<div class="pz-isub">' + seg('dcb', [['doors', 'Doors'], ['inst', 'Installs'], ['upg', 'Upgrades']], dcb, 'Rank by') + '</div>' +
+        ibars(LS.slice(0, ALLX.dc ? 200 : 10), V[dcb], function (r) { return r.p.n; }, function (r) {
+          return '<b>' + pl(V[dcb](r), NM[dcb][0], NM[dcb][1]) + '</b><small>' + ['doors', 'inst', 'upg'].filter(function (k) { return k !== dcb; }).map(function (k) { return pl(r[k], NM[k][0], NM[k][1]); }).concat([pl(r.days, 'day', 'days')]).join(' · ') + '</small>'; }, 'ppl') +
+        (LS.length > 10 ? '<button type="button" class="pz-imore" data-iall="dc">' + (ALLX.dc ? 'Show fewer' : 'Show all ' + LS.length) + ic(ALLX.dc ? 'up' : 'down') + '</button>' : '') : none('Nobody has logged doors in this range');
+      return card('Door counter', tiles + '<div class="pz-isub"><span class="pz-isum">' + use + '</span></div>' + list, 'wide', 'door');
+    }
     function rngName() { return R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase(); }
     function draw() {
       CI = 0;
@@ -787,12 +811,12 @@
       /* who keeps coming back */
       var RD = P.filter(function (r) { return r.rdays > 0; }).sort(function (a, b) { return b.rdays - a.rdays || rngOf(b) - rngOf(a); }).slice(0, 10);
       var back = days > 1 ? card('Most days active', RD.length ? ibars(RD, function (r) { return r.rdays; }, function (r) { return r.p.n; }, function (r) { return '<b>' + pl(r.rdays, 'day', 'days') + '</b><small>' + dur(rngOf(r)) + '</small>'; }, 'ppl', null, Math.min(days, 30)) : none(), '', 'cal') : '';
-      var FR = flowRows(x), FT = featRows(x);
+      var FR = flowRows(x), FT = featRows(x), dcard = doorsCard(x, P);
       body.innerHTML = kp +
         card('Active people per day', daily, 'wide', 'users') +
         card('Time by app', ibars(apps, function (a) { return a.ms; }, function (a) { return a.n; }, function (a) { return '<b>' + dur(a.ms) + '</b><small>' + pl(a.u, 'person', 'people') + ' · ' + pl(a.o, 'open', 'opens') + '</small>'; }), '', 'clock') +
         card('Most time · ' + rngName(), topP.length ? ibars(topP, rngOf, function (r) { return r.p.n; }, function (r) { return '<b>' + dur(rngOf(r)) + '</b><small>' + esc(r.p.teamName || '') + '</small>'; }, 'ppl') : none('No time logged in this range yet'), '', 'trophy') +
-        pages + soc + divs + back + newc +
+        dcard + pages + soc + divs + back + newc +
         card('Custom flow' + (FR.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FR.filter(function (r) { return !r.n; }).length + ' never added</em>' : ''),
           FR.length ? '<div class="pz-isub"><span class="pz-isum">Fast Recruit sections added to a Custom flow</span>' + ordBtn('fl') + '</div>' + rlist('fl', FR, function (r) { return r.n; }, flab, function (r) { return '<b>' + pl(r.n, 'add', 'adds') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'added', 'secs') : none(), '', 'plus') +
         card('Dashboard features' + (FT.filter(function (r) { return !r.n; }).length ? ' · <em class="pz-iz">' + FT.filter(function (r) { return !r.n; }).length + ' never tapped</em>' : ''),
@@ -859,6 +883,7 @@
       b = e.target.closest('[data-pga]'); if (b) { pga = b.dataset.pga; ls('shpc_pga', pga); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgl]'); if (b) { pgl = b.dataset.pgl; ls('shpc_pgl', pgl); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgb]'); if (b) { pgb = b.dataset.pgb; ls('shpc_pgb', pgb); draw(); return; }
+      b = e.target.closest('[data-dcb]'); if (b) { dcb = b.dataset.dcb; ls('shpc_idcb', dcb); draw(); return; }
       b = e.target.closest('[data-iord]'); if (b) { var k = b.dataset.iord; IO[k] = ord(k) === 'asc' ? 'desc' : 'asc'; ls('shpc_iord', JSON.stringify(IO)); draw(); return; }
       b = e.target.closest('[data-iall]'); if (b) { ALLX[b.dataset.iall] = !ALLX[b.dataset.iall]; draw(); return; }
       b = e.target.closest('[data-isoc]'); if (b) { SOP[b.dataset.isoc] = !SOP[b.dataset.isoc]; draw(); return; }
@@ -875,6 +900,9 @@
         rows.push([]); rows.push(['Every section: app', 'Section', 'Views', 'Minutes', 'People']);
         ['pitch', 'recruit'].forEach(function (a) { placeRows(X, a, 'sec').sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([APPN[a], r.k, r.n, m(r.ms), r.u]); }); });
         rows.push([]); rows.push(['Dashboard feature', 'Taps', 'People']); featRows(X).sort(function (p, q) { return q.n - p.n; }).forEach(function (r) { rows.push([tlab(r), r.n, r.u]); });
+        rows.push([]); rows.push(['Door counter: name', 'Division', 'Doors knocked', 'Installs', 'Upgrades', 'Days logged', 'Last day']);
+        var pw = {}; (X.people || []).forEach(function (r) { pw[r.p.id] = r.p; });
+        (DS || []).forEach(function (r) { var p = pw[r.u]; if (p) rows.push([p.n, p.teamName, +r.doors || 0, +r.inst || 0, +r.upg || 0, +r.days || 0, r.last || '']); });
         rows.push([]); rows.push(['Social post', 'Library', 'Shares', 'Saves', 'Caption copies', 'Who']);
         S.forEach(function (s) { rows.push([s.cap || s.k, s.lib === 'sell' ? 'Selling' : 'Recruiting', +s.shares || 0, +s.saves || 0, +s.copies || 0, (s.who || []).map(function (w) { return (w.name || '') + ' (' + w.n + ')'; }).join('; ')]); });
         rows.push([]); rows.push(['Crashes: app', 'Section', 'Crashes', 'People']); (X.crash || []).forEach(function (r) { rows.push([APPN[r.a] || r.a, r.k, r.n, r.users]); });

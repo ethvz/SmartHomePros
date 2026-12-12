@@ -720,6 +720,9 @@ html.lt .pz-fbpre { background: rgba(14,18,22,.06); color: rgba(14,18,22,.8); } 
 .pz-ins2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .pz-ins2 > div { padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.04); line-height: 1; } .pz-ins2 b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
 .pz-ins2 small { display: block; margin-top: 6px; font-size: 12.5px; color: rgba(255,255,255,.55); } .pz-ins2 .ok b { color: rgb(var(--g)); } .pz-ins2 .warn b { color: rgb(255,160,90); }
+/* the Door counter card: doors knocked, installs, upgrades and people counting in one row (two rows on a phone); installs lime as in the counter */
+.pz-idc4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pz-ins2 .y b { color: rgb(223,255,26); } html.lt .pz-ins2 .y b { color: rgb(110,130,0); }
+@media (max-width: 560px) { .pz-idc4 { grid-template-columns: 1fr 1fr; } }
 .pz-ivg { margin: 14px 0 8px; } .pz-iq > span.more { padding: 5px 12px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
 .pz-iq > span { animation: pzFade .4s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .pz-it::before, .pz-it.live::after, .pz-ibody.anim .pz-spk path, .pz-ibody.anim > .pz-icd, .pz-ibody.anim .pz-it, .pz-ibr, .pz-isr, .pz-isw, .pz-iq > span { animation: none !important; } }
