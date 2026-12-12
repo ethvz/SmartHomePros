@@ -85,7 +85,9 @@ owner and is never disabled.
 - `email`, `created_at` and `last_seen` are never written from the page. `last_seen` is set by the server from real use
   (see `track` and `events`).
 - A row that isn't yours, unless you are an owner: reject with `Not allowed`.
-- `avatar` is a `data:image/jpeg;base64,…` string under 150 KB.
+- `avatar` is a `data:image/jpeg;base64,…` string under 150 KB. A backend may send `avatar_v` (a short fingerprint of the photo,
+  `''` when there is none) in place of `avatar` in lists; the page then asks `people_avatars` (`id, avatar, avatar_v`) only for
+  photos it has not kept yet. Rows that carry `avatar` are used as they come.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
   It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
