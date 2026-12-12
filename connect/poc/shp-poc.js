@@ -1000,25 +1000,53 @@
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (map && mw.offsetWidth) { map.invalidateSize(false); paint(); } }) : null; if (ro) ro.observe(mw);
     return { draw: draw, show: function () { if (map) { map.invalidateSize(false); paint(); } } };
   }
-  /* ---------- Admin > Permissions (Ethan, 2026-12-12): what each role and each division sees, switched here so nobody needs a code
-     change. A grid of features (apps, Tools, Fast Pitch features: D.FEATS) by role or by division; a dot is on (green tick) or off (ring).
-     Admin and Owner are app powers, not sales ranks (Ethan 2026-12-12), so: someone sees a feature when their sales rank and their
-     division both have it on; anyone with Admin power follows the Admins column instead; Owners always see everything (no lock-outs; they
-     check with View as in Account settings). A switch on People still turns it off for one person. Owners change it, admins look. ---------- */
+  /* ---------- Admin > Permissions (Ethan, 2026-12-12): what each rank and each division sees, switched here so nobody needs a code
+     change. A grid of features (apps, Tools, Fast Pitch features, things made for one division or role: D.FEATS) by rank or by division;
+     a dot is on (green tick) or off (ring). Fast Pitch and Fast Recruit open into their own pages (the drop-down: D.FP_PAGES, Fast
+     Recruit's sections from recruit/proto.json). Admin and Owner are app powers, not sales ranks, so: someone sees a feature when their
+     sales rank and their division both have it on; anyone with Admin power follows the Admins column instead; Owners always see
+     everything (no lock-outs; they check with View as in Account settings). A switch on People still turns it off for one person.
+     Under the grid: what was made for one division or role, and everything switched off right now. Owners change it, admins look. ---------- */
   function permView(box, st) {
-    var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {};
-    var RK = D.ROLE_ORDER.filter(function (k) { return k !== 'owner'; }), G = [];
+    var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {}, open = {}, FR = null;
+    var RK = D.RANKS.concat(['admin']), G = [];
     D.FEATS.forEach(function (f) { if (G.indexOf(f.g) < 0) G.push(f.g); });
+    try { open = JSON.parse(ls('shpc_pex') || '{}') || {}; } catch (e) {}
     box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By rank</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
-      '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p>';
-    var grid = $('.pz-pgrid', box), note = $('.pz-pnote', box);
+      '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p><div class="pz-preg"></div>';
+    var grid = $('.pz-pgrid', box), note = $('.pz-pnote', box), reg = $('.pz-preg', box);
+    /* Fast Recruit's pages: its sections, page by page, from the same list its menus use (titles and single-page boards left out) */
+    fetch('recruit/proto.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (P) {
+      FR = []; Object.keys(P.boards || {}).forEach(function (fn) { var S = (P.boards[fn].sections || []).filter(function (x) { return x.sid; }); if (S.length < 2) return;
+        FR.push({ n: S[0].name, l: S.slice(1).map(function (x) { return { k: D.pageKey('recruit', x.sid), n: x.name, soon: !!x.ph }; }) }); });
+      draw();
+    }, function () { FR = []; draw(); });
     function cols() { return by === 'role' ? RK.map(function (k) { return { s: 'role:' + k, n: k === 'admin' ? 'Admins' : D.ROLES[k].s || D.ROLES[k].n, pw: k === 'admin' }; }) : D.TEAMS.map(function (t) { return { s: 'div:' + t.id, n: t.n }; }); }
+    function rankName(k) { return k === 'admin' ? 'Admins' : D.ROLES[k].n + 's'; }
     /* where a feature is off in the other view, so both can be tracked from either */
     function elsewhere(f, R) {
       var o = by === 'role' ? D.TEAMS.filter(function (t) { return !D.permOn(R, f, 'div:' + t.id); }).map(function (t) { return t.n; })
-        : RK.filter(function (k) { return !D.permOn(R, f, 'role:' + k); }).map(function (k) { return D.ROLES[k].n + 's'; });
+        : RK.filter(function (k) { return !D.permOn(R, f, 'role:' + k); }).map(rankName);
       return o.length ? 'Off for ' + o.join(', ') : '';
     }
+    /* who has it now, in words: "Admins only", "Evolution · all ranks and admins" */
+    function onFor(f, R) {
+      var rk = D.RANKS.filter(function (k) { return D.permOn(R, f, 'role:' + k); }), ad = D.permOn(R, f, 'role:admin'),
+        dv = D.TEAMS.filter(function (t) { return D.permOn(R, f, 'div:' + t.id); });
+      if (!rk.length || !dv.length) return ad ? 'Admins only' : 'Owners only';
+      var r = rk.length === D.RANKS.length ? 'all ranks' : rk.map(rankName).join(', '), d = dv.length === D.TEAMS.length ? 'every division' : dv.map(function (t) { return t.n; }).join(', ');
+      return d + ' · ' + r + (ad ? ' and admins' : ' · not admins');
+    }
+    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
+      (FR || []).forEach(function (b) { b.l.forEach(function (x) { o[x.k] = 'Fast Recruit › ' + b.n + ' › ' + x.n; }); }); return o; }
+    function row(f, C, R, cls, lead) {
+      var ew = elsewhere(f.k, R);
+      return '<div class="pz-pf' + (cls ? ' ' + cls : '') + '">' + (lead || '') + '<b>' + esc(f.n) + (f.soon ? '<em class="pz-psoon">Soon</em>' : '') + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
+        var on = D.permOn(R, f.k, c.s);
+        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+      }).join('');
+    }
+    function sub(t) { return '<div class="pz-psg">' + esc(t) + '</div>'; }
     function draw() {
       var R = D.permRules(), C = cols(), h = '';
       $$('[data-pby]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.pby === by)); });
@@ -1027,24 +1055,35 @@
       G.forEach(function (g) {
         h += '<div class="pz-pg">' + esc(g) + '</div>';
         D.FEATS.filter(function (f) { return f.g === g; }).forEach(function (f) {
-          var ew = elsewhere(f.k, R);
-          h += '<div class="pz-pf"><b>' + esc(f.n) + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
-            var on = D.permOn(R, f.k, c.s);
-            return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
-          }).join('');
+          var pages = f.k === 'pitch' || f.k === 'recruit', ex = pages && open[f.k];
+          h += row(f, C, R, pages ? 'pz-pex' : '', pages ? '<button type="button" class="pz-pdd' + (ex ? ' on' : '') + '" data-pex="' + f.k + '" aria-expanded="' + !!ex + '" aria-label="' + esc(f.n) + ' pages">' + ic('down') + '</button>' : '');
+          if (!ex) return;
+          if (f.k === 'pitch') D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); });
+          else if (!FR) h += sub('Loading pages…');
+          else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); });
         });
       });
       grid.innerHTML = h;
       var W = D.permWho(), last = null;
       Object.keys(W).forEach(function (k) { var w = W[k]; if (w && w.at && (!last || w.at > last.at)) last = w; });
       var who = last && last.by ? st.rows.filter(function (r) { return r.p.id === last.by; })[0] : null;
-      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. ' : 'Only owners change these. ') +
+      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. Tap the arrow beside Fast Pitch or Fast Recruit for their pages. ' : 'Only owners change these. ') +
         'Someone sees a feature when their sales rank and their division both have it on. Admin and Owner are app powers on top of a rank: admins follow the Admins column in every division, owners always see everything. A switch on People still turns it off for one person' +
         (ME.canView ? '. To check, use View as in Account settings' : '') + '.' +
         (last ? '<br>Last change ' + esc(when(Date.parse(last.at), true)) + (who ? ' by ' + esc(who.p.n) : '') + '.' : '');
+      /* tracking: what was made for one division or role (and who has it now), then every switch that is off right now */
+      var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {};
+      Object.keys(R).forEach(function (k) { if (R[k] === false) { var p = k.split('|'); (offs[p[0]] = offs[p[0]] || []).push(p[1]); } });
+      D.FEATS.forEach(function (f) { (f.off || []).forEach(function (s) { if (!(f.k + '|' + s in R)) (offs[f.k] = offs[f.k] || []).push(s); }); });
+      var scName = function (s) { var p = s.split(':'); return p[0] === 'div' ? D.DIVS[p[1]] || p[1] : rankName(p[1]); };
+      reg.innerHTML = '<div class="pz-lb">Made for a division or role</div><div class="pz-pmade">' + mine.map(function (f) {
+          return '<div class="pz-pmi"><b>' + esc(f.n) + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b><span>' + esc(D.APPS[f.app] || '') + ' · made for ' + esc(f.for) + '</span><small>Now: ' + esc(onFor(f.k, R)) + '</small></div>'; }).join('') + '</div>' +
+        '<div class="pz-lb">Off right now</div>' + (Object.keys(offs).length ? '<div class="pz-poff">' + Object.keys(offs).map(function (k) {
+          return '<div><b>' + esc(N[k] || k) + '</b><span>Off for ' + esc(offs[k].map(scName).join(', ')) + '</span></div>'; }).join('') + '</div>' : '<p class="pz-note">Everything is on for everyone.</p>');
     }
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pby]'); if (b) { by = b.dataset.pby; ls('shpc_pby', by); draw(); return; }
+      var x = e.target.closest('[data-pex]'); if (x) { open[x.dataset.pex] = !open[x.dataset.pex]; ls('shpc_pex', JSON.stringify(open)); draw(); return; }
       var c = e.target.closest('button.pz-pc'); if (!c || c.disabled || !OWN) return;
       var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
       busy[k] = 1; c.classList.toggle('on', on); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));

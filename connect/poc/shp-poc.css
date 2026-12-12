@@ -830,3 +830,24 @@ html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
 .pz-ph small { display: block; margin-bottom: 2px; font-size: 9.5px; letter-spacing: .06em; color: rgba(255,255,255,.35); }
 .pz-ph.pz-ppw { flex-direction: column; align-items: center; justify-content: flex-end; }
 .pz-ppw { margin-left: 10px; border-left: 1px solid rgba(255,255,255,.1); }   /* (Admins: an app power, set apart from the sales ranks by a table divider line) */
+/* Permissions: the drop-down under Fast Pitch / Fast Recruit (their pages), and the tracking lists under the grid */
+.pz-pf.pz-pex { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; align-content: center; column-gap: 8px; padding-left: 8px; }
+.pz-pf.pz-pex small { flex-basis: 100%; padding-left: 40px; }
+.pz-pdd { flex: none; position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.pz-pdd::before { content: ''; position: absolute; inset: -8px; }
+.pz-pdd svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease, ease); }
+.pz-pdd.on svg { transform: rotate(180deg); }
+.pz-pdd.on { background: rgba(var(--g, 5,229,175), .22); color: rgb(var(--g, 5,229,175)); }
+.pz-pf.pz-psub { padding-left: 40px; min-height: 42px; } .pz-pf.pz-psub b { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); }
+.pz-pcw.pz-psub { min-height: 42px; } .pz-pcw.pz-psub .pz-pc { width: 28px; height: 28px; } .pz-pcw.pz-psub .pz-pc svg { width: 16px; height: 16px; }
+.pz-psg { grid-column: 1 / -1; position: sticky; left: 0; padding: 10px 16px 2px 40px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.5); }
+.pz-psoon { margin-left: 8px; padding: 2px 7px; border-radius: 8px; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; color: rgb(var(--y, 223,255,26)); background: rgba(var(--y, 223,255,26), .12); }
+.pz-preg { margin-top: 18px; } .pz-preg .pz-lb { margin-top: 16px; }
+.pz-pmade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.pz-pmi { padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.05); line-height: 1.3; }
+.pz-pmi b { display: block; font-size: 15px; font-weight: 600; } .pz-pmi span { display: block; margin-top: 4px; font-size: 13px; color: rgba(255,255,255,.6); }
+.pz-pmi small { display: block; margin-top: 6px; font-size: 12.5px; color: rgb(var(--g, 5,229,175)); }
+.pz-poff { border-radius: 18px; background: rgba(255,255,255,.05); padding: 4px 0; }
+.pz-poff > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 16px; font-size: 14px; }
+.pz-poff > div + div { border-top: 1px solid rgba(255,255,255,.06); }   /* (table divider lines) */
+.pz-poff b { font-weight: 600; } .pz-poff span { color: rgba(255,255,255,.55); font-size: 13px; }
