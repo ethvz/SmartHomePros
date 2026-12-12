@@ -260,7 +260,7 @@ html.lt .wov .dt-grab i { background: rgba(0, 0, 0, .22); }
 .wov[data-k="doors"] .x:active { background: none; opacity: .6; }
 html.lt .dt-full .dt-min svg, html.lt .dt-full .dt-tuck svg { stroke: rgb(14, 18, 22); }
 /* the resize arc, along the card's bottom right corner */
-.wov .dt-rsz { position: absolute; z-index: 2; right: 0; bottom: 0; width: 40px; height: 40px; cursor: nwse-resize; touch-action: none; }
+.wov .dt-rsz { position: absolute; z-index: 2; right: 0; bottom: 0; width: 40px; height: 40px; cursor: pointer; touch-action: none; }
 .wov .dt-rsz svg { position: absolute; right: 5px; bottom: 5px; width: 24px; height: 24px; fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 3.2; stroke-linecap: round; transition: stroke .15s; }
 .wov .dt-sizing .dt-rsz svg { stroke: rgb(5, 229, 175); }
 html.lt .wov .dt-rsz svg { stroke: rgba(0, 0, 0, .3); }
