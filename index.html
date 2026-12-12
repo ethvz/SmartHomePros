@@ -556,6 +556,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
+.annx .wnp .grp + .grp { margin-top: 12px; }   /* (one card per day: connect/poc/shp-poc.js paintWn) */
 .annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
@@ -2161,7 +2162,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=4430ded1">
+<link rel="stylesheet" href="nav/shpnav.css?v=2ac6a215">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=39">
 </head>
 <body>
@@ -3588,16 +3589,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=7" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=76" defer></script>
-<script src="connect/poc/shp-data.js?v=47" defer></script>
-<script src="connect/poc/shp-poc.js?v=68" defer></script>
+<script src="connect/whatsnew.js?v=77" defer></script>
+<script src="connect/poc/shp-data.js?v=48" defer></script>
+<script src="connect/poc/shp-poc.js?v=69" defer></script>
 <script src="connect/forum.js?v=10" defer></script>
-<script src="connect/push.js?v=1" defer></script>
+<script src="connect/push.js?v=2" defer></script>
 <script src="connect/doors.js?v=16" defer></script>
 <script src="connect/rec.js?v=1" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=4430ded1" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=2ac6a215" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

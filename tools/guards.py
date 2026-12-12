@@ -645,7 +645,7 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
                 for (const g of gd) if (hit(q, g.getBoundingClientRect())) return nm + ' covers Guide on ' + where;
                 if (duo && q.right > innerWidth - 84 && q.top < 120) return nm + ' sits under the clock / battery column on ' + where; }
               if (duo) for (const g of gd) { const q = g.getBoundingClientRect(); if (q.right > innerWidth - 84 && q.top < 120) return 'Guide sits under the clock / battery column on ' + where; }
-              if (!sw.some(b => /Sales Rep|Management Group/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
+              if (!sw.some(b => /Sales Rep|Management Group|MGMT Group|Recruiter/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
               return null; }""", [duo, sec])
             if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None

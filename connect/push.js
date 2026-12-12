@@ -1,5 +1,6 @@
 /* Smart Home Pros: push notifications on this device (Forum answers, replies, upvotes, new posts (opt-in) and, for managers and up,
-   reports), on the lock screen even with the app closed.
+   reports; and a What's new summary at 7 AM in the device's time zone when there is something new), on the lock screen even with
+   the app closed.
    On by default: once permission is given, the device subscribes by itself on every Dashboard visit. iOS only asks for permission
    after a tap, so the Dashboard offers it once (shp-poc.js, "Turn on notifications"); Settings > Forum notifications has the switch.
    iPhone / iPad: iOS 16.4+ and only the Home Screen app (Safari tabs can't get pushes).
@@ -38,7 +39,8 @@
   /* send this device's subscription for whoever is signed in now (also moves it to them after an account switch) */
   function save(sub) { var j = sub.toJSON ? sub.toJSON() : {}, k = j.keys || {};
     if (!k.p256dh && sub.getKey) { k.p256dh = b64(sub.getKey('p256dh')); k.auth = b64(sub.getKey('auth')); }
-    return D().pushSave({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, ua: navigator.userAgent.slice(0, 300) }).then(function () { return 'on'; }); }
+    return D().pushSave({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, ua: navigator.userAgent.slice(0, 300), tz: tz() }).then(function () { return 'on'; }); }
+  function tz() { try { return (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 64); } catch (e) { return ''; } }   /* (the What's new summary comes at 7 AM here) */
   function subscribe(r) { return key().then(function (k) { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k) }); }); }
   /* a subscription made with an older key won't work with the current one: start over */
   function fresh(r, sub) {
@@ -88,19 +90,21 @@
   /* the one-time offer: only in the installed (Home Screen) app, permission not asked yet, not turned off here, never offered on this device */
   function offer() { return signedIn() && API && SA && HOST && perm() === 'default' && wanted() && !ls('shpc_pushask'); }
 
-  /* a tap on a notification while the Dashboard is open (sw.js notificationclick), or arriving with ?fpost=<id> / ?fgo=reports */
-  function go(post, kind) {
+  /* a tap on a notification while the Dashboard is open (sw.js notificationclick), or arriving with ?fpost=<id> / ?fgo=reports /
+     ?wngo=<place> (the morning What's new summary: the one new entry's place, or 'shp:wn' = Notifications > What's new) */
+  function go(post, kind, to) {
     var t0 = Date.now(), tick = function () {
       if (Date.now() - t0 > 9000) return;
-      if (!window.shpcForum || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
-      try { if (kind === 'report' && window.shpcGo) shpcGo('shp:reports'); else shpcForum.open(post || undefined); } catch (e) {}
+      if ((kind === 'wn' ? !window.shpcGo : !window.shpcForum) || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
+      try { if (kind === 'wn') shpcGo(/^(pitch|recruit|shp):[\w\/-]*$/.test(to || '') ? to : 'shp:wn'); else if (kind === 'report' && window.shpcGo) shpcGo('shp:reports'); else shpcForum.open(post || undefined); } catch (e) {}
     };
     tick();
   }
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.shp === 'push') go(+d.post || 0, d.kind || ''); });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.shp === 'push') go(+d.post || 0, d.kind || '', d.go || ''); });
   (function arrive() {
-    var q = location.search, p = /[?&]fpost=(\d+)/.exec(q), g = /[?&]fgo=reports\b/.test(q); if (!p && !g) return;
-    try { var u = new URL(location.href); u.searchParams.delete('fpost'); u.searchParams.delete('fgo'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {}
+    var q = location.search, p = /[?&]fpost=(\d+)/.exec(q), g = /[?&]fgo=reports\b/.test(q), w = /[?&]wngo=([^&#]*)/.exec(q); if (!p && !g && !w) return;
+    try { var u = new URL(location.href); u.searchParams.delete('fpost'); u.searchParams.delete('fgo'); u.searchParams.delete('wngo'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(&|$)/g, '$1') + u.hash); } catch (e) {}
+    if (w) { var to = ''; try { to = decodeURIComponent(w[1]); } catch (e) {} return go(0, 'wn', to); }
     go(p ? +p[1] : 0, g ? 'report' : '');
   })();
 
