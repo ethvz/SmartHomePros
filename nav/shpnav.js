@@ -69,7 +69,11 @@
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
       if (window.__shpGateLog) try { window.__shpGateLog((e.target === window ? '' : 'vv-') + e.type + ' @gate back' + back); } catch (x) {}   /* (temporary return check, below) */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) hold(true); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) hold(true, back === 2); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      /* (Dec 12, return check reports 46-48: iPadOS sends the snapshot turn's orientationchange BEFORE the window changes size, so
+         it got past the check below; Fast Pitch then re-fit 250 ms later, often while away, and came back with the upright body height:
+         a quick blink of the side bar. On an iPad Home Screen app every orientationchange is held like a turn; settle passes on a real one.) */
+      if (IPADSA && e.type === 'orientationchange') { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; hold(true, true); clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
