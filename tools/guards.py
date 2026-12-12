@@ -428,6 +428,26 @@ def highlights_headlines_same_spot_and_clear(page):
     return '; '.join(out) or None
 
 
+@guard('ipad ipad-portrait iphone duo')
+def highlights_tiles_never_move(page):
+    """2026-12-11: on some products the Highlights tiles moved down when a headline or subtitle wrapped to an extra line (Ethan's
+    screen recording). The tiles start at the same spot for every highlight of every product, and no headline reaches into them."""
+    pitch(page, 'home', 3000); tops = {}; out = []
+    for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
+        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec'), seen = new Set();
+          for (const b of [...L.querySelectorAll('button')]) { b.click(); await new Promise(r => setTimeout(r, 450));
+            const h = s.querySelector('#thfS') || s.querySelector('.dbm-h,h2'), g = document.createRange(); g.selectNodeContents(h);
+            const hb = g.getBoundingClientRect().bottom, t = L.getBoundingClientRect().top;
+            if (hb > t + 1) return b.textContent.trim() + ': the headline reaches into the tiles'; seen.add(Math.round(t)); }
+          return [...seen]; }""", lst)
+        if isinstance(r, str): out.append(where + ' ' + r); continue
+        if max(r) - min(r) > 2: out.append(f'{where} tiles move between highlights ({min(r)} to {max(r)})')
+        tops[where] = r[0]
+    if tops and max(tops.values()) - min(tops.values()) > 2: out.append('the tiles start at different heights on different products: ' + ', '.join(f'{k} {v}' for k, v in tops.items()))
+    return '; '.join(out) or None
+
+
 @guard('ipad ipad-portrait iphone')
 def highlights_enlarge_only_on_video_phones(page):
     """2026-12-11: the enlarge button sat on the Thermostat's still phone picture, half off the phone's screen. It shows only on phones

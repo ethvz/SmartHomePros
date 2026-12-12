@@ -6604,8 +6604,9 @@ window.ICM=(()=>{ const M=[ // [icon, label, headline, line, photo (assets/…),
     const sc=w/(port?504:1152), ins=port?[6,10,23,9]:[3,5,7,4], cp=`inset(${ins.map(v=>(v*sc).toFixed(1)+'px').join(' ')} round ${(85*sc).toFixed(1)}px)`; ph.querySelectorAll('video').forEach(v=>{ v.style.clipPath=cp; v.style.webkitClipPath=cp; });
     let cl=pl+w/2-120; if(sec.classList.contains('solo')) cl=lr+30; card.style.left=cl.toFixed(1)+'px'; card.style.width=Math.max(600,right0-cl).toFixed(1)+'px';
     /* product renders: centered over the phone with the base tucked behind its top edge (upright phone: beside it) */
-    card.querySelectorAll('img.rnd').forEach(im=>{ let x,y,bw,bh; if(port){ x=pl+w-70; y=110; bw=Math.min(560,right0-x-10); bh=720; } else if(im.dataset.im==='icm/fov'){ bh=(ptop-24)/.47; bw=bh/.676; x=pl+w/2-bw/2; y=24; } else { bh=ptop+70-24; bw=w*.72; x=pl+w/2-bw/2; y=24; }
-      Object.assign(im.style,{left:(x-cl).toFixed(1)+'px',top:y+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px',right:'auto',bottom:'auto'}); im.classList.toggle('pt',port); });
+    const ipp=document.documentElement.classList.contains('ipp');
+    card.querySelectorAll('img.rnd').forEach(im=>{ let x,y,bw,bh; if(port){ x=pl+w-70; y=110; bw=Math.min(560,right0-x-10); bh=720; } else if(ipp&&im.dataset.im!=='icm/fov'){ /* iPad upright (Ethan 2026-12-11): on the right, its base behind the phone, hanging a little off the right edge, sitting higher */ const hb=S.H?(S.H.getBoundingClientRect().bottom-sr.top)/k:60; y=Math.max(-60,hb+24); bh=Math.max(300,ptop+170-y); bw=Math.min(w*.62,bh*.95); const cw=Math.min(bw,bh*((im.naturalWidth/im.naturalHeight)||.7)); x=(innerWidth-sr.left)/k+cw*.14-bw+cl-(card.getBoundingClientRect().left-sr.left)/k; y-=(card.getBoundingClientRect().top-sr.top)/k+(parseFloat(getComputedStyle(card).paddingTop)||0); }   /* (top is measured from the card's own top) */ else if(im.dataset.im==='icm/fov'){ bh=(ptop-24)/.47; bw=bh/.676; x=pl+w/2-bw/2; y=24; } else { bh=ptop+70-24; bw=w*.72; x=pl+w/2-bw/2; y=24; }
+      Object.assign(im.style,{left:(x-cl).toFixed(1)+'px',top:y+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px',right:'auto',bottom:'auto'}); im.classList.toggle('pt',port); im.classList.toggle('ipr',ipp&&!port&&im.dataset.im!=='icm/fov'); });
     if(sec.classList.contains('solo')){ const lft=(L.getBoundingClientRect().left-sr.left)/k+18; cap.style.left=lft.toFixed(1)+'px'; cap.style.top=(lb?((lb.bottom-sr.top)/k+26):800).toFixed(1)+'px'; }
     else { cap.style.left=(sec.closest('#stage.phl')?Math.max(pl,lr+24):pl).toFixed(1)+'px';   /* iPhone on its side: the storage caption starts right of the tiles */ cap.style.top=Math.max(20,(parseFloat(ph.style.top)||372)-24-cap.offsetHeight).toFixed(1)+'px'; } };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-icm]'); if(!b||!S) return; m=+b.dataset.icm; render(); });
@@ -7683,12 +7684,27 @@ html #stage :is(#ocmCard,#icmCard,#dbmCard)>img,html #stage #thfM>img:not(.cut),
   -webkit-mask-composite:source-in!important;mask-composite:intersect!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
 /* the Thermostat's cut-out pictures keep their real edges; only the phone that the picture itself cuts off on the right fades out there */
 html #stage #thfM>img.cut[data-k=a_ctrl2]{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important;mask-image:linear-gradient(90deg,#000 88%,transparent 99%)!important}
+/* iPad landscape: the Weather Resistant photo runs to the top, right and bottom edges of the screen; only its left side fades (the card's
+   own left mask). Ethan 2026-12-11 */
+html:not(.pp):not(.ipp) #stage:not(.phl) #ocmCard>img.bleedim{-webkit-mask-image:none!important;mask-image:none!important;margin:0!important;top:0!important;bottom:auto!important;height:calc(100% + 140px)!important}
+html.ipp #stage #prScroll .icm #icmCard img.rnd.ipr{object-position:100% 100%!important;translate:none!important;scale:none!important}   /* (not the saved landscape nudges) */
+/* Highlights tiles never move when a headline or subtitle wraps to another line (Ethan 2026-12-11): the heading block has one fixed
+   height, the same on every product, so the tiles start at the same spot (iPad landscape, Duo, iPhone sideways; upright already is) */
+html:not(.pp):not(.ipp) #stage:not(.phl) .dbm-col:has(.dbm-list){gap:22px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) .dbm-col:has(.dbm-list) .dbm-h{height:180px!important;min-height:0!important;flex:none!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) h2{height:85px!important;flex:none}
+html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) .sub{height:77px!important;min-height:0!important;margin:14px 0 26px!important;flex:none}
+#stage.phl .dbm-col:has(.dbm-list){gap:12px!important}
+#stage.phl .dbm-col:has(.dbm-list) .dbm-h{height:178px!important;min-height:0!important;flex:none!important}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) h2{height:85px!important;flex:none}
+#stage.phl #thScroll .thc .thc-col:has(#thfL) .sub{height:74px!important;min-height:0!important;margin:12px 0 18px!important;flex:none}
 /* the cards' side fades are masks, and a mask also cuts whatever pokes out of the card's box: grow the box 140px upward (children
    moved back down) so a picture that reaches above it is no longer cut in a straight line under the top row */
 html #stage :is(#ocmCard,#icmCard){margin-top:-140px!important;padding-top:140px!important;box-sizing:content-box!important;--hlfl:1}   /* --hlfl: pictures fade out at the card bottom (#hlzJs) */
 html #stage :is(#ocmCard,#icmCard)>*{margin-top:140px!important}
 /* upright Indoor Camera: the pictures fade out at the card's bottom (above the phone and tiles) instead of a straight cut (#hlzJs hlFade, --hlfl) */
 html:is(.pp,.ipp) #stage #prScroll .icm #icmCard{overflow:visible!important;--hlfl:1}
+html.ipp #stage #prScroll .icm:not(.solo) #icmCard:has(img.rnd.ipr.on){--hlfl:0}   /* the camera sits on the right, its base hidden behind the phone */
 /* landscape: the Thermostat headline lines up with the camera pages' (same left edge) */
 html:not(.pp):not(.ipp) #stage:not(.phl) #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:15px!important}
 html.ipp #stage #thScroll .thc .thc-col:has(#thfL) :is(h2,.sub){left:18px!important}
@@ -7987,7 +8003,7 @@ addEventListener('resize',function(){ if(cur){ setTimeout(fit,300); setTimeout(f
 /* soft edges: where a 'contain' picture really sits inside its box, so the fade lands on the picture's own edges */
 var FADE='#ocmCard>img,#icmCard>img,#dbmCard>img,#thfM>img:not(.cut),#thfM .thm>img:not(.thm-estar),#thfM .thm>video';
 function pc(v,i){ var a=(v||'50% 50%').split(' '); var x=a[i]||a[0]; return x.indexOf('%')>0?parseFloat(x)/100:(x==='left'||x==='top'?0:x==='right'||x==='bottom'?1:.5); }
-function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ var w=im.offsetWidth,h=im.offsetHeight,nw=im.naturalWidth||im.videoWidth,nh=im.naturalHeight||im.videoHeight; if(!w||!h||!nw||!nh) return;
+function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.classList.contains('bleedim')&&!document.querySelector('html.pp,html.ipp,#stage.phl')) return; var w=im.offsetWidth,h=im.offsetHeight,nw=im.naturalWidth||im.videoWidth,nh=im.naturalHeight||im.videoHeight; if(!w||!h||!nw||!nh) return;
   var cs=getComputedStyle(im), f=cs.objectFit, cw=w, ch=h, sc;
   if(f==='none'){ cw=nw; ch=nh; }
   var pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0, pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0, iw=w-pl-pr, ih=h-pt-pb;
