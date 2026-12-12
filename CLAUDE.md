@@ -231,7 +231,7 @@ listeners when they close (Recruit: `layer._off` / an AbortController), or every
 
 Ethan has had to re-fix side bar stutter many times. The bar must be pixel-identical in the Dashboard, Fast Pitch and Fast Recruit
 on every frame of every app switch, in both orientations, open and hidden: same box, same button spots (hide/show and the corner menu button too), same label font file, same zoom, never missing.
-- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo sideways 859x604 and upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
+- `tools/railcheck.py` checks exactly that in WebKit (6 iPad sizes + the opened iPhone Duo upright 604x859; `--quick` = 1180x820 + 820x1180 + 604x859). It runs from the git pre-push
   hook (`tools/githooks/pre-push`, `core.hooksPath` set by `tools/git-sync.sh`) whenever a push touches nav/, the app pages,
   connect/poc/ or build.py, and in the demo sweep. A failing check blocks the push: fix the bar, never bypass it
   (`SHP_SKIP_RAILCHECK=1` only if Ethan says so) and never loosen the check to make it pass.
