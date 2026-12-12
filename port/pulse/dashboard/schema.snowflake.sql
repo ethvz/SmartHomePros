@@ -24,14 +24,15 @@ CREATE HYBRID TABLE IF NOT EXISTS profiles (
   watch       VARIANT,                                  -- [profile id, ...]
   avatar      VARCHAR(160000) NOT NULL DEFAULT '',      -- data:image/jpeg;base64,... (under 150 KB)
   created_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
-  last_seen   TIMESTAMP_TZ
+  last_seen   TIMESTAMP_TZ,
+  reports_to  VARCHAR(64)                               -- profile id of this person's direct leader, from Vivint's org chart (supervisor); null = none
 );
 
 -- Vivint job title (or job code) -> this app's role. Drafted by Coco from the titles in Pulse, confirmed by Ethan.
 -- Titles not listed count as 'rep'. Admin and owner are never given by title (only by an owner, in role_override).
 CREATE HYBRID TABLE IF NOT EXISTS role_map (
   vivint_title VARCHAR(200) PRIMARY KEY,
-  role         VARCHAR(10) NOT NULL                     -- rep | manager
+  role         VARCHAR(10) NOT NULL                     -- rep | manager | regional | partner
 );
 
 CREATE HYBRID TABLE IF NOT EXISTS announcements (

@@ -145,6 +145,32 @@ def one_3d_scene_at_a_time(page):
     return None
 
 
+@guard('ipad iphone')
+def the_3d_home_uses_compressed_textures(page):
+    """2026-12-12 (crash report #37): iPhones still ran out of memory about a minute into the 3D Home on v449. The house's
+    lightmaps, floor/roof/grass pictures and furniture now load as compressed GPU textures (KTX2, pitch/assets/tour/ktx.jpg and
+    the k/ entries in house.jpg), which take about a third less memory. They must keep loading compressed, with no loader errors."""
+    errs = []
+    page.on('console', lambda m: errs.append(m.text) if m.type in ('error', 'warning') and ('ktx' in m.text.lower() or 'RGBA32' in m.text) else None)
+    page.on('pageerror', lambda e: errs.append(str(e)))
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, seen = new Set(); let c = 0, lm = 0;
+      T.scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) for (const k in m) { const t = m[k];
+        if (t && t.isCompressedTexture && !seen.has(t)) { seen.add(t); c++; if ((t.userData.ktx || '').startsWith('bake/')) lm++; } } });
+      return { c, lm }; }""")
+    if r['c'] < 30: return f"only {r['c']} compressed textures in the 3D Home (expected 40+): the KTX2 pictures did not load"
+    if r['lm'] < 3: return f"only {r['lm']} of the 3 lightmaps loaded compressed"
+    bad = [e for e in errs if 'ktx' in e.lower() or 'RGBA32' in e]
+    return ('3D Home texture loader: ' + bad[0][:150]) if bad else None
+
+
 @guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw

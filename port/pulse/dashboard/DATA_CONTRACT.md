@@ -13,9 +13,15 @@ e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 | role | level | in short |
 |---|---|---|
 | `rep` | 0 | every new person |
-| `manager` | 1 | looks after the reps of their own division |
+| `manager` | 1 | leads reps |
+| `regional` | 1 | leads managers |
+| `partner` | 1 | leads regionals |
 | `admin` | 2 | sees and manages everyone |
 | `owner` | 3 | admin + changes people's role, apps and access |
+
+Seniority: rep < manager < regional < partner < admin < owner. "Level" is what the role may do: manager, regional and
+partner are all leaders (level 1). Today a leader looks after the reps of their own division; the next step scopes every
+leader to their **downline** (everyone under them in `reports_to`, at every level) instead.
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
 
@@ -25,9 +31,13 @@ Vivint's employee data is in Snowflake (the same tables Pulse reads), so people 
 - **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
   `corporate`.
 - **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
-  table matches Vivint job titles (or job codes) to `rep` or `manager`, for example field sales reps → `rep`, and
-  team leads, regional and division managers → `manager`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
+  table matches Vivint job titles (or job codes) to `rep`, `manager`, `regional` or `partner`, for example field sales
+  reps → `rep`, team leads → `manager`, regional managers → `regional`, partners → `partner`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
   confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
+- **Reports to** (`profiles.reports_to`, the profile id of the person's direct leader) comes from Vivint's org chart
+  (the supervisor field in Vivint's employee data in Snowflake), refreshed on every visit like division and role. It is
+  never typed in the app: the beta's Reports to picker in Admin > People is for testing only and is hidden when
+  `window.SHPBackend` exists. A leader whose own leader is not in the app gets `null`.
 - **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
   saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
 - The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
@@ -53,7 +63,7 @@ owner and is never disabled.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.
-- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at`, with no email or phone.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to`, with no email or phone.
 - Ordered by name.
 
 **`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:

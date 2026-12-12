@@ -707,14 +707,15 @@ import * as THREE from 'three';
 /* three.js r165 + the addons the tour uses, bundled locally so the tour works offline */
 import { OrbitControls, RoundedBoxGeometry, RoomEnvironment, GLTFLoader, MeshoptDecoder } from 'three';
 /* textures, decals, models and the house come in two bundles so each file stays under Fast Pitch's file limit */
-const __PK = await (async()=>{ try{ const got = [0,0], tot = [12.2e6, 3.6e6];
+const __PK = await (async()=>{ try{ const got = [0,0,0], tot = [12.2e6, 3.6e6, 0];
   const one = async (u, i) => { const r = await fetch(u); if(!r.ok) throw new Error('pack '+r.status); tot[i] = +r.headers.get('content-length') || tot[i]; const rd = r.body.getReader(), parts = [];
-    for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got[i] += value.length; window.__ld && __ld.p(0, (got[0]+got[1])/(tot[0]+tot[1])); }
+    for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got[i] += value.length; window.__ld && __ld.p(0, (got[0]+got[1]+got[2])/(tot[0]+tot[1]+tot[2])); }
     const u8 = new Uint8Array(got[i]); let o = 0; for(const p of parts){ u8.set(p,o); o += p.length; } const buf = u8.buffer, n = new DataView(buf).getUint32(0,true);
     const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))), base = 4+n, m = {};
     for(const k in idx){ const [o2,l,t] = idx[k]; m[k] = URL.createObjectURL(new Blob([new Uint8Array(buf,base+o2,l)],{type:t})); } return m; };
   /* two bundles: pack.jpg (products, furniture, textures, sky) and house.jpg (the house model, its plan and its baked light) */
-  const [a, b] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=10', 1)]); return Object.assign(a, b); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
+  /* ...and ktx.jpg: compressed copies of pack.jpg's textures (k/...; optional: without it the plain pictures are used) */
+  const [a, b, c] = await Promise.all([one('pack.jpg?v=27', 0), one('house.jpg?v=11', 1), one('ktx.jpg?v=1', 2).catch(() => ({}))]); return Object.assign(a, b, c); }catch(e){ window.__ld&&__ld.fail(); return {}; } })();   /* no pack: the loader shows the failure + Try again and never reveals the bare scene */
 if(window.__ld && __ld.failed === 2) await new Promise(()=>{});   /* ...and nothing else is built or rendered behind it (Try again reloads) */
 const PK = p => __PK[p] || p;
 /* Smart Hub Pro 2 mesh (quantised, from CAD): header json + int16 positions, int8 normals, indices */
@@ -849,6 +850,27 @@ loadMgr.onProgress = (u,a,t) => { loadDone = a; loadN = t; bump(); };
 const assetsReady = new Promise(res => { loadMgr.onLoad = res; loadMgr.onError = () => {}; setTimeout(res, 20000); });
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const texLoader = new THREE.TextureLoader(loadMgr);
+/* compressed textures (KTX2, built by tools/house/ktx/build.mjs into the packs as k/<key>.ktx2 and k/mdl/<name>.glb): the GPU keeps them
+   compressed (4-8x smaller) and the page keeps no decoded copy (crash reports #33/#37: iPhones ran out of memory in the 3D Home).
+   Pictures the tour loads with texLoader get the compressed copy when there is one; the plain picture stays the fallback (?noktx forces it).
+   Sizes: phones and the light mode at most 1024 px, iPads 2048 (still smaller in memory than the plain pictures they replace). */
+const KTX = await (async () => { if(/[?&]noktx\b/.test(location.search) || !Object.keys(__PK).some(k => k.startsWith('k/'))) return null;
+  try { const { KTX2Loader } = await import('./ktx/loaders/KTX2Loader.js'); return new KTX2Loader(loadMgr).setTranscoderPath('ktx/libs/basis/').setWorkerLimit(TOUCH ? 1 : 2).detectSupport(renderer); }
+  catch(e){ console.warn('ktx', e); return null; } })();
+{ const KEY = {}; for(const k in __PK) KEY[__PK[k]] = k;
+  const KMAX = (SMALL || LITE) ? 1024 : TOUCH ? 2048 : 1e9, plain = texLoader.load.bind(texLoader);
+  texLoader.load = (url, onLoad, onProgress, onError) => { const k = KEY[url], ku = KTX && k && __PK['k/' + k + '.ktx2'];
+    if(!ku) return plain(url, onLoad, onProgress, onError);
+    const t = new THREE.CompressedTexture([], 1, 1); t.flipY = false; t.generateMipmaps = false; t.userData.ktx = k;
+    const id = 'ktx:' + k; loadMgr.itemStart(id);   /* (held until it is transcoded, not just fetched, so the house never shows bare) */
+    KTX.load(ku, r => { loadMgr.itemEnd(id); const m = r.mipmaps.slice(); while(m.length > 1 && Math.max(m[0].width, m[0].height) > KMAX*1.5) m.shift();   // compressed is 4-8x smaller, so a step finer than the plain cap still costs less
+        t.mipmaps = m; t.image = { width: m[0].width, height: m[0].height }; t.format = r.format; t.type = r.type;
+        t.minFilter = m.length > 1 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; r.dispose();
+               t.onUpdate = () => { t.onUpdate = null; for(const q of t.mipmaps) q.data = new Uint8Array(0); };   // on the GPU now: let the CPU copy go (a lost context reloads the page)
+        if(onLoad) onLoad(t); },
+      onProgress, e => { loadMgr.itemEnd(id); console.warn('ktx', k, e); if(onError) onError(e); });
+    return t; };
+}
 /* tex(name, metres per tile, isColour) */
 function tex(name, size=1, color=false){
   const t = texLoader.load(PK('tex/'+name+'.jpg'));
@@ -1205,7 +1227,8 @@ const GD = RJ.garageDoor, GARAGE = {panels:[], track:{x0:GD.x[0]+.02, x1:GD.x[1]
 /* ------------------------------------------------------------------ stock models (glTF, CC0 / CC-BY) */
 const gltf = new GLTFLoader(loadMgr); gltf.setMeshoptDecoder(MeshoptDecoder);
 const MODEL_P = [], GLB = {};
-const glb = name => GLB[name] || (GLB[name] = new Promise((res, rej) => gltf.load(PK('mdl/'+name+'.glb'), res, undefined, rej)));
+if(KTX) gltf.setKTX2Loader(KTX);
+const glb = name => GLB[name] || (GLB[name] = new Promise((res, rej) => gltf.load(PK((KTX && __PK['k/mdl/'+name+'.glb'] ? 'k/' : '') + 'mdl/'+name+'.glb'), res, undefined, rej)));
 function model(name, {pos, rotY=0, scale=1, fit=null, shadow=true, tweak=null}){
   const grp = new THREE.Group(); grp.position.copy(pos); grp.rotation.y = rotY; scene.add(grp);
   let done; MODEL_P.push(new Promise(r => { done = r; setTimeout(r, 25000); }));
@@ -1970,7 +1993,7 @@ function keyMesh(mat){ const s = new THREE.Shape(); s.absarc(0,0,.012,0,Math.PI*
 /* Each product's model lives in its own module, prod/<key>.js: `export default H => group` (back on the wall at z=0, face +z;
    floor/table products base at y=0). H is the shared toolkit below. A product without a module keeps its inline model above.
    Bump TOURV when a module changes (offline copies and browser caches key on it). */
-const TOURV = 100;
+const TOURV = 101;
 const H = { THREE, V, G, add, faceZ, cyl, torus, rbox, rslab, rring, rrShape, dome, decal, lens, loft, sqPt, roundBack, splitMat, pocketBody,
   rr4, ext, printPlane, weaveTex, grilleMat, dec, mat, PM, DEC, hubRim, hubGlass, hubDot, hubTex, __hf, __hfT, texLoader, PK, maxAniso,
   photoTex, keyMesh, ocpHead, OCPM, HUB, legacy: {...MODELS} };
