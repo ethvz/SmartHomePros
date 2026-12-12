@@ -507,6 +507,31 @@ def preview_products_use_their_own_reflections(page):
     return f'PreView product parts still use the 3D Home reflections ({r})' if r else None
 
 
+@guard('ipad ipad-portrait iphone')
+def highlights_photos_keep_their_size_beside_the_phone(page):
+    """2026-12-12: on iPad upright and iPhones the Highlights product photos were placed and sized on their own, so they no longer
+    matched the iPad on its side, and the headlines kept a black area free of photos. Every screen must show each photo at the same
+    size and height next to the phone as the iPad on its side (photo width and top in phone widths), and nothing solid behind the
+    headline."""
+    want = [('ocp/feat', '#ocmList', 3, '#ocmPhone', '#ocmCard', 1.1727, -0.4913), ('icp/feat', '#icmList', 0, '#icmPhone', '#icmCard', 0.5315, -0.5485)]
+    for go, lst, i, ph, card, w0, y0 in want:
+        pitch(page, go, 4000)
+        page.evaluate("([l, i]) => document.querySelectorAll(l + ' button')[i].click()", [lst, i])
+        page.wait_for_timeout(2200)
+        r = page.evaluate(r"""([ph, card]) => { const P = document.querySelector(ph).getBoundingClientRect(), im = document.querySelector(card + '>img.on'); if (!im || !P.width) return null;
+          const r = im.getBoundingClientRect(), k = r.width / im.offsetWidth, cs = getComputedStyle(im), nw = im.naturalWidth, nh = im.naturalHeight;
+          const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, iw = im.offsetWidth - pl - pr, ih = im.offsetHeight - pt - pb;
+          const sc = cs.objectFit === 'contain' ? Math.min(iw / nw, ih / nh) : 0, cw = sc ? nw * sc : iw, ch = sc ? nh * sc : ih;
+          const py = (v => { const a = v.split(' ')[1] || '50%'; return a.indexOf('%') > 0 ? parseFloat(a) / 100 : a === 'top' ? 0 : a === 'bottom' ? 1 : .5; })(cs.objectPosition);
+          const H = document.querySelector('.page.on .dbm-h'), hb = H ? [getComputedStyle(H).backgroundColor, getComputedStyle(H.parentElement).backgroundColor, getComputedStyle(H, '::before').backgroundColor] : [];
+          return { w: cw * k / P.width, y: (r.top + (pt + (ih - ch) * py) * k - P.top) / P.width, solid: hb.filter(c => c && c !== 'transparent' && !/rgba\(.*, 0\)$/.test(c)) }; }""", [ph, card])
+        if not r: return f'{go}: no photo or phone'
+        if abs(r['w'] / w0 - 1) > .06: return f'{go} item {i}: photo is {r["w"]:.2f} phone widths wide, the iPad on its side has {w0:.2f}'
+        if abs(r['y'] - y0) > .06: return f'{go} item {i}: photo top is {r["y"]:.2f} phone widths from the phone top, the iPad on its side has {y0:.2f}'
+        if r['solid']: return f'{go}: something solid behind the headline ({r["solid"][0]})'
+    return None
+
+
 @guard('ipad')
 def highlights_pictures_stay_in_their_section(page):
     """2026-12-11: a rep's 12.9" iPad showed the Outdoor Camera Pro Highlights photo (the red-ring Smart Deter camera, on its black
