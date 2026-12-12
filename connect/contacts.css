@@ -97,6 +97,8 @@
 .mc-b.k-e { background: rgba(255,255,255,.9); }
 .mc-b.k-w { background: rgba(255,255,255,.9); }
 .mc-bs:has(> :nth-child(5)) .mc-b span { display: none; }   /* five buttons (Buyouts): icons only, so none gets cut off */
+.mc-bs:is(:has(> :nth-child(4)), :has(em)):not(:has(> :nth-child(5))) .mc-b.mc-sv { flex: 0 0 46px; padding: 0; }
+.mc-bs:is(:has(> :nth-child(4)), :has(em)):not(:has(> :nth-child(5))) .mc-b.mc-sv span { display: none; }   /* four buttons, or Email with a count: Save is its icon, so Email is never cut to "Em..." (design sweep 2026-12-12) */
 .mc-b.mc-sv { color: #fff; background: rgba(255,255,255,.1); box-shadow: none; }
 .mc-b:active { transform: scale(.94); transition-duration: .08s; }
 .mc-b.mc-sv:active { background: rgba(255,255,255,.18); }
