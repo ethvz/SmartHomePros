@@ -564,9 +564,6 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* 3 Year Plan with the Recruiter override row (html.frrc): one more row, so on iPads every row is 1px shorter and the table starts 4px higher */
   html.frrc:not(.pph) #sec-three-year-plan :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 28px !important; }
   html.frrc:not(.pph) #sec-three-year-plan [data-name="Glass card"] > div:first-child { top: 16px !important; bottom: 16px !important; }
-  html.pph #sec-three-year-plan [data-name="Recruiter override row"] div[style*="width: 86px"] { width: 54px !important; }   /* iPhone: narrower year columns, the FP+ box shrinks so the amount fits beside it */
-  html.pph #sec-three-year-plan [data-name="Recruiter override row"] div[style*="width: 86px"] > input { padding-right: 6px !important; }
-  html.pph #sec-three-year-plan [data-name="Recruiter override row"] div[style*="width: 86px"] > span { display: none !important; }
   /* iPhone upright, 3 Year Plan: the table fills its tile — slim row titles that stay put, three years across with no gap at
      the right, more years scroll sideways inside the tile; the rows share out the height */
   html.pph #sec-three-year-plan [data-name="Row labels"] { width: 150px !important; padding-left: 10px !important; display: flex; flex-direction: column; }
