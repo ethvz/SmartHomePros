@@ -300,6 +300,26 @@ def door_counter_tap_outside_in_app_makes_pill(page):
       if (p.classList.contains('off')) return 'the pill is hidden after a tap outside';
       return document.documentElement.classList.contains('shpn-embon') ? 'the counter frame stayed open' : null; }""")
 
+@guard()
+def highlights_phones_wear_the_drawn_iphone(page):
+    """The Highlights phone clips had an old iPhone baked into the video. The clips are now cropped to the screen and the app draws
+    one iPhone (thin bezels, Dynamic Island) around them: every phone box has the frame, its clip sits inside the frame's screen,
+    and the enlarge button stays on the screen (Ethan, Dec 11 2026)."""
+    for where, box in (('ocp/feat', '#ocmPhone'), ('dbcp/feat', '#dbmPhone')):
+        pitch(page, where, 5000)
+        r = page.evaluate("""(sel)=>{ const el=document.querySelector(sel); if(!el) return 'no phone box';
+          if(!el.classList.contains('iph')) return 'no drawn iPhone';
+          if(el.querySelectorAll(':scope>.iph-di').length!==1||el.querySelectorAll(':scope>.iph-f').length!==1) return 'frame parts missing';
+          const b=el.getBoundingClientRect(), v=el.querySelector('video').getBoundingClientRect(), z=el.querySelector(':scope>.hlz');
+          if(!b.width) return null;
+          const m=Math.min(b.width,b.height)*0.02;
+          if(v.left<b.left+m||v.top<b.top+m||v.right>b.right-m) return 'the clip runs under the frame';
+          if(z){ const q=z.getBoundingClientRect(); if(q.width&&(q.left<v.left||q.top<v.top||q.right>v.right||q.bottom>v.bottom)) return 'the enlarge button is off the screen'; }
+          return null; }""", box)
+        if r:
+            return f'{where}: {r}'
+    return None
+
 
 # ---- runner -------------------------------------------------------------------------------------------------------------------
 
