@@ -6,12 +6,21 @@ is built in Blender and lit with a Cycles bake at night (moonlight, warm cans an
 Decor (walnut slat walls, monstera plants, LED coves, backlit mirrors) is built in `ranch.py`. The page adds the stock furniture models, the Vivint products, the
 front door and garage door (they move), and the live demo.
 
-The tour loads two packs, both `[u32 n][json index {key:[offset,len,mime]}][data]`:
+The tour loads three packs, both `[u32 n][json index {key:[offset,len,mime]}][data]`:
 
 - `pitch/assets/tour/pack.jpg` - products, furniture, the car, catalogue images.
 - `pitch/assets/tour/house.jpg` - the house: `mdl/ranch.glb`, `mdl/ranch.json` (the plan the page reads: rooms,
   walls for camera collision, the walk graph, product spots, furniture), the lightmaps `bake/{int,ext,gnd}.webp/.json`
   and the tiling textures `tex/*.jpg` (Poly Haven, CC0).
+
+- `pitch/assets/tour/ktx.jpg` (plus `k/bake/*` entries in house.jpg) - compressed GPU copies (KTX2 / Basis Universal) of the
+  lightmaps, tiling textures and furniture, made by `tools/house/ktx/build.mjs` (`cd tools/house/ktx && npm install && node build.mjs`,
+  ~15 min; lightmaps UASTC, colour ETC1S, furniture glbs re-saved with KHR_texture_basisu). The page uses `k/<key>.ktx2` (or
+  `k/mdl/<name>.glb`) instead of `<key>` when it exists, through three's KTX2Loader vendored in `pitch/assets/tour/ktx/`
+  (with a fix: its two format lists were one array sorted twice). They take about a third of the memory of plain pictures
+  (crash report #37, iPhones running out of memory in the 3D Home). `?noktx` on the tour page turns them off for comparison.
+  Product models (`dec/`, `ph/`) stay plain: they draw those pictures into canvases. Re-run build.mjs after changing any
+  lightmap, texture or furniture glb, or the page keeps showing the old compressed copy.
 
 `packset.py key file ...` replaces entries (`key -` removes one); `TOUR_PACK=<path>` picks the pack (default pack.jpg).
 Each pack must stay under 15 MB (the artifact's binary limit). After changing a pack, bump its `?v=` in the tour page

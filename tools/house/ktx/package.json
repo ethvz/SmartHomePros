@@ -1,0 +1,13 @@
+{
+  "name": "shp-tour-ktx",
+  "private": true,
+  "type": "module",
+  "description": "Builds the 3D Home's compressed (KTX2) textures: see build.mjs",
+  "dependencies": {
+    "@gltf-transform/core": "^4",
+    "@gltf-transform/extensions": "^4",
+    "ktx2-encoder": "0.6.0",
+    "meshoptimizer": "^0.22",
+    "sharp": "^0.34"
+  }
+}
