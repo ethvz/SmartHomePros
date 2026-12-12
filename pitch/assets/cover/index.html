@@ -121,7 +121,6 @@ body.sel #card{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #toast{position:absolute;left:50%;top:calc(var(--ft) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:800;padding:12px 18px;border-radius:16px;
   background:#262c2d;font-size:14.5px;font-weight:600;transition:opacity .25s,transform .35s var(--ease);white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#toast.wrap{white-space:normal;width:max-content;max-width:min(86vw,420px);text-align:center;line-height:1.35}
 /* phones and narrow frames: labels give way to icons, the tray shows pictures only */
 @media (max-width:700px){ #blind span,#plansB span{display:none} #blind,#plansB{width:48px;padding:0;justify-content:center} #tray button{padding:0 8px 0 6px} #tray button span{display:none} }
 @media (max-width:420px){ #top{left:10px;right:10px;gap:6px} #find{flex-basis:auto} }
@@ -338,12 +337,12 @@ $('#plans').addEventListener('click', e => { const o = e.target.closest('[data-i
   if(o) return openPlan(o.dataset.id);
   if(e.target.closest('#pNew')){ newPlan(); closePlans(); hint(); q.focus(); } });
 
-function toast(t, long){ const e = $('#toast'); e.textContent = t; e.classList.toggle('wrap', !!long); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), long ? 6000 : 2800); }
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
 /* the app's general-location sharing (nav/shpnav.js SHPWhere, Admin > People): only the nearest city goes up, worked out on the device,
-   never this spot. The first time on a device it says so once. Settings > Share my city turns it off. */
+   never this spot. Settings > Share my city turns it off. */
 let shareAt = 0;
 function share(p){ if(Date.now() - shareAt < 10 * 60e3) return; shareAt = Date.now();
-  try { const W = top.SHPWhere || parent.SHPWhere; if(W && W.saw(p.coords.latitude, p.coords.longitude)) setTimeout(() => toast(W.NOTE, true), 1200); } catch(e){} }
+  try { const W = top.SHPWhere || parent.SHPWhere; if(W) W.saw(p.coords.latitude, p.coords.longitude); } catch(e){} }
 
 /* ---------- the page's top: just under Fast Pitch's page title (in this frame's pixels; the stage is scaled to fit) ---------- */
 function topSync(){ try { const f = frameElement, P = parent.document, t = P.getElementById('gTitle'); if(!f || !t) return;

@@ -429,8 +429,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var done = function (msg) { geoBusy = 0; geoAt = Date.now(); b.classList.remove('busy'); b.setAttribute('aria-label', 'Use my location'); if (msg) err(msg); };
     navigator.geolocation.getCurrentPosition(function (p) {
       var la = p.coords.latitude.toFixed(5), lo = p.coords.longitude.toFixed(5), key = la + ',' + lo, W = window.SHPWhere;
-      /* the app's general-location sharing (nav/shpnav.js SHPWhere): only the nearest city goes up; the first time it says so once */
-      try { if (W && W.saw(p.coords.latitude, p.coords.longitude)) setTimeout(function () { toast(W.NOTE); }, 1600); } catch (e) {}
+      /* the app's general-location sharing (nav/shpnav.js SHPWhere): only the nearest city goes up */
+      try { if (W) W.saw(p.coords.latitude, p.coords.longitude); } catch (e) {}
       var got = function (j) {
         var a = j && j.address; if (!a) { done('Couldn’t find an address here. Type it in.'); return; }
         var st = [a.house_number, a.road].filter(Boolean).join(' '), city = a.city || a.town || a.village || a.hamlet || a.suburb || '';

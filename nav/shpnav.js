@@ -166,7 +166,6 @@
      - Settings > Share my city (shpc_locoff '1' = off, follows the account) stops it and removes the stored city.
      - Who sees it: managers their division's reps, admins and owners everyone (rep_locations RLS in supabase.sql). */
   window.SHPWhere = (function () {
-    var NOTE = 'Your managers can see your city, never your exact location. Turn it off in Settings.';
     function lsg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
     function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function off() { try { return localStorage.getItem('shpc_locoff') === '1'; } catch (e) { return false; } }
@@ -191,18 +190,17 @@
     /* remove the stored city (sharing turned off, or Location turned off) */
     function clear(force) { var u = who(); if (!u || (!force && lsg('shpw_gone') === u)) return Promise.resolve();
       return put(null).then(function (ok) { if (ok) { lss('shpw_last', null); lss('shpw_gone', u); } }); }
-    /* a spot from a map feature (or the quiet check). Returns true the first time on this device, so the caller can show NOTE once. */
+    /* a spot from a map feature (or the quiet check) */
     var busy = 0;
     function saw(la, lo) {
       if (window.top !== window) { try { if (top.SHPWhere) return top.SHPWhere.saw(la, lo); } catch (e) {} }
       if (off() || !who() || busy || !isFinite(la) || !isFinite(lo)) return false;
-      var told = lsg('shpw_told'); if (!told) lss('shpw_told', 1);
       busy = 1; near(la, lo).then(function (c) { if (!c) return;
         var l = lsg('shpw_last') || {}, u = who();
         if (l.u === u && l.city === c.city && l.state === c.state && Date.now() - (l.t || 0) < 6 * 3600e3) return;
         return put(c).then(function (ok) { if (ok) { lss('shpw_last', { u: u, city: c.city, state: c.state, t: Date.now() }); lss('shpw_gone', null); } }); })
         .catch(function () {}).then(function () { busy = 0; });
-      return !told;
+      return true;
     }
     /* the quiet check: only with the permission already given (never shows a prompt) */
     var chkAt = 0;
@@ -224,7 +222,7 @@
       document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(check, 3000); });
       addEventListener('storage', function (e) { if (e.key === 'shpc_locoff' && off()) clear(); });
     }
-    return { NOTE: NOTE, saw: saw, clear: clear, check: check, on: function () { return !off(); },
+    return { saw: saw, clear: clear, check: check, on: function () { return !off(); },
       set: function (on) { try { localStorage.setItem('shpc_locoff', on ? '0' : '1'); } catch (e) {} if (!on) return clear(true); lss('shpw_chk', null); chkAt = 0; check(); return Promise.resolve(); } };
   })();
   /* SHPSync: your settings follow you to every device and every sign-in (one user_prefs row, key 'settings':
