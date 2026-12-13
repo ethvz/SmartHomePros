@@ -44,6 +44,12 @@
     /* (Dec 12: coming back after iPadOS's snapshot turn the window is a 1032x1032 square for ~60 ms; CSS laid every full-screen layer
        out for it. html.shpn-hold + --shpn-vw/--shpn-vh keep them, and the side bar's footer line, at the size they had when you left) */
     var R = document.documentElement;
+    /* (Dec 13, Ethan: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can still hold an
+       old size for a moment after a return or a snapshot turn. On an iPad Home Screen app the side bar and the Dashboard size from
+       --shpn-ww / --shpn-wh instead: the window's size as this gate last let it through, so only a size the gate passes (a real
+       rotation or resize) moves anything.) */
+    function sz() { if (!IPADSA || !lw || !lh) return; R.style.setProperty('--shpn-ww', lw + 'px'); R.style.setProperty('--shpn-wh', lh + 'px'); }
+    sz();
     /* (Dec 12, Ethan's screen recording: for ~0.25 s after coming back iPadOS shows its own picture of the page, taken while it had
        the window turned upright as you left, stretched to the sideways screen: everything a third too big, then the live page
        snapped in. While such a turn is held (turn), the page keeps its sideways layout shrunk to the upright window's width
@@ -59,7 +65,7 @@
     function settle() {
       hold(false); back = 0; window.__shpBack = false; if (document.hidden) return;
       var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
-      lw = innerWidth; lh = innerHeight; if (same) return;
+      lw = innerWidth; lh = innerHeight; sz(); if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
     }
     /* iPads: as you leave for another app, iPadOS turns the page upright and back (its app switcher snapshot) a moment BEFORE it
@@ -75,7 +81,7 @@
          a quick blink of the side bar. On an iPad Home Screen app every orientationchange is held like a turn; settle passes on a real one.) */
       if (IPADSA && e.type === 'orientationchange') { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; hold(true, true); clearTimeout(tm); tm = setTimeout(settle, 260); return; }
-      lw = innerWidth; lh = innerHeight;
+      if (innerWidth !== lw || innerHeight !== lh) { lw = innerWidth; lh = innerHeight; sz(); }
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
     if (window.visualViewport) visualViewport.addEventListener('resize', gate, true);   /* (Fast Pitch fits on these too; the settle's window resize covers them) */
@@ -615,12 +621,18 @@
   })();
   /* return check (owner's iPads only, temporary, Dec 11 2026): Ethan still saw Fast Pitch jump and resize coming back from another app,
      which no simulation reproduces. For the first 4 s after each return this notes every size event and every change to the page's
-     size or Fast Pitch's stage, then sends it once as a feedback row ("Return check"), at most 3 a day from a device. */
+     size or Fast Pitch's stage, then sends it once as a feedback row ("Return check"), at most 12 a day from a device (shp_rtck3). */
   (function () {
     var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
     var va = null; try { va = JSON.parse(localStorage.getItem('shpd_viewas') || 'null'); } catch (e) {}   /* (the owner viewing the app as a rep / manager / admin: shp_gate carries that role) */
     if (!g || (g.role !== 'owner' && !va) || !IPADT || window.top !== window || EMBED || !window.SHPFeedback) return;
-    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck2') || '{}') || {}; } catch (e) {}
+    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck3') || '{}') || {}; } catch (e) {}
+    /* (Dec 13: v12.13.1 reports showed no size change on return, yet Ethan still saw it stutter: now also the frames that came late
+       (jank: [ms after return, frame length]), how much of the page changed every 250 ms (mut), and videos that started) */
+    var jank = [], lastF = 0, mut = [], mo = null;
+    function track() { jank = []; mut = []; lastF = performance.now(); if (mo) mo.disconnect();
+      try { mo = new MutationObserver(function (l) { var b = Math.floor((performance.now() - t0) / 250); mut[b] = (mut[b] || 0) + l.length; }); mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { mo = null; } }
+    document.addEventListener('playing', function (e) { var v = e.target; log('video ' + String(v.currentSrc || v.src || '').split('/').pop().slice(0, 40)); }, true);
     function sz() { var v = window.visualViewport, st = document.getElementById('stage'), b = document.body;
       var rl = document.querySelector('.shpn-rail'), rr = rl && rl.getBoundingClientRect();
       var so = screen.orientation && screen.orientation.type, wo = window.orientation;
@@ -630,21 +642,22 @@
     ['resize', 'orientationchange', 'focus', 'blur', 'pageshow'].forEach(function (ev) { addEventListener(ev, function (e) { log(ev + (e.isTrusted ? '' : '*')); }, true); });
     if (window.visualViewport) visualViewport.addEventListener('resize', function () { log('vv'); }, true);
     window.__shpGateLog = log;   /* (sees the size events the gate holds back, which never reach the listeners here) */
-    function watch() { if (!rec) return; var s = sz(); if (s !== last) log('frame'); if (performance.now() - t0 < 4000) requestAnimationFrame(watch); else done(); }
-    function done() { var r = rec; rec = null; if (!r || (cnt[day] || 0) >= 6) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
-      try { localStorage.setItem('shp_rtck2', JSON.stringify(cnt)); } catch (e) {}
-      SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, leave: leave, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
+    function watch() { if (!rec) return; var n = performance.now(); if (lastF && n - lastF > 34) jank.push([Math.round(lastF - t0), Math.round(n - lastF)]); lastF = n;
+      var s = sz(); if (s !== last) log('frame'); if (n - t0 < 4000) requestAnimationFrame(watch); else done(); }
+    function done() { var r = rec; rec = null; if (mo) { mo.disconnect(); mo = null; } if (!r || (cnt[day] || 0) >= 12) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
+      try { localStorage.setItem('shp_rtck3', JSON.stringify(cnt)); } catch (e) {}
+      SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, jank: jank, mut: mut.map(function (x) { return x || 0; }), vt: document.documentElement.classList.contains('shpn-vt'), leave: leave, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
     var rec0 = '', leave = [];
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { rec0 = sz(); var n = performance.now(); leave = pre.map(function (x) { return [x[0] - Math.round(n), x[1], x[2]]; }); pre = []; return; }
-      rec = []; t0 = performance.now(); last = ''; log('visible'); requestAnimationFrame(watch);
+      rec = []; t0 = performance.now(); last = ''; track(); log('visible'); requestAnimationFrame(watch);
       setTimeout(function () { try { SHPFeedback.flush(); } catch (e) {} }, 6000);   /* (Dec 12: none arrived from v12.12.7; a report kept for later went out only when the app opened fresh) */
     }, true);
     /* (Dec 12: also a page opened by a reload, e.g. the auto-update reloading on return, labelled with what reloaded it) */
-    try { var nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type === 'reload') { rec = []; t0 = 0; last = ''; log('reload' + (sessionStorage.getItem('shpn_upd') ? ' (auto-update ' + sessionStorage.getItem('shpn_upd') + ')' : '')); requestAnimationFrame(watch); } } catch (e) {}
+    try { var nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type === 'reload') { rec = []; t0 = 0; last = ''; track(); log('reload' + (sessionStorage.getItem('shpn_upd') ? ' (auto-update ' + sessionStorage.getItem('shpn_upd') + ')' : '')); requestAnimationFrame(watch); } } catch (e) {}
     /* (iPadOS windowing can switch apps without hiding the page: then only blur / focus tell, so a focus after a blur starts one too) */
     var blurAt = 0; addEventListener('blur', function () { blurAt = performance.now(); if (!rec) rec0 = sz(); }, true);
-    addEventListener('focus', function () { if (rec || !blurAt || document.hidden) return; rec = []; t0 = performance.now(); last = ''; log('focus-start ' + Math.round(t0 - blurAt) + 'ms away'); requestAnimationFrame(watch); }, true);
+    addEventListener('focus', function () { if (rec || !blurAt || document.hidden) return; rec = []; t0 = performance.now(); last = ''; track(); log('focus-start ' + Math.round(t0 - blurAt) + 'ms away'); requestAnimationFrame(watch); }, true);
   })();
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
@@ -2209,11 +2222,12 @@
     var t = 0; try { t = +sessionStorage.getItem('shp_asm') || 0; sessionStorage.removeItem('shp_asm'); } catch (e) {}
     var off0 = function () { H.classList.remove('shpn-asm0'); };   // the page's own first-frame cover (the shpasm script in <head>)
     if (APP === 'home' || EMBED || !t || Date.now() - t > 6000 || !Element.prototype.animate) return off0();
-    if (H.classList.contains('shpn-vt')) return off0();   /* arrived through a view transition: the blend was the entrance */
+    if (H.classList.contains('shpn-vt') && APP === 'home') return off0();   /* the Dashboard through a blend: the blend was the entrance. (The apps build their
+       first screen after loading, so they keep the black-until-ready and one-piece rise: blending straight into a half-built Fast Recruit
+       stuttered, Ethan Dec 13.) */
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return off0();
     var cov = document.createElement('div'); cov.className = 'shpn-asmc'; (document.body || H).appendChild(cov); off0();
     var go = function () { if (go.done) return; go.done = 1;
-      if (H.classList.contains('shpn-vt')) { cov.remove(); return; }   /* (the browser's blend came after all: no second entrance) */
       /* the app's own entrance animations (Fast Pitch's tile fade-ups, Recruit's first layer fade) end now: nothing animates twice,
          and every piece is measured where it rests */
       try { document.getAnimations().forEach(function (a) { var ct = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
