@@ -1449,6 +1449,24 @@ def recruiter_override_only_for_evolution_admins_owners(page):
     return None
 
 
+@guard('ipad')
+def forum_opens(page):
+    """Dec 13 2026: the Forum would not open for anyone. Permissions step 3 added SHPData.forumPost() (may this person post?) with the
+    same name as forumPost(a) (make a post); the second one won, so opening the Forum called it with nothing and threw. Opening the
+    Forum must show it, and the permission check must not share a name with another SHPData function."""
+    import re
+    src = (sweep.ROOT / 'connect/poc/shp-data.js').read_text()
+    names = re.findall(r'^    (\w+): function', src, re.M)
+    dup = sorted({n for n in names if names.count(n) > 1 and n.startswith('forum')})
+    if dup: return 'SHPData has two functions named %s' % ', '.join(dup)
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    ok = page.evaluate("() => { if (!window.SHPData || !SHPData.me() || !window.shpcForum) return 'not ready'; try { shpcForum.open(); } catch (e) { return 'threw: ' + e.message; } return !!document.querySelector('.fm.on'); }")
+    if ok is not True: return 'the Forum did not open (%s)' % (ok if ok is not False else 'no .fm.on') + (' ' + errs[0] if errs else '')
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
