@@ -692,6 +692,14 @@
   html.pph #sec-faqs > div > div:nth-child(2) > div:last-child { width: auto !important; font-size: 40px !important; line-height: 54px !important; }
   html.pph #sec-faqs > div > div:nth-child(1) { font-size: 30px !important; }
   html.pph #sec-faqs button[aria-expanded] { padding: 44px 0 !important; }
+  /* upright iPhone, Housing: the cards are re-cut narrower (two to a row), so their copy stacks up from the bottom inside the
+     card: the name wraps onto a second line instead of being cut mid-word, the place shortens with an ellipsis and the
+     amenity pills keep to the one row that fits (Dec 13 2026). iPads and phones held sideways keep the designed card. */
+  html.pph #sec-housing [data-name="Housing card"] { display: flex !important; flex-direction: column; justify-content: flex-end; padding: 0 16px 16px 20px; }
+  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(n+4) { position: relative !important; left: auto !important; top: auto !important; width: auto !important; flex: none; min-width: 0; }
+  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(5) { margin-top: 6px; white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(6) { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(7) { margin-top: 10px; max-height: 26px; overflow: hidden; }
   html.pph #sec-faqs button[aria-expanded] > span:first-child { font-size: 52px !important; line-height: 62px !important; }
   html.pph #sec-faqs button[aria-expanded] > span:last-child { width: 76px !important; height: 76px !important; }
   html.pph #sec-faqs button[aria-expanded] > span:last-child svg { width: 26px !important; height: 26px !important; }
