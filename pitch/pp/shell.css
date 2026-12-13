@@ -75,10 +75,8 @@ html.pp #bar:not(.home) #barRight.pnav.pph .bbtn{flex:1 1 0!important;width:auto
 html.pp #bar:not(.home) #barRight.pnav.pph .rdiv{display:none}
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico .bbtn .ic{width:28px!important;height:28px!important}
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico{justify-content:flex-start;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}
-/* the fade sits on the row inside the pill, not on the pill: a strip in the pill's colour stays at each end where more tabs hide (--ppFL / --ppFR, shell.js) */
-html.pp #barRight.pnav.pph.ico::before,html.pp #barRight.pnav.pph.ico::after{content:"";position:sticky;z-index:3;flex:none;align-self:stretch;margin:-5px 0;pointer-events:none;transition:opacity .2s ease}
-html.pp #barRight.pnav.pph.ico::before{order:-1;left:-5px;width:18px;margin-right:-20px;background:linear-gradient(90deg,#1c1c1c 0,rgba(28,28,28,0) 100%);opacity:var(--ppOL,0)}
-html.pp #barRight.pnav.pph.ico::after{order:99;right:-5px;width:18px;margin-left:-20px;background:linear-gradient(270deg,#1c1c1c 0,rgba(28,28,28,0) 100%);opacity:var(--ppOR,0)}
+/* the fade sits on the row inside the pill, not on the pill: the row is masked at each end where more tabs hide and the pill is drawn
+   under it by #pnBack (pitch/index.html, script pnFade; Dec 13: the old sticky strips were too thin to read as a fade and drew a line mid-row) */
 html.pp #barRight.pnav.pph.ico::-webkit-scrollbar{display:none}
 html.pp #bar:not(.home) #barRight.pnav.pph.ico .bbtn{flex:0 0 auto!important;width:auto!important;min-width:64px;padding:0 var(--ppBP,11px)!important}   /* --ppBP: shell.js sizes the gaps so the tab at the right edge is cut in half */
 html.pp #stage #bar:not(.home) #barRight.pnav.pph.ico .bbtn span{display:block;font-size:15px!important;line-height:1;letter-spacing:0!important;white-space:nowrap}
