@@ -81,15 +81,15 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
     { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
-  var OLD = { doors: ['door', 'Knocks, goals and past days'], rec: ['mic', 'Record pitches and calls'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
+  var OLD = { doors: ['door', 'Knocks, goals and past days'], rec: ['mic', 'Record pitches and calls'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'rec', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
+  var EVERY = ['doors', 'rec', 'cal', 'calls', 'forum', 'res'];   /* (res: the Resources widget, connect/resources.js, for everyone who has Resources) */   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
-  function toolOff(k) { if (ME) return !D.toolOn(k) || (k === 'ann' && !D.can('ann')); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
-  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).concat(['ann']).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
+  function toolOff(k) { if (k === 'res') return !D.can('res'); if (ME) return !D.toolOn(k) || (k === 'ann' && !D.can('ann')); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
+  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).concat(['ann', 'res']).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
   function hiddenOwn() {
     var h = null; try { h = JSON.parse(ls(HIDE_K()) || 'null'); } catch (e) {}
     var admin = !!ME && lv() >= 2;

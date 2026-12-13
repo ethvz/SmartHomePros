@@ -18,7 +18,7 @@
     comp: '<path d="M12 2.8 4.5 5.6v5.8c0 4.7 3.2 8.4 7.5 9.8 4.3-1.4 7.5-5.1 7.5-9.8V5.6z"/><path d="m8.6 12 2.4 2.4 4.5-4.6"/>',
     hs: '<path d="M12 20.5s-7.5-4.6-7.5-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z"/><path d="M12 10.4v5.2M9.4 13h5.2"/>',
     hr: '<circle cx="9" cy="8.2" r="3.3"/><path d="M2.8 20c.4-3.5 3-6 6.2-6s5.8 2.5 6.2 6"/><circle cx="17.2" cy="9.4" r="2.5"/><path d="M16.6 14.3c2.6.2 4.4 2.3 4.7 5.7"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M8 16 16 8M9.5 8H16v6.5"/>', dl: '<path d="M12 4.5v10M7.8 10.6 12 14.8l4.2-4.2M6 19h12"/>',
     tel: '<path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',
     pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', up: '<path d="m6 15 6-6 6 6"/>', dn: '<path d="m6 9 6 6 6-6"/>',
@@ -84,6 +84,7 @@
     el.addEventListener('click', function (e) {
       var j = e.target.closest('[data-go]'); if (j) { e.preventDefault(); jump(j.dataset.go); return; }
       var ad = e.target.closest('[data-add]'); if (ad) { editor({ sec: ad.dataset.add, k: ad.dataset.k }); return; }
+      var dl = !edit && e.target.closest('[data-dl]'); if (dl) { e.preventDefault(); saveDocs(dl.dataset.dl === '*' ? fileDocs() : fileDocs().filter(function (x) { return String(x.id) === dl.dataset.dl; }), dl); return; }
       if (edit) { var it = e.target.closest('[data-id]'); if (it) { e.preventDefault(); var x = L.filter(function (y) { return String(y.id) === it.dataset.id; })[0]; if (x) editor(x); } }
     });
     $('.rs-sc', el).addEventListener('scroll', onScroll, { passive: true });
@@ -116,7 +117,8 @@
       if (!bl.length && !ps.length) body = empty(s);
       if (edit) body += addRow(s);
     }
-    return '<section class="rs-s" id="rs-' + s.k + '" data-s="' + s.k + '" style="--c:' + s.c + '"><header class="rs-sh"><span class="ic">' + svg(IC[s.k]) + '</span><div><h3>' + esc(s.n) + '</h3><p>' + esc(s.e) + '</p></div></header>' +
+    return '<section class="rs-s" id="rs-' + s.k + '" data-s="' + s.k + '" style="--c:' + s.c + '"><header class="rs-sh"><span class="ic">' + svg(IC[s.k]) + '</span><div><h3>' + esc(s.n) + '</h3><p>' + esc(s.e) + '</p></div>' +
+      (s.k === 'docs' && !edit && fileDocs().length > 1 ? '<button type="button" class="rs-dla" data-dl="*">' + svg(IC.dl) + '<span>Download all</span></button>' : '') + '</header>' +
       notes.map(note).join('') + body + '</section>';
   }
   function grid(cls, cards, s) {
@@ -138,7 +140,9 @@
     var ic = d.ic ? '<img src="' + esc(d.ic) + '" alt="" draggable="false">' : svg(IC.apps);
     return '<div class="rs-app"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="cv' + (d.cov ? ' ph' : '') + '"' + cov + '>' + (d.cov ? '' : '<span class="big">' + ic + '</span>') + '</span>' +
       '<span class="ft"><span class="ai">' + ic + '</span><b>' + esc(d.n || 'App') + '</b>' + (h ? '<span class="go">' + svg(IC.out) + '</span>' : '') + '</span>', d.n) + '</div>'; }
-  function docRow(x) { var d = x.data, h = href(d.f || d.u);
+  function docRow(x) { var d = x.data, h = href(d.f || d.u), sv = !edit && d.f && h;
+    var inner = '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s ? '<small>' + esc(d.s) + '</small>' : '') + '</span><span class="go">' + svg(IC.dl) + '</span>';
+    if (sv) return '<div class="rs-doc"' + att(x) + '><button type="button" class="in" data-dl="' + esc(x.id) + '" aria-label="Download ' + esc(d.t || 'document') + '">' + inner + '</button></div>';
     return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s || !h ? '<small>' + esc(d.s || 'Coming soon') + '</small>' : '') + '</span>' +
       (h ? '<span class="go">' + svg(IC.out) + '</span>' : ''), d.t) + '</div>'; }
   function note(x) { var d = x.data;
@@ -150,6 +154,43 @@
     return '<div class="rs-pp"' + att(x) + '><span class="av">' + (d.ph ? '<img src="' + esc(d.ph) + '" alt="" draggable="false">' : '<i>' + esc(ini) + '</i>') + '</span>' +
       '<b>' + esc(d.n || 'Name') + '</b>' + (d.r ? '<small>' + esc(d.r) + '</small>' : '') + (d.qr ? '<img class="qr" src="' + esc(d.qr) + '" alt="QR code" draggable="false">' : '') +
       chip({ l: d.l || 'Contact', u: d.u }) + '</div>'; }
+
+  /* ---------- documents save to the device (Ethan 2026-12-12): never a web page. iPad / iPhone: the share sheet with the file
+     itself (Save to Files, AirDrop, Mail); computers: a normal download. Each file comes down once per visit (kept in FILES).
+     iOS only lets a share sheet open soon after a tap: if a big file took too long, the button says Ready and the next tap saves. ---------- */
+  var FILES = {}, GETS = {};
+  function fileDocs() { return L.filter(function (x) { return x.sec === 'docs' && x.kind === 'doc' && x.data && x.data.f && href(x.data.f); }).sort(function (a, b) { return (a.ord - b.ord) || (String(a.id) < String(b.id) ? -1 : 1); }); }
+  function fname(x) { var d = x.data, m = /\.([a-z0-9]{2,5})(?:[?#].*)?$/i.exec(d.f || ''), ext = m ? m[1].toLowerCase() : 'pdf';
+    return (String(d.t || 'Document').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Document') + '.' + ext; }
+  function getFile(x) {
+    var k = String(x.id); if (FILES[k]) return Promise.resolve(FILES[k]);
+    return GETS[k] || (GETS[k] = fetch(href(x.data.f), { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+      .then(function (b) { var t = b.type && b.type !== 'application/octet-stream' ? b.type : /\.pdf$/i.test(fname(x)) ? 'application/pdf' : b.type, f;
+        try { f = new File([b], fname(x), { type: t }); } catch (e) { f = b; f.name = fname(x); }
+        return (FILES[k] = f); })
+      .then(function (f) { delete GETS[k]; return f; }, function (e) { delete GETS[k]; throw e; }));
+  }
+  function say(t) { try { (window.shpcToast || function () {})(t); } catch (e) {} }
+  function touch() { return matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1; }
+  function shareOk(fs) { try { return touch() && !!navigator.canShare && navigator.canShare({ files: fs }); } catch (e) { return false; } }
+  function busy(b, on, txt) { if (!b) return; b.classList.toggle('ld', !!on); if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+    var sp = b.classList.contains('rs-dla') && $('span', b); if (sp) sp.textContent = txt || 'Download all'; }
+  function downloadEach(fs) { fs.forEach(function (f, i) { setTimeout(function () { var a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name || 'Document';
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); }, i * 450); }); }
+  function hand(fs, b) {
+    if (shareOk(fs)) return navigator.share({ files: fs }).then(function () { busy(b, false); }, function (e) {
+      if (e && e.name === 'NotAllowedError') { b && b.classList.add('rdy'); busy(b, false, 'Tap to save'); say('Ready. Tap again to save'); } else busy(b, false); });
+    downloadEach(fs); busy(b, false); say(fs.length > 1 ? 'Downloading ' + fs.length + ' files' : 'Downloading');
+  }
+  function saveDocs(xs, b) {
+    if (!xs.length || (b && b.getAttribute('aria-busy'))) return;
+    if (b) b.classList.remove('rdy');
+    var have = xs.every(function (x) { return FILES[String(x.id)]; });
+    if (have) return hand(xs.map(function (x) { return FILES[String(x.id)]; }), b);   /* already here: straight from the tap */
+    var done = 0, n = xs.length; busy(b, true, n > 1 ? '0 of ' + n : '');
+    Promise.all(xs.map(function (x) { return getFile(x).then(function (f) { done++; if (n > 1) busy(b, true, done + ' of ' + n); return f; }); }))
+      .then(function (fs) { hand(fs, b); }, function () { busy(b, false); say(navigator.onLine === false ? 'You’re offline. Try again with signal' : 'Couldn’t download it. Try again'); });
+  }
 
   /* ---------- jumping, and the section bar that slides in once the widget scrolls away ---------- */
   function jump(k) {
@@ -183,7 +224,7 @@
     refresh();
   }
   function refresh() { var d = D(); if (!d || !d.resources) return Promise.resolve();
-    return d.resources().then(function (l) { var sc = $('.rs-sc', el), y = sc ? sc.scrollTop : 0; L = l || []; draw(); if (sc) sc.scrollTop = y; }, function () {}); }
+    return d.resources().then(function (l) { var sc = $('.rs-sc', el), y = sc ? sc.scrollTop : 0; L = l || []; draw(); if (sc) sc.scrollTop = y; wPaint(); }, function () {}); }
   function close() { if (!el) return; el.classList.remove('on'); edit = false; try { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(false); } catch (e) {} if (opener && opener.focus) try { opener.focus({ preventScroll: true }); } catch (e) {} }
 
   /* ---------- adding and editing (Edit, then + or tap an item) ---------- */
@@ -290,6 +331,28 @@
         var png = k === 'qr' || k === 'ic'; c.toBlob(function (b) { if (!b) return res(file); b.name = (file.name || 'picture').replace(/\.[^.]+$/, '') + (png ? '.png' : '.jpg'); res(b); }, png ? 'image/png' : 'image/jpeg', .86); };
       im.onerror = function () { URL.revokeObjectURL(u); res(file); }; im.src = u;
     });
+  }
+
+  /* ---------- the Dashboard widget (#secRes in index.html, for everyone who has Resources; Ethan 2026-12-12): a button per section
+     that opens Resources right at it. Small: icons only; Medium: icons and names in a row; Large: a list with how many items each has. ---------- */
+  var wEl = document.getElementById('secRes');
+  function wFace(sz) {
+    var cnt = function (k) { return L.filter(function (x) { return x.sec === k && x.kind !== 'note'; }).length; };
+    return '<div class="rs-wf" data-sz="' + sz + '"><div class="wt"><svg viewBox="0 0 24 24">' + IC.docs + '</svg><span>Resources</span></div><div class="rs-wb">' +
+      secs().map(function (s) { var n = cnt(s.k);
+        return '<button type="button" class="rs-wj" data-rsw="' + s.k + '" style="--c:' + s.c + '" aria-label="' + esc(s.n) + '"><span class="ic">' + svg(IC[s.k]) + '</span><b>' + esc(sz === 'l' ? s.n : s.s) + '</b>' +
+          (sz === 'l' ? '<small>' + (n ? n + (n === 1 ? ' item' : ' items') : 'Coming soon') + '</small>' + svg(IC.dn, 'cv') : '') + '</button>'; }).join('') + '</div></div>';
+  }
+  function wPaint() { if (wEl && window.SHPW && SHPW.faces.res) SHPW.render(wEl); }
+  if (wEl && window.SHPW) {
+    SHPW.faces.res = wFace;
+    wEl.addEventListener('click', function (e) {
+      if (document.body.classList.contains('wedit')) return;
+      if (!e.target.closest('.wf, .wbig')) return;
+      e.preventDefault(); e.stopPropagation(); var b = e.target.closest('[data-rsw]'); open(b ? b.dataset.rsw : undefined);
+    }, true);
+    var d0 = D(); L = (d0 && d0.resCached && d0.resCached()) || L; wPaint();
+    setTimeout(function () { var d = D(); if (!d || !d.resources || (el && el.classList.contains('on'))) return; d.resources().then(function (l) { if (l) { L = l; wPaint(); } }, function () {}); }, 2500);
   }
 
   window.shpcRes = { open: open, close: close, SECS: SECS };

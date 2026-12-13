@@ -85,7 +85,17 @@ html.lt .rsx .rs-chip.soon { color: rgba(14,18,22,.55); background: rgba(14,18,2
 /* Documents: rows, two across on wide screens */
 .rsx .rs-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px clamp(10px, 1.6vmin, 16px); }
 .rsx .rs-doc .in { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 10px 14px 10px 10px; border-radius: 18px; color: inherit; text-decoration: none; background: rgba(255,255,255,.06); box-sizing: border-box; transition: transform .2s var(--ease); }
-.rsx .rs-doc a.in:active { transform: scale(.98); }
+.rsx .rs-doc button.in { width: 100%; border: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.rsx .rs-doc :is(a, button).in:active { transform: scale(.98); }
+.rsx .rs-doc .in.ld .go, .rsx .rs-dla.ld svg { animation: rs-dl 1s var(--ease) infinite; }
+.rsx .rs-doc .in.rdy .go { background: rgb(var(--c)); } .rsx .rs-doc .in.rdy .go svg { stroke: #0b1a16; }
+@keyframes rs-dl { 50% { opacity: .35; transform: translateY(2px); } }
+/* Download all: a small pill at the right end of the Documents heading */
+.rsx .rs-dla { margin-left: auto; align-self: center; flex: none; height: 34px; padding: 0 14px 0 11px; border: 0; border-radius: 17px; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 700; color: #0b1a16; background: rgb(var(--c)); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; transition: transform .15s var(--ease); }
+.rsx .rs-dla svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rsx .rs-dla:active { transform: scale(.95); }
+.rsx .rs-dla.rdy { box-shadow: 0 0 0 6px rgba(var(--c), .25); }
+@media (prefers-reduced-motion: reduce) { .rsx .rs-doc .in.ld .go, .rsx .rs-dla.ld svg { animation: none; opacity: .5; } }
 .rsx .rs-doc .ty { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #0b1a16; background: rgb(var(--c)); }
 .rsx .rs-doc .tx { flex: 1; min-width: 0; }
 .rsx .rs-doc b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -207,3 +217,30 @@ html.lt .rs-sh :is(.rs-mv, .rs-pic .rm, .rs-pic .pv) { color: rgb(14,18,22); bac
 html.lt .rs-sh :is(.rs-pic .pv svg, .rs-pic .rm svg) { stroke: rgb(14,18,22); }
 html.lt .rs-sh .rs-del { background: rgba(14,18,22,.07); color: rgb(200,50,40); }
 html.lt .rs-sh .rs-del.sure { color: #fff; background: rgb(214,62,52); }
+
+/* ---------- the Dashboard widget (#secRes): a button per section ---------- */
+.rs-wf { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.rs-wb { flex: 1 1 auto; min-height: 0; margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.rs-wj { min-width: 0; padding: 8px 4px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font: inherit; color: #fff; background: rgba(255,255,255,.06); cursor: pointer; transition: transform .15s var(--ease, ease); }
+.rs-wj:active { transform: scale(.94); }
+.rs-wj .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--c), .16); }
+.rs-wj .ic svg { width: 22px; height: 22px; fill: none; stroke: rgb(var(--c)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rs-wj b { max-width: 100%; font-size: 12.5px; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-wf[data-sz="s"] .rs-wb { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rs-wf[data-sz="s"] .rs-wj { padding: 4px; border-radius: 12px; }
+.rs-wf[data-sz="s"] .rs-wj b { display: none; }
+.rs-wf[data-sz="s"] .rs-wj .ic { width: 34px; height: 34px; border-radius: 10px; background: none; }
+.rs-wf[data-sz="l"] .rs-wb { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.rs-wf[data-sz="l"] .rs-wj { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 4px 12px 4px 6px; text-align: left; }
+.rs-wf[data-sz="l"] .rs-wj .ic { width: 36px; height: 36px; border-radius: 10px; }
+.rs-wf[data-sz="l"] .rs-wj b { flex: 1 1 auto; font-size: 15px; }
+.rs-wj small { flex: none; font-size: 12.5px; color: rgba(255,255,255,.5); }
+.rs-wj .cv { flex: none; width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,.45); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-90deg); }
+@media (hover: none) and (pointer: coarse) { .rs-wj:focus-visible { outline: none; } }
+html.lt .rs-wj { color: rgb(14,18,22); background: rgba(14,18,22,.045); }
+html.lt .rs-wj .ic { background: rgba(var(--c), .28); }
+html.lt .rs-wj .ic svg { stroke: rgb(14,18,22); }
+html.lt .rs-wf[data-sz="s"] .rs-wj .ic { background: none; }
+html.lt .rs-wj small { color: rgba(14,18,22,.55); } html.lt .rs-wj .cv { stroke: rgba(14,18,22,.45); }
+@container (max-width: 420px) { .rs-wb { gap: 6px; } .rs-wj { padding: 8px 0; } .rs-wj b { font-size: 11px; letter-spacing: -.01em; max-width: none; overflow: visible; text-overflow: clip; } }
+@container (max-width: 300px) { .rs-wb { gap: 5px; } .rs-wj b { display: none; } .rs-wj .ic { width: 34px; height: 34px; } }
