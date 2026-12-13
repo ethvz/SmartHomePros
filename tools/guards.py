@@ -465,6 +465,33 @@ def door_counter_shrink_is_smooth(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait')
+def door_counter_first_expand_does_not_blink(page):
+    """2026-12-12 (Ethan): in Fast Pitch with the small Door counter tile out, the FIRST expand to the full counter blinked the whole
+    page. The counter opens in the Dashboard's see-through frame, made on that first open, and WebKit paints a frame that is still
+    loading solid white over the app. The frame must stay unseen until the Dashboard inside has loaded, then show the counter."""
+    held, hold = [], [True]
+    page.route('**/index.html?pick&embed=*', lambda r: held.append(r) if hold[0] else r.continue_())   # (the frame's page is held back, like a slow network)
+    try:
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+        page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))")
+        pitch(page, 'home', 3000)
+        if not page.query_selector('.shpn-dpill .shpn-dpe'): return 'no Door counter tile over Fast Pitch'
+        page.click('.shpn-dpill .shpn-dpe'); page.wait_for_timeout(400)
+        r = page.evaluate("""() => { const f = document.querySelector('.shpn-emb'); if (!f) return 'expanding made no counter frame';
+          const cs = getComputedStyle(f); return cs.visibility === 'hidden' || +cs.opacity === 0 ? null
+            : 'the counter frame shows while it is still loading (WebKit paints it white over the whole app)'; }""")
+        if r: return r
+    finally:
+        hold[0] = False
+        for r in held:
+            try: r.continue_()
+            except Exception: pass
+    page.wait_for_timeout(3000); page.unroute('**/index.html?pick&embed=*')
+    return page.evaluate("""() => { const f = document.querySelector('.shpn-emb'); if (!f || getComputedStyle(f).visibility !== 'visible' || +getComputedStyle(f).opacity < .99) return 'the counter frame never showed once loaded';
+      const w = f.contentDocument && f.contentDocument.querySelector('.wov.on[data-k="doors"]'); return w ? null : 'the full counter did not open once the frame loaded'; }""")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
