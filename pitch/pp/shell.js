@@ -111,7 +111,7 @@
   }
   function railView(force) {
     railPad(); const sc = rail.classList.contains('pph') && rail.classList.contains('ico');
-    if (!sc) { if (rail.scrollLeft) rail.scrollLeft = 0; lastOn = null; railFade(); return; }
+    if (!sc) { if (rail.scrollLeft && !rail.classList.contains('fpsc')) rail.scrollLeft = 0; lastOn = null; railFade(); return; }   /* (.fpsc: the iPhone-on-its-side row scrolls too, pnFade in index.html) */
     const on = rail.querySelector('.bbtn.on');
     if (on && (on !== lastOn || force)) {
       const first = lastOn === null; lastOn = on;

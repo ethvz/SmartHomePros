@@ -7481,7 +7481,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-p,.cmx-p>video,.cmx-p>canvas,.cmx-pg,.cmx-pg button,.cmx-why,.cmx-win,.cmx-vids,.cmx-win button.cmx-li,.cmx-ai,button.cmx-fb,.cmx-pc,.cmx-l,.cmx-v video,.cmx-v canvas.cmx-m{transition:none!important}
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
-<link rel="stylesheet" href="pp/shell.css?v=30"><script src="pp/shell.js?v=12" defer></script>
+<link rel="stylesheet" href="pp/shell.css?v=31"><script src="pp/shell.js?v=13" defer></script>
 <link rel="stylesheet" href="pp/prodA.css?v=8"><script src="pp/prodA.js?v=4" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=26"><script src="pp/prodB.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
@@ -8135,6 +8135,64 @@ ensure(); watch(); hlFade(); setInterval(function(){ ensure(); watch(); hlFade()
 window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el); },close:close,step:step,state:function(){ return cur&&{name:cur.bar.querySelector('b').textContent}; }};
 })();
 </script>
+<style id="pnFadeCss">
+/* iPhone section menu (Overview / Highlights / … / Videos along the bottom): when it holds more tabs than fit it scrolls sideways and
+   the row fades out softly at an end that has more, never cut mid-word at the screen edge (Ethan's sweep, 2026-12-13). The row is
+   masked; the pill itself is drawn underneath by #pnBack so its round ends never fade (Dec 12: fade on the row, not the pill). */
+@property --fpFL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fpFR{syntax:'<length>';inherits:false;initial-value:0px}
+#stage #bar:not(.home) #barRight.pnav.fpsc{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fpFL),#000 calc(100% - var(--fpFR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fpFL),#000 calc(100% - var(--fpFR)),transparent 100%);
+  transition:opacity .6s ease,--fpFL .25s ease,--fpFR .25s ease}
+#stage.phl #bar:not(.home) #barRight.pnav.fpsc{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}
+#stage.phl #bar:not(.home) #barRight.pnav.fpsc::-webkit-scrollbar{display:none}
+#stage.phl #bar:not(.home) #barRight.pnav.fpsc .bbtn{flex:none!important}
+#pnBack{position:absolute;display:none;pointer-events:none;background:rgba(28,28,28,.92);box-shadow:0 6px 20px rgba(0,0,0,.45);transition:opacity .6s ease}
+#pnBack.on{display:block}
+</style>
+<script id="pnFade">
+(function(){
+var bar=document.getElementById('bar'), rail=document.getElementById('barRight'); if(!bar||!rail) return;
+var bk=document.createElement('div'); bk.id='pnBack'; bk.setAttribute('aria-hidden','true'); rail.parentNode.insertBefore(bk,rail);   /* (just before the row: painted under it) */
+var R=document.documentElement, st=document.getElementById('stage'), lastOn=null, sP=null, FW=44;
+var safeR=function(){ if(!sP){ sP=document.createElement('div'); sP.style.cssText='position:fixed;right:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right)'; document.body.appendChild(sP); } return sP.offsetWidth||0; };
+function fade(){ var on=rail.classList.contains('fpsc'), max=rail.scrollWidth-rail.clientWidth, l=on&&rail.scrollLeft>2?FW+'px':'0px', r=on&&rail.scrollLeft<max-2?FW+'px':'0px';
+  if(rail.style.getPropertyValue('--fpFL')!==l) rail.style.setProperty('--fpFL',l); if(rail.style.getPropertyValue('--fpFR')!==r) rail.style.setProperty('--fpFR',r); }
+var OV=['left','transform','max-width'];
+function clear(){ if(rail.classList.contains('fpsc')) rail.classList.remove('fpsc'); OV.forEach(function(k){ if(rail.style.getPropertyValue(k)) rail.style.removeProperty(k); }); bk.classList.remove('on'); lastOn=null; fade(); }
+function run(){
+  var phl=st&&st.classList.contains('phl'), pp=R.classList.contains('pp');
+  if((!phl&&!pp)||bar.classList.contains('home')||!rail.classList.contains('pnav')||!rail.offsetWidth){ clear(); return; }
+  var sc=false;
+  if(pp) sc=rail.classList.contains('pph')&&rail.classList.contains('ico');   /* (pp/shell.js lays the upright row out and keeps its tab in view) */
+  else { /* iPhone on its side: the pill starts where it always does (centred, or just right of Tiles | 3D Home | PreView, as tbPlace puts it);
+       when it would run past the screen's right edge it stops 10 px inside it and scrolls */
+    var o0=(rail.offsetParent||bar), ob=o0.getBoundingClientRect(), ok=ob.width/o0.offsetWidth||1, lim=innerWidth-10-safeR(),
+      W=rail.classList.contains('fpsc')?rail.scrollWidth:rail.offsetWidth, L=o0.clientWidth/2-96-W/2, hm=document.getElementById('hmode');   /* (measured without touching the row, so its scroll stays put) */
+    if(hm&&hm.offsetWidth){ var hr=hm.getBoundingClientRect(); L=Math.max(L,(hr.right-ob.left)/ok-o0.clientLeft+10); }
+    var Lim=(lim-ob.left)/ok-o0.clientLeft; sc=L+W>Lim+.5;
+    if(sc){ var v={left:L.toFixed(1)+'px',transform:'none','max-width':Math.max(120,Lim-L).toFixed(1)+'px'};
+      OV.forEach(function(k){ if(rail.style.getPropertyValue(k)!==v[k]) rail.style.setProperty(k,v[k],'important'); }); } }
+  if(rail.classList.contains('fpsc')!==sc) rail.classList.toggle('fpsc',sc);
+  if(!sc){ clear(); return; }
+  var op=rail.offsetParent||bar, o=op.getBoundingClientRect(), kk=o.width/op.offsetWidth||1, r=rail.getBoundingClientRect(), c=getComputedStyle(rail);
+  bk.style.left=((r.left-o.left)/kk-op.clientLeft).toFixed(1)+'px'; bk.style.top=((r.top-o.top)/kk-op.clientTop).toFixed(1)+'px';
+  bk.style.width=(r.width/kk).toFixed(1)+'px'; bk.style.height=(r.height/kk).toFixed(1)+'px'; bk.style.borderRadius=c.borderTopLeftRadius; bk.style.opacity=!pp&&rail.classList.contains('idle')?'.5':'';   /* (dims with the menu: #barRight.pnav.idle) */
+  bk.classList.add('on');
+  if(phl){ var t=rail.querySelector('.bbtn.on'); if(t&&t!==lastOn){ var first=lastOn===null; lastOn=t;   /* the current tab always in view, in the middle where it can */
+      var want=Math.max(0,Math.min(rail.scrollWidth-rail.clientWidth,t.offsetLeft+t.offsetWidth/2-rail.clientWidth/2));
+      if(Math.abs(rail.scrollLeft-want)>1) rail.scrollTo({left:want,behavior:first||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } }
+  fade(); }
+var qd=0; function soon(){ if(qd) return; qd=requestAnimationFrame(function(){ qd=0; run(); }); }
+rail.addEventListener('scroll',fade,{passive:true});
+new MutationObserver(soon).observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(soon).observe(bar,{attributes:true,attributeFilter:['class','style']});
+if(st) new MutationObserver(soon).observe(st,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',function(){ soon(); setTimeout(soon,250); setTimeout(soon,700); });
+try{ var ro=new ResizeObserver(soon); ro.observe(rail); ro.observe(bar); }catch(e){}
+run(); setTimeout(run,600);
+})();
+</script>
 <script id="hlFolJs">
 /* Highlights on every other screen (iPad upright, iPhone both ways; Ethan 2026-12-12): each product photo keeps the size and the spot
    it has beside the phone on the iPad on its side. REL = where each photo sits there, measured from the phone's top left, in phone
@@ -8150,7 +8208,16 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
     var pr=P.getBoundingClientRect(); if(!pr.width) return;
     E.forEach(function(e){ var el=C.querySelector(e[0])||document.querySelector(e[0]); if(!el) return; var op=el.offsetParent; if(!op) return; var orr=op.getBoundingClientRect(), k=orr.width/op.offsetWidth||1;
       var x=pr.left+e[1]*pr.width; if(e.length>5){ var sr=document.getElementById('stage').getBoundingClientRect(); x=Math.max(x,sr.right+e[5]*pr.width-e[3]*pr.width); }   /* photos that reach the right edge there still reach it */
-      var L0=(x-orr.left)/k-op.clientLeft, T0=(pr.top+e[2]*pr.width-orr.top)/k-op.clientTop, W=e[3]*pr.width/k, H=e[4]*pr.width/k;
+      var y=pr.top+e[2]*pr.width, w=e[3]*pr.width, h=e[4]*pr.width;
+      /* upright iPhone (Ethan 2026-12-13): a sideways phone fills the width, so a photo standing above it at the iPad's size ran over the
+         headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home | PreView). Too tall for the room under the
+         words, it shrinks about its own foot and the middle of its visible part, so it starts just below them, as the Doorbell's does. */
+      if(document.documentElement.classList.contains('pp')){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
+        if(ts){ tx(ts.querySelector('.dbm-h')); var cp=ts.querySelector('.dbm-cap.on'); if(cp&&getComputedStyle(cp).display!=='none') tx(cp); }
+        var nw=el.naturalWidth||0, nh=el.naturalHeight||0, sc=nw&&nh?Math.min(w/nw,h/nh):0, ch=sc?nh*sc:h, cy=y+(h-ch)/2, lim=tb+10;
+        if(tb&&cy<tb-20&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
+          x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } }
+      var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];
       if(e[0]==='#ocmSvw') s='html #stage #ocmSvw:not(#hlz0)';
       R[s]=s+'{left:'+L0.toFixed(1)+'px!important;top:'+T0.toFixed(1)+'px!important;width:'+W.toFixed(1)+'px!important;height:'+H.toFixed(1)+'px!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;translate:none!important;scale:none!important;transform:none!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:50% 50%!important;transition:opacity .4s ease!important}\n';

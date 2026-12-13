@@ -869,6 +869,17 @@ body.wdrag, body.wdrag * { cursor: grabbing !important; }
 .wov .wb > .wx:has(> .calv) > * { flex: none; }
 .wov .wb > .wx > .calv { flex: 1 1 auto; min-height: min(240px, 40vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .wov .wb > .wx > .calv::-webkit-scrollbar { display: none; }
+/* the month fits the card (design sweep 2026-12-13): every week shared the card's height at a 92-128 px minimum, so on a landscape
+   iPad the last week sat below the card with no sign it was there. The weeks now share the room the card has (each at least as tall
+   as its own bars); if a screen is really too short the days scroll and the bottom edge fades while more is below (.more, calMore) */
+.wov .wb > .wx > .calv { display: flex; flex-direction: column; }
+.wov .wb > .wx > .calv > .pg { flex: 1 0 auto; }
+@media (min-width: 601px) {   /* (short landscape screens set their own, below) */
+  .wov .dc { min-height: 60px; padding: calc(37px + var(--ln) * 21px) 5px 4px; }   /* a little tighter, so a six-week month fits a landscape iPad too */
+  .wov .dc .n { top: 4px; }
+  .wov .bar { top: calc(37px + var(--l) * 21px); }
+}
+.wov .calv.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); }
 /* the Done bar */
 .rbar { position: fixed; z-index: 33; left: 50%; bottom: calc(var(--sab) + 18px); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 30px; max-width: calc(100% - 24px);
   background: rgba(17,17,17,.8); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 20px 50px rgba(0,0,0,.6);
@@ -1009,6 +1020,9 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .cc span, .cc small { font-size: 12px; }
   /* Settings keeps two columns (Open on launch | Offline downloads) down to 640 px wide */
   .sheet .bdy { grid-template-columns: 1fr 1fr; }
+}
+/* (also on the opened iPhone Duo sideways, 859x604: with the key and a two-line header its month showed only 2.5 weeks) */
+@media (orientation: landscape) and (max-height: 640px) {
   /* enlarged calendar: one header line (month, Day/Week/Month, running-now chips, + Today ‹ ›, close), short month rows, no legend */
   .wov .wb:has(> .wx > .calv) { padding: 8px 12px 8px; }
   .wov .wb > .wx:has(> .calv) { flex-flow: row wrap; align-items: center; gap: 8px; }
@@ -1033,6 +1047,10 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
   .wov .dc .ev { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding-top: 2px; }   /* one-day items as dots, as on upright phones; tap the day for the list */
   .wov .pl { padding: 0; } .wov .pl span { display: none; } .wov .pl i { width: 6px; height: 6px; }
   .wov .dc .mo { font-size: 11px; padding: 0; line-height: 8px; }
+}
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 640px) {   /* (the Duo: the month takes the card's height, Add to my calendar at its foot) */
+  .wov .wb > .wx:has(> .calv) { align-content: flex-start; }
+  .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 130px); }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
   .brand .t .tl { display: none; } .brand .t .ts { display: inline; letter-spacing: .02em; }
@@ -3134,6 +3152,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function calRender(dir) {
     var r = calV === 'day' ? day() : calV === 'week' ? week() : month();
     calv.innerHTML = '<div class="pg' + (dir < 0 ? ' l' : dir > 0 ? ' r' : '') + '">' + r.h + '</div>';
+    calv.scrollTop = 0; calMore();
     $('.calbar .ttl').innerHTML = r.ttl; $('.tdy').classList.toggle('on', r.has);
     $('.ongo').innerHTML = on(r.a, r.b, true).map(function (e) {
       var p = e.p != null ? POSTS[e.p] : null; if (p && !small(p)) p = null;
@@ -3142,6 +3161,10 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     $$('button', seg).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === calV)); });
     thumb();
   }
+  /* more below: the bottom edge fades while the days scroll past the card's foot */
+  function calMore() { calv.classList.toggle('more', calv.scrollHeight - calv.scrollTop - calv.clientHeight > 4); }
+  calv.addEventListener('scroll', calMore, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(calMore).observe(calv);
   function thumb() { var b = $('[data-v="' + calV + '"]', seg), th = $('.th', seg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function calNav(d) {
     if (calV === 'day') cd += d; else if (calV === 'week') cd += 7 * d;
