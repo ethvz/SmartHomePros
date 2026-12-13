@@ -8149,7 +8149,16 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
     var pr=P.getBoundingClientRect(); if(!pr.width) return;
     E.forEach(function(e){ var el=C.querySelector(e[0])||document.querySelector(e[0]); if(!el) return; var op=el.offsetParent; if(!op) return; var orr=op.getBoundingClientRect(), k=orr.width/op.offsetWidth||1;
       var x=pr.left+e[1]*pr.width; if(e.length>5){ var sr=document.getElementById('stage').getBoundingClientRect(); x=Math.max(x,sr.right+e[5]*pr.width-e[3]*pr.width); }   /* photos that reach the right edge there still reach it */
-      var L0=(x-orr.left)/k-op.clientLeft, T0=(pr.top+e[2]*pr.width-orr.top)/k-op.clientTop, W=e[3]*pr.width/k, H=e[4]*pr.width/k;
+      var y=pr.top+e[2]*pr.width, w=e[3]*pr.width, h=e[4]*pr.width;
+      /* upright iPhone (Ethan 2026-12-13): a sideways phone fills the width, so a photo standing above it at the iPad's size ran over the
+         headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home | PreView). Too tall for the room under the
+         words, it shrinks about its own foot and the middle of its visible part, so it starts just below them, as the Doorbell's does. */
+      if(document.documentElement.classList.contains('pp')){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
+        if(ts){ tx(ts.querySelector('.dbm-h')); var cp=ts.querySelector('.dbm-cap.on'); if(cp&&getComputedStyle(cp).display!=='none') tx(cp); }
+        var nw=el.naturalWidth||0, nh=el.naturalHeight||0, sc=nw&&nh?Math.min(w/nw,h/nh):0, ch=sc?nh*sc:h, cy=y+(h-ch)/2, lim=tb+10;
+        if(tb&&cy<tb-20&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
+          x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } }
+      var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];
       if(e[0]==='#ocmSvw') s='html #stage #ocmSvw:not(#hlz0)';
       R[s]=s+'{left:'+L0.toFixed(1)+'px!important;top:'+T0.toFixed(1)+'px!important;width:'+W.toFixed(1)+'px!important;height:'+H.toFixed(1)+'px!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;translate:none!important;scale:none!important;transform:none!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:50% 50%!important;transition:opacity .4s ease!important}\n';
