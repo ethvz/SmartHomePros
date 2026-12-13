@@ -22,14 +22,17 @@
   /* ---- Home: All Products grid re-cut for an upright screen ----
      4 columns: Outdoor Camera | Spotlight, then Doorbell, Indoor, Smart Hub; then 3 rows of 5 smaller tiles */
   function ppGrid(Wd, Ht) {
-    const G = 12, X0 = 16, Y0 = 84,   /* Y0: below the top corner (--ppNavT) */ Y1 = Ht - 10, w = Wd - 2 * X0, c4 = (w - 3 * G) / 4, c5 = (w - 4 * G) / 5, P = {};
-    const avail = Y1 - Y0, sh = Math.round(Math.min(c5 / 0.74, (avail - 4 * G) * 0.2)), big = (avail - 3 * sh - 4 * G) / 2;
-    P.ocp = [X0, Y0, 2 * c4 + G, big]; P.ocspot = [X0 + 2 * (c4 + G), Y0, 2 * c4 + G, big];
-    const y2 = Y0 + big + G;
-    P.dbcp = [X0, y2, c4, big]; P.icp = [X0 + c4 + G, y2, c4, big]; P.shp2 = [X0 + 2 * (c4 + G), y2, 2 * c4 + G, big];
-    const y3 = y2 + big + G;
-    [['keypad', 'app', 'lock', 'garage', 'therm'], ['plug', 'motion', 'glass', 'window', 'water'], ['smokeco', 'fire', 'pendant', 'fob', 'chime']]
-      .forEach((r, ri) => r.forEach((k, ci) => P[k] = [X0 + ci * (c5 + G), y3 + ri * (sh + G), c5, sh]));
+    /* built from rows, so a tile of a page switched off on Admin > Permissions (tileOff, index.html) just isn't in its row: the row's
+       other tiles share it, an empty row goes and the big rows share its height (with nothing off: exactly the old grid) */
+    const off = window.tileOff || (() => false), G = 12, X0 = 16, Y0 = 84,   /* Y0: below the top corner (--ppNavT) */ Y1 = Ht - 10, w = Wd - 2 * X0, c5 = (w - 4 * G) / 5, P = {};
+    const BR = [[['ocp', 2], ['ocspot', 2]], [['dbcp', 1], ['icp', 1], ['shp2', 2]]].map(r => r.filter(t => !off(t[0]))).filter(r => r.length);
+    const sm = ['keypad', 'app', 'lock', 'garage', 'therm', 'plug', 'motion', 'glass', 'window', 'water', 'smokeco', 'fire', 'pendant', 'fob', 'chime'].filter(k => !off(k)), SR = [];
+    for (let i = 0; i < sm.length; i += 5) SR.push(sm.slice(i, i + 5));
+    const avail = Y1 - Y0, sh = Math.round(Math.min(c5 / 0.74, (avail - 4 * G) * 0.2)), big = (avail - SR.length * sh - (BR.length + SR.length - 1) * G) / Math.max(1, BR.length);
+    let y = Y0;
+    BR.forEach(r => { const n = r.reduce((a, t) => a + t[1], 0), u = (w - (n - 1) * G) / n; let x = X0;
+      r.forEach(([k, s]) => { const wd = s * u + (s - 1) * G; P[k] = [x, y, wd, big]; x += wd + G; }); y += big + G; });
+    SR.forEach(r => { const u = r.length === 5 ? c5 : (w - (r.length - 1) * G) / r.length; r.forEach((k, ci) => P[k] = [X0 + ci * (u + G), y, u, sh]); y += sh + G; });
     return P;
   }
   function ppHome() {

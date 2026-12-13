@@ -624,6 +624,7 @@ html.shpn-going .shpn-rtg { z-index: 2147483001; }
 .shpn-emb { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx); width: calc(100% - var(--shpn-rx)); height: 100%; border: 0; margin: 0; padding: 0; z-index: 99989;
   background: transparent; color-scheme: dark only; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s .18s; }
 .shpn-emb.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.shpn-emb.shpn-embld { opacity: 0; visibility: hidden; pointer-events: none; }   /* (still loading: unseen, or iPadOS shows the loading frame as a white screen) */
 /* SHP page: the menu drops from the header's menu button (top left) */
 html.shpn-home .shpn-card { left: calc(var(--sal, 0px) + var(--pad, 16px)); top: calc(var(--shpn-hh, 76px) + 6px); bottom: auto; max-height: calc(100% - var(--shpn-hh, 76px) - 18px);
   width: min(440px, calc(100vw - 2 * var(--pad, 16px) - var(--sal, 0px) - var(--sar, 0px))); }   /* under the menu button, on the page margin */
@@ -1054,3 +1055,6 @@ html.shpn-hold.shpn-pitch #vrBg,
 html.shpn-hold .shpn-emb,
 html.shpn-hold .shpn-peek { bottom: calc(100dvh - var(--shpn-vh)) !important; }
 html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; width: var(--shpn-vw) !important; height: var(--shpn-vh) !important; overflow: hidden !important; }
+
+/* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
+html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }

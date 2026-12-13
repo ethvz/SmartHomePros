@@ -1077,8 +1077,13 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
-  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors' && t !== 'rec') return false;
-    var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  /* (and an app turned off is not on the bar, in More or in the menus at all: Ethan 2026-12-12, as if it didn't exist; 'soc' =
+     Shareable content, gone when both its libraries are off) */
+  function gOff(t) { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t === 'soc') return gOff('fpsoc') && gOff('frsoc');
+    if (!/^(cal|calls|forum|doors|rec|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
+  /* each app's own Shareable content link goes with its library's switch (fpsoc: Fast Pitch's Selling, frsoc: Fast Recruit's Recruiting) */
+  try { H.classList.toggle('shpn-nofpsoc', gOff('fpsoc')); H.classList.toggle('shpn-nofrsoc', gOff('frsoc')); } catch (e) {}
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
@@ -1198,8 +1203,12 @@
   function embGy() { var g = rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
   function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
-    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : '');
+    /* (it stays unseen until the Dashboard inside has loaded: until then iPadOS paints a loading frame solid white, and the first
+       Door counter, Calendar or Contacts opened over an app blinked the whole screen white, Ethan, Dec 12 2026) */
+    var f = emb; f.classList.add('shpn-embld'); f.addEventListener('load', function () { embShow(f); }); document.body.appendChild(f);
   }
+  function embShow(f) { f = f || emb; if (f && f.classList.contains('shpn-embld')) requestAnimationFrame(function () { f.classList.remove('shpn-embld'); }); }
   function embOpen(k, t) {
     if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
@@ -1222,7 +1231,7 @@
   }
   addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
-    if (e.data.shp === 'embed-ready') { embReady = true; if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
+    if (e.data.shp === 'embed-ready') { embReady = true; embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
     else if (e.data.shp === 'embed-close') { if (!(pillDrag && pillDrag.ext)) embClose(true); }
     else if (e.data.shp === 'embed-go' && typeof e.data.u === 'string' && /^(pitch|recruit)\/index\.html#[\w=\/-]*$|^index\.html\?pick#shp=\w+$/.test(e.data.u)) embGo(e.data.u, e.data.app);
   });
