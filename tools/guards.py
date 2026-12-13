@@ -801,7 +801,14 @@ def highlights_tiles_never_move(page):
     screen recording). The tiles start at the same spot for every highlight of every product, and no headline reaches into them."""
     pitch(page, 'home', 3000); tops = {}; out = []
     for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
-        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        page.evaluate("w => { window.__hlt = null; location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(1500)
+        # 2026-12-12: the first product opened takes ~3 s to slide in (longer on a busy machine), so the fixed 4 s wait sometimes
+        # measured it mid-slide ("tiles start at different heights" on the Duo). Wait until the tiles sit still on screen for 1 s,
+        # then measure exactly as strictly as before.
+        try: page.wait_for_function(r"""l => { const L = document.querySelector(l); if (!L) return false; const t = L.getBoundingClientRect().top, n = performance.now();
+            if (t < 0 || t >= innerHeight) { window.__hlt = null; return false; }
+            if (!window.__hlt || Math.abs(window.__hlt.t - t) > 0.5) { window.__hlt = { t, n }; return false; } return n - window.__hlt.n > 1000; }""", arg=lst, polling=100, timeout=20000)
+        except Exception: pass
         r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec'), seen = new Set();
           for (const b of [...L.querySelectorAll('button')]) { b.click(); await new Promise(r => setTimeout(r, 450));
             const h = s.querySelector('#thfS') || s.querySelector('.dbm-h,h2'), g = document.createRange(); g.selectNodeContents(h);
