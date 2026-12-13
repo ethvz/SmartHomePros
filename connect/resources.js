@@ -84,11 +84,12 @@
     el.addEventListener('click', function (e) {
       var j = e.target.closest('[data-go]'); if (j) { e.preventDefault(); jump(j.dataset.go); return; }
       var ad = e.target.closest('[data-add]'); if (ad) { editor({ sec: ad.dataset.add, k: ad.dataset.k }); return; }
+      var pp = !edit && e.target.closest('[data-pop]'); if (pp) { e.preventDefault(); var px = L.filter(function (y) { return String(y.id) === pp.dataset.pop; })[0]; if (px) pop(px.data.pop, pp); return; }
       var dl = !edit && e.target.closest('[data-dl]'); if (dl) { e.preventDefault(); saveDocs(dl.dataset.dl === '*' ? fileDocs() : fileDocs().filter(function (x) { return String(x.id) === dl.dataset.dl; }), dl); return; }
       if (edit) { var it = e.target.closest('[data-id]'); if (it) { e.preventDefault(); var x = L.filter(function (y) { return String(y.id) === it.dataset.id; })[0]; if (x) editor(x); } }
     });
     $('.rs-sc', el).addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('on') && !document.querySelector('.pz-sh.on')) close(); });
+    addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !el.classList.contains('on') || document.querySelector('.pz-sh.on')) return; var pv = document.querySelector('.rs-pop.on'); if (pv) pv._x(); else close(); });
   }
   function jumpW(list) {
     var cnt = function (s) { return L.filter(function (x) { return x.sec === s.k && x.kind !== 'note'; }).length; };
@@ -146,7 +147,7 @@
     return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s || !h ? '<small>' + esc(d.s || 'Coming soon') + '</small>' : '') + '</span>' +
       (h ? '<span class="go">' + svg(IC.out) + '</span>' : ''), d.t) + '</div>'; }
   function note(x) { var d = x.data;
-    return '<div class="rs-note"' + att(x) + '>' + svg(IC.info, 'ni') + '<p>' + esc(d.t || '') + '</p>' + (d.bl || d.bu ? chip({ l: d.bl, u: d.bu }) : '') + '</div>'; }
+    return '<div class="rs-note"' + att(x) + '>' + svg(IC.info, 'ni') + '<p>' + esc(d.t || '') + '</p>' + (d.pop && d.pop.img && !edit ? '<button type="button" class="rs-chip" data-pop="' + esc(x.id) + '"><span>' + esc(d.bl || d.pop.t || 'Open') + '</span>' + svg(IC.out) + '</button>' : d.bl || d.bu ? chip({ l: d.bl, u: d.bu }) : '') + '</div>'; }
   function block(x) { var d = x.data, bs = (d.b || []).filter(function (b) { return b && (b.l || b.u); });
     return '<article class="rs-blk"' + att(x) + '>' + (d.h ? '<h4>' + esc(d.h) + '</h4>' : '') + '<div class="rs-wd">' + words(d.t) + '</div>' +
       (bs.length ? '<div class="chips">' + bs.map(chip).join('') + '</div>' : '') + (d.qr ? '<img class="qr" src="' + esc(d.qr) + '" alt="QR code" draggable="false">' : '') + '</article>'; }
@@ -154,6 +155,21 @@
     return '<div class="rs-pp"' + att(x) + '><span class="av">' + (d.ph ? '<img src="' + esc(d.ph) + '" alt="" draggable="false">' : '<i>' + esc(ini) + '</i>') + '</span>' +
       '<b>' + esc(d.n || 'Name') + '</b>' + (d.r ? '<small>' + esc(d.r) + '</small>' : '') + (d.qr ? '<img class="qr" src="' + esc(d.qr) + '" alt="QR code" draggable="false">' : '') +
       chip({ l: d.l || 'Contact', u: d.u }) + '</div>'; }
+
+  /* ---------- a picture in a pop-up, over Resources (the Support Coverage Map, Ethan 2026-12-12): never a web page. Its tap spots
+     (pop.hs: x, y, w, h in % of the picture, u = phone, email or link, l = what it is) sit over the buttons drawn in the picture,
+     so a drawn phone number calls. The picture and the numbers live in the resources table (sign-in only), not in this file. ---------- */
+  function pop(p, from) {
+    var o = document.createElement('div'); o.className = 'rs-pop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', p.t || 'Picture');
+    var hs = (p.hs || []).map(function (h) { var u = href(h.u); if (!u) return '';
+      return '<a class="hs" href="' + esc(u) + '"' + (/^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc((h.l ? h.l + ', ' : '') + h.u) + '" draggable="false" style="left:' + (+h.x || 0) + '%;top:' + (+h.y || 0) + '%;width:' + (+h.w || 10) + '%;height:' + (+h.h || 5) + '%"></a>'; }).join('');
+    o.innerHTML = '<div class="rs-psc"></div><div class="rs-pcd"><button class="x" type="button" aria-label="Close">' + svg(IC.x) + '</button>' +
+      '<figure><img src="' + esc(p.img) + '" alt="' + esc(p.t || '') + '" draggable="false">' + hs + '</figure>' + (hs ? '<p>Tap a number to call</p>' : '') + '</div>';
+    document.body.appendChild(o);
+    var x = o._x = function () { o.classList.remove('on'); setTimeout(function () { o.remove(); }, 260); if (from && from.focus) try { from.focus({ preventScroll: true }); } catch (e) {} };
+    $('.x', o).addEventListener('click', x); $('.rs-psc', o).addEventListener('click', x);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('on'); $('.x', o).focus({ preventScroll: true }); }); });
+  }
 
   /* ---------- documents save to the device (Ethan 2026-12-12): never a web page. iPad / iPhone: the share sheet with the file
      itself (Save to Files, AirDrop, Mail); computers: a normal download. Each file comes down once per visit (kept in FILES).
@@ -257,7 +273,7 @@
     var keep = function (k) { if (files[k] === null) return; if (old[k]) d[k] = old[k]; };
     if (kind === 'app') { d.n = v('n'); d.u = v('u'); keep('ic'); keep('cov'); }
     if (kind === 'doc') { d.t = v('t'); d.s = v('s'); d.u = v('u'); keep('f'); }
-    if (kind === 'note') { d.t = v('t'); d.bl = v('bl'); d.bu = v('bu'); }
+    if (kind === 'note') { d.t = v('t'); d.bl = v('bl'); d.bu = v('bu'); keep('pop'); }   /* (pop: a picture that opens in a pop-up, with tap spots; set in the database) */
     if (kind === 'block') { d.h = v('h'); d.t = v('t'); d.b = [0, 1, 2].map(function (i) { return { l: v('bl' + i), u: v('bu' + i) }; }).filter(function (b) { return b.l || b.u; }); keep('qr'); }
     if (kind === 'person') { d.n = v('n'); d.r = v('r'); d.u = v('u'); d.l = v('l'); keep('ph'); keep('qr'); }
     Object.keys(d).forEach(function (k) { if (d[k] === '' || (Array.isArray(d[k]) && !d[k].length)) delete d[k]; });
