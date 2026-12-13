@@ -489,6 +489,21 @@ def door_counter_first_expand_does_not_blink(page):
       const w = f.contentDocument && f.contentDocument.querySelector('.wov.on[data-k="doors"]'); return w ? null : 'the full counter did not open once the frame loaded'; }""")
 
 
+@guard('ipad')
+def door_counter_pill_corner_tap_has_no_script_error(page):
+    """Crash 53/54 (Dec 12 2026): a tap on the Door counter tile's corner arc opens the full counter and lets the tile go; the tile's
+    own finger-up check then read the tile that was gone ("null is not an object (evaluating 'pill.classList')"). No script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))")
+    pitch(page, 'home', 6000)
+    z = page.query_selector('.shpn-dpill.in .shpn-dpz')
+    if not z: return 'the Door counter tile did not show over Fast Pitch'
+    b = z.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+    errs.clear(); page.mouse.move(x, y); page.mouse.down(); page.mouse.up(); page.wait_for_timeout(1200)
+    return ('a tap on the tile corner threw: ' + errs[0]) if errs else None
+
+
 @guard('ipad iphone')
 def door_counter_tuck_has_no_script_error(page):
     """Crash 65/66 (Dec 13 2026): tucking the full Door counter into the edge (its - button, a tap on the grabber or a swipe) threw
