@@ -812,14 +812,7 @@ $$;
 revoke all on function public.shp_forum_activity() from public, anon;
 grant execute on function public.shp_forum_activity() to authenticated;
 
--- the public calendar feed (Supabase function shp-ics, "Add to my calendar"): only the calendar's own fields, no authors
-create or replace function public.shp_cal_feed()
-returns table (id bigint, title text, kind text, s date, e date, st text, et text, divs jsonb, hides text)
-language sql stable security definer set search_path = public as $$
-  select id, title, kind, s, e, st, et, divs, hides from public.cal_events order by id limit 5000
-$$;
-revoke all on function public.shp_cal_feed() from public;
-grant execute on function public.shp_cal_feed() to anon, authenticated;
+-- the public calendar feed (Supabase function shp-ics, "Add to my calendar"): public.shp_cal_feed(p_key), in role tiers step 3 below
 
 -- ---------- personal contacts (Contacts > Customers / Prospects / Recruits; connect/contacts.js) ----------
 -- Each rep's own contacts. Only the rep who made a row can read or change it: managers, admins and owners can't see them.
@@ -1300,3 +1293,69 @@ begin
 end $$;
 revoke all on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) from public, anon, authenticated;
 grant execute on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) to service_role;
+
+-- ---------- Role tiers, step 3 (Ethan, 2026-12-12): "My organization" announcements and calendar events ----------
+-- Every leader (Manager and up) posts announcements and adds calendar events that only their organization sees: everyone under
+-- them in the reporting tree (reports_to), at every level. Posting still needs Announcements > Post announcements (annpost),
+-- adding events needs Calendar > Add to calendar (caladd), as set on Admin > Permissions. Admins and owners keep every audience.
+-- The calendar feed ("Add to my calendar") gets a private key per person (cal_feed_keys) so their own feed can carry their
+-- leaders' events; without a key it shows what it always did. Safe to run more than once.
+alter table public.announcements drop constraint if exists announcements_aud_check;
+alter table public.announcements add constraint announcements_aud_check check (aud in ('all','division','team'));
+drop policy if exists "read announcements" on public.announcements;
+create policy "read announcements" on public.announcements for select to authenticated
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (aud = 'all' or (aud = 'division' and division = public.my_division()) or (aud = 'team' and public.shp_under(author, auth.uid()))
+      or public.my_role() in ('admin','owner')))));
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner') or (aud = 'division' and division = public.my_division())
+      or (aud = 'team' and division is null and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+
+-- a calendar event for one leader's organization: org = that leader (null = everyone or the divisions in divs, as before)
+alter table public.cal_events add column if not exists org uuid references public.profiles(id) on delete cascade;
+drop policy if exists "read cal" on public.cal_events;
+create policy "read cal" on public.cal_events for select to authenticated using (public.my_role() is not null and
+  (hides is not null or public.my_role() in ('admin','owner')
+    or (org is null and (divs = '[]'::jsonb or divs ? public.my_division()))
+    or (org is not null and (org = auth.uid() or public.shp_under(org, auth.uid()))) ));
+drop policy if exists "add cal" on public.cal_events;
+create policy "add cal" on public.cal_events for insert to authenticated with check (author = auth.uid() and (public.my_role() in ('admin','owner')
+  or (org = auth.uid() and hides is null and divs = '[]'::jsonb and public.shp_perm('caladd')
+      and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+drop policy if exists "remove cal" on public.cal_events;
+create policy "remove cal" on public.cal_events for delete to authenticated
+  using (public.my_role() in ('admin','owner') or (org is not null and author = auth.uid()));
+
+-- each person's private calendar feed key (only through shp_cal_key / shp_cal_feed: no one reads the table directly)
+create table if not exists public.cal_feed_keys (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  k text not null unique default (replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')),
+  created_at timestamptz not null default now()
+);
+alter table public.cal_feed_keys enable row level security;
+revoke all on public.cal_feed_keys from anon, authenticated;
+create or replace function public.shp_cal_key() returns text language plpgsql volatile security definer set search_path = public as $$
+declare r text;
+begin
+  if public.my_role() is null then raise exception 'not signed in' using errcode = '42501'; end if;
+  insert into public.cal_feed_keys (user_id) values (auth.uid()) on conflict (user_id) do nothing;
+  select k into r from public.cal_feed_keys where user_id = auth.uid();
+  return r;
+end $$;
+revoke all on function public.shp_cal_key() from public, anon;
+grant execute on function public.shp_cal_key() to authenticated;
+-- the public feed: with someone's key, also the events of every leader above them (and their own, if they lead)
+drop function if exists public.shp_cal_feed();
+create or replace function public.shp_cal_feed(p_key text default null)
+returns table (id bigint, title text, kind text, s date, e date, st text, et text, divs jsonb, hides text)
+language sql stable security definer set search_path = public as $$
+  with who as (select f.user_id from public.cal_feed_keys f join public.profiles p on p.id = f.user_id
+               where p_key is not null and length(p_key) >= 32 and f.k = p_key and not p.disabled)
+  select c.id, c.title, c.kind, c.s, c.e, c.st, c.et, c.divs, c.hides from public.cal_events c
+  where c.org is null or exists (select 1 from who where who.user_id = c.org or public.shp_under(c.org, who.user_id))
+  order by c.id limit 5000
+$$;
+revoke all on function public.shp_cal_feed(text) from public;
+grant execute on function public.shp_cal_feed(text) to anon, authenticated;

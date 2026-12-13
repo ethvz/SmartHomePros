@@ -59,6 +59,9 @@
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && (m.realTeam || m.team) ? '?div=' + encodeURIComponent(m.realTeam || m.team) : '');   /* (their own division: a calendar subscription outlives a division preview) */ WC = FEED.replace(/^https?:/, 'webcal:');
+      /* their private key: the feed then also carries their leaders' "My organization" events (role tiers step 3). It comes in
+         while the sheet opens; until then (or with no database update yet) the link is the plain one */
+      var f0 = FEED; if (m && SHPData.calKey) SHPData.calKey().then(function (k) { if (k && FEED === f0) { FEED = f0 + (f0.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(k); WC = FEED.replace(/^https?:/, 'webcal:'); } });
       var s = sheet('Subscribe', '<p class="pz-note" style="margin:0 4px 14px">Season dates, incentives, blitzes and pay dates in your own calendar. Anything added here shows there too.</p><div class="pz-gal">' +
         row('o365', ic('cal'), 'Outlook', 'Work or school account') + row('apple', ic('cal'), 'iPhone, iPad or Mac', 'Apple Calendar') + row('google', ic('cal'), 'Google Calendar', 'Gmail account') +
         row('outlook', ic('cal'), 'Outlook.com', 'Personal Microsoft account') + row('copy', ic('copy'), 'Copy link', 'For any other calendar app') + '</div>', 'sm');
@@ -482,15 +485,15 @@
       }).then(function () {
         picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s);
         /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
-        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
+        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, org: k === 'team', divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
         return Promise.all([reload(), cal]);
-      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
-    window.shpcNewAnn = D.can('ann') && D.can('annpost') ? function () { newAnn(); } : null;   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
+    window.shpcNewAnn = D.can('ann') && D.can('annpost') ? function () { D.orgReady().then(function () { newAnn(); }); } : null;   /* (first: who is under me, for "My organization") */   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   function pickRender(box) {
@@ -2013,34 +2016,42 @@
   /* ---------- calendar: admins and up add events (everyone or chosen divisions) and remove any event ---------- */
   function calLoad() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d); }, function () {}); }
   function calSetup() {
-    document.documentElement.classList.toggle('shp-caled', lv() >= 2);
+    /* shp-caled: may add events (admins and up; a leader for their organization, once someone reports to them). shp-calall: may edit any */
+    var de = document.documentElement; de.classList.toggle('shp-caled', lv() >= 2); de.classList.toggle('shp-calall', lv() >= 2);
+    if (lv() === 1) D.orgReady().then(function () { de.classList.toggle('shp-caled', D.canTeamCal()); });
     calLoad();
-    window.shpcCalAdd = calAdd;
+    window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
       D.calRemove(o).then(function () { calLoad(); toast('Removed from the calendar', o.id == null ? 'Undo' : null, o.id == null ? function () { D.calRestore(o.key).then(calLoad); } : null); },
         function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
     };
   }
   function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
-    if (lv() < 2) return;
+    if (lv() < 2 && !D.canTeamCal()) return;
+    /* leaders add for their organization only; admins and up also get "My organization" when people report to them */
+    var only = lv() < 2, orgB = !only && D.canTeamCal() ? '<button type="button" aria-pressed="false" data-dv="org">My organization</button>' : '';
     var kinds = window.shpcCalKinds ? shpcCalKinds() : [['event', 'Events']];
     var s = sheet(ev ? 'Edit event' : 'Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
       '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Time <em>(optional)</em></span><input type="time" name="tm" step="300"></label><label class="pz-fl"><span>Until <em>(optional)</em></span><input type="time" name="te" step="300"></label></div>' +
-      '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
+      (only ? '<p class="pz-note pz-cdo">Shared with your organization: everyone under you.</p>' :
+      '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + orgB + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>') +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ev ? 'Save changes' : 'Add to calendar') + '</button></form>', 'sm nann');
     var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
     function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ev ? 'Save changes' : 'Add to calendar'; }
     if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e; f.tm.value = ev.tm || ''; f.te.value = ev.te || '';
       if ($('[data-ck="' + ev.k + '"]', s)) $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.ck === ev.k)); });
-      if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
+      if (ev.org && $('[data-dv="org"]', s)) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv === 'org')); });
+      else if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
     s.addEventListener('click', function (e) {
       var k = e.target.closest('[data-ck]'); if (k) { $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); return; }
       var d = e.target.closest('[data-dv]'); if (d) {
-        if (!d.dataset.dv) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
-        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var any = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
+        /* Everyone and My organization stand alone; divisions can be picked together */
+        if (!d.dataset.dv || d.dataset.dv === 'org') $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
+        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var ob = $('[data-dv="org"]', s); if (ob) ob.setAttribute('aria-pressed', 'false');
+          var any = $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
         er.classList.remove('on'); }
     });
     s.addEventListener('input', function () { er.classList.remove('on'); });
@@ -2053,10 +2064,11 @@
       var tm = f.tm.value, te = f.te.value;
       if (te && !tm) { fail('Add the time it starts'); return; }
       if (tm && te && te <= tm && (!ed || ed === sd)) { fail('It can\u2019t end before it starts'); return; }
-      var ck = $('[data-ck][aria-checked="true"]', s), divs = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
+      var ck = $('[data-ck][aria-checked="true"]', s), org = only || !!$('[data-dv="org"][aria-pressed="true"]', s),
+        divs = org ? [] : $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key }) : null; }).then(function () {
-        closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org }) : null; }).then(function () {
+        closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
     });
     setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);

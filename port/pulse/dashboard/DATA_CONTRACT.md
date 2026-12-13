@@ -114,12 +114,14 @@ owner and is never disabled.
 
 **`anns()`**
 - Returns rows the current user may read, newest first, at most 100.
-- They may read a row when `aud = 'all'`, or `division` is their division, or they are the author, or they are
-  admin/owner.
+- They may read a row when `aud = 'all'`, or `aud = 'division'` and `division` is their division, or `aud = 'team'` and
+  they are in the author's organization (under the author in `reports_to`, at any level), or they are the author, or they
+  are admin/owner. (Also gated by the Announcements permission, `ann`.)
 
 **`post(a)` → new row**
 - `a = { aud, division, title (1–120), body (1–2000), urgent, files? }`, and `author` = current user.
-- Who may post: admin or owner anything; a manager only with `aud = 'division'` and their own division; a rep never.
+- Who may post: admin or owner anything; a leader (manager to partner) with `aud = 'division'` and their own division, or
+  `aud = 'team'` with `division = null` ("My organization"); a rep never. Posting needs `ann` and `annpost` switched on.
 - `files` is a JSON array of `{ n: name, u: url, ty: mime type, sz: bytes }`.
 
 **`annEdit(id, { title, body, urgent })` → updated row.** Admins and owners only.
@@ -139,13 +141,20 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 
 **`cals()`**
 - Returns rows the current user may read, oldest created first.
-- They may read a row when `hides` is set, or `divs = []`, or `divs` contains their division, or they are admin/owner.
+- They may read a row when `hides` is set, or they are admin/owner, or `org` is null and (`divs = []` or `divs` contains
+  their division), or `org` is set and they are that leader or in that leader's organization.
 
 **`calPost(a)` → new row**
-- `a = { title (≤120), kind, s, e (dates), st, et ('HH:MM' or null), divs (array), hides (string or null) }`.
-- Admins and owners only.
+- `a = { title (≤120), kind, s, e (dates), st, et ('HH:MM' or null), divs (array), hides (string or null), org (id or null) }`.
+- Admins and owners anything. A leader (manager to partner) with Calendar > Add to calendar (`caladd`) on only
+  `org` = themselves, `divs = []`, no `hides` ("My organization").
+- Rows carry `author` and `org` back (the page shows "<first name>'s organization" and lets the author edit their own).
 
-**`calDel(id)`.** Admins and owners only.
+**`calDel(id)`.** Admins and owners any row; a leader the `org` rows they added. Reject with a sentence otherwise.
+
+**`calKey()` → string or null.** The person's private calendar feed key (made on first ask). The public feed (`shp-ics`)
+takes it as `?k=` and then also lists the `org` events of every leader above that person. SmartHome Pros may return
+`null` and keep the feed without organization events until it has its own feed.
 
 ## 4. Social media library
 

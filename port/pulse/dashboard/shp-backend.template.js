@@ -86,10 +86,12 @@
     /* cals(): cal_events rows, oldest created first. Read rule: hides is set, or divs = [], or divs contains their
        division, or admin/owner. */
     cals: function () { return call('cals'); },
-    /* calPost(a): a = { title, kind, s, e, st, et, divs, hides }; admin/owner only; resolve the new row */
+    /* calPost(a): a = { title, kind, s, e, st, et, divs, hides, org }; admin/owner anything, a leader only org = themselves; resolve the new row */
     calPost: function (a) { return call('calPost', { a: a }); },
-    /* calDel(id): admin/owner only */
+    /* calDel(id): admin/owner any row, a leader the org rows they added */
     calDel: function (id) { return call('calDel', { id: id }); },
+    /* calKey(): the person's private calendar feed key, or null (no organization events in the feed) */
+    calKey: function () { return Promise.resolve(null); },
 
     /* ---------------- 9. permissions (Admin > Permissions, DATA_CONTRACT.md section 9) ---------------- */
     /* perms(): perm_rules rows { feature, scope, allowed, updated_at, updated_by }: every role:/div: row, and user:<id> rows only the person's own (admins and owners: all) */
