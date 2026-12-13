@@ -345,7 +345,7 @@
     ate = Date.now() + 450; vib(8);
     var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .4 }], { duration: how === 'swipe' ? 300 : 360, easing: EASE, fill: 'forwards' });
     var sc = $('.wov.on .scrim'), sa = sc && sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
-    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); ao.cancel(); if (sa) sa.cancel(); c.style.translate = ''; }, 520); };
+    var fin = function () { if (fin.d) return; fin.d = 1; if (window.shpcWidget) shpcWidget.close(true); POS = { x: 0, y: 0 }; setTimeout(function () { an.cancel(); if (sa) sa.cancel(); c.style.translate = ''; }, 520); };   /* (no second fade here: tucking has only the slide, crash 65/66) */
     an.onfinish = fin; setTimeout(fin, 330);   /* (see minimize) */
   }
   function shrink() { var c = onMain(); if (c) { ate = Date.now() + 450; minimize(c); } }

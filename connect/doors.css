@@ -266,3 +266,15 @@ html.lt .dt-full .dt-min svg, html.lt .dt-full .dt-tuck svg { stroke: rgb(14, 18
 html.lt .wov .dt-rsz svg { stroke: rgba(0, 0, 0, .3); }
 .wov[data-k="doors"] .x:focus { outline: none; }
 @media (max-width: 430px) { .dt-full > h2.dt-h { white-space: nowrap; } .dt-full > h2.dt-h > small { display: none; } }   /* (an iPhone: room for −, shrink and X beside the title) */
+/* a sideways iPhone (design sweep, 2026-12-13): stacked, the open counter was 550 px tall on a 390 px screen, so Doors answered sat
+   half under the screen's foot and Full pitch, In home and Edit below it. There the card goes wide: the three rings on the left,
+   the counters and Edit beside them, and the whole of Today fits on the screen (the card still scrolls if a rep adds many counters) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wov .wp:has(.dt-full > .dt-h) { width: min(820px, 100%); }
+  .wov .wp:has(.dt-full > .dt-h) .wb { padding-top: 16px; padding-bottom: 12px; }
+  .dt-full:has(> .dt-h) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 12px 14px; align-items: start; }
+  .dt-full:has(> .dt-h) > .dt-h { grid-column: 1 / -1; }
+  .dt-full:has(> .dt-h) > .dt-big { grid-column: 1; grid-row: 2 / 4; }
+  .dt-full:has(> .dt-h) > .dt-rows { grid-column: 2; grid-row: 2; }
+  .dt-full:has(> .dt-h) > .dt-ed { grid-column: 2; grid-row: 3; justify-self: center; align-self: start; }
+}
