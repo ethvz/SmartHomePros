@@ -158,6 +158,8 @@
     if (founder) apps = Object.assign({}, ALL_APPS);   /* (the founding owner always has every app) */
     /* rank: the sales rank (Rep to Partner); power: the app power ('' | 'admin' | 'owner'), set apart since an owner can also be an Area Director */
     var power = ROLES[real] && ROLES[real].lv >= 2 ? real : '', rank = !power ? real : ROLES[r.rank] && ROLES[r.rank].lv < 2 ? r.rank : 'rep';
+    /* (View as: the previewed role decides both, or an owner viewing as a Rep still had owner power and saw every switched-off feature) */
+    if (role !== real) { if (ROLES[role].lv >= 2) power = role; else { power = ''; rank = role; } }
     return { realRole: real, viewAs: role !== real ? role : null, rank: rank, rankName: ROLES[rank].n, power: power, canView: canView, canDiv: canDiv, id: r.id, n: r.name || r.email || 'New user', email: r.email || '', phone: r.phone || '', badge: r.badge || '', team: div, teamName: DIVS[div] || '', realTeam: rdiv, viewDiv: div !== rdiv ? div : null,
       role: role, roleName: ROLES[role].n, access: { role: role, apps: apps, caps: caps(role) }, av: r.avatar || '', disabled: !!r.disabled, founder: founder,
       boss: r.reports_to || null, created: r.created_at ? Date.parse(r.created_at) : null, lastSeen: r.last_seen ? Date.parse(r.last_seen) : null, watch: r.watch || [] };
