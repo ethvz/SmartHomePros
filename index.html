@@ -3045,7 +3045,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
     /* an added event with an announcement's title is that announcement on the calendar: it shows its picture and opens it */
     var pt = {}; POSTS.forEach(function (p, i) { var k = annT(p.t); if (k && !(k in pt)) pt[k] = i; });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, p: pt[annT(e.t)] }); });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, ed: !!e.ed, org: e.org || null, p: pt[annT(e.t)] }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
     EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
@@ -3189,13 +3189,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       '<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '') +
       (e.aud ? '<div class="aud">Shared with ' + esc(e.aud) + '</div>' : '') +
-      (document.documentElement.classList.contains('shp-caled') ? '<div class="adm"><button class="ed" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>' +
+      (document.documentElement.classList.contains('shp-calall') || e.ed ? '<div class="adm"><button class="ed" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>' +
         '<button class="rm" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Remove</button></div>' : '');
     /* admins and up: edit or remove any event, the built-in ones too (a built-in one is hidden for everyone; edited, a copy takes its place) */
-    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t }); });
+    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t, org: e.org }); });
     var edb = $('.adm .ed', evp); if (edb) edb.addEventListener('click', function () { closeEv(true);
       var x = e.id != null ? CALX.filter(function (c) { return c.id === e.id; })[0] : null;
-      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [] }); });
+      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [], org: e.org }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
     if (p) { if ($('.im', evp)) $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
@@ -3594,8 +3594,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=81" defer></script>
-<script src="connect/poc/shp-data.js?v=51" defer></script>
-<script src="connect/poc/shp-poc.js?v=73" defer></script>
+<script src="connect/poc/shp-data.js?v=52" defer></script>
+<script src="connect/poc/shp-poc.js?v=74" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
 <script src="connect/push.js?v=2" defer></script>
 <script src="connect/doors.js?v=16" defer></script>
