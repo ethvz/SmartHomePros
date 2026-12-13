@@ -55,7 +55,7 @@
     var ext = /^https?:|^data:/i.test(h);
     return '<a class="' + cls + '" href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + (lbl ? ' aria-label="' + esc(lbl) + '"' : '') + ' draggable="false">' + inner + '</a>';
   }
-  function chip(b) { var h = href(b.u); if (!b.l && !h) return ''; return aOpen(h, 'rs-chip', '<span>' + esc(b.l || String(b.u).replace(/^(tel:|mailto:|https?:\/\/)/i, '')) + '</span>' + svg(lkIc(h))); }
+  function chip(b) { var h = href(b.u); if (!b.l && !h) return ''; return aOpen(h, 'rs-chip' + (h ? '' : ' soon'), '<span>' + esc(b.l || String(b.u).replace(/^(tel:|mailto:|https?:\/\/)/i, '')) + '</span>' + (h ? svg(lkIc(h)) : '')); }   /* (no link yet: a quiet pill, not a button) */
   /* words: a line starting with -, * or • is a bullet; a blank line starts a new paragraph */
   function words(t) {
     var out = '', ul = null, para = [];
@@ -68,7 +68,7 @@
     });
     flushP(); flushU(); return out;
   }
-  function fileTag(d) { var u = String(d.f || d.u || '').replace(/[?#].*$/, '').replace(/^[a-z]+:\/\/[^\/]*/i, '').replace(/^[^\/]*\.[a-z]{2,}(?=\/|$)/i, ''), m = /\.([a-z0-9]{2,5})$/i.exec(u), x = m ? m[1].toUpperCase() : (d.f ? 'FILE' : 'LINK');
+  function fileTag(d) { var u = String(d.f || d.u || '').replace(/[?#].*$/, '').replace(/^[a-z]+:\/\/[^\/]*/i, '').replace(/^[^\/]*\.[a-z]{2,}(?=\/|$)/i, ''), m = /\.([a-z0-9]{2,5})$/i.exec(u), x = m ? m[1].toUpperCase() : d.f ? 'FILE' : d.u ? 'LINK' : 'DOC';
     if (/^(JPE?G|PNG|WEBP|HEIC|GIF)$/.test(x)) x = 'IMG'; return x.slice(0, 4); }
 
   /* ---------- the page ---------- */
@@ -138,7 +138,7 @@
     return '<div class="rs-app"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="cv' + (d.cov ? ' ph' : '') + '"' + cov + '>' + (d.cov ? '' : '<span class="big">' + ic + '</span>') + '</span>' +
       '<span class="ft"><span class="ai">' + ic + '</span><b>' + esc(d.n || 'App') + '</b>' + (h ? '<span class="go">' + svg(IC.out) + '</span>' : '') + '</span>', d.n) + '</div>'; }
   function docRow(x) { var d = x.data, h = href(d.f || d.u);
-    return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s ? '<small>' + esc(d.s) + '</small>' : '') + '</span>' +
+    return '<div class="rs-doc"' + att(x) + '>' + aOpen(edit ? '' : h, 'in', '<span class="ty">' + esc(fileTag(d)) + '</span><span class="tx"><b>' + esc(d.t || 'Document') + '</b>' + (d.s || !h ? '<small>' + esc(d.s || 'Coming soon') + '</small>' : '') + '</span>' +
       (h ? '<span class="go">' + svg(IC.out) + '</span>' : ''), d.t) + '</div>'; }
   function note(x) { var d = x.data;
     return '<div class="rs-note"' + att(x) + '>' + svg(IC.info, 'ni') + '<p>' + esc(d.t || '') + '</p>' + (d.bl || d.bu ? chip({ l: d.bl, u: d.bu }) : '') + '</div>'; }
@@ -148,7 +148,7 @@
   function person(x) { var d = x.data, ini = String(d.n || '?').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
     return '<div class="rs-pp"' + att(x) + '><span class="av">' + (d.ph ? '<img src="' + esc(d.ph) + '" alt="" draggable="false">' : '<i>' + esc(ini) + '</i>') + '</span>' +
       '<b>' + esc(d.n || 'Name') + '</b>' + (d.r ? '<small>' + esc(d.r) + '</small>' : '') + (d.qr ? '<img class="qr" src="' + esc(d.qr) + '" alt="QR code" draggable="false">' : '') +
-      (d.u ? chip({ l: d.l || 'Contact', u: d.u }) : '') + '</div>'; }
+      chip({ l: d.l || 'Contact', u: d.u }) + '</div>'; }
 
   /* ---------- jumping, and the section bar that slides in once the widget scrolls away ---------- */
   function jump(k) {

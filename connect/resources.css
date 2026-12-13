@@ -62,6 +62,8 @@ html.shpn-railon .rsx .rs-in { max-width: calc(1180px + var(--shpn-rx, 0px)); }
 .rsx .rs-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rsx .rs-chip svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rsx a.rs-chip:active { transform: scale(.95); }
+.rsx .rs-chip.soon { padding: 0 16px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
+html.lt .rsx .rs-chip.soon { color: rgba(14,18,22,.55); background: rgba(14,18,22,.06); }
 
 /* App Downloads: cards */
 .rsx .rs-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 22vw, 240px), 1fr)); gap: clamp(12px, 1.8vmin, 18px); }
