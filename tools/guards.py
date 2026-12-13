@@ -1240,6 +1240,23 @@ def switching_apps_blends_with_no_black(page):
     if r['cover'] or r['entrance']: return 'the Dashboard still plays its own black cover or entrance on top of the blend'
 
 
+@guard('ipad')
+def fast_recruit_opens_whole_from_the_dashboard(page):
+    """Ethan, Dec 13 2026 (v12.13.1): "fast recruit home page stutters when I open it from dashboard". Arriving through the browser's
+    blend (html.shpn-vt), the app dropped its cover at once and showed Fast Recruit while it was still building its first screen.
+    Opened from the Dashboard (shp_asm) it must stay covered until it is ready and then arrive as one piece, blend or not."""
+    PROBE = ('<script>sessionStorage.setItem("shp_asm",String(Date.now()));document.documentElement.classList.add("shpn-vt");window.__cov=0;new MutationObserver(function(){'
+             'if(document.querySelector(".shpn-asmc"))window.__cov=1}).observe(document.documentElement,{childList:true,subtree:true});</script>')
+    def patch(route):
+        r = route.fetch(); b = r.text().replace('<head>', '<head>' + PROBE, 1); route.fulfill(response=r, body=b)
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(1500)
+    page.route('**/recruit/index.html*', patch)
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000); page.unroute('**/recruit/index.html*')
+    r = page.evaluate("() => [window.__cov, document.documentElement.classList.contains('shpn-vt')]")
+    if not r[1]: return 'the check could not mark the arrival as a blend'
+    if not r[0]: return 'opening Fast Recruit from the Dashboard through a blend showed it before it was built (no cover until ready)'
+
+
 @guard('ipad duo')
 def pinch_shows_the_real_dashboard_behind_soon(page):
     """Ethan, Dec 13 2026: pinching Fast Pitch closed showed a green "Dashboard" sign, not the Dashboard: the real one behind it was only
@@ -1247,6 +1264,28 @@ def pinch_shows_the_real_dashboard_behind_soon(page):
     page.goto(sweep.BASE + 'pitch/index.html?art', wait_until='commit', timeout=90000); page.wait_for_function("document.documentElement.classList.contains('booted')", timeout=90000)
     page.wait_for_timeout(1300)   # (slow cloud timers: 0.5-1 s here with the fix, 2 s+ before it)
     if not page.evaluate("() => !!document.querySelector('iframe.shpn-peek')"): return "Fast Pitch's home screen had no Dashboard loading behind it 1.3 s after it showed"
+
+
+@guard('ipad ipad-portrait')
+def ipad_app_sizes_from_the_settled_window(page):
+    """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
+    old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home
+    Screen app the side bar and the Dashboard must size from the window size the size gate last let through (--shpn-ww / --shpn-wh),
+    so a stale unit can't move them."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); })()""")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
+    r = page.evaluate("() => [getComputedStyle(document.documentElement).getPropertyValue('--shpn-wh').trim(), innerHeight]")
+    if r[0] != '%dpx' % r[1]: return 'the iPad app does not hand its settled window height to the layout (--shpn-wh %r, window %d)' % (r[0], r[1])
+    M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight : '-'; };
+      return [q('.shpn-rmn'), q('.hero'), q('.cards')].join(' '); }"""
+    before = page.evaluate(M)
+    page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', (innerHeight - 120) + 'px')"); page.wait_for_timeout(200)
+    moved = page.evaluate(M)
+    page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', innerHeight + 'px')")
+    b, m = before.split(' '), moved.split(' ')
+    if b[0] == m[0]: return "the side bar's menu button still sizes from Safari's own screen units, not the settled window"
+    if b[1] == m[1]: return "the Dashboard still sizes from Safari's own screen units, not the settled window"
 
 
 @guard('ipad ipad-portrait duo')
