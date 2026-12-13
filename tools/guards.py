@@ -489,6 +489,33 @@ def door_counter_first_expand_does_not_blink(page):
       const w = f.contentDocument && f.contentDocument.querySelector('.wov.on[data-k="doors"]'); return w ? null : 'the full counter did not open once the frame loaded'; }""")
 
 
+@guard('ipad')
+def door_counter_pill_corner_tap_has_no_script_error(page):
+    """Crash 53/54 (Dec 12 2026): a tap on the Door counter tile's corner arc opens the full counter and lets the tile go; the tile's
+    own finger-up check then read the tile that was gone ("null is not an object (evaluating 'pill.classList')"). No script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))")
+    pitch(page, 'home', 6000)
+    z = page.query_selector('.shpn-dpill.in .shpn-dpz')
+    if not z: return 'the Door counter tile did not show over Fast Pitch'
+    b = z.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+    errs.clear(); page.mouse.move(x, y); page.mouse.down(); page.mouse.up(); page.wait_for_timeout(1200)
+    return ('a tap on the tile corner threw: ' + errs[0]) if errs else None
+
+
+@guard('ipad iphone')
+def door_counter_tuck_has_no_script_error(page):
+    """Crash 65/66 (Dec 13 2026): tucking the full Door counter into the edge (its - button, a tap on the grabber or a swipe) threw
+    "Can't find variable: ao" half a second later, so the card's slide was never cleaned up. Tucking must raise no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(2500)
+    page.evaluate("() => shpcDoors.open()"); page.wait_for_timeout(1200)
+    if not page.query_selector('.wov.on .dt-tuck'): return 'the full Door counter did not open (no - button)'
+    errs.clear(); page.evaluate("() => document.querySelector('.wov.on .dt-tuck').click()"); page.wait_for_timeout(1500)
+    return ('tucking the counter threw: ' + errs[0]) if errs else None
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -1173,6 +1200,36 @@ def stale_upright_height_does_not_stretch_fast_pitch(page):
     stale = page.evaluate(box)
     page.evaluate("() => { __stale = 0; dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(400)
     if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
+
+
+@guard('ipad duo')
+def switching_apps_blends_with_no_black(page):
+    """Ethan, Dec 13 2026 (Duo and iPad): "the whole app always stutters" going between the apps and the Dashboard. Leaving faded the
+    screen to black, the next page started black and then flew in piece by piece. Now the old screen stays until the next is drawn and
+    the browser blends across (cross-document view transitions): no black fade, no black cover, no second entrance."""
+    page.add_init_script("""addEventListener('pageswap', e => { try { sessionStorage.setItem('vtg', JSON.stringify({ vt: !!e.viewTransition,
+      black: !!document.querySelector('.shpn-leave') })); } catch (x) {} });""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => 'CSSViewTransitionRule' in window"): return None   # (an engine without them keeps the old way)
+    with page.expect_navigation(timeout=90000):
+        page.evaluate("() => { const b = document.querySelector('.shpn-rail .shpn-rhome') || document.querySelector('.shpn-rhome'); b.click(); }")
+    page.wait_for_timeout(3000)
+    r = page.evaluate("""() => ({ sw: JSON.parse(sessionStorage.getItem('vtg') || 'null'), vt: document.documentElement.classList.contains('shpn-vt'),
+      cover: document.documentElement.classList.contains('shpn-asm0') || !!document.querySelector('.shpn-asmc'),
+      entrance: document.documentElement.classList.contains('shp-arr') })""")
+    if not r['sw']: return 'Fast Recruit -> Dashboard: the switch never left the page'
+    if r['sw']['black']: return 'Fast Recruit -> Dashboard: the old screen still fades to black before the switch'
+    if not r['sw']['vt'] or not r['vt']: return 'Fast Recruit -> Dashboard: the switch did not blend across (no view transition)'
+    if r['cover'] or r['entrance']: return 'the Dashboard still plays its own black cover or entrance on top of the blend'
+
+
+@guard('ipad duo')
+def pinch_shows_the_real_dashboard_behind_soon(page):
+    """Ethan, Dec 13 2026: pinching Fast Pitch closed showed a green "Dashboard" sign, not the Dashboard: the real one behind it was only
+    loaded 1.5 s after reaching the home screen. It must be on its way within about half a second."""
+    page.goto(sweep.BASE + 'pitch/index.html?art', wait_until='commit', timeout=90000); page.wait_for_function("document.documentElement.classList.contains('booted')", timeout=90000)
+    page.wait_for_timeout(1300)   # (slow cloud timers: 0.5-1 s here with the fix, 2 s+ before it)
+    if not page.evaluate("() => !!document.querySelector('iframe.shpn-peek')"): return "Fast Pitch's home screen had no Dashboard loading behind it 1.3 s after it showed"
 
 
 @guard('ipad ipad-portrait duo')
