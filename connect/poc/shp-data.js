@@ -50,11 +50,15 @@
     { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
     { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
     { g: 'Dashboard', k: 'ann', n: 'Announcements' },
+    { g: 'Dashboard', k: 'res', n: 'Resources' },
     /* inside an app or a Tool (in: its key): rows at the top of its drop-down (Ethan 2026-12-12). PreView and Bird's-eye view were one
        switch, fpx: until their own rule is set, each follows fpx's (INH), so nothing changed for anyone when they were split */
     { in: 'pitch', k: 'fp3d', n: '3D Home' }, { in: 'pitch', k: 'fppv', n: 'PreView' }, { in: 'pitch', k: 'fpbe', n: 'Bird’s-eye view' },
     { in: 'pitch', k: 'fpsoc', n: 'Shareable content', d: 'Selling posts' },
     { in: 'recruit', k: 'frsoc', n: 'Shareable content', d: 'Recruiting posts' },
+    { in: 'res', k: 'res_apps', n: 'App Downloads' }, { in: 'res', k: 'res_docs', n: 'Documents' }, { in: 'res', k: 'res_comp', n: 'Compliance' },
+    { in: 'res', k: 'res_hs', n: 'Health & Safety' }, { in: 'res', k: 'res_hr', n: 'HR' },
+    { in: 'res', k: 'resedit', n: 'Add and edit resources', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
@@ -244,6 +248,11 @@
     socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     socLay: function () { return Promise.resolve(get('soclay', {})); },
+    resList: function () { return Promise.resolve(get('resl', [])); },
+    resSave: function (a) { var l = get('resl', []), o = a.id ? l.filter(function (x) { return x.id === a.id; })[0] : null;
+      if (o) { o.data = a.data; o.ord = a.ord; o.updated_at = new Date().toISOString(); } else { o = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sec: a.sec, kind: a.kind, data: a.data, ord: a.ord, updated_at: new Date().toISOString() }; l.push(o); }
+      put('resl', l); return Promise.resolve(o); },
+    resDel: function (id) { put('resl', get('resl', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
     cals: function () { return Promise.resolve(get('cal', [])); },
     /* permissions (this device only without a server): [{ feature, scope, allowed }] */
     perms: function () { return Promise.resolve(get('permrules', [])); },
@@ -445,6 +454,13 @@
     socPost: function (a) { delete a.author; return SB.rest('social_posts', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
       function (e) { if (/social_posts|relation|404/i.test(e.message)) throw err('The library needs the latest database update (supabase.sql).'); throw e; }); },
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    /* Resources page (resources): everyone reads the sections switched on for them, resedit (admins and owners) adds, edits, removes.
+       null = no table yet or no connection (the page keeps this device's last copy) */
+    resList: function () { return SB.rest('resources?select=id,sec,kind,data,ord,updated_at&order=sec.asc,ord.asc,id.asc&limit=1000').then(function (r) { return r || []; }, function () { return null; }); },
+    resSave: function (a) { var miss = function (e) { if (/resources|relation|404|PGRST205/i.test(e.message)) throw err('Resources need the latest database update (supabase.sql).'); if (/row-level|42501|permission/i.test(e.message)) throw err('Only admins can edit Resources'); throw e; };
+      if (a.id) return SB.rest('resources?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', body: { data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Only admins can edit Resources'); return r[0]; }, miss);
+      return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
+    resDel: function (id) { return SB.rest('resources?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Only admins can edit Resources'); }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
        null = the table is not there yet (keep what this device has) */
@@ -634,6 +650,7 @@
       if (m[1] === 'pitch') { if (no('pitch')) return true; if (m[2] === '3d') return no('fp3d'); if (m[2] === 'preview') return no('fppv'); if (m[2] === 'birdseye') return no('fpbe'); return no(pageKey('pitch', m[2])); }
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
       var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'newann') return no('ann') || no('annpost');
+      if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
       return /^(cal|calls|forum|doors)$/.test(t) && no(t);
     },
     /* permissions (Admin > Permissions): the catalog, the rules as { 'feature|scope': on }, and owners' switches */
@@ -760,6 +777,17 @@
         .then(function (files) { return B().socPost({ author: me.id, lib: a.lib === 'sell' ? 'sell' : 'recruit', caption: a.cap || '', files: files }); }).then(function (r) { D.track('social-add'); return r; });
     },
     socialDel: function (id) { return B().socDel(id); },
+    /* Resources page (connect/resources.js): five sections of items an editor adds (resources table). The last list read is kept on
+       this device (shpd_res), so the page opens offline and at once. resEdit: who may add, edit and remove (resedit on Admin > Permissions) */
+    RES_SECS: ['apps', 'docs', 'comp', 'hs', 'hr'],
+    resCached: function () { return get('res', null); },
+    resources: function () { var b = B(); if (!b.resList) b = LOCAL;
+      return b.resList().then(function (l) { if (l == null) return get('res', null) || []; l = l.map(function (x) { return { id: x.id, sec: x.sec, kind: x.kind, data: x.data || {}, ord: +x.ord || 0 }; }); put('res', l); return l; }); },
+    resEdit: function () { return !!me && D.can('resedit'); },   /* (applyPerms: off for every rank until an owner turns it on; admins and owners on) */
+    resSave: function (a) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resSave) b = LOCAL;
+      return b.resSave(a).then(function (r) { D.track('res-' + (a.id ? 'edit' : 'add')); return r; }); },
+    resDel: function (id) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resDel) b = LOCAL; return b.resDel(id); },
+    upload: function (f) { return B().upload(f); },
     /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
        { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */
     calendar: function () {
@@ -832,9 +860,9 @@
        Admin dashboard. Ids are numbers. */
     FORUM_TOPICS: [['general', 'General'], ['sales', 'Sales'], ['recruiting', 'Recruiting'], ['products', 'Products'], ['wins', 'Wins']],
     FORUM_REASONS: [['profanity', 'Profanity'], ['inappropriate', 'Inappropriate'], ['false', 'False claim'], ['other', 'Something else']],
-    /* forum notifications: the kinds a person can turn on or off in Settings ('report' is for managers and up) */
+    /* forum notifications: the kinds a person can turn on or off in Settings ('report' is for managers and up; 'post' starts off, forum.js NOPT) */
     FORUM_NOTIF: [['comment', 'Comments on your posts', 'Someone answers a question you asked'], ['reply', 'Replies to your comments', 'Someone replies to something you wrote'],
-      ['up', 'Upvotes', 'Your post or comment gets upvoted'], ['post', 'New questions', 'Someone asks a new question'], ['report', 'Reports to review', 'Someone flags a post or comment']],
+      ['up', 'Upvotes', 'Your post or comment gets upvoted'], ['post', 'New posts', 'Every new post in the Forum'], ['report', 'Reports to review', 'Someone flags a post or comment']],
     forumActivity: function () { if (!me) return Promise.resolve([]);
       return Promise.all([B().fmActivity(), rows()]).then(function (r) { return (r[0] || []).filter(function (x) { return x.kind !== 'report' || D.forumMod(); }).map(function (x) {
         return { kind: x.kind, t: Date.parse(x.at) || 0, by: x.actor ? D._fmWho(r[1], x.actor) : null, post: x.post, title: x.title || '', snip: String(x.snip || '').replace(/\s+/g, ' ').slice(0, 160), n: +x.n || 1 }; })

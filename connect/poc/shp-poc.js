@@ -1503,7 +1503,7 @@
      (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies, upvotes, new questions', 'When someone replies to you, upvotes what you wrote or asks something.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
       '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +

@@ -327,7 +327,7 @@ Sending (server side, after each row is saved; once per event, only while it is 
 - New post: `post` to everyone else. Report: `report` to managers and up, not the reporter.
 - Upvote (a vote that becomes +1): `up` to the author; one push per voter and target; the voter is named only to admins and up.
 - Skip people who are disabled, have the Forum turned off (`apps.forum = false`), or turned that kind off: settings key
-  `shpc_fmn` (JSON, `{"up":0}` = upvotes off) inside user_prefs `settings`.
+  `shpc_fmn` (JSON, `{"up":0}` = upvotes off; new posts are opt-in, `{"post":1}` = on) inside user_prefs `settings`.
 - Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
   `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
 - **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
@@ -399,6 +399,21 @@ post announcements, `fmpost` post and comment, `fmdel` delete other people's pos
 The page works out what a person sees: role allows AND division allows AND the person's own `apps` switch is on; owners
 (the effective role, so not while an owner is viewing as another role) always see everything. In Pulse the role and division
 are the Vivint-based ones from section 1, so these rules carry over unchanged. Without `perms` the page shows every feature.
+
+## 10. Resources page (Dashboard menu > Resources): table `resources`
+
+Optional: when the backend has no `resList`, the page keeps items on the device only.
+
+**`resList()`.** Every row the person may see, as `[{ id, sec, kind, data, ord, updated_at }]`, ordered by `sec, ord, id`.
+`sec` is `apps | docs | comp | hs | hr`; `kind` is `app | doc | note | block | person`; `data` is the item as the page wrote it
+(JSON, under 20 KB). A row is visible when the person has `res` and `res_<sec>` (perm rules), or has `resedit`. Resolve with
+`null` when the backend can't be reached (the page keeps its last copy).
+
+**`resSave({ id?, sec, kind, data, ord })`.** No `id`: insert and resolve with the new row. With `id`: update `data` and `ord` only.
+Only people with `resedit` (admins and owners by default; ranks off until an owner turns it on). Files inside `data` are addresses
+from `upload()`.
+
+**`resDel(id)`.** Remove one row; same rule as `resSave`.
 
 ## Errors the page knows
 

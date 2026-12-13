@@ -788,6 +788,7 @@
     ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
     srch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
+    res: '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10l2 2.5h5.5A2.5 2.5 0 0 1 20 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M8.5 13.5h7"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
   /* the app version (nav/ver.js, written by tools/navstamp.py on every build), small and quiet at the bottom of every menu, so you can
@@ -815,6 +816,7 @@
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
       { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'res', n: 'Resources', go: go('res') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
@@ -1078,7 +1080,7 @@
      Shareable content, gone when both its libraries are off) */
   function gOff(t) { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
   function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t === 'soc') return gOff('fpsoc') && gOff('frsoc');
-    if (!/^(cal|calls|forum|doors|rec|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
+    if (!/^(cal|calls|forum|doors|rec|res|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
   /* each app's own Shareable content link goes with its library's switch (fpsoc: Fast Pitch's Selling, frsoc: Fast Recruit's Recruiting) */
   try { H.classList.toggle('shpn-nofpsoc', gOff('fpsoc')); H.classList.toggle('shpn-nofrsoc', gOff('frsoc')); } catch (e) {}
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }

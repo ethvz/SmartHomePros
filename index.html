@@ -72,6 +72,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=8">
+<link rel="stylesheet" href="connect/resources.css?v=2">
 <link rel="stylesheet" href="connect/forum.css?v=8">
 <link rel="stylesheet" href="connect/doors.css?v=12">
 <script>
@@ -2162,7 +2163,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=9ada4879">
+<link rel="stylesheet" href="nav/shpnav.css?v=d4a7becc">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=41">
 </head>
 <body>
@@ -3526,8 +3527,9 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum'; },
-    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum' || /^res(\/\w+)?$/.test(k); },
+    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; }
+      if (/^res(\/|$)/.test(k)) { if (cur) closeOv(true); if (window.shpcRes) shpcRes.open(k.split('/')[1]); return; }   /* Resources (connect/resources.js), res/<section> jumps to it */ if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
 })();
 </script>
@@ -3590,15 +3592,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=79" defer></script>
-<script src="connect/poc/shp-data.js?v=50" defer></script>
+<script src="connect/whatsnew.js?v=80" defer></script>
+<script src="connect/poc/shp-data.js?v=51" defer></script>
 <script src="connect/poc/shp-poc.js?v=72" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
 <script src="connect/push.js?v=2" defer></script>
 <script src="connect/doors.js?v=16" defer></script>
+<script src="connect/resources.js?v=4" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=9ada4879" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=d4a7becc" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
