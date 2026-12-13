@@ -2493,10 +2493,19 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   });
   // phones: these stay one screen (the body is fitted, not allowed to run on)
   const PFIT = { 'sec-sales-tools': 1, 'sec-travel': 1 };
+  // iPads: right edge of the page's section list (design px, the side menu down the left), with every title at full length
+  // even while the list is folded; 0 when there is none on screen
+  function hubNavR(sec) {
+    const bd = sec.closest('.board'), nav = bd && bd.querySelector('.pnavw nav'), w = sec.querySelector(':scope > .pcont'); if (!nav || !w) return 0;
+    const nr = nav.getBoundingClientRect(), wr = w.getBoundingClientRect(); if (!nr.width || !nav.offsetWidth || !wr.width) return 0;
+    const kk = nr.width / nav.offsetWidth, ws = wr.width / 1466;
+    let r = 0; nav.querySelectorAll('a > span:last-child').forEach(s => { const b = s.getBoundingClientRect(); if (b.height) r = Math.max(r, b.left + s.scrollWidth * kk); });
+    return r ? Math.round((r - wr.left) / ws) : 0;
+  }
   function placeStack(sec) {
     const S = sec.__stk; if (!S || S.skip) return null;
     const HP = H - EDT;   // (upright iPhone: the content sits below the clock's strip, the section itself still runs to the top)
-    const key = scale.toFixed(4) + ':' + H + ':' + EDT; if (S.key === key) return S.res;
+    const key = scale.toFixed(4) + ':' + H + ':' + EDT + (S.first && !PHONE ? ':' + hubNavR(sec) : ''); if (S.key === key) return S.res;
     const RC = PGRID[sec.id] && PGRID[sec.id](PHONE);
     const pfit = PHONE && !!PFIT[sec.id]; let one = S.h <= 1100 || !!(RC && RC.fit) || pfit; const PADX = PHONE ? 50 : 84, CW = 1466 - 2 * PADX, READ = one ? 0.4 : 0.33;
     const TOP = PHONE ? 120 / scale : 150, BOT = PHONE ? (Math.max(8, 4 + 0.42 * (fit.sab || 0)) + 60 + 16) / scale : 245,   // (phones: above the tab bar)   // (iPads upright: room for the full-size bottom row)
@@ -2529,8 +2538,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const rows = S.rows, box = (rs) => ({ x0: Math.min(...rs.map(r => r.x0)), x1: Math.max(...rs.map(r => r.x1)), y0: Math.min(...rs.map(r => r.y0)), y1: Math.max(...rs.map(r => r.y1)) });
     const each = (rs, f) => rs.forEach(r => r.cols.forEach(c => c.items.concat(c.fl || []).forEach(f)));
     if (S.first) {   // opening title: one block, centred on the screen
-      const b = box(rows), k = Math.min(CW / (b.x1 - b.x0), (HP - TOP - BOT) / (b.y1 - b.y0), Math.max(1.5, 0.8 / KS));
-      const X = (1466 - (b.x1 - b.x0) * k) / 2, Y = (HP - (b.y1 - b.y0) * k) / 2;
+      const b = box(rows); let k = Math.min(CW / (b.x1 - b.x0), (HP - TOP - BOT) / (b.y1 - b.y0), Math.max(1.5, 0.8 / KS));
+      let X = (1466 - (b.x1 - b.x0) * k) / 2; const Y = (HP - (b.y1 - b.y0) * k) / 2;
+      // iPads upright: the title and slogan never run under the section list down the left (Opportunity with the side bar
+      // hidden ran OPPORTUNITY over its calculators): when the words would reach it, the block is fitted and centred in the
+      // space right of the list (measured by its letters, not its boxes). Where they already clear it, nothing changes.
+      if (!PHONE) { const NR = hubNavR(sec); if (NR) {
+        let i0 = 1e9, i1 = -1e9; each(rows, it => { let a = it.x, z = it.x + it.w;
+          const er = it.el.getBoundingClientRect(); if (it.txt && er.width > 0) { const g = document.createRange(); g.selectNodeContents(it.el); const rr = g.getBoundingClientRect();
+            if (rr.width > 0) { a = it.x + (rr.left - er.left) / er.width * it.w; z = it.x + (rr.right - er.left) / er.width * it.w; } }
+          i0 = Math.min(i0, a); i1 = Math.max(i1, z); });
+        const L = NR + 48, RR = 1466 - PADX;
+        if (i1 > i0 && X + (i0 - b.x0) * k < L) { k = Math.min(k, (RR - L) / (i1 - i0)); X = L + (RR - L - (i1 - i0) * k) / 2 - (i0 - b.x0) * k; } } }
       each(rows, it => put(it, X + (it.x - b.x0) * k, Y + (it.y - b.y0) * k, k)); return fin(HP);
     }
     const boxTop = Math.min(...rows.filter(r => !r.full && r.cols.some(c => c.items.some(i => i.h >= 240))).map(r => r.y0), 1e9);
