@@ -1500,6 +1500,18 @@ def tools_follow_permissions(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def dashboard_button_closes_resources(page):
+    """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
+    the Dashboard. A tap on it must close Resources (connect/resources.js, nav/shpnav.js appHome)."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcRes.open(); }"); page.wait_for_timeout(900)
+    if not page.evaluate("() => !!document.querySelector('.rsx.on')"): return 'Resources did not open'
+    if not page.evaluate("() => !!document.querySelector('.shpn-rail .shpn-rhome')"): return 'no Dashboard button on the side bar'
+    page.evaluate("() => document.querySelector('.shpn-rail .shpn-rhome').click()"); page.wait_for_timeout(900)
+    return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
