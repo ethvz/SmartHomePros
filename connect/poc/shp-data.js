@@ -36,8 +36,8 @@
   var APPS = { home: 'Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit', pulse: 'Pulse', book: 'Conveyour' };   /* home off: the person goes straight to their app (index.html, nav/shpnav.js) */
   /* Tools (Calendar, Contacts, Forum, Door counter: cards over the open app): each one on or off per person, set by an owner in
      Admin > People. Kept in the same profiles.apps list as the apps (no database change; a missing key means on) */
-  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter', rec: 'Recorder' };
-  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true, rec: true };
+  var TOOLS = { cal: 'Calendar', calls: 'Contacts', forum: 'Forum', doors: 'Door counter' };
+  var ALL_APPS = { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true };
   /* Permissions (Admin > Permissions, Ethan 2026-12-12): what each role and each division sees, switched by owners in the app.
      A rule is feature + scope ('role:<role>' or 'div:<division>') + on/off (table perm_rules, supabase.sql). No rule = the feature's
      default: on, unless its scope is listed in off (a division-only feature lists the other divisions). A person sees a feature only
@@ -48,7 +48,7 @@
   var RANKS = ['rep', 'manager', 'director', 'srmanager', 'regional', 'srregional', 'partner'];   /* sales ranks; admin and owner are app powers */
   var FEATS = [
     { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
-    { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' }, { g: 'Tools', k: 'rec', n: 'Recorder' },
+    { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
     { g: 'Dashboard', k: 'ann', n: 'Announcements' },
     { g: 'Dashboard', k: 'res', n: 'Resources' },
     /* inside an app or a Tool (in: its key): rows at the top of its drop-down (Ethan 2026-12-12). PreView and Bird's-eye view were one
@@ -653,7 +653,7 @@
       if (m[1] === 'recruit') return no('recruit') || no(pageKey('recruit', m[2]));
       var t = m[2]; if (t === 'social') return no('fpsoc') && no('frsoc'); if (t === 'newann') return no('ann') || no('annpost');
       if (t === 'res') { var rs = /^shp:res\/(\w+)/.exec(go); return no('res') || (!!rs && no('res_' + rs[1])); }
-      return /^(cal|calls|forum|doors|rec)$/.test(t) && no(t);
+      return /^(cal|calls|forum|doors)$/.test(t) && no(t);
     },
     /* permissions (Admin > Permissions): the catalog, the rules as { 'feature|scope': on }, and owners' switches */
     FEATS: FEATS, FP_PAGES: FP_PAGES, pageKey: pageKey, RANKS: RANKS, permOn: permOn, featDef: featDef, INH: INH,
