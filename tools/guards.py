@@ -490,6 +490,18 @@ def door_counter_first_expand_does_not_blink(page):
 
 
 @guard('ipad iphone')
+def door_counter_tuck_has_no_script_error(page):
+    """Crash 65/66 (Dec 13 2026): tucking the full Door counter into the edge (its - button, a tap on the grabber or a swipe) threw
+    "Can't find variable: ao" half a second later, so the card's slide was never cleaned up. Tucking must raise no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(2500)
+    page.evaluate("() => shpcDoors.open()"); page.wait_for_timeout(1200)
+    if not page.query_selector('.wov.on .dt-tuck'): return 'the full Door counter did not open (no - button)'
+    errs.clear(); page.evaluate("() => document.querySelector('.wov.on .dt-tuck').click()"); page.wait_for_timeout(1500)
+    return ('tucking the counter threw: ' + errs[0]) if errs else None
+
+
+@guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
     (not close it). The counter's frame must close and the pill must show over the app."""
