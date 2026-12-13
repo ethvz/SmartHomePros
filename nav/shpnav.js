@@ -46,9 +46,9 @@
     var R = document.documentElement;
     /* (Dec 13, Ethan: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can still hold an
        old size for a moment after a return or a snapshot turn. On an iPad Home Screen app the side bar and the Dashboard size from
-       --shpn-sw / --shpn-sh instead: the window's size as this gate last let it through, so only a size the gate passes (a real
+       --shpn-ww / --shpn-wh instead: the window's size as this gate last let it through, so only a size the gate passes (a real
        rotation or resize) moves anything.) */
-    function sz() { if (!IPADSA || !lw || !lh) return; R.style.setProperty('--shpn-sw', lw + 'px'); R.style.setProperty('--shpn-sh', lh + 'px'); }
+    function sz() { if (!IPADSA || !lw || !lh) return; R.style.setProperty('--shpn-ww', lw + 'px'); R.style.setProperty('--shpn-wh', lh + 'px'); }
     sz();
     /* (Dec 12, Ethan's screen recording: for ~0.25 s after coming back iPadOS shows its own picture of the page, taken while it had
        the window turned upright as you left, stretched to the sideways screen: everything a third too big, then the live page

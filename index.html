@@ -134,10 +134,10 @@ html.shp-arr :is(.brand, .news, .card, .more) { animation-duration: .42s !import
 
 .app { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
 .app::-webkit-scrollbar { display: none; }
-.hero { min-height: calc(var(--shpn-sh, 100svh) - var(--peek)); --peek: clamp(64px, calc(var(--shpn-sh, 100vh) * .09), 92px); display: flex; flex-direction: column;
+.hero { min-height: calc(var(--shpn-wh, 100svh) - var(--peek)); --peek: clamp(64px, calc(var(--shpn-wh, 100vh) * .09), 92px); display: flex; flex-direction: column;
   padding: calc(var(--sat) + var(--pad)) calc(var(--sar) + var(--pad)) var(--gap) calc(var(--sal) + var(--pad)); }
 /* iPhone Duo, Home Screen app: after leaving and coming back 100svh is 82pt short of the window for good (nav/shpnav.js), lvh is not */
-html.shp-duo.shp-sa .hero { min-height: calc(var(--shpn-sh, 100lvh) - var(--peek)); }
+html.shp-duo.shp-sa .hero { min-height: calc(var(--shpn-wh, 100lvh) - var(--peek)); }
 
 /* brand + settings */
 .brand { flex: none; display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(-8px); animation: in .7s var(--ease) .05s forwards; }
@@ -190,14 +190,14 @@ html.shp-nobeta .brand .t .beta { display: none; }
 .sc:focus-visible { outline: none; } .sc:focus-visible .ring { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---- the four apps ---- */
-.spacer { flex: 1 1 auto; min-height: clamp(18px, calc(var(--shpn-sh, 100vh) * .06), 140px); }   /* (--shpn-sh: the iPad app's settled window height, nav/shpnav.js; Safari's vh can lag a return) */
+.spacer { flex: 1 1 auto; min-height: clamp(18px, calc(var(--shpn-wh, 100vh) * .06), 140px); }   /* (--shpn-wh: the iPad app's settled window height, nav/shpnav.js; Safari's vh can lag a return) */
 /* iPad Home Screen app, leaving for another app: iPadOS turns the window upright for its snapshot and shpnav keeps the page sideways,
    shrunk to fit (html.shpn-turn); window-height units would read the upright height, so they use the height you left at (--shpn-vh) */
 html.shpn-turn .hero { --peek: clamp(64px, calc(var(--shpn-vh) * .09), 92px); min-height: calc(var(--shpn-vh) - var(--peek)); }
 html.shpn-turn .spacer { min-height: clamp(18px, calc(var(--shpn-vh) * .06), 140px); }
 html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px); }
-.cards { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); height: clamp(250px, calc(var(--shpn-sh, 100vh) * .44), 400px); width: 100%; max-width: 1240px; margin: 0 auto; }
-@media (max-aspect-ratio: 999/1000) { html:not(.shpn-turn) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, calc(var(--shpn-sh, 100vh) * .48), 600px); } }
+.cards { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); height: clamp(250px, calc(var(--shpn-wh, 100vh) * .44), 400px); width: 100%; max-width: 1240px; margin: 0 auto; }
+@media (max-aspect-ratio: 999/1000) { html:not(.shpn-turn) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, calc(var(--shpn-wh, 100vh) * .48), 600px); } }
 .card { position: relative; display: block; overflow: hidden; border: 0; padding: 0; margin: 0; border-radius: clamp(20px, 2.8vmin, 30px); background: #161616; color: #fff; text-align: left; cursor: pointer; font: inherit; text-decoration: none;
   box-shadow: 0 30px 60px -28px rgba(0,0,0,.95);
   opacity: 0; transform: translateY(26px) scale(.98); animation: in .8s var(--ease) forwards; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
@@ -579,7 +579,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 
 /* phone */
 @media (max-width: 600px) {
-  .cards { height: clamp(300px, calc(var(--shpn-sh, 100vh) * .5), 430px); }
+  .cards { height: clamp(300px, calc(var(--shpn-wh, 100vh) * .5), 430px); }
   .card .ln, .card .tag { display: none; }
   .card .nm { font-size: 21px; }
   .card .go { display: none; }
@@ -908,7 +908,7 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 .card.book .ph .pv { --s: max(124cqw, 150cqh);   /* 150%: the clip's name caption (78-90% down the frame) falls below the tile at every tile shape */ inset: auto; width: var(--s); height: var(--s); left: calc(50cqw - .405 * var(--s)); top: clamp(100cqh - var(--s), 40cqh - .36 * var(--s), 0px); }
 /* iPad portrait: the landscape layout (four tall tiles in a row), not the phone's 2x2 */
 @media (max-aspect-ratio: 999/1000) and (min-width: 700px) {
-  html:not(.shpn-turn) .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, calc(var(--shpn-sh, 100vh) * .29), 410px); }
+  html:not(.shpn-turn) .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, calc(var(--shpn-wh, 100vh) * .29), 410px); }
   html:not(.shpn-turn) .calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html:not(.shpn-turn) .card .nm { font-size: clamp(20px, 2.9vw, 30px); white-space: nowrap; }
   html:not(.shpn-turn) .card .ln { font-size: 13px; }

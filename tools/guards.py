@@ -1226,19 +1226,19 @@ def pinch_shows_the_real_dashboard_behind_soon(page):
 def ipad_app_sizes_from_the_settled_window(page):
     """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
     old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home
-    Screen app the side bar and the Dashboard must size from the window size the size gate last let through (--shpn-sw / --shpn-sh),
+    Screen app the side bar and the Dashboard must size from the window size the size gate last let through (--shpn-ww / --shpn-wh),
     so a stale unit can't move them."""
     page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
       Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); })()""")
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3000)
-    r = page.evaluate("() => [getComputedStyle(document.documentElement).getPropertyValue('--shpn-sh').trim(), innerHeight]")
-    if r[0] != '%dpx' % r[1]: return 'the iPad app does not hand its settled window height to the layout (--shpn-sh %r, window %d)' % (r[0], r[1])
+    r = page.evaluate("() => [getComputedStyle(document.documentElement).getPropertyValue('--shpn-wh').trim(), innerHeight]")
+    if r[0] != '%dpx' % r[1]: return 'the iPad app does not hand its settled window height to the layout (--shpn-wh %r, window %d)' % (r[0], r[1])
     M = """() => { const q = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) + '/' + getComputedStyle(e).minHeight : '-'; };
       return [q('.shpn-rmn'), q('.hero'), q('.cards')].join(' '); }"""
     before = page.evaluate(M)
-    page.evaluate("() => document.documentElement.style.setProperty('--shpn-sh', (innerHeight - 120) + 'px')"); page.wait_for_timeout(200)
+    page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', (innerHeight - 120) + 'px')"); page.wait_for_timeout(200)
     moved = page.evaluate(M)
-    page.evaluate("() => document.documentElement.style.setProperty('--shpn-sh', innerHeight + 'px')")
+    page.evaluate("() => document.documentElement.style.setProperty('--shpn-wh', innerHeight + 'px')")
     b, m = before.split(' '), moved.split(' ')
     if b[0] == m[0]: return "the side bar's menu button still sizes from Safari's own screen units, not the settled window"
     if b[1] == m[1]: return "the Dashboard still sizes from Safari's own screen units, not the settled window"
