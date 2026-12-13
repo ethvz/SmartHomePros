@@ -1356,7 +1356,7 @@
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
   }
-  function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
+  function appHome() { if (APP === 'home') { shpClose(); if (window.shpcRes) shpcRes.close(); return; }   /* (the Dashboard button on the Dashboard: leaves Resources, connect/resources.js) */ if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
   /* another app always opens on its landing page (Fast Recruit would otherwise pick up where you left it) */
   function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
   function atAppHome() {
@@ -1366,7 +1366,7 @@
   }
   function railHome() {
     /* the Vivint logo: inside an app, that app's home page first; on its home page, the Dashboard (none for people without one) */
-    if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
+    if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); if (window.shpcRes) shpcRes.close(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
     embClose(true); close();
     if (!atAppHome()) { appHome(); return; }
     if (NODASH) return;
