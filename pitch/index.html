@@ -8065,6 +8065,7 @@ document.addEventListener('loadedmetadata',function(e){var c=e.target.closest&&e
 var MEDIA='#ocmPhone,#icmPhone,#dbmPhone';   /* only phones that play a video (the Thermostat's phone shots are stills, Ethan 2026-12-11) */
 var ICO='<svg class="hz-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="hz-in" viewBox="0 0 24 24"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';
 var cur=null;   /* {el, sec, list, bar, s0, sy} while a phone is enlarged */
+var stepping=0;   /* step() is clicking the next tile */
 function ensure(){ document.querySelectorAll(MEDIA).forEach(function(el){ if(!el.querySelector(':scope>.hlz')){ var b=document.createElement('button'); b.className='hlz'; b.type='button'; b.setAttribute('aria-label','Enlarge'); b.innerHTML=ICO; el.appendChild(b); } }); }
 function listOf(el){ var sec=el.closest('.otab,.psec'); return sec&&sec.querySelector('.dbm-list,#thfL'); }
 function shows(el){ if(![].some.call(el.querySelectorAll('video'),function(v){ return v.src; })) return false; if(el.id==='dbmPhone') return !el.classList.contains('off'); var sec=el.closest('.ocm'); return !(sec&&sec.classList.contains('solo')); }
@@ -8100,12 +8101,12 @@ function close(){ if(!cur) return; var c=cur; cur=null;
   setTimeout(function(){ c.bar.remove(); if(!cur||cur.el!==c.el) c.el.classList.remove('hlzT'); },600); }
 /* back / next: the neighbouring tile that shows the phone (tiles with only a photo are skipped) */
 function step(d){ if(!cur||!cur.list) return; var bs=[].slice.call(cur.list.querySelectorAll('button')), n=bs.length, i=bs.findIndex(function(b){ return b.classList.contains('on'); });
-  for(var j=1;j<=n;j++){ var b=bs[((i+d*j)%n+n)%n]; b.click(); if(shows(cur.el)) break; }
+  stepping=1; try{ for(var j=1;j<=n;j++){ var b=bs[((i+d*j)%n+n)%n]; b.click(); if(!cur) return; if(shows(cur.el)) break; } } finally{ stepping=0; }   /* (these clicks are ours: not a tap outside, crash 51/52/56/64) */
   name(); refit(); }
 document.addEventListener('click',function(e){ var z=e.target.closest&&e.target.closest('.hlz');
   if(z){ e.stopPropagation(); e.preventDefault(); var el=z.parentElement; if(cur&&cur.el===el) close(); else open(el); return; }
   var s=e.target.closest&&e.target.closest('[data-hlstep]'); if(s){ e.stopPropagation(); step(+s.dataset.hlstep); return; }
-  if(!cur||!e.target.closest) return;
+  if(!cur||!e.target.closest||stepping) return;
   if(e.target.closest('#barRight,#drawer,.shpn-rail,#hmode,#tourBack')){ close(); return; }
   /* a tap anywhere else outside the phone and its name bar shrinks it back (and does nothing else) */
   if(!cur.el.contains(e.target)&&!cur.bar.contains(e.target)){ e.stopPropagation(); e.preventDefault(); close(); } },true);

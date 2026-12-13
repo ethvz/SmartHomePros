@@ -864,6 +864,23 @@ def highlights_enlarge_only_on_video_phones(page):
     return r
 
 
+@guard('ipad ipad-portrait iphone')
+def highlights_enlarged_next_steps_without_error(page):
+    """Crash 51/52/56/64 (Dec 12 2026): with an Outdoor Camera Highlights phone enlarged, the next / back arrows clicked the next tile,
+    the page took that click for a tap outside and shrank the phone, then threw "null is not an object (evaluating 'cur.el')".
+    The arrows must move to another highlight, keep the phone enlarged and raise no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    pitch(page, 'ocp/feat', 4000)
+    r = page.evaluate(r"""async () => { const ph = document.querySelector('#ocmPhone'), b = ph && ph.querySelector('.hlz'); if (!b) return 'no enlarge button on the Outdoor Camera phone';
+      b.click(); await new Promise(r => setTimeout(r, 900)); const s0 = window.__hlz.state(); if (!s0) return 'the enlarge button did not enlarge';
+      const nx = document.querySelector('[data-hlstep="1"]'); if (!nx) return 'no next arrow on the enlarged phone';
+      nx.click(); await new Promise(r => setTimeout(r, 900)); const s1 = window.__hlz.state();
+      if (!s1) return 'the next arrow shrank the phone instead of moving on';
+      return s1.name === s0.name ? 'the next arrow did not move to another highlight (' + s0.name + ')' : null; }""")
+    if errs: return 'the next arrow threw: ' + errs[0]
+    return r
+
+
 @guard('ipad')
 def preview_products_use_their_own_reflections(page):
     """2026-12-11: reps saw black spots and missing parts on PreView's products. The products' glossy materials pointed at the 3D
