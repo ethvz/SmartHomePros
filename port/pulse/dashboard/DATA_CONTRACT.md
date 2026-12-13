@@ -401,6 +401,21 @@ The page works out what a person sees: role allows AND division allows AND the p
 (the effective role, so not while an owner is viewing as another role) always see everything. In Pulse the role and division
 are the Vivint-based ones from section 1, so these rules carry over unchanged. Without `perms` the page shows every feature.
 
+## 10. Resources page (Dashboard menu > Resources): table `resources`
+
+Optional: when the backend has no `resList`, the page keeps items on the device only.
+
+**`resList()`.** Every row the person may see, as `[{ id, sec, kind, data, ord, updated_at }]`, ordered by `sec, ord, id`.
+`sec` is `apps | docs | comp | hs | hr`; `kind` is `app | doc | note | block | person`; `data` is the item as the page wrote it
+(JSON, under 20 KB). A row is visible when the person has `res` and `res_<sec>` (perm rules), or has `resedit`. Resolve with
+`null` when the backend can't be reached (the page keeps its last copy).
+
+**`resSave({ id?, sec, kind, data, ord })`.** No `id`: insert and resolve with the new row. With `id`: update `data` and `ord` only.
+Only people with `resedit` (admins and owners by default; ranks off until an owner turns it on). Files inside `data` are addresses
+from `upload()`.
+
+**`resDel(id)`.** Remove one row; same rule as `resSave`.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These

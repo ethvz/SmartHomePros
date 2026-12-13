@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-12', f: 'res', t: 'Resources', s: 'App downloads, documents, compliance, health & safety and HR in one place, with a button to jump to each. Open it from the Dashboard menu.', go: 'shp:res' },
   { d: '2026-12-12', lv: 2, t: 'Swipe to delete an update', s: 'Admins and owners: swipe an entry here to the left, like an email in Mail, to delete it for everyone. It also stays out of the morning notification. Undo brings it back.', go: 'shp:wn' },
   { d: '2026-12-12', t: 'What’s new every morning', s: 'New features now arrive once a day: at 7 AM they show up here, and a short summary lands on your lock screen. Turn the notification off in Settings > What’s new. Home Screen app with notifications on.', go: 'shp:settings' },
   { d: '2026-12-12', t: 'Welcome to the beta', s: 'Smart Home Pros is in beta: a Beta tag sits by the title, and a welcome card shows once. Spot a bug or have an idea? Tap here to send feedback.', go: 'shp:sendfb' },
