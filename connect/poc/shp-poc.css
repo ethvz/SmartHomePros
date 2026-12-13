@@ -307,7 +307,7 @@ body.pz-pub { overflow: hidden; }
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
 /* nine roles: one row where it fits, else rows of three */
 .pz-al2 .pz-seg6 { display: flex; flex-wrap: wrap; max-width: 1000px; } .pz-al2 .pz-seg6 button { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
-@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } }
+@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } .pz-al2 .pz-seg7 button { flex-basis: 22%; } }
 @media (max-width: 600px) { .pz-al2 .pz-seg6 button { font-size: 13px; } }
 /* Reports to (Admin > People, owners): a filled pill, no outline */
 .pz-boss { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -464,7 +464,13 @@ body.pz-pub { overflow: hidden; }
 /* ---------- What's new (Settings) ---------- */
 .sheet .bdy > div:has(#stWn) { grid-column: 1 / -1; }
 .wng .wnr { width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
-.wng .wnr + .wnr { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.wng .wnr + .wnr, .wng .wnsw + .wnsw .wnr { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+/* admins and owners: swipe left to Delete (shp-poc.js wnSwipe). The red grows in the space the row leaves: side by side, no overlap */
+.wnsw { position: relative; overflow: hidden; touch-action: pan-y; }
+.wnsw .wnr { position: relative; }
+.wnsw .wnx { position: absolute; top: 0; right: 0; bottom: 0; width: 0; overflow: hidden; display: flex; align-items: center; box-sizing: border-box; padding: 0; border: 0; background: rgb(255,59,48); color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.wnsw .wnx span { flex: none; padding-left: 22px; }   /* (the label inside: with no width the button shows nothing) */
+.wnsw.gone { pointer-events: none; }
 .wng .wnr:active { background: rgba(255,255,255,.08); }
 @media (hover: hover) { .wng .wnr:hover { background: rgba(255,255,255,.05); } }
 .wng .wnd { flex: none; width: 54px; font-size: 13px; font-weight: 600; color: rgb(var(--g)); }
