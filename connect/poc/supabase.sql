@@ -1406,3 +1406,12 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.shp_cal_feed(text) from public;
 grant execute on function public.shp_cal_feed(text) to anon, authenticated;
+
+-- ---------- Role tiers, step 3b (Ethan, 2026-12-12): leaders post to their organization only ----------
+-- Only admins and owners post announcements to Everyone or a division; a leader (Manager and up) posts to their own organization
+-- (aud 'team'). Calendar events were already that way (step 3). Safe to run more than once.
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner')
+      or (aud = 'team' and division is null and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));

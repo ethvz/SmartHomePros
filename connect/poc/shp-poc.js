@@ -421,6 +421,7 @@
       (ed ? '' : '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
         '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
         '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>') +
+      (aud.length === 1 && aud[0].k === 'team' && !ed ? '<p class="pz-note pz-cdo">Goes to your organization: everyone under you.</p>' : '') +
       (aud.length > 1 && !ed ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="pz-nfr"><button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button></div>' +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ed ? 'Save changes' : 'Post announcement') + '</button></form>', 'sm nann');
@@ -493,7 +494,10 @@
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
-    window.shpcNewAnn = D.can('ann') && D.can('annpost') ? function () { D.orgReady().then(function () { newAnn(); }); } : null;   /* (first: who is under me, for "My organization") */   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
+    /* leaders post to their organization only, so the + shows once someone reports to them (D.orgReady counts them first) */
+    var on = function () { return D.canPost() ? function () { D.orgReady().then(function () { newAnn(); }); } : null; };
+    window.shpcNewAnn = lv() >= 2 ? on() : null;
+    if (lv() === 1) D.orgReady().then(function () { var f = on(); if (!!f !== !!window.shpcNewAnn) { window.shpcNewAnn = f; if (window.__annRe) window.__annRe(); } });   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   function pickRender(box) {
@@ -1585,7 +1589,7 @@
     if (n === 3) on[2].classList.add('pz-wide');
     /* the rest of the Dashboard's switches (Admin > Permissions): announcements, posting them, Add to calendar */
     var H = document.documentElement; H.classList.toggle('shp-noann', !D.can('ann')); H.classList.toggle('shp-noannpost', !D.can('annpost')); H.classList.toggle('shp-nocaladd', !D.can('caladd'));
-    window.__annOff = !D.can('ann'); if (!!window.shpcNewAnn !== (D.can('ann') && D.can('annpost'))) annPlus(); else if (window.__annRe) window.__annRe();
+    window.__annOff = !D.can('ann'); if (!!window.shpcNewAnn !== D.canPost()) annPlus(); else if (window.__annRe) window.__annRe();
   }
   addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.cards > .card[data-k]'); if (!c || !ME || body.classList.contains('wedit')) return;

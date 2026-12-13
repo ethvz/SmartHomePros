@@ -755,11 +755,13 @@
       if (!me || !me.access.caps.post) return [];
       var org = ORGN > 0 ? [{ k: 'team', n: 'My organization' }] : [];   /* (call D.orgReady() first) */
       if (ROLES[me.role].lv >= 2) return [{ k: 'all', n: 'Everyone' }].concat(org, TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
-      return org.concat(me.team ? [{ k: 'div:' + me.team, n: DIVS[me.team] }] : []);
+      return org;   /* leaders: their organization only; Everyone and divisions are for admins and owners (Ethan 2026-12-12) */
     },
     /* counts the people under me, for audiences() and canTeamCal(); resolves with the count */
     orgReady: function () { return me ? orgCount() : Promise.resolve(0); },
     canTeamCal: function () { return teamCal(); },
+    /* may I post announcements at all? (Announcements > Post on, and someone to post to: admins and owners anyone, a leader their organization) */
+    canPost: function () { return !!me && D.can('ann') && D.can('annpost') && (ROLES[me.role].lv >= 2 || (ROLES[me.role].lv === 1 && ORGN > 0)); },
     announcements: function () {
       return Promise.all([B().anns(), rows()]).then(function (r) {
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;

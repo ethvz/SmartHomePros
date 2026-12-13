@@ -2801,7 +2801,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     var dbp = (list || []).map(function (a) {
       var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
       return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
-        files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };
+        files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromRole && a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };   /* (company-wide ones: no name, like the built-in ones) */
     });
     var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
     if (!annC.boot) annCPut({ db: list || [], adm: ANNADM });
@@ -2920,7 +2920,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       tx.innerHTML = (p.photos.length && more ? '<div class="ph">' + p.photos.map(function (f) { return '<img src="' + esc(f.u) + '" alt="' + esc(f.n || 'Photo') + '" draggable="false">'; }).join('') + '</div>' : '') +
         (a.urgent ? '<span class="tg">Urgent</span>' : '') + '<h3>' + esc(a.title) + '</h3><p>' + esc(a.body) + '</p>' +
         (p.files.length ? '<div class="fl">' + p.files.map(function (f) { return '<a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.n || 'File') + '</a>'; }).join('') + '</div>' : '') +
-        '<div class="by">' + esc((a.fromName || 'Smart Home Pros') + (a.audName ? ' · ' + a.audName : '')) + '</div>';
+        (a.fromRole ? '<div class="by">' + esc(a.fromName + (a.audName ? ' · ' + a.audName : '')) + '</div>' : '');
       tx.scrollTop = 0;
       loading = false; hold(); if (!more) runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p);
       requestAnimationFrame(function () { placeFoot(); foot.style.visibility = ''; }); return;
