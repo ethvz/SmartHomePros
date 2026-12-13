@@ -44,7 +44,8 @@
   /* a link as typed: a phone number, an email, or a web address */
   function href(v) {
     v = String(v || '').trim(); if (!v) return '';
-    if (/^(https?:|tel:|mailto:|sms:|data:)/i.test(v)) return v;
+    if (/^(javascript|vbscript|file):/i.test(v)) return '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v) && !/^[^:]+:\d/.test(v)) return v;   /* any app link as given (itms-services: installs, msteams:, ms-outlook:…) */
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'mailto:' + v;
     if (/^[\d\s().+-]{7,}$/.test(v)) return 'tel:' + v.replace(/[^\d+]/g, '');
     return 'https://' + v.replace(/^\/+/, '');
