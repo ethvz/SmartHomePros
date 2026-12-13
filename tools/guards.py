@@ -1471,6 +1471,35 @@ def forum_opens(page):
     return None
 
 
+@guard('ipad')
+def tools_follow_permissions(page):
+    """Dec 13 2026: Ethan asked to open every Tool to check Permissions. With View as Rep every switched-off Tool still showed and
+    opened: the Rank / App power split (v12.12.36) kept the owner's power under View as, so no rule applied. Each Tool must open with
+    its switch on, and with it off for Reps be gone from the side bar and refuse to open; the switches inside Tools must follow too."""
+    T = {'con': 'calls', 'cal': 'cal', 'forum': 'forum', 'doors': 'doors', 'rec': 'rec'}
+    vis = "() => ({ forum: !!document.querySelector('.fm.on'), calls: !!document.querySelector('.mc.on'), cal: !!document.querySelector('.wov.on[data-k=\"cal\"]'), doors: !!document.querySelector('.wov.on[data-k=\"doors\"]'), rec: document.documentElement.classList.contains('shpn-recon') })"
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_order', JSON.stringify({ railoff: [] })); localStorage.setItem('shpc_rail', '1'); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    for ra, k in T.items():
+        b = page.locator('.shpn-rail .shpn-ra[data-ra="%s"]' % ra).first
+        if not b.count(): return 'the %s button is missing from the owner\'s side bar' % k
+        b.click(); page.wait_for_timeout(1300)
+        if not page.evaluate(vis)[k]: return 'the %s Tool did not open from the side bar' % k
+        page.evaluate("() => { try { window.SHPRec && SHPRec.close && SHPRec.close(); } catch (e) {} }"); b.click(); page.wait_for_timeout(900)
+    page.evaluate("async (T) => { for (const k of T) await SHPData.setPerm(k, 'role:rep', false); await SHPData.setPerm('fmpost', 'role:rep', false); await SHPData.setPerm('caladd', 'role:rep', false); SHPData.viewAs('rep'); }", list(T.values()))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    left = page.evaluate("(T) => [...document.querySelectorAll('.shpn-rail .shpn-ra[data-ra]')].map(x => x.dataset.ra).filter(k => T.includes(k))", list(T.keys()))
+    if left: return 'View as Rep with every Tool off still shows %s on the side bar' % ', '.join(left)
+    opened = page.evaluate("async () => { const r = []; const t = { forum: () => shpcForum.open(), calls: () => shpcContacts.open(), cal: () => shpcPage.open('cal'), doors: () => shpcDoors.open(), rec: () => SHPRec.open() };"
+                           " for (const k in t) { try { t[k](); } catch (e) {} await new Promise(s => setTimeout(s, 800)); if ((" + vis + ")()[k]) r.push(k); } return r; }")
+    if opened: return 'switched-off Tools still opened for a Rep: %s' % ', '.join(opened)
+    inner = page.evaluate("() => ({ fmpost: SHPData.forumCanPost(), fmdel: SHPData.forumDel(), annpost: !!window.shpcNewAnn, caladd: !document.documentElement.classList.contains('shp-nocaladd') })")
+    on = [k for k, v in inner.items() if v]
+    page.evaluate("async (T) => { for (const k of T.concat(['fmpost', 'caladd'])) await SHPData.setPerm(k, 'role:rep', null); SHPData.viewAs('owner'); }", list(T.values()))
+    if on: return 'switches inside Tools did not follow Permissions for a Rep: %s still on' % ', '.join(on)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
