@@ -136,9 +136,13 @@ create trigger shp_work_email before insert or update of email on auth.users for
 create or replace function public.shp_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
-    new.role := old.role; new.disabled := old.disabled; new.reports_to := old.reports_to;
+    new.role := old.role; new.disabled := old.disabled;
+    -- an owner may set their own rank and who they report to (an owner can also be, say, an Area Director)
+    if coalesce(public.my_role(), '') <> 'owner' then new.rank := old.rank; new.reports_to := old.reports_to; end if;
     if not public.shp_can_apps(new.id) then new.apps := old.apps; end if;
   end if;
+  -- a sales rank as the role is also the rank (an admin's or owner's rank is set on its own)
+  if new.role in ('rep','manager','director','srmanager','regional','srregional','partner') then new.rank := new.role; end if;
   -- no loops: nobody reports to someone who is already under them
   if new.reports_to is distinct from old.reports_to and new.reports_to is not null and public.shp_under(new.id, new.reports_to) then new.reports_to := old.reports_to; end if;
   -- the profile email only ever follows the sign-in email (shp_on_email)
@@ -155,6 +159,19 @@ begin
 end $$;
 drop trigger if exists shp_guard on public.profiles;
 create trigger shp_guard before update on public.profiles for each row execute function public.shp_guard();
+
+-- sales rank, kept apart from the app power (Ethan, 2026-12-12): Admin and Owner are app powers, not sales ranks. `role` stays
+-- what the app lets someone do (a sales rank, or admin / owner); `rank` is always their sales rank, so an owner or admin can also
+-- be, say, an Area Director with an organization under them. While role is a sales rank, rank follows it (shp_guard).
+alter table public.profiles add column if not exists rank text not null default 'rep';
+alter table public.profiles drop constraint if exists profiles_rank_check;
+alter table public.profiles add constraint profiles_rank_check check (rank in ('rep','manager','director','srmanager','regional','srregional','partner'));
+do $$ begin
+  if exists (select 1 from public.profiles where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role) then
+    alter table public.profiles disable trigger shp_guard;
+    update public.profiles set rank = role where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role;
+    alter table public.profiles enable trigger shp_guard;
+  end if; end $$;
 
 -- turn apps / Tools on or off for someone (leaders: their organization; admins: anyone below admin). Only the app and Tool
 -- keys change, never anything else on the row.
@@ -431,7 +448,7 @@ alter table public.profiles add column if not exists avatar_v text generated alw
 drop view if exists public.people;   -- (a view can't swap a column: avatar -> avatar_v)
 create view public.people as
   select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to,
-    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps from public.profiles
+    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps, rank from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;
@@ -916,21 +933,26 @@ $$ delete from public.push_subs where endpoint = p_endpoint and user_id = auth.u
 revoke all on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) from public, anon;
 grant execute on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) to authenticated;
 
--- a Forum notification kind this person still wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off)
+-- a Forum notification kind this person wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off).
+-- New posts ('post') are opt-in (Ethan 2026-12-12): only '{"post":1}' turns them on; every other kind is on until set to 0.
 create or replace function public.shp_fmn_on(p_user uuid, p_kind text) returns boolean language plpgsql stable set search_path = public as $$
 declare s text;
 begin
   select v->'v'->>'shpc_fmn' into s from public.user_prefs where user_id = p_user and k = 'settings';
+  if p_kind = 'post' then
+    if s is null or s = '' then return false; end if;
+    return coalesce(s::jsonb ->> 'post', '') = '1';
+  end if;
   if s is null or s = '' then return true; end if;
   return coalesce(s::jsonb ->> p_kind, '') <> '0';
-exception when others then return true;
+exception when others then return p_kind <> 'post';
 end $$;
 -- may hear about it: has the Forum, not removed, wants this kind (reports: managers and up)
 create or replace function public.shp_push_ok(p_user uuid, p_kind text) returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.profiles pr where pr.id = p_user and not pr.disabled and coalesce(pr.apps->>'forum', '') <> 'false'
     and (p_kind <> 'report' or pr.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
 
--- who hears about one event, and what it says. p_t: 'c' comment, 'p' question, 'v' upvote (p_id = target, p_kind post|comment,
+-- who hears about one event, and what it says. p_t: 'c' comment, 'p' new post, 'v' upvote (p_id = target, p_kind post|comment,
 -- p_user = voter), 'r' report, 't' a test to p_user's own devices. Returns nothing a second time, or for anything older than 10 minutes.
 create or replace function public.shp_push_event(p_t text, p_id bigint, p_kind text default null, p_user uuid default null)
 returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
@@ -954,7 +976,7 @@ begin
     if a is null then return; end if;
     insert into public.push_sent (k) values ('p:' || p_id) on conflict do nothing; if not found then return; end if;
     select coalesce(nullif(name, ''), 'Someone') into who from public.profiles where id = a;
-    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New question from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New post from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
       from public.push_subs s where s.kind = 'web' and s.user_id <> a and public.shp_push_ok(s.user_id, 'post');
   elsif p_t = 'v' and p_kind in ('post','comment') and p_user is not null then
     if not exists (select 1 from public.forum_votes v where v.user_id = p_user and v.kind = p_kind and v.target = p_id and v.v = 1) then return; end if;
@@ -1061,7 +1083,7 @@ end $$;
 -- p_list: the What's new entries, newest first [{d, t, s, go, lv, div}]. Returns the devices to send to and what each says.
 create or replace function public.shp_wn_digest(p_list jsonb)
 returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
-declare u record; z text; today date; lvl int; vis jsonb; seen text; lst text; mark text; e jsonb; k text; n int; ttl text[]; one jsonb; pi int; pj int;
+declare u record; z text; today date; lvl int; vis jsonb; seen text; lst text; mark text; e jsonb; k text; n int; ttl text[]; one jsonb; pi int; pj int; mp int;
 begin
   if jsonb_typeof(p_list) <> 'array' then return; end if;
   for u in
@@ -1074,18 +1096,21 @@ begin
     exception when others then continue; end;
     if exists (select 1 from public.push_wn w where w.user_id = u.id and w.day = today) or not public.shp_wn_on(u.id) then continue; end if;
     lvl := case u.role when 'rep' then 0 when 'admin' then 2 when 'owner' then 3 else 1 end;
-    select coalesce(jsonb_agg(x order by i), '[]'::jsonb) into vis from jsonb_array_elements(p_list) with ordinality t(x, i)
+    select coalesce(jsonb_agg(x || jsonb_build_object('_i', i) order by i), '[]'::jsonb) into vis from jsonb_array_elements(p_list) with ordinality t(x, i)
       where x->>'d' < to_char(today, 'YYYY-MM-DD')   -- once a day: an entry shows (in the app too) from 7 AM the morning after its date
-        and (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division);
+        and (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division)
+        -- deleted for everyone by an admin, or about something switched off for this person (part 2, below)
+        and not exists (select 1 from public.wn_hidden h where h.k = (x->>'d') || ' ' || (x->>'t'))
+        and (coalesce(x->>'f', '') = '' or public.shp_feat_ok(u.id, x->>'f')) and public.shp_go_ok(u.id, x->>'go');
     if jsonb_array_length(vis) = 0 then continue; end if;
     select p.v #>> '{}' into seen from public.user_prefs p where p.user_id = u.id and p.k = 'wn_seen';
     select w.last into lst from public.push_wn w where w.user_id = u.id;
     seen := nullif(seen, ''); lst := nullif(lst, '');
-    -- the later of the two marks (the one higher in the list; an entry since removed: by its date)
+    -- the later of the two marks (the one higher in the whole list, hidden ones too; an entry since removed: by its date)
     if seen is null or lst is null then mark := coalesce(seen, lst);
     else
-      select min(i) into pi from jsonb_array_elements(vis) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = seen;
-      select min(i) into pj from jsonb_array_elements(vis) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = lst;
+      select min(i) into pi from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = seen;
+      select min(i) into pj from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = lst;
       mark := case when pi is not null and pj is not null then case when pi <= pj then seen else lst end
                    when left(seen, 10) >= left(lst, 10) then seen else lst end;
     end if;
@@ -1095,8 +1120,10 @@ begin
       continue;
     end if;
     n := 0; ttl := '{}'; one := null;
+    select min(i) into mp from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = mark;
     for e in select x from jsonb_array_elements(vis) with ordinality t(x, i) order by i loop
-      if (e->>'d') || ' ' || (e->>'t') = mark or e->>'d' < left(mark, 10) or (e->>'d')::date < today - 7 then exit; end if;
+      -- stop at the mark (by its place in the whole list, so a mark that was since deleted for everyone still holds), or by date
+      if (mp is not null and (e->>'_i')::int >= mp) or (mp is null and e->>'d' < left(mark, 10)) or (e->>'d')::date < today - 7 then exit; end if;
       n := n + 1; ttl := ttl || (e->>'t'); if n = 1 then one := e; end if;
     end loop;
     if n = 0 then continue; end if;
@@ -1246,3 +1273,77 @@ drop policy if exists "post announcement files" on storage.objects;
 create policy "post announcement files" on storage.objects for insert to authenticated
   with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])
     or public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])));
+-- ---------- What's new, part 2 (Ethan, 2026-12-12) ----------
+-- 1. Admins and owners swipe left on an entry to delete it for everybody (Notifications > What's new). It is a hide, never an erase:
+--    the entry's key ("<d> <t>") goes in wn_hidden and Undo takes it out again. Everyone signed in reads the list (each device
+--    needs it); only admins and owners add or remove rows. Hidden entries never go out in the 7 AM summary.
+-- 2. Anything switched off for a person is invisible to them, so the summary also leaves out entries about a feature they can't
+--    see: the entry's own switch (f) and the place it opens (go), worked out per person the same way as the app
+--    (connect/poc/shp-data.js applyPerms + goOff). Safe to run more than once.
+create table if not exists public.wn_hidden (
+  k text primary key check (length(k) between 12 and 200),
+  by uuid default auth.uid() references public.profiles(id) on delete set null,
+  at timestamptz not null default now()
+);
+alter table public.wn_hidden enable row level security;
+revoke all on public.wn_hidden from anon, authenticated;
+grant select, insert, delete on public.wn_hidden to authenticated;
+drop policy if exists "read wn hidden" on public.wn_hidden;
+create policy "read wn hidden" on public.wn_hidden for select to authenticated using (public.my_role() is not null);
+drop policy if exists "admins hide wn" on public.wn_hidden;
+create policy "admins hide wn" on public.wn_hidden for insert to authenticated with check (public.my_role() in ('admin','owner') and by = auth.uid());
+drop policy if exists "admins unhide wn" on public.wn_hidden;
+create policy "admins unhide wn" on public.wn_hidden for delete to authenticated using (public.my_role() in ('admin','owner'));
+
+-- where a feature starts off with no rule: must match `off:` in FEATS (connect/poc/shp-data.js)
+create or replace function public.shp_feat_off(f text) returns text[] language sql immutable as $$
+  select case f
+    when 'annpost' then '{role:rep}'::text[]
+    when 'fmdel' then '{role:rep}'::text[]
+    when 'rcalc' then '{div:puma,div:coalition,div:triumph,div:corporate}'::text[]
+    when 'frsoon' then '{role:rep,role:manager,role:director,role:srmanager,role:regional,role:srregional,role:partner}'::text[]
+    else '{}'::text[] end $$;
+-- can this person see feature f (an app, Tool, page or feature switch)? The app's own rule (applyPerms) for anyone, not only auth.uid():
+-- their own switch off = off; owners see everything else; then their own setting; admins the Admins column; everyone else rank AND division.
+-- fppv / fpbe follow the old fpx switch's rules until they have their own (INH in shp-data.js).
+create or replace function public.shp_feat_ok(p_user uuid, f text) returns boolean language plpgsql stable security definer set search_path = public as $$
+declare pr record; rk text; d text[] := public.shp_feat_off(f); inh text := case f when 'fppv' then 'fpx' when 'fpbe' then 'fpx' else null end; v boolean;
+begin
+  select p.id, p.role, p.rank, p.division, p.apps into pr from public.profiles p where p.id = p_user and not p.disabled;
+  if not found then return false; end if;
+  if coalesce(pr.apps->>f, '') = 'false' then return false; end if;
+  if pr.role = 'owner' then return true; end if;
+  select allowed into v from public.perm_rules where feature = f and scope = 'user:' || pr.id::text;
+  if v is not null then return v; end if;
+  if pr.role = 'admin' then
+    return coalesce((select allowed from public.perm_rules where feature = f and scope = 'role:admin'),
+                    (select allowed from public.perm_rules where feature = inh and scope = 'role:admin'), not ('role:admin' = any(d)));
+  end if;
+  rk := case when pr.role in ('rep','manager','director','srmanager','regional','srregional','partner') then pr.role else pr.rank end;
+  -- (no rank or no division: that side doesn't limit, like the app)
+  return (coalesce(rk, '') = '' or coalesce((select allowed from public.perm_rules where feature = f and scope = 'role:' || rk),
+                  (select allowed from public.perm_rules where feature = inh and scope = 'role:' || rk), not (('role:' || rk) = any(d))))
+     and (coalesce(pr.division, '') = '' or coalesce((select allowed from public.perm_rules where feature = f and scope = 'div:' || pr.division),
+                  (select allowed from public.perm_rules where feature = inh and scope = 'div:' || pr.division), not (('div:' || pr.division) = any(d))));
+end $$;
+-- the place an entry opens, switched off for this person? (SHPData.goOff)
+create or replace function public.shp_go_ok(p_user uuid, go text) returns boolean language plpgsql stable set search_path = public as $$
+declare m text[]; t text;
+begin
+  m := regexp_match(coalesce(go, ''), '^(pitch|recruit|shp):([\w-]+)');
+  if m is null then return true; end if;
+  t := m[2];
+  if m[1] = 'pitch' then
+    if not public.shp_feat_ok(p_user, 'pitch') then return false; end if;
+    return public.shp_feat_ok(p_user, case t when '3d' then 'fp3d' when 'preview' then 'fppv' when 'birdseye' then 'fpbe'
+      else left('fp_' || regexp_replace(lower(t), '[^a-z0-9]+', '_', 'g'), 24) end);
+  elsif m[1] = 'recruit' then
+    return public.shp_feat_ok(p_user, 'recruit') and public.shp_feat_ok(p_user, left('fr_' || regexp_replace(lower(t), '[^a-z0-9]+', '_', 'g'), 24));
+  end if;
+  if t = 'social' then return public.shp_feat_ok(p_user, 'fpsoc') or public.shp_feat_ok(p_user, 'frsoc'); end if;
+  if t = 'newann' then return public.shp_feat_ok(p_user, 'ann') and public.shp_feat_ok(p_user, 'annpost'); end if;
+  if t in ('cal','calls','forum','doors','rec') then return public.shp_feat_ok(p_user, t); end if;
+  return true;
+end $$;
+revoke all on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) from public, anon, authenticated;
+grant execute on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) to service_role;
