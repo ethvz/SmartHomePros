@@ -687,10 +687,13 @@
     el.addEventListener('pointerup', off, { passive: true }); el.addEventListener('pointercancel', off, { passive: true }); el.addEventListener('pointerleave', off, { passive: true });
   }
   var leaving = false;
+  /* cross-document view transitions (Safari 18.2+, the shpvt head snippet in every page): app switches blend from the old screen */
+  var VTX = window.top === window && 'CSSViewTransitionRule' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function leave(url, el) {
     if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
+    if (VTX) { location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
@@ -2198,9 +2201,11 @@
     var t = 0; try { t = +sessionStorage.getItem('shp_asm') || 0; sessionStorage.removeItem('shp_asm'); } catch (e) {}
     var off0 = function () { H.classList.remove('shpn-asm0'); };   // the page's own first-frame cover (the shpasm script in <head>)
     if (APP === 'home' || EMBED || !t || Date.now() - t > 6000 || !Element.prototype.animate) return off0();
+    if (H.classList.contains('shpn-vt')) return off0();   /* arrived through a view transition: the blend was the entrance */
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return off0();
     var cov = document.createElement('div'); cov.className = 'shpn-asmc'; (document.body || H).appendChild(cov); off0();
     var go = function () { if (go.done) return; go.done = 1;
+      if (H.classList.contains('shpn-vt')) { cov.remove(); return; }   /* (the browser's blend came after all: no second entrance) */
       /* the app's own entrance animations (Fast Pitch's tile fade-ups, Recruit's first layer fade) end now: nothing animates twice,
          and every piece is measured where it rests */
       try { document.getAnimations().forEach(function (a) { var ct = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
@@ -2266,15 +2271,16 @@
     /* the Dashboard behind: made after a moment on the home screen, dropped as soon as you leave it (it costs memory) */
     var peekMake = function () {
       pf = document.createElement('iframe'); pf.className = 'shpn-peek'; pf.setAttribute('aria-hidden', 'true'); pf.setAttribute('tabindex', '-1'); pf.setAttribute('title', 'Dashboard');
-      pf.addEventListener('load', function () { if (pf) pf.classList.add('ok'); });
+      pf.addEventListener('load', function () { if (!pf) return; pf.classList.add('ok');
+        if (g && dim && !g.live) { g.live = true; dim.className = 'shpn-pdim'; dim.innerHTML = ''; dim.style.scale = ''; put(g.c, false); } });   /* landed mid-pinch: the real Dashboard takes over from the sign */
       pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
     };
     var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
     setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
-      if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 1500) peekMake(); }
+      if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
       else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
-    }, 800);
+    }, 300);
     addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
     ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
@@ -2303,6 +2309,7 @@
     addEventListener('touchstart', function (e) {
       if (g || e.touches.length !== 2 || !atHome()) return;
       var el = box(); if (!el) return;
+      if (!pf) peekMake();   /* not made yet: start it now, it often lands before you let go */
       e.preventDefault(); e.stopImmediatePropagation();
       var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect(), m0 = mid(e.touches), live = !!(pf && pf.classList.contains('ok'));
       /* shrinks toward the fingers, from low on the screen, so more of the Dashboard shows above it */

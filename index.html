@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
-<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script>
+<script id="shprail">/* iPad / iPhone Duo, signed in: the side bar from the first frame on the Dashboard too (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar), so it never blinks off between the Dashboard and the apps */try{(function(){var h=document.documentElement;if(/[?&](embed|peek)\b/.test(location.search))return;var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off)return;var u=/iPhone/.test(navigator.userAgent);if(Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');h.classList.add('shpn-home','shpn-hasrail','shpn-noback');var z=null;try{z=(JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{})[innerWidth]||null}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('.shpn-rhome');if(o)o.classList.add('shpn-ron');[].forEach.call(d.querySelectorAll('.shpn-rbk'),function(x){x.remove()});while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;if(z&&z.st!=null)sc.scrollTop=z.st};requestAnimationFrame(f)}})()}catch(e){}</script><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+); no black cover, no pieces flying in */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt');h.classList.remove('shpn-asm0')}})}catch(e){}</script><link rel="expect" href="#shpvt-end" blocking="render"><!-- (the Dashboard draws its first frame whole: nothing shows until the page is read to the end) -->
 <style id="shpEmbed">/* ?embed: see-through, only the menus and sheets */
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
@@ -85,7 +85,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
   /* back from an app (nav/shpnav.js leaves a note): after a pinch the Dashboard was already showing behind the app, so it is just
      there (no entrance at all); from the side bar's Dashboard button it rises in as one quick piece, like a page change */
   try { var ar = (sessionStorage.getItem('shp_arrive') || '').split(':'); sessionStorage.removeItem('shp_arrive');
-    if (ar.length === 2 && Date.now() - (+ar[1] || 0) < 6000) { var ac = ar[0] === 'pinch' ? 'shp-arr-pinch' : 'shp-arr'; document.documentElement.classList.add(ac);
+    if (ar.length === 2 && Date.now() - (+ar[1] || 0) < 6000) { var ac = ar[0] === 'pinch' || 'CSSViewTransitionRule' in window ? 'shp-arr-pinch' : 'shp-arr'; document.documentElement.classList.add(ac);
       setTimeout(function () { document.documentElement.classList.remove(ac); }, 2500); } } catch (e) {}   /* (then the tiles' own effects, e.g. the coming-soon shake, are theirs again) */
   /* the Dashboard behind a pinch is only a picture, and the Settings / Account copy over the apps never shows the tiles: no video
      playing or loading in either (posters only); both live inside a busy app */
@@ -2163,7 +2163,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=2c16273e">
+<link rel="stylesheet" href="nav/shpnav.css?v=bd269d29">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=41">
 </head>
 <body>
@@ -3602,7 +3602,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=2c16273e" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=bd269d29" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
@@ -3629,5 +3629,6 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   app.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(run); }, { passive: true }); run();
 })();
 </script>
+<i id="shpvt-end" hidden></i>
 </body>
 </html>
