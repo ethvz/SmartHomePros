@@ -128,7 +128,7 @@
   }
   /* an empty section: a faint outline of what will go there, never a blank */
   function empty(s) {
-    var gh = s.k === 'apps' ? '<div class="g-apps">' + '<i></i><i></i><i></i>' + '</div>' : s.k === 'docs' ? '<div class="g-docs"><i></i><i></i><i></i><i></i></div>' : '<div class="g-blk"><i class="w"></i><i></i><i></i></div>';
+    var gh = s.k === 'apps' ? '<div class="g-apps">' + '<i></i><i></i><i></i><i></i></div>' : s.k === 'docs' ? '<div class="g-docs"><i></i><i></i><i></i><i></i></div>' : '<div class="g-blk"><i class="w"></i><i></i><i></i></div>';
     return '<div class="rs-empty"><div class="gh" aria-hidden="true">' + gh + '</div><span>' + (edit ? 'Tap + below to add the first one' : canEdit() ? 'Tap Edit to add the first one' : 'Coming soon') + '</span></div>';
   }
   function att(x) { return ' data-id="' + esc(x.id) + '"'; }
