@@ -926,21 +926,26 @@ $$ delete from public.push_subs where endpoint = p_endpoint and user_id = auth.u
 revoke all on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) from public, anon;
 grant execute on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) to authenticated;
 
--- a Forum notification kind this person still wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off)
+-- a Forum notification kind this person wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off).
+-- New posts ('post') are opt-in (Ethan 2026-12-12): only '{"post":1}' turns them on; every other kind is on until set to 0.
 create or replace function public.shp_fmn_on(p_user uuid, p_kind text) returns boolean language plpgsql stable set search_path = public as $$
 declare s text;
 begin
   select v->'v'->>'shpc_fmn' into s from public.user_prefs where user_id = p_user and k = 'settings';
+  if p_kind = 'post' then
+    if s is null or s = '' then return false; end if;
+    return coalesce(s::jsonb ->> 'post', '') = '1';
+  end if;
   if s is null or s = '' then return true; end if;
   return coalesce(s::jsonb ->> p_kind, '') <> '0';
-exception when others then return true;
+exception when others then return p_kind <> 'post';
 end $$;
 -- may hear about it: has the Forum, not removed, wants this kind (reports: managers and up)
 create or replace function public.shp_push_ok(p_user uuid, p_kind text) returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.profiles pr where pr.id = p_user and not pr.disabled and coalesce(pr.apps->>'forum', '') <> 'false'
     and (p_kind <> 'report' or pr.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
 
--- who hears about one event, and what it says. p_t: 'c' comment, 'p' question, 'v' upvote (p_id = target, p_kind post|comment,
+-- who hears about one event, and what it says. p_t: 'c' comment, 'p' new post, 'v' upvote (p_id = target, p_kind post|comment,
 -- p_user = voter), 'r' report, 't' a test to p_user's own devices. Returns nothing a second time, or for anything older than 10 minutes.
 create or replace function public.shp_push_event(p_t text, p_id bigint, p_kind text default null, p_user uuid default null)
 returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
@@ -964,7 +969,7 @@ begin
     if a is null then return; end if;
     insert into public.push_sent (k) values ('p:' || p_id) on conflict do nothing; if not found then return; end if;
     select coalesce(nullif(name, ''), 'Someone') into who from public.profiles where id = a;
-    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New question from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New post from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
       from public.push_subs s where s.kind = 'web' and s.user_id <> a and public.shp_push_ok(s.user_id, 'post');
   elsif p_t = 'v' and p_kind in ('post','comment') and p_user is not null then
     if not exists (select 1 from public.forum_votes v where v.user_id = p_user and v.kind = p_kind and v.target = p_id and v.v = 1) then return; end if;
@@ -1219,6 +1224,48 @@ drop policy if exists "post announcement files" on storage.objects;
 create policy "post announcement files" on storage.objects for insert to authenticated
   with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])));
 
+-- ---------- Resources page (Dashboard menu > Resources, connect/resources.js; Ethan 2026-12-12) ----------
+-- Five sections: apps (App Downloads), docs (Documents), comp (Compliance), hs (Health & Safety), hr (HR). Each row is one item in
+-- a section: kind app (an app to download), doc (a document or link), note (the coloured banner at the top of a section),
+-- block (a heading with words, bullet points, buttons and an optional QR picture), person (a contact card). What it shows is in
+-- data (jsonb, written by the app); ord is its place in the section. Reading needs the page's switch (res) and the section's
+-- (res_<sec>) on Admin > Permissions. Adding, editing and removing needs resedit: admins and owners, unless an owner turns it on
+-- for someone else on Admin > Permissions.
+create table if not exists public.resources (
+  id bigint generated always as identity primary key,
+  sec text not null check (sec in ('apps','docs','comp','hs','hr')),
+  kind text not null check (kind in ('app','doc','note','block','person')),
+  data jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 20000),
+  ord integer not null default 0,
+  author uuid default auth.uid() references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.resources enable row level security;
+grant select, insert, update, delete on public.resources to authenticated;
+drop policy if exists "read resources" on public.resources;
+create policy "read resources" on public.resources for select to authenticated
+  using (public.my_role() is not null and ((public.shp_perm('res') and public.shp_perm('res_' || sec))
+    or public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])));
+drop policy if exists "add resources" on public.resources;
+create policy "add resources" on public.resources for insert to authenticated
+  with check (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+drop policy if exists "edit resources" on public.resources;
+create policy "edit resources" on public.resources for update to authenticated
+  using (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']))
+  with check (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+drop policy if exists "remove resources" on public.resources;
+create policy "remove resources" on public.resources for delete to authenticated
+  using (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+create or replace function public.shp_res_stamp() returns trigger language plpgsql set search_path = public as $$
+  begin new.updated_at := now(); return new; end $$;
+drop trigger if exists resources_stamp on public.resources;
+create trigger resources_stamp before update on public.resources for each row execute function public.shp_res_stamp();
+-- files for Resources (documents, app icons, contact photos, QR pictures) go in the same ann-files bucket: whoever has resedit may upload
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])
+    or public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])));
 -- ---------- What's new, part 2 (Ethan, 2026-12-12) ----------
 -- 1. Admins and owners swipe left on an entry to delete it for everybody (Notifications > What's new). It is a hide, never an erase:
 --    the entry's key ("<d> <t>") goes in wn_hidden and Undo takes it out again. Everyone signed in reads the list (each device

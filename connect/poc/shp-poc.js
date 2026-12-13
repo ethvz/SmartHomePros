@@ -84,10 +84,10 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
     { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
-  var OLD = { doors: ['door', 'Knocks, goals and past days'], rec: ['mic', 'Record pitches and calls'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
+  var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'rec', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
+  var EVERY = ['doors', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
@@ -1506,7 +1506,7 @@
      (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies, upvotes, new questions', 'When someone replies to you, upvotes what you wrote or asks something.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
       '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +
@@ -1942,7 +1942,6 @@
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
-    if (p === 'rec' && EMB) { try { parent.postMessage({ shp: 'rec-open' }, location.origin); } catch (e) {} var rx = $('.annx.on .x'); if (rx) rx.click(); return; }   /* (the Recorder lives in the app's own window: connect/rec.js) */
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
     if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
