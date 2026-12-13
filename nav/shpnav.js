@@ -41,8 +41,23 @@
   window.__shpBack = false;
   if (DUOSA || IPADSA) (function () {
     var lw = innerWidth, lh = innerHeight, back = 0, tm = 0;
+    /* (Dec 12: coming back after iPadOS's snapshot turn the window is a 1032x1032 square for ~60 ms; CSS laid every full-screen layer
+       out for it. html.shpn-hold + --shpn-vw/--shpn-vh keep them, and the side bar's footer line, at the size they had when you left) */
+    var R = document.documentElement;
+    /* (Dec 12, Ethan's screen recording: for ~0.25 s after coming back iPadOS shows its own picture of the page, taken while it had
+       the window turned upright as you left, stretched to the sideways screen: everything a third too big, then the live page
+       snapped in. While such a turn is held (turn), the page keeps its sideways layout shrunk to the upright window's width
+       (html.shpn-turn, --shpn-ts), so that picture, stretched back, is the page as it really is.) */
+    function hold(on, turn) {
+      if (!IPADSA) return;
+      if (on && lw && lh && (innerWidth !== lw || innerHeight !== lh)) {
+        R.style.setProperty('--shpn-vw', lw + 'px'); R.style.setProperty('--shpn-vh', lh + 'px');
+        if (turn || R.classList.contains('shpn-turn')) { R.style.setProperty('--shpn-ts', String(innerWidth / lw)); R.classList.add('shpn-turn'); }
+        else R.classList.add('shpn-hold');
+      } else if (R.classList.contains('shpn-hold') || R.classList.contains('shpn-turn')) { R.classList.remove('shpn-hold', 'shpn-turn'); ['--shpn-vw', '--shpn-vh', '--shpn-ts'].forEach(function (k) { R.style.removeProperty(k); }); }
+    }
     function settle() {
-      back = 0; window.__shpBack = false; if (document.hidden) return;
+      hold(false); back = 0; window.__shpBack = false; if (document.hidden) return;
       var turned = (innerWidth > innerHeight) !== (lw > lh), same = innerWidth === lw && innerHeight === lh;
       lw = innerWidth; lh = innerHeight; if (same) return;
       try { if (turned) dispatchEvent(new Event('orientationchange')); dispatchEvent(new Event('resize')); } catch (e) {}
@@ -53,13 +68,18 @@
        for a moment too: one that turns straight back is never seen by the apps; a real turn reaches them 260 ms after it settles. */
     function gate(e) {
       if (!e.isTrusted) return;   /* the app's own re-fit calls pass */
-      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
-      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
+      if (window.__shpGateLog) try { window.__shpGateLog((e.target === window ? '' : 'vv-') + e.type + ' @gate back' + back); } catch (x) {}   /* (temporary return check, below) */
+      if (document.hidden || back) { e.stopImmediatePropagation(); if (back) hold(true, back === 2); if (back) { clearTimeout(tm); tm = setTimeout(settle, back === 2 ? 260 : 140); } return; }
+      /* (Dec 12, return check reports 46-48: iPadOS sends the snapshot turn's orientationchange BEFORE the window changes size, so
+         it got past the check below; Fast Pitch then re-fit 250 ms later, often while away, and came back with the upright body height:
+         a quick blink of the side bar. On an iPad Home Screen app every orientationchange is held like a turn; settle passes on a real one.) */
+      if (IPADSA && e.type === 'orientationchange') { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; clearTimeout(tm); tm = setTimeout(settle, 260); return; }
+      if (IPADSA && lw && lh && (innerWidth > innerHeight) !== (lw > lh)) { e.stopImmediatePropagation(); back = 2; window.__shpBack = true; hold(true, true); clearTimeout(tm); tm = setTimeout(settle, 260); return; }
       lw = innerWidth; lh = innerHeight;
     }
     addEventListener('resize', gate, true); addEventListener('orientationchange', gate, true);
     if (window.visualViewport) visualViewport.addEventListener('resize', gate, true);   /* (Fast Pitch fits on these too; the settle's window resize covers them) */
-    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; window.__shpBack = false; return; } back = 1; window.__shpBack = true; tm = setTimeout(settle, 450); }, true);
+    document.addEventListener('visibilitychange', function () { clearTimeout(tm); if (document.hidden) { back = 0; window.__shpBack = false; hold(false); return; } back = 1; window.__shpBack = true; hold(true); tm = setTimeout(settle, 450); }, true);
   })();
   /* the screen's short side, for phone / iPad decisions (on iPhones: the window's, since a Duo's screen.* doesn't follow the fold) */
   function scrMin() { return IPH ? Math.min(innerWidth, duoH()) : Math.min(screen.width || 9999, screen.height || 9999); }
@@ -229,7 +249,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters. NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -237,7 +257,7 @@
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -593,6 +613,39 @@
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
+  /* return check (owner's iPads only, temporary, Dec 11 2026): Ethan still saw Fast Pitch jump and resize coming back from another app,
+     which no simulation reproduces. For the first 4 s after each return this notes every size event and every change to the page's
+     size or Fast Pitch's stage, then sends it once as a feedback row ("Return check"), at most 3 a day from a device. */
+  (function () {
+    var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
+    var va = null; try { va = JSON.parse(localStorage.getItem('shpd_viewas') || 'null'); } catch (e) {}   /* (the owner viewing the app as a rep / manager / admin: shp_gate carries that role) */
+    if (!g || (g.role !== 'owner' && !va) || !IPADT || window.top !== window || EMBED || !window.SHPFeedback) return;
+    var rec = null, t0 = 0, last = '', day = new Date().toISOString().slice(0, 10), cnt = {}; try { cnt = JSON.parse(localStorage.getItem('shp_rtck2') || '{}') || {}; } catch (e) {}
+    function sz() { var v = window.visualViewport, st = document.getElementById('stage'), b = document.body;
+      var rl = document.querySelector('.shpn-rail'), rr = rl && rl.getBoundingClientRect();
+      var so = screen.orientation && screen.orientation.type, wo = window.orientation;
+      return innerWidth + 'x' + innerHeight + ' o' + (so || '-') + '/' + (wo == null ? '-' : wo) + ' ch' + document.documentElement.clientHeight + (rr ? ' bar' + Math.round(rr.top) + '/' + Math.round(rr.height) : '') + (v ? ' vv' + Math.round(v.width) + 'x' + Math.round(v.height) : '') + (st ? ' st' + st.style.width + '/' + st.style.height + ' ' + (st.style.getPropertyValue('--sc') || '') + ' ' + st.style.left + ',' + st.style.top : '') + (b && b.style.display ? ' body:' + b.style.display : '') + (b && b.style.height ? ' bh' + b.style.height : ''); }
+    var pre = [];   /* (Dec 12: the last 3 s on screen before leaving, to see iPadOS's leaving turn) */
+    function log(what) { if (!rec) { if (!document.hidden) { var n = performance.now(); pre.push([Math.round(n), what, sz()]); while (pre.length && n - pre[0][0] > 3000) pre.shift(); if (pre.length > 40) pre.shift(); } return; } var s = sz(); rec.push([Math.round(performance.now() - t0), what, s === last ? '=' : s]); last = s; if (rec.length > 120) rec.shift(); }
+    ['resize', 'orientationchange', 'focus', 'blur', 'pageshow'].forEach(function (ev) { addEventListener(ev, function (e) { log(ev + (e.isTrusted ? '' : '*')); }, true); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { log('vv'); }, true);
+    window.__shpGateLog = log;   /* (sees the size events the gate holds back, which never reach the listeners here) */
+    function watch() { if (!rec) return; var s = sz(); if (s !== last) log('frame'); if (performance.now() - t0 < 4000) requestAnimationFrame(watch); else done(); }
+    function done() { var r = rec; rec = null; if (!r || (cnt[day] || 0) >= 6) return; var c = {}; c[day] = (cnt[day] || 0) + 1; cnt = c;
+      try { localStorage.setItem('shp_rtck2', JSON.stringify(cnt)); } catch (e) {}
+      SHPFeedback.send('other', 'Return check (automatic): what moved in the 4 s after coming back to ' + ({ home: 'the Dashboard', pitch: 'Fast Pitch', recruit: 'Fast Recruit' }[APP] || APP), { info: { returnCheck: r, leave: leave, before: rec0, stuck: localStorage.getItem('shp_shorth'), screen0: screen.width + 'x' + screen.height } }); }
+    var rec0 = '', leave = [];
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { rec0 = sz(); var n = performance.now(); leave = pre.map(function (x) { return [x[0] - Math.round(n), x[1], x[2]]; }); pre = []; return; }
+      rec = []; t0 = performance.now(); last = ''; log('visible'); requestAnimationFrame(watch);
+      setTimeout(function () { try { SHPFeedback.flush(); } catch (e) {} }, 6000);   /* (Dec 12: none arrived from v12.12.7; a report kept for later went out only when the app opened fresh) */
+    }, true);
+    /* (Dec 12: also a page opened by a reload, e.g. the auto-update reloading on return, labelled with what reloaded it) */
+    try { var nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type === 'reload') { rec = []; t0 = 0; last = ''; log('reload' + (sessionStorage.getItem('shpn_upd') ? ' (auto-update ' + sessionStorage.getItem('shpn_upd') + ')' : '')); requestAnimationFrame(watch); } } catch (e) {}
+    /* (iPadOS windowing can switch apps without hiding the page: then only blur / focus tell, so a focus after a blur starts one too) */
+    var blurAt = 0; addEventListener('blur', function () { blurAt = performance.now(); if (!rec) rec0 = sz(); }, true);
+    addEventListener('focus', function () { if (rec || !blurAt || document.hidden) return; rec = []; t0 = performance.now(); last = ''; log('focus-start ' + Math.round(t0 - blurAt) + 'ms away'); requestAnimationFrame(watch); }, true);
+  })();
 
   var LOGO = '<svg class="lg" viewBox="20 4 1620 380" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/><path d="M353.81 5.85c-21.85 0-39.56 17.52-39.56 39.15 0 21.62 17.71 39.15 39.56 39.15 21.85 0 39.57-17.53 39.57-39.15 0-21.63-17.72-39.15-39.57-39.15z"/><path d="M353.81 113.32c-18.19 0-32.93 14.59-32.93 32.58v232.13h65.85V145.91c0-17.99-14.74-32.59-32.92-32.59z"/><path d="M741.61 5.85c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M741.61 113.32c-18.23 0-32.93 14.59-32.93 32.58v232.13h65.85V145.9c0-17.98-14.77-32.58-32.92-32.58z"/><path d="M1158.75 73.24c0-17.99-14.7-32.58-32.93-32.58-18.16 0-32.93 14.59-32.93 32.58v217.03c0 56.68 33.46 87.78 88.74 87.78h50.62v-56.97h-36.98c-25.34 0-36.45-14.02-36.45-36.09V174.4h73.44v-56.93h-73.37V73.24z"/><path d="M960.19 113.57c-38.65 0-63.86 20.48-74.7 39.99h-6.79v-7.66c0-17.99-14.77-32.58-32.93-32.58-18.23 0-32.93 14.59-32.93 32.58v232.13h67.52V231.71c0-33.08 26.27-58.16 58.74-58.16s53.21 21.58 53.21 53.67v150.82h65.85V212.75c0-56.13-37.12-99.18-97.91-99.18z"/><path d="M548.88 305.76h-4.14l-64.91-188.29h-70.64l86.31 228.93c10.8 28.23 42.67 42.46 71.19 31.78 14.78-5.54 26.46-17.07 32.07-31.68l86.77-229.03h-72.25z"/><path d="M225.45 117.47h72.24l-86.76 228.97c-10.77 28.21-42.61 42.44-71.11 31.78-14.85-5.55-26.57-17.17-32.15-31.88L21.41 117.47h70.65l64.86 188.29h4.19z"/></svg>';
   var SHPW = '<span class="shpn-word"><svg viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>SHP</span>';
@@ -730,7 +783,6 @@
   /* ---------- SHP page: its own menu ---------- */
   var dw = null, lastFocus = null;
   var SEC_IC = {
-    rec: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     doors: '<svg viewBox="0 0 24 24"><path d="M4.5 20.5h15M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5"/><path d="M14 12.3v.4"/></svg>',
     calls: '<svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6 6l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -741,6 +793,7 @@
     ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
     srch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
+    res: '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10l2 2.5h5.5A2.5 2.5 0 0 1 20 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M8.5 13.5h7"/></svg>',
     top: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
   };
   /* the app version (nav/ver.js, written by tools/navstamp.py on every build), small and quiet at the bottom of every menu, so you can
@@ -767,8 +820,8 @@
       { k: 'calls', n: 'Contacts', go: go('calls') },
       { k: 'forum', n: 'Forum', go: go('forum') },
       { k: 'doors', n: 'Door counter', go: go('doors') },
-      { k: 'rec', n: 'Recorder', go: function () { recGo(); } },
       { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'res', n: 'Resources', go: go('res') },
       { k: 'vid', n: 'Video library', go: go('videos') },
       { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
       { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
@@ -992,7 +1045,6 @@
     con: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h3.2l1.6 4.1-2.1 1.3a10 10 0 0 0 5.6 5.6l1.3-2.1 4.1 1.6v3.2a2 2 0 0 1-2 2A15.6 15.6 0 0 1 4.5 5.8a2 2 0 0 1 2-2z"/></svg>',
     forum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     doors: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12h6.2M15.2 12h6.2M18.3 8.9v6.2M13.4 6.6l-2.8 10.8"/></svg>',
-    rec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     house: '<svg class="shpn-rh" viewBox="1296 36 312 352" aria-hidden="true"><path d="M1343.07 303.45c-21.88 0-39.58 17.52-39.58 39.15 0 21.62 17.69 39.15 39.58 39.15 21.82 0 39.58-17.53 39.58-39.15 0-21.63-17.76-39.15-39.58-39.15z"/><path d="M1462.07 45l-155.72 141.25v52.92c57.67-20.1 120.93 9.9 141.22 67 4.19 11.7 6.32 24.03 6.32 36.43 0 12.74-2.26 24.93-6.32 36.34h134.03c20.02 0 36.25-16.04 36.25-35.84v-156.85L1462.07 45z"/></svg>'
   };
   var RAPPS = [
@@ -1008,7 +1060,7 @@
     RAPPS.forEach(function (a) { if (r.indexOf(a) < 0) r.push(a); }); return r; }
   /* the bar's middle group (apps, Contacts, Calendar) in one order: shpc_order.rail; the apps keep the Dashboard tiles' order
      (shpc_order.apps) among the app spots, so moving a tile on the Dashboard moves it in the bar too */
-  var RFIX = ['con', 'cal', 'forum', 'doors', 'rec'];   /* (doors: the Door counter, rec: the Recorder, last on the bar for everyone until they move them) */
+  var RFIX = ['con', 'cal', 'forum', 'doors'];   /* (doors: the Door counter, last on the bar for everyone until they move it) */
   function railKeys() { var o = null; try { o = JSON.parse(localStorage.getItem('shpc_order') || 'null'); } catch (e) {}
     var all = RAPPS.map(function (a) { return a.k; }).concat(RFIX), r = [];
     (o && Array.isArray(o.rail) ? o.rail : []).forEach(function (k) { if (all.indexOf(k) >= 0 && r.indexOf(k) < 0) r.push(k); });
@@ -1029,13 +1081,18 @@
     try { localStorage.setItem('shpc_order', JSON.stringify(o)); } catch (e) {} }
   /* a Tool an owner turned off for this person (Admin > People > Tools, kept in shp_gate.apps like the apps): it leaves the bar, More
      and the menu, and nothing opens it. Bar key 'con' is the Contacts Tool ('calls') */
-  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t !== 'cal' && t !== 'calls' && t !== 'forum' && t !== 'doors' && t !== 'rec') return false;
-    var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  /* (and an app turned off is not on the bar, in More or in the menus at all: Ethan 2026-12-12, as if it didn't exist; 'soc' =
+     Shareable content, gone when both its libraries are off) */
+  function gOff(t) { var G = null; try { G = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(G && G.u && G.apps && G.apps[t] === false); }
+  function toolOff(k) { var t = k === 'con' ? 'calls' : k; if (t === 'soc') return gOff('fpsoc') && gOff('frsoc');
+    if (!/^(cal|calls|forum|doors|rec|res|pitch|recruit|pulse|book)$/.test(t)) return false; return gOff(t); }
+  /* each app's own Shareable content link goes with its library's switch (fpsoc: Fast Pitch's Selling, frsoc: Fast Recruit's Recruiting) */
+  try { H.classList.toggle('shpn-nofpsoc', gOff('fpsoc')); H.classList.toggle('shpn-nofrsoc', gOff('frsoc')); } catch (e) {}
   function railVis() { var off = railOff(); return railKeys().filter(function (k) { return off.indexOf(k) < 0 && !toolOff(k); }); }
   function saveVis(vis) { var off = railOff(), i = 0; saveOrder(railKeys().map(function (k) { return off.indexOf(k) >= 0 || toolOff(k) ? k : vis[i++]; })); }
   var RDK = { con: 'calls', cal: 'cal', forum: 'forum' };
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
-    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; if (k === 'rec') return { n: 'Recorder', full: 'Recorder', ic: RI.rec }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
+    if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
   function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
@@ -1150,8 +1207,12 @@
   function embGy() { var g = rail && rail.querySelector('.shpn-rme'); return g ? Math.round(g.getBoundingClientRect().bottom) : innerHeight - 20; }
   function embMake(k, gy, t) {
     emb = document.createElement('iframe'); emb.className = 'shpn-emb'; emb.setAttribute('title', 'Smart Home Pros'); emb.setAttribute('aria-hidden', 'true');
-    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.appendChild(emb);
+    emb.src = ROOT + 'index.html?pick&embed=' + k + '&gy=' + gy + (t ? '&t=' + t : '') + (/[?&]art\b/.test(location.search) ? '&art' : '');
+    /* (it stays unseen until the Dashboard inside has loaded: until then iPadOS paints a loading frame solid white, and the first
+       Door counter, Calendar or Contacts opened over an app blinked the whole screen white, Ethan, Dec 12 2026) */
+    var f = emb; f.classList.add('shpn-embld'); f.addEventListener('load', function () { embShow(f); }); document.body.appendChild(f);
   }
+  function embShow(f) { f = f || emb; if (f && f.classList.contains('shpn-embld')) requestAnimationFrame(function () { f.classList.remove('shpn-embld'); }); }
   function embOpen(k, t) {
     if (toolOff(k)) return;   /* (a Tool turned off for this person) */
     if (embOn()) { var same = embK === k; embClose(); if (same ? k !== 'social' : !(k === 'social' || k === 'cal' || k === 'calls' || k === 'forum' || k === 'ann' || k === 'doors')) return; }
@@ -1174,7 +1235,7 @@
   }
   addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !emb || e.source !== emb.contentWindow) return;
-    if (e.data.shp === 'embed-ready') { embReady = true; if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
+    if (e.data.shp === 'embed-ready') { embReady = true; embShow(); if (embQ) { emb.contentWindow.postMessage(embQ, location.origin); embQ = null; } }
     else if (e.data.shp === 'embed-close') { if (!(pillDrag && pillDrag.ext)) embClose(true); }
     else if (e.data.shp === 'embed-go' && typeof e.data.u === 'string' && /^(pitch|recruit)\/index\.html#[\w=\/-]*$|^index\.html\?pick#shp=\w+$/.test(e.data.u)) embGo(e.data.u, e.data.app);
   });
@@ -1245,10 +1306,7 @@
         });
       });
     }
-    function busy() {
-      try { if (localStorage.getItem('shprec_live')) return true; } catch (e) {}   /* a recording going, or waiting for Continue */
-      return typed();
-    }
+    function busy() { return typed(); }
     function go(v) {
       ssSet('shpn_upd', v); try { noteHere(); } catch (e) {}
       var u = APP === 'home' && /[?&]pick\b/.test(location.search) ? location.pathname + location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '') : here();
@@ -1303,7 +1361,7 @@
     var open = document.querySelector('.pz-sh.on .x, .sheet.on [data-close], .sheet.on .x'); if (open) { open.click(); return; }
     if (homeNow()) { homePg(homeNow()); return; }   /* (tapping the open page's own button closes it) */
   }
-  function appHome() { if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
+  function appHome() { if (APP === 'home') { shpClose(); if (window.shpcRes) shpcRes.close(); return; }   /* (the Dashboard button on the Dashboard: leaves Resources, connect/resources.js) */ if (APP === 'pitch') { close(); var l = document.getElementById('barlogo'); if (l) l.click(); } else if (APP === 'recruit') frHome(); }
   /* another app always opens on its landing page (Fast Recruit would otherwise pick up where you left it) */
   function landing(a) { return a.url + (a.k === 'recruit' ? '#recruiting-home' : ''); }
   function atAppHome() {
@@ -1313,7 +1371,7 @@
   }
   function railHome() {
     /* the Vivint logo: inside an app, that app's home page first; on its home page, the Dashboard (none for people without one) */
-    if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
+    if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); if (window.shpcRes) shpcRes.close(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
     embClose(true); close();
     if (!atAppHome()) { appHome(); return; }
     if (NODASH) return;
@@ -1357,7 +1415,6 @@
     if (k === 'cal') return fixBtn('shpn-rcal', 'Calendar', 'Calendar', RI.cal, k);
     if (k === 'forum') return fixBtn('shpn-rfm', 'Forum', 'Forum', RI.forum, k);
     if (k === 'doors') return fixBtn('shpn-rdoor', 'Counter', 'Counter', RI.doors, k);
-    if (k === 'rec') return fixBtn('shpn-rrec', 'Recorder', 'Recorder', RI.rec, k);
     var a = RAPPS.filter(function (x) { return x.k === k; })[0], on = a.k === APP, off = G && G.apps && G.apps[a.k] === false;
     return (a.ext ? '<a class="shpn-ra" href="' + a.url + '" target="_blank" rel="noopener"' : '<button type="button" class="shpn-ra' + (on ? ' shpn-ron' : '') + (off ? ' shpn-roff' : '') + '"' + (on ? ' aria-current="page"' : ''))
       + ' data-ra="' + a.k + '" aria-label="' + a.full + (a.ext ? ' (opens in Safari)' : on ? ' (open now)' : '') + '"><span class="shpn-ri">' + a.ic + '</span><span class="shpn-rn">' + a.n + '</span>' + RDEL + (a.ext ? '</a>' : '</button>');
@@ -1420,8 +1477,8 @@
       var now = homeNow(); if (now) homePg(now); setTimeout(function () { if (window.shpcPage) shpcPage.open('doors'); }, now ? 380 : 0); return; }
     close(); embOpen('doors');
   }
-  /* The Door counter, minimized (Ethan, Dec 11 2026): a small pill floating over every app, today's doors and a tap to knock.
-     Grab the handle on its left to move it anywhere (never over the side bar or the top and bottom rows); let it go past the
+  /* The Door counter, minimized (Ethan, Dec 11 2026): a small tile floating over every app (Dec 12: a tile, not the long pill),
+     today's rings and counters, a tap to add one. Grab the handle at its top to move it anywhere (never over the side bar or the top and bottom rows); let it go past the
      left or right edge and it tucks away, leaving a tab there: tap or drag the tab to bring it back. Expand opens the full
      counter again; X puts the pill away. Where it sits and whether it is out: shpc_dpill, per device (not synced). */
   var pill = null, pillT = 0, pillDrag = null;
@@ -1474,16 +1531,20 @@
      tab along that edge (Ethan, Dec 11 2026). 26 px of it stays on screen. */
   var PILL_TAB = 26;
   function pillPlace(anim) {
-    if (!pill) return; var o = pillGet(), d = o.dock || '';
+    if (!pill) return; var o = pillGet(), d = o.dock || ''; if (d === 't') d = '';   /* (no tabs along the top: the iOS status bar is there, Ethan, Dec 12 2026) */
     pill.classList.toggle('dk', !!d); ['l', 'r', 't', 'b'].forEach(function (k) { pill.classList.toggle('dk' + k, d === k); });
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
-    var fx = typeof o.fx === 'number' ? o.fx : .5, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: bottom middle) */
+    var fx = typeof o.fx === 'number' ? o.fx : 1, fy = typeof o.fy === 'number' ? o.fy : 1;   /* (first time: the bottom right corner, out of the way like a video call's tile) */
     var y = bx.t + Math.max(0, bx.b - bx.t - h) * Math.min(1, Math.max(0, fy)), x = bx.l + Math.max(0, bx.r - bx.l - w) * Math.min(1, Math.max(0, fx));
     if (d === 'l') x = bx.l - 10 - w + PILL_TAB; else if (d === 'r') x = innerWidth - PILL_TAB;
-    else if (d === 't') y = -h + PILL_TAB; else if (d === 'b') y = innerHeight - PILL_TAB;
+    else if (d === 'b') { y = innerHeight - PILL_TAB; x = pillOffHome(x, w); }
     pill.style.transition = anim ? 'transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .2s' : 'opacity .2s';
     pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
+  /* the middle of the bottom edge is iOS's home bar (swipe up to leave the app): a bottom tab steps to whichever side of it is nearer */
+  function pillOffHome(x, w) { var m = innerWidth / 2, k = Math.min(innerWidth, innerHeight) < 600 ? 85 : 175;   /* (half the home bar and a margin: about 134 pt wide on an iPhone, longer on an iPad) */
+    if (x + w <= m - k || x >= m + k) return x;
+    var bx = pillBox(); return x + w / 2 < m ? Math.max(bx.l, m - k - w) : Math.min(bx.r - w, m + k); }
   function pillRing(v, g) { var c = 2 * Math.PI * 10, p = Math.min(1, g ? v / g : 0);
     return '<svg class="rg" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10"/><circle class="pr" cx="13" cy="13" r="10" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg>'; }
   function pillPaint() {
@@ -1513,15 +1574,17 @@
   function pillMake(at) {
     if (pill || EMBED || toolOff('doors')) return;
     pill = document.createElement('div'); pill.className = 'shpn-dpill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Door counter');
-    pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="17" r="1.7"/><circle cx="9" cy="17" r="1.7"/></svg></button>' +
+    pill.innerHTML = '<button type="button" class="shpn-dpg" aria-label="Move the counter"><svg viewBox="0 0 20 12" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="10" cy="3" r="1.7"/><circle cx="17" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="10" cy="9" r="1.7"/><circle cx="17" cy="9" r="1.7"/></svg></button>' +
       '<button type="button" class="shpn-dpk shpn-dpr"><span class="r"></span><b class="n">0</b><small>knocked</small><em></em></button>' +
       '<button type="button" class="shpn-dpi shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">installs</small><em></em></button>' +
       '<button type="button" class="shpn-dpu shpn-dpr"><span class="r"></span><b class="n">0</b><small class="w">upgrades</small><em></em></button>' +
       '<span class="shpn-dpcs"></span>' +
-      '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>' +
+      '<button type="button" class="shpn-dpe" aria-label="Open the full counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button>' +
+      '<button type="button" class="shpn-dpm" aria-label="Tuck the counter into the right edge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>' +
       '<button type="button" class="shpn-dpx" aria-label="Close the counter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
-      '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>';
-    document.body.appendChild(pill); pillPaint();
+      '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>' +
+      '<span class="shpn-dpz" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M20 4.5A15.5 15.5 0 0 1 4.5 20"/></svg></span>';
+    pillZoom(); document.body.appendChild(pill); pillPaint();
     if (at && at.place) { pillPlace(false); pill.classList.add('in'); }
     else if (at) { pill.classList.add('in', 'drag', 'grab'); pillAt(at.x, at.y); }
     else { pillPlace(false); requestAnimationFrame(function () { if (pill) pill.classList.add('in'); }); }
@@ -1530,14 +1593,33 @@
     var bump = function (b, neg) { var em = b.querySelector('em'); if (!em) return; em.textContent = neg ? '\u22121' : '+1'; em.classList.toggle('neg', !!neg); em.classList.remove('go'); void em.offsetWidth; em.classList.add('go'); };
     var keyOf = function (b) { return b.classList.contains('shpn-dpk') ? 'knock' : b.classList.contains('shpn-dpi') ? 'inst' : b.classList.contains('shpn-dpu') ? 'upg' : b.dataset.k; };
     var tapB = function (e) { return e.target.closest && e.target.closest('.shpn-dpr, .shpn-dpc'); };
-    pill.addEventListener('pointerdown', function (e) { var b = tapB(e); if (!b) return; held = 0; hB = b; clearTimeout(hT);
+    pill.addEventListener('pointerdown', function (e) { var b = tapB(e); if (!b) return; held = 0; hB = b; hB.x0 = e.clientX; hB.y0 = e.clientY; clearTimeout(hT);
       hT = setTimeout(function () { held = 1; if (pillAdd(keyOf(b), -1)) { pillPaint(); bump(b, 1); vib(12); } }, 430); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { pill.addEventListener(ev, function () { clearTimeout(hT); }); });
     pill.addEventListener('pointerout', function (e) { if (hB && e.target === hB && !hB.contains(e.relatedTarget)) clearTimeout(hT); });
-    pill.addEventListener('click', function (e) { var b = tapB(e); if (!b) return; if (held) { held = 0; return; } if (pillAdd(keyOf(b), 1)) { pillPaint(); bump(b, 0); vib(6); } });
+    pill.addEventListener('pointermove', function (e) { if (hB && Math.hypot(e.clientX - hB.x0, e.clientY - hB.y0) > 10) { clearTimeout(hT); hB = null; } });   /* (a swipe, not a hold) */
+    pill.addEventListener('click', function (e) { var b = tapB(e); if (!b) return; if (held) { held = 0; return; } if (Date.now() < pillNoTap) return; if (pillAdd(keyOf(b), 1)) { pillPaint(); bump(b, 0); vib(6); } });
+    /* a double tap on the tile's free space opens the full counter (Ethan, Dec 12 2026) */
+    var bgTap = 0, act = 0, multi = 0;   /* (two fingers down at once is a pinch, not a double tap) */
+    pill.addEventListener('pointerdown', function () { if (++act > 1) multi = 1; });
+    pill.addEventListener('pointercancel', function () { act = Math.max(0, act - 1); if (!act) multi = 0; });
+    pill.addEventListener('pointerup', function (e) { act = Math.max(0, act - 1); var mu = multi; if (!act) multi = 0; if (mu) { bgTap = 0; return; }
+      if (pill.classList.contains('dk') || e.target.closest('button, .shpn-dpz') || Date.now() < pillNoTap) return; var n = Date.now(); if (n - bgTap < 320) { bgTap = 0; pillExpand(); } else bgTap = n; });
+    pillTouch();
     pill.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    pill.querySelector('.shpn-dpe').addEventListener('click', function () { pillOff(true); doorsGo(); });
+    pill.querySelector('.shpn-dpe').addEventListener('click', function () { pillExpand(); });
     pill.querySelector('.shpn-dpx').addEventListener('click', function () { pillOff(true); });
+    pill.querySelector('.shpn-dpm').addEventListener('click', function () { pillDock('r'); });   /* (−: straight into a tab on the right edge, Ethan, Dec 12 2026) */
+    /* the corner arc switches between the two sizes (Ethan, Dec 12 2026: only the full counter and this tile, no sizes in between):
+       a tap, or a drag outwards, opens the full counter; a drag back in lets go */
+    var Z = null, zp = pill.querySelector('.shpn-dpz');
+    zp.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+      Z = { id: e.pointerId, x0: e.clientX, y0: e.clientY, d: 0, m: 0 }; pill.classList.add('rsz'); try { zp.setPointerCapture(e.pointerId); } catch (x) {} });
+    zp.addEventListener('pointermove', function (e) { if (!Z || e.pointerId !== Z.id) return;
+      Z.d = Math.max(e.clientX - Z.x0, e.clientY - Z.y0); Z.m = Math.max(Z.m, Math.hypot(e.clientX - Z.x0, e.clientY - Z.y0)); });
+    var zEnd = function (e) { if (!Z || e.pointerId !== Z.id) return; var z = Z; Z = null; pill.classList.remove('rsz'); pillNoTap = Date.now() + 300;
+      if (e.type === 'pointerup' && (z.m < 10 || z.d > 24)) pillExpand(); };
+    zp.addEventListener('pointerup', zEnd); zp.addEventListener('pointercancel', zEnd);
     /* drag: the handle (and the tab while it is tucked away); a tap on the tab brings it straight back */
     var start = function (e, tab) {
       if (e.button > 0) return; e.preventDefault(); var r = pill.getBoundingClientRect();
@@ -1558,34 +1640,98 @@
   function pillMove(cx, cy) {
     var p = pillDrag; if (!p || !pill) return;
     if (!p.moved && Math.hypot(cx - p.x0, cy - p.y0) < (p.ext ? 10 : 6)) { if (p.ext) pillAt(cx, cy); return; }
-    if (!p.moved) { p.moved = true; pill.classList.add('drag'); if (p.tab) { var o = pillGet(); o.dock = ''; pillSet(o); pill.classList.remove('dk', 'dkl', 'dkr', 'dkt', 'dkb');
+    if (!p.moved) { p.moved = true; pill.classList.add('drag'); if (p.tab) { var o = pillGet(); o.dock = ''; o.full = 0; pillSet(o); pill.classList.remove('dk', 'dkl', 'dkr', 'dkt', 'dkb');
       var pw = pill.offsetWidth, ph = pill.offsetHeight;
       p.dx = p.side === 'l' ? pw - 20 : p.side === 'r' ? 20 : pw / 2; p.dy = p.side === 't' ? ph - 18 : p.side === 'b' ? 18 : ph / 2; } }
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
     var x = cx - p.dx, y = cy - p.dy;
-    x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, x));   /* (it can hang off an edge to tuck away, never over the side bar) */
-    y = Math.max(bx.t - h * .7, Math.min(bx.b - h * .3, y));
+    if (p.ext) { x = Math.max(bx.l, Math.min(bx.r - w, x)); y = Math.max(bx.t, Math.min(bx.b - h, y)); }   /* (lifted off the open counter: the tile, held by its middle, stays whole on the open screen; its handle tucks it away) */
+    else { x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, x));   /* (it can hang off an edge to tuck away, never over the side bar) */
+      y = Math.max(bx.t, Math.min(bx.b - h * .3, y)); }   /* (never off the top: no tabs there) */
     pill.style.transition = 'none'; pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; p.x = x; p.y = y;
   }
-  function pillAt(cx, cy) {   /* the handle under the finger */
+  function pillAt(cx, cy) {   /* the handle (the tile's top middle) under the finger */
     var p = pillDrag, bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
-    var x = Math.max(bx.l - w * .7, Math.min(bx.r - w * .3, cx - 18)), y = Math.min(bx.b - h, Math.max(bx.t, cy - h / 2));
+    var x = Math.max(bx.l, Math.min(bx.r - w, cx - w / 2)), y = Math.min(bx.b - h, Math.max(bx.t, cy - 18));
     pill.style.transition = 'none'; pill.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; if (p) { p.x = x; p.y = y; }
   }
   function pillEnd() {
     var p = pillDrag; if (!p || !pill) { pillDrag = null; return; } pillDrag = null; pill.classList.remove('drag', 'grab');
     var o = pillGet();
-    if (!p.moved) { if (p.tab) o.dock = ''; else if (!p.ext) { o.dock = 'r'; o.fx = 1; }   /* (a plain tap on the handle tucks it into a pull tab on the right edge: Ethan) */
-      pillSet(o); pillPlace(true); return; }
+    if (!p.moved) {
+      if (p.tab) { if (o.full) { pillExpand(); return; } o.dock = ''; pillSet(o); pillPlace(true); return; }   /* (tucked from full size: the full counter comes back) */
+      if (p.ext) { pillSet(o); pillPlace(true); return; }
+      var now = Date.now(); if (now - pillHTap < 320) { pillHTap = 0; pillExpand(); return; } pillHTap = now;   /* (double tap the handle: the full counter, Ethan, Dec 12 2026) */
+      setTimeout(function () { if (pillHTap !== now || !pill) return; pillHTap = 0; pillDock('r'); }, 320);   /* (a plain tap on the handle tucks it into a pull tab on the right edge: Ethan) */
+      return; }
     var bx = pillBox(), w = pill.offsetWidth, h = pill.offsetHeight;
     var cl = function (v) { return Math.min(1, Math.max(0, v)); };
     o.fy = cl((p.y - bx.t) / Math.max(1, bx.b - bx.t - h)); o.fx = cl((p.x - bx.l) / Math.max(1, bx.r - bx.l - w));
-    var ol = (bx.l - p.x) / w, or = (p.x + w - bx.r) / w, ot = (bx.t - p.y) / h, ob = (p.y + h - bx.b) / h;   /* (how far past each edge, as a share of the pill) */
-    var m = Math.max(ol, or, ot, ob);
+    var ol = (bx.l - p.x) / w, or = (p.x + w - bx.r) / w, ob = (p.y + h - bx.b) / h;   /* (how far past each edge, as a share of the pill; never the top) */
+    var m = Math.max(ol, or, ob);
     if (m < .3) o.dock = '';
     else if (m === ol) { o.dock = 'l'; o.fx = 0; } else if (m === or) { o.dock = 'r'; o.fx = 1; }
-    else if (m === ot) { o.dock = 't'; o.fy = 0; } else { o.dock = 'b'; o.fy = 1; }
+    else { o.dock = 'b'; o.fy = 1; }
+    o.full = 0;
     pillSet(o); pillPlace(true); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+  }
+  /* Gestures on the tile (Ethan, Dec 12 2026): double tap (free space or the handle) or spread two fingers: the full counter;
+     pinch in: it tucks into the nearest edge; a quick swipe anywhere on it (not the handle, which moves it): it tucks into the edge
+     it was swiped towards. pillExpand grows the full counter out of the tile (connect/doors.js reads doorsGrow). */
+  var pillNoTap = 0, pillHTap = 0, pillGrowR = null;
+  function pillZoom() { if (pill) pill.style.removeProperty('--dz'); var o = pillGet(); if (o.z) { delete o.z; pillSet(o); } }   /* (one tile size: an older saved size is dropped) */
+  function pillDock(side) {
+    if (!pill) return; var o = pillGet(), bx = pillBox(), r = pill.getBoundingClientRect(), cl = function (v) { return Math.min(1, Math.max(0, v)); };
+    o.fx = cl((r.left - bx.l) / Math.max(1, bx.r - bx.l - r.width)); o.fy = cl((r.top - bx.t) / Math.max(1, bx.b - bx.t - r.height));
+    if (side === 't') { o.dock = ''; o.fy = 0; } else { o.dock = side; if (side === 'l') o.fx = 0; else if (side === 'r') o.fx = 1; else o.fy = 1; }   /* (a swipe up: to the top, as the tile) */
+    o.full = 0; pillSet(o); pill.style.scale = ''; pillPlace(true); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+  }
+  function pillNear() {   /* the edge nearest the tile */
+    var bx = pillBox(), r = pill.getBoundingClientRect(), d = { l: r.left - bx.l, r: bx.r - r.right, t: r.top - bx.t, b: bx.b - r.bottom }, s = 'r';
+    ['l', 'b'].forEach(function (k) { if (d[k] < d[s]) s = k; }); return s;
+  }
+  function pillExpand() {
+    if (!pill) { doorsGo(); return; } var r = pill.getBoundingClientRect();
+    if (pill.classList.contains('dk')) r = { left: Math.max(0, Math.min(innerWidth - r.width, r.left)), top: Math.max(0, Math.min(innerHeight - r.height, r.top)), width: r.width, height: r.height };   /* (from the tab: as if the tile were there) */
+    pillGrowR = { left: r.left, top: r.top, width: r.width, height: r.height, t: Date.now() };
+    var o = pillGet(); o.full = 0; pillSet(o); pillOff(true); doorsGo();
+  }
+  function doorsGrow() { var g = pillGrowR; pillGrowR = null; return g && Date.now() - g.t < 2500 ? g : null; }
+  function pillTouch() {
+    var T = null, dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+    pill.addEventListener('touchstart', function (e) {
+      if (pill.classList.contains('dk')) { T = null; return; }
+      if (e.touches.length === 2) { T = { n: 2, d0: dist(e.touches), s: 1 }; clearTimeout(pillDrag && pillDrag.t); if (pillDrag && !pillDrag.ext) { pillDrag = null; pill.classList.remove('drag'); } return; }
+      if (e.touches.length === 1 && !e.target.closest('.shpn-dpg, .shpn-dpt, .shpn-dpz')) { var t = e.touches[0], cs = e.target.closest('.shpn-dpcs'); T = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), cs: cs, st: cs ? cs.scrollTop : 0 }; }
+      else T = null;
+    }, { passive: true });
+    pill.addEventListener('touchmove', function (e) {
+      if (!T) return; if (T.n === 2 && e.touches.length === 2) { e.preventDefault(); T.s = Math.max(.6, Math.min(1.5, dist(e.touches) / T.d0)); pill.style.scale = T.s; return; }
+      if (e.touches.length > 1) T = null;
+    }, { passive: false });
+    pill.addEventListener('touchend', function (e) {
+      var s = T; if (!s || !pill) return;
+      if (s.n === 2) { if (e.touches.length) return; T = null; pillNoTap = Date.now() + 400;
+        if (s.s > 1.22) { pillExpand(); return; } if (s.s < .82) { pillDock(pillNear()); return; }
+        pill.style.transition = 'scale .25s cubic-bezier(.32,.72,0,1), opacity .2s'; pill.style.scale = ''; return; }
+      T = null; var t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y, dt = Math.max(1, Date.now() - s.t), ax = Math.abs(dx), ay = Math.abs(dy), d = Math.max(ax, ay);
+      if (d < 50 || d / dt < .45 || dt > 450) return;   /* (a quick flick only) */
+      if (s.cs && ay > ax && (s.cs.scrollTop !== s.st || s.cs.scrollHeight > s.cs.clientHeight + 1)) return;   /* (the counters list scrolls up and down) */
+      pillNoTap = Date.now() + 400; pillDock(ax > ay ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'b' : 't'));
+    });
+    pill.addEventListener('touchcancel', function () { if (T && T.n === 2 && pill) pill.style.scale = ''; T = null; });
+  }
+  /* the full counter tucked into an edge (its grabber, a swipe: connect/doors.js): the tile, tucked into that side; a tap on the
+     tab brings the full counter back (o.full) */
+  function doorsDock(side, from) {
+    if (EMBED) { try { var fe = window.frameElement, fr = fe ? fe.getBoundingClientRect() : { left: 0, top: 0 }, P = parent.SHPNav;
+      if (P && P.doorsDock) P.doorsDock(side, from && { left: from.left + fr.left, top: from.top + fr.top, width: from.width, height: from.height }); } catch (e) {} return; }
+    var o = pillGet(), bx = pillBox(), cl = function (v) { return Math.min(1, Math.max(0, v)); };
+    if (from) { o.fy = cl((from.top + from.height / 2 - bx.t - 80) / Math.max(1, bx.b - bx.t - 160)); o.fx = cl((from.left + from.width / 2 - bx.l - 96) / Math.max(1, bx.r - bx.l - 192)); }
+    if (side === 't') side = 'r'; o.on = 1; o.dock = side; o.full = 1; if (side === 'l') o.fx = 0; else if (side === 'r') o.fx = 1; else o.fy = 1;
+    pillSet(o); pillArrive = Date.now() + 1400;
+    if (pill) pillPlace(true); else pillMake({ place: 1 });
+    if (embOn() && embK === 'doors') setTimeout(function () { if (embOn() && embK === 'doors') embClose(true); }, 400);   /* (the card has slid away and closed by then) */
   }
   /* Hold the open counter (Ethan, Dec 11 2026): it shrinks into the pill under the finger, which follows it; let go without
      moving and it bounces back to the full counter (connect/doors.js lift). In an app the counter's frame passes the finger on. */
@@ -1594,7 +1740,7 @@
     pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); }
     var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o);
     pillDrag = { ext: 1, dx: 18, dy: 28, x0: x, y0: y, moved: false }; pillMake({ x: x, y: y });
-    if (pill) pillDrag.dy = pill.offsetHeight / 2;
+    if (pill) { pillDrag.dx = pill.offsetWidth / 2; pillDrag.dy = 18; }
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
   }
   function pillDrop() {
@@ -1617,10 +1763,10 @@
     if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
     clearInterval(pillT); if (!pill) return; var p = pill; pill = null; p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
   }
-  function pillOn(quiet) { var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o); pillMake(quiet ? { place: 1 } : null); }
+  function pillOn(quiet) { var o = pillGet(); o.on = 1; o.dock = ''; o.full = 0; pillSet(o); pillMake(quiet ? { place: 1 } : null); }
   /* the counter's minimize button (connect/doors.js): in an app the counter sits in the Dashboard's frame, which asks this window */
   /* minimize (Ethan, Dec 11 2026): the card shrinks into the pill's spot (connect/doors.js animates the card to the rect this
-     returns, in the caller's own coordinates). First time: bottom middle; after that wherever the pill was last left. In an app the
+     returns, in the caller's own coordinates). First time: bottom right; after that wherever the pill was last left. In an app the
      counter sits in the Dashboard's frame, which calls the top window's copy directly (same site). */
   var pillArrive = 0;
   function doorsMin(from) {
@@ -1630,39 +1776,35 @@
           return r && { left: r.left - fr.left, top: r.top - fr.top, width: r.width, height: r.height }; } } catch (e) {}
       try { parent.postMessage({ shp: 'doors-min' }, location.origin); } catch (e) {} return null;
     }
-    var o = pillGet(); if (typeof o.fx !== 'number') { o.fx = .5; o.fy = 1; pillSet(o); }
+    var o = pillGet(); if (typeof o.fx !== 'number') { o.fx = 1; o.fy = 1; pillSet(o); }
     pillArrive = Date.now() + 1400; pillOn(true);
     try { if (window.SHPTrack && SHPTrack.door) SHPTrack.door('pill', 1); } catch (e) {}
-    if (embOn() && embK === 'doors') setTimeout(function () { if (embOn() && embK === 'doors' && !(pillDrag && pillDrag.ext)) embClose(true); }, 420);   /* (the frame's card has shrunk away by then) */
+    if (embOn() && embK === 'doors') setTimeout(function () { if (embOn() && embK === 'doors' && !(pillDrag && pillDrag.ext)) embClose(true); }, 480);   /* (the frame's card has shrunk away and closed by then) */
     if (!pill) return null;
-    var b = pill.getBoundingClientRect();
-    try { pill.classList.add('in'); pill.animate([{ opacity: 0, scale: 1.35 }, { opacity: 0, scale: 1.35, offset: .45 }, { opacity: 1, scale: .96, offset: .8 }, { opacity: 1, scale: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' }); } catch (e) {}
+    pill.getAnimations().forEach(function (a) { a.cancel(); }); pill.classList.add('in'); pillPlace(false); pill.style.transition = 'none';
+    var b = pill.getBoundingClientRect();   /* (its spot, at full size) */
+    try {
+      var end = getComputedStyle(pill).transform, k = from ? from.width / b.width : 1.35, x0 = from ? from.left : b.left - b.width * .175, y0 = from ? from.top + (from.height - b.height * k) / 2 : b.top - b.height * .175;
+      /* (Dec 12 2026, Ethan: it stuttered) transform and opacity only: the tile starts at the card's size over it and shrinks into its spot */
+      pill.style.transformOrigin = '0 0'; pill.style.willChange = 'transform, opacity'; pill.classList.add('mo');   /* (no frosted blur while it moves: iOS redraws a blur every frame) */
+      var an = pill.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(' + k + ')' }, { transform: end }], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)' });
+      pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 30, easing: 'linear', fill: 'backwards' });   /* (an even fade in while the card fades out) */
+      an.onfinish = an.oncancel = function () { if (pill) { pill.style.transformOrigin = ''; pill.style.willChange = ''; pill.style.transition = ''; pill.classList.remove('mo'); } }; } catch (e) {}
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
-  /* the Recorder (connect/rec.js + rec.css, Ethan, Dec 12 2026): its own card in this window, so it keeps recording when the card is
-     closed or a Tool opens. Loaded the first time it is wanted, or at once when a recording waits to be continued (shprec_live). */
-  var recP = null;
-  function recLoad() {
-    if (window.SHPRec) return Promise.resolve(window.SHPRec); if (recP) return recP;
-    recP = new Promise(function (res, rej) {
-      if (!document.querySelector('link[href*="connect/rec.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'connect/rec.css?v=1'; document.head.appendChild(l); }
-      var s = document.createElement('script'); s.src = ROOT + 'connect/rec.js?v=1'; s.onload = function () { if (window.SHPRec) res(window.SHPRec); else rej(); }; s.onerror = function () { recP = null; rej(); }; document.head.appendChild(s);
-    });
-    return recP;
-  }
-  function recGo() {
-    if (toolOff('rec')) { toast('Recorder is off for you. Ask your manager.'); return; }
-    close(); embClose(); recLoad().then(function (R) { R.toggle(); }, function () { toast(navigator.onLine === false ? 'The Recorder needs a connection the first time.' : 'Couldn’t open the Recorder. Try again.'); });
-  }
-  if (!EMBED) {
-    try { var rl = JSON.parse(localStorage.getItem('shprec_live') || 'null'); if (rl && rl.id) setTimeout(function () { recLoad().catch(function () {}); }, 600); } catch (e) {}
-    addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'rec-open') { if (window.SHPRec) return; embClose(); recLoad().then(function (R) { R.open(e.data.id || ''); }, function () {}); } });
-  }
+  /* the Recorder Tool was taken out at Legal's request (Dec 13 2026). Its recordings and transcripts only ever lived on the device,
+     so each device wipes what is left once: the 'shp-rec' IndexedDB, its shprec_* keys and the downloaded transcript model. */
+  if (!EMBED) setTimeout(function () {
+    try { if (localStorage.getItem('shp_recgone') === '1') return;
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('shprec_') === 0) localStorage.removeItem(k); });
+      if (window.indexedDB) indexedDB.deleteDatabase('shp-rec');
+      if (window.caches) caches.delete('transformers-cache').catch(function () {});
+      localStorage.setItem('shp_recgone', '1'); } catch (e) {}
+  }, 1500);
   function railGo(k, t) {
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
     if (k === 'doors') { doorsGo(); return; }
-    if (k === 'rec') { recGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
@@ -1716,7 +1858,7 @@
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
-      if (k && (RDK[k] || k === 'doors' || k === 'rec')) { e.preventDefault(); railGo(k, t); return; }
+      if (k && (RDK[k] || k === 'doors')) { e.preventDefault(); railGo(k, t); return; }
       if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -1883,7 +2025,6 @@
     var db = rail.querySelector('.shpn-rdoor'), dOn = !!document.querySelector('.wov.on[data-k="doors"]'); if (db && db.classList.contains('shpn-rlit') !== dOn) db.classList.toggle('shpn-rlit', dOn); }
   /* the page that is open, as a bar key (an app, or Contacts / Calendar / Forum / the Counter over it) */
   function curKey() { var e = H.classList.contains('shpn-embon') ? H.getAttribute('data-shpn-emb') : '', m = { calls: 'con', cal: 'cal', forum: 'forum', doors: 'doors' };
-    if (H.classList.contains('shpn-recon')) return 'rec';
     if (m[e]) return m[e];
     if (APP === 'home') { if (document.querySelector('.wov.on[data-k="doors"]')) return 'doors'; return m[homeNow()] || ''; }
     return APP === 'pitch' || APP === 'recruit' ? APP : ''; }
@@ -2339,6 +2480,8 @@
   })();
 
   window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
-    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
+    /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
+    div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
+    railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
 })();

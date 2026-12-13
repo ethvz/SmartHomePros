@@ -13,15 +13,21 @@ e.g. the `Sf-Context-Current-User` header), never an id the page sends.
 | role | level | in short |
 |---|---|---|
 | `rep` | 0 | every new person |
-| `manager` | 1 | leads reps |
-| `regional` | 1 | leads managers |
-| `partner` | 1 | leads regionals |
+| `manager` | 1 | MGMT Group Leader: leads reps |
+| `director` | 1 | Area Director: the MGMT Group Leader who runs the office |
+| `srmanager` | 1 | Sr Manager: leads managers and area directors |
+| `regional` | 1 | leads managers and sr managers |
+| `srregional` | 1 | Sr Regional: leads regionals |
+| `partner` | 1 | leads regionals and sr regionals |
 | `admin` | 2 | sees and manages everyone |
 | `owner` | 3 | admin + changes people's role, apps and access |
 
-Seniority: rep < manager < regional < partner < admin < owner. "Level" is what the role may do: manager, regional and
-partner are all leaders (level 1). Today a leader looks after the reps of their own division; the next step scopes every
-leader to their **downline** (everyone under them in `reports_to`, at every level) instead.
+Seniority: rep < manager < director < srmanager < regional < srregional < partner < admin < owner (Fast Recruit's path to
+progression). The levels above manager are earned, so not every organization has each one: a manager may report
+straight to a regional, a regional straight to a partner. "Level" is what the role may do: every rank from manager to
+partner is a leader (level 1). A leader looks after their whole **organization**: everyone under them in `reports_to`, at
+every level, not just the people who report to them directly. A leader nobody reports to yet keeps the day-one view: their
+own division (reps only on the People list and Map). Call this set "who I see" below.
 
 Divisions (`profiles.division`): `evolution`, `puma`, `coalition`, `triumph`, `corporate`.
 
@@ -31,13 +37,17 @@ Vivint's employee data is in Snowflake (the same tables Pulse reads), so people 
 - **Division** comes from Vivint's records and maps to one of the five ids above. Anyone not in a sales division is
   `corporate`.
 - **Role** comes from the person's job at Vivint through a mapping table, `role_map` (see `schema.snowflake.sql`). The
-  table matches Vivint job titles (or job codes) to `rep`, `manager`, `regional` or `partner`, for example field sales
-  reps → `rep`, team leads → `manager`, regional managers → `regional`, partners → `partner`. Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
+  table matches Vivint job titles (or job codes) to `rep`, `manager`, `director`, `srmanager`, `regional`, `srregional` or `partner`
+  (Fast Recruit's path to progression: Sales Rep, Team Lead, MGMT Group Leader, Area Director, Senior Manager, Regional,
+  Sr Regional, Partner. Sales Rep and Team Lead → `rep`, MGMT Group Leader → `manager`, Area Director → `director`). Coco drafts it from the titles actually in Vivint's employee data in Snowflake, and Ethan
   confirms it before Phase 2 is signed off. A title that is not in the table counts as `rep`.
 - **Reports to** (`profiles.reports_to`, the profile id of the person's direct leader) comes from Vivint's org chart
   (the supervisor field in Vivint's employee data in Snowflake), refreshed on every visit like division and role. It is
   never typed in the app: the beta's Reports to picker in Admin > People is for testing only and is hidden when
   `window.SHPBackend` exists. A leader whose own leader is not in the app gets `null`.
+- **Rank** (`profiles.rank`) is always the person's sales rank from Vivint (`rep` to `partner`), even when they also hold an app
+  power, so an owner can also be an Area Director with an organization under them (Ethan is both). `role` is the
+  effective value the page acts on: the app power if they have one, otherwise the rank. `rows()` and `restore()` return both.
 - **Admin and owner are this app's own jobs, not Vivint titles.** They are given in the app by an owner (Admin > people),
   saved in `profiles.role_override`, and they survive the daily refresh. Ethan is the founding owner.
 - The role the page sees is `role_override` if it is set, otherwise the Vivint-based role.
@@ -63,7 +73,8 @@ owner and is never disabled.
 
 **`rows()`**
 - Admins and owners get every `profiles` row, all columns.
-- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to`, with no email or phone.
+- Everyone else gets only `id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps, rank`, with no email or phone.
+  `apps` is filled in only for people in the caller's organization (everyone under them in `reports_to`); for anyone else it is `null`.
 - Ordered by name.
 
 **`update(id, patch)` → the updated row.** Mirrors the `shp_guard` rules:
@@ -71,20 +82,29 @@ owner and is never disabled.
   always change it.
 - `role` from the page is an **override**, set by an owner in Admin: save it in `role_override` (or clear it when it
   matches the Vivint role), and return the effective role (see below). `division` is never written from the page.
-- Only an owner changes `role`, `apps` or `disabled`, and never on their own row. Otherwise those keys silently keep
-  their old value.
+- Only an owner changes `role`, `apps` or `disabled` here, and never on their own row. Otherwise those keys silently keep
+  their old value. (Leaders and admins change `apps` through `setApps` below.)
 - If the founding owner's row (`role = 'owner'` and `promoted = false`) is changed, it stays `role = 'owner'` and
   `disabled = false`.
 - `promoted` is `true` when an owner makes someone else owner.
 - `email`, `created_at` and `last_seen` are never written from the page. `last_seen` is set by the server from real use
   (see `track` and `events`).
 - A row that isn't yours, unless you are an owner: reject with `Not allowed`.
-- `avatar` is a `data:image/jpeg;base64,…` string under 150 KB.
+- `avatar` is a `data:image/jpeg;base64,…` string under 150 KB. A backend may send `avatar_v` (a short fingerprint of the photo,
+  `''` when there is none) in place of `avatar` in lists; the page then asks `people_avatars` (`id, avatar, avatar_v`) only for
+  photos it has not kept yet. Rows that carry `avatar` are used as they come.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
   It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
-  (Door counter), `rec` (Recorder). An owner sets them per person in Admin > People > Tools; a Tool that is off leaves that person's side bar,
+  (Door counter). An owner sets them per person in Admin > People > Apps and Tools (leaders and admins too, through `setApps`); a Tool that is off leaves that person's side bar,
   menus, Dashboard widgets, search and Forum notifications. In Pulse these could come from Vivint role data instead.
+
+**`setApps(id, apps)` → the person's new `apps` object.** Leaders and admins turn apps and Tools on or off:
+- Allowed when the caller is an admin and the person is below admin, or the caller is a leader (manager to partner) and the
+  person is in their organization (under them in `reports_to`, at any level) and below admin. Never your own row.
+  Otherwise reject with `Not allowed`. (Owners use `update`.)
+- Only the keys `home pitch recruit pulse book cal calls forum doors rec` with `true`/`false` values change; merge them into
+  the saved `apps` and ignore anything else. Nothing else on the row changes. Role, Reports to and Remove access stay owner-only.
 
 **Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
 `setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
@@ -94,12 +114,15 @@ owner and is never disabled.
 
 **`anns()`**
 - Returns rows the current user may read, newest first, at most 100.
-- They may read a row when `aud = 'all'`, or `division` is their division, or they are the author, or they are
-  admin/owner.
+- They may read a row when `aud = 'all'`, or `aud = 'division'` and `division` is their division, or `aud = 'team'` and
+  they are in the author's organization (under the author in `reports_to`, at any level), or they are the author, or they
+  are admin/owner. (Also gated by the Announcements permission, `ann`.)
 
 **`post(a)` → new row**
 - `a = { aud, division, title (1–120), body (1–2000), urgent, files? }`, and `author` = current user.
-- Who may post: admin or owner anything; a manager only with `aud = 'division'` and their own division; a rep never.
+- Who may post: admin or owner anything; a leader (manager to partner) only `aud = 'team'` with `division = null`
+  ("My organization"); a rep never. Posting needs `ann` and `annpost` switched on.
+- `aud = 'all'` is a company-wide post: the page shows it from "Smart Home Pros", never the author's name.
 - `files` is a JSON array of `{ n: name, u: url, ty: mime type, sz: bytes }`.
 
 **`annEdit(id, { title, body, urgent })` → updated row.** Admins and owners only.
@@ -119,13 +142,20 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 
 **`cals()`**
 - Returns rows the current user may read, oldest created first.
-- They may read a row when `hides` is set, or `divs = []`, or `divs` contains their division, or they are admin/owner.
+- They may read a row when `hides` is set, or they are admin/owner, or `org` is null and (`divs = []` or `divs` contains
+  their division), or `org` is set and they are that leader or in that leader's organization.
 
 **`calPost(a)` → new row**
-- `a = { title (≤120), kind, s, e (dates), st, et ('HH:MM' or null), divs (array), hides (string or null) }`.
-- Admins and owners only.
+- `a = { title (≤120), kind, s, e (dates), st, et ('HH:MM' or null), divs (array), hides (string or null), org (id or null) }`.
+- Admins and owners anything. A leader (manager to partner) with Calendar > Add to calendar (`caladd`) on only
+  `org` = themselves, `divs = []`, no `hides` ("My organization").
+- Rows carry `author` and `org` back (the page shows "<first name>'s organization" and lets the author edit their own).
 
-**`calDel(id)`.** Admins and owners only.
+**`calDel(id)`.** Admins and owners any row; a leader the `org` rows they added. Reject with a sentence otherwise.
+
+**`calKey()` → string or null.** The person's private calendar feed key (made on first ask). The public feed (`shp-ics`)
+takes it as `?k=` and then also lists the `org` events of every leader above that person. SmartHome Pros may return
+`null` and keep the feed without organization events until it has its own feed.
 
 ## 4. Social media library
 
@@ -146,7 +176,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - It never rejects.
 
 **`socStats(days)`**
-- Managers (their division), admins and owners (everyone); everyone else gets `[]`.
+- Leaders (who they see: their organization, or their division until anyone reports to them), admins and owners (everyone); everyone else gets `[]`.
 - Covers the last `days` days and returns one object per `k`:
   - `{ k, lib, th, cap, shares, saves, copies, total, last, who }`
   - `who` is `[{ u, name, sh, n, last }]`.
@@ -162,7 +192,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 **`usageRows()`**
 - Covers the last 31 days, grouped by user, day (America/Denver) and `a`.
 - Returns `[{ u: user_id, d: 'YYYY-MM-DD', a, n: count }]`.
-- Admins and owners see everyone; managers their division; everyone else only themself.
+- Admins and owners see everyone; leaders who they see (their organization, or their division until anyone reports to them); everyone else only themself.
 
 **`track(rows, batch)`**
 - Records app time and sections into `usage_daily`, a running total per `(user_id, day, app, kind, k)`.
@@ -188,7 +218,7 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
   `k='Door counter'`.
 
 **`insights(days)` → one object**
-- Visibility: admins and owners see everyone; managers their division; everyone else only themself.
+- Visibility: admins and owners see everyone; leaders their organization (or their division until anyone reports to them); everyone else only themself.
 - "Today" is America/Denver; the range is the last `days` days (1–365).
 - Every list is a JSON array:
   - `users`: `[{ u, today, week, total, rng, rdays, first, days30, sess30, apps: {app: ms}, last }]`, from `kind='time'`
@@ -213,9 +243,8 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - Key `fr_flows` holds Fast Recruit's custom flows.
 - Key `doors` holds the person's Door counter (`connect/doors.js`): `{ v: 1, t, goals: { doors, inst, upg }, rows: [{ id, l }], flags, days: { 'YYYY-MM-DD': { t, n, s, inst, upg, g } } }`,
   the last 400 days. Every number is tapped in by the rep for now; Street Genie / install data can fill it later.
-- The Recorder (`connect/rec.js`) keeps nothing on the server: recordings and transcripts stay in the device's IndexedDB
-  (`shp-rec`, behind `window.SHPRecStore`), filed per person. Nobody else, admins included, can see them. Moving them to
-  Snowflake would need Vivint legal sign-off on storing customer and recruit voices first.
+- There is no Recorder: it was removed at Vivint Legal's request (Dec 13 2026) and must not be ported. Any `rec` key left in
+  `apps` is ignored.
 
 **`feedback(row)`**
 - Inserts into `feedback`. `row` has:
@@ -319,7 +348,7 @@ Sending (server side, after each row is saved; once per event, only while it is 
 - New post: `post` to everyone else. Report: `report` to managers and up, not the reporter.
 - Upvote (a vote that becomes +1): `up` to the author; one push per voter and target; the voter is named only to admins and up.
 - Skip people who are disabled, have the Forum turned off (`apps.forum = false`), or turned that kind off: settings key
-  `shpc_fmn` (JSON, `{"up":0}` = upvotes off) inside user_prefs `settings`.
+  `shpc_fmn` (JSON, `{"up":0}` = upvotes off; new posts are opt-in, `{"post":1}` = on) inside user_prefs `settings`.
 - Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
   `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
 - **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
@@ -361,13 +390,51 @@ number of users; company-wide, point it at a Vivint geocoder instead (`connect/c
 A rep's general location: `user_id`, `city`, `state` (2 letters), `at` (server time). The device matches its own Location
 fix to the nearest US city of 15,000+ people (`connect/cities.json`) and sends only city and state; coordinates never leave
 the device. It sends only when the app already has the Location permission, and removes the row when the rep turns off
-Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, managers for their division's reps,
-admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
+Settings > Share my city (`shpc_locoff`) or turns Location off. Readers: the rep, leaders for everyone in their organization
+(or their division's reps until anyone reports to them), admins and owners everyone (`shp_leads` in supabase.sql). Backend hooks:
 
 - `SHPBackend.whereSet(row)`: `{ city, state }` upserts the signed-in person's row; `null` deletes it. Resolve when done.
 - `locs()` (on the object `SHPData` uses as its backend): rows `{ user_id, city, state, at }` this person may read.
 
 Without `whereSet` the page sends nothing. In Pulse, the rep's office or market from Vivint data may be a better source.
+
+## 9. Permissions (Admin > Permissions): table `perm_rules`
+
+What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
+owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
+keys `cal calls forum doors rec`, `ann` (announcements), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
+view, `fpsoc` / `frsoc` each app's Shareable content, `frsoon` Fast Recruit's coming-soon sections, `caladd` Add to calendar, `annpost`
+post announcements, `fmpost` post and comment, `fmdel` delete other people's posts and comments, `rcalc`; the old `fpx` still counts for
+`fppv` and `fpbe` until they have their own rows), and page keys `fp_<page>` / `fr_<section>`, at most 24 characters), `scope`
+(`role:<role>`, `div:<division>`, or `user:<person id>` = that one person's own setting, which wins over their rank and division),
+`allowed` (boolean), `updated_at`, `updated_by` (server-set). No row = the default (on, unless the feature's `off:` in FEATS says otherwise).
+
+- `perms()` → every row `{ feature, scope, allowed, updated_at, updated_by }`: every role and division row, but `user:` rows only
+  the person's own (admins and owners: all).
+- The server checks the switches that guard writing (supabase.sql `shp_perm`): `fmpost` to post or comment, `fmdel` to delete
+  someone else's post or comment (Managers and up to start; everyone deletes their own), `ann` to read announcements and `annpost`
+  to post one (every rank but Rep to start). The Snowflake port needs the same checks on its own write calls.
+- `permSet(feature, scope, on)`: `on` true/false upserts the row; `null` deletes it (back to the default). **Owners only**,
+  enforced on the server; reject anyone else with "Only owners can change permissions".
+
+The page works out what a person sees: role allows AND division allows AND the person's own `apps` switch is on; owners
+(the effective role, so not while an owner is viewing as another role) always see everything. In Pulse the role and division
+are the Vivint-based ones from section 1, so these rules carry over unchanged. Without `perms` the page shows every feature.
+
+## 10. Resources page (Dashboard menu > Resources): table `resources`
+
+Optional: when the backend has no `resList`, the page keeps items on the device only.
+
+**`resList()`.** Every row the person may see, as `[{ id, sec, kind, data, ord, updated_at }]`, ordered by `sec, ord, id`.
+`sec` is `apps | docs | comp | hs | hr`; `kind` is `app | doc | note | block | person`; `data` is the item as the page wrote it
+(JSON, under 20 KB). A row is visible when the person has `res` and `res_<sec>` (perm rules), or has `resedit`. Resolve with
+`null` when the backend can't be reached (the page keeps its last copy).
+
+**`resSave({ id?, sec, kind, data, ord })`.** No `id`: insert and resolve with the new row. With `id`: update `data` and `ord` only.
+Only people with `resedit` (admins and owners by default; ranks off until an owner turns it on). Files inside `data` are addresses
+from `upload()`.
+
+**`resDel(id)`.** Remove one row; same rule as `resSave`.
 
 ## Errors the page knows
 

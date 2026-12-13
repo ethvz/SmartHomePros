@@ -31,7 +31,7 @@
   /* ---------- pieces ---------- */
   function who(p, t, extra) {
     return '<div class="fm-by"><button type="button" class="fm-who"' + (p.gone ? ' disabled' : ' data-u="' + esc(p.id) + '"') + '>' + av(p) + '<b>' + esc(p.n) + '</b></button>' +
-      (p.role === 'admin' || p.role === 'owner' ? '<em class="fm-rl fm-adm">Admin</em>' : /^(manager|regional|partner)$/.test(p.role) ? '<em class="fm-rl">' + (p.role === 'manager' ? 'Manager' : p.role === 'regional' ? 'Regional' : 'Partner') + '</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
+      (p.role === 'admin' || p.role === 'owner' ? '<em class="fm-rl fm-adm">Admin</em>' : ({ manager: 'Manager', director: 'Area Director', srmanager: 'Sr Manager', regional: 'Regional', srregional: 'Sr Regional', partner: 'Partner' })[p.role] ? '<em class="fm-rl">' + ({ manager: 'Manager', director: 'Area Director', srmanager: 'Sr Manager', regional: 'Regional', srregional: 'Sr Regional', partner: 'Partner' })[p.role] + '</em>' : '') + '<span>' + (p.teamName ? esc(p.teamName) + ' · ' : '') + ago(t) + '</span>' + (extra || '') + '</div>';
   }
   function votes(kind, x) {
     return '<div class="fm-vt' + (x.my > 0 ? ' u' : x.my < 0 ? ' d' : '') + '" data-kind="' + kind + '" data-id="' + x.id + '" data-my="' + x.my + '"><button type="button" class="up" aria-label="Upvote" aria-pressed="' + (x.my > 0) + '">' + ic('up') + '</button>' + (D.forumSeeVotes() ? '<button type="button" class="fm-sc" aria-label="See who voted"><b>' + num(x.score) + '</b></button>' : '<b>' + num(x.score) + '</b>') + '<button type="button" class="dn" aria-label="Downvote" aria-pressed="' + (x.my < 0) + '">' + ic('dn') + '</button></div>';
@@ -239,6 +239,7 @@
   function sheet(on) { if (window.SHPNav && SHPNav.sheet) SHPNav.sheet(on); else document.documentElement.classList.toggle('shp-sheet', on); }
   function open(postId) {
     if (!me()) return; if (window.shpcToolOff && shpcToolOff('forum')) return; if (!root) build();
+    root.classList.toggle('fm-nopost', !!(D.forumCanPost && !D.forumCanPost()));   /* (Permissions > Forum > Post and comment off: no way to write, nothing hints at it) */
     $('.fm-me', root).innerHTML = av(me());
     if (!isOpen()) {
       root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); sheet(true); S.stack = ['feed']; S.th = S.pf = null; show('feed'); drawFeed(); D.track('forum');
@@ -289,7 +290,8 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function nPrefs() { var o = {}; try { o = JSON.parse(lsGet('shpc_fmn') || '{}') || {}; } catch (e) {} return o; }
-  function nOn(k) { return nPrefs()[k] !== 0; }   /* (every kind is on until turned off) */
+  var NOPT = { post: 1 };   /* (opt-in kinds, Ethan 2026-12-12: off until turned on, saved as 1; every other kind is on until turned off, saved as 0) */
+  function nOn(k) { var v = nPrefs()[k]; return NOPT[k] ? v === 1 : v !== 0; }
   function nTypes() { return D.FORUM_NOTIF.filter(function (t) { return t[0] !== 'report' || D.forumMod(); }); }
   function nSeenAt() { return +lsGet('shpc_fmseen') || 0; }
   /* the Forum turned off for this person (Admin > People > Tools): no Forum pill, no count on the bell, no Settings rows */
@@ -305,7 +307,7 @@
     N.busy = D.forumActivity().then(function (l) { N.busy = null; N.list = l; nTold(); return l; }, function () { N.busy = null; return N.list; });
     return N.busy;
   }
-  var NV = { comment: ' commented on your post', reply: ' replied to you', post: ' asked a question', report: ' reported something' };
+  var NV = { comment: ' commented on your post', reply: ' replied to you', post: ' shared a new post', report: ' reported something' };
   function nRow(x, seen) {
     var who = x.by ? esc(x.by.n) : '', on = x.snip ? 'comment' : 'post', head = x.kind !== 'up' ? '<b>' + who + '</b>' + NV[x.kind] :
       x.by ? '<b>' + who + '</b>' + (x.n > 1 ? ' and ' + (x.n - 1) + (x.n === 2 ? ' other' : ' others') : '') + ' upvoted your ' + on : '<b>' + x.n + (x.n === 1 ? ' upvote' : ' upvotes') + '</b> on your ' + on;
@@ -360,7 +362,7 @@
         var tb = e.target.closest('[data-ptest]'); if (tb) { var tt = window.shpcToast || function () {}; tb.disabled = true;
           window.SHPPush.test().then(function (r) { tb.disabled = false; tt(r && r.sent ? 'Sent. It shows up in a few seconds' : 'Nothing sent. Turn notifications off and on again'); }, function () { tb.disabled = false; tt('Couldn’t send. Check your signal'); }); return; }
         var b = e.target.closest('[data-fmn]'); if (!b) return; var p = nPrefs(), k = b.dataset.fmn, on = !nOn(k);
-        if (on) delete p[k]; else p[k] = 0; lsSet('shpc_fmn', JSON.stringify(p)); b.setAttribute('aria-checked', String(on)); nTold(); }); }
+        if (NOPT[k]) { if (on) p[k] = 1; else delete p[k]; } else if (on) delete p[k]; else p[k] = 0; lsSet('shpc_fmn', JSON.stringify(p)); b.setAttribute('aria-checked', String(on)); nTold(); }); }
     nSettings(st);
   }
   function nStart() { nWire(); nLoad(); clearInterval(N.timer); N.timer = setInterval(function () { if (!document.hidden) nLoad(); }, 120000); }

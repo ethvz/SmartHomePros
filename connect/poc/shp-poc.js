@@ -34,7 +34,8 @@
     bug: '<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 7v13M9 7a3 3 0 0 1 6 0M3.5 13h4M16.5 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
     fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
-    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'
+    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function initials(n) { return String(n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''); }
@@ -57,7 +58,10 @@
     var row = function (k, i, t, s) { return '<button type="button" data-cs="' + k + '"><span class="gi">' + i + '</span><span class="gt"><b>' + t + '</b><small>' + s + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; };
     b.addEventListener('click', function (e) {
       e.stopPropagation();
-      var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && m.team ? '?div=' + encodeURIComponent(m.team) : ''); WC = FEED.replace(/^https?:/, 'webcal:');
+      var m = window.SHPData && SHPData.me && SHPData.me(); FEED = FEED0 + (m && (m.realTeam || m.team) ? '?div=' + encodeURIComponent(m.realTeam || m.team) : '');   /* (their own division: a calendar subscription outlives a division preview) */ WC = FEED.replace(/^https?:/, 'webcal:');
+      /* their private key: the feed then also carries their leaders' "My organization" events (role tiers step 3). It comes in
+         while the sheet opens; until then (or with no database update yet) the link is the plain one */
+      var f0 = FEED; if (m && SHPData.calKey) SHPData.calKey().then(function (k) { if (k && FEED === f0) { FEED = f0 + (f0.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(k); WC = FEED.replace(/^https?:/, 'webcal:'); } });
       var s = sheet('Subscribe', '<p class="pz-note" style="margin:0 4px 14px">Season dates, incentives, blitzes and pay dates in your own calendar. Anything added here shows there too.</p><div class="pz-gal">' +
         row('o365', ic('cal'), 'Outlook', 'Work or school account') + row('apple', ic('cal'), 'iPhone, iPad or Mac', 'Apple Calendar') + row('google', ic('cal'), 'Google Calendar', 'Gmail account') +
         row('outlook', ic('cal'), 'Outlook.com', 'Personal Microsoft account') + row('copy', ic('copy'), 'Copy link', 'For any other calendar app') + '</div>', 'sm');
@@ -80,15 +84,15 @@
     { k: 'team', n: 'Team board', sz: 'm', i: 'trophy', d: 'Your org, ranked', min: 1 },
     { k: 'forum', n: 'Forum', sz: 'l', i: 'chat', d: 'Ask the team, answer each other' }
   ];
-  var OLD = { doors: ['door', 'Knocks, goals and past days'], rec: ['mic', 'Record pitches and calls'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'] };
+  var OLD = { doors: ['door', 'Knocks, goals and past days'], cal: ['cal', 'Season dates'], calls: ['users', 'Support numbers'], res: ['doc', 'Apps, documents and HR'] };
   var HIDE_K = function () { return 'shpc_whide2' + (ME ? '_' + ME.id : ''); };
   /* everyone gets Calendar and Who to call; the other widgets are for admins and up, off the screen until they add them (+) */
-  var EVERY = ['doors', 'rec', 'cal', 'calls', 'forum'];   /* (the Forum widget is for everyone too) */
+  var EVERY = ['doors', 'cal', 'calls', 'forum', 'res'];   /* (the Forum widget is for everyone too; res: the Resources widget, connect/resources.js, for everyone who has Resources) */
   function extraKeys() { var a = $$(':scope > .wg', grid).map(function (el) { return el.dataset.k; }).concat(WDEF.map(function (w) { return w.k; }));
     return a.filter(function (k, i) { return EVERY.indexOf(k) < 0 && a.indexOf(k) === i; }); }
   /* a Tool an owner turned off for this person (Admin > People > Tools): its widget is never on the screen or in the + list */
-  function toolOff(k) { if (ME) return !D.toolOn(k); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
-  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
+  function toolOff(k) { if (k === 'res') return !D.can('res'); if (ME) return !D.toolOn(k) || (k === 'ann' && !D.can('ann')); var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {} return !!(D.TOOLS[k] && g && g.apps && g.apps[k] === false); }
+  function hidden() { var h = hiddenOwn(); Object.keys(D.TOOLS).concat(['ann', 'res']).forEach(function (k) { if (toolOff(k) && h.indexOf(k) < 0) h.push(k); }); return h; }
   function hiddenOwn() {
     var h = null; try { h = JSON.parse(ls(HIDE_K()) || 'null'); } catch (e) {}
     var admin = !!ME && lv() >= 2;
@@ -305,7 +309,7 @@
         '<div class="pz-cr"><div class="pz-seg" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button><button type="submit" class="pz-go">' + ic('send') + 'Send</button></div></form>';
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
-        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
+        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + (x.fromRole ? esc(x.fromRole) + ' → ' : '') + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
     },
     team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); },
@@ -324,14 +328,14 @@
         : '<a class="pz-chip pz-atf" href="' + u + '" target="_blank" rel="noopener" download="' + esc(f.n) + '">' + ic('doc') + '<span>' + esc(f.n) + '</span></a>'; }).join('') + '</div>';
   }
   /* ---------- New announcement (admins and up): the + beside All announcements ---------- */
-  function shrink(f) {   /* photos: at most 2000 px (1200 when kept on this device only), as JPEG; everything else as is */
-    var max = D.server() && !D.art ? 2000 : 1200;
+  function shrink(f) {   /* photos: at most 1600 px (1200 when kept on this device only), as JPEG; everything else as is (every phone downloads each photo once: keep them small) */
+    var max = D.server() && !D.art ? 1600 : 1200;
     if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)) return Promise.resolve({ blob: f, name: f.name, type: f.type, size: f.size });
     return new Promise(function (res) {
       var url = URL.createObjectURL(f), im = new Image();
       im.onload = function () { var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
         c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        c.toBlob(function (b) { res(b ? { blob: b, name: (f.name || 'photo').replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: b.size } : { blob: f, name: f.name, type: f.type, size: f.size }); }, 'image/jpeg', .85); };
+        c.toBlob(function (b) { res(b && (b.size < f.size || f.type !== 'image/jpeg') ? { blob: b, name: (f.name || 'photo').replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: b.size } : { blob: f, name: f.name, type: f.type, size: f.size }); }, 'image/jpeg', .78); };
       im.onerror = function () { URL.revokeObjectURL(url); res({ blob: f, name: f.name, type: f.type, size: f.size }); };
       im.src = url;
     });
@@ -417,6 +421,7 @@
       (ed ? '' : '<div class="pz-fl"><span>Photos &amp; files</span><div class="pz-drop"><div class="pz-fs"></div><div class="pz-fb">' +
         '<button type="button" class="pz-chip" data-add="ph">' + ic('img') + '<span>Photos</span></button><button type="button" class="pz-chip" data-add="fi">' + ic('clip') + '<span>Files</span></button></div></div>' +
         '<input type="file" accept="image/*,video/*" multiple hidden data-in="ph"><input type="file" multiple hidden data-in="fi"></div>') +
+      (aud.length === 1 && aud[0].k === 'team' && !ed ? '<p class="pz-note pz-cdo">Goes to your organization: everyone under you.</p>' : '') +
       (aud.length > 1 && !ed ? '<div class="pz-lb">Send to</div><div class="pz-seg pz-nfa" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="pz-nfr"><button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button></div>' +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ed ? 'Save changes' : 'Post announcement') + '</button></form>', 'sm nann');
@@ -481,15 +486,18 @@
       }).then(function () {
         picked.forEach(function (x) { if (x.th) URL.revokeObjectURL(x.th); }); closeSheet(s);
         /* dated: the same title on the calendar, for the same people (a calendar miss never undoes the post) */
-        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
+        var cal = wd ? D.calAdd({ t: t, k: 'post', s: wd.s, e: wd.e, org: k === 'team', divs: /^div:/.test(k) ? [k.slice(4)] : [] }).then(function () { calLoad(); return true; }, function () { return false; }) : Promise.resolve(null);
         return Promise.all([reload(), cal]);
-      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
+      }).then(function (r) { toast('Posted to ' + (k === 'all' ? 'everyone' : k === 'team' ? 'your organization' : kn) + (r[1] ? ' and added to the calendar' : r[1] === false ? ' (couldn\u2019t add it to the calendar)' : ''), 'View', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t post. Try again.'); });
     });
     setTimeout(function () { try { f.elements.title.focus({ preventScroll: true }); } catch (x) {} }, 350);
   }
   function annPlus() {   // the + is a tile in All announcements now (index.html buildGrid), not a header button
     var b = $('.brand .annp'); if (b) b.parentNode.removeChild(b);
-    window.shpcNewAnn = lv() >= 1 ? function () { newAnn(); } : null;
+    /* leaders post to their organization only, so the + shows once someone reports to them (D.orgReady counts them first) */
+    var on = function () { return D.canPost() ? function () { D.orgReady().then(function () { newAnn(); }); } : null; };
+    window.shpcNewAnn = lv() >= 2 ? on() : null;
+    if (lv() === 1) D.orgReady().then(function () { var f = on(); if (!!f !== !!window.shpcNewAnn) { window.shpcNewAnn = f; if (window.__annRe) window.__annRe(); } });   /* (Permissions > Announcements > Post announcements: every rank but Rep to start) */
     if (window.__annRe) window.__annRe();   /* the grid may already be up from the saved copy: add or drop the + tile now */
   }
   function pickRender(box) {
@@ -1027,15 +1035,112 @@
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (map && mw.offsetWidth) { map.invalidateSize(false); paint(); } }) : null; if (ro) ro.observe(mw);
     return { draw: draw, show: function () { if (map) { map.invalidateSize(false); paint(); } } };
   }
+  /* ---------- Admin > Permissions (Ethan, 2026-12-12): what each rank and each division sees, switched here so nobody needs a code
+     change. A grid of features (apps, Tools, Fast Pitch features, things made for one division or role: D.FEATS) by rank or by division;
+     a dot is on (green tick) or off (ring). Fast Pitch and Fast Recruit open into their own pages (the drop-down: D.FP_PAGES, Fast
+     Recruit's sections from recruit/proto.json). Admin and Owner are app powers, not sales ranks, so: someone sees a feature when their
+     sales rank and their division both have it on; anyone with Admin power follows the Admins column instead; Owners always see
+     everything (no lock-outs; they check with View as in Account settings). A switch on People still turns it off for one person.
+     Under the grid: what was made for one division or role, and everything switched off right now. Owners change it, admins look. ---------- */
+  function permView(box, st) {
+    var OWN = ME.realRole === 'owner' && !ME.viewAs, by = ls('shpc_pby') === 'div' ? 'div' : 'role', busy = {}, open = {}, FR = null;
+    var RK = D.RANKS.concat(['admin']), G = [];
+    D.FEATS.forEach(function (f) { if (f.g && G.indexOf(f.g) < 0) G.push(f.g); });
+    try { open = JSON.parse(ls('shpc_pex') || '{}') || {}; } catch (e) {}
+    box.innerHTML = '<div class="pz-ptb"><div class="pz-seg pz-pby" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-pby="role">By rank</button><button type="button" role="radio" data-pby="div">By division</button></div>' +
+      '<span class="pz-pkey"><i class="pz-pc on">' + ic('check') + '</i>On<i class="pz-pc"></i>Off</span></div><div class="pz-pwrap"><div class="pz-pgrid"></div></div><p class="pz-note pz-pnote"></p><div class="pz-preg"></div>';
+    var grid = $('.pz-pgrid', box), note = $('.pz-pnote', box), reg = $('.pz-preg', box);
+    /* Fast Recruit's pages: its sections, page by page, from the same list its menus use (titles and single-page boards left out) */
+    fetch('recruit/proto.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (P) {
+      FR = []; Object.keys(P.boards || {}).forEach(function (fn) { var S = (P.boards[fn].sections || []).filter(function (x) { return x.sid; }); if (S.length < 2) return;
+        FR.push({ n: S[0].name, l: S.slice(1).map(function (x) { return { k: D.pageKey('recruit', x.sid), n: x.name, soon: !!x.ph }; }) }); });
+      draw();
+    }, function () { FR = []; draw(); });
+    function cols() { return by === 'role' ? RK.map(function (k) { return { s: 'role:' + k, n: k === 'admin' ? 'Admins' : D.ROLES[k].s || D.ROLES[k].n, pw: k === 'admin' }; }) : D.TEAMS.map(function (t) { return { s: 'div:' + t.id, n: t.n }; }); }
+    function rankName(k) { return k === 'admin' ? 'Admins' : D.ROLES[k].n + 's'; }
+    /* where a feature is off in the other view, so both can be tracked from either */
+    function elsewhere(f, R) {
+      var o = by === 'role' ? D.TEAMS.filter(function (t) { return !D.permOn(R, f, 'div:' + t.id); }).map(function (t) { return t.n; })
+        : RK.filter(function (k) { return !D.permOn(R, f, 'role:' + k); }).map(rankName);
+      return o.length ? 'Off for ' + o.join(', ') : '';
+    }
+    /* who has it now, in words: "Admins only", "Evolution · all ranks and admins" */
+    function onFor(f, R) {
+      var rk = D.RANKS.filter(function (k) { return D.permOn(R, f, 'role:' + k); }), ad = D.permOn(R, f, 'role:admin'),
+        dv = D.TEAMS.filter(function (t) { return D.permOn(R, f, 'div:' + t.id); });
+      if (!rk.length || !dv.length) return ad ? 'Admins only' : 'Owners only';
+      var r = rk.length === D.RANKS.length ? 'all ranks' : rk.map(rankName).join(', '), d = dv.length === D.TEAMS.length ? 'every division' : dv.map(function (t) { return t.n; }).join(', ');
+      return d + ' · ' + r + (ad ? ' and admins' : ' · not admins');
+    }
+    function names() { var o = {}; D.FEATS.forEach(function (f) { o[f.k] = (f.in ? featName(f.in) + ' › ' : '') + f.n; }); D.FP_PAGES.forEach(function (p) { o[D.pageKey('pitch', p[0])] = 'Fast Pitch › ' + p[1]; });
+      (FR || []).forEach(function (b) { b.l.forEach(function (x) { o[x.k] = 'Fast Recruit › ' + b.n + ' › ' + x.n; }); }); return o; }
+    function row(f, C, R, cls, lead) {
+      var ew = [f.d, elsewhere(f.k, R)].filter(Boolean).join(' · ');
+      return '<div class="pz-pf' + (cls ? ' ' + cls : '') + '">' + (lead || '') + '<b>' + esc(f.n) + (f.soon ? '<em class="pz-psoon">Soon</em>' : '') + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
+        var on = D.permOn(R, f.k, c.s);
+        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+      }).join('');
+    }
+    function sub(t) { return '<div class="pz-psg">' + esc(t) + '</div>'; }
+    function featName(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
+    function draw() {
+      var R = D.permRules(), C = cols(), h = '';
+      $$('[data-pby]', box).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.pby === by)); });
+      grid.style.setProperty('--pc', C.length);
+      h += '<div class="pz-ph pz-pf"></div>' + C.map(function (c) { return '<div class="pz-ph' + (c.pw ? ' pz-ppw' : '') + '">' + (c.pw ? '<small>App power</small>' : '') + esc(c.n) + '</div>'; }).join('');
+      G.forEach(function (g) {
+        h += '<div class="pz-pg">' + esc(g) + '</div>';
+        D.FEATS.filter(function (f) { return f.g === g; }).forEach(function (f) {
+          /* a drop-down: what is inside it (FEATS with in:), then, for Fast Pitch and Fast Recruit, their pages */
+          var kids = D.FEATS.filter(function (y) { return y.in === f.k; }), pages = f.k === 'pitch' || f.k === 'recruit', dd = pages || kids.length, ex = dd && open[f.k];
+          h += row(f, C, R, dd ? 'pz-pex' : '', dd ? '<button type="button" class="pz-pdd' + (ex ? ' on' : '') + '" data-pex="' + f.k + '" aria-expanded="' + !!ex + '" aria-label="' + esc(f.n) + (pages ? ' pages' : ' settings') + '">' + ic('down') + '</button>' : '');
+          if (!ex) return;
+          kids.forEach(function (y) { h += row(y, C, R, 'pz-psub'); });
+          if (f.k === 'pitch') { h += sub('Pages'); D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); }); }
+          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); }); }
+        });
+      });
+      grid.innerHTML = h;
+      var W = D.permWho(), last = null;
+      Object.keys(W).forEach(function (k) { var w = W[k]; if (w && w.at && (!last || w.at > last.at)) last = w; });
+      var who = last && last.by ? st.rows.filter(function (r) { return r.p.id === last.by; })[0] : null;
+      note.innerHTML = (OWN ? 'Tap a dot to turn it on or off for everyone with that ' + (by === 'role' ? 'rank' : 'division') + '. Tap an arrow to see what is inside an app or Tool. ' : 'Only owners change these. ') +
+        'Someone sees a feature when their sales rank and their division both have it on. Admin and Owner are app powers on top of a rank: admins follow the Admins column in every division, owners always see everything. A switch on People still turns it off for one person' +
+        (ME.canView ? '. To check, use View as in Account settings' : '') + '.' +
+        (last ? '<br>Last change ' + esc(when(Date.parse(last.at), true)) + (who ? ' by ' + esc(who.p.n) : '') + '.' : '');
+      /* tracking: what was made for one division or role (and who has it now), then every switch that is off right now */
+      var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {}, ks = Object.keys(N), SC = RK.map(function (k) { return 'role:' + k; }).concat(D.TEAMS.map(function (t) { return 'div:' + t.id; }));
+      Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (ks.indexOf(f) < 0) ks.push(f); });
+      /* every switch that is off for a rank or a division (a person's own settings show on their card in People) */
+      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
+      var scName = function (s) { var p = s.split(':'); return p[0] === 'div' ? D.DIVS[p[1]] || p[1] : rankName(p[1]); };
+      reg.innerHTML = '<div class="pz-lb">Made for a division or role</div><div class="pz-pmade">' + mine.map(function (f) {
+          return '<div class="pz-pmi"><b>' + esc(f.n) + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b><span>' + esc(D.APPS[f.app] || '') + ' · made for ' + esc(f.for) + '</span><small>Now: ' + esc(onFor(f.k, R)) + '</small></div>'; }).join('') + '</div>' +
+        '<div class="pz-lb">Off right now</div>' + (Object.keys(offs).length ? '<div class="pz-poff">' + Object.keys(offs).map(function (k) {
+          return '<div><b>' + esc(N[k] || k) + '</b><span>Off for ' + esc(offs[k].map(scName).join(', ')) + '</span></div>'; }).join('') + '</div>' : '<p class="pz-note">Everything is on for everyone.</p>');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pby]'); if (b) { by = b.dataset.pby; ls('shpc_pby', by); draw(); return; }
+      var x = e.target.closest('[data-pex]'); if (x) { open[x.dataset.pex] = !open[x.dataset.pex]; ls('shpc_pex', JSON.stringify(open)); draw(); return; }
+      var c = e.target.closest('button.pz-pc'); if (!c || c.disabled || !OWN) return;
+      var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
+      busy[k] = 1; c.classList.toggle('on', on); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
+      D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
+        function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
+    });
+    draw(); D.refreshPerms().then(function () { draw(); });
+    return { draw: draw };
+  }
   function adminPage() {
     var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
-    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button></div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
+    var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
       (ALL ? '<div class="pz-seg pz-adiv" role="radiogroup" aria-label="Division"><button type="button" role="radio" aria-checked="true" data-dv="">All</button>' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div></div>', 'wide adm');
-    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), insOn = false, mv = null;
-    function tab(k) { $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; ls('shpc_atab', k);
+      '<div class="pz-acl pz-alist"><div class="pz-load"></div></div>' + (D.server() ? '' : '<p class="pz-note">Preview: this list shows accounts made on this device. Once the team server is connected it shows everyone.</p>') + '</div><div class="pz-ains" hidden></div><div class="pz-arep" hidden></div><div class="pz-amap" hidden></div><div class="pz-aperm" hidden></div></div>', 'wide adm');
+    var ins = $('.pz-ains', s), peo = $('.pz-apeo', s), rep = $('.pz-arep', s), mp = $('.pz-amap', s), pm = $('.pz-aperm', s), insOn = false, mv = null, pv = null;
+    function tab(k) { if (k === 'perm' && !ALL) k = 'people'; $$('[data-atab]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.atab === k)); }); peo.hidden = k !== 'people'; ins.hidden = k !== 'ins'; rep.hidden = k !== 'rep'; mp.hidden = k !== 'map'; pm.hidden = k !== 'perm'; ls('shpc_atab', k);
+      if (k === 'perm') { if (!pv) pv = permView(pm, st); else pv.draw(); }
       if (k === 'rep' && window.shpcForum) shpcForum.reports(rep);
       /* Map: tapping a person there opens them on People */
       if (k === 'map') { if (!mv) mv = mapView(mp, st, ALL, function (u) { st.open = u; st.f = 'all'; st.q = ''; var si = $('.pz-srch input', s); if (si) si.value = ''; tab('people'); draw();
@@ -1044,7 +1149,10 @@
     var kp = $('.pz-akp', s), list = $('.pz-alist', s);
     function load() { return Promise.all([D.usage(ALL), D.insights(7).then(null, function () { return null; }), D.locations ? D.locations() : {}]).then(function (r) {
       var tm = {}, lc = r[2] || {}; ((r[1] && r[1].people) || []).forEach(function (x) { tm[x.p.id] = x; }); st.noTime = !r[1];
-      st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; x.loc = lc[x.p.id] || null; return x; }); draw(); if (mv) mv.draw(); }); }
+      st.rows = r[0].map(function (x) { x.tm = tm[x.p.id] || null; x.loc = lc[x.p.id] || null; return x; });
+      /* a leader with people under them sees their organization, not their division */
+      if (!ALL && D.downline(st.rows.map(function (x) { return x.p; }), ME.id).length) { var h = $('.hd h2', s); if (h) h.textContent = 'Admin dashboard · My organization'; s.setAttribute('aria-label', 'Admin dashboard · My organization'); }
+      draw(); if (mv) mv.draw(); }); }
     function shown() {
       var q = st.q.toLowerCase().replace(/[()\-\s]/g, '');
       return st.rows.filter(function (r) { var p = r.p, k = status(r)[0];
@@ -1064,31 +1172,70 @@
         return '<button type="button" data-f="' + k[0] + '" class="' + (st.f === k[0] || (k[0] === 'open' && st.sort === (st.noTime ? 'used' : 'time')) ? 'on' : '') + (k[0] === 'idle' && idle ? ' warn' : '') + (k[0] === 'now' ? ' live' + (now ? '' : ' zero') : '') + '"><b>' + (k[0] === 'now' ? '<i class="pz-live"></i>' : '') + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('');
       $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
       $$('[data-sort]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sort === st.sort)); });
-      var l = shown();
+      var l = shown(); PU = D.permUsers();
       list.innerHTML = l.length ? l.map(row).join('') : '<div class="pz-empty big">' + ic('users') + '<span>' + (R.length ? 'No one matches' : 'No accounts yet') + '</span></div>';
       if (st.open) { var c = $('.pz-ac[data-u="' + st.open + '"]', list); if (c) { $('.pz-ab', c).innerHTML = detail(st.rows.filter(function (r) { return r.p.id === st.open; })[0]); c.classList.add('on'); } }
     }
+    /* can I turn this person's apps and Tools on or off? (owners use OWN; leaders: their organization; admins: anyone below admin) */
+    function CAN(p) { return !OWN && D.canApps(p, st.rows.map(function (x) { return x.p; })); }
     function row(r) {
       var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
-      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
-        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + (OWN && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : OWN && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
+      return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + (ALL && PU[p.id] ? '<i class="pz-pov" title="Has their own permissions" aria-label="Has their own permissions">' + ic('key') + '</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
+        '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(D.ROLES[p.role].s || p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + ((OWN || CAN(p)) && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : (OWN || CAN(p)) && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
-    function detail(r) {
+    /* Permissions, at the bottom of an open card (admins and up see it, owners change it): every switch on the Permissions tab for
+       this one person, filled from their rank and division. A change that differs from those is kept for them alone (perm_rules
+       scope user:<id>) and their closed card shows a key (Ethan 2026-12-12) */
+    var PU = {}, FRP = null;
+    function permBox(p) {
+      if (!ALL) return '';
+      var o = st.pp === p.id, n = PU[p.id] || 0;
+      var h = '<button type="button" class="pz-ppd' + (o ? ' on' : '') + '" data-ppd aria-expanded="' + o + '">' + ic('key') + '<span>Permissions</span>' + (n ? '<em>' + n + ' set for ' + esc(first(p.n)) + '</em>' : '') + ic('down') + '</button>';
+      if (!o) return h;
+      if (p.role === 'owner') return h + '<p class="pz-note pz-rn">Owners always see everything.</p>';
+      var line = function (k, nm, cls) {
+        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = (u !== undefined ? u : b) && own !== false;
+        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled ? '' : ' disabled') + '><span>' + esc(nm) +
+          (u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+      var G = []; D.FEATS.forEach(function (f) { if (f.g && f.g !== 'Made for a division or role' && G.indexOf(f.g) < 0) G.push(f.g); });
+      var body = G.map(function (g) { return '<div class="pz-lb">' + esc(g) + '</div><div class="pz-sws pz-psws">' + D.FEATS.filter(function (f) { return f.g === g; }).map(function (f) {
+          var t = line(f.k, f.n); D.FEATS.filter(function (y) { return y.in === f.k; }).forEach(function (y) { t += line(y.k, y.n, 'pz-pss'); });
+          if (f.k === 'pitch' || f.k === 'recruit') { var pg = f.k === 'pitch' ? D.FP_PAGES.map(function (x) { return [D.pageKey('pitch', x[0]), x[1]]; }) : (FRP || []), po = st.ppg === f.k;
+            t += '<button type="button" class="pz-ppg' + (po ? ' on' : '') + '" data-ppg="' + f.k + '" aria-expanded="' + po + '"><span>' + (f.k === 'pitch' ? 'Pages' : 'Sections') + (pg.length ? ' (' + pg.length + ')' : '') + '</span>' + ic('down') + '</button>';
+            if (po) pg.forEach(function (x) { t += line(x[0], x[1], 'pz-pss'); }); }
+          return t; }).join('') + '</div>'; }).join('');
+      var mine = D.FEATS.filter(function (f) { return f.for; });
+      if (mine.length) body += '<div class="pz-lb">Made for a division or role</div><div class="pz-sws pz-psws">' + mine.map(function (f) { return line(f.k, f.n); }).join('') + '</div>';
+      return h + '<div class="pz-pbox">' + body + '<p class="pz-note pz-rn">' + (OWN ? 'Filled in from ' + esc(first(p.n)) + '’s rank and division. Change one to set it for ' + esc(first(p.n)) + ' alone; set it back to match and it follows them again.' : 'Only owners change these.') + '</p></div>';
+    }
+    function frPages() {
+      if (FRP) return; FRP = [];
+      fetch('recruit/proto.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (P) { var l = [];
+        Object.keys(P.boards || {}).forEach(function (fn) { var S = (P.boards[fn].sections || []).filter(function (x) { return x.sid; }); if (S.length < 2) return;
+          S.slice(1).forEach(function (x) { l.push([D.pageKey('recruit', x.sid), S[0].name + ' › ' + x.name]); }); });
+        FRP = l; if (st.pp) draw(); }, function () {});
+    }
+    function detail(r) { var h = detail0(r); return h.slice(0, -6) + permBox(r.p) + '</div>'; }
+    function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
+      var rankSeg = '<div class="pz-lb">Rank</div><div class="pz-seg pz-seg5 pz-seg6 pz-seg7" role="radiogroup" aria-label="Rank">' + D.ROLE_ORDER.filter(function (k) { return D.ROLES[k].lv < 2; }).map(function (k) { return '<button type="button" role="radio" data-rank="' + k + '" aria-checked="' + (k === p.rank) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>';
+      var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
+        /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
+        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>';
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         /* general location: the nearest city to where the rep's app last was, shared from its Location permission (nav/shpnav.js SHPWhere) */
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
           (r.tm && r.tm.total ? '<span class="ap">' + INSAPP.map(function (a) { var v = +r.tm.apps[a[0]] || 0; return v ? '<em>' + a[1] + ' <b>' + dur(v) + '</b></em>' : ''; }).join('') + '<em>' + r.tm.days30 + ' active days · ' + r.tm.sess30 + ' sessions in 30 days</em></span>' : '') + '</div>' : '') +
         (p.created ? '<span>Joined ' + new Date(p.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' : '') + '<span>Last on ' + esc(p.lastSeen ? when(p.lastSeen, true) : 'never') + '</span><span>' + r.week + ' opens this week · most used ' + esc(APPN[r.top] || '–') + '</span>' + spark(r.spark) + '</div>' +
-        (!OWN ? '' : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' :
-        '<div class="pz-lb">Role</div><div class="pz-seg pz-seg5 pz-seg6" role="radiogroup">' + D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === a.role) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>' +
-        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers also see their division on the Admin page and team board, and post announcements to their division.', regional: 'Regionals lead managers. For now they see and post like a manager.', partner: 'Partners lead regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
-        '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
-        /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
-        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>' +
-        '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
+        /* leaders (their organization) and admins (anyone below admin): apps and Tools only; role, Reports to and Remove access stay with owners */
+        (!OWN ? (CAN(p) ? swAT + '<p class="pz-note pz-rn">' + (lv() >= 2 ? 'Role and access are changed by an owner.' : 'You can turn apps and tools on or off for anyone in your organization. Role and access are changed by an owner.') + '</p>' : '') : own ? '<p class="pz-note">' + (p.id === ME.id ? 'This is you. Another owner can change your access. You can set your own rank and who you report to.' : 'This is the founding owner. It always has every app and the Admin page.') + '</p>' + rankSeg + (window.SHPBackend ? '' : bossPick(p)) :
+        /* Rank (the sales ladder) and App power (Admin, Owner) are set apart: an owner can also be an Area Director (Ethan, 2026-12-12) */
+        rankSeg +
+        '<div class="pz-lb">App power</div><div class="pz-seg pz-seg5" role="radiogroup" aria-label="App power">' + [['', 'None'], ['admin', 'Admin'], ['owner', 'Owner']].map(function (k) { return '<button type="button" role="radio" data-power="' + k[0] + '" aria-checked="' + (k[0] === p.power) + '"' + (p.disabled ? ' disabled' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
+        '<p class="pz-note pz-rn">' + { owner: 'Owners see everyone on the Admin page and control access for everyone.', rep: 'Reps see their own numbers, their watch list and announcements.', manager: 'Managers and every leader above them see their whole organization (everyone under them, at every level) on the Admin page and team board, and turn apps and tools on or off for them. Until someone reports to them they see their division. They post announcements to their division.', director: 'Area Directors are the group leaders who run the office. For now they see and post like a manager.', srmanager: 'Sr Managers lead managers and area directors. For now they see and post like a manager.', regional: 'Regionals lead managers and sr managers. For now they see and post like a manager.', srregional: 'Sr Regionals lead regionals. For now they see and post like a manager.', partner: 'Partners lead regionals and sr regionals. For now they see and post like a manager.', admin: 'Admins also see everyone on the Admin page and team board, and post announcements to any division or everyone.' }[a.role] + (p.power ? ' Their rank, ' + esc(D.ROLES[p.rank].n) + ', places them in the organization.' : '') + '</p>' + (window.SHPBackend ? '' : bossPick(p)) +
+        swAT + '<button type="button" class="pz-kill' + (p.disabled ? ' undo' : '') + '" data-kill>' + (p.disabled ? ic('check') + 'Give access back' : ic('lock') + 'Remove access') + '</button>') + '</div>';
     }
     /* Reports to (owners only, BETA ONLY: in the Snowflake app reports_to comes from Vivint's org chart, so this is hidden there): who this person reports to. Their downline is everyone under them at every level.
        Leaders only (Manager and up), never the person or anyone already under them (no loops). */
@@ -1099,14 +1246,15 @@
       var cur = p.boss && all.filter(function (q) { return q.id === p.boss; })[0], n = D.downline(all, p.id).length;
       return '<div class="pz-lb">Reports to</div><div class="pz-boss"><select class="pz-sel" data-boss aria-label="Reports to"' + (p.disabled ? ' disabled' : '') + '><option value="">No one</option>' +
         (cur && no[cur.id] ? '<option value="' + cur.id + '" selected>' + esc(cur.n) + '</option>' : '') +
-        l.map(function (q) { return '<option value="' + q.id + '"' + (cur && q.id === cur.id ? ' selected' : '') + '>' + esc(q.n + ' · ' + q.roleName) + '</option>'; }).join('') + '</select>' +
+        l.map(function (q) { return '<option value="' + q.id + '"' + (cur && q.id === cur.id ? ' selected' : '') + '>' + esc(q.n + ' · ' + (q.power ? q.roleName + ' · ' : '') + q.rankName) + '</option>'; }).join('') + '</select>' +
         (n ? '<small>' + n + (n === 1 ? ' person reports' : ' people report') + ' up to ' + esc(first(p.n)) + '</small>' : '') + '</div><p class="pz-note pz-rn">Beta only. Vivint’s org chart fills this in once the app runs on Vivint data.</p>';
     }
     function change(uid, o, msg) {
       var r = st.rows.filter(function (x) { return x.p.id === uid; })[0]; if (!r) return;
       var before = JSON.parse(JSON.stringify(r.p));
       /* show it right away; put it back if the save fails */
-      if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; }
+      if (o.role) { r.p.role = r.p.access.role = o.role; r.p.roleName = D.ROLES[o.role].n; r.p.power = D.ROLES[o.role].lv >= 2 ? o.role : ''; if (!r.p.power) { r.p.rank = o.role; r.p.rankName = D.ROLES[o.role].n; } }
+      if (o.rank) { r.p.rank = o.rank; r.p.rankName = D.ROLES[o.rank].n; }
       if (o.apps) r.p.access.apps = o.apps; if ('disabled' in o) r.p.disabled = o.disabled; if ('boss' in o) r.p.boss = o.boss || null; draw();
       D.setAccess(uid, o).then(function (p) { r.p = Object.assign(p, { lastSeen: r.p.lastSeen }); draw(); if (msg) toast(msg); },
         function (e) { r.p = before; draw(); toast('Could not save: ' + e.message); });
@@ -1129,9 +1277,21 @@
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); if (mv) mv.draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
-      if (!OWN) return;
-      var rl = e.target.closest('[data-role]'); if (rl && !rl.disabled && rl.dataset.role !== p.role) { change(uid, { role: rl.dataset.role }, first(p.n) + ' is now ' + (/^(admin|owner)$/.test(rl.dataset.role) ? 'an ' : 'a ') + D.ROLES[rl.dataset.role].n.toLowerCase()); return; }
+      if (e.target.closest('[data-ppd]')) { st.pp = st.pp === uid ? null : uid; frPages(); draw(); return; }
+      var pgb = e.target.closest('[data-ppg]'); if (pgb) { st.ppg = st.ppg === pgb.dataset.ppg ? null : pgb.dataset.ppg; draw(); return; }
+      var pk = e.target.closest('[data-pk]');
+      if (pk) { if (!OWN || pk.disabled) return;
+        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !((u0 !== undefined ? u0 : b0) && own0 !== false);
+        pk.setAttribute('aria-checked', String(nv));
+        if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
+        D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
+        return; }
+      if (!OWN && !CAN(p)) return;
       var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
+      if (!OWN) return;
+      /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
+      var rk = e.target.closest('[data-rank]'); if (rk && !rk.disabled && rk.dataset.rank !== p.rank) { var k = rk.dataset.rank; change(uid, p.power ? { rank: k } : { role: k, rank: k }, first(p.n) + ' is now ' + (k === 'director' ? 'an ' : 'a ') + D.ROLES[k].n); return; }
+      var pw = e.target.closest('[data-power]'); if (pw && !pw.disabled && pw.dataset.power !== p.power) { var w = pw.dataset.power; change(uid, w ? { role: w } : { role: p.rank }, w ? first(p.n) + ' is now an ' + D.ROLES[w].n.toLowerCase() : first(p.n) + ' no longer has an app power'); return; }
       if (e.target.closest('[data-kill]')) {
         if (p.disabled) { change(uid, { disabled: false }, first(p.n) + ' has access again'); return; }
         var b = e.target.closest('[data-kill]');
@@ -1143,7 +1303,7 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
-    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map');
+    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
@@ -1263,9 +1423,9 @@
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var w = im.naturalWidth, h = im.naturalHeight, n = Math.min(w, h), S = 320, c = document.createElement('canvas'); c.width = c.height = S;
+        var w = im.naturalWidth, h = im.naturalHeight, n = Math.min(w, h), S = 256, c = document.createElement('canvas'); c.width = c.height = S;
         var x = c.getContext('2d'); x.fillStyle = '#222'; x.fillRect(0, 0, S, S); x.drawImage(im, (w - n) / 2, (h - n) / 2, n, n, 0, 0, S, S); URL.revokeObjectURL(url);
-        var q = .86, d = c.toDataURL('image/jpeg', q); while (d.length > 140000 && q > .4) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d);
+        var q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 40000 && q > .4) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d);
       };
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file isn’t a photo we can open. Try another one.')); };
       im.src = url;
@@ -1281,12 +1441,15 @@
       (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
       (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
-      '</div>' + (ME.canView ? '<div class="pz-vas"><div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
+      '</div>' + (ME.canDiv ? '<div class="pz-vas">' + (ME.canView ? '<div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
-        '</div><p class="pz-note">Only you can do this. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
+        '</div><div class="pz-lb pz-vdl">In the division</div>' : '<div class="pz-lb">View the app in the division</div>') + '<div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
+        D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="' + (ME.team === t.id) + '" data-vd="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') +
+        '</div><p class="pz-note">' + (ME.canView ? 'Only you can do this' : 'Only admins and owners can do this') + '. It changes what this device shows, not your access.</p></div>' : '') + '</div>', 'sm acct');
     var fi = $('input[type=file]', s), ap = $('.pz-aph', s);
-    s.addEventListener('click', function (e) { var b = e.target.closest('[data-va]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
-      $$('[data-va]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); D.viewAs(b.dataset.va);
+    s.addEventListener('click', function (e) { var b = e.target.closest('[data-va],[data-vd]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
+      var k = b.dataset.va ? 'va' : 'vd'; $$('[data-' + k + ']', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+      if (k === 'va') D.viewAs(b.dataset.va); else D.viewDiv(b.dataset.vd);   /* (the division preview: what a division sees, this device only) */
       setTimeout(function () { try { (window.top || window).location.reload(); } catch (x) { location.reload(); } }, 250); });
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
@@ -1371,13 +1534,14 @@
   }
 
   /* ---------- push notifications: offered once per device in the Home Screen app (iOS only asks for permission after a tap).
-     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch. ---------- */
+     "Not now", the X or a tap outside: never offered again on this device; Settings > Forum notifications keeps the switch
+     (and Settings > What's new the morning summary's). ---------- */
   function pushOffer() {
     var P = window.SHPPush; ls('shpc_pushask', '1');
-    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'New questions', 'Jump in while a question is fresh.']];
+    var ben = [['chat', 'Answers to your questions', 'The moment someone comments on your post.'], ['up', 'Replies and upvotes', 'When someone replies to you or upvotes what you wrote.'], ['bell', 'What’s new, at 7 AM', 'One morning summary when the app gets something new.']];
     var s = sheet('Turn on notifications', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
-      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings &gt; Forum notifications.</p>' +
+      '<p class="pz-note">Even when the app is closed. Pick which ones in Settings.</p>' +
       '<button type="button" class="pz-go2" data-pn="go">Turn on</button><button type="button" class="pz-lnk" data-pn="later">Not now</button></div>', 'sm a2hs');
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pn]'); if (!b) return; D.track('pushask:' + b.dataset.pn); closeSheet(s);
@@ -1388,6 +1552,34 @@
     var P = window.SHPPush; if (!P || window.top !== window) return;
     P.sync();
     if (P.offer()) setTimeout(function () { if (!$('.pz-sh.on') && P.offer()) pushOffer(); }, 2500);
+  }
+
+  /* ---------- Beta welcome: once per person, the first time they sign in (Ethan, Dec 12 2026). Seen = shpc_betaok holding their
+     account id; that key follows the account (SHPSync, nav/shpnav.js), so it never comes back on another device, and a shared
+     iPad still shows it to the next person. Before showing it on a device that hasn't synced yet, the account's copy is read.
+     The Beta pill beside the title and this card both follow D.config.beta (connect/poc/shp-data.js): set it false when the
+     app leaves beta (or in the Pulse / Snowflake copy) and both go away. ---------- */
+  function betaOn() { return !(D.config && D.config.beta === false); }
+  if (!betaOn()) document.documentElement.classList.add('shp-nobeta');
+  function betaCard(then) {
+    var rows = [['bug', 'Expect a few bugs', 'This is a test version, so some things may break.'], ['rep', 'Things will change', 'Features may look or work differently by launch.'],
+      ['chat', 'Your feedback builds it', 'Found a bug or have an idea? Send it from Feedback in the menu.']];
+    var s = sheet('Welcome to the beta', '<div class="pz-a2 pz-beta"><p class="pz-bt-in"><span class="pz-bt-p">Beta</span>Smart Home Pros is made by sales reps, for sales reps. Help us build the best all-in-one sales tool the industry has ever seen.</p>' +
+      '<div class="pz-a2b">' + rows.map(function (r) { return '<div><span class="gi">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></div>'; }).join('') + '</div>' +
+      '<button type="button" class="pz-go2" data-bt="ok">Let\u2019s go</button><button type="button" class="pz-lnk" data-bt="fb">Send feedback</button></div>', 'sm betaw');
+    var done = 0, fin = function (fb) { if (done) return; done = 1; ls('shpc_betaok', String(ME.id)); removeEventListener('keydown', esc0); D.track('beta:' + (fb ? 'fb' : 'ok'));
+      if (fb) setTimeout(feedbackSheet, 450); else if (then) setTimeout(then, 600); };
+    s.addEventListener('click', function (e) { var b = e.target.closest('[data-bt]');
+      if (b) { closeSheet(s); fin(b.dataset.bt === 'fb'); } else if (e.target.closest('.x') || e.target.classList.contains('scrim')) fin(false); });
+    var esc0 = function (e) { if (e.key === 'Escape' && !done) { fin(false); removeEventListener('keydown', esc0); } }; addEventListener('keydown', esc0);
+  }
+  function maybeBeta(then) {
+    if (!betaOn() || !ME || !ME.id || ls('shpc_betaok') === String(ME.id)) return then && then();
+    var ask = window.SHPPrefs && SHPPrefs._cfg && SHPPrefs._cfg() ? SHPPrefs.get('settings').then(null, function () { return null; }) : Promise.resolve(null);
+    ask.then(function (r) {
+      if (r && r.v && r.v.shpc_betaok === String(ME.id)) { ls('shpc_betaok', String(ME.id)); return then && then(); }
+      setTimeout(function () { if ($('.pz-sh.on')) return then && then(); betaCard(then); }, 700);
+    });
   }
 
   /* ---------- gear menu: who is signed in, Admin (owner), Usage (managers and admins), sign out ---------- */
@@ -1416,9 +1608,16 @@
   window.shpcGear = function () { var g = $('.gear'); if (g) g.click(); };
 
   /* ---------- app tiles: locked when an app is turned off for this person; every open is counted ---------- */
+  /* an app turned off for this person is not there at all (Ethan 2026-12-12: as if it didn't exist), and the tiles left close up */
   function locks() {
-    $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off);
-      var b = $(':scope > .pz-lk', c); if (off && !b) { b = document.createElement('span'); b.className = 'pz-lk'; b.innerHTML = ic('lock'); c.appendChild(b); } else if (!off && b) b.remove(); });
+    var cs = $('.cards'), on = [];
+    $$('.cards > .card[data-k]').forEach(function (c) { var k = c.dataset.k, off = k in ME.access.apps && !ME.access.apps[k]; c.classList.toggle('pz-lock', off); c.classList.remove('pz-wide');
+      var b = $(':scope > .pz-lk', c); if (b) b.remove(); if (!off) on.push(c); });
+    if (!cs) return; var n = on.length < 4 ? on.length : 0; ['pz-n1', 'pz-n2', 'pz-n3'].forEach(function (x) { cs.classList.toggle(x, x === 'pz-n' + n); });
+    if (n === 3) on[2].classList.add('pz-wide');
+    /* the rest of the Dashboard's switches (Admin > Permissions): announcements, posting them, Add to calendar */
+    var H = document.documentElement; H.classList.toggle('shp-noann', !D.can('ann')); H.classList.toggle('shp-noannpost', !D.can('annpost')); H.classList.toggle('shp-nocaladd', !D.can('caladd'));
+    window.__annOff = !D.can('ann'); if (!!window.shpcNewAnn !== D.canPost()) annPlus(); else if (window.__annRe) window.__annRe();
   }
   addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.cards > .card[data-k]'); if (!c || !ME || body.classList.contains('wedit')) return;
@@ -1473,9 +1672,11 @@
       .sort(function (a, b) { return ord.indexOf(a.k) - ord.indexOf(b.k); });
     return fresh.concat(placed);   /* anything new (not placed yet) shows first */
   }
+  function socLibs() { return LIBS.filter(function (l) { return D.can(l[0] === 'sell' ? 'fpsoc' : 'frsoc'); }); }   /* (Selling = Fast Pitch's, Recruiting = Fast Recruit's) */
   function socialLib(lib) {
-    lib = lib === 'sell' ? 'sell' : 'recruit';
-    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library">' + LIBS.map(function (l) {
+    var LS = socLibs(); if (!LS.length) return;
+    lib = lib === 'sell' ? 'sell' : 'recruit'; if (!LS.some(function (l) { return l[0] === lib; })) lib = LS[0][0];
+    var added = [], lays = {}, editing = false, s = sheet('Shareable content', '<div class="pz-seg soc-tabs" role="tablist" aria-label="Library"' + (LS.length < 2 ? ' hidden' : '') + '>' + LS.map(function (l) {
       return '<button type="button" role="tab" data-lib="' + l[0] + '" aria-selected="' + (l[0] === lib) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
       '<p class="soc-hint">Tap a post to share it, save it or copy its caption.</p><div class="soc-g" role="list"></div>', 'wide soc');
     var g = $('.soc-g', s), admin = lv() >= 2;
@@ -1629,19 +1830,38 @@
   }
 
   /* ---------- What's New: its own pill in Notifications (index.html .annx .wnp), data in connect/whatsnew.js, newest first;
-     a tap goes straight to the place. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
+     a tap goes straight to the place; each day is its own card, dated on its first row only. Settings keeps one row that opens it. New entries count on the bell (with new announcements)
      and on the pill until the pill is opened. ---------- */
-  function wnList() { var l = window.SHP_WN || []; return l.filter(function (w) { return !w.lv || lv() >= w.lv; }); }
+  /* once a day: an entry shows from 7 AM the morning after its date (d), with that morning's push, so the bell's count changes at most
+     once a day (Ethan, 2026-12-12). The same rule is in supabase.sql shp_wn_digest. */
+  function wnDay() { var n = new Date(); n.setHours(n.getHours() - 7); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }   /* (before 7 AM still counts as yesterday) */
+  function wnList(all) { var l = window.SHP_WN || [], t = wnDay(); return l.filter(function (w) { return w.d < t && (!w.lv || lv() >= w.lv) && (!w.div || lv() >= 2 || (ME && ME.team) === w.div) && !(w.f && !D.can(w.f)) && !D.goOff(w.go) && (all || !WNH[wnKey(w)]); }); }   /* f: a switch the entry is about (Admin > Permissions). div: only that division (admins and up see all). all: deleted ones too */
   function wnKey(w) { return w ? w.d + ' ' + w.t : ''; }
+  /* entries an admin deleted for everyone (supabase.sql wn_hidden): this device keeps the last list it got (shpd_wnhid), so they stay
+     gone offline; fetched again when What's new opens and when the app comes back */
+  var WNH = {}; (function () { try { (JSON.parse(ls('shpd_wnhid') || '[]') || []).forEach(function (k) { WNH[k] = 1; }); } catch (e) {} })();
+  var wnHidAt = 0;
+  function wnHidLoad(now) {
+    if (!D.wnHidden || (!now && Date.now() - wnHidAt < 20e3)) return; wnHidAt = Date.now();
+    D.wnHidden().then(function (l) { if (!l) { wnHidAt = 0; return; } var o = {}; l.forEach(function (k) { o[k] = 1; });
+      var a = Object.keys(o).sort().join('\n'), b = Object.keys(WNH).sort().join('\n'); if (a === b) return;
+      WNH = o; ls('shpd_wnhid', JSON.stringify(Object.keys(o))); if (!wnBusy()) { paintWn(); wnCount(); } });
+  }
+  function wnBusy() { var b = $('.annx .wnp'); return !!(b && b.querySelector('.wnsw.open, .wnsw.mv, .wnsw.gone')); }   /* (never repaint under a finger or an open Delete) */
   function wnDate(d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); }
   /* how many entries are newer than the last one seen (an entry since removed: stop at its date) */
-  function wnNew() { var l = wnList(), s = ls('shpc_wnseen'); if (!s || !l[0]) return 0; var sd = s.slice(0, 10), n = 0;
-    for (var i = 0; i < l.length; i++) { if (wnKey(l[i]) === s || l[i].d < sd) break; n++; } return n; }
+  function wnNew() { var l = wnList(true), s = ls('shpc_wnseen'); if (!s || !l[0]) return 0; var sd = s.slice(0, 10), n = 0;
+    for (var i = 0; i < l.length; i++) { if (wnKey(l[i]) === s || l[i].d < sd) break; if (!WNH[wnKey(l[i])]) n++; } return n; }   /* (deleted ones still mark the place, so the last one read can be deleted) */
   function paintWn() {
     var box = $('.annx .wnp'); if (!box) return;
     var l = wnList(), k = wnNew();
-    box.innerHTML = '<div class="grp wng">' + l.map(function (w, i) {
-      return '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + wnDate(w.d) + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>'; }).join('') + '</div>';
+    /* one card per day, the date on its first row only */
+    /* admins and owners: each row sits in a .wnsw that swipes left to Delete (wnSwipe); everyone else gets plain rows */
+    var adm = D.wnCanHide && D.wnCanHide(); box.classList.toggle('wnadm', !!adm);
+    box.innerHTML = l.map(function (w, i) { var first = !i || l[i - 1].d !== w.d;
+      var r = '<button type="button" class="wnr" data-wn="' + i + '"><span class="wnd">' + (first ? wnDate(w.d) : '') + '</span><span class="ot"><b>' + esc(w.t) + (i < k ? '<i class="wnn">New</i>' : '') + '</b><small>' + esc(w.s) + '</small></span>' + ic('chev') + '</button>';
+      if (adm) r = '<div class="wnsw" data-k="' + esc(wnKey(w)) + '"><button type="button" class="wnx" tabindex="-1" aria-label="Delete for everyone"><span>Delete</span></button>' + r + '</div>';
+      return (first ? (i ? '</div>' : '') + '<div class="grp wng">' : '') + r; }).join('') + (l.length ? '</div>' : '');
     box._l = l;
   }
   function wnCount() { if (window.__annUnread) __annUnread(); }
@@ -1661,7 +1881,9 @@
       if (w && w !== acc) SHPPrefs.set('wn_seen', w);
     }, function () { wnSyncAt = 0; first(); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && window.__wnNew) wnSync(); });
+  var wnShown = '';
+  document.addEventListener('visibilitychange', function () { if (document.hidden || !window.__wnNew) return; wnSync(); wnHidLoad();
+    var d = wnDay(); if (wnShown && d !== wnShown) { paintWn(); wnCount(); } wnShown = d; });   /* (back after 7 AM: the new day's entries show) */
   function wnSetup() {
     var box = $('.annx .wnp'), st = $('#stWn'); if (!box) return;
     /* first time on this device: nothing is "new" yet. (shpc_wnnew drove the old dot on the gear: gone) */
@@ -1669,17 +1891,80 @@
     ls('shpc_wnnew', null); document.documentElement.classList.remove('shp-wnnew');
     window.__wnNew = wnNew;
     var act = $('.annx .seg [data-t="act"]'); if (act && lv() >= 2) act.hidden = false;   /* Activity: admins and up (inside the apps too) */
-    paintWn(); wnCount();
+    paintWn(); wnCount(); wnHidLoad(true);
     if (box._wired) return; box._wired = 1;
-    box.addEventListener('click', function (e) { var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+    box.addEventListener('click', function (e) {
+      if (box._drag) { e.preventDefault(); return; }   /* (a swipe is not a tap) */
+      var x = e.target.closest('.wnx'); if (x) { wnDel(x.parentNode); return; }
+      var o = box.querySelector('.wnsw.open'); if (o) { wnSnap(o, 0); return; }   /* (a tap with a Delete showing just closes it, like Mail) */
+      var r = e.target.closest('[data-wn]'); if (!r) return; var w = box._l[+r.dataset.wn]; D.track('wn'); wnGo(w.go); });
+    wnSwipe(box);
     /* opening the pill counts as seen; its New tags stay until you leave it */
     var ax = $('.annx'), on = false;
-    ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); } else if (on) { on = false; paintWn(); } });
+    ax.addEventListener('axtab', function (e) { if (e.detail === 'wn') { on = true; wnSeen(); wnHidLoad(); } else if (on) { on = false; paintWn(); } });
     new MutationObserver(function () { if (!ax.classList.contains('on') && on) { on = false; paintWn(); } }).observe(ax, { attributes: true, attributeFilter: ['class'] });
     if (st) {
-      st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>';
-      st.addEventListener('click', function (e) { if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
+      st.innerHTML = '<button type="button" class="wnr" data-wnopen><span class="ot"><b>What’s new</b><small>Every new feature, in Notifications</small></span>' + ic('chev') + '</button>' + wnPushRow();
+      st.addEventListener('click', function (e) {
+        var sw = e.target.closest('[data-wnpush]'); if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; ls('shpc_wnpush', on ? null : '0'); sw.setAttribute('aria-checked', String(on)); D.track('wnpush:' + (on ? 'on' : 'off')); return; }
+        if (!e.target.closest('[data-wnopen]')) return; if (window.shpcNotif) shpcNotif('wn'); closeSettings(); });   /* (open first: inside an app the frame closes once nothing is open) */
+      addEventListener('storage', function (e) { if (e.key === 'shpc_wnpush') { var b = st.querySelector('[data-wnpush]'); if (b) b.setAttribute('aria-checked', String(ls('shpc_wnpush') !== '0')); } });   /* (the account's copy arriving) */
     }
+  }
+  /* admins and owners: swipe a What's new row left to delete it for everyone, like Mail. The row follows the finger and a red Delete
+     grows in the space it leaves (side by side, never on top of each other); let go past a short pull and Delete stays open (tap it),
+     pull past half the row and it goes at once. Deleting is a hide (wn_hidden), with Undo in a toast. The panel's own sideways swipe
+     (index.html, next pill) leaves these rows alone. */
+  var WNO = 88;   /* (how far an open row stays pulled: the Delete button's width) */
+  function wnPos2(sw, x, t) { var r = sw.querySelector('.wnr'), d = sw.querySelector('.wnx'); x = Math.min(0, x);
+    r.style.transition = d.style.transition = t ? 'transform .3s var(--ease, ease), width .3s var(--ease, ease)' : 'none';
+    r.style.transform = x ? 'translateX(' + x + 'px)' : ''; d.style.width = -x + 'px'; sw._x = x; }
+  function wnSnap(sw, x) { wnPos2(sw, x, true); sw.classList.toggle('open', !!x); }
+  function wnSwipe(box) {
+    var g = null;
+    box.addEventListener('pointerdown', function (e) {
+      var sw = e.target.closest('.wnsw'); if (!sw || e.target.closest('.wnx') || (e.pointerType === 'mouse' && e.button)) return;
+      box.querySelectorAll('.wnsw.open').forEach(function (o) { if (o !== sw) wnSnap(o, 0); });
+      g = { sw: sw, x: e.clientX, y: e.clientY, id: e.pointerId, x0: sw._x || 0, lock: 0, dx: 0 };
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!g || e.pointerId !== g.id) return; var dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        g.lock = Math.abs(dx) > Math.abs(dy) * 1.3 && (dx < 0 || g.x0) ? 1 : -1;
+        if (g.lock > 0) { g.sw.classList.add('mv'); try { box.setPointerCapture(g.id); } catch (er) {} } }
+      if (g.lock < 0) return; g.dx = dx;
+      var w = g.sw.offsetWidth, x = g.x0 + dx; if (x > 0) x = x * .2;   /* (a little give past closed) */
+      wnPos2(g.sw, Math.max(-w, x), false);
+    });
+    var end = function (e) {
+      if (!g || e.pointerId !== g.id) return; var s = g; g = null; if (s.lock <= 0) return;
+      s.sw.classList.remove('mv'); box._drag = 1; setTimeout(function () { box._drag = 0; }, 0);
+      var w = s.sw.offsetWidth, x = s.sw._x || 0;
+      if (e.type !== 'pointercancel' && x < -w * .5) wnDel(s.sw);
+      else wnSnap(s.sw, x < -44 && e.type !== 'pointercancel' ? -WNO : 0);
+    };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  }
+  function wnDel(sw) {
+    var k = sw.dataset.k; if (!k || sw.classList.contains('gone')) return;
+    sw.classList.add('gone'); wnPos2(sw, -sw.offsetWidth, true);
+    sw.style.height = sw.offsetHeight + 'px'; void sw.offsetHeight;
+    setTimeout(function () { sw.style.transition = 'height .25s var(--ease, ease)'; sw.style.height = '0px'; }, 220);
+    var done = function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); };
+    setTimeout(done, 480);
+    D.track('wndel');
+    D.wnHide(k).then(function () {
+      toast('Deleted for everyone', 'Undo', function () {
+        delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount();
+        D.wnUnhide(k).then(null, function () { WNH[k] = 1; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t undo. Check your signal'); });
+      });
+    }, function () { setTimeout(function () { delete WNH[k]; ls('shpd_wnhid', JSON.stringify(Object.keys(WNH))); paintWn(); wnCount(); toast('Couldn’t delete. Check your signal'); }, 500); });
+  }
+  /* the 7 AM push: one lock-screen summary each morning when there are What's new entries this person hasn't seen (sent by
+     supabase/functions/shp-push, scheduled in supabase.sql). On unless turned off here (shpc_wnpush '0', follows the account);
+     it reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js). */
+  function wnPushRow() {
+    return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
   /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
@@ -1688,8 +1973,7 @@
     var post = function (u) { try { parent.postMessage({ shp: 'embed-go', u: u, app: m[1] }, location.origin); } catch (e) {} };
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
-    if (p === 'ann') { if (window.shpcNotif) shpcNotif('ann'); return; }   /* (already in Notifications: just the pill) */
-    if (p === 'rec' && EMB) { try { parent.postMessage({ shp: 'rec-open' }, location.origin); } catch (e) {} var rx = $('.annx.on .x'); if (rx) rx.click(); return; }   /* (the Recorder lives in the app's own window: connect/rec.js) */
+    if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
     if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
@@ -1763,34 +2047,42 @@
   /* ---------- calendar: admins and up add events (everyone or chosen divisions) and remove any event ---------- */
   function calLoad() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d); }, function () {}); }
   function calSetup() {
-    document.documentElement.classList.toggle('shp-caled', lv() >= 2);
+    /* shp-caled: may add events (admins and up; a leader for their organization, once someone reports to them). shp-calall: may edit any */
+    var de = document.documentElement; de.classList.toggle('shp-caled', lv() >= 2); de.classList.toggle('shp-calall', lv() >= 2);
+    if (lv() === 1) D.orgReady().then(function () { de.classList.toggle('shp-caled', D.canTeamCal()); });
     calLoad();
-    window.shpcCalAdd = calAdd;
+    window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
       D.calRemove(o).then(function () { calLoad(); toast('Removed from the calendar', o.id == null ? 'Undo' : null, o.id == null ? function () { D.calRestore(o.key).then(calLoad); } : null); },
         function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
     };
   }
   function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
-    if (lv() < 2) return;
+    if (lv() < 2 && !D.canTeamCal()) return;
+    /* leaders add for their organization only; admins and up also get "My organization" when people report to them */
+    var only = lv() < 2, orgB = !only && D.canTeamCal() ? '<button type="button" aria-pressed="false" data-dv="org">My organization</button>' : '';
     var kinds = window.shpcCalKinds ? shpcCalKinds() : [['event', 'Events']];
     var s = sheet(ev ? 'Edit event' : 'Add to the calendar', '<form class="pz-nf pz-cal" novalidate>' +
       '<label class="pz-fl"><span>Title</span><input name="t" maxlength="120" autocomplete="off" placeholder="What\u2019s happening?"></label>' +
       '<div class="pz-lb">Kind</div><div class="pz-ck" role="radiogroup" aria-label="Kind">' + kinds.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k[0] === 'event') + '" data-ck="' + k[0] + '" style="--c:' + (k[2] || '170,140,255') + '"><i></i>' + esc(k[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Starts</span><input type="date" name="s" value="' + esc(day || '') + '"></label><label class="pz-fl"><span>Ends <em>(optional)</em></span><input type="date" name="e"></label></div>' +
       '<div class="pz-cd"><label class="pz-fl"><span>Time <em>(optional)</em></span><input type="time" name="tm" step="300"></label><label class="pz-fl"><span>Until <em>(optional)</em></span><input type="time" name="te" step="300"></label></div>' +
-      '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
+      (only ? '<p class="pz-note pz-cdo">Shared with your organization: everyone under you.</p>' :
+      '<div class="pz-lb">Share with</div><div class="pz-ck pz-cdv" aria-label="Share with"><button type="button" aria-pressed="true" data-dv="">Everyone</button>' + orgB + D.TEAMS.map(function (t) { return '<button type="button" aria-pressed="false" data-dv="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>') +
       '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">' + (ev ? 'Save changes' : 'Add to calendar') + '</button></form>', 'sm nann');
     var f = $('form', s), er = $('.pz-err', s), go = $('.pz-go2', s);
     function fail(m) { er.textContent = m; er.classList.add('on'); go.removeAttribute('aria-busy'); go.textContent = ev ? 'Save changes' : 'Add to calendar'; }
     if (ev) { f.t.value = ev.t || ''; f.s.value = ev.s || ''; if (ev.e && ev.e !== ev.s) f.e.value = ev.e; f.tm.value = ev.tm || ''; f.te.value = ev.te || '';
       if ($('[data-ck="' + ev.k + '"]', s)) $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.ck === ev.k)); });
-      if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
+      if (ev.org && $('[data-dv="org"]', s)) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv === 'org')); });
+      else if (ev.divs && ev.divs.length) { $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dv ? ev.divs.indexOf(b.dataset.dv) >= 0 : false)); }); } }
     s.addEventListener('click', function (e) {
       var k = e.target.closest('[data-ck]'); if (k) { $$('[data-ck]', s).forEach(function (b) { b.setAttribute('aria-checked', String(b === k)); }); return; }
       var d = e.target.closest('[data-dv]'); if (d) {
-        if (!d.dataset.dv) $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
-        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var any = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
+        /* Everyone and My organization stand alone; divisions can be picked together */
+        if (!d.dataset.dv || d.dataset.dv === 'org') $$('[data-dv]', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b === d)); });
+        else { d.setAttribute('aria-pressed', String(d.getAttribute('aria-pressed') !== 'true')); var ob = $('[data-dv="org"]', s); if (ob) ob.setAttribute('aria-pressed', 'false');
+          var any = $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).length; $('[data-dv=""]', s).setAttribute('aria-pressed', String(!any)); }
         er.classList.remove('on'); }
     });
     s.addEventListener('input', function () { er.classList.remove('on'); });
@@ -1803,10 +2095,11 @@
       var tm = f.tm.value, te = f.te.value;
       if (te && !tm) { fail('Add the time it starts'); return; }
       if (tm && te && te <= tm && (!ed || ed === sd)) { fail('It can\u2019t end before it starts'); return; }
-      var ck = $('[data-ck][aria-checked="true"]', s), divs = $$('[data-dv]:not([data-dv=""])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
+      var ck = $('[data-ck][aria-checked="true"]', s), org = only || !!$('[data-dv="org"][aria-pressed="true"]', s),
+        divs = org ? [] : $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key }) : null; }).then(function () {
-        closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org }) : null; }).then(function () {
+        closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
     });
     setTimeout(function () { try { f.t.focus({ preventScroll: true }); } catch (x) {} }, 350);
@@ -1817,6 +2110,8 @@
     try { var h0 = hidden(); $$(':scope > .wg', grid).forEach(function (el) { if (h0.indexOf(el.dataset.k) >= 0) el.hidden = true; }); if (window.shpcFit) window.shpcFit(); } catch (e) {}
     document.documentElement.classList.add('pz-wset');
     locks(); menu(); cacheMe();
+    /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
+    D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
     try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
     wnSetup();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
@@ -1828,18 +2123,18 @@
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
-    if (ME.viewAs) setTimeout(function () { toast('Viewing as ' + ME.roleName, 'Back to Owner', function () { D.viewAs('owner'); location.reload(); }); }, 900);
+    if (ME.viewAs || ME.viewDiv) setTimeout(function () { toast('Viewing as ' + [ME.viewAs ? ME.roleName : '', ME.viewDiv ? ME.teamName : ''].filter(Boolean).join(' · '), 'Back to me', function () { D.viewAs('owner'); D.viewDiv(null); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else maybeHomeScreen();
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (D.mustSwitch()) maybeHomeScreen(); else maybeBeta(maybeHomeScreen);
     if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
-      if (urg) setTimeout(function () { toast('📣 ' + urg.title, 'Open', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, 1400);
+      if (urg && D.can('ann')) setTimeout(function () { toast('📣 ' + urg.title, 'Open', function () { window.shpcWidget && shpcWidget.open('ann'); }); }, 1400);
     });
     /* new day, new numbers; the app may sit open for hours */
     setInterval(function () { if (!document.hidden) reload(); }, 5 * 60e3);

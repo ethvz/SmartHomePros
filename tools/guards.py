@@ -171,6 +171,48 @@ def the_3d_home_uses_compressed_textures(page):
     return ('3D Home texture loader: ' + bad[0][:150]) if bad else None
 
 
+@guard('ipad iphone')
+def phones_skip_the_3d_home_room_reflections(page):
+    """2026-12-12 (crash report #37, still on v450): iPhones ran out of memory in the 3D Home. Phones and the older 2-3 GB iPads skip
+    the room reflection probes, which doubled the shader programs; newer iPads keep them."""
+    w, h = page.viewport_size['width'], page.viewport_size['height']; phone = w < 600
+    page.add_init_script("try{ Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5});"   # (the test browser's
+        f" Object.defineProperty(Screen.prototype,'width',{{get:()=>{w}}}); Object.defineProperty(Screen.prototype,'height',{{get:()=>{h}}}); }}catch(e){{}}")   # screen is a desktop's)
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.wait_for_timeout(1500)
+    r = page.evaluate("() => { const T = document.querySelector('#tour3d>iframe').contentWindow.__tour; return { slim: T.SLIM, programs: T.renderer.info.programs.length }; }")
+    if phone and not r['slim']: return 'the phone 3D Home is not in light mode (room reflections are on)'
+    if phone and r['programs'] > 160: return f"the phone 3D Home compiled {r['programs']} shader programs (light mode should stay under 160)"
+    if not phone and r['slim']: return 'a newer iPad got the light 3D Home (only phones and older iPads should)'
+    return None
+
+
+@guard('ipad iphone')
+def the_3d_home_shares_repeated_shapes(page):
+    """2026-12-12 (crash report #37): the 3D Home kept 65 MB of shapes on an iPhone, 20 MB of it the same product parts stored
+    hundreds of times over. Identical shapes must be shared and normals packed (slimGeo), keeping it under 45 MB."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    r = page.evaluate("""() => { const w = document.querySelector('#tour3d>iframe').contentWindow, T = w.__tour, gs = new Set(); let n = 0;
+      T.scene.traverse(o => { const g = o.geometry; if (!g || gs.has(g)) return; gs.add(g);
+        for (const k in g.attributes) { const a = g.attributes[k], arr = a.array || (a.data && a.data.array); if (arr) n += arr.byteLength; } if (g.index) n += g.index.array.byteLength; });
+      return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
+    if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
+    if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
+    return None
+
+
 @guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
@@ -185,24 +227,21 @@ def offline_helper_without_a_worker_is_no_crash(page):
 
 
 @guard()
-def recorder_asks_consent_before_the_microphone(page):
-    """2026-12-12 (new): the Recorder (connect/rec.js) must never open the microphone straight from a tap on Record. Every
-    recording starts from the consent pop-up (ask the other person first, training only, never post), and Cancel records nothing.
-    The card opens from the side bar / widget and has an X; recordings stay on the device (no network request carries audio)."""
-    page.add_init_script("""(() => { window.__gum = 0; const md = navigator.mediaDevices; if (md) md.getUserMedia = () => { window.__gum++; return Promise.reject(new DOMException('test', 'NotAllowedError')); }; })()""")
-    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
-    page.evaluate("() => window.SHPRec && SHPRec.open()"); page.wait_for_timeout(700)
-    r = page.evaluate("""() => { const o = document.querySelector('.rc-ov.on'); if (!o) return 'the Recorder card did not open';
-      if (!o.querySelector('.rc-x')) return 'the card has no X'; const b = o.querySelector('.rc-rec'); if (!b) return 'no Record button'; b.click(); return null; }""")
-    if r: return r
-    page.wait_for_timeout(500)
-    r = page.evaluate("""() => { const c = document.querySelector('.rc-cf.on'); if (!c) return 'Record did not show the consent pop-up';
-      const t = c.textContent; if (!/Ask first/.test(t) || !/Never post or share/.test(t) || !/everyone/.test(t)) return 'the pop-up lost its consent / privacy wording';
-      if (window.__gum) return 'the microphone was asked for before anyone agreed';
-      c.querySelector('.rc-no').click(); return null; }""")
-    if r: return r
-    page.wait_for_timeout(400)
-    return page.evaluate("() => window.__gum ? 'Cancel still opened the microphone' : SHPRec.state() !== 'idle' ? 'Cancel left a recording going' : document.querySelector('.rc-cf.on') ? 'the pop-up did not close' : null")
+def recorder_stays_removed(page):
+    """2026-12-13: Vivint Legal denied the Recorder Tool, so it was taken out. Nothing may ask for the microphone, no Recorder
+    button / widget / menu entry may come back, and recordings a device kept from before are wiped on the next open
+    (the 'shp-rec' IndexedDB and the shprec_* keys, nav/shpnav.js)."""
+    page.add_init_script("""(() => { window.__gum = 0; const md = navigator.mediaDevices; if (md) md.getUserMedia = () => { window.__gum++; return Promise.reject(new DOMException('test', 'NotAllowedError')); };
+      if (!sessionStorage.getItem('__recseed')) { sessionStorage.setItem('__recseed', '1'); localStorage.removeItem('shp_recgone');
+        localStorage.setItem('shprec_live', '{"id":"x"}'); const r = indexedDB.open('shp-rec', 1); r.onupgradeneeded = () => r.result.createObjectStore('recs'); r.onsuccess = () => r.result.close(); } })()""")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(1000)
+    page.reload(); page.wait_for_timeout(4000)
+    return page.evaluate("""async () => {
+      if (window.__gum) return 'something asked for the microphone';
+      if (window.SHPRec || document.querySelector('#secRec, [data-k="rec"], .shpn-rrec, [data-ra="rec"], script[src*="connect/rec"], link[href*="connect/rec"]')) return 'the Recorder is back';
+      if (Object.keys(localStorage).some(k => k.indexOf('shprec_') === 0)) return 'old Recorder keys were not cleared';
+      if (indexedDB.databases) { const d = await indexedDB.databases(); if (d.some(x => x.name === 'shp-rec')) return 'old recordings (IndexedDB shp-rec) were not wiped'; }
+      return null; }""")
 
 
 @guard()
@@ -242,7 +281,8 @@ def door_tracker_past_day_tap_keeps_strip_still(page):
 
 @guard()
 def door_counter_minimize_pill(page):
-    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake).
+    """2026-12-11 (new): the Door counter's minimize button turns it into a pill floating over the app (nav/shpnav.js pillMake);
+    since 2026-12-12 (Ethan) a small tile, not a long bar, with no buttons overlapping.
     It must close the counter, show the pill inside the open part of the screen (never over the side bar), log a knock with a
     tap, tuck away at the right edge leaving a tab when dragged there, come back on a tap of the tab, and go away with X."""
     page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
@@ -254,6 +294,9 @@ def door_counter_minimize_pill(page):
       const b = p.getBoundingClientRect(), rw = (window.SHPNav && SHPNav.railW()) || 0;
       if (b.left < rw || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) return 'the pill is off the open screen ' + JSON.stringify(b);
       for (const s of ['.shpn-dpg', '.shpn-dpk', '.shpn-dpi', '.shpn-dpu', '.shpn-dpe', '.shpn-dpx']) if (!p.querySelector(s) || !p.querySelector(s).getBoundingClientRect().width) return 'the pill is missing ' + s;
+      if (b.width > 240 || b.width / b.height > 1.6) return 'minimized, the counter is a long bar again, not a small tile (Ethan, Dec 12 2026) ' + Math.round(b.width) + 'x' + Math.round(b.height);
+      const k = [...p.querySelectorAll(':scope > button:not(.shpn-dpt), .shpn-dpc')].map(e => e.getBoundingClientRect());
+      for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], c = k[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return 'two buttons on the tile overlap'; }
       return null; }""")
     if r: return r
     n0 = page.evaluate("() => +document.querySelector('.shpn-dpk b').textContent")
@@ -348,6 +391,104 @@ def door_counter_hold_lifts_into_pill(page):
       const b = p.getBoundingClientRect(); return Math.abs(b.left - __dp.x) <= 2 && Math.abs(b.top - __dp.y) <= 2 ? null : 'minimize landed at ' + Math.round(b.left) + ',' + Math.round(b.top) + ', not where the pill was left (' + Math.round(__dp.x) + ',' + Math.round(__dp.y) + ')'; }""")
 
 
+@guard()
+def door_counter_minus_resize_and_edges(page):
+    """2026-12-12 (Ethan, new): the open Door counter and its tile each have a − left of X that tucks it into a tab on the right edge
+    (from full size a tap on the tab brings the full counter back), and X / − / shrink as icons with no circle behind them.
+    Later the same day (Ethan): only two sizes. The corner arc switches between them (full -> tile, tile -> full), it never resizes;
+    the tile's handle sits top left and its expand button just left of −, as on the full counter. Tabs go on the left, right or bottom edge only: never the top, and never over iOS's home bar in the middle of
+    the bottom. Dragged to the top it stays a tile."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); localStorage.removeItem('shpc_dtsz'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1000)
+    r = page.evaluate("""() => { for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x', '.wov.on .dt-rsz', '.wov.on .dt-grab']) if (!document.querySelector(s)) return 'the open counter is missing ' + s;
+      for (const s of ['.wov.on .dt-tuck', '.wov.on .dt-min', '.wov.on .x']) { const b = getComputedStyle(document.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return s + ' has a circle behind it (' + b + ')'; }
+      const t = document.querySelector('.wov.on .dt-tuck').getBoundingClientRect(), x = document.querySelector('.wov.on .x').getBoundingClientRect();
+      return t.right <= x.left + 1 && Math.abs((t.top + t.bottom) / 2 - (x.top + x.bottom) / 2) < 12 ? null : 'the − is not just left of X'; }""")
+    if r: return r
+    z = page.locator('.wov.on .dt-rsz').bounding_box()
+    page.mouse.move(z['x'] + 20, z['y'] + 20); page.mouse.down(); page.mouse.move(z['x'] - 120, z['y'] - 100, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if page.query_selector('.wov.on .dt-full') or not page.query_selector('.shpn-dpill.in'): return 'dragged in, the corner arc did not shrink the open counter into the tile'
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.style.getPropertyValue('--dz') ? 'the tile still has its own size (' + p.style.getPropertyValue('--dz') + ')' : null; }")
+    if r: return r
+    z = page.locator('.shpn-dpz').bounding_box()
+    page.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); page.mouse.down(); page.mouse.move(z['x'] + 70, z['y'] + 60, steps=6); page.mouse.up(); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'dragged out, the corner arc on the tile did not open the full counter'
+    if page.evaluate("() => !!(document.querySelector('.wov.on .wp').style.width)"): return 'the full counter kept a resized width'
+    page.click('.wov.on .dt-tuck'); page.wait_for_timeout(1000)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p && p.classList.contains('dkr') && !document.querySelector('.wov.on') ? null : 'the − on the open counter did not tuck it into the right edge'; }")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 10, t['y'] + 20); page.wait_for_timeout(1300)
+    if not page.query_selector('.wov.on .dt-full'): return 'tucked from full size, a tap on the tab did not bring the full counter back'
+    page.click('.wov.on .dt-min'); page.wait_for_timeout(1300)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p) return 'no tile';
+      for (const s of ['.shpn-dpe', '.shpn-dpm', '.shpn-dpx']) { const b = getComputedStyle(p.querySelector(s)).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return 'on the tile ' + s + ' has a circle behind it'; }
+      const R = s => p.querySelector(s).getBoundingClientRect(), g = R('.shpn-dpg'), e = R('.shpn-dpe'), m = R('.shpn-dpm'), x = R('.shpn-dpx'), P = p.getBoundingClientRect();
+      if (m.right > x.left + 1) return 'the − on the tile is not left of X';
+      if (e.right > m.left + 1) return 'the expand button on the tile is not left of −';
+      if (g.right > e.left + 1 || g.left - P.left > 16 || g.top - P.top > 8) return 'the handle is not in the top left corner of the tile';
+      return null; }""")
+    if r: return r
+    vs = page.viewport_size; g = page.locator('.shpn-dpg').bounding_box()
+    page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] / 2, steps=6); page.mouse.up(); page.wait_for_timeout(600)
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, -80, steps=8); page.mouse.up(); page.wait_for_timeout(600)
+    r = page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return p.classList.contains('dk') ? 'dragged to the top, it turned into a tab (' + p.className + ')' : (p.getBoundingClientRect().top < 0 ? 'dragged to the top, it went off screen' : null); }")
+    if r: return r
+    g = page.locator('.shpn-dpg').bounding_box(); page.mouse.move(g['x'] + 20, g['y'] + 12); page.mouse.down(); page.mouse.move(vs['width'] / 2, vs['height'] + 80, steps=10); page.mouse.up(); page.wait_for_timeout(700)
+    r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); if (!p.classList.contains('dkb')) return 'dragged past the bottom, no tab (' + p.className + ')';
+      const t = p.querySelector('.shpn-dpt').getBoundingClientRect(), m = innerWidth / 2, k = Math.min(innerWidth, innerHeight) < 600 ? 84 : 174; return t.right <= m - k || t.left >= m + k ? null : 'the bottom tab sits over the home bar in the middle ' + JSON.stringify([t.left, t.right, innerWidth]); }""")
+    if r: return r
+    t = page.locator('.shpn-dpt').bounding_box(); page.mouse.click(t['x'] + 40, t['y'] + 10); page.wait_for_timeout(700)
+    page.click('.shpn-dpm'); page.wait_for_timeout(900)
+    return page.evaluate("() => document.querySelector('.shpn-dpill').classList.contains('dkr') ? null : 'the − on the tile did not tuck it into the right edge'")
+
+
+@guard()
+def door_counter_shrink_is_smooth(page):
+    """2026-12-12 (Ethan, screen recording: "the minimize animation is clunky and stutters"): the shrink from the open Door counter to
+    the tile may animate only transform and opacity (iOS runs those on the GPU; a border radius or size animation runs on the main
+    thread and stutters), the card must shrink evenly (no squashed scale(x, y)), and the tile has no frosted blur while it morphs."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); if (window.shpcWidget) shpcWidget.close(true); shpcDoors.open(); }"); page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const before = new Set(document.getAnimations()); document.querySelector('.wov.on .dt-min').click();
+      const c = document.querySelector('.wov .wp'), p = document.querySelector('.shpn-dpill'); if (!p) return 'no tile after the shrink';
+      const ok = new Set(['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset']);
+      const mine = document.getAnimations().filter(a => !before.has(a) && a.effect && (a.effect.target === c || a.effect.target === p));
+      if (mine.filter(a => a.effect.target === c).length === 0 || mine.filter(a => a.effect.target === p).length === 0) return 'the card and the tile should both animate';
+      for (const a of mine) for (const k of a.effect.getKeyframes()) for (const n of Object.keys(k)) {
+        if (!ok.has(n)) return 'the shrink animates ' + n + ' (only transform and opacity run smoothly on iOS)';
+        if (n === 'transform') { const m = /scale\(([-\d.e]+)\s*,\s*([-\d.e]+)\)/.exec(k[n]); if (m && Math.abs(+m[1] - +m[2]) > 0.001) return 'the card is squashed while it shrinks: ' + k[n]; } }
+      const bf = getComputedStyle(p).webkitBackdropFilter || getComputedStyle(p).backdropFilter;
+      if (bf && bf !== 'none') return 'the tile keeps its frosted blur while it morphs (' + bf + ')';
+      return null; }""")
+
+
+@guard('ipad ipad-portrait')
+def door_counter_first_expand_does_not_blink(page):
+    """2026-12-12 (Ethan): in Fast Pitch with the small Door counter tile out, the FIRST expand to the full counter blinked the whole
+    page. The counter opens in the Dashboard's see-through frame, made on that first open, and WebKit paints a frame that is still
+    loading solid white over the app. The frame must stay unseen until the Dashboard inside has loaded, then show the counter."""
+    held, hold = [], [True]
+    page.route('**/index.html?pick&embed=*', lambda r: held.append(r) if hold[0] else r.continue_())   # (the frame's page is held back, like a slow network)
+    try:
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+        page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))")
+        pitch(page, 'home', 3000)
+        if not page.query_selector('.shpn-dpill .shpn-dpe'): return 'no Door counter tile over Fast Pitch'
+        page.click('.shpn-dpill .shpn-dpe'); page.wait_for_timeout(400)
+        r = page.evaluate("""() => { const f = document.querySelector('.shpn-emb'); if (!f) return 'expanding made no counter frame';
+          const cs = getComputedStyle(f); return cs.visibility === 'hidden' || +cs.opacity === 0 ? null
+            : 'the counter frame shows while it is still loading (WebKit paints it white over the whole app)'; }""")
+        if r: return r
+    finally:
+        hold[0] = False
+        for r in held:
+            try: r.continue_()
+            except Exception: pass
+    page.wait_for_timeout(3000); page.unroute('**/index.html?pick&embed=*')
+    return page.evaluate("""() => { const f = document.querySelector('.shpn-emb'); if (!f || getComputedStyle(f).visibility !== 'visible' || +getComputedStyle(f).opacity < .99) return 'the counter frame never showed once loaded';
+      const w = f.contentDocument && f.contentDocument.querySelector('.wov.on[data-k="doors"]'); return w ? null : 'the full counter did not open once the frame loaded'; }""")
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -384,6 +525,34 @@ def highlights_phones_wear_the_drawn_iphone(page):
           return null; }""", box)
         if r:
             return f'{where}: {r}'
+    return None
+
+
+@guard()
+def highlights_phones_never_show_a_black_screen(page):
+    """Ethan, Dec 12 2026: the Highlights phones sometimes showed a black screen while their clips loaded. Each phone now has the
+    clip's first frame as a still under the video. With every clip held back (as on a slow connection), each phone must still
+    show a loaded picture filling its screen."""
+    page.route('**/*.mp4*', lambda r: r.abort())
+    try:
+        for where, box, steps in (('ocp/feat', '#ocmPhone', ((None, 'oc/ph2_s'), ('[data-ocm="4"]', 'oc/ph3_s'))),
+                                  ('dbcp/feat', '#dbmPhone', ((None, 'db/ph1_s'), ('[data-dbm="2"]', 'db/ph1fov3_s'))), ('icp/feat', '#icmPhone', ((None, 'p/icph0_s'),))):
+            pitch(page, where, 4500)
+            for step, want in steps:
+                if step:
+                    page.evaluate("s => document.querySelector(s).click()", step); page.wait_for_timeout(900)
+                r = page.evaluate("""([sel,want])=>{ const el=document.querySelector(sel); if(!el) return 'no phone box';
+                  const b=el.getBoundingClientRect(); if(!b.width) return 'phone box not on screen';
+                  const im=el.querySelector(':scope>.iph-ps'); if(!im) return 'no loading still in the phone';
+                  if(!im.complete||!im.naturalWidth) return 'loading still did not load ('+(im.getAttribute('src')||'no src')+')';
+                  if(!im.src.includes('/assets/'+want)) return 'still is not the clip on screen ('+im.src+', want '+want+')';
+                  if(+getComputedStyle(im).opacity<.9||getComputedStyle(im).visibility!=='visible') return 'loading still is hidden';
+                  const q=im.getBoundingClientRect(); if(q.width<b.width*.85||q.height<b.height*.75) return 'loading still does not fill the screen';
+                  return null; }""", [box, want])
+                if r:
+                    return f'{where}{" after a tap" if step else ""}: {r}'
+    finally:
+        page.unroute('**/*.mp4*')
     return None
 
 
@@ -500,7 +669,7 @@ def recruit_sales_rules_clear_of_calculator_switch(page):
                 for (const g of gd) if (hit(q, g.getBoundingClientRect())) return nm + ' covers Guide on ' + where;
                 if (duo && q.right > innerWidth - 84 && q.top < 120) return nm + ' sits under the clock / battery column on ' + where; }
               if (duo) for (const g of gd) { const q = g.getBoundingClientRect(); if (q.right > innerWidth - 84 && q.top < 120) return 'Guide sits under the clock / battery column on ' + where; }
-              if (!sw.some(b => /Sales Rep|Management Group/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
+              if (!sw.some(b => /Sales Rep|Management Group|MGMT Group|Recruiter/.test(b.textContent))) return 'no Sales Rep / Leader switch found on ' + where;
               return null; }""", [duo, sec])
             if msg: return msg + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
     return None
@@ -521,6 +690,31 @@ def insights_tiles_keep_their_height(page):
         if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
         if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
       return null; }""")
+
+
+@guard('ipad ipad-portrait duo')
+def recruit_menu_jump_lands_on_the_section(page):
+    """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
+    next one (Preseason Projections showed its table under the header, Averages' headline below). The menu brings the bar out
+    and it goes away again while the page glides, so the page is re-sized mid-glide and the glide's old pixel target was a
+    third of a screen off. With the bar hidden and shown, a jump down and a jump back up must each land with the picked
+    section's top at the top of the screen."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art#opportunity'); page.wait_for_timeout(4500)
+        for name, sid in (('Commission Calculator', 'pay-scales'), ('Preseason Projections', 'preseason-projections')):
+            page.evaluate("() => document.querySelector('.shpn-rmn').click()"); page.wait_for_timeout(900)
+            ok = page.evaluate("nm => { const b = [...document.querySelectorAll('.dw-s')].find(x => x.textContent.trim() === nm); if (!b) return false; b.click(); return true; }", name)
+            if not ok: return 'the menu has no ' + name + ' row'
+            r = page.evaluate("""async (sid) => { const s = document.getElementById('sec-' + sid); if (!s) return 'section ' + sid + ' not found';
+              let e = s.parentElement; while (e && !(e.scrollHeight > e.clientHeight + 10 && getComputedStyle(e).overflowY !== 'visible')) e = e.parentElement;
+              if (!e) return 'no scroller'; let y = -1, still = 0;
+              for (let i = 0; i < 160 && still < 8; i++) { await new Promise(r => setTimeout(r, 100)); if (Math.abs(e.scrollTop - y) < 0.5) still++; else { still = 0; y = e.scrollTop; } }
+              const k = e.getBoundingClientRect().height / (e.offsetHeight || 1);
+              return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
+            if isinstance(r, str): return r
+            if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
 
 
 @guard('ipad ipad-portrait duo')
@@ -604,7 +798,14 @@ def highlights_tiles_never_move(page):
     screen recording). The tiles start at the same spot for every highlight of every product, and no headline reaches into them."""
     pitch(page, 'home', 3000); tops = {}; out = []
     for where, lst in (('ocp', '#ocmList'), ('dbcp', '#dbmList'), ('icp', '#icmList'), ('therm', '#thfL')):
-        page.evaluate("w => { location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(4000)
+        page.evaluate("w => { window.__hlt = null; location.hash = '#go=' + w + '/feat'; }", where); page.wait_for_timeout(1500)
+        # 2026-12-12: the first product opened takes ~3 s to slide in (longer on a busy machine), so the fixed 4 s wait sometimes
+        # measured it mid-slide ("tiles start at different heights" on the Duo). Wait until the tiles sit still on screen for 1 s,
+        # then measure exactly as strictly as before.
+        try: page.wait_for_function(r"""l => { const L = document.querySelector(l); if (!L) return false; const t = L.getBoundingClientRect().top, n = performance.now();
+            if (t < 0 || t >= innerHeight) { window.__hlt = null; return false; }
+            if (!window.__hlt || Math.abs(window.__hlt.t - t) > 0.5) { window.__hlt = { t, n }; return false; } return n - window.__hlt.n > 1000; }""", arg=lst, polling=100, timeout=20000)
+        except Exception: pass
         r = page.evaluate(r"""async l => { const L = document.querySelector(l); if (!L) return 'no tiles'; const s = L.closest('.otab,.psec'), seen = new Set();
           for (const b of [...L.querySelectorAll('button')]) { b.click(); await new Promise(r => setTimeout(r, 450));
             const h = s.querySelector('#thfS') || s.querySelector('.dbm-h,h2'), g = document.createRange(); g.selectNodeContents(h);
@@ -914,6 +1115,66 @@ def leaving_turn_does_not_refit_fast_pitch(page):
     if page.evaluate(box) == before: return 'a real turn to upright no longer re-fits Fast Pitch'
 
 
+@guard('ipad')
+def square_return_keeps_the_layout(page):
+    """Ethan, Dec 12 2026: "it stutters the first time I come back" (every page). After iPadOS's app switcher snapshot turn the
+    window comes back as a square (1032x1032 on his iPad Pro 13") for ~60 ms; CSS counted a square as upright and every full-screen
+    layer re-laid out for it: the Dashboard flipped to its upright tiles, Fast Recruit's page narrowed, the bar's menu button moved."""
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    vw = page.viewport_size; w, h = vw['width'], vw['height']; q = min(w, h)
+    BOX = """(sel) => sel.map(s => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect();
+      return s + ' ' + [r.left, r.top, r.width, r.height].map(Math.round).join(','); })"""
+    for name, url, sel in (('Fast Pitch', 'pitch/index.html?art', ['#stage', '.shpn-rmn']), ('Fast Recruit', 'recruit/index.html?art', ['#stage', '#viewport', '.shpn-rmn']),
+                           ('the Dashboard', 'index.html?pick&art', ['.cards', '.cards > :nth-child(2)', 'main.app', '.shpn-rmn'])):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.goto(sweep.BASE + url); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+        before = page.evaluate(BOX, sel)
+        page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(250)
+        page.set_viewport_size({'width': q, 'height': q}); page.wait_for_timeout(80)
+        page.evaluate("() => { __setHid(false); document.dispatchEvent(new Event('visibilitychange')); }"); page.wait_for_timeout(40)
+        sq = page.evaluate(BOX, sel)
+        bad = [b + ' -> ' + a.split(' ')[-1] for b, a in zip(before, sq) if b != a]
+        if bad: return f'coming back to {name} through a square window moved: ' + '; '.join(bad)
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(900)
+        if page.evaluate("document.documentElement.classList.contains('shpn-hold')"): return f'{name} kept holding its old size after the window came back'
+        if page.evaluate(BOX, sel) != before: return f'{name} did not come back to its own layout after a square return'
+        # leaving: iPadOS turns the window upright for its snapshot and later shows that picture stretched to the sideways screen
+        # (Ethan's screen recording, Dec 12): the page must keep its sideways layout, shrunk to the upright width
+        page.evaluate("() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 260 ? 3000 : ms, ...a); }")
+        page.set_viewport_size({'width': h, 'height': w}); page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        turned = page.evaluate(BOX, sel); k = w / h
+        def grown(v): n, b = v.rsplit(' ', 1); return n + ' ' + ','.join(str(round(int(x) * k)) for x in b.split(','))
+        bad = [b + ' -> ' + grown(a).split(' ')[-1] for b, a in zip(before, turned) if any(abs(int(x) - int(y)) > 3 for x, y in zip(b.split(' ')[-1].split(','), grown(a).split(' ')[-1].split(',')))]
+        page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(3500)
+        if bad: return f'leaving {name} (iPadOS\'s upright snapshot turn), the page did not keep its sideways layout shrunk to fit: ' + '; '.join(bad)
+        if page.evaluate("document.documentElement.classList.contains('shpn-turn')"): return f'{name} stayed shrunk after the snapshot turn'
+
+
+@guard('ipad')
+def stale_upright_height_does_not_stretch_fast_pitch(page):
+    """Ethan's iPad Pro 13" screen recording, Dec 12 2026 (v12.12.14): back on Fast Pitch's tiles from another app, the page showed
+    stretched taller (tiles running off the bottom, the footer gone) for ~0.4 s and then snapped back. For a moment after the return
+    WebKit's 100dvh / 100lvh still held the upright height (1344) from iPadOS's snapshot turn, and a fit grew the stage to it. WebKit
+    can't make its own units stale here, so the probes Fast Pitch measures them with report the upright height instead."""
+    vw = page.viewport_size; w, h = vw['width'], vw['height']
+    page.add_init_script("""(() => { Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+      Object.defineProperty(screen, 'width', { get: () => %d }); Object.defineProperty(screen, 'height', { get: () => %d });
+      window.__stale = 0; const g = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { const r = g.call(this);
+        if (__stale && (this.id === 'safeProbe' || this.id === 'safeProbeL')) return new DOMRect(r.x, r.y, r.width, __stale); return r; }; })()""" % (min(w, h), max(w, h)))
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_function("document.readyState === 'complete'", timeout=60000); page.wait_for_timeout(3500)
+    box = "(() => { const s = document.querySelector('#stage'); return s.style.width + '/' + s.style.height + ' ' + Math.round(s.getBoundingClientRect().bottom); })()"
+    before = page.evaluate(box)
+    page.evaluate("() => { __stale = %d; dispatchEvent(new Event('resize')); }" % (max(w, h) - 32)); page.wait_for_timeout(400)
+    stale = page.evaluate(box)
+    page.evaluate("() => { __stale = 0; dispatchEvent(new Event('resize')); }"); page.wait_for_timeout(400)
+    if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
@@ -1031,6 +1292,41 @@ def coming_back_loads_the_new_version(page):
     return None
 
 
+@guard('ipad')
+def an_expired_sign_in_ticket_is_renewed_not_an_error(page):
+    """2026-12-12 (crash reports #38, #34): an iPad woke after 45 minutes and the Dashboard's next server call went out with a sign-in
+    ticket the server had already expired ("Unhandled: JWT expired"). This happens when the renewal right after waking fails on a
+    network that is not back yet, so the old ticket is sent. The app must renew the ticket and try once more, quietly."""
+    sb = 'https://clnfoxrdymusstlmiepi.supabase.co/'
+    seen = {'refresh': 0}
+    def server(route):
+        r = route.request; u = r.url; auth = r.headers.get('authorization', '')
+        if '/auth/v1/token' in u:
+            seen['refresh'] += 1
+            return route.fulfill(status=200, content_type='application/json',
+                                 body='{"access_token":"NEW","refresh_token":"R2","expires_in":3600,"user":{"id":"u1"}}')
+        if auth == 'Bearer OLD':
+            return route.fulfill(status=401, content_type='application/json', body='{"code":"PGRST303","message":"JWT expired"}')
+        if '/rest/v1/profiles' in u or '/rest/v1/people' in u:
+            return route.fulfill(status=200, content_type='application/json',
+                                 body='[{"id":"u1","name":"Test Rep","email":"t@vivint.com","role":"rep","division":"puma"}]')
+        return route.fulfill(status=200, content_type='application/json', body='[]')
+    page.route(sb + '**', server)
+    page.route(sweep.BASE + '__jwt.html', lambda r: r.fulfill(status=200, content_type='text/html',
+               body='<!doctype html><script src="connect/poc/shp-data.js"></script>'))
+    page.goto(sweep.BASE + '__jwt.html'); page.wait_for_timeout(300)
+    # the ticket this device holds still looks good for 30 minutes, but the server says it ran out (a phone's sleep, a wrong clock)
+    page.evaluate("() => localStorage.setItem('shpd_sb', JSON.stringify({ at: 'OLD', rt: 'R1', exp: Date.now() + 1800e3, uid: 'u1' }))")
+    r = page.evaluate("""async () => { const D = window.SHPData, out = {};
+        try { const m = await D.session(); out.me = !!m; } catch (e) { out.me = 'threw ' + e.message; }
+        try { await D.announcements(); out.ann = 'ok'; } catch (e) { out.ann = e.message; }
+        return out; }""")
+    if r['me'] is not True: return 'signing back in after an expired ticket lost the account (%s)' % r['me']
+    if r['ann'] != 'ok': return 'a server call after an expired ticket failed: ' + str(r['ann'])
+    if seen['refresh'] != 1: return 'the ticket was renewed %d times (expected once)' % seen['refresh']
+    return None
+
+
 @guard('iphone iphone-landscape')
 def birdseye_button_is_fully_on_screen_on_iphones(page):
     """2026-12-12: on an iPhone held sideways the Bird's-eye view button sat above the right end of the section menu, which runs
@@ -1071,6 +1367,151 @@ def duo_recruit_star_stays_under_guide(page):
     return None
 
 
+@guard('ipad')
+def profile_photos_download_only_once(page):
+    """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
+    announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
+    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos."""
+    import json
+    sw = (sweep.ROOT / 'sw.js').read_text()
+    if 'ann-files' not in sw or 'annPhoto' not in sw: return 'sw.js no longer keeps announcement photos (ann-files) on the device'
+    me, ot, ph = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'data:image/jpeg;base64,' + 'A' * 4000
+    log = []
+    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123'}
+    def fake(r):
+        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        if '/rest/v1/profiles' in u:
+            if 'select=*' in u: return r.fulfill(status=400, headers=hd, content_type='application/json', body='{"message":"the list asked for every column (photos too)"}')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([dict(row(me, 'Test Rep'), email='t@vivint.com', apps={}, watch=[])]))
+        if '/rest/v1/people_avatars' in u:
+            ids = u.split('id=in.(')[1].split(')')[0].split(',')
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': i, 'avatar': ph, 'avatar_v': 'abc123abc123'} for i in ids]))
+        if '/rest/v1/people' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([row(me, 'Test Rep'), row(ot, 'Other Person')]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(800)
+    page.evaluate("(me) => { localStorage.setItem('shpd_sb', JSON.stringify({ at: 'x', rt: 'y', uid: me, exp: Date.now() + 36e5 })); }", me)
+    for i in (1, 2):
+        del log[:]; page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(5000)
+        av = page.evaluate("() => window.SHPData ? SHPData.allPeople().then(l => l.map(p => (p.av || '').length)) : null")
+        lists = sum(1 for u in log if '/rest/v1/people?' in u); photos = sum(1 for u in log if 'people_avatars' in u)
+        if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
+        if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
+        if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
+    return None
+
+
+@guard('ipad')
+def view_as_preview_reaches_the_apps(page):
+    """Dec 12 2026: Ethan used View as Rep + In the division Puma from Account settings over Fast Recruit and still saw the Evolution-only
+    Recruiter calculator. The preview only wrote shpd_viewas / shpd_viewdiv and the app reloaded with the old shp_gate (owner, Evolution).
+    Picking a preview must rewrite shp_gate at once (role, division, Permissions switches), so the reloaded app follows it."""
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    g = page.evaluate("() => { if (!window.SHPData || !SHPData.me()) return null; SHPData.viewAs('rep'); SHPData.viewDiv('puma'); return JSON.parse(localStorage.getItem('shp_gate') || 'null'); }")
+    if not g: return 'the artifact owner did not sign in'
+    if g.get('role') != 'rep' or g.get('div') != 'puma': return 'View as Rep in Puma left shp_gate at %s / %s' % (g.get('role'), g.get('div'))
+    if (g.get('apps') or {}).get('rcalc') is not False: return 'View as a Puma rep did not turn the Evolution recruiter calculator off in shp_gate'
+    page.goto(sweep.BASE + 'recruit/index.html?art#override-calculator'); page.wait_for_timeout(4500)
+    if page.evaluate("() => document.documentElement.classList.contains('frrc')"): return 'Fast Recruit still shows the Recruiter calculator to a previewed Puma rep'
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    g = page.evaluate("() => { SHPData.viewAs('owner'); SHPData.viewDiv(null); return JSON.parse(localStorage.getItem('shp_gate') || 'null'); }")
+    if not g or g.get('role') != 'owner' or g.get('div') != 'evolution': return 'Back to me did not put shp_gate back (%s)' % g
+    return None
+
+
+@guard('ipad ipad-portrait iphone duo-up')
+def recruiter_override_only_for_evolution_admins_owners(page):
+    """Dec 12 2026: the 2027 Recruiter Override Pay Scale is for the Evolution division only. Fast Recruit's Override Calculator shows its
+    Recruiter tab (left on the toggle) and the 3 Year Plan its Recruiter override row only to Evolution reps, admins and owners
+    (shp_gate.div / role, html.frrc; Admin > Permissions switch shp_gate.apps.rcalc wins when it is set). The recruiter override comes out of the MGMT group override: at 300 downline FP+, 125 personal
+    FP+ and a $100 MGMT override it is $12,000, and every number stays inside its tile.
+    Ethan removed the "Paid from MGMT pool" row (Dec 12 2026): it must not come back."""
+    def open_as(gate, where):
+        page.goto(sweep.BASE + 'recruit/proto.json')   # (off the app first: leaving Fast Recruit saves its place, and it would reopen there)
+        page.evaluate("(g) => { localStorage.setItem('shp_gate', g); localStorage.removeItem('fr_lastpos'); sessionStorage.clear(); }", gate)
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + where); page.wait_for_timeout(4500)
+    js = """(sid) => { const s = document.querySelector(sid); if (!s) return null; const vis = e => !!e && e.getClientRects().length > 0;
+      const t = [...s.querySelectorAll('button')].find(b => b.textContent.trim() === 'Recruiter'), row = s.querySelector('[data-name="Recruiter override row"]');
+      let out = 0; s.querySelectorAll('[data-name="Glass card"]').forEach(c => { const cb = c.getBoundingClientRect(); if (!cb.height) return;
+        c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > cb.bottom + 2) out = (e.textContent || e.tagName).trim().slice(0, 40) + ' ' + Math.round(r.bottom - cb.bottom) + 'px'; }); });
+      return { tab: vis(t), row: vis(row), out, txt: s.innerText.replace(/\\s+/g, ' ') }; }"""
+    for gate, ok in (('{"u":"t","role":"rep","div":"puma"}', False), ('{"u":"t","role":"manager","div":"triumph"}', False),
+                     ('{"u":"t","role":"rep","div":"evolution"}', True), ('{"u":"t","role":"admin","div":"puma"}', True), ('{"u":"t","role":"owner"}', True),
+                     ('{"u":"t","role":"rep","div":"evolution","apps":{"rcalc":false}}', False), ('{"u":"t","role":"rep","div":"puma","apps":{"rcalc":true}}', True)):   # (Admin > Permissions switch rcalc wins)
+        open_as(gate, 'override-calculator'); r = page.evaluate(js, '#sec-override-calculator')
+        if not r: return 'the Override Calculator did not open'
+        if r['tab'] != ok: return 'the Recruiter tab is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the Recruiter tiles for %s (%s)' % (gate, r['out'])   # (MGMT view: Duo upright had a 2px overhang before this)
+        if ok and '$12,000' not in r['txt']: return 'the recruiter override at 300 FP+ / 125 personal is not $12,000'
+        if ok and 'mgmt pool' in r['txt'].lower(): return 'the Paid from MGMT pool row is back on the Recruiter calculator (Ethan had it removed)'
+        open_as(gate, '3-year-plan'); r = page.evaluate(js, '#sec-three-year-plan')
+        if not r or not page.evaluate("() => !!document.querySelector('#sec-three-year-plan [data-name=\"Plan year\"]')"): return 'the 3 Year Plan did not open'
+        if r['row'] != ok: return 'the 3 Year Plan Recruiter override row is %s for %s' % ('missing' if ok else 'shown', gate)
+        if ok and r['out']: return 'something sticks out of the 3 Year Plan tile for %s (%s)' % (gate, r['out'])
+    return None
+
+
+@guard('ipad')
+def forum_opens(page):
+    """Dec 13 2026: the Forum would not open for anyone. Permissions step 3 added SHPData.forumPost() (may this person post?) with the
+    same name as forumPost(a) (make a post); the second one won, so opening the Forum called it with nothing and threw. Opening the
+    Forum must show it, and the permission check must not share a name with another SHPData function."""
+    import re
+    src = (sweep.ROOT / 'connect/poc/shp-data.js').read_text()
+    names = re.findall(r'^    (\w+): function', src, re.M)
+    dup = sorted({n for n in names if names.count(n) > 1 and n.startswith('forum')})
+    if dup: return 'SHPData has two functions named %s' % ', '.join(dup)
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    ok = page.evaluate("() => { if (!window.SHPData || !SHPData.me() || !window.shpcForum) return 'not ready'; try { shpcForum.open(); } catch (e) { return 'threw: ' + e.message; } return !!document.querySelector('.fm.on'); }")
+    if ok is not True: return 'the Forum did not open (%s)' % (ok if ok is not False else 'no .fm.on') + (' ' + errs[0] if errs else '')
+    return None
+
+
+@guard('ipad')
+def tools_follow_permissions(page):
+    """Dec 13 2026: Ethan asked to open every Tool to check Permissions. With View as Rep every switched-off Tool still showed and
+    opened: the Rank / App power split (v12.12.36) kept the owner's power under View as, so no rule applied. Each Tool must open with
+    its switch on, and with it off for Reps be gone from the side bar and refuse to open; the switches inside Tools must follow too."""
+    T = {'con': 'calls', 'cal': 'cal', 'forum': 'forum', 'doors': 'doors'}   # (the Recorder was removed, PR 227)
+    vis = "() => ({ forum: !!document.querySelector('.fm.on'), calls: !!document.querySelector('.mc.on'), cal: !!document.querySelector('.wov.on[data-k=\"cal\"]'), doors: !!document.querySelector('.wov.on[data-k=\"doors\"]') })"
+    page.goto(sweep.BASE + 'recruit/proto.json'); page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_order', JSON.stringify({ railoff: [] })); localStorage.setItem('shpc_rail', '1'); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    for ra, k in T.items():
+        b = page.locator('.shpn-rail .shpn-ra[data-ra="%s"]' % ra).first
+        if not b.count(): return 'the %s button is missing from the owner\'s side bar' % k
+        b.click(); page.wait_for_timeout(1300)
+        if not page.evaluate(vis)[k]: return 'the %s Tool did not open from the side bar' % k
+        b.click(); page.wait_for_timeout(900)
+    page.evaluate("async (T) => { for (const k of T) await SHPData.setPerm(k, 'role:rep', false); await SHPData.setPerm('fmpost', 'role:rep', false); await SHPData.setPerm('caladd', 'role:rep', false); SHPData.viewAs('rep'); }", list(T.values()))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    left = page.evaluate("(T) => [...document.querySelectorAll('.shpn-rail .shpn-ra[data-ra]')].map(x => x.dataset.ra).filter(k => T.includes(k))", list(T.keys()))
+    if left: return 'View as Rep with every Tool off still shows %s on the side bar' % ', '.join(left)
+    opened = page.evaluate("async () => { const r = []; const t = { forum: () => shpcForum.open(), calls: () => shpcContacts.open(), cal: () => shpcPage.open('cal'), doors: () => shpcDoors.open() };"
+                           " for (const k in t) { try { t[k](); } catch (e) {} await new Promise(s => setTimeout(s, 800)); if ((" + vis + ")()[k]) r.push(k); } return r; }")
+    if opened: return 'switched-off Tools still opened for a Rep: %s' % ', '.join(opened)
+    inner = page.evaluate("() => ({ fmpost: SHPData.forumCanPost(), fmdel: SHPData.forumDel(), annpost: !!window.shpcNewAnn, caladd: !document.documentElement.classList.contains('shp-nocaladd') })")
+    on = [k for k, v in inner.items() if v]
+    page.evaluate("async (T) => { for (const k of T.concat(['fmpost', 'caladd'])) await SHPData.setPerm(k, 'role:rep', null); SHPData.viewAs('owner'); }", list(T.values()))
+    if on: return 'switches inside Tools did not follow Permissions for a Rep: %s still on' % ', '.join(on)
+    return None
+
+
+@guard('ipad ipad-portrait')
+def dashboard_button_closes_resources(page):
+    """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
+    the Dashboard. A tap on it must close Resources (connect/resources.js, nav/shpnav.js appHome)."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcRes.open(); }"); page.wait_for_timeout(900)
+    if not page.evaluate("() => !!document.querySelector('.rsx.on')"): return 'Resources did not open'
+    if not page.evaluate("() => !!document.querySelector('.shpn-rail .shpn-rhome')"): return 'no Dashboard button on the side bar'
+    page.evaluate("() => document.querySelector('.shpn-rail .shpn-rhome').click()"); page.wait_for_timeout(900)
+    return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
@@ -1081,6 +1522,9 @@ def main():
         for name, sizes, f in GUARDS:
             if a.match.lower() not in name.lower(): continue
             for s in sizes:
+                # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
+                # a fresh browser every 40 checks; every check still runs exactly as before
+                if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
                 ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1

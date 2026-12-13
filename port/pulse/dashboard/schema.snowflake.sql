@@ -32,7 +32,7 @@ CREATE HYBRID TABLE IF NOT EXISTS profiles (
 -- Titles not listed count as 'rep'. Admin and owner are never given by title (only by an owner, in role_override).
 CREATE HYBRID TABLE IF NOT EXISTS role_map (
   vivint_title VARCHAR(200) PRIMARY KEY,
-  role         VARCHAR(10) NOT NULL                     -- rep | manager | regional | partner
+  role         VARCHAR(10) NOT NULL                     -- rep | manager | director | srmanager | regional | srregional | partner
 );
 
 CREATE HYBRID TABLE IF NOT EXISTS announcements (
@@ -196,6 +196,17 @@ CREATE HYBRID TABLE IF NOT EXISTS forum_reports (
   status      VARCHAR(10) NOT NULL DEFAULT 'open',      -- open removed dismissed
   handled_by  VARCHAR(64),
   handled_at  TIMESTAMP_TZ
+);
+
+-- Permissions (Admin > Permissions, DATA_CONTRACT.md section 9): one row per switch an owner moved off its default (on).
+-- Everyone reads role:/div: rows and their own user: row (admins and owners all); only owners write (enforce in the service).
+CREATE TABLE IF NOT EXISTS perm_rules (
+  feature     VARCHAR(24) NOT NULL,                     -- pitch recruit pulse book cal calls forum doors rec ann fp3d fppv fpbe fmdel ...
+  scope       VARCHAR(80) NOT NULL,                     -- role:<role>, div:<division> or user:<person id> (that person alone)
+  allowed     BOOLEAN NOT NULL,
+  updated_at  TIMESTAMP_TZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  updated_by  VARCHAR(64),
+  PRIMARY KEY (feature, scope)
 );
 
 -- The founding owner (fill in the id Pulse gives Ethan's sign-in):

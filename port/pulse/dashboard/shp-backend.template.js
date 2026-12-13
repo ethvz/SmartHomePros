@@ -43,7 +43,8 @@
        Resolve null only if this person must not use the Dashboard at all. A row with disabled=true is shown "removed". */
     restore: function () { return call('restore'); },
     /* rows(): admins and owners get every profiles row (all columns); everyone else gets the people view:
-       [{ id, name, division, role, disabled, last_seen, avatar, created_at }] ordered by name */
+       [{ id, name, division, role, disabled, last_seen, avatar, created_at, reports_to, apps }] ordered by name
+       (apps only for people in the caller's organization, else null) */
     rows: function () { return call('rows'); },
     /* update(id, patch): change one profile; resolve the updated row. patch keys can be: name, phone, badge, avatar,
        watch, role, apps, disabled. Server rules (enforce them, silently keeping the old value when not allowed):
@@ -53,6 +54,9 @@
          records in Pulse (DATA_CONTRACT.md, "Roles and divisions come from Vivint"); division is never written from here;
        - email, created_at, last_seen are never written from here. Reject 'Not allowed' if the row is not theirs and they are not an owner. */
     update: function (id, patch) { return call('update', { id: id, patch: patch }); },
+    /* setApps(id, apps): a leader (for their organization) or an admin turns apps and Tools on or off; resolve the new apps
+       object. Rules in DATA_CONTRACT.md ("setApps"); reject 'Not allowed' otherwise */
+    setApps: function (id, apps) { return call('setApps', { id: id, apps: apps }); },
     signOut: function () { return Promise.resolve(); },   /* Pulse owns sign-out */
 
     /* not used inside Pulse (sign-in is Pulse's): keep these exactly as they are */
@@ -82,10 +86,18 @@
     /* cals(): cal_events rows, oldest created first. Read rule: hides is set, or divs = [], or divs contains their
        division, or admin/owner. */
     cals: function () { return call('cals'); },
-    /* calPost(a): a = { title, kind, s, e, st, et, divs, hides }; admin/owner only; resolve the new row */
+    /* calPost(a): a = { title, kind, s, e, st, et, divs, hides, org }; admin/owner anything, a leader only org = themselves; resolve the new row */
     calPost: function (a) { return call('calPost', { a: a }); },
-    /* calDel(id): admin/owner only */
+    /* calDel(id): admin/owner any row, a leader the org rows they added */
     calDel: function (id) { return call('calDel', { id: id }); },
+    /* calKey(): the person's private calendar feed key, or null (no organization events in the feed) */
+    calKey: function () { return Promise.resolve(null); },
+
+    /* ---------------- 9. permissions (Admin > Permissions, DATA_CONTRACT.md section 9) ---------------- */
+    /* perms(): perm_rules rows { feature, scope, allowed, updated_at, updated_by }: every role:/div: row, and user:<id> rows only the person's own (admins and owners: all) */
+    perms: function () { return call('perms'); },
+    /* permSet(feature, scope, on): true/false upserts, null deletes; owners only (server-enforced) */
+    permSet: function (f, scope, on) { return call('permSet', { feature: f, scope: scope, on: on }); },
 
     /* ---------------- 4. social media library (Phase 3c) ---------------- */
     socs: function () { return call('socs'); },                        /* social_posts rows, newest first, max 300; everyone reads */

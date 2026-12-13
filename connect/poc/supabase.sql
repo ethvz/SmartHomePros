@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   name text not null default '',
   phone text not null default '',
   division text not null default 'evolution' check (division in ('evolution','puma','coalition','triumph','corporate')),
-  role text not null default 'rep' check (role in ('rep','manager','regional','partner','admin','owner')),
+  role text not null default 'rep' check (role in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner')),
   apps jsonb not null default '{"pitch":true,"recruit":true,"pulse":true,"book":true}',
   disabled boolean not null default false,
   watch jsonb not null default '[]',
@@ -22,10 +22,10 @@ alter table public.profiles add column if not exists promoted boolean not null d
 alter table public.profiles alter column role set default 'rep';
 alter table public.profiles drop constraint if exists profiles_role_check;
 do $$ begin if to_regclass('public.profiles') is not null and exists (select 1 from pg_trigger where tgname = 'shp_guard') then
-  alter table public.profiles disable trigger shp_guard; update public.profiles set role = 'rep' where role not in ('rep','manager','regional','partner','admin','owner'); alter table public.profiles enable trigger shp_guard;
-else update public.profiles set role = 'rep' where role not in ('rep','manager','regional','partner','admin','owner'); end if; end $$;
-alter table public.profiles add constraint profiles_role_check check (role in ('rep','manager','regional','partner','admin','owner'));
--- role tiers (2026-12-12): Rep < Manager < Regional < Partner < Admin < Owner. Regional and Partner lead like a Manager.
+  alter table public.profiles disable trigger shp_guard; update public.profiles set role = 'rep' where role not in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'); alter table public.profiles enable trigger shp_guard;
+else update public.profiles set role = 'rep' where role not in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'); end if; end $$;
+alter table public.profiles add constraint profiles_role_check check (role in ('rep','manager','director','srmanager','regional','srregional','partner','admin','owner'));
+-- role tiers (2026-12-12): Rep < Manager < Area Director < Sr Manager < Regional < Sr Regional < Partner < Admin < Owner. Every level from Manager up leads like a Manager.
 -- reports_to = who this person reports to (set by an owner in Admin > People in the beta; from Vivint's records in the Snowflake
 -- app). A leader's downline is everyone under them at every level (shp_in_downline, further down).
 alter table public.profiles add column if not exists reports_to uuid references public.profiles(id) on delete set null;
@@ -37,6 +37,58 @@ create or replace function public.my_role() returns text language sql stable sec
 $$ select role from public.profiles where id = auth.uid() and not disabled $$;
 create or replace function public.my_division() returns text language sql stable security definer set search_path = public as
 $$ select division from public.profiles where id = auth.uid() and not disabled $$;
+
+-- ---------- role tiers: the reporting tree (2026-12-12) ----------
+-- seniority as a number: rep 0, manager 1 (MGMT Group Leader), area director 2 (the group leader who runs the office),
+-- sr manager 3, regional 4, sr regional 5, partner 6, admin 7, owner 8
+-- (the levels above Manager are earned: not every organization has each one, so a Manager may report straight to a Regional)
+create or replace function public.role_rank(r text) returns int language sql immutable as
+$$ select case r when 'rep' then 0 when 'manager' then 1 when 'director' then 2 when 'srmanager' then 3 when 'regional' then 4 when 'srregional' then 5 when 'partner' then 6 when 'admin' then 7 when 'owner' then 8 end $$;
+-- is `target` somewhere under `boss` in the reporting tree? (walks up from target; at most 25 levels, so a bad loop can't hang)
+create or replace function public.shp_under(boss uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  with recursive up(id, depth) as (
+    select reports_to, 1 from public.profiles where id = target
+    union all
+    select p.reports_to, up.depth + 1 from public.profiles p join up on p.id = up.id where up.depth < 25 and p.reports_to is not null)
+  select boss is not null and target is not null and boss <> target and exists (select 1 from up where id = boss) $$;
+revoke all on function public.shp_under(uuid, uuid) from public, anon;
+grant execute on function public.shp_under(uuid, uuid) to authenticated;
+-- is `target` in the signed-in person's downline?
+create or replace function public.shp_in_downline(target uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select public.my_role() is not null and public.shp_under(auth.uid(), target) $$;
+revoke all on function public.shp_in_downline(uuid) from public, anon;
+grant execute on function public.shp_in_downline(uuid) to authenticated;
+
+-- who a leader looks after (step 2, 2026-12-12): their whole organization, every level under them (not just direct reports).
+-- Day one, before anyone reports to them, a leader keeps the old view: their division. Admins and owners see everyone.
+-- everyone under the signed-in person, at every level (walks down; at most 25 levels, so a bad loop can't hang)
+create or replace function public.shp_my_downline() returns setof uuid language sql stable security definer set search_path = public as $$
+  with recursive d(id, depth) as (
+    select id, 1 from public.profiles where reports_to = auth.uid()
+    union
+    select p.id, d.depth + 1 from public.profiles p join d on p.reports_to = d.id where d.depth < 25)
+  select distinct id from d where id is distinct from auth.uid() $$;
+revoke all on function public.shp_my_downline() from public, anon;
+grant execute on function public.shp_my_downline() to authenticated;
+-- everyone whose numbers the signed-in person may see (Insights, Shareable stats): themselves, plus admins and owners everyone,
+-- leaders their organization (or, while nobody reports to them yet, their division)
+create or replace function public.shp_seen_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  with me as (select public.my_role() as role, public.my_division() as div,
+                     exists (select 1 from public.profiles c where c.reports_to = auth.uid()) as has_org)
+  select p.id from public.profiles p, me where me.role in ('admin','owner')
+  union select auth.uid() from me where me.role is not null
+  union select x from public.shp_my_downline() x, me where me.role in ('manager','director','srmanager','regional','srregional','partner') and me.has_org
+  union select p.id from public.profiles p, me where me.role in ('manager','director','srmanager','regional','srregional','partner') and not me.has_org and p.division = me.div $$;
+revoke all on function public.shp_seen_ids() from public, anon;
+grant execute on function public.shp_seen_ids() to authenticated;
+-- may the signed-in person turn apps and Tools on or off for `target`? (owners: anyone, through the table as before)
+-- admins: anyone below admin; leaders: anyone in their organization below admin. Never their own. Role, Reports to and
+-- Remove access stay with owners.
+create or replace function public.shp_can_apps(target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(target is not null and target <> auth.uid() and exists (select 1 from public.profiles t where t.id = target and t.role not in ('admin','owner')
+    and (public.my_role() = 'admin' or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and public.shp_under(auth.uid(), target)))), false) $$;
+revoke all on function public.shp_can_apps(uuid) from public, anon;
+grant execute on function public.shp_can_apps(uuid) to authenticated;
 
 -- a new account gets its profile from the sign-up form: the owner's email becomes the owner, everyone else a Rep;
 -- Corporate sign-ups start with Fast Pitch only
@@ -84,8 +136,13 @@ create trigger shp_work_email before insert or update of email on auth.users for
 create or replace function public.shp_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(public.my_role(), '') <> 'owner' or new.id = auth.uid() then
-    new.role := old.role; new.apps := old.apps; new.disabled := old.disabled; new.reports_to := old.reports_to;
+    new.role := old.role; new.disabled := old.disabled;
+    -- an owner may set their own rank and who they report to (an owner can also be, say, an Area Director)
+    if coalesce(public.my_role(), '') <> 'owner' then new.rank := old.rank; new.reports_to := old.reports_to; end if;
+    if not public.shp_can_apps(new.id) then new.apps := old.apps; end if;
   end if;
+  -- a sales rank as the role is also the rank (an admin's or owner's rank is set on its own)
+  if new.role in ('rep','manager','director','srmanager','regional','srregional','partner') then new.rank := new.role; end if;
   -- no loops: nobody reports to someone who is already under them
   if new.reports_to is distinct from old.reports_to and new.reports_to is not null and public.shp_under(new.id, new.reports_to) then new.reports_to := old.reports_to; end if;
   -- the profile email only ever follows the sign-in email (shp_on_email)
@@ -102,6 +159,33 @@ begin
 end $$;
 drop trigger if exists shp_guard on public.profiles;
 create trigger shp_guard before update on public.profiles for each row execute function public.shp_guard();
+
+-- sales rank, kept apart from the app power (Ethan, 2026-12-12): Admin and Owner are app powers, not sales ranks. `role` stays
+-- what the app lets someone do (a sales rank, or admin / owner); `rank` is always their sales rank, so an owner or admin can also
+-- be, say, an Area Director with an organization under them. While role is a sales rank, rank follows it (shp_guard).
+alter table public.profiles add column if not exists rank text not null default 'rep';
+alter table public.profiles drop constraint if exists profiles_rank_check;
+alter table public.profiles add constraint profiles_rank_check check (rank in ('rep','manager','director','srmanager','regional','srregional','partner'));
+do $$ begin
+  if exists (select 1 from public.profiles where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role) then
+    alter table public.profiles disable trigger shp_guard;
+    update public.profiles set rank = role where role in ('rep','manager','director','srmanager','regional','srregional','partner') and rank is distinct from role;
+    alter table public.profiles enable trigger shp_guard;
+  end if; end $$;
+
+-- turn apps / Tools on or off for someone (leaders: their organization; admins: anyone below admin). Only the app and Tool
+-- keys change, never anything else on the row.
+create or replace function public.shp_set_apps(target uuid, p_apps jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare a jsonb;
+begin
+  if not public.shp_can_apps(target) then raise exception 'Not allowed' using errcode = '42501'; end if;
+  update public.profiles set apps = apps || coalesce((select jsonb_object_agg(key, value) from jsonb_each(coalesce(p_apps, '{}'::jsonb))
+      where key in ('home','pitch','recruit','pulse','book','cal','calls','forum','doors','rec') and jsonb_typeof(value) = 'boolean'), '{}'::jsonb)
+    where id = target returning apps into a;
+  return a;
+end $$;
+revoke all on function public.shp_set_apps(uuid, jsonb) from public, anon;
+grant execute on function public.shp_set_apps(uuid, jsonb) to authenticated;
 
 drop policy if exists "read profiles" on public.profiles;
 create policy "read profiles" on public.profiles for select to authenticated
@@ -138,14 +222,14 @@ create policy "read announcements" on public.announcements for select to authent
 drop policy if exists "post announcements" on public.announcements;
 create policy "post announcements" on public.announcements for insert to authenticated
   with check (author = auth.uid() and (public.my_role() in ('admin','owner')
-    or (public.my_role() in ('manager','regional','partner') and aud = 'division' and division = public.my_division())));
+    or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and aud = 'division' and division = public.my_division())));
 -- attachments (photos / files) on an announcement: [{ n: name, u: address, ty: type, sz: bytes }], files in the ann-files bucket
 alter table public.announcements add column if not exists files jsonb not null default '[]'::jsonb;
 insert into storage.buckets (id, name, public, file_size_limit) values ('ann-files', 'ann-files', true, 26214400)
   on conflict (id) do update set public = true, file_size_limit = 26214400;
 drop policy if exists "post announcement files" on storage.objects;
 create policy "post announcement files" on storage.objects for insert to authenticated
-  with check (bucket_id = 'ann-files' and public.my_role() in ('manager','regional','partner','admin','owner'));
+  with check (bucket_id = 'ann-files' and public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 drop policy if exists "delete announcements" on public.announcements;
 create policy "delete announcements" on public.announcements for delete to authenticated
   using (author = auth.uid() or public.my_role() in ('admin','owner'));
@@ -209,13 +293,13 @@ end $$;
 drop trigger if exists shp_usage_seen on public.usage;
 create trigger shp_usage_seen after insert on public.usage for each row execute function public.shp_usage_seen();
 
--- last 30 days, counted per person, day and app: admins and the owner see everyone, managers their division, others themselves
+-- last 30 days, counted per person, day and app: admins and the owner see everyone, leaders their organization, others themselves
 create or replace function public.usage_summary() returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('u', x.user_id, 'd', x.day, 'a', x.a, 'n', x.n)), '[]'::jsonb) from (
     select u.user_id, (u.t at time zone 'America/Denver')::date as day, u.a, count(*)::int as n
     from public.usage u join public.profiles p on p.id = u.user_id
     where u.t > now() - interval '31 days'
-      and (public.my_role() in ('admin','owner') or (public.my_role() in ('manager','regional','partner') and p.division = public.my_division()) or u.user_id = auth.uid())
+      and u.user_id in (select public.shp_seen_ids())
     group by 1, 2, 3) x $$;
 revoke all on function public.usage_summary() from anon;
 grant execute on function public.usage_summary() to authenticated;
@@ -272,12 +356,12 @@ end $$;
 revoke all on function public.shp_track(jsonb, text) from public, anon;
 grant execute on function public.shp_track(jsonb, text) to authenticated;
 
--- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, managers their division,
+-- the Admin page's Insights for the last p_days days (1 = today): admins and owners see everyone, leaders their organization,
 -- everyone else only themselves. Per person: time today, this week (from Monday) and all time.
 create or replace function public.shp_insights(p_days int default 7) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
   v as (select u.* from public.usage_daily u join public.profiles p on p.id = u.user_id, me
-        where me.role is not null and (me.role in ('admin','owner') or (me.role in ('manager','regional','partner') and p.division = me.div) or u.user_id = auth.uid())),
+        where me.role is not null and u.user_id in (select public.shp_seen_ids())),
   r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)))
   select jsonb_build_object(
     'users', (select coalesce(jsonb_agg(x), '[]') from (select v.user_id as u,
@@ -366,11 +450,11 @@ revoke all on public.social_shares from anon;
 drop policy if exists "log shares" on public.social_shares;
 create policy "log shares" on public.social_shares for insert to authenticated with check (user_id = auth.uid() and public.my_role() is not null);
 grant insert on public.social_shares to authenticated;
--- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, managers: their division)
+-- per post for the last p_days days: shares, saves, copies, and who (admins and owners: everyone, leaders: their organization)
 create or replace function public.shp_social_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select public.my_role() as role, public.my_division() as div),
   s as (select x.*, p.name from public.social_shares x join public.profiles p on p.id = x.user_id, me
-        where me.role in ('manager','regional','partner','admin','owner') and (me.role in ('admin','owner') or p.division = me.div)
+        where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and x.user_id in (select public.shp_seen_ids())
           and x.at > now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))))
   select coalesce(jsonb_agg(y order by y.shares desc, y.total desc), '[]'::jsonb) from (
     select s.k, max(s.lib) as lib, max(s.th) as th, max(s.cap) as cap, count(*) filter (where act = 'share') as shares,
@@ -385,11 +469,20 @@ grant execute on function public.shp_social_stats(int) to authenticated;
 alter table public.profiles add column if not exists avatar text not null default '';
 alter table public.profiles drop constraint if exists profiles_avatar_len;
 alter table public.profiles add constraint profiles_avatar_len check (length(avatar) < 150000);   -- a small square JPEG (data URL)
-create or replace view public.people as
-  select id, name, division, role, disabled, last_seen, avatar, created_at, reports_to from public.profiles
+-- lists carry only a short fingerprint of each photo (avatar_v); the app downloads a photo (people_avatars) only when its fingerprint
+-- is new to that device, and keeps it (Dec 2026: the photos inside every people list were most of the project's download use)
+alter table public.profiles add column if not exists avatar_v text generated always as (case when avatar = '' then '' else left(md5(avatar), 12) end) stored;
+drop view if exists public.people;   -- (a view can't swap a column: avatar -> avatar_v)
+create view public.people as
+  select id, name, division, role, disabled, last_seen, avatar_v, created_at, reports_to,
+    case when public.my_role() in ('admin','owner') or id in (select public.shp_my_downline()) then apps end as apps, rank from public.profiles
   where public.my_role() is not null;
 revoke all on public.people from anon;
 grant select on public.people to authenticated;
+create or replace view public.people_avatars as
+  select id, avatar, avatar_v from public.profiles where public.my_role() is not null;
+revoke all on public.people_avatars from anon;
+grant select on public.people_avatars to authenticated;
 -- the profile email follows the sign-in email when someone changes it
 create or replace function public.shp_on_email() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -594,6 +687,7 @@ create policy "read forum posts" on public.forum_posts for select to authenticat
 drop policy if exists "add forum posts" on public.forum_posts;
 create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null);
 drop policy if exists "delete forum posts" on public.forum_posts;
+-- (Forum and announcement write rules are set again at the end of this file: Permissions, part 2)
 create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.my_role() in ('admin','owner'));
 drop policy if exists "read forum comments" on public.forum_comments;
 create policy "read forum comments" on public.forum_comments for select to authenticated using (public.my_role() is not null);
@@ -607,10 +701,10 @@ create policy "own forum votes" on public.forum_votes for all to authenticated u
 drop policy if exists "read forum votes" on public.forum_votes;
 create policy "read forum votes" on public.forum_votes for select to authenticated using (public.my_role() in ('admin','owner'));
 drop policy if exists "managers read forum reports" on public.forum_reports;
-create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','regional','partner','admin','owner'));
+create policy "managers read forum reports" on public.forum_reports for select to authenticated using (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 drop policy if exists "managers settle forum reports" on public.forum_reports;
 create policy "managers settle forum reports" on public.forum_reports for update to authenticated
-  using (public.my_role() in ('manager','regional','partner','admin','owner')) with check (public.my_role() in ('manager','regional','partner','admin','owner'));
+  using (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner')) with check (public.my_role() in ('manager','director','srmanager','regional','srregional','partner','admin','owner'));
 
 -- new posts and comments: start at zero, a daily limit, and a reply to a reply hangs under the same first comment
 create or replace function public.forum_guard() returns trigger language plpgsql security definer set search_path = public as $$
@@ -739,20 +833,13 @@ language sql stable security definer set search_path = public as $$
     union all
     select 'report', r.created_at, r.reporter, r.post, coalesce(p.title, ''), left(r.snap, 160), 1
       from public.forum_reports r left join public.forum_posts p on p.id = r.post, me, since
-      where me.role in ('manager','regional','partner','admin','owner') and r.status = 'open' and r.reporter is distinct from me.id and r.created_at > since.t
+      where me.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner') and r.status = 'open' and r.reporter is distinct from me.id and r.created_at > since.t
   ) x (kind, at, actor, post, title, snip, n) order by at desc limit 150;
 $$;
 revoke all on function public.shp_forum_activity() from public, anon;
 grant execute on function public.shp_forum_activity() to authenticated;
 
--- the public calendar feed (Supabase function shp-ics, "Add to my calendar"): only the calendar's own fields, no authors
-create or replace function public.shp_cal_feed()
-returns table (id bigint, title text, kind text, s date, e date, st text, et text, divs jsonb, hides text)
-language sql stable security definer set search_path = public as $$
-  select id, title, kind, s, e, st, et, divs, hides from public.cal_events order by id limit 5000
-$$;
-revoke all on function public.shp_cal_feed() from public;
-grant execute on function public.shp_cal_feed() to anon, authenticated;
+-- the public calendar feed (Supabase function shp-ics, "Add to my calendar"): public.shp_cal_feed(p_key), in role tiers step 3 below
 
 -- ---------- personal contacts (Contacts > Customers / Prospects / Recruits; connect/contacts.js) ----------
 -- Each rep's own contacts. Only the rep who made a row can read or change it: managers, admins and owners can't see them.
@@ -816,30 +903,13 @@ create policy "own location" on public.rep_locations for all to authenticated
 -- (security definer: a manager can't read other people's profiles directly)
 create or replace function public.shp_leads(target uuid) returns boolean language sql stable security definer set search_path = public as
 $$ select coalesce(public.my_role() in ('admin','owner'), false)
-     or (public.my_role() in ('manager','regional','partner') and exists (select 1 from public.profiles p where p.id = target and p.role = 'rep' and not p.disabled and p.division = public.my_division())) $$;
+     or (public.my_role() in ('manager','director','srmanager','regional','srregional','partner') and target <> auth.uid() and exists (select 1 from public.profiles p where p.id = target and not p.disabled
+       and (public.shp_under(auth.uid(), target)
+         or (p.role = 'rep' and p.division = public.my_division() and not exists (select 1 from public.profiles c where c.reports_to = auth.uid()))))) $$;
 revoke all on function public.shp_leads(uuid) from public, anon;
 grant execute on function public.shp_leads(uuid) to authenticated;
 drop policy if exists "leaders read locations" on public.rep_locations;
 create policy "leaders read locations" on public.rep_locations for select to authenticated using (public.shp_leads(user_id));
-
--- ---------- role tiers: the reporting tree (2026-12-12) ----------
--- seniority as a number: rep 0, manager 1, regional 2, partner 3, admin 4, owner 5
-create or replace function public.role_rank(r text) returns int language sql immutable as
-$$ select case r when 'rep' then 0 when 'manager' then 1 when 'regional' then 2 when 'partner' then 3 when 'admin' then 4 when 'owner' then 5 end $$;
--- is `target` somewhere under `boss` in the reporting tree? (walks up from target; at most 25 levels, so a bad loop can't hang)
-create or replace function public.shp_under(boss uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
-  with recursive up(id, depth) as (
-    select reports_to, 1 from public.profiles where id = target
-    union all
-    select p.reports_to, up.depth + 1 from public.profiles p join up on p.id = up.id where up.depth < 25 and p.reports_to is not null)
-  select boss is not null and target is not null and boss <> target and exists (select 1 from up where id = boss) $$;
-revoke all on function public.shp_under(uuid, uuid) from public, anon;
-grant execute on function public.shp_under(uuid, uuid) to authenticated;
--- is `target` in the signed-in person's downline?
-create or replace function public.shp_in_downline(target uuid) returns boolean language sql stable security definer set search_path = public as
-$$ select public.my_role() is not null and public.shp_under(auth.uid(), target) $$;
-revoke all on function public.shp_in_downline(uuid) from public, anon;
-grant execute on function public.shp_in_downline(uuid) to authenticated;
 
 -- ---------- push notifications (Forum: on the lock screen even with the app closed; connect/push.js, supabase/functions/shp-push) ----------
 -- A device that turns notifications on saves its Web Push subscription here (one row per device, the newest sign-in on it owns it).
@@ -883,21 +953,26 @@ $$ delete from public.push_subs where endpoint = p_endpoint and user_id = auth.u
 revoke all on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) from public, anon;
 grant execute on function public.shp_push_save(text, text, text, text), public.shp_push_drop(text) to authenticated;
 
--- a Forum notification kind this person still wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off)
+-- a Forum notification kind this person wants (Settings > Forum notifications: shpc_fmn '{"up":0}' = upvotes off).
+-- New posts ('post') are opt-in (Ethan 2026-12-12): only '{"post":1}' turns them on; every other kind is on until set to 0.
 create or replace function public.shp_fmn_on(p_user uuid, p_kind text) returns boolean language plpgsql stable set search_path = public as $$
 declare s text;
 begin
   select v->'v'->>'shpc_fmn' into s from public.user_prefs where user_id = p_user and k = 'settings';
+  if p_kind = 'post' then
+    if s is null or s = '' then return false; end if;
+    return coalesce(s::jsonb ->> 'post', '') = '1';
+  end if;
   if s is null or s = '' then return true; end if;
   return coalesce(s::jsonb ->> p_kind, '') <> '0';
-exception when others then return true;
+exception when others then return p_kind <> 'post';
 end $$;
 -- may hear about it: has the Forum, not removed, wants this kind (reports: managers and up)
 create or replace function public.shp_push_ok(p_user uuid, p_kind text) returns boolean language sql stable set search_path = public as $$
   select exists (select 1 from public.profiles pr where pr.id = p_user and not pr.disabled and coalesce(pr.apps->>'forum', '') <> 'false'
-    and (p_kind <> 'report' or pr.role in ('manager','regional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
+    and (p_kind <> 'report' or pr.role in ('manager','director','srmanager','regional','srregional','partner','admin','owner'))) and public.shp_fmn_on(p_user, p_kind) $$;
 
--- who hears about one event, and what it says. p_t: 'c' comment, 'p' question, 'v' upvote (p_id = target, p_kind post|comment,
+-- who hears about one event, and what it says. p_t: 'c' comment, 'p' new post, 'v' upvote (p_id = target, p_kind post|comment,
 -- p_user = voter), 'r' report, 't' a test to p_user's own devices. Returns nothing a second time, or for anything older than 10 minutes.
 create or replace function public.shp_push_event(p_t text, p_id bigint, p_kind text default null, p_user uuid default null)
 returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
@@ -921,7 +996,7 @@ begin
     if a is null then return; end if;
     insert into public.push_sent (k) values ('p:' || p_id) on conflict do nothing; if not found then return; end if;
     select coalesce(nullif(name, ''), 'Someone') into who from public.profiles where id = a;
-    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New question from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object('title', 'New post from ' || who, 'body', pt, 'post', p_id, 'kind', 'post', 'tag', 'fm-p' || p_id)
       from public.push_subs s where s.kind = 'web' and s.user_id <> a and public.shp_push_ok(s.user_id, 'post');
   elsif p_t = 'v' and p_kind in ('post','comment') and p_user is not null then
     if not exists (select 1 from public.forum_votes v where v.user_id = p_user and v.kind = p_kind and v.target = p_id and v.v = 1) then return; end if;
@@ -988,3 +1063,382 @@ drop trigger if exists push_vote on public.forum_votes;
 create trigger push_vote after insert or update of v on public.forum_votes for each row execute function public.shp_push_fire();
 drop trigger if exists push_report on public.forum_reports;
 create trigger push_report after insert on public.forum_reports for each row execute function public.shp_push_fire();
+
+-- ---------- What's new on the lock screen: one summary a day at 7 AM (2026-12-12; connect/whatsnew.js, supabase/functions/shp-push) ----------
+-- Every 30 minutes the schedule below calls shp-push {t:'w'}; the function reads the live connect/whatsnew.js and asks
+-- shp_wn_digest who gets a summary now: people with push on a device, whose local time (the newest device's time zone, saved
+-- by the app; Mountain time until a device has sent one) is 7 AM, who haven't had one today, haven't turned it off (Settings >
+-- What's new: shpc_wnpush '0' in user_prefs 'settings'), and have entries they can see (lv = lowest role level, div = that division
+-- only, admins and up see all, the same rule as the app) that are newer than both the last one they read in the app (user_prefs
+-- 'wn_seen') and the newest one already sent (push_wn.last). At most the last 7 days. Nothing new = no push. Entries dated today wait for
+-- tomorrow's summary: the app's list shows them from then too (shp-poc.js wnList), so What's new changes once a day.
+alter table public.push_subs add column if not exists tz text not null default '' check (length(tz) <= 64);
+create table if not exists public.push_wn (user_id uuid primary key references public.profiles(id) on delete cascade, last text not null default '', day date, at timestamptz not null default now());
+alter table public.push_wn enable row level security;
+revoke all on public.push_wn from anon, authenticated;
+-- shp_push_save now also keeps the device's time zone (a name Postgres knows, else the one it had)
+drop function if exists public.shp_push_save(text, text, text, text);
+create or replace function public.shp_push_save(p_endpoint text, p_p256dh text, p_auth text, p_ua text default '', p_tz text default '')
+returns void language plpgsql security definer set search_path = public as $$
+declare z text := '';
+begin
+  if public.my_role() is null then raise exception 'Not signed in'; end if;
+  if p_endpoint !~ '^https://' or length(p_endpoint) > 1000 or length(coalesce(p_p256dh, '')) not between 60 and 200 or length(coalesce(p_auth, '')) not between 10 and 100 then raise exception 'Bad subscription'; end if;
+  if coalesce(p_tz, '') <> '' and length(p_tz) <= 64 and exists (select 1 from pg_timezone_names where name = p_tz) then z := p_tz; end if;
+  insert into public.push_subs (endpoint, user_id, kind, p256dh, auth, ua, tz) values (p_endpoint, auth.uid(), 'web', p_p256dh, p_auth, left(coalesce(p_ua, ''), 300), z)
+    on conflict (endpoint) do update set user_id = auth.uid(), p256dh = excluded.p256dh, auth = excluded.auth, ua = excluded.ua, seen_at = now(),
+      tz = case when excluded.tz <> '' then excluded.tz else public.push_subs.tz end;
+  delete from public.push_subs where user_id = auth.uid() and endpoint in (select endpoint from public.push_subs where user_id = auth.uid() order by seen_at desc offset 10);
+end $$;
+revoke all on function public.shp_push_save(text, text, text, text, text) from public, anon;
+grant execute on function public.shp_push_save(text, text, text, text, text) to authenticated;
+
+-- the morning summary still wanted (Settings > What's new > Morning summary; on until turned off)
+create or replace function public.shp_wn_on(p_user uuid) returns boolean language plpgsql stable set search_path = public as $$
+begin
+  return coalesce((select v->'v'->>'shpc_wnpush' from public.user_prefs where user_id = p_user and k = 'settings'), '') <> '0';
+exception when others then return true;
+end $$;
+
+-- p_list: the What's new entries, newest first [{d, t, s, go, lv, div}]. Returns the devices to send to and what each says.
+create or replace function public.shp_wn_digest(p_list jsonb)
+returns table (endpoint text, p256dh text, auth text, msg jsonb) language plpgsql security definer set search_path = public as $$
+declare u record; z text; today date; lvl int; vis jsonb; seen text; lst text; mark text; e jsonb; k text; n int; ttl text[]; one jsonb; pi int; pj int; mp int;
+begin
+  if jsonb_typeof(p_list) <> 'array' then return; end if;
+  for u in
+    select pr.id, pr.role, pr.division, (select s.tz from public.push_subs s where s.user_id = pr.id and s.kind = 'web' order by (s.tz <> '') desc, s.seen_at desc limit 1) as tz
+      from public.profiles pr
+      where not pr.disabled and exists (select 1 from public.push_subs s where s.user_id = pr.id and s.kind = 'web')
+  loop
+    z := coalesce(nullif(u.tz, ''), 'America/Denver');
+    begin today := (now() at time zone z)::date; if extract(hour from now() at time zone z) <> 7 then continue; end if;
+    exception when others then continue; end;
+    if exists (select 1 from public.push_wn w where w.user_id = u.id and w.day = today) or not public.shp_wn_on(u.id) then continue; end if;
+    lvl := case u.role when 'rep' then 0 when 'admin' then 2 when 'owner' then 3 else 1 end;
+    select coalesce(jsonb_agg(x || jsonb_build_object('_i', i) order by i), '[]'::jsonb) into vis from jsonb_array_elements(p_list) with ordinality t(x, i)
+      where x->>'d' < to_char(today, 'YYYY-MM-DD')   -- once a day: an entry shows (in the app too) from 7 AM the morning after its date
+        and (coalesce(x->>'lv', '') = '' or lvl >= (x->>'lv')::int) and (coalesce(x->>'div', '') = '' or lvl >= 2 or x->>'div' = u.division)
+        -- deleted for everyone by an admin, or about something switched off for this person (part 2, below)
+        and not exists (select 1 from public.wn_hidden h where h.k = (x->>'d') || ' ' || (x->>'t'))
+        and (coalesce(x->>'f', '') = '' or public.shp_feat_ok(u.id, x->>'f')) and public.shp_go_ok(u.id, x->>'go');
+    if jsonb_array_length(vis) = 0 then continue; end if;
+    select p.v #>> '{}' into seen from public.user_prefs p where p.user_id = u.id and p.k = 'wn_seen';
+    select w.last into lst from public.push_wn w where w.user_id = u.id;
+    seen := nullif(seen, ''); lst := nullif(lst, '');
+    -- the later of the two marks (the one higher in the whole list, hidden ones too; an entry since removed: by its date)
+    if seen is null or lst is null then mark := coalesce(seen, lst);
+    else
+      select min(i) into pi from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = seen;
+      select min(i) into pj from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = lst;
+      mark := case when pi is not null and pj is not null then case when pi <= pj then seen else lst end
+                   when left(seen, 10) >= left(lst, 10) then seen else lst end;
+    end if;
+    k := (vis->0->>'d') || ' ' || (vis->0->>'t');
+    if mark is null then   -- never read nor sent anything: start from here, no flood of old entries
+      insert into public.push_wn (user_id, last, day) values (u.id, k, null) on conflict (user_id) do update set last = excluded.last, at = now();
+      continue;
+    end if;
+    n := 0; ttl := '{}'; one := null;
+    select min(i) into mp from jsonb_array_elements(p_list) with ordinality t(x, i) where (x->>'d') || ' ' || (x->>'t') = mark;
+    for e in select x from jsonb_array_elements(vis) with ordinality t(x, i) order by i loop
+      -- stop at the mark (by its place in the whole list, so a mark that was since deleted for everyone still holds), or by date
+      if (mp is not null and (e->>'_i')::int >= mp) or (mp is null and e->>'d' < left(mark, 10)) or (e->>'d')::date < today - 7 then exit; end if;
+      n := n + 1; ttl := ttl || (e->>'t'); if n = 1 then one := e; end if;
+    end loop;
+    if n = 0 then continue; end if;
+    -- once a day: whoever records today's first sends it
+    insert into public.push_wn as w (user_id, last, day) values (u.id, k, today)
+      on conflict (user_id) do update set last = excluded.last, day = excluded.day, at = now() where w.day is distinct from excluded.day;
+    if not found then continue; end if;
+    return query select s.endpoint, s.p256dh, s.auth, jsonb_build_object(
+        'title', case when n = 1 then 'New: ' || (one->>'t') else n || ' new things in Smart Home Pros' end,
+        'body', left(case when n = 1 then coalesce(one->>'s', '') else array_to_string(ttl[1:6], ' · ') || case when n > 6 then ' and more' else '' end end, 230),
+        'go', case when n = 1 then coalesce(one->>'go', 'shp:wn') else 'shp:wn' end, 'kind', 'wn', 'tag', 'wn-' || to_char(today, 'MMDD'))
+      from public.push_subs s where s.user_id = u.id and s.kind = 'web';
+  end loop;
+end $$;
+revoke all on function public.shp_wn_on(uuid), public.shp_wn_digest(jsonb) from public, anon, authenticated;
+grant execute on function public.shp_wn_on(uuid), public.shp_wn_digest(jsonb) to service_role;
+
+-- the schedule: every 30 minutes (so 7 AM is caught in every time zone, half-hour ones too)
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('shp-wn-digest', '0,30 * * * *', $c$ select net.http_post(url := 'https://clnfoxrdymusstlmiepi.supabase.co/functions/v1/shp-push', body := '{"t":"w"}'::jsonb, headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 60000) $c$);
+
+-- ---------- permissions: what each role and each division sees (Admin > Permissions, 2026-12-12) ----------
+-- One row per switch an owner moved away from its default: feature (an app, Tool or feature key from FEATS in shp-data.js) +
+-- scope ('role:<role>' or 'div:<division>') + allowed. No row = the default (on). A person sees a feature only when their role
+-- AND their division allow it AND their own apps switch is on; owners always see everything (worked out in the app, shp-data.js).
+-- Everyone signed in reads the rules (each device needs them); only owners add, change or remove them.
+create table if not exists public.perm_rules (
+  feature text not null check (feature ~ '^[a-z0-9_]{1,24}$'),
+  scope text not null check (scope ~ '^(role|div):[a-z0-9_]{1,24}$'),
+  allowed boolean not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid() references public.profiles(id) on delete set null,
+  primary key (feature, scope)
+);
+create or replace function public.shp_perm_stamp() returns trigger language plpgsql set search_path = public as $$
+begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;   -- the server's own time and the real owner
+drop trigger if exists perm_rules_stamp on public.perm_rules;
+create trigger perm_rules_stamp before insert or update on public.perm_rules for each row execute function public.shp_perm_stamp();
+alter table public.perm_rules enable row level security;
+revoke all on public.perm_rules from anon, authenticated;
+grant select, insert, update, delete on public.perm_rules to authenticated;
+drop policy if exists "read perms" on public.perm_rules;
+create policy "read perms" on public.perm_rules for select to authenticated using (public.my_role() is not null);
+drop policy if exists "owners add perms" on public.perm_rules;
+create policy "owners add perms" on public.perm_rules for insert to authenticated with check (public.my_role() = 'owner');
+drop policy if exists "owners change perms" on public.perm_rules;
+create policy "owners change perms" on public.perm_rules for update to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
+drop policy if exists "owners remove perms" on public.perm_rules;
+create policy "owners remove perms" on public.perm_rules for delete to authenticated using (public.my_role() = 'owner');
+
+-- ---------- Permissions, part 2 (Ethan, 2026-12-12) ----------
+-- 1. One person's own setting: a rule whose scope is user:<their id> wins over their rank and division (Admin > People > a card >
+--    Permissions). Only that person, admins and owners read those rows; only owners write any rule (unchanged).
+-- 2. shp_perm(feature, default_off): the same rule the app uses (connect/poc/shp-data.js applyPerms), on the server, so the
+--    switches that guard writing really hold: Forum > Post and comment (fmpost), Forum > Delete other people's posts and comments
+--    (fmdel, Managers and up to start), Announcements (ann) and Announcements > Post announcements (annpost, every rank but Rep).
+--    Owners: always. A person's own setting, then: admins the Admins column; everyone else their rank AND their division.
+--    default_off lists where it starts off with no rule (must match `off:` in FEATS).
+-- Safe to run more than once.
+alter table public.perm_rules drop constraint if exists perm_rules_scope_check;
+alter table public.perm_rules add constraint perm_rules_scope_check
+  check (scope ~ '^(role|div):[a-z0-9_]{1,24}$' or scope ~ '^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+drop policy if exists "read perms" on public.perm_rules;
+create policy "read perms" on public.perm_rules for select to authenticated
+  using (public.my_role() is not null and (scope not like 'user:%' or scope = 'user:' || auth.uid()::text or public.my_role() in ('admin','owner')));
+
+alter table public.profiles add column if not exists rank text not null default 'rep';   -- (role tiers step 2b; already there)
+create or replace function public.shp_perm(f text, def_off text[] default '{}') returns boolean language sql stable security definer set search_path = public as $$
+  with me as (
+    select id, role, division,
+      case when role in ('rep','manager','director','srmanager','regional','srregional','partner') then role else rank end as rk
+    from public.profiles where id = auth.uid() and not disabled),
+  r as (select scope, allowed from public.perm_rules where feature = f)
+  select coalesce((select case
+    when me.role = 'owner' then true
+    when exists (select 1 from r where r.scope = 'user:' || me.id::text) then (select allowed from r where r.scope = 'user:' || me.id::text)
+    when me.role = 'admin' then coalesce((select allowed from r where r.scope = 'role:admin'), not ('role:admin' = any(def_off)))
+    else coalesce((select allowed from r where r.scope = 'role:' || me.rk), not (('role:' || me.rk) = any(def_off)))
+     and coalesce((select allowed from r where r.scope = 'div:' || me.division), not (('div:' || me.division) = any(def_off)))
+    end from me), false) $$;
+revoke all on function public.shp_perm(text, text[]) from public, anon;
+grant execute on function public.shp_perm(text, text[]) to authenticated;
+
+-- Forum: everyone deletes their own; someone else's needs fmdel. Posting and commenting need fmpost.
+drop policy if exists "add forum posts" on public.forum_posts;
+create policy "add forum posts" on public.forum_posts for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum posts" on public.forum_posts;
+create policy "delete forum posts" on public.forum_posts for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+drop policy if exists "add forum comments" on public.forum_comments;
+create policy "add forum comments" on public.forum_comments for insert to authenticated with check (author = auth.uid() and public.my_role() is not null and public.shp_perm('fmpost'));
+drop policy if exists "delete forum comments" on public.forum_comments;
+create policy "delete forum comments" on public.forum_comments for delete to authenticated using (author = auth.uid() or public.shp_perm('fmdel', array['role:rep']));
+
+-- Announcements: seeing them needs ann (your own always show); posting needs ann and annpost. Who an announcement can go to is
+-- unchanged: admins and owners anyone, everyone else their own division.
+drop policy if exists "read announcements" on public.announcements;
+create policy "read announcements" on public.announcements for select to authenticated
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (aud = 'all' or division = public.my_division() or public.my_role() in ('admin','owner')))));
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner') or (aud = 'division' and division = public.my_division())));
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])));
+
+-- ---------- Resources page (Dashboard menu > Resources, connect/resources.js; Ethan 2026-12-12) ----------
+-- Five sections: apps (App Downloads), docs (Documents), comp (Compliance), hs (Health & Safety), hr (HR). Each row is one item in
+-- a section: kind app (an app to download), doc (a document or link), note (the coloured banner at the top of a section),
+-- block (a heading with words, bullet points, buttons and an optional QR picture), person (a contact card). What it shows is in
+-- data (jsonb, written by the app); ord is its place in the section. Reading needs the page's switch (res) and the section's
+-- (res_<sec>) on Admin > Permissions. Adding, editing and removing needs resedit: admins and owners, unless an owner turns it on
+-- for someone else on Admin > Permissions.
+create table if not exists public.resources (
+  id bigint generated always as identity primary key,
+  sec text not null check (sec in ('apps','docs','comp','hs','hr')),
+  kind text not null check (kind in ('app','doc','note','block','person')),
+  data jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 20000),
+  ord integer not null default 0,
+  author uuid default auth.uid() references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.resources enable row level security;
+grant select, insert, update, delete on public.resources to authenticated;
+drop policy if exists "read resources" on public.resources;
+create policy "read resources" on public.resources for select to authenticated
+  using (public.my_role() is not null and ((public.shp_perm('res') and public.shp_perm('res_' || sec))
+    or public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])));
+drop policy if exists "add resources" on public.resources;
+create policy "add resources" on public.resources for insert to authenticated
+  with check (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+drop policy if exists "edit resources" on public.resources;
+create policy "edit resources" on public.resources for update to authenticated
+  using (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']))
+  with check (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+drop policy if exists "remove resources" on public.resources;
+create policy "remove resources" on public.resources for delete to authenticated
+  using (public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner']));
+create or replace function public.shp_res_stamp() returns trigger language plpgsql set search_path = public as $$
+  begin new.updated_at := now(); return new; end $$;
+drop trigger if exists resources_stamp on public.resources;
+create trigger resources_stamp before update on public.resources for each row execute function public.shp_res_stamp();
+-- files for Resources (documents, app icons, contact photos, QR pictures) go in the same ann-files bucket: whoever has resedit may upload
+drop policy if exists "post announcement files" on storage.objects;
+create policy "post announcement files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'ann-files' and (public.my_role() in ('admin','owner') or public.shp_perm('annpost', array['role:rep'])
+    or public.shp_perm('resedit', array['role:rep','role:manager','role:director','role:srmanager','role:regional','role:srregional','role:partner'])));
+-- ---------- What's new, part 2 (Ethan, 2026-12-12) ----------
+-- 1. Admins and owners swipe left on an entry to delete it for everybody (Notifications > What's new). It is a hide, never an erase:
+--    the entry's key ("<d> <t>") goes in wn_hidden and Undo takes it out again. Everyone signed in reads the list (each device
+--    needs it); only admins and owners add or remove rows. Hidden entries never go out in the 7 AM summary.
+-- 2. Anything switched off for a person is invisible to them, so the summary also leaves out entries about a feature they can't
+--    see: the entry's own switch (f) and the place it opens (go), worked out per person the same way as the app
+--    (connect/poc/shp-data.js applyPerms + goOff). Safe to run more than once.
+create table if not exists public.wn_hidden (
+  k text primary key check (length(k) between 12 and 200),
+  by uuid default auth.uid() references public.profiles(id) on delete set null,
+  at timestamptz not null default now()
+);
+alter table public.wn_hidden enable row level security;
+revoke all on public.wn_hidden from anon, authenticated;
+grant select, insert, delete on public.wn_hidden to authenticated;
+drop policy if exists "read wn hidden" on public.wn_hidden;
+create policy "read wn hidden" on public.wn_hidden for select to authenticated using (public.my_role() is not null);
+drop policy if exists "admins hide wn" on public.wn_hidden;
+create policy "admins hide wn" on public.wn_hidden for insert to authenticated with check (public.my_role() in ('admin','owner') and by = auth.uid());
+drop policy if exists "admins unhide wn" on public.wn_hidden;
+create policy "admins unhide wn" on public.wn_hidden for delete to authenticated using (public.my_role() in ('admin','owner'));
+
+-- where a feature starts off with no rule: must match `off:` in FEATS (connect/poc/shp-data.js)
+create or replace function public.shp_feat_off(f text) returns text[] language sql immutable as $$
+  select case f
+    when 'annpost' then '{role:rep}'::text[]
+    when 'fmdel' then '{role:rep}'::text[]
+    when 'rcalc' then '{div:puma,div:coalition,div:triumph,div:corporate}'::text[]
+    when 'frsoon' then '{role:rep,role:manager,role:director,role:srmanager,role:regional,role:srregional,role:partner}'::text[]
+    else '{}'::text[] end $$;
+-- can this person see feature f (an app, Tool, page or feature switch)? The app's own rule (applyPerms) for anyone, not only auth.uid():
+-- their own switch off = off; owners see everything else; then their own setting; admins the Admins column; everyone else rank AND division.
+-- fppv / fpbe follow the old fpx switch's rules until they have their own (INH in shp-data.js).
+create or replace function public.shp_feat_ok(p_user uuid, f text) returns boolean language plpgsql stable security definer set search_path = public as $$
+declare pr record; rk text; d text[] := public.shp_feat_off(f); inh text := case f when 'fppv' then 'fpx' when 'fpbe' then 'fpx' else null end; v boolean;
+begin
+  select p.id, p.role, p.rank, p.division, p.apps into pr from public.profiles p where p.id = p_user and not p.disabled;
+  if not found then return false; end if;
+  if coalesce(pr.apps->>f, '') = 'false' then return false; end if;
+  if pr.role = 'owner' then return true; end if;
+  select allowed into v from public.perm_rules where feature = f and scope = 'user:' || pr.id::text;
+  if v is not null then return v; end if;
+  if pr.role = 'admin' then
+    return coalesce((select allowed from public.perm_rules where feature = f and scope = 'role:admin'),
+                    (select allowed from public.perm_rules where feature = inh and scope = 'role:admin'), not ('role:admin' = any(d)));
+  end if;
+  rk := case when pr.role in ('rep','manager','director','srmanager','regional','srregional','partner') then pr.role else pr.rank end;
+  -- (no rank or no division: that side doesn't limit, like the app)
+  return (coalesce(rk, '') = '' or coalesce((select allowed from public.perm_rules where feature = f and scope = 'role:' || rk),
+                  (select allowed from public.perm_rules where feature = inh and scope = 'role:' || rk), not (('role:' || rk) = any(d))))
+     and (coalesce(pr.division, '') = '' or coalesce((select allowed from public.perm_rules where feature = f and scope = 'div:' || pr.division),
+                  (select allowed from public.perm_rules where feature = inh and scope = 'div:' || pr.division), not (('div:' || pr.division) = any(d))));
+end $$;
+-- the place an entry opens, switched off for this person? (SHPData.goOff)
+create or replace function public.shp_go_ok(p_user uuid, go text) returns boolean language plpgsql stable set search_path = public as $$
+declare m text[]; t text;
+begin
+  m := regexp_match(coalesce(go, ''), '^(pitch|recruit|shp):([\w-]+)');
+  if m is null then return true; end if;
+  t := m[2];
+  if m[1] = 'pitch' then
+    if not public.shp_feat_ok(p_user, 'pitch') then return false; end if;
+    return public.shp_feat_ok(p_user, case t when '3d' then 'fp3d' when 'preview' then 'fppv' when 'birdseye' then 'fpbe'
+      else left('fp_' || regexp_replace(lower(t), '[^a-z0-9]+', '_', 'g'), 24) end);
+  elsif m[1] = 'recruit' then
+    return public.shp_feat_ok(p_user, 'recruit') and public.shp_feat_ok(p_user, left('fr_' || regexp_replace(lower(t), '[^a-z0-9]+', '_', 'g'), 24));
+  end if;
+  if t = 'social' then return public.shp_feat_ok(p_user, 'fpsoc') or public.shp_feat_ok(p_user, 'frsoc'); end if;
+  if t = 'newann' then return public.shp_feat_ok(p_user, 'ann') and public.shp_feat_ok(p_user, 'annpost'); end if;
+  if t in ('cal','calls','forum','doors','rec') then return public.shp_feat_ok(p_user, t); end if;
+  return true;
+end $$;
+revoke all on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) from public, anon, authenticated;
+grant execute on function public.shp_feat_off(text), public.shp_feat_ok(uuid, text), public.shp_go_ok(uuid, text) to service_role;
+
+-- ---------- Role tiers, step 3 (Ethan, 2026-12-12): "My organization" announcements and calendar events ----------
+-- Every leader (Manager and up) posts announcements and adds calendar events that only their organization sees: everyone under
+-- them in the reporting tree (reports_to), at every level. Posting still needs Announcements > Post announcements (annpost),
+-- adding events needs Calendar > Add to calendar (caladd), as set on Admin > Permissions. Admins and owners keep every audience.
+-- The calendar feed ("Add to my calendar") gets a private key per person (cal_feed_keys) so their own feed can carry their
+-- leaders' events; without a key it shows what it always did. Safe to run more than once.
+alter table public.announcements drop constraint if exists announcements_aud_check;
+alter table public.announcements add constraint announcements_aud_check check (aud in ('all','division','team'));
+drop policy if exists "read announcements" on public.announcements;
+create policy "read announcements" on public.announcements for select to authenticated
+  using (public.my_role() is not null and (author = auth.uid() or (public.shp_perm('ann')
+    and (aud = 'all' or (aud = 'division' and division = public.my_division()) or (aud = 'team' and public.shp_under(author, auth.uid()))
+      or public.my_role() in ('admin','owner')))));
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner') or (aud = 'division' and division = public.my_division())
+      or (aud = 'team' and division is null and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+
+-- a calendar event for one leader's organization: org = that leader (null = everyone or the divisions in divs, as before)
+alter table public.cal_events add column if not exists org uuid references public.profiles(id) on delete cascade;
+drop policy if exists "read cal" on public.cal_events;
+create policy "read cal" on public.cal_events for select to authenticated using (public.my_role() is not null and
+  (hides is not null or public.my_role() in ('admin','owner')
+    or (org is null and (divs = '[]'::jsonb or divs ? public.my_division()))
+    or (org is not null and (org = auth.uid() or public.shp_under(org, auth.uid()))) ));
+drop policy if exists "add cal" on public.cal_events;
+create policy "add cal" on public.cal_events for insert to authenticated with check (author = auth.uid() and (public.my_role() in ('admin','owner')
+  or (org = auth.uid() and hides is null and divs = '[]'::jsonb and public.shp_perm('caladd')
+      and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));
+drop policy if exists "remove cal" on public.cal_events;
+create policy "remove cal" on public.cal_events for delete to authenticated
+  using (public.my_role() in ('admin','owner') or (org is not null and author = auth.uid()));
+
+-- each person's private calendar feed key (only through shp_cal_key / shp_cal_feed: no one reads the table directly)
+create table if not exists public.cal_feed_keys (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  k text not null unique default (replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')),
+  created_at timestamptz not null default now()
+);
+alter table public.cal_feed_keys enable row level security;
+revoke all on public.cal_feed_keys from anon, authenticated;
+create or replace function public.shp_cal_key() returns text language plpgsql volatile security definer set search_path = public as $$
+declare r text;
+begin
+  if public.my_role() is null then raise exception 'not signed in' using errcode = '42501'; end if;
+  insert into public.cal_feed_keys (user_id) values (auth.uid()) on conflict (user_id) do nothing;
+  select k into r from public.cal_feed_keys where user_id = auth.uid();
+  return r;
+end $$;
+revoke all on function public.shp_cal_key() from public, anon;
+grant execute on function public.shp_cal_key() to authenticated;
+-- the public feed: with someone's key, also the events of every leader above them (and their own, if they lead)
+drop function if exists public.shp_cal_feed();
+create or replace function public.shp_cal_feed(p_key text default null)
+returns table (id bigint, title text, kind text, s date, e date, st text, et text, divs jsonb, hides text)
+language sql stable security definer set search_path = public as $$
+  with who as (select f.user_id from public.cal_feed_keys f join public.profiles p on p.id = f.user_id
+               where p_key is not null and length(p_key) >= 32 and f.k = p_key and not p.disabled)
+  select c.id, c.title, c.kind, c.s, c.e, c.st, c.et, c.divs, c.hides from public.cal_events c
+  where c.org is null or exists (select 1 from who where who.user_id = c.org or public.shp_under(c.org, who.user_id))
+  order by c.id limit 5000
+$$;
+revoke all on function public.shp_cal_feed(text) from public;
+grant execute on function public.shp_cal_feed(text) to anon, authenticated;
+
+-- ---------- Role tiers, step 3b (Ethan, 2026-12-12): leaders post to their organization only ----------
+-- Only admins and owners post announcements to Everyone or a division; a leader (Manager and up) posts to their own organization
+-- (aud 'team'). Calendar events were already that way (step 3). Safe to run more than once.
+drop policy if exists "post announcements" on public.announcements;
+create policy "post announcements" on public.announcements for insert to authenticated
+  with check (author = auth.uid() and public.shp_perm('ann') and public.shp_perm('annpost', array['role:rep'])
+    and (public.my_role() in ('admin','owner')
+      or (aud = 'team' and division is null and public.my_role() in ('manager','director','srmanager','regional','srregional','partner'))));

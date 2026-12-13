@@ -72,9 +72,9 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
 <link rel="stylesheet" href="connect/contacts.css?v=8">
-<link rel="stylesheet" href="connect/forum.css?v=7">
-<link rel="stylesheet" href="connect/doors.css?v=10">
-<link rel="stylesheet" href="connect/rec.css?v=1">
+<link rel="stylesheet" href="connect/resources.css?v=4">
+<link rel="stylesheet" href="connect/forum.css?v=8">
+<link rel="stylesheet" href="connect/doors.css?v=12">
 <script>
 /* launch: the SHP page unless Settings says otherwise; "?pick" (the in-app Switch app button) shows the picker */
 (function () {
@@ -152,12 +152,18 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
   .brand .annp { margin-left: auto; } .brand .annp + .annb { margin-left: 0; } }   /* the + groups with bell, gear and photo on the right */
 @media (max-width: 420px) { .brand { gap: 8px; } }   /* phone: menu, title, +, bell, gear and photo fit inside the 16px margins */
 .brand .t .ts { display: none; }
+/* Beta pill beside the title (Ethan, Dec 12 2026): lime fill, no outline. Gone when SHPData.config.beta is false (html.shp-nobeta, shp-poc.js) */
+.brand .t .beta { flex: none; display: inline-flex; align-items: center; height: clamp(20px, 2.6vmin, 24px); margin-left: calc(-1 * clamp(2px, .4vmin, 4px)); padding: 0 clamp(8px, 1vmin, 10px);
+  border-radius: 999px; background: rgb(223, 255, 26); color: #000; font-size: clamp(11px, 1.4vmin, 13px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+  box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+html.shp-nobeta .brand .t .beta { display: none; }
+@media (max-width: 420px) { .brand .t .beta { height: 18px; padding: 0 6px; font-size: 10px; letter-spacing: .06em; } }
 /* SHP mark (the rep silhouette badge, owner 2026-11-27): taller than the title's capitals, like a badge */
 .brand .t .mk.shpm { height: calc(clamp(26px, 3.9vmin, 38px) * 1.25) !important; width: auto; box-sizing: border-box; border: 2px solid #fff; border-radius: 24% / 14%; padding: 0;
   filter: drop-shadow(0 2px 10px rgba(0,0,0,.35)); }   /* silhouette image; the rounded frame is a CSS border so it is even on every side */
 @media (max-width: 700px) { .brand .t .mk.shpm { height: 30px !important; } }
-@media (max-width: 700px) and (orientation: portrait) { .brand .t .mk.shpm { height: 36px !important; } }
-@media (max-width: 700px) and (orientation: portrait) { .brand .t .tl { display: none; } .brand .t .ts { display: inline; font-size: 30px; letter-spacing: .02em; } .brand .t .mk { height: calc(30px * .73); } }
+@media (max-width: 700px) and (max-aspect-ratio: 999/1000) { .brand .t .mk.shpm { height: 36px !important; } }
+@media (max-width: 700px) and (max-aspect-ratio: 999/1000) { .brand .t .tl { display: none; } .brand .t .ts { display: inline; font-size: 30px; letter-spacing: .02em; } .brand .t .mk { height: calc(30px * .73); } }
 
 /* ---- news: story circles ---- */
 .news { flex: none; margin: clamp(14px, 2.6vmin, 26px) calc(-1 * var(--pad)) 0; padding: 4px var(--pad) 6px; display: flex; gap: clamp(12px, 2vmin, 20px); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 var(--pad);
@@ -185,8 +191,13 @@ html.shp-duo.shp-sa .hero { min-height: calc(100lvh - var(--peek)); }
 
 /* ---- the four apps ---- */
 .spacer { flex: 1 1 auto; min-height: clamp(18px, 6vh, 140px); }
+/* iPad Home Screen app, leaving for another app: iPadOS turns the window upright for its snapshot and shpnav keeps the page sideways,
+   shrunk to fit (html.shpn-turn); window-height units would read the upright height, so they use the height you left at (--shpn-vh) */
+html.shpn-turn .hero { --peek: clamp(64px, calc(var(--shpn-vh) * .09), 92px); min-height: calc(var(--shpn-vh) - var(--peek)); }
+html.shpn-turn .spacer { min-height: clamp(18px, calc(var(--shpn-vh) * .06), 140px); }
+html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px); }
 .cards { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); height: clamp(250px, 44vh, 400px); width: 100%; max-width: 1240px; margin: 0 auto; }
-@media (orientation: portrait) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, 48vh, 600px); } }
+@media (max-aspect-ratio: 999/1000) { html:not(.shpn-turn) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(340px, 48vh, 600px); } }
 .card { position: relative; display: block; overflow: hidden; border: 0; padding: 0; margin: 0; border-radius: clamp(20px, 2.8vmin, 30px); background: #161616; color: #fff; text-align: left; cursor: pointer; font: inherit; text-decoration: none;
   box-shadow: 0 30px 60px -28px rgba(0,0,0,.95);
   opacity: 0; transform: translateY(26px) scale(.98); animation: in .8s var(--ease) forwards; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
@@ -401,7 +412,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 /* the Calendar card on upright phones (Ethan's design sweep, 2026-12-12): the month name had no room beside +, Today and the arrows
    ("December..."), and the grid scrolled inside the card with its last week hidden. The name gets its own line, the whole month shows,
    and the card itself scrolls for the key and Add to my calendar below it. */
-@media (max-width: 600px) and (orientation: portrait) {
+@media (max-width: 600px) and (max-aspect-ratio: 999/1000) {
   html .wov .calbar { flex-wrap: wrap; row-gap: 10px; }
   html .wov .calbar .ttl { flex: 1 0 100%; margin-right: 0; }
   html .wov .calbar .cadd { margin-right: auto; }
@@ -545,6 +556,7 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .acp .aci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: rgba(var(--g), .14); }
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
+.annx .wnp .grp + .grp { margin-top: 12px; }   /* (one card per day: connect/poc/shp-poc.js paintWn) */
 .annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
@@ -895,17 +907,17 @@ body.wedit #shpcDock, body.wedit #shpcTab, body:has(.story.on, .annx.on, .sheet.
 .card.book .ph { background: #1a1410; container-type: size; }
 .card.book .ph .pv { --s: max(124cqw, 150cqh);   /* 150%: the clip's name caption (78-90% down the frame) falls below the tile at every tile shape */ inset: auto; width: var(--s); height: var(--s); left: calc(50cqw - .405 * var(--s)); top: clamp(100cqh - var(--s), 40cqh - .36 * var(--s), 0px); }
 /* iPad portrait: the landscape layout (four tall tiles in a row), not the phone's 2x2 */
-@media (orientation: portrait) and (min-width: 700px) {
-  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, 29vh, 410px); }
-  .calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card .nm { font-size: clamp(20px, 2.9vw, 30px); white-space: nowrap; }
-  .card .ln { font-size: 13px; }
-  .card .tag { display: none; }
+@media (max-aspect-ratio: 999/1000) and (min-width: 700px) {
+  html:not(.shpn-turn) .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; height: clamp(300px, 29vh, 410px); }
+  html:not(.shpn-turn) .calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not(.shpn-turn) .card .nm { font-size: clamp(20px, 2.9vw, 30px); white-space: nowrap; }
+  html:not(.shpn-turn) .card .ln { font-size: 13px; }
+  html:not(.shpn-turn) .card .tag { display: none; }
 }
 /* 4-up rows: every description takes the same height so the four titles line up */
 @media (min-width: 601px) { .card .ln { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.6em; overflow: hidden; } }
-@media (min-width: 601px) and (orientation: portrait) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
-@media (orientation: portrait) and (min-width: 700px) { .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
+@media (min-width: 601px) and (max-aspect-ratio: 999/1000) and (max-width: 699px) { .card .ln { height: auto; -webkit-line-clamp: 3; } }
+@media (max-aspect-ratio: 999/1000) and (min-width: 700px) { html:not(.shpn-turn) .card .ln { height: 3.9em; -webkit-line-clamp: 3; } }
 /* narrow iPads: bell-only announcements button (as on phones) so the story circles have room; their row fades at the edges */
 /* Notifications: a round bell (new announcements + new What's new) at every size */
 .annb { width: clamp(44px, 5.6vmin, 50px); padding: 0; justify-content: center; } .annb .t { display: none; } .annb i { left: auto; right: -4px; top: -3px; }
@@ -1106,7 +1118,7 @@ body.wedit .hstrip { opacity: .35; }
   min-width: clamp(150px, 17vw, 210px); background-color: rgba(0,0,0,.45); box-shadow: 0 2px 10px rgba(0,0,0,.3); transition: background-color .2s, transform .12s ease-out; }
 .srp svg { width: 21px; height: 21px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; flex: none; }
 @media (hover: hover) { .srp:hover { background-color: rgba(255,255,255,.16); } } .srp:active { transform: scale(.95); }
-@media (max-width: 999px) and (orientation: portrait), (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 999px) and (max-aspect-ratio: 999/1000), (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
   .srp { width: clamp(44px, 5.6vmin, 50px); min-width: 0; padding: 0; justify-content: center; } .srp span { display: none; } }
 @media (orientation: landscape) and (max-height: 500px) { .srp { width: 44px; height: 44px; } }
 @media (max-width: 700px) { .brand .srp { margin-left: auto; } .brand .srp ~ .annb, .brand .srp ~ .annp { margin-left: 0; } }
@@ -1929,6 +1941,7 @@ html.lt .pz-ah .pz-apn { color: rgba(14,18,22,.5); }
 html.lt .pz-ah > svg { fill: none; stroke: rgba(14,18,22,.5); }
 html.lt .pz-lb { color: rgba(14,18,22,.4); }
 html.lt .pz-sw { color: rgb(14,18,22); background: rgba(14,18,22,.06); }
+html.lt .pz-ppd { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .pz-ppg { color: rgba(14,18,22,.65); } html.lt .pz-psw span small { color: rgba(14,18,22,.55); } html.lt .pz-psw.pz-pmine span small { color: rgb(var(--gd, 4,150,115)); }
 html.lt .pz-rst { color: rgb(14,18,22); background: rgba(14,18,22,.07); }
 html.lt .pz-in { background: radial-gradient(120% 80% at 50% 0%, rgba(var(--g), .16), transparent 60%), rgba(6,8,9,.82); }
 html.lt .pz-ic p { color: rgba(255,255,255,.6); }
@@ -1964,7 +1977,7 @@ html.lt .pz-srch input:focus { box-shadow: inset 0 0 0 2px rgb(var(--g)); }
 html.lt .pz-you { color: #000; background: rgb(var(--y)); }
 html.lt .pz-adv { color: rgba(14,18,22,.6); }
 html.lt .pz-arl { color: rgba(14,18,22,.75); background: rgba(14,18,22,.056); }
-html.lt .pz-arl:is(.r-manager, .r-regional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); }
+html.lt .pz-arl:is(.r-manager, .r-director, .r-srmanager, .r-regional, .r-srregional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); }
 html.lt .pz-arl.r-admin { color: rgb(0,150,118); background: rgba(var(--g), .13); }
 html.lt .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
 html.lt .pz-sel { color: #000; background-color: rgba(14,18,22,.056); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -2020,7 +2033,7 @@ html.lt .pz-a2i { box-shadow: 0 10px 30px rgba(16,24,32,.113), 0 0 0 1px rgba(16
 html.lt .pz-a2b > div { background: rgba(14,18,22,.042); }
 html.lt .pz-a2b .gi { background: rgba(var(--g), .14); box-shadow: none; }
 html.lt .pz-a2b .gi svg { fill: none; stroke: rgb(0,150,118); }
-html.lt .pz-a2b small { color: rgba(14,18,22,.55); }
+html.lt .pz-a2b small { color: rgba(14,18,22,.55); } html.lt .pz-bt-in { color: rgba(14,18,22,.8); }
 html.lt .pz-a2s li { color: rgba(14,18,22,.85); }
 html.lt .pz-a2s li::before { background: rgb(var(--g)); }
 html.lt .pz-a2k { color: rgb(14,18,22); background: rgba(14,18,22,.084); }
@@ -2058,7 +2071,7 @@ html.lt .soc-act .soc-rm { color: rgb(205,40,40); }
 html.lt .soc-v .x { background: rgba(10,14,18,.35); }
 html.lt .soc-v .x svg { fill: none; stroke: rgb(14,18,22); }
 html.lt .wng .wnr { background: none; color: rgb(14,18,22); }
-html.lt .wng .wnr + .wnr { box-shadow: inset 0 1px 0 rgba(16,24,32,.063); }
+html.lt .wng .wnr + .wnr, html.lt .wng .wnsw + .wnsw .wnr { box-shadow: inset 0 1px 0 rgba(16,24,32,.063); }
 html.lt .wng .wnr:active { background: rgba(14,18,22,.056); }
 @media (hover: hover) { html.lt .wng .wnr:hover { background: rgba(14,18,22,.04); } }
 html.lt .wng .wnd { color: rgb(0,150,118); }
@@ -2150,8 +2163,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=a1dcc7b2">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=36">
+<link rel="stylesheet" href="nav/shpnav.css?v=80aea371">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=42">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -2159,7 +2172,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   <div class="hero">
   <header class="brand">
     <button class="hbm" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" width="177" height="300" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b></div>
+    <div class="t" role="heading" aria-level="1" aria-label="Smart Home Pros"><img class="mk shpm" src="connect/shp-mark.png?v=3" width="177" height="300" alt="" draggable="false"><b><span class="tl">Smart Home Pros</span><span class="ts">SHP</span></b><span class="beta" aria-hidden="true">Beta</span></div>
     <nav class="news" aria-label="New announcements"></nav>
     <button type="button" class="srp" aria-label="Search or ask" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search or ask</span></button>
     <button class="gear" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg></button>
@@ -2254,13 +2267,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   <section class="more" aria-label="More">
     <div class="in">
       <div class="wg sec" data-k="doors" data-n="Door counter" id="secDoors" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Door counter"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"></div></div>
-      <div class="wg sec" data-k="rec" data-n="Recorder" id="secRec" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open the Recorder"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
       <div class="wg sec" data-k="cal" data-n="Calendar" id="secCal" data-sz="l" data-d="l"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Calendar"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><div class="calhd"><h2>Calendar</h2><div class="seg" role="tablist" aria-label="Calendar view"><i class="th"></i><button role="tab" data-v="day">Day</button><button role="tab" data-v="week">Week</button><button role="tab" data-v="month">Month</button></div></div>
         <div class="calbar"><div class="ttl" aria-live="polite"></div><button class="cadd" type="button" aria-label="Add to the calendar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="tdy">Today</button><button class="cnav pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cnav nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="ongo" aria-label="Running now"></div>
         <div class="calv"></div>
         <div class="lg" aria-label="Show or hide"></div></div></div>
       <div class="wg sec" data-k="calls" data-n="Who to call" id="secCalls" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Enlarge Who to call"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span><div class="wx"><h2>Who to call <small>All hours MST</small><button class="mcb" type="button" data-more-contacts aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>More<span class="s"> contacts</span></button></h2><div class="calls"></div></div></div>
+      <div class="wg sec" data-k="res" data-n="Resources" id="secRes" data-sz="m" data-d="m"><div class="wf"></div><button class="wbig" type="button" aria-label="Open Resources"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></i></button><span class="wrz" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M38 16a22 22 0 0 1-22 22"/></svg></span></div>
     </div>
     <button class="fbar" type="button" onclick="window.shpcFeedback&&shpcFeedback()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b>Feedback</b><span>Tell us what to fix</span><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
     <div class="hstrip" aria-hidden="true"></div>
@@ -2533,7 +2546,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
      ('annh:<id>' archived, 'annr:<id>' removed; connect/poc/shp-poc.js shpcAnnHide / shpcAnnDel), so everyone sees the same */
   var DBP = [], AREM = {}, AARC = {}, ARCH = [], ASIG = '';
   function applyAnn() {
-    var all = DBP.concat(STATIC);
+    var all = window.__annOff ? [] : DBP.concat(STATIC);   /* (Permissions > Announcements off for this person: none, anywhere) */
+    try { $('[data-t="ann"]', axSeg).hidden = !!window.__annOff; } catch (e) {}
     POSTS = all.filter(function (p) { return !AREM[p.id] && !AARC[p.id]; });
     ARCH = ANNADM ? all.filter(function (p) { return AARC[p.id] && !AREM[p.id]; }) : [];
     /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
@@ -2542,7 +2556,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
-  function annSig() { return POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
+  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
   window.__annRe = function () { applyAnn(); };   /* (shp-poc.js, when it learns who may post) */
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
@@ -2787,7 +2801,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     var dbp = (list || []).map(function (a) {
       var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
       return { id: 'db' + a.id, db: a, t: a.title, l: a.title.length > 12 ? a.title.slice(0, 11) + '…' : a.title, img: ph[0] ? ph[0].u : '', ic: ph[0] ? null : 'mega', photos: ph,
-        files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };
+        files: (a.files || []).filter(function (f) { return ph.indexOf(f) < 0; }), sub: (a.fromRole && a.fromName ? a.fromName + ' · ' : '') + AGO(a.t) };   /* (company-wide ones: no name, like the built-in ones) */
     });
     var sig = dbp.map(function (p) { return p.id + p.t + p.db.body + p.db.urgent + (p.db.files || []).length; }).join('|') + ANNADM;
     if (!annC.boot) annCPut({ db: list || [], adm: ANNADM });
@@ -2810,7 +2824,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
-    var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) t = 'ann';
+    var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) { var f0 = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; })[0]; t = f0 ? f0.dataset.t : 'ann'; }
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
     ['ann', 'wn', 'fm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
@@ -2830,12 +2844,14 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function axNext(d) { var bs = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; }), i = bs.indexOf($('[data-t="' + axTab + '"]', axSeg)) + d; return bs[i] ? bs[i].dataset.t : null; }
   ax.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('[role=tabpanel]'); if (!el || ax.classList.contains('jig') || (e.pointerType === 'mouse' && e.button)) return;
-    sw = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, lock: 0, dx: 0 };
+    sw = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, lock: 0, dx: 0, row: e.target.closest('.wnp.wnadm .wnsw') };
   });
   ax.addEventListener('pointermove', function (e) {
     if (!sw || e.pointerId !== sw.id) return;
     var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-    if (!sw.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; sw.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? 1 : -1; if (sw.lock > 0) clearTimeout(jigT); }
+    if (!sw.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; sw.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? 1 : -1;
+      if (sw.lock > 0 && sw.row && (dx < 0 || sw.row.classList.contains('open'))) sw.lock = -1;   /* (an admin's What's new row: its own swipe to Delete, connect/poc/shp-poc.js wnSwipe) */
+      if (sw.lock > 0) clearTimeout(jigT); }
     if (sw.lock < 0) return;
     sw.dx = dx; var edge = !axNext(dx < 0 ? 1 : -1);
     sw.el.style.transition = 'none'; sw.el.style.transform = 'translateX(' + (dx * (edge ? .18 : .45)) + 'px)';
@@ -2904,7 +2920,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       tx.innerHTML = (p.photos.length && more ? '<div class="ph">' + p.photos.map(function (f) { return '<img src="' + esc(f.u) + '" alt="' + esc(f.n || 'Photo') + '" draggable="false">'; }).join('') + '</div>' : '') +
         (a.urgent ? '<span class="tg">Urgent</span>' : '') + '<h3>' + esc(a.title) + '</h3><p>' + esc(a.body) + '</p>' +
         (p.files.length ? '<div class="fl">' + p.files.map(function (f) { return '<a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.n || 'File') + '</a>'; }).join('') + '</div>' : '') +
-        '<div class="by">' + esc((a.fromName || 'Smart Home Pros') + (a.audName ? ' · ' + a.audName : '')) + '</div>';
+        (a.fromRole ? '<div class="by">' + esc(a.fromName + (a.audName ? ' · ' + a.audName : '')) + '</div>' : '');
       tx.scrollTop = 0;
       loading = false; hold(); if (!more) runBar(); void tx.offsetWidth; tx.classList.add('go'); markSeen(p);
       requestAnimationFrame(function () { placeFoot(); foot.style.visibility = ''; }); return;
@@ -3029,7 +3045,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     POSTS.forEach(function (p, i) { (p.cal || []).forEach(function (e) { EV.push({ t: e.t, k: kal(e.k), s: dn(e.s || e.d), e: dn(e.e || e.d), ss: e.s || e.d, es: e.e || e.d, p: i }); }); });
     /* an added event with an announcement's title is that announcement on the calendar: it shows its picture and opens it */
     var pt = {}; POSTS.forEach(function (p, i) { var k = annT(p.t); if (k && !(k in pt)) pt[k] = i; });
-    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, p: pt[annT(e.t)] }); });
+    CALX.forEach(function (e) { if (e.s) EV.push({ t: e.t, tm: e.tm || null, te: e.te || null, k: KINDS[kal(e.k)] ? kal(e.k) : 'event', s: dn(e.s), e: dn(e.e || e.s), ss: e.s, es: e.e || e.s, id: e.id, aud: e.audName, ed: !!e.ed, org: e.org || null, p: pt[annT(e.t)] }); });
     for (var j = EV.length - 1; j >= 0; j--) if (EV[j].id == null && CALHIDE[evKey(EV[j])]) EV.splice(j, 1);
     EV.forEach(function (e) { e.long = e.e - e.s >= 21; e.c = (KINDS[e.k] || KINDS.event)[1]; });
     EV.sort(function (a, b) { var ta = a.tm || '~', tb = b.tm || '~'; return a.s - b.s || (b.e - b.s) - (a.e - a.s) || (ta < tb ? -1 : ta > tb ? 1 : 0); }).forEach(function (e, i) { e.i = i; });   /* same day: by time, untimed last */
@@ -3173,13 +3189,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       '<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       (p ? '<button class="open"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Open announcement</button>' : '') +
       (e.aud ? '<div class="aud">Shared with ' + esc(e.aud) + '</div>' : '') +
-      (document.documentElement.classList.contains('shp-caled') ? '<div class="adm"><button class="ed" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>' +
+      (document.documentElement.classList.contains('shp-calall') || e.ed ? '<div class="adm"><button class="ed" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>' +
         '<button class="rm" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Remove</button></div>' : '');
     /* admins and up: edit or remove any event, the built-in ones too (a built-in one is hidden for everyone; edited, a copy takes its place) */
-    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t }); });
+    var rmb = $('.rm', evp); if (rmb) rmb.addEventListener('click', function () { closeEv(true); if (window.shpcCalRemove) shpcCalRemove({ id: e.id, key: evKey(e), t: e.t, org: e.org }); });
     var edb = $('.adm .ed', evp); if (edb) edb.addEventListener('click', function () { closeEv(true);
       var x = e.id != null ? CALX.filter(function (c) { return c.id === e.id; })[0] : null;
-      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [] }); });
+      if (window.shpcCalAdd) shpcCalAdd(e.ss, { id: e.id, key: evKey(e), t: e.t, tm: e.tm, te: e.te, k: e.k, s: e.ss, e: e.es, divs: x ? x.divs : [], org: e.org }); });
     var openP = function () { closeEv(true); openStory(ALL, e.p, from); };
     if (p) { if ($('.im', evp)) $('.im', evp).addEventListener('click', openP); $('.open', evp).addEventListener('click', openP); }
     $('.x', evp).addEventListener('click', function () { closeEv(); });
@@ -3385,7 +3401,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 
   /* resize: tap the corner for a menu of sizes, or pull it; the widget snaps to whichever size is nearest the finger.
      The calendar also goes wide (8 x 4), on screens with room for it. */
-  function fits(el) { return Object.keys(SZ).filter(function (k) { return k !== 'xl' || !el || !!el.querySelector(':scope > .wx'); }); }   /* (Full size shows the widget's whole section: only widgets that have one, not the Recorder, which opens its own card) */
+  function fits(el) { return Object.keys(SZ).filter(function (k) { return k !== 'xl' || !el || !!el.querySelector(':scope > .wx'); }); }   /* (Full size shows the widget's whole section: only widgets that have one) */
   var M = null;
   function closeSize() { if (!M) return; var m = M.box; M = null; m.classList.add('out'); setTimeout(function () { m.remove(); }, 200); }
   function sizeMenu(el) {
@@ -3477,8 +3493,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var PAGES = { cal: 1 };   // Tools: widgets that always open as the Tool card (Calendar), even when the tile is already full size
   function openOv(k) {
     if (edit || cur) return;
-    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors' || k === 'rec') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
-    if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; }   /* the Recorder is its own card (connect/rec.js): it keeps recording when closed */
+    wp.style.translate = ''; wp.style.scale = ''; wp.style.width = ''; wp.style.height = '';   /* (the Door counter's own spot and size, if moved or resized: connect/doors.js puts them back) */
+    if ((k === 'cal' || k === 'calls' || k === 'forum' || k === 'doors') && window.shpcToolOff && shpcToolOff(k)) return;   /* (a Tool turned off for this person) */
     if (k === 'calls' && window.shpcContacts) { shpcContacts.open(document.activeElement); return; }
     if (k === 'forum') { if (window.shpcForum) shpcForum.open(); return; }   /* the Forum widget is a window onto the Forum page (connect/forum.js) */
     var el = grid.querySelector(':scope > [data-k="' + k + '"]'); if (!el) return;
@@ -3512,8 +3528,9 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   grid.addEventListener('click', function (e) { var b = e.target.closest('.wbig'); if (b && !edit) { e.stopPropagation(); openOv(b.parentNode.dataset.k); } });
   window.shpcWidget = { open: openOv, close: closeOv, edit: enter, done: done };
   /* full pages: from the menu, the search and What's New (shp:cal / calls / doors / videos) */
-  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'rec' || k === 'calls' || k === 'videos' || k === 'forum'; },
-    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; } if (cur) closeOv(true); if (k === 'rec') { if (window.SHPRec) SHPRec.open(); return; } if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
+  window.shpcPage = { has: function (k) { return k === 'cal' || k === 'doors' || k === 'calls' || k === 'videos' || k === 'forum' || /^res(\/\w+)?$/.test(k); },
+    open: function (k) { if (k === 'videos') { if (window.shpcVideos) shpcVideos.open(); return; }
+      if (/^res(\/|$)/.test(k)) { if (cur) closeOv(true); if (window.shpcRes) shpcRes.open(k.split('/')[1]); return; }   /* Resources (connect/resources.js), res/<section> jumps to it */ if (cur) closeOv(true); if (k === 'doors' && window.shpcDoors) shpcDoors.open(); else openOv(k); } };
   var toast = window.shpcToast;
 })();
 </script>
@@ -3574,18 +3591,18 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
 <script src="connect/contacts.js?v=9" defer></script>
-<script src="connect/search.js?v=7" defer></script>
+<script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=74" defer></script>
-<script src="connect/poc/shp-data.js?v=40" defer></script>
-<script src="connect/poc/shp-poc.js?v=62" defer></script>
-<script src="connect/forum.js?v=9" defer></script>
-<script src="connect/push.js?v=1" defer></script>
-<script src="connect/doors.js?v=12" defer></script>
-<script src="connect/rec.js?v=1" defer></script>
+<script src="connect/whatsnew.js?v=81" defer></script>
+<script src="connect/poc/shp-data.js?v=54" defer></script>
+<script src="connect/poc/shp-poc.js?v=76" defer></script>
+<script src="connect/forum.js?v=11" defer></script>
+<script src="connect/push.js?v=2" defer></script>
+<script src="connect/doors.js?v=17" defer></script>
+<script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=a1dcc7b2" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=80aea371" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

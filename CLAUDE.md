@@ -139,8 +139,16 @@ Ethan runs several sessions at once, and changes used to break each other. Every
 - `connect/` - SHP page assets.
 - `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
-  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access), My FP+ / Watch list / Team board / Announcements widgets
-  (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Accounts live
+  your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access; its Permissions tab (`permView`, admins and up see it, only owners change it) is a grid of features (`FEATS` in shp-data.js: apps, Tools, `fpx` = PreView + Bird's-eye view) by role or by division, rules in Supabase `perm_rules` (no row = on); someone sees a feature only when their role AND division allow it AND their own People switch is on, owners always see everything; `applyPerms` folds it into `access.apps` / `shp_gate.apps`, so every existing app/Tool check follows; to make a new feature switchable add a FEATS line and hide it where `shp_gate.apps[key] === false`; Admin and Owner are app powers: owners see everything, admins follow the Admins column, everyone else needs rank AND division; Fast Pitch and Fast Recruit rows drop down to their pages: `fp_<page>` (`FP_PAGES`, pitch `__fpOff` hides `[data-go]` and `go()` refuses) and `fr_<section>` (from recruit/proto.json; recruit/src hides them like coming-soon sections, `OFFS`/`STD`); inside an app or Tool are FEATS with `in:` (rows at the top of its drop-down): Fast Pitch `fp3d` 3D Home, `fppv` PreView,
+  `fpbe` Bird's-eye view (pitch head script classes `fp3d` / `fpadm` / `fpbe`, elements `.fp3do` / `.fpadmo` / `.fpbeo`; `fpx` = the old
+  combined switch, still read through `INH`), `fpsoc` / `frsoc` each app's Shareable content (Selling / Recruiting library), Calendar
+  `caladd`, Announcements (`ann`) `annpost`, Forum `fmpost` and `fmdel` (delete others'; server-checked by `shp_perm` in supabase.sql,
+  like `ann` / `annpost`); **anything switched off is not there at all for that person** (Ethan 2026-12-12: no lock, grey, gap or hint;
+  Dashboard app tiles close up, Fast Pitch home tiles close up via `tileClose`, What's New / search drop links to it via `SHPData.goOff`,
+  What's New `f:`); Admin > People: each open card ends with a Permissions drop-down (`permBox`) of the same switches for that person,
+  filled from rank and division; a change that differs is a `user:<id>` rule (that person alone) and their closed card shows a key;
+  Fast Recruit's coming-soon sections are FEATS `frsoon` ("All coming-soon sections", the first row of Fast Recruit's drop-down via `in:`, not in the Made for list: they are unreleased, not personalized; starts off for every rank, on for Admins; each section also has its own `fr_` switch); **every personalization made for one division or role gets a FEATS line with `for:` (who it was made for) and `off:` (where it starts off)**, so it shows in the tab's "Made for a division or role" list (e.g. `rcalc`, the Evolution recruiter override calculator); "Off right now" lists every switch that is off), My FP+ / Watch list / Team board / Announcements widgets
+  (FP+ are sample numbers until Pulse), usage tracking. Everything goes through `SHPData` (`shp-data.js`). Supabase free plan: 5 GB downloads a month, so lists never carry photos: rows have `avatar_v` (a fingerprint), the photo comes once from `people_avatars` and stays on the device (`shpd_av`); `sw.js` keeps ann-files photos (cache `shp-ann-1`); uploads are shrunk (1600 px, avatars 256 px) (guard `profile_photos_download_only_once`). Accounts live
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
@@ -149,7 +157,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in Notifications > Announcements. Posted ones join the
   header circles (`window.__annDb`) and open as a card in the story viewer, where admins and up edit or remove them. Ethan's account
-  (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`).
+  (founding owner) can view the app as Rep / Manager / Admin / Owner from Account settings (`shpd_viewas`), and in any division (admins and owners can too; `shpd_viewdiv` {u, d}, only for that account: `me.team` is the previewed division, `me.realTeam` the saved one; this device only, never saved to the server; the calendar feed keeps the real one). Apps read the division from `shp_gate.div` / `SHPNav.div()` for division-only features.
   Social media library (menus: SHP page, Fast Pitch footer, Fast Recruit's Social media link; opens over the apps through the
   embed frame): Recruiting | Selling, starter photos in `connect/social/` (SOC in shp-poc.js), admins add more (Supabase
   `social_posts`, same `ann-files` bucket). Share / Save / Copy caption.
@@ -159,6 +167,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   entry at the top of SHP_WN** (date, short title, one line, `go` target that a tap opens: `pitch:<page>[/<tab>]`, `pitch:3d`,
   `recruit:<section>`, `shp:<place>`); small fixes and polish do not. Fast Pitch handles `#go=` deep links. Unseen entries
   count on the bell and the What's new pill until that pill is opened (`shpc_wnseen`; `shpc_wnnew` and the gear dot are gone).
+  Admins and owners swipe an entry left to delete it for everyone, like Mail (`wnSwipe` / `wnDel` in shp-poc.js, red Delete grows beside the row, Undo toast):
+  a hide, not an erase: its key `<d> <t>` goes in Supabase `wn_hidden` (everyone reads; only admin/owner add or remove, by RLS), cached in `shpd_wnhid`;
+  the 7 AM push skips hidden entries and any entry whose `f` or `go` is switched off for that person (`shp_feat_ok` / `shp_go_ok` mirror applyPerms / goOff: keep them in step).
   Edit mode: a + tile at the end of the grid adds back removed widgets. Everyone sees only Calendar and Who to call; the other
   widgets are for admins and up (off until added with +). Admins and up add calendar events (everyone or chosen divisions) and
   remove any event (Supabase `cal_events`), and edit the social library in place (hold, x, drag; `social_layout`).
@@ -188,13 +199,17 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   the Forum widget (everyone). Data through `SHPData.forum*`; Supabase `forum_posts / forum_comments / forum_votes / forum_reports`
   (scores and counts kept by triggers, rpc `shp_forum_report`; already applied to the project).
   Forum notifications: Notifications > Forum pill (`.annx .fmp`, `shpcForum.notif`), counted on the bell: comments on your posts, replies,
-  upvotes (counted; named only to admins and up), new questions, and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
+  upvotes (counted; named only to admins and up), new posts (opt-in: off until turned on, `{"post":1}`), and reports for managers and up (rpc `shp_forum_activity`). Settings > Forum notifications
   switches each kind off (`shpc_fmn`; new since `shpc_fmseen`; both follow the account). Push notifications (lock screen, app closed; iOS 16.4+ Home Screen app only):
   `connect/push.js` (`SHPPush`), `sw.js` push / notificationclick (a tap opens `index.html?pick&fpost=<id>`), Settings > Forum notifications'
   Push notifications switch (per device, `shpc_push` '0' = off, not synced) + Send me a test, and a one-time "Turn on notifications" sheet
   on the Dashboard (`shpc_pushask`, shp-poc.js `pushOffer`). Server: tables `push_subs` / `push_sent` / `push_keys`, rpc `shp_push_event`
   (who gets what, once, under 10 min old), triggers `shp_push_fire` (pg_net) -> edge function `shp-push` (verify_jwt off; makes and keeps
-  its own VAPID keys). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
+  its own VAPID keys). What's new morning summary: at most one push a day at 7 AM in the device's time zone (`push_subs.tz`, Mountain
+  until a device sends one) listing the What's new entries the person can see (lv / div) and hasn't read or been sent (`push_wn`);
+  pg_cron `shp-wn-digest` calls shp-push `{t:'w'}` every 30 min, which reads the live `connect/whatsnew.js` as data (`wnlist.ts`, keep that
+  file plain data) and asks rpc `shp_wn_digest`. Settings > What's new > Morning summary (`shpc_wnpush` '0' = off, follows the account).
+  Its tap opens the one entry's place or Notifications > What's new (`shp:wn`). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
   'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /

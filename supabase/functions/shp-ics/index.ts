@@ -4,11 +4,14 @@
    - the built-in ones admins removed in the app (cal_events rows with `hides`: 'b:<date>:<title>', and 'annr:' / 'annh:' for
      an announcement's own dates).
    ?div=evolution|puma|coalition|triumph|corporate: also that division's events (without it, only events for everyone).
+   ?k=<key>: that person's private key (rpc shp_cal_key, role tiers step 3): also the "My organization" events of every leader
+   above them (and their own). Without it, no organization events.
    Public (calendar apps send no sign-in): deployed with verify_jwt off. Redeploy with the Supabase MCP / CLI after editing. */
 /* rows come from rpc shp_cal_feed (supabase.sql: security definer, calendar fields only), called with the app's public key */
 const API = "https://clnfoxrdymusstlmiepi.supabase.co/rest/v1/rpc/shp_cal_feed", KEY = "sb_publishable_N2cKfNspCpd1emcDobTUqw_cRN0Z2_G";
-async function rows(): Promise<any[]> {
-  const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" });
+async function rows(k: string): Promise<any[]> {
+  const body = /^[0-9a-f]{32,80}$/.test(k) ? JSON.stringify({ p_key: k }) : "{}";
+  const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body });
   if (!r.ok) throw new Error(await r.text()); return await r.json();
 }
 
@@ -40,9 +43,9 @@ async function base(): Promise<any[]> {
 }
 
 Deno.serve(async (req) => {
-  const div = new URL(req.url).searchParams.get("div") || "";
+  const q = new URL(req.url).searchParams, div = q.get("div") || "", k = q.get("k") || "";
   let b: any[], rs: any[];
-  try { [b, rs] = await Promise.all([base(), rows()]); } catch (_) { return new Response("Calendar unavailable", { status: 503 }); }
+  try { [b, rs] = await Promise.all([base(), rows(k)]); } catch (_) { return new Response("Calendar unavailable", { status: 503 }); }
 
   const hides = new Set((rs || []).filter((r) => r.hides).map((r) => r.hides as string));
   const evs: Ev[] = [];

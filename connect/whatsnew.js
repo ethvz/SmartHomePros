@@ -1,14 +1,22 @@
 /* What's New (Notifications > What's new on the SHP page; Settings has a row that opens it).
-   Only new features and bigger changes, newest first; small fixes and polish stay out.
+   Only new features and bigger changes, newest first; small fixes and polish stay out. d is the day it ships (Mountain time): an entry
+   shows from 7 AM the next morning, with the morning push (shp-poc.js wnList, supabase.sql shp_wn_digest), so the list changes once a day.
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), rec (Recorder), calls, settings
-   lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). */
+     'shp:<place>'           SHP page: social, ann (Notifications), wn (Notifications > What's new), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
+   f (optional): the Admin > Permissions switch the entry is about (e.g. 'fppv'); someone with it off doesn't see the entry, nor one whose go leads somewhere off.
+   The 7 AM push (supabase/functions/shp-push) reads this file from the live site: keep it plain data (no code), with lv / div right,
+   since they decide who gets each entry on the lock screen.
+   lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
-  { d: '2026-12-12', t: 'Forum notifications on your lock screen', s: 'Answers to your questions, replies, upvotes and new questions now reach you even when the app is closed. Tap Turn on when the app asks, or use Settings > Forum notifications. Home Screen app only.', go: 'shp:settings' },
+  { d: '2026-12-12', f: 'res', t: 'Resources', s: 'App downloads, documents, compliance, health & safety and HR in one place, with a button to jump to each. Open it from the Dashboard menu or the new Resources widget. Documents save straight to your device.', go: 'shp:res' },
+  { d: '2026-12-12', lv: 2, t: 'Swipe to delete an update', s: 'Admins and owners: swipe an entry here to the left, like an email in Mail, to delete it for everyone. It also stays out of the morning notification. Undo brings it back.', go: 'shp:wn' },
+  { d: '2026-12-12', t: 'What’s new every morning', s: 'New features now arrive once a day: at 7 AM they show up here, and a short summary lands on your lock screen. Turn the notification off in Settings > What’s new. Home Screen app with notifications on.', go: 'shp:settings' },
+  { d: '2026-12-12', t: 'Welcome to the beta', s: 'Smart Home Pros is in beta: a Beta tag sits by the title, and a welcome card shows once. Spot a bug or have an idea? Tap here to send feedback.', go: 'shp:sendfb' },
+  { d: '2026-12-12', f: 'rcalc', t: 'Recruiter override calculator', s: 'Fast Recruit > Override Calculator has a new Recruiter tab with the 2027 Evolution pay scale: see what you earn on your recruits\' sales, and how it comes out of their MGMT group override. The 3 Year Plan has a Recruiter override row too.', go: 'recruit:override-calculator', div: 'evolution' },
+  { d: '2026-12-12', t: 'Forum notifications on your lock screen', s: 'Answers to your questions, replies and upvotes now reach you even when the app is closed. Tap Turn on when the app asks, or use Settings > Forum notifications. Home Screen app only.', go: 'shp:settings' },
   { d: '2026-12-12', t: 'Team map', s: 'Admin dashboard > Map shows a dot at the city of each person you can see on People. Filter by Active now, Today, This week, This month or All time, and tap a dot to see who is there.', go: 'shp:map', lv: 1 },
-  { d: '2026-12-12', t: 'Recorder', s: 'Record a pitch or a recruiting call (ask first!), then listen back and read the transcript to coach yourself. Recordings stay on your device and only you can see them. On the side bar and the Dashboard.', go: 'shp:rec' },
   { d: '2026-12-11', t: 'Indoor Camera history', s: 'Indoor Camera Pro has a History section: the Pro side by side with the older Vivint Ping camera, from person detection to the smoke alarm listener.', go: 'pitch:icp/hist' },
   { d: '2026-12-11', t: 'Doorbell Camera history', s: 'Doorbell Camera Pro has a History section: the original Doorbell Camera, Pro Gen 1 and Pro Gen 2 side by side. Tap Compare to set Gen 2 against either one.', go: 'pitch:dbcp/hist' },
   { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
@@ -17,8 +25,8 @@ window.SHP_WN = [
   { d: '2026-12-11', t: 'Door counter to go', s: 'Tap the shrink button in the Door counter and it becomes a small pill that floats over every app: tap it to log a knock. Drag its handle to move it, push it off the side to tuck it away, and tap the tab to bring it back.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Your own contacts', s: 'Contacts now has Customers, Prospects and Recruits next to Corporate. Add people with notes, fill the address from where you stand, and set a text for each list: tap Text and it’s already typed, with @name swapped for their name.', go: 'shp:calls' },
   { d: '2026-12-11', t: 'Tools pop up over any app', s: 'Calendar, Contacts, Forum and the Door counter are now Tools: they open as a card right over the app you are in. Tap the X or anywhere outside the card to close it.', go: 'shp:cal' },
-  { d: '2026-12-11', t: 'New recruiting stories', s: 'All 12 Fast Recruit stories in Shareable content are rebuilt in the new Opportunity look, with the latest numbers. Save one and post it to your Instagram story.', go: 'shp:social' },
-  { d: '2026-12-11', t: 'PreView: see it on the house', s: 'In the 3D Home, PreView puts any product on the customer’s wall or floor through the iPad camera, at real size. Tap the camera on the name pill to freeze a snapshot and share it.', go: 'pitch:3d' },
+  { d: '2026-12-11', f: 'frsoc', t: 'New recruiting stories', s: 'All 12 Fast Recruit stories in Shareable content are rebuilt in the new Opportunity look, with the latest numbers. Save one and post it to your Instagram story.', go: 'shp:social' },
+  { d: '2026-12-11', f: 'fppv', t: 'PreView: see it on the house', s: 'In the 3D Home, PreView puts any product on the customer’s wall or floor through the iPad camera, at real size. Tap the camera on the name pill to freeze a snapshot and share it.', go: 'pitch:3d' },
   { d: '2026-12-11', t: 'Bird’s-eye camera plan', s: 'Find the customer’s home on the map, drop Outdoor and Doorbell cameras, aim them and see the blind spots. On the camera pages, under the section menu.', go: 'pitch:birdseye' },
   { d: '2026-12-11', t: 'Door counter', s: 'Tap Knock for every door, set your door and install counts and goals, add your own counters, and look back with Past days. It sits first on the Dashboard, and the side bar’s Counter opens it over any app.', go: 'shp:doors' },
   { d: '2026-12-11', t: 'Pinch back to Home', s: 'In Fast Recruit, pinch in on any page to jump back to the Fast Recruit home screen. Pinch in again there for the Dashboard.', go: 'recruit:opportunity' },
@@ -42,7 +50,7 @@ window.SHP_WN = [
   { d: '2026-12-07', t: 'Smart Hub Photo Frame', s: 'Smart Hub Pro 2 > Modes has a Photo Frame button: the always-on display shows the family\'s own photos. New lifestyle photos in the Overview too.', go: 'pitch:hub/modes' },
   { d: '2026-12-07', t: 'Far-Field Mic demo', s: 'Outdoor Camera Pro > Highlights has a Far-Field Mic tab: a real clip, with sound, of the camera hearing someone clearly from the end of the driveway.', go: 'pitch:ocp/feat' },
   { d: '2026-12-07', t: 'Make the side bar yours', s: 'Hold any icon in the side bar for 2 seconds: the icons wiggle, drag them into your order or tap - to take one off. Everything you take off waits under More.' },
-  { d: '2026-12-05', t: 'Forum notifications', s: 'Notifications has a Forum pill: answers to your questions, replies, upvotes and new questions. Turn each kind on or off in Settings.', go: 'shp:ann' },
+  { d: '2026-12-05', t: 'Forum notifications', s: 'Notifications has a Forum pill: answers to your questions, replies, upvotes and new posts. Turn each kind on or off in Settings.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Forum', s: 'Ask a question and get answers from everyone in Smart Home Pros. Vote answers up or down, tap a name for their profile, and flag anything that is off.', go: 'shp:forum' },
   { d: '2026-12-05', t: 'Screen stays on', s: 'The iPad and iPhone no longer dim or lock while the app is open, so a screen can sit through a presentation untouched. What you\'ve read in Notifications now follows you to every device.', go: 'shp:ann' },
   { d: '2026-12-05', t: 'Notifications', s: 'The bell is now Notifications: announcements and What\'s new in one place, with pills on top to switch.', go: 'shp:ann' },
@@ -102,7 +110,7 @@ window.SHP_WN = [
   { d: '2026-11-30', t: 'Custom Flow on every device', s: 'Your starred Fast Recruit sections and their order follow your account.', go: 'recruit:recruiting-home' },
   { d: '2026-11-30', t: 'Screen previews in the menu', s: 'The Fast Recruit menu shows each screen again. Hide the previews from the menu header.', go: 'recruit:recruiting-home' },
   { d: '2026-11-30', t: 'Edit the social library', s: 'Admins: hold a post to edit. Tap the x to remove it, drag to reorder. Everyone sees the change.', go: 'shp:social', lv: 2 },
-  { d: '2026-11-30', t: 'Fast Recruit story posts', s: '12 ready-to-post recruiting stories, video and photo, back in the Recruiting library.', go: 'shp:social' },
+  { d: '2026-11-30', f: 'frsoc', t: 'Fast Recruit story posts', s: '12 ready-to-post recruiting stories, video and photo, back in the Recruiting library.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Doorbell comparison videos', s: 'Real side-by-side footage against Ring, Nest, Arlo, Eufy, SimpliSafe and Wyze. Tap a Why We Win point for the proof.', go: 'pitch:dbcp/cmp' },
   { d: '2026-11-30', t: 'Shareable content', s: 'Ready-to-post photos for recruiting and for selling, in every menu. Share, save or copy the caption.', go: 'shp:social' },
   { d: '2026-11-30', t: 'Post announcements', s: 'Admins can post with photos and files from the + beside All announcements.', go: 'shp:newann', lv: 2 },

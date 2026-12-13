@@ -262,8 +262,8 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-alist .pz-ah .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-you { font-style: normal; margin-left: 6px; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #000; background: rgb(var(--y)); }
 .pz-adv { width: 84px; flex: none; font-size: 13px; color: rgba(255,255,255,.6); }
-.pz-arl { width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
-.pz-arl:is(.r-manager, .r-regional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
+.pz-arl { white-space: nowrap; width: 74px; flex: none; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 10px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
+.pz-arl:is(.r-manager, .r-director, .r-srmanager, .r-regional, .r-srregional, .r-partner) { color: rgb(120, 200, 255); background: rgba(120, 200, 255, .12); } .pz-arl.r-admin { color: rgb(var(--g)); background: rgba(var(--g), .13); } .pz-arl.r-owner { color: #000; background: rgb(var(--y)); }
 .pz-ast { width: 112px; flex: none; display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,.6); white-space: nowrap; }
 .pz-ast i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: rgba(255,255,255,.25); }
 .pz-ast.s-now { color: rgb(var(--g)); } .pz-ast.s-now i { background: rgb(var(--g)); box-shadow: 0 0 0 4px rgba(var(--g), .2); animation: pzPulse 1.6s ease-in-out infinite; }
@@ -305,8 +305,10 @@ body.pz-pub { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pz-site { transition: opacity .2s; } .pz-site.out { transform: none; } }
 
 @media (max-width: 600px) { .pz-al2 .pz-seg5 button { font-size: 12.5px; padding: 0 2px; } }
-/* six roles: two rows of three on phones */
-@media (max-width: 600px) { .pz-al2 .pz-seg6 { flex-wrap: wrap; } .pz-al2 .pz-seg6 button { flex: 1 1 30%; font-size: 13.5px; } }
+/* nine roles: one row where it fits, else rows of three */
+.pz-al2 .pz-seg6 { display: flex; flex-wrap: wrap; max-width: 1000px; } .pz-al2 .pz-seg6 button { flex: 1 1 auto; padding: 0 12px; white-space: nowrap; }
+@media (max-width: 1100px) { .pz-al2 .pz-seg6 button { flex: 1 1 30%; padding: 0 4px; } .pz-al2 .pz-seg7 button { flex-basis: 22%; } }
+@media (max-width: 600px) { .pz-al2 .pz-seg6 button { font-size: 13px; } }
 /* Reports to (Admin > People, owners): a filled pill, no outline */
 .pz-boss { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pz-sel { -webkit-appearance: none; appearance: none; height: 40px; min-width: 220px; max-width: 100%; padding: 0 38px 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; outline: none; cursor: pointer; }
@@ -386,6 +388,10 @@ body.pz-pub { overflow: hidden; }
 .pz-a2 .pz-note { margin: 0 4px; }
 .pz-a2 .pz-lnk { align-self: center; margin-top: -6px; }
 @media (prefers-reduced-motion: reduce) { .pz-a2i { animation: none; } }
+/* ---------- Beta welcome (shp-poc.js betaCard) ---------- */
+.pz-bt-in { margin: 0 4px; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.85); }
+.pz-bt-p { display: inline-flex; align-items: center; height: 22px; margin-right: 8px; padding: 0 9px; border-radius: 999px; vertical-align: 1px; background: rgb(223, 255, 26); color: #000; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pz-beta .pz-go2 { margin-top: 2px; }
 
 /* ---------- New announcement (admins and up): + beside All announcements ---------- */
 .annp { flex: none; width: clamp(44px, 5.6vmin, 50px); height: clamp(44px, 5.6vmin, 50px); border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
@@ -417,7 +423,8 @@ body.pz-pub { overflow: hidden; }
 .pz-atf { max-width: 100%; text-decoration: none; background: rgba(255,255,255,.08); }
 .pz-atf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-vas { margin-top: 18px; }
-.pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 6px; }   /* six roles: two rows of three */
+.pz-vas .pz-seg { display: flex; flex-wrap: wrap; } .pz-vas .pz-seg button { flex: 1 1 30%; padding: 0 4px; }   /* nine roles: rows of three */
+.pz-vas .pz-vdl { margin-top: 14px; } .pz-vas .pz-seg button[data-vd] { flex: 0 0 calc((100% - 4px) / 3); }   /* divisions: the same rows of three as the roles */
 .pz-vas .pz-note { margin: 8px 4px 0; font-size: 13px; color: rgba(255,255,255,.45); }
 
 /* ---------- Social media library (every menu): Recruiting | Selling ---------- */
@@ -457,7 +464,13 @@ body.pz-pub { overflow: hidden; }
 /* ---------- What's new (Settings) ---------- */
 .sheet .bdy > div:has(#stWn) { grid-column: 1 / -1; }
 .wng .wnr { width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
-.wng .wnr + .wnr { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.wng .wnr + .wnr, .wng .wnsw + .wnsw .wnr { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+/* admins and owners: swipe left to Delete (shp-poc.js wnSwipe). The red grows in the space the row leaves: side by side, no overlap */
+.wnsw { position: relative; overflow: hidden; touch-action: pan-y; }
+.wnsw .wnr { position: relative; }
+.wnsw .wnx { position: absolute; top: 0; right: 0; bottom: 0; width: 0; overflow: hidden; display: flex; align-items: center; box-sizing: border-box; padding: 0; border: 0; background: rgb(255,59,48); color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.wnsw .wnx span { flex: none; padding-left: 22px; }   /* (the label inside: with no width the button shows nothing) */
+.wnsw.gone { pointer-events: none; }
 .wng .wnr:active { background: rgba(255,255,255,.08); }
 @media (hover: hover) { .wng .wnr:hover { background: rgba(255,255,255,.05); } }
 .wng .wnd { flex: none; width: 54px; font-size: 13px; font-weight: 600; color: rgb(var(--g)); }
@@ -794,3 +807,84 @@ html.lt .pz-mh b, html.lt .pz-mc, html.lt .pz-mp, html.lt .pz-mp .nm b { color: 
 html.lt .pz-mh small, html.lt .pz-mc b, html.lt .pz-mp .nm small { color: rgba(14,18,22,.5); }
 html.lt .pz-mc, html.lt .pz-mx { background: rgba(14,18,22,.05); } html.lt .pz-mx { color: rgb(14,18,22); } html.lt .pz-mp:active { background: rgba(14,18,22,.05); }
 html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
+
+/* Admin > Permissions (shp-poc.js permView, 2026-12-12): features down the side, roles or divisions across; a dot is on (filled green
+   with a tick, no ring) or off (a ring only, no fill). The feature column stays put while a narrow screen scrolls sideways. */
+.pz-ptb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.pz-ptb .pz-seg button { height: 38px; }
+.pz-pkey { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5); }
+.pz-pkey i.pz-pc { width: 20px; height: 20px; cursor: default; } .pz-pkey i.pz-pc + i { margin-left: 8px; } .pz-pkey i.pz-pc svg { width: 12px; height: 12px; }
+.pz-pwrap { overflow-x: auto; overscroll-behavior: none; scrollbar-width: none; border-radius: 20px; background: rgba(255,255,255,.05); }
+.pz-pwrap::-webkit-scrollbar { display: none; }
+.pz-pgrid { display: grid; grid-template-columns: minmax(150px, 1fr) repeat(var(--pc, 8), minmax(60px, 78px)); min-width: calc(160px + var(--pc, 8) * 60px); padding: 6px 6px 10px 0; }
+.pz-ph { position: sticky; top: 0; padding: 12px 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-align: center; color: rgba(255,255,255,.5); display: flex; align-items: flex-end; justify-content: center; line-height: 1.2; }
+.pz-pg { grid-column: 1 / -1; padding: 14px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.38); }
+.pz-pf { position: sticky; left: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 4px 10px 4px 16px; background: #1d1d1d; }
+.pz-ph.pz-pf { z-index: 2; }
+.pz-pf b { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.2; }
+.pz-pf small { margin-top: 2px; font-size: 12px; line-height: 1.25; color: rgb(var(--y, 223,255,26)); opacity: .8; }
+.pz-pcw { display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.pz-pc { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: #000; cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.22); transition: background .2s, box-shadow .2s, transform .15s var(--ease, ease); -webkit-tap-highlight-color: transparent; }
+.pz-pc::before { content: ''; position: absolute; inset: -8px; }   /* (a 48px tap target) */
+.pz-pc svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s var(--ease, ease); }
+.pz-pc.on { background: rgb(var(--g, 5,229,175)); box-shadow: none; }
+.pz-pc.on svg { opacity: 1; transform: none; }
+.pz-pc:active:not(:disabled) { transform: scale(.88); }
+.pz-pc.busy { opacity: .55; }
+.pz-pc:disabled { cursor: default; opacity: 1; }
+.pz-pc:disabled:not(.on) { box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+.pz-pnote { margin-top: 12px; }
+@media (max-width: 600px) { .pz-pgrid { grid-template-columns: 136px repeat(var(--pc, 8), 64px); min-width: 0; } .pz-pf { padding-left: 12px; } .pz-pf b { font-size: 14px; } .pz-ph { font-size: 10.5px; } }
+.pz-ph small { display: block; margin-bottom: 2px; font-size: 9.5px; letter-spacing: .06em; color: rgba(255,255,255,.35); }
+.pz-ph.pz-ppw { flex-direction: column; align-items: center; justify-content: flex-end; }
+.pz-ppw { margin-left: 10px; border-left: 1px solid rgba(255,255,255,.1); }   /* (Admins: an app power, set apart from the sales ranks by a table divider line) */
+/* Permissions: the drop-down under Fast Pitch / Fast Recruit (their pages), and the tracking lists under the grid */
+.pz-pf.pz-pex { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; align-content: center; column-gap: 8px; padding-left: 8px; }
+.pz-pf.pz-pex small { flex-basis: 100%; padding-left: 40px; }
+.pz-pdd { flex: none; position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.pz-pdd::before { content: ''; position: absolute; inset: -8px; }
+.pz-pdd svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease, ease); }
+.pz-pdd.on svg { transform: rotate(180deg); }
+.pz-pdd.on { background: rgba(var(--g, 5,229,175), .22); color: rgb(var(--g, 5,229,175)); }
+.pz-pf.pz-psub { padding-left: 40px; min-height: 42px; } .pz-pf.pz-psub b { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); }
+.pz-pcw.pz-psub { min-height: 42px; } .pz-pcw.pz-psub .pz-pc { width: 28px; height: 28px; } .pz-pcw.pz-psub .pz-pc svg { width: 16px; height: 16px; }
+.pz-psg { grid-column: 1 / -1; position: sticky; left: 0; padding: 10px 16px 2px 40px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.5); }
+.pz-psoon { margin-left: 8px; padding: 2px 7px; border-radius: 8px; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; color: rgb(var(--y, 223,255,26)); background: rgba(var(--y, 223,255,26), .12); }
+.pz-preg { margin-top: 18px; } .pz-preg .pz-lb { margin-top: 16px; }
+.pz-pmade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.pz-pmi { padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.05); line-height: 1.3; }
+.pz-pmi b { display: block; font-size: 15px; font-weight: 600; } .pz-pmi span { display: block; margin-top: 4px; font-size: 13px; color: rgba(255,255,255,.6); }
+.pz-pmi small { display: block; margin-top: 6px; font-size: 12.5px; color: rgb(var(--g, 5,229,175)); }
+.pz-poff { border-radius: 18px; background: rgba(255,255,255,.05); padding: 4px 0; }
+.pz-poff > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 16px; font-size: 14px; }
+.pz-poff > div + div { border-top: 1px solid rgba(255,255,255,.06); }   /* (table divider lines) */
+.pz-poff b { font-weight: 600; } .pz-poff span { color: rgba(255,255,255,.55); font-size: 13px; }
+/* Admin > People: a person's Permissions (permBox in shp-poc.js) and the key on a card with their own settings */
+.pz-pov { display: inline-flex; vertical-align: -3px; margin-left: 7px; color: rgb(var(--g)); }
+.pz-pov svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ppd { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 16px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(0,0,0,.2); text-align: left; cursor: pointer; }
+.pz-ppd > span { flex: 1; }
+.pz-ppd em { font-style: normal; font-size: 12px; font-weight: 600; color: rgb(var(--g)); }
+.pz-ppd svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ppd > svg:last-child { transition: transform .25s var(--ease); }
+.pz-ppd.on > svg:last-child { transform: rotate(180deg); }
+.pz-pbox { padding: 4px 2px 0; }
+.pz-psws { grid-template-columns: 1fr; }
+.pz-psw span small { display: block; margin-top: 2px; font-size: 12px; color: rgba(255,255,255,.55); }
+.pz-psw.pz-pmine span small { color: rgb(var(--g)); }
+.pz-psw.pz-pss { margin-left: 22px; font-size: 14px; background: rgba(0,0,0,.12); }
+.pz-ppg { display: flex; align-items: center; gap: 8px; margin-left: 22px; padding: 6px 14px; border: 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); background: none; cursor: pointer; text-align: left; }
+.pz-ppg svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.pz-ppg.on svg { transform: rotate(180deg); }
+/* Dashboard: an app turned off for this person is not there at all (no lock), and the other tiles close up */
+.cards > .card.pz-lock { display: none !important; }
+.cards.pz-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.cards.pz-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; }
+.cards.pz-n1 { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; }
+@media (max-width: 600px) {
+  .cards.pz-n3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .cards.pz-n3 > .card.pz-wide { grid-column: span 2; }
+}
+/* Permissions > Calendar > Add to calendar off: no subscribe button */
+html.shp-nocaladd .pz-sub-b { display: none !important; }
