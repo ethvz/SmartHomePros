@@ -1175,6 +1175,36 @@ def stale_upright_height_does_not_stretch_fast_pitch(page):
     if stale != before: return 'Fast Pitch grew to the stale upright height after a return: stage ' + before + ' -> ' + stale
 
 
+@guard('ipad duo')
+def switching_apps_blends_with_no_black(page):
+    """Ethan, Dec 13 2026 (Duo and iPad): "the whole app always stutters" going between the apps and the Dashboard. Leaving faded the
+    screen to black, the next page started black and then flew in piece by piece. Now the old screen stays until the next is drawn and
+    the browser blends across (cross-document view transitions): no black fade, no black cover, no second entrance."""
+    page.add_init_script("""addEventListener('pageswap', e => { try { sessionStorage.setItem('vtg', JSON.stringify({ vt: !!e.viewTransition,
+      black: !!document.querySelector('.shpn-leave') })); } catch (x) {} });""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => 'CSSViewTransitionRule' in window"): return None   # (an engine without them keeps the old way)
+    with page.expect_navigation(timeout=90000):
+        page.evaluate("() => { const b = document.querySelector('.shpn-rail .shpn-rhome') || document.querySelector('.shpn-rhome'); b.click(); }")
+    page.wait_for_timeout(3000)
+    r = page.evaluate("""() => ({ sw: JSON.parse(sessionStorage.getItem('vtg') || 'null'), vt: document.documentElement.classList.contains('shpn-vt'),
+      cover: document.documentElement.classList.contains('shpn-asm0') || !!document.querySelector('.shpn-asmc'),
+      entrance: document.documentElement.classList.contains('shp-arr') })""")
+    if not r['sw']: return 'Fast Recruit -> Dashboard: the switch never left the page'
+    if r['sw']['black']: return 'Fast Recruit -> Dashboard: the old screen still fades to black before the switch'
+    if not r['sw']['vt'] or not r['vt']: return 'Fast Recruit -> Dashboard: the switch did not blend across (no view transition)'
+    if r['cover'] or r['entrance']: return 'the Dashboard still plays its own black cover or entrance on top of the blend'
+
+
+@guard('ipad duo')
+def pinch_shows_the_real_dashboard_behind_soon(page):
+    """Ethan, Dec 13 2026: pinching Fast Pitch closed showed a green "Dashboard" sign, not the Dashboard: the real one behind it was only
+    loaded 1.5 s after reaching the home screen. It must be on its way within about half a second."""
+    page.goto(sweep.BASE + 'pitch/index.html?art', wait_until='commit', timeout=90000); page.wait_for_function("document.documentElement.classList.contains('booted')", timeout=90000)
+    page.wait_for_timeout(1300)   # (slow cloud timers: 0.5-1 s here with the fix, 2 s+ before it)
+    if not page.evaluate("() => !!document.querySelector('iframe.shpn-peek')"): return "Fast Pitch's home screen had no Dashboard loading behind it 1.3 s after it showed"
+
+
 @guard('ipad ipad-portrait duo')
 def birdseye_button_stays_centred_under_the_section_menu(page):
     """2026-12-12: on the camera pages the Bird's-eye view button drifted away from the section menu and slid back (it was placed
