@@ -120,8 +120,9 @@ owner and is never disabled.
 
 **`post(a)` → new row**
 - `a = { aud, division, title (1–120), body (1–2000), urgent, files? }`, and `author` = current user.
-- Who may post: admin or owner anything; a leader (manager to partner) with `aud = 'division'` and their own division, or
-  `aud = 'team'` with `division = null` ("My organization"); a rep never. Posting needs `ann` and `annpost` switched on.
+- Who may post: admin or owner anything; a leader (manager to partner) only `aud = 'team'` with `division = null`
+  ("My organization"); a rep never. Posting needs `ann` and `annpost` switched on.
+- `aud = 'all'` is a company-wide post: the page shows it from "Smart Home Pros", never the author's name.
 - `files` is a JSON array of `{ n: name, u: url, ty: mime type, sz: bytes }`.
 
 **`annEdit(id, { title, body, urgent })` → updated row.** Admins and owners only.
