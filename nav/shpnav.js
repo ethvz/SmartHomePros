@@ -2278,7 +2278,7 @@
     var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
     setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
-      if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250) peekMake(); }   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
+      if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
       else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
     }, 300);
     addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
