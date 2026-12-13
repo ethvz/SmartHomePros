@@ -764,8 +764,9 @@
       return Promise.all([B().anns(), rows()]).then(function (r) {
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
         return (r[0] || []).filter(function (a) { return B() !== LOCAL || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team); })
-          .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author);
-            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
+          .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author), co = a.aud === 'all';
+            /* sent to Everyone: a company-wide announcement, from Smart Home Pros, never a person's name (Ethan 2026-12-12). by = the real author */
+            return { id: a.id, from: co ? 'smarthomepros' : a.author, by: a.author, fromName: co || !f ? 'Smart Home Pros' : f.n, fromRole: co || !f ? '' : f.roleName, aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
           .sort(function (a, b) { return b.t - a.t; });
       });
     },

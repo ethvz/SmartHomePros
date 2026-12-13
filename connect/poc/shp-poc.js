@@ -309,7 +309,7 @@
         '<div class="pz-cr"><div class="pz-seg" role="radiogroup" aria-label="Send to">' + aud.map(function (a, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-aud="' + a.k + '">' + esc(a.n) + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="pz-urg" role="switch" aria-checked="false">Urgent</button><button type="submit" class="pz-go">' + ic('send') + 'Send</button></div></form>';
       return h + '<div class="pz-feed">' + (S.ann.length ? S.ann.map(function (x) {
-        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + esc(x.fromRole) + ' → ' + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
+        return '<article class="pz-msg' + (x.read ? '' : ' un') + (x.urgent ? ' ur' : '') + '" data-id="' + x.id + '"><header>' + av({ id: x.from, n: x.fromName }) + '<span><b>' + esc(x.fromName) + '</b><small>' + (x.fromRole ? esc(x.fromRole) + ' → ' : '') + esc(x.audName) + ' · ' + ago(x.t) + '</small></span>' + (x.urgent ? '<em>Urgent</em>' : '') + '</header><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + files(x.files) + '</article>';
       }).join('') : '<div class="pz-empty big"><span>No announcements yet</span></div>') + '</div>';
     },
     team: function () { return '<h2>Team board ' + demoTag() + '</h2>' + table(S.team, lv() >= 2); },
