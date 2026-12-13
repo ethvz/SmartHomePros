@@ -1607,7 +1607,7 @@
     pill.addEventListener('pointerdown', function () { if (++act > 1) multi = 1; });
     pill.addEventListener('pointercancel', function () { act = Math.max(0, act - 1); if (!act) multi = 0; });
     pill.addEventListener('pointerup', function (e) { act = Math.max(0, act - 1); var mu = multi; if (!act) multi = 0; if (mu) { bgTap = 0; return; }
-      if (pill.classList.contains('dk') || e.target.closest('button, .shpn-dpz') || Date.now() < pillNoTap) return; var n = Date.now(); if (n - bgTap < 320) { bgTap = 0; pillExpand(); } else bgTap = n; });
+      if (!pill || pill.classList.contains('dk') || e.target.closest('button, .shpn-dpz') || Date.now() < pillNoTap) return; var n = Date.now();   /* (!pill: a tap on the corner arc has just opened the full counter, crash 53/54) */ if (n - bgTap < 320) { bgTap = 0; pillExpand(); } else bgTap = n; });
     pillTouch();
     pill.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     pill.querySelector('.shpn-dpe').addEventListener('click', function () { pillExpand(); });
@@ -1620,7 +1620,7 @@
       Z = { id: e.pointerId, x0: e.clientX, y0: e.clientY, d: 0, m: 0 }; pill.classList.add('rsz'); try { zp.setPointerCapture(e.pointerId); } catch (x) {} });
     zp.addEventListener('pointermove', function (e) { if (!Z || e.pointerId !== Z.id) return;
       Z.d = Math.max(e.clientX - Z.x0, e.clientY - Z.y0); Z.m = Math.max(Z.m, Math.hypot(e.clientX - Z.x0, e.clientY - Z.y0)); });
-    var zEnd = function (e) { if (!Z || e.pointerId !== Z.id) return; var z = Z; Z = null; pill.classList.remove('rsz'); pillNoTap = Date.now() + 300;
+    var zEnd = function (e) { if (!Z || e.pointerId !== Z.id) return; var z = Z; Z = null; if (pill) pill.classList.remove('rsz'); pillNoTap = Date.now() + 300;
       if (e.type === 'pointerup' && (z.m < 10 || z.d > 24)) pillExpand(); };
     zp.addEventListener('pointerup', zEnd); zp.addEventListener('pointercancel', zEnd);
     /* drag: the handle (and the tab while it is tucked away); a tap on the tab brings it straight back */

@@ -489,6 +489,33 @@ def door_counter_first_expand_does_not_blink(page):
       const w = f.contentDocument && f.contentDocument.querySelector('.wov.on[data-k="doors"]'); return w ? null : 'the full counter did not open once the frame loaded'; }""")
 
 
+@guard('ipad')
+def door_counter_pill_corner_tap_has_no_script_error(page):
+    """Crash 53/54 (Dec 12 2026): a tap on the Door counter tile's corner arc opens the full counter and lets the tile go; the tile's
+    own finger-up check then read the tile that was gone ("null is not an object (evaluating 'pill.classList')"). No script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(600)
+    page.evaluate("() => localStorage.setItem('shpc_dpill', JSON.stringify({ on: 1 }))")
+    pitch(page, 'home', 6000)
+    z = page.query_selector('.shpn-dpill.in .shpn-dpz')
+    if not z: return 'the Door counter tile did not show over Fast Pitch'
+    b = z.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+    errs.clear(); page.mouse.move(x, y); page.mouse.down(); page.mouse.up(); page.wait_for_timeout(1200)
+    return ('a tap on the tile corner threw: ' + errs[0]) if errs else None
+
+
+@guard('ipad iphone')
+def door_counter_tuck_has_no_script_error(page):
+    """Crash 65/66 (Dec 13 2026): tucking the full Door counter into the edge (its - button, a tap on the grabber or a swipe) threw
+    "Can't find variable: ao" half a second later, so the card's slide was never cleaned up. Tucking must raise no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(2500)
+    page.evaluate("() => shpcDoors.open()"); page.wait_for_timeout(1200)
+    if not page.query_selector('.wov.on .dt-tuck'): return 'the full Door counter did not open (no - button)'
+    errs.clear(); page.evaluate("() => document.querySelector('.wov.on .dt-tuck').click()"); page.wait_for_timeout(1500)
+    return ('tucking the counter threw: ' + errs[0]) if errs else None
+
+
 @guard('ipad iphone')
 def door_counter_tap_outside_in_app_makes_pill(page):
     """2026-12-11 (Ethan): with the full Door counter open over Fast Pitch, a tap outside it must shrink it into the floating pill
@@ -834,6 +861,23 @@ def highlights_enlarge_only_on_video_phones(page):
       const R = ph.getBoundingClientRect(); const x = Math.max(4, R.left - 20) < R.left ? Math.max(4, R.left - 20) : 4, y = innerHeight - 140;
       const e = document.elementFromPoint(x, y); if (e) e.click(); await new Promise(r => setTimeout(r, 900));
       return window.__hlz.state() ? 'a tap outside the enlarged phone did not shrink it' : null; }""")
+    return r
+
+
+@guard('ipad ipad-portrait iphone')
+def highlights_enlarged_next_steps_without_error(page):
+    """Crash 51/52/56/64 (Dec 12 2026): with an Outdoor Camera Highlights phone enlarged, the next / back arrows clicked the next tile,
+    the page took that click for a tap outside and shrank the phone, then threw "null is not an object (evaluating 'cur.el')".
+    The arrows must move to another highlight, keep the phone enlarged and raise no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    pitch(page, 'ocp/feat', 4000)
+    r = page.evaluate(r"""async () => { const ph = document.querySelector('#ocmPhone'), b = ph && ph.querySelector('.hlz'); if (!b) return 'no enlarge button on the Outdoor Camera phone';
+      b.click(); await new Promise(r => setTimeout(r, 900)); const s0 = window.__hlz.state(); if (!s0) return 'the enlarge button did not enlarge';
+      const nx = document.querySelector('[data-hlstep="1"]'); if (!nx) return 'no next arrow on the enlarged phone';
+      nx.click(); await new Promise(r => setTimeout(r, 900)); const s1 = window.__hlz.state();
+      if (!s1) return 'the next arrow shrank the phone instead of moving on';
+      return s1.name === s0.name ? 'the next arrow did not move to another highlight (' + s0.name + ')' : null; }""")
+    if errs: return 'the next arrow threw: ' + errs[0]
     return r
 
 
