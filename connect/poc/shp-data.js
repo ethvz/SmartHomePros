@@ -266,6 +266,7 @@
     socStats: function (days) { var from = Date.now() - (days || 30) * 864e5; return Promise.resolve(socStatsOf(get('soshare', []).filter(function (x) { return Date.parse(x.at) >= from; }))); },
     calPost: function (a) { var l = get('cal', []); a.id = 'c' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('cal', l); return Promise.resolve(a); },
     calDel: function (id) { put('cal', get('cal', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
+    calKey: function () { return Promise.resolve(null); },   /* (no private calendar feed without a server) */
     socLaySave: function (lib, o) { var l = get('soclay', {}); l[lib] = o; put('soclay', l); return Promise.resolve(); },
     /* forum (this device only without a server): { p: posts, c: comments, v: votes, r: reports, n: next id } */
     fm: function () { var f = get('fm', null); return f && f.p ? f : { p: [], c: [], v: [], r: [], n: 1 }; },
@@ -479,7 +480,9 @@
       if (/shp_insights|function|404|PGRST/i.test(e.message)) throw err('Insights need the latest database update: run supabase.sql in Supabase.'); throw e; }); },
     calPost: function (a) { delete a.author; return SB.rest('cal_events', { method: 'POST', body: a, prefer: 'return=representation' }).then(function (r) { return r && r[0]; },
       function (e) { if (/\b(st|et)\b|column/i.test(e.message)) throw err('Event times need the latest database update: run supabase.sql in Supabase.'); if (/cal_events|relation|404/i.test(e.message)) throw err('The calendar needs the latest database update (supabase.sql).'); throw e; }); },
-    calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    calDel: function (id) { return SB.rest('cal_events?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('You can only remove events you added for your organization'); return r; }); },
+    /* this person's private calendar feed key (role tiers step 3): the feed then carries their leaders' "My organization" events. null = not there yet */
+    calKey: function () { return SB.rest('rpc/shp_cal_key', { method: 'POST', body: {} }).then(function (k) { return typeof k === 'string' && k ? k : null; }, function () { return null; }); },
     socLay: function () { return SB.rest('social_layout?select=*').then(function (r) { var o = {}; (r || []).forEach(function (x) { o[x.lib] = { hide: x.hide || [], ord: x.ord || [] }; }); return o; }, function () { return {}; }); },
     socLaySave: function (lib, o) { return SB.rest('social_layout?on_conflict=lib', { method: 'POST', body: { lib: lib, hide: o.hide || [], ord: o.ord || [], updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' })
       .then(null, function (e) { if (/social_layout|relation|404/i.test(e.message)) throw err('Editing the library needs the latest database update (supabase.sql).'); throw e; }); },
@@ -632,7 +635,14 @@
 
   /* ---------- announcements ---------- */
   var AUD = { all: 'Everyone' };
-  function audName(a) { return a.aud === 'all' ? 'Everyone' : (DIVS[a.division] || 'Division'); }
+  /* "My organization" (aud 'team', role tiers step 3): everyone under the poster in the reporting tree. f = the poster */
+  function orgName(f, mine) { return mine ? 'My organization' : f && f.n ? String(f.n).split(' ')[0] + '\u2019s organization' : 'Their organization'; }
+  function audName(a, f) { return a.aud === 'all' ? 'Everyone' : a.aud === 'team' ? orgName(f, me && a.author === me.id) : (DIVS[a.division] || 'Division'); }
+  /* how many people are under me (filled by D.orgReady; 0 until then): a leader with nobody under them gets no "My organization" */
+  var ORGN = 0;
+  function orgCount() { return rows().then(function (l) { ORGN = me ? under(l, me.id).filter(function (p) { return !p.disabled; }).length : 0; return ORGN; }, function () { return ORGN; }); }
+  /* may I add calendar events for my organization? a leader (or an admin or owner who leads people), with Calendar > Add to calendar on */
+  function teamCal() { return !!me && ROLES[me.role].lv >= 1 && ORGN > 0 && !(me.access && me.access.apps.caladd === false); }
 
   /* ---------- public API ---------- */
   var D = window.SHPData = {
@@ -743,21 +753,25 @@
     /* announcements: managers post to their division, admins and the owner to any division or everyone */
     audiences: function () {
       if (!me || !me.access.caps.post) return [];
-      if (ROLES[me.role].lv >= 2) return [{ k: 'all', n: 'Everyone' }].concat(TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
-      return me.team ? [{ k: 'div:' + me.team, n: DIVS[me.team] }] : [];
+      var org = ORGN > 0 ? [{ k: 'team', n: 'My organization' }] : [];   /* (call D.orgReady() first) */
+      if (ROLES[me.role].lv >= 2) return [{ k: 'all', n: 'Everyone' }].concat(org, TEAMS.map(function (t) { return { k: 'div:' + t.id, n: t.n }; }));
+      return org.concat(me.team ? [{ k: 'div:' + me.team, n: DIVS[me.team] }] : []);
     },
+    /* counts the people under me, for audiences() and canTeamCal(); resolves with the count */
+    orgReady: function () { return me ? orgCount() : Promise.resolve(0); },
+    canTeamCal: function () { return teamCal(); },
     announcements: function () {
       return Promise.all([B().anns(), rows()]).then(function (r) {
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
-        return (r[0] || []).filter(function (a) { return SERVER() || lv >= 2 || a.author === me.id || a.aud === 'all' || a.division === me.team; })
+        return (r[0] || []).filter(function (a) { return B() !== LOCAL || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team); })
           .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author);
-            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
+            return { id: a.id, from: a.author, fromName: f ? f.n : 'Smart Home Pros', fromRole: f ? f.roleName : '', aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
           .sort(function (a, b) { return b.t - a.t; });
       });
     },
     post: function (a) {
       var div = /^div:/.test(a.aud) ? a.aud.slice(4) : null;
-      var row = { author: me.id, aud: div ? 'division' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
+      var row = { author: me.id, aud: div ? 'division' : a.aud === 'team' ? 'team' : 'all', division: div, title: a.title, body: a.body, urgent: !!a.urgent };
       /* attachments (photos come in already shrunk): uploaded first, then the post lists them { n: name, u: address, ty: type, sz: bytes } */
       var fl = a.files || [];
       return Promise.all(fl.map(function (f) { if (f.u) return Promise.resolve(f);   // already online (an edited built-in one's picture)
@@ -793,24 +807,31 @@
     /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
        { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */
     calendar: function () {
-      return B().cals().then(function (l) { var lv = ROLES[me.role].lv, ev = [], hides = [];
+      return Promise.all([B().cals(), rows().then(null, function () { return []; })]).then(function (r) { var l = r[0], pl = r[1], lv = ROLES[me.role].lv, ev = [], hides = [];
         (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides); return; }
-          var dv = Array.isArray(x.divs) ? x.divs : []; if (!SERVER() && lv < 2 && dv.length && dv.indexOf(me.team) < 0) return;
-          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, audName: dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
+          var dv = Array.isArray(x.divs) ? x.divs : [], org = x.org || null, mine = !!org && org === me.id;
+          if (B() === LOCAL && lv < 2 && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
+          /* ed: may I edit or remove it? admins and up any event; a leader the ones they added for their organization */
+          ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, org: org, ed: lv >= 2 || mine,
+            audName: org ? orgName(byId(pl, org), mine) : dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
         return { events: ev, hides: hides }; });
     },
     calAdd: function (a) {
-      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can add to the calendar'));
+      /* a.org: for my organization only (leaders: the only choice; admins and up: one of them) */
+      if (ROLES[me.role].lv < 2 && !(a.org && teamCal())) return Promise.reject(err('Only admins can add to the calendar'));
       if (!a.t || !a.s) return Promise.reject(err('Add a title and a date'));
-      var row = { author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: (a.divs || []).filter(function (d) { return DIVS[d]; }) }, TM = /^\d\d:\d\d$/;
+      var row = { author: me.id, title: String(a.t).slice(0, 120), kind: a.k || 'event', s: a.s, e: a.e && a.e > a.s ? a.e : a.s, divs: a.org ? [] : (a.divs || []).filter(function (d) { return DIVS[d]; }) }, TM = /^\d\d:\d\d$/;
+      if (a.org) row.org = me.id;
       if (TM.test(a.tm || '')) { row.st = a.tm; if (TM.test(a.te || '')) row.et = a.te; }   /* times only when set: untimed events need no database change */
       return B().calPost(row);
     },
     /* remove: an added event goes; a built-in one is hidden for everyone */
     calRemove: function (o) {
-      if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can change the calendar'));
+      if (ROLES[me.role].lv < 2 && !(o.id != null && o.org && o.org === me.id)) return Promise.reject(err('Only admins can change the calendar'));
       return o.id != null ? B().calDel(o.id) : B().calPost({ author: me.id, title: '', hides: String(o.key).slice(0, 200), divs: [] });
     },
+    /* "Add to my calendar": this person's private feed key (null without a server or before the database update) */
+    calKey: function () { return me && B().calKey ? B().calKey() : Promise.resolve(null); },
     calRestore: function (key) { return B().cals().then(function (l) { var x = (l || []).filter(function (r) { return r.hides === key; })[0]; return x ? B().calDel(x.id) : null; }); },
     /* the library's layout { recruit: { hide: [keys], ord: [keys] }, sell: ... }: admins hide and reorder, everyone sees it */
     socialLayout: function () { return B().socLay(); },
