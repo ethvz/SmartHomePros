@@ -96,7 +96,7 @@ owner and is never disabled.
 - `watch` is a JSON array of profile ids.
 - `apps` is a JSON object, `{ "pitch": true, "recruit": true, "pulse": true, "book": true }`.
   It also holds the Tools, each on unless set to `false`: `cal` (Calendar), `calls` (Contacts), `forum` (Forum), `doors`
-  (Door counter), `rec` (Recorder). An owner sets them per person in Admin > People > Apps and Tools (leaders and admins too, through `setApps`); a Tool that is off leaves that person's side bar,
+  (Door counter). An owner sets them per person in Admin > People > Apps and Tools (leaders and admins too, through `setApps`); a Tool that is off leaves that person's side bar,
   menus, Dashboard widgets, search and Forum notifications. In Pulse these could come from Vivint role data instead.
 
 **`setApps(id, apps)` → the person's new `apps` object.** Leaders and admins turn apps and Tools on or off:
@@ -222,9 +222,8 @@ The season's built-in events live in the page (`connect/cal-base.json`). Rows he
 - Key `fr_flows` holds Fast Recruit's custom flows.
 - Key `doors` holds the person's Door counter (`connect/doors.js`): `{ v: 1, t, goals: { doors, inst, upg }, rows: [{ id, l }], flags, days: { 'YYYY-MM-DD': { t, n, s, inst, upg, g } } }`,
   the last 400 days. Every number is tapped in by the rep for now; Street Genie / install data can fill it later.
-- The Recorder (`connect/rec.js`) keeps nothing on the server: recordings and transcripts stay in the device's IndexedDB
-  (`shp-rec`, behind `window.SHPRecStore`), filed per person. Nobody else, admins included, can see them. Moving them to
-  Snowflake would need Vivint legal sign-off on storing customer and recruit voices first.
+- There is no Recorder: it was removed at Vivint Legal's request (Dec 13 2026) and must not be ported. Any `rec` key left in
+  `apps` is ignored.
 
 **`feedback(row)`**
 - Inserts into `feedback`. `row` has:

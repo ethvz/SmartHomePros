@@ -4,7 +4,7 @@
    Each entry: d (date, YYYY-MM-DD), t (title, a few words), s (one short line), go (where a tap takes you):
      'pitch:<page>[/<tab>]'  Fast Pitch page (and its tab), e.g. 'pitch:dbcp/cmp'; 'pitch:3d' = the 3D Home
      'recruit:<section>'     Fast Recruit section (its #hash), e.g. 'recruit:recruiting-home'
-     'shp:<place>'           SHP page: social, ann (Notifications), wn (Notifications > What's new), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), rec (Recorder), calls, settings
+     'shp:<place>'           SHP page: social, ann (Notifications), wn (Notifications > What's new), forum, newann, account, admin, insights (Admin > Insights), cal, doors (Door counter), calls, settings
    f (optional): the Admin > Permissions switch the entry is about (e.g. 'fppv'); someone with it off doesn't see the entry, nor one whose go leads somewhere off.
    The 7 AM push (supabase/functions/shp-push) reads this file from the live site: keep it plain data (no code), with lv / div right,
    since they decide who gets each entry on the lock screen.
@@ -16,7 +16,6 @@ window.SHP_WN = [
   { d: '2026-12-12', f: 'rcalc', t: 'Recruiter override calculator', s: 'Fast Recruit > Override Calculator has a new Recruiter tab with the 2027 Evolution pay scale: see what you earn on your recruits\' sales, and how it comes out of their MGMT group override. The 3 Year Plan has a Recruiter override row too.', go: 'recruit:override-calculator', div: 'evolution' },
   { d: '2026-12-12', t: 'Forum notifications on your lock screen', s: 'Answers to your questions, replies, upvotes and new questions now reach you even when the app is closed. Tap Turn on when the app asks, or use Settings > Forum notifications. Home Screen app only.', go: 'shp:settings' },
   { d: '2026-12-12', t: 'Team map', s: 'Admin dashboard > Map shows a dot at the city of each person you can see on People. Filter by Active now, Today, This week, This month or All time, and tap a dot to see who is there.', go: 'shp:map', lv: 1 },
-  { d: '2026-12-12', t: 'Recorder', s: 'Record a pitch or a recruiting call (ask first!), then listen back and read the transcript to coach yourself. Recordings stay on your device and only you can see them. On the side bar and the Dashboard.', go: 'shp:rec' },
   { d: '2026-12-11', t: 'Indoor Camera history', s: 'Indoor Camera Pro has a History section: the Pro side by side with the older Vivint Ping camera, from person detection to the smoke alarm listener.', go: 'pitch:icp/hist' },
   { d: '2026-12-11', t: 'Doorbell Camera history', s: 'Doorbell Camera Pro has a History section: the original Doorbell Camera, Pro Gen 1 and Pro Gen 2 side by side. Tap Compare to set Gen 2 against either one.', go: 'pitch:dbcp/hist' },
   { d: '2026-12-11', t: 'Highlights as tiles, phone full screen', s: 'Product Highlights now show every feature as a tile. Tap the corner button on the phone to make it fill the screen, then step through the highlights with the arrows.', go: 'pitch:ocp/feat' },
