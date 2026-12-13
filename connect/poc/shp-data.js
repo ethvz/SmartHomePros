@@ -86,8 +86,9 @@
      Owner power: everything. Admin power: the Admins column ('role:admin'), whatever their rank or division. Everyone else: their
      sales rank AND their division. rank / power come from the person when the data has them (role tiers work), else from role. */
   var POWERS = { admin: 1, owner: 1 };
-  function rankOf(m) { return m.rank || (POWERS[m.role] ? null : m.role); }
-  function powerOf(m) { return m.power || (POWERS[m.role] ? m.role : null); }
+  /* (previewing with View as: the previewed role is both, so an owner viewing as a rep gets a rep's switches) */
+  function rankOf(m) { return m.viewAs ? (POWERS[m.role] ? null : m.role) : m.rank || (POWERS[m.role] ? null : m.role); }
+  function powerOf(m) { return m.viewAs ? (POWERS[m.role] ? m.role : null) : m.power || (POWERS[m.role] ? m.role : null); }
   function applyPerms(m) {
     if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
     var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
