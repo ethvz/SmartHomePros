@@ -1453,6 +1453,26 @@ def birdseye_button_is_fully_on_screen_on_iphones(page):
     return None
 
 
+@guard('iphone-landscape')
+def phone_sideways_footer_has_a_soft_floor(page):
+    """2026-12-14 (design sweep): on an iPhone held sideways Fast Pitch's footer row (menu + logo, Tiles | 3D Home | PreView, the
+    section menu, Bird's-eye view) had no backdrop, so page text (Doorbell Specs, Outdoor Camera History) ran right through its
+    labels. A soft black floor (#bar::after, lp/lp.css) must sit under the whole row, reaching above every footer button, and be
+    opaque at the labels' level."""
+    for where in ('dbcp/specs', 'ocp/hist'):
+        pitch(page, where, 5000)
+        r = page.evaluate("""() => { const bar = document.getElementById('bar'), a = getComputedStyle(bar, '::after');
+            if (!document.querySelector('#stage.phl')) return 'not the phone-landscape layout';
+            if (a.content === 'none' || !/gradient/.test(a.backgroundImage)) return 'no soft floor behind the footer row';
+            const br = bar.getBoundingClientRect(), k = br.height / bar.offsetHeight, top = br.bottom - parseFloat(a.height) * k;
+            const els = ['#barRight', '#tourBack', '#hmode', '#fpTools'].map(s => document.querySelector(s)).filter(e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0);
+            const hi = Math.min(...els.map(e => e.getBoundingClientRect().top));
+            if (top > hi - 4) return 'the floor starts at ' + Math.round(top) + ' px, below the top of a footer button (' + Math.round(hi) + ' px)';
+            return null; }""")
+        if r: return where + ': ' + r
+    return None
+
+
 @guard('duo')
 def duo_recruit_star_stays_under_guide(page):
     """2026-12-12: on the opened iPhone Duo held sideways (side bar hidden), Fast Recruit's star on 3 Year Plan kept drifting down
