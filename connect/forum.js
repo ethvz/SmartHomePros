@@ -74,6 +74,7 @@
         D.FORUM_REASONS.map(function (r) { return '<button type="button" role="radio" aria-checked="false" data-reason="' + r[0] + '"><i></i>' + r[1] + '</button>'; }).join('') +
         '</div><input class="fm-in fm-rn" maxlength="500" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off"><div class="fm-asb"><button type="button" class="fm-pl fm-asx">Cancel</button><button type="button" class="fm-go fm-rsend" disabled>Send report</button></div></div></div>';
     document.body.appendChild(root);
+    $$('.fm-tp', root).forEach(function (tp) { var f = function () { tpFade(tp); }; tp.addEventListener('scroll', f, { passive: true }); if (window.ResizeObserver) new ResizeObserver(f).observe(tp); f(); });
     root.addEventListener('click', onClick);
     root.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('fm-c') && !e.target.classList.contains('full')) { e.preventDefault(); thread(+e.target.dataset.id); } });
     var ta = $('.fm-cmp textarea', root), snd = $('.fm-snd', root);
@@ -86,6 +87,8 @@
     addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !isOpen()) return; if ($('.fm-as.on', root)) asClose(); else if (S.stack.length > 1) back(); else close(); });
     addEventListener('resize', function () { if (isOpen()) thumb(); });
   }
+  function tpFade(tp) { var max = tp.scrollWidth - tp.clientWidth, l = tp.scrollLeft > 2 ? '40px' : '0px', r = tp.scrollLeft < max - 2 ? '40px' : '0px';   /* (a soft fade only at an end with more chips) */
+    if (tp.style.getPropertyValue('--fmFL') !== l) tp.style.setProperty('--fmFL', l); if (tp.style.getPropertyValue('--fmFR') !== r) tp.style.setProperty('--fmFR', r); }
   function thumb() { var b = $('.fm-seg [aria-selected="true"]', root), th = $('.fm-th', root); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
 
   /* ---------- views ---------- */
