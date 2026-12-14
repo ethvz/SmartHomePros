@@ -1602,6 +1602,19 @@ body.psopen #prodBtn{opacity:0}
 .sgn-dots{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3;pointer-events:none}
 .sgn-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.45);transition:height .35s cubic-bezier(.22,1,.36,1),background .3s}
 .sgn-dots i.on{height:26px;background:#fff}
+/* iPhone on its side (#stage.phl) and the opened iPhone Duo (its stage grows taller on this page, fit()): the photos are one screen tall and
+   run edge to edge (no black strips). iPhone on its side: the sign photo shows whole (one screen tall), its sides carried on by the photo's
+   own green edges (::before / ::after) so the greenery fills the wide screen, and the Sign | In yard switch moves to the bottom right
+   corner, clear of the sign */
+#stage.lps:has(#p-sign.on) #screen{overflow:visible!important}
+#stage.phl #p-sign :is(.sgn-sc,.sgn-s),html.shp-duo #stage.tallH #p-sign :is(.sgn-sc,.sgn-s){height:var(--H)}
+#stage.phl #p-sign .sgn-s:nth-child(2) img{object-position:50% 56%}
+#stage.phl #p-sign .sgn-s:first-child img{z-index:1;inset:0 auto auto 50%;width:auto;height:var(--H);aspect-ratio:2064/1446;object-fit:fill;transform:translateX(-50%);
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+#stage.phl #p-sign .sgn-s:first-child::before,#stage.phl #p-sign .sgn-s:first-child::after{content:'';position:absolute;top:0;bottom:0;width:calc((var(--W) - var(--H)*1.4274)/2 + 90px);background:url(assets/sign.webp?v=176) 0 50%/auto 200% no-repeat;pointer-events:none}
+#stage.phl #p-sign .sgn-s:first-child::before{left:0}
+#stage.phl #p-sign .sgn-s:first-child::after{right:0;background-position:100% 50%}
+#stage.phl:has(#p-sign.on) #bar:not(.home) #barRight.pnav{left:auto!important;right:var(--lpb)!important;transform:none!important}
 
 /* ===== Menu v2: floating card that grows out of the hamburger ===== */
 #stage #drawer{left:16px!important;top:16px!important;bottom:76px!important;right:auto!important;width:660px!important;height:auto!important;transform:none!important;background:#121212!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-radius:30px!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important;overflow:hidden;
@@ -2941,7 +2954,7 @@ function fit(){ const st=$('#stage'), sb=safeBox(), vw=sb.w, vh=sb.h; window.__f
   /* iPhone landscape (#stage.phl): edge to edge (backgrounds run under the side margins; lp/lp.css keeps content inside --lpx) on a
      canvas 660 tall, so everything shows ~1.6x larger than the iPad layout fitted to the height; at least 1420 wide for the 1376 layouts */
   let bx=sb.x, bw=vw, LW=0, LH=0; if(phl){ bx=0; bw=innerWidth; const r=bw/vh; LW=Math.round(660*r); LH=660; if(LW<1420){ LW=1420; LH=Math.round(LW/r); } }
-  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
+  const W=pp?600:ipp?1032:tablet?Math.round(Math.min(1600,Math.max(1376,1032*vw/vh))):phl?LW:1376, SH=pp?Math.round(600*vh/vw):ipp?Math.round(1032*vh/vw):phl?LH:tablet&&(['home','monitoring','prod','ocp','dbcp','hub','therm'].includes(pg)||pg==='sign'&&document.documentElement.classList.contains('shp-duo'))?Math.max(1032,Math.round(W*vh/vw)):1032;   /* the home page (tiles / 3D Home) on a landscape screen narrower than 4:3 beside the side bar (iPhone Duo): the stage grows taller instead of black bands above and below */
   st.classList.toggle('phl',phl); st.classList.toggle('tallH',SH>1032&&!pp&&!ipp&&!phl); st.style.width=W+'px'; st.style.height=SH+'px'; st.style.setProperty('--H',SH+'px'); window.SH=SH; { const S2=Math.min(.96,(W/2-102)/616.5); st.style.setProperty('--S2',S2.toFixed(4)); st.style.setProperty('--SX',(W/2-742.5*S2).toFixed(1)+'px'); } st.style.setProperty('--gx',((W-1376)/2)+'px'); st.style.setProperty('--W',W+'px'); HW=W; if(window.homeLayout) homeLayout(); { const b=$('#bar'); if(b) st.style.setProperty('--barT',b.offsetTop+'px'); }
   const sc=Math.min(bw/W,vh/SH), Z=window.LYZ||{z:1,x:0,y:0}; st.style.setProperty('--sc',sc.toFixed(5)); { /* top band (iPads): pages with their headline at the top step down + shrink a touch (bottom stays put) to clear the status bar
      (--tbY0) or, with the side bar hidden, the show / Back / Vivint row (--tbY1). Stage px. */
@@ -5749,7 +5762,7 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
   /* a tab you switch away from is a step back */
   document.addEventListener('click',e=>{ if(restoring) return; const b=e.target.closest&&e.target.closest('#barRight button'); const k=tabKey(b); if(!k) return;
     const on=document.querySelector('#barRight button.on'), v=on&&on.dataset[k]; if(v&&v!==b.dataset[k]) TH.push({n:stack.length,p:cur,k,v}); },true);
-  { const _s3=show; show=function(p){ const h=(()=>{ try{ return cur==='home'; }catch(e){ return false; } })(); _s3(p); if(h!==(p==='home')) fit(); }; }   /* the home page's stage can be taller (fit): refit going to or from it */
+  { const _s3=show; show=function(p){ const h=(()=>{ try{ return cur; }catch(e){ return ''; } })(); _s3(p); if((h==='home')!==(p==='home')||(h==='sign')!==(p==='sign')&&document.documentElement.classList.contains('shp-duo')) fit(); }; }   /* the home page's stage can be taller (fit): refit going to or from it */
   const _s2=show; show=function(p){ _s2(p); for(let i=TH.length-1;i>=0;i--) if(TH[i].n>stack.length||(TH[i].n===stack.length&&TH[i].p!==cur)) TH.splice(i,1); };
   new MutationObserver(()=>{ const now=document.body.classList.contains('hd3'); if(now!==hd3){ hd3=now; h3=now&&cur==='home'; } }).observe(document.body,{attributes:true,attributeFilter:['class']});
   const tw=()=>{ const f=document.querySelector('#tour3d iframe'); try{ return f&&f.contentWindow&&f.contentWindow.document?f.contentWindow:null; }catch(e){ return null; } };

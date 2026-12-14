@@ -1453,6 +1453,28 @@ def birdseye_button_is_fully_on_screen_on_iphones(page):
     return None
 
 
+@guard('iphone-landscape duo')
+def yard_sign_photo_fills_the_screen_and_clears_the_switch(page):
+    """2026-12-14 (design sweep): on an iPhone held sideways the Yard sign photo stopped short of the screen's left and right edges
+    (hard black strips: the sales pages' scroller clipped it), on the opened iPhone Duo black bands showed above and below it, and on
+    the iPhone the Sign | In yard switch sat on the sign's big "vivint" lettering. The photo must reach every edge of the app and the
+    switch must stay off the sign."""
+    pitch(page, 'sign', 5000)
+    r = page.evaluate("""() => { const st = document.getElementById('stage').getBoundingClientRect(), W = innerWidth, H = innerHeight, x0 = Math.max(0, st.left);
+        const miss = [[x0 + 3, 3], [W - 3, 3], [x0 + 3, H * .5], [W - 3, H * .5], [x0 + 3, H - 3], [W - 3, H - 3], [(x0 + W) / 2, H - 3]]
+          .filter(([x, y]) => !document.elementsFromPoint(x, y).some(e => e.closest && e.closest('#p-sign')))
+          .map(([x, y]) => Math.round(x) + ',' + Math.round(y));
+        const im = document.querySelector('#p-sign .sgn-s img').getBoundingClientRect(), b = document.getElementById('barRight').getBoundingClientRect();
+        const sx0 = im.left + im.width * .2, sx1 = im.right - im.width * .2, sy1 = im.top + im.height * .92;
+        const over = b.width > 0 && b.left < sx1 && b.right > sx0 && b.top < sy1 && b.bottom > im.top;
+        return { miss, over }; }""")
+    if r['miss']: return 'the yard sign photo does not reach the edge of the screen at ' + '; '.join(r['miss'])
+    if r['over']: return 'the Sign | In yard switch sits on the sign'
+    return None
+
+
+
+
 @guard('ipad duo')
 def compatibility_grid_is_whole_and_clear_of_the_footer(page):
     """2026-12-14 (design sweep): Fast Pitch > Compatibility on the opened iPhone Duo held sideways (and on iPads beside the side bar)
