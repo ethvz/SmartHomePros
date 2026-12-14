@@ -1499,6 +1499,27 @@ def duo_recruit_star_stays_under_guide(page):
     return None
 
 
+@guard('iphone')
+def forum_topic_row_fades_where_it_has_more(page):
+    """2026-12-14 (design sweep): on an upright iPhone the Forum card's topic chips (All, General, Sales, Recruiting, Products...)
+    were cut mid-word at the card's right edge with a hard line, so the row looked broken, not scrollable. The row must fade out
+    softly at an end that has more chips (right at first, both ends mid-way, left at the end) and not where it has none."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => window.shpcForum && shpcForum.open()"); page.wait_for_timeout(1500)
+    q = """() => { const t = document.querySelector('.fm-feed .fm-tp'); if (!t) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--fmFL')) || 0, parseFloat(c.getPropertyValue('--fmFR')) || 0, /gradient/.test(m)]; }"""
+    r = page.evaluate(q)
+    if not r: return 'no topic row in the Forum'
+    if r[0] <= 2: return 'the topic row fits on an iPhone (nothing to check: more topics?)'
+    if not r[3]: return 'the topic row has no fade mask'
+    if r[1] > 0 or r[2] <= 0: return 'at the start the row should fade on the right only (left %s px, right %s px)' % (r[1], r[2])
+    page.evaluate("() => { document.querySelector('.fm-feed .fm-tp').scrollLeft = 9999; }"); page.wait_for_timeout(600)
+    r = page.evaluate(q)
+    if r[1] <= 0 or r[2] > 0: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
+    return None
+
+
 @guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
