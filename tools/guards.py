@@ -1453,6 +1453,25 @@ def birdseye_button_is_fully_on_screen_on_iphones(page):
     return None
 
 
+@guard('iphone')
+def ocp_specs_switches_clear_of_birdseye_button(page):
+    """2026-12-14 (design sweep): on an upright iPhone, Outdoor Camera Pro > Specs, the Hardware | Specs switch ran under the round
+    Bird's-eye view button (it read "Spec..."). Both switches (w/o | w/ Spotlight and Hardware | Specs) must sit inside the screen,
+    clear of the button and of each other."""
+    pitch(page, 'ocp', 4000)
+    page.evaluate("""() => { const b = [...document.querySelectorAll('#barRight button')].find(b => Object.values(b.dataset).includes('specs')); if (b) b.click(); }""")
+    page.wait_for_timeout(3000)
+    r = page.evaluate("""() => { const sec = [...document.querySelectorAll('#p-ocp .otab')].find(s => s.dataset.t === 'specs'); if (!sec) return 'no Specs section';
+        const R = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const sw = [...sec.querySelectorAll(':scope>.fsp')].map(R).filter(r => r.width); if (sw.length < 2) return 'the two switches are not on Specs';
+        for (const r of sw) if (r.left < 4 || r.right > innerWidth - 4) return 'a switch runs off the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ')';
+        if (hit(sw[0], sw[1])) return 'the two switches overlap';
+        const ft = document.getElementById('fpTools'); if (ft && ft.classList.contains('on')) { const b = R(ft.firstChild);
+          for (const r of sw) if (hit(r, b)) return "the Bird's-eye view button sits on a switch"; }
+        return null; }""")
+    return r
+
+
 @guard('duo')
 def duo_recruit_star_stays_under_guide(page):
     """2026-12-12: on the opened iPhone Duo held sideways (side bar hidden), Fast Recruit's star on 3 Year Plan kept drifting down

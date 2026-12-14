@@ -257,6 +257,10 @@ html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp.spill{left:190px!important;
 html.pp #ocScroll>[data-t=specs] .fsp.spill{left:356px!important}
 html.pp #ocScroll>[data-t=specs] .fsp.spot{left:24px!important;top:calc(var(--H) - var(--pf) - 80px)!important;height:62px!important}
 html.pp :is(#ocScroll,#dbScroll)>[data-t=specs] .fsp button{font-size:17px!important}
+/* Outdoor Camera: the round Bird's-eye button sits above the menu's right end, level with this row, so the two switches end
+   clear of it (stage px: the button starts at 527) instead of running under it */
+html.pp.fpbe #ocScroll>[data-t=specs] .fsp.spot{width:276px!important}
+html.pp.fpbe #ocScroll>[data-t=specs] .fsp.spill{left:310px!important;width:196px!important}
 
 /* ---------- History (OCP): every generation in 4 columns, each row's name on its own line above its cells ---------- */
 html.pp #ocHist.hx{padding:34px 14px 0;left:0;width:600px;box-sizing:border-box}
