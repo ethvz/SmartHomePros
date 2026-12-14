@@ -6477,7 +6477,7 @@ window.USMAP={w:1000,h:620,ut:[222.1, 266.2],c:[[72.8,371.6,9],[907.0,214.8,9],[
     seen.forEach(e=>{ const r=e.getBoundingClientRect(); if(!(r.height>0&&r.width>0)) return; const t=(r.top-pr.top)/k; let b=(r.bottom-pr.top)/k; if(t>=H) return;   /* starts past the end: clipped on the iPad too (the History dial) */
       if(b>H-90) for(let a=e.parentElement; a&&a!==pg&&b>0; a=a.parentElement){ const c=getComputedStyle(a); if(c.opacity==='0') b=0; else if(c.overflowY!=='visible') b=Math.min(b,(a.getBoundingClientRect().bottom-pr.top)/k); }   /* inside its own scroller */
       mb=Math.max(mb,b); });
-    const H2=mb>H+2?Math.ceil(mb+24):H; if(H2>H) st.style.setProperty('--lpH',H2+'px'); st.style.setProperty('--lpS',Math.max(0,Math.ceil(mb+90-H2))+'px'); };   /* the end scrolls clear of the bar, no empty band when it already is */
+    const H2=mb>H+2?Math.ceil(mb+24):H; if(H2>H) st.style.setProperty('--lpH',H2+'px'); st.style.setProperty('--lpS',Math.max(0,Math.ceil(mb+150-H2))+'px'); };   /* the end scrolls clear of the bar and its soft floor (lp.css #bar::after), no empty band when it already is */
   window.lpFloor=on=>{ clearTimeout(T); $('#stage').style.removeProperty('--lpH'); $('#stage').style.removeProperty('--lpS'); done.reverse().forEach(([e,f,fp,l,lp])=>{ e.style.setProperty('font-size',f,fp); e.style.setProperty('line-height',l,lp); }); done=[]; if(on){ lift(); T=setTimeout(()=>{ lift(); T=setTimeout(lift,1500); },400); } };
   document.addEventListener('click',()=>{ if($('#stage.lps')) setTimeout(lift,350); },true);   /* tabs and accordions build more text */
   if(window.MutationObserver) new MutationObserver(()=>{ if(!$('#stage.lps')) return; clearTimeout(D); D=setTimeout(lift,250); }).observe($('#screen'),{childList:true,subtree:true}); }
@@ -8309,4 +8309,4 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=8">
+<link rel="stylesheet" href="lp/lp.css?v=9">

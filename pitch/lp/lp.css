@@ -11,6 +11,10 @@
 #stage.phl #barlogo{height:36px!important;margin-left:18px!important}
 /* menu + logo share one dark pill like All Products, so they float over content without a fade */
 #stage.phl #bar::before{content:'';position:absolute;left:calc(var(--lpb) - 28px);bottom:6px;width:236px;height:62px;border-radius:31px;background:#1c1c1c;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:-1;pointer-events:none}
+/* a soft black floor under the whole footer row (menu + logo, Tiles | 3D Home | PreView, the section menu, Bird's-eye view): page text
+   fades out before it reaches the footer's labels instead of running through them (sweep 2026-12-14). Not on the home page. */
+#stage.phl #bar:not(.home)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:160px;z-index:-2;pointer-events:none;
+  background:linear-gradient(0deg,#000 0,#000 52px,rgba(0,0,0,.9) 76px,rgba(0,0,0,.6) 104px,rgba(0,0,0,.25) 132px,rgba(0,0,0,0) 160px)}
 #stage.phl #prodBtn{right:var(--lpb);bottom:6px;height:62px;font-size:20px!important;padding:0 26px 0 22px;gap:10px}
 #stage.phl #bar #tourBack{right:calc(var(--lpb) + 214px);bottom:6px;height:62px;font-size:20px;padding:0 26px 0 22px;gap:10px}
 #stage.phl #prodBtn svg,#stage.phl #bar #tourBack svg{width:22px;height:22px}
