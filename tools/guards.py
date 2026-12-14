@@ -1453,6 +1453,27 @@ def birdseye_button_is_fully_on_screen_on_iphones(page):
     return None
 
 
+@guard('ipad duo')
+def compatibility_grid_is_whole_and_clear_of_the_footer(page):
+    """2026-12-14 (design sweep): Fast Pitch > Compatibility on the opened iPhone Duo held sideways (and on iPads beside the side bar)
+    stretched its grid picture to cover a taller page, so both sides were cut off (Sky Control Panel, Xfinity), the grid sat flush
+    against the side bar and All Products covered the Xfinity keypads. The picture must keep its shape (1376x964), sit wholly on
+    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards."""
+    pitch(page, 'compat', 4000)
+    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+    return page.evaluate(r"""() => { const pg = document.getElementById('p-compat'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Compatibility picture';
+        const r = im.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth;
+        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Compatibility picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
+        const rail = document.querySelector('.shpn-rail'), rr = rail ? rail.getBoundingClientRect().right : 0;
+        if (r.left < rr - 1 || r.right > innerWidth + 1) return 'the Compatibility picture runs past the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ')';
+        const cardsBottom = r.top + 946 * r.height / 964;
+        const pill = [...document.querySelectorAll('button, a, div')].find(e => /^\s*All Products\s*$/.test(e.textContent) && e.getBoundingClientRect().width > 40 && e.getBoundingClientRect().width < 300);
+        if (pill && pill.getBoundingClientRect().top < cardsBottom - 1) return 'All Products sits on the panel grid';
+        const h = pg.querySelector('.hot[data-cm="2gig"]').getBoundingClientRect(), x = r.left + 30 * r.width / 1376;
+        if (Math.abs(h.left - x) > 3) return 'the tap spots are off their cards (2GIG at ' + Math.round(h.left) + ', card at ' + Math.round(x) + ')';
+        return null; }""")
+
+
 @guard('duo')
 def duo_recruit_star_stays_under_guide(page):
     """2026-12-12: on the opened iPhone Duo held sideways (side bar hidden), Fast Recruit's star on 3 Year Plan kept drifting down

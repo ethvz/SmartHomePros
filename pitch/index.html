@@ -7379,6 +7379,10 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page>img.
 /* side bar hidden with the round Back button showing (under the show button): every page, the tiles too, starts below it */
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-monitoring):not(#p-ai):not(#p-preview):not(#p-birdseye):not(#p--){transform-origin:50% 0;translate:0 var(--tbY2,0px);scale:var(--tbS2,1)}
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p--)>img.full{top:calc(-1 * var(--tbY2,0px) / var(--tbS2,1))!important;height:calc(100% + var(--tbY2,0px) / var(--tbS2,1))!important}
+/* Compatibility: its picture is the whole page (headline + panel grid with its own side margins) and its tap spots are laid out on it
+   at 1376x964, so it keeps that shape and moves with the page; stretched to cover a taller page (1032) it was cropped at both
+   sides (Sky Control Panel, Xfinity cut off, no left margin beside the side bar, All Products over the Xfinity keypads) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page>img.full{top:0!important;height:964px!important;object-fit:fill}
 /* the page name (eyebrow), side bar hidden: in the row, right of the Vivint wordmark (gtPlace) */
 html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #gTitle{translate:var(--gtx,0px) var(--gty,0px)}
 /* iPhone Duo, opened: the Tiles | 3D Home and category menus 40% bigger (the category menu about its middle, the format menu from its right edge) */
