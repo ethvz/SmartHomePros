@@ -1474,6 +1474,45 @@ def compatibility_grid_is_whole_and_clear_of_the_footer(page):
         return null; }""")
 
 
+@guard('iphone-landscape')
+def phone_sideways_footer_has_a_soft_floor(page):
+    """2026-12-14 (design sweep): on an iPhone held sideways Fast Pitch's footer row (menu + logo, Tiles | 3D Home | PreView, the
+    section menu, Bird's-eye view) had no backdrop, so page text (Doorbell Specs, Outdoor Camera History) ran right through its
+    labels. A soft black floor (#bar::after, lp/lp.css) must sit under the whole row, reaching above every footer button, and be
+    opaque at the labels' level."""
+    for where in ('dbcp/specs', 'ocp/hist'):
+        pitch(page, where, 5000)
+        r = page.evaluate("""() => { const bar = document.getElementById('bar'), a = getComputedStyle(bar, '::after');
+            if (!document.querySelector('#stage.phl')) return 'not the phone-landscape layout';
+            if (a.content === 'none' || !/gradient/.test(a.backgroundImage)) return 'no soft floor behind the footer row';
+            const br = bar.getBoundingClientRect(), k = br.height / bar.offsetHeight, top = br.bottom - parseFloat(a.height) * k;
+            const els = ['#barRight', '#tourBack', '#hmode', '#fpTools'].map(s => document.querySelector(s)).filter(e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0);
+            const hi = Math.min(...els.map(e => e.getBoundingClientRect().top));
+            if (top > hi - 4) return 'the floor starts at ' + Math.round(top) + ' px, below the top of a footer button (' + Math.round(hi) + ' px)';
+            return null; }""")
+        if r: return where + ': ' + r
+    return None
+
+
+@guard('iphone')
+def ocp_specs_switches_clear_of_birdseye_button(page):
+    """2026-12-14 (design sweep): on an upright iPhone, Outdoor Camera Pro > Specs, the Hardware | Specs switch ran under the round
+    Bird's-eye view button (it read "Spec..."). Both switches (w/o | w/ Spotlight and Hardware | Specs) must sit inside the screen,
+    clear of the button and of each other."""
+    pitch(page, 'ocp', 4000)
+    page.evaluate("""() => { const b = [...document.querySelectorAll('#barRight button')].find(b => Object.values(b.dataset).includes('specs')); if (b) b.click(); }""")
+    page.wait_for_timeout(3000)
+    r = page.evaluate("""() => { const sec = [...document.querySelectorAll('#p-ocp .otab')].find(s => s.dataset.t === 'specs'); if (!sec) return 'no Specs section';
+        const R = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const sw = [...sec.querySelectorAll(':scope>.fsp')].map(R).filter(r => r.width); if (sw.length < 2) return 'the two switches are not on Specs';
+        for (const r of sw) if (r.left < 4 || r.right > innerWidth - 4) return 'a switch runs off the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ')';
+        if (hit(sw[0], sw[1])) return 'the two switches overlap';
+        const ft = document.getElementById('fpTools'); if (ft && ft.classList.contains('on')) { const b = R(ft.firstChild);
+          for (const r of sw) if (hit(r, b)) return "the Bird's-eye view button sits on a switch"; }
+        return null; }""")
+    return r
+
+
 @guard('duo')
 def duo_recruit_star_stays_under_guide(page):
     """2026-12-12: on the opened iPhone Duo held sideways (side bar hidden), Fast Recruit's star on 3 Year Plan kept drifting down
@@ -1498,6 +1537,27 @@ def duo_recruit_star_stays_under_guide(page):
             if max(ys) - min(ys) > 1.5: return 'the star moves by itself on %s (%d to %d px, side bar %s)' % (sec, min(ys), max(ys), 'shown' if rail == 'on' else 'hidden')
             if rail == 'off' and tops[-1][1] is not None and not (0 <= tops[-1][0] - tops[-1][1] <= 20):
                 return 'the star is not just under Guide on %s (%d px below it)' % (sec, tops[-1][0] - tops[-1][1])
+    return None
+
+
+@guard('iphone')
+def forum_topic_row_fades_where_it_has_more(page):
+    """2026-12-14 (design sweep): on an upright iPhone the Forum card's topic chips (All, General, Sales, Recruiting, Products...)
+    were cut mid-word at the card's right edge with a hard line, so the row looked broken, not scrollable. The row must fade out
+    softly at an end that has more chips (right at first, both ends mid-way, left at the end) and not where it has none."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => window.shpcForum && shpcForum.open()"); page.wait_for_timeout(1500)
+    q = """() => { const t = document.querySelector('.fm-feed .fm-tp'); if (!t) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--fmFL')) || 0, parseFloat(c.getPropertyValue('--fmFR')) || 0, /gradient/.test(m)]; }"""
+    r = page.evaluate(q)
+    if not r: return 'no topic row in the Forum'
+    if r[0] <= 2: return 'the topic row fits on an iPhone (nothing to check: more topics?)'
+    if not r[3]: return 'the topic row has no fade mask'
+    if r[1] > 0 or r[2] <= 0: return 'at the start the row should fade on the right only (left %s px, right %s px)' % (r[1], r[2])
+    page.evaluate("() => { document.querySelector('.fm-feed .fm-tp').scrollLeft = 9999; }"); page.wait_for_timeout(600)
+    r = page.evaluate(q)
+    if r[1] <= 0 or r[2] > 0: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
     return None
 
 

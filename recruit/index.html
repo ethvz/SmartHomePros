@@ -1399,6 +1399,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* FAQs: the list on 80% of the screen, its intro bigger */
   html.pland .board #sec-faqs > div { width: 1720px !important; margin-left: -127px !important; }
   html.pland .board #sec-faqs div[style*="width: 330px"][style*="font-size: 19px"] { width: 560px !important; font-size: 30px !important; line-height: 40px !important; }
+  /* (two columns: the intro and "Still have questions?" on the left, every question on the right, so the whole list sits above
+     the bottom row (wordmark, star, Create Custom Flow) instead of running under it; an opened answer scrolls the page as before) */
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] { display: grid; grid-template-columns: 600px 1fr; grid-template-rows: auto auto 1fr; column-gap: 90px; align-items: start; }
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] > div:nth-child(1) { grid-column: 1; grid-row: 1; }
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] > div:nth-child(2) { grid-column: 1; grid-row: 2; flex-direction: column !important; align-items: flex-start !important; gap: 26px !important; }
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] > div:nth-child(2) > div[style*="width: 330px"] { width: auto !important; padding-bottom: 0 !important; }
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] > div:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; margin-top: 0 !important; }
+  html.pland .board #sec-faqs > div[style*="width: 1000px"] > div:nth-child(4) { grid-column: 1; grid-row: 3; margin-top: 44px !important; }
   /* headings over photos (every size): a soft shadow keeps them readable with the lighter fades; grey second lines a little lighter */
   .board section[id^="sec-"] :is([data-name="Section eyebrow"], [data-name="Headline line"] > div, [data-name="Section heading"] > div, [data-name="Headline"] > div) { text-shadow: 0 1px 14px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4) !important; }
   .board section[id^="sec-"] :is([data-name="Headline line"] > div, [data-name="Section heading"] span, [data-name="Headline"] span)[style*="color: rgba(255,255,255,0.62)"] { color: rgba(255,255,255,.8) !important; }
@@ -2655,6 +2663,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         const md = mode.map((x, q) => sig(q) === sig(n) ? nx : x), t = layout(md); if (cover(t) >= 0.6 && (!best || cover(t) > cover(best.t))) best = { md, t }; });
       if (!best || cover(best.t) <= cover(L) + 0.06) break; mode.splice(0, mode.length, ...best.md); L = best.t;
     }
+    // iPads upright: a section only a little taller than one screen (Campus with the side bar hidden) is fitted to one screen,
+    // as it is with the bar open: otherwise it rests with its last row of tiles under the footer (wordmark, Create Custom Flow)
+    if (!PHONE && !one && !GT && L.total > availR && L.total <= availR * 1.2) one = true;
     // a little too tall: the gaps between groups close up first (to half), only then does everything shrink
     if (one && L.total > availR) { const gs = L.G.reduce((a, g) => a + g.gap, 0), cut = Math.min(L.total - availR, gs / 2); if (cut > 0) { L.G.forEach(g => { g.gap *= 1 - cut / gs; }); L.total -= cut; } }
     let fitB = one && L.total > availR ? availR / L.total : 1; const grow = PHONE && !hasRot && !pfit && fitB < 0.86; if (grow) fitB = 1;
