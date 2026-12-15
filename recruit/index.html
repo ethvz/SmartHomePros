@@ -391,6 +391,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.safe .board [style*="radial-gradient(closest-side"], html.safe .board [data-name="Glow"], html.safe .board [data-name="Year mark"] { display: none !important; }
   html.safe .board *, html.safe .board *::before, html.safe .board *::after { animation: none !important; transition: none !important; }
   html.safe .board [style*="backdrop-filter"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* SOFT-EDGE GLASS TEST (Ethan 2026-12-15): the big glass tiles lose their edge line, shadow and hard corner; the frosted glass
+     sits a little outside the tile and fades out at every edge, so it reads as frost on the photo, not a box. Pop-up sheets keep
+     their solid card. To go back, delete this block. */
+  .board [style*="blur(30px) saturate(1.7)"]:not([data-name$="sheet"]) { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; isolation: isolate; }
+  .board [style*="blur(30px) saturate(1.7)"]:not([data-name$="sheet"])::before { content: ''; position: absolute; inset: -22px; z-index: -1; pointer-events: none; border-radius: 0;
+    background: linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.025) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%), linear-gradient(180deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%), linear-gradient(180deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+    mask-composite: intersect; }
+  :is(html.lite, html.safe) .board [style*="blur(30px) saturate(1.7)"]:not([data-name$="sheet"])::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12,14,14,0.55); }
   html.safe .board video:not([controls]) { display: none !important; }
   /* phone upright: sections stack with room above and below so the current one sits mid-screen; the others are dimmed */
   html.stack .stk-sc::before, html.stack .stk-sc::after, html.stack .stk-in::before, html.stack .stk-in::after { content: ''; display: block; flex: none; height: var(--SP, 0px); }
