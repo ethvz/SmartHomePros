@@ -132,13 +132,20 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
-- `nav/editmode.js` - Edit mode (Ethan 2026-12-15): admins and owners (FEATS `editmode`, off for every rank) get a small frosted pencil pill,
-  top middle of the app (below the Dashboard header and anything with `data-topmid`), dragged anywhere by its dots (`shpe_pos`, per device).
-  shpnav.js loads it only for them (`__shpeOk`; `shp_gate.ed` keeps it while they View as someone else) and only with the real server
-  (never the artifact or `?art`). On: a green glow and a see-through cover that takes every tap; a tap outlines the part under it (frames too),
-  Bigger / Smaller, a card with Save / Send now and an optional picture from Photos. Rows go to Supabase `edit_requests` (rpc
-  `shp_edit_request`, `supabase/edit-mode.sql`); Send now calls edge function `shp-edit`, which fires the "Edit mode requests" scheduled
-  task through its API trigger (secrets `EDIT_FIRE_URL` / `EDIT_FIRE_TOKEN`, never in the app). That task also runs hourly.
+- `nav/editmode.js` + `nav/comments.js` - Feedback on any spot (Ethan 2026-12-15; replaced the admins' floating Edit mode pill the same day).
+  Who: managers and up, plus reps an owner switches on (FEATS `comments`, off for `role:rep`; server `shp_perm('comments', ['role:rep'])`).
+  The Feedback button (speech bubble, `.shpn-rcm`) sits in the side bar above your photo; every menu's Feedback link (`SHPNav.feedback`,
+  the Dashboard's `shpcFeedback`) starts it too, and falls back to the old form only for people without it. shpnav.js `cmOk()`
+  (`window.__shpeOk`: cm / adm / ai) decides; never with the artifact, `?art` or SHPBackend. On: green glow, a top bar (General, Done), a
+  cover that takes every tap; a tap outlines the part (frames too), Bigger / Smaller, a card that asks for a specific comment (too short is
+  refused) and an optional picture. Rows: Supabase `spot_comments` (rpc `shp_comment_add`, `supabase/comments.sql`) with target, device,
+  `go` (the address back) and `spot` (Fast Pitch {go}, Fast Recruit {fn, sid} from `FR.snapshot().at`). Comments are private: the writer
+  and admins/owners read them. Admins/owners (as seen now, not while viewing as a rep) also load comments.js: badges of unseen feedback on
+  the bar button, the Dashboard app tiles, Fast Pitch `#mitems` and Fast Recruit's menu pages/rows; Notifications > Feedback (`.annx .cmp`,
+  pill `data-t="cm"`, counted on the bell); a tap goes to the spot (`shpe_focus`) where the card shows Delete / Apply. Apply writes an
+  editable prompt and Send to Claude (FEATS `editmode`, admins/owners): rpc `shp_comment_apply` -> `edit_requests`
+  (`supabase/edit-mode.sql`), then edge function `shp-edit` fires the "Edit mode requests" scheduled task (hourly, secrets
+  `EDIT_FIRE_URL` / `EDIT_FIRE_TOKEN`, never in the app). Crash reports still go to `feedback` (SHPFeedback) as before.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).

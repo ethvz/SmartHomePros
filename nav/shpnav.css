@@ -1075,3 +1075,12 @@ html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; w
 
 /* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
 html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }
+
+/* Comments (nav/editmode.js, Dec 15 2026): the speech bubble above your photo starts comment mode; admins see how many comments
+   they haven't opened yet (nav/comments.js). Lit while comment mode is on. Gone for anyone an owner switched Comments off for. */
+html.shpn-nocm .shpn-rcm { display: none; }
+.shpn-rb.shpn-rcm { position: relative; }
+html.shpe-editing .shpn-rb.shpn-rcm { color: rgb(var(--shpn-g)); background-color: rgba(var(--shpn-g), .16); }
+.shpn-rcmn { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
+  background: rgb(var(--shpn-g)); color: #04241e; font-size: 10.5px; font-weight: 700; font-style: normal; line-height: 17px; text-align: center; display: none; pointer-events: none; }
+.shpn-rcmn:not(:empty) { display: block; }

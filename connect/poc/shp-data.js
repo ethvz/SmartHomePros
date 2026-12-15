@@ -61,7 +61,10 @@
     { in: 'res', k: 'resedit', n: 'Add and edit resources', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     /* Edit mode (nav/editmode.js, Ethan 2026-12-15): admins and owners only (the server refuses anyone else, supabase/edit-mode.sql), so the
        rank columns stay off; owners can turn it off for the Admins column or for one admin */
-    { g: 'Dashboard', k: 'editmode', n: 'Edit mode', d: 'Tap anything to ask for a change. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    /* Feedback (nav/editmode.js, Ethan 2026-12-15): tap a spot and leave a specific comment; managers and up to start, owners switch it
+       on for single reps in their People card (server: shp_perm('comments', ['role:rep']) in supabase/comments.sql) */
+    { g: 'Dashboard', k: 'comments', n: 'Feedback', d: 'Tap any spot and leave a comment. Managers and up to start', off: ['role:rep'] },
+    { g: 'Dashboard', k: 'editmode', n: 'Send to Claude', d: 'Turn feedback into a change Claude makes. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
