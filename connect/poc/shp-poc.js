@@ -2133,7 +2133,7 @@
     /* back from View as a person (the pill, nav/shpnav.js): Admin > People again, on that person */
     var vub = null; try { vub = sessionStorage.getItem('shp_vuback'); sessionStorage.removeItem('shp_vuback'); } catch (e) {}
     if (vub && lv() >= 1) setTimeout(function () { adminPage(vub); }, 450);
-    if (ME.viewAs || ME.viewDiv) setTimeout(function () { toast('Viewing as ' + [ME.viewAs ? ME.roleName : '', ME.viewDiv ? ME.teamName : ''].filter(Boolean).join(' · '), 'Back to me', function () { D.viewAs('owner'); D.viewDiv(null); location.reload(); }); }, 900);
+    /* (a role or division preview shows the green banner at the top, nav/shpnav.js, instead of a toast) */
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);

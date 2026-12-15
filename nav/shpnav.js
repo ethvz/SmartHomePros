@@ -267,6 +267,8 @@
      the choice. While it is on nothing is saved: settings, Custom flows, the Door counter and Contacts stay off the account, usage is
      not counted, and the city is not shared. viewU() = that person's name, or ''. */
   function viewU() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vu && localStorage.getItem('shpd_viewuser') ? String(g.vu) : ''; } catch (e) { return ''; } }
+  /* the owner's role or division preview (Account settings > View the app as): the same banner, Ethan 2026-12-15. vp = 'Rep · Puma' */
+  function viewP() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vp && !g.vu && (localStorage.getItem('shpd_viewas') || localStorage.getItem('shpd_viewdiv')) ? String(g.vp) : ''; } catch (e) { return ''; } }
   window.SHPSync = (function () {
     var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
@@ -2515,7 +2517,7 @@
      and goes back to the Dashboard, where Admin > People opens again on that person (shp_vuback). Top window only. */
   (function () {
     if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) return;
-    var who = viewU(); if (!who) return;
+    var who = viewU(), pv = !who && viewP(); if (pv) who = pv; if (!who) return;
     H.classList.add('shpn-viewing'); if (IPH) H.classList.add('shpn-vuph');   /* (iPhones and the Duo: text under the status band, where taps reach the page) */
     function make() {
       if (document.querySelector('.shpn-vu')) return;
@@ -2525,8 +2527,8 @@
       b.querySelector('i').textContent = 'Viewing as ' + who;
       press(b);
       b.addEventListener('click', function () {
-        var id = null; try { id = (JSON.parse(localStorage.getItem('shpd_viewuser') || 'null') || {}).p.id; } catch (e) {}
-        try { localStorage.removeItem('shpd_viewuser'); if (id) sessionStorage.setItem('shp_vuback', id); } catch (e) {}
+        var id = null; try { id = pv ? null : (JSON.parse(localStorage.getItem('shpd_viewuser') || 'null') || {}).p.id; } catch (e) {}
+        try { if (pv) { localStorage.removeItem('shpd_viewas'); localStorage.removeItem('shpd_viewdiv'); } else localStorage.removeItem('shpd_viewuser'); if (id) sessionStorage.setItem('shp_vuback', id); } catch (e) {}
         b.classList.add('going'); var to = ROOT + 'index.html?pick' + (/[?&]art\b/.test(location.search) ? '&art' : '');
         if (APP === 'home') location.replace(to); else leave(to, b);
       });
