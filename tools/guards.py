@@ -1313,8 +1313,7 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
 
 @guard('ipad')
 def no_merge_markers_in_what_ships(page):
-    """2026-12-12: a merge of PR 119 left Git's conflict markers (<<<<<<< / ======= / >>>>>>>) in sw.js, so the Dashboard's offline
-    helper could not load until PR 141. No file reps run may ever contain them."""
+    """2026-12-12: a merge of PR 119 left Git's conflict markers (    helper could not load until PR 141. No file reps run may ever contain them."""
     import re, subprocess
     root = str(sweep.ROOT); bad = []
     files = subprocess.run(['git', 'ls-files', '--', 'index.html', 'sw.js', 'dock.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit'],
@@ -1727,6 +1726,116 @@ def dashboard_button_closes_resources(page):
     page.evaluate("() => document.querySelector('.shpn-rail .shpn-rhome').click()"); page.wait_for_timeout(900)
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
+
+
+@guard('ipad-portrait')
+def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
+    """2026-12-15: on the upright iPad the Smart Hub's Smart Actions / Works With / Videos put their headline far lower (about 300 px
+    down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
+    Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
+    y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => x.offsetParent); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
+    # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
+    #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
+    at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
+    d = at('dbcp', 'act')
+    for t in ('act', 'with', 'play'):
+        h = at('hub', t)
+        if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
+        if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
+@guard('ipad duo')
+def awards_list_fades_out_above_all_products(page):
+    """2026-12-15 nightly sweep: on Fast Pitch's Awards page (landscape iPad) the All Products pill sat on top of the last visible
+    card's title and the card row was hard-cut at the screen's foot. The list fades out at its bottom like the Video library (.vl2):
+    a mask that is fully clear behind the pill (pitch/index.html #p-awards .scroll)."""
+    pitch(page, 'awards', 3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('#p-awards .scroll'), pb = document.getElementById('prodBtn');
+      if (!sc || !sc.offsetHeight) return 'no Awards list'; if (!pb || !pb.offsetHeight) return null;
+      const cs = getComputedStyle(sc), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Awards list has no bottom fade: cards run hard-cut under All Products';
+      const b = sc.getBoundingClientRect(), k = b.height / sc.offsetHeight, p = pb.getBoundingClientRect();
+      const fromBottom = (b.bottom - (p.top + p.height / 2)) / k;
+      return fromBottom > 50 ? 'the fade does not reach the pill: its centre sits ' + Math.round(fromBottom) + 'px above the list foot, past the clear part (50px)' : null; }""")
+    return r
+
+
+@guard('ipad-portrait')
+def recruit_nrg_photo_fills_upright_ipad(page):
+    """2026-12-15 (nightly design sweep): on the upright iPad Fast Recruit's NRG photos (plant | stadium) stopped at mid-screen, a
+    hard line crossed behind the right-hand cards and the lower half was plain black; section photos fill the screen on iPads.
+    With the side bar shown and hidden, the NRG photos showing on screen must run from the top to the bottom of the screen."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(4000)
+        page.evaluate("() => { location.hash = '#nrg'; }"); page.wait_for_timeout(6000)
+        r = page.evaluate("""() => { const ph = [...document.querySelectorAll('.pinbg .pbsec.on [data-name="NRG plant photo"], .pinbg .pbsec.on [data-name="NRG stadium photo"]')];
+          if (ph.length < 2) return 'the NRG photos are not on the pinned background';
+          for (const e of ph) { const q = e.getBoundingClientRect();
+            if (q.top > 2 || q.bottom < innerHeight - 2) return e.dataset.name + ' covers only ' + Math.round(q.top) + '-' + Math.round(q.bottom) + ' of ' + innerHeight + 'px'; }
+          return null; }""")
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+@guard('ipad')
+def ocp_sd_picture_stays_clear_of_the_format_switch(page):
+    """2026-12-15 nightly sweep: on Outdoor Camera Pro > Highlights (24/7 Continuous Playback) the tilted microSD camera filled the top
+    right corner on the landscape iPad and the white body sat right under Tiles | 3D Home | PreView: white labels on near-white. The
+    picture must fade in below that row (its top fade, --fc, starts at or under the switch's bottom; pitch/index.html hlFade)."""
+    pitch(page, 'ocp/feat', 6000)
+    r = page.evaluate("""() => { const im = document.querySelector('#ocmCard>img[data-im="ocm/sd2"]'); if (!im || !im.offsetHeight) return 'no picture';
+      const sw = [document.querySelector('#tourBack.on'), document.getElementById('hmode')].find(e => e && e.getBoundingClientRect().height);
+      if (!sw) return 'no switch'; const s = sw.getBoundingClientRect(), b = im.getBoundingClientRect(), k = b.height / im.offsetHeight;
+      if (b.right < s.left || b.left > s.right || b.top >= s.bottom) return null;
+      const fc = parseFloat(im.style.getPropertyValue('--fc')) || 0, top = b.top + fc * k;
+      return top < s.bottom - 1 ? 'the picture shows from y=' + Math.round(top) + ', above the switch bottom y=' + Math.round(s.bottom) : null; }""")
+    return r
+
+
+@guard('duo')
+def duo_calendar_header_fits(page):
+    """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
+    beside the side bar: the running-now chip "Fast Start: D" was cut mid-word by the green +, and the X sat against the > arrow,
+    lower than the row and over the month's corner. The chips get their own row under the month line; nothing in the header may
+    overlap, the first chip must show whole, and the X must sit level with + Today < > above the month."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(3500)
+    return page.evaluate("""() => { const W = document.querySelector('.wov .wx:has(> .calv)'); if (!W) return 'the Calendar Tool did not open';
+      const wp = W.closest('.wp'), R = e => e && e.getBoundingClientRect();
+      const it = [['month', W.querySelector('.calbar .ttl')], ['Day/Week/Month', W.querySelector('.seg')], ['+', W.querySelector('.cadd')],
+        ['Today', W.querySelector('.tdy')], ['<', W.querySelectorAll('.cnav')[0]], ['>', W.querySelectorAll('.cnav')[1]], ['X', wp.querySelector('.x')]];
+      const og = W.querySelector('.ongo .og'); if (og) it.push(['first event chip', og]);
+      for (const [n, e] of it) if (!e || R(e).width < 4) return 'no ' + n + ' in the header';
+      for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) { const a = R(it[i][1]), b = R(it[j][1]);
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return it[i][0] + ' overlaps ' + it[j][0]; }
+      if (og) { const o = R(og), g = R(og.parentElement); if (o.right > g.right + 1 || o.left < g.left - 1) return 'the first event chip is cut off'; }
+      const x = R(wp.querySelector('.x')), nx = R(W.querySelectorAll('.cnav')[1]), c = R(W.querySelector('.cadd')), m = R(W.querySelector('.calv'));
+      if (x.left - nx.right < 8) return 'the X is only ' + Math.round(x.left - nx.right) + ' px from >';
+      if (Math.abs((x.top + x.bottom) / 2 - (c.top + c.bottom) / 2) > 3) return 'the X is not level with + Today < >';
+      if (x.bottom > m.top) return 'the X hangs over the month';
+      return null; }""")
+
+
+@guard('ipad-portrait')
+def ai_wheel_fits_the_upright_ipad(page):
+    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges
+    ("Smok...", "Th..."), a big empty band on top, the bottom bubbles under All Products. The topband rules stretched its artwork to the
+    page height (1376x1637), so it no longer matched its own shape or its tap spots. It must keep 1376x964, sit inside the page and
+    above the footer, with the tap spots on it, side bar shown and hidden (pitch/ipp/prodB.css)."""
+    for rail in ('on', 'off'):
+        page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
+        pitch(page, 'ai', 5000)
+        r = page.evaluate("""() => { const s = document.querySelector('#p-ai'), im = s && s.querySelector(':scope>img.full'), h = s && s.querySelector('#aiHot');
+          if (!im || !h) return null; const a = im.getBoundingClientRect(), b = h.getBoundingClientRect(), p = s.getBoundingClientRect();
+          const k = a.width / 1376, hb = Math.max(...[...h.querySelectorAll('.hot')].map(e => e.getBoundingClientRect().bottom), 0);
+          /* the wheel and its labels span x 208..1220 of the 1376-wide artwork (prodB.js aiFit); the rest is black margin */
+          return { ar: a.height / a.width, l: a.left + 208 * k - p.left, r: p.right - (a.left + 1220 * k), hb: hb, al: Math.abs(a.top - b.top) + Math.abs(a.height - b.height) }; }""")
+        if not r: return 'the AI wheel page has no artwork or tap spots'
+        if abs(r['ar'] - 964 / 1376) > .01: return 'the AI wheel artwork is stretched (height/width %.2f, should be 0.70), side bar %s' % (r['ar'], rail)
+        if r['al'] > 3: return 'the AI wheel tap spots do not sit on the artwork, side bar %s' % rail
+        if r['l'] < -2 or r['r'] < -2: return 'the AI wheel runs off the side of the page, side bar %s' % rail
+        if r['hb'] > page.viewport_size['height'] - 110: return 'the AI wheel bubbles run down under All Products, side bar %s' % rail
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    return None
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
