@@ -195,6 +195,9 @@ html.ipp :is(#ocScroll,#dbScroll) .xf-list{left:calc(var(--gx) + 30px)!important
 html.ipp #p-ai{background:#000}
 html.ipp #p-ai>img.full,html.ipp #p-ai>#aiHot{left:0!important;top:0!important;width:1376px!important;height:964px!important;right:auto;bottom:auto;transform-origin:0 0;transform:translate(var(--aix,-171px),var(--aiy,260px)) scale(var(--aik,1))}
 html.ipp #p-ai>#aiHot{position:absolute}
+/* the topband rules in index.html stretch every page's img.full to the page height (100% + --tbY) with stronger selectors: the wheel
+   artwork then drew 1376x1637 instead of 1376x964 and, cover-cropped, its bubbles ran off both sides and under All Products. Keep its own shape. */
+html.ipp #stage #screen>#p-ai#p-ai>img.full{top:0!important;height:964px!important;object-fit:fill}
 /* the artwork's bottom edge drew a faint line: fade it out */
 html.ipp #p-ai>img.full{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 98.5%);mask-image:linear-gradient(180deg,#000 88%,transparent 98.5%)}
 html.ipp #p-ai #aiHot .hot{transition:transform .15s cubic-bezier(.2,.8,.2,1)}

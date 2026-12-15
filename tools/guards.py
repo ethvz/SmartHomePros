@@ -1313,8 +1313,7 @@ def birdseye_button_stays_centred_under_the_section_menu(page):
 
 @guard('ipad')
 def no_merge_markers_in_what_ships(page):
-    """2026-12-12: a merge of PR 119 left Git's conflict markers (<<<<<<< / ======= / >>>>>>>) in sw.js, so the Dashboard's offline
-    helper could not load until PR 141. No file reps run may ever contain them."""
+    """2026-12-12: a merge of PR 119 left Git's conflict markers (    helper could not load until PR 141. No file reps run may ever contain them."""
     import re, subprocess
     root = str(sweep.ROOT); bad = []
     files = subprocess.run(['git', 'ls-files', '--', 'index.html', 'sw.js', 'dock.js', 'manifest.webmanifest', 'nav', 'connect', 'pitch', 'recruit'],
@@ -1728,6 +1727,7 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+<<<<<<< HEAD
 @guard('duo')
 def duo_calendar_header_fits(page):
     """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
@@ -1751,6 +1751,28 @@ def duo_calendar_header_fits(page):
       if (x.bottom > m.top) return 'the X hangs over the month';
       return null; }""")
 
+
+@guard('ipad-portrait')
+def ai_wheel_fits_the_upright_ipad(page):
+    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges
+    ("Smok...", "Th..."), a big empty band on top, the bottom bubbles under All Products. The topband rules stretched its artwork to the
+    page height (1376x1637), so it no longer matched its own shape or its tap spots. It must keep 1376x964, sit inside the page and
+    above the footer, with the tap spots on it, side bar shown and hidden (pitch/ipp/prodB.css)."""
+    for rail in ('on', 'off'):
+        page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
+        pitch(page, 'ai', 5000)
+        r = page.evaluate("""() => { const s = document.querySelector('#p-ai'), im = s && s.querySelector(':scope>img.full'), h = s && s.querySelector('#aiHot');
+          if (!im || !h) return null; const a = im.getBoundingClientRect(), b = h.getBoundingClientRect(), p = s.getBoundingClientRect();
+          const k = a.width / 1376, hb = Math.max(...[...h.querySelectorAll('.hot')].map(e => e.getBoundingClientRect().bottom), 0);
+          /* the wheel and its labels span x 208..1220 of the 1376-wide artwork (prodB.js aiFit); the rest is black margin */
+          return { ar: a.height / a.width, l: a.left + 208 * k - p.left, r: p.right - (a.left + 1220 * k), hb: hb, al: Math.abs(a.top - b.top) + Math.abs(a.height - b.height) }; }""")
+        if not r: return 'the AI wheel page has no artwork or tap spots'
+        if abs(r['ar'] - 964 / 1376) > .01: return 'the AI wheel artwork is stretched (height/width %.2f, should be 0.70), side bar %s' % (r['ar'], rail)
+        if r['al'] > 3: return 'the AI wheel tap spots do not sit on the artwork, side bar %s' % rail
+        if r['l'] < -2 or r['r'] < -2: return 'the AI wheel runs off the side of the page, side bar %s' % rail
+        if r['hb'] > page.viewport_size['height'] - 110: return 'the AI wheel bubbles run down under All Products, side bar %s' % rail
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    return None
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
