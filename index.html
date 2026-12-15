@@ -2014,6 +2014,7 @@ html.lt .pz-ainfo a { color: rgb(14,18,22); }
 html.lt .pz-ainfo a svg { fill: none; stroke: rgb(0,150,118); }
 html.lt .pz-kill { color: rgb(205,40,40); background: rgba(255, 80, 60, .13); }
 html.lt .pz-kill svg { fill: none; stroke: currentColor; }
+html.lt .pz-vu { color: rgb(var(--gd, 4,150,115)); background: rgba(5, 229, 175, .16); }
 html.lt .pz-kill.sure { color: rgb(14,18,22); background: rgb(225, 60, 50); }
 html.lt .pz-kill.undo { color: #000; background: rgb(var(--g)); }
 html.lt .pz-sub-b { color: rgb(14,18,22); background: rgba(var(--g), .14); box-shadow: none; }
@@ -2181,8 +2182,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=2d5fd732">
-<link rel="stylesheet" href="connect/poc/shp-poc.css?v=42">
+<link rel="stylesheet" href="nav/shpnav.css?v=c8fee776">
+<link rel="stylesheet" href="connect/poc/shp-poc.css?v=43">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i></div>
@@ -3616,16 +3617,16 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=9" defer></script>
 <script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=81" defer></script>
-<script src="connect/poc/shp-data.js?v=54" defer></script>
-<script src="connect/poc/shp-poc.js?v=76" defer></script>
+<script src="connect/whatsnew.js?v=82" defer></script>
+<script src="connect/poc/shp-data.js?v=55" defer></script>
+<script src="connect/poc/shp-poc.js?v=77" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
 <script src="connect/push.js?v=2" defer></script>
 <script src="connect/doors.js?v=17" defer></script>
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=2d5fd732" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=c8fee776" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
