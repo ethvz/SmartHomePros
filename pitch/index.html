@@ -8144,7 +8144,9 @@ function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.c
   var x0=pl+(iw-cw)*pc(cs.objectPosition,0), y0=pt+(ih-ch)*pc(cs.objectPosition,1), x1=Math.min(w,x0+cw), y1=Math.min(h,y0+ch); x0=Math.max(0,x0); y0=Math.max(0,y0);
   var P=im.parentElement; var fol=P&&document.querySelector('html.pp,html.ipp,#stage.phl'), fph=fol&&(P.closest('.psec')||P.parentElement).querySelector('#ocmPhone,#dbmPhone,#icmPhone');
   if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
-  if(fph){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; y0=Math.max(y0,Math.min(y1-40,(hr.bottom-r3.top)/k3)); } }   /* and fade in below the Tiles | 3D Home row */
+  /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home | PreView row too
+     (white under the labels made them unreadable, nightly sweep 2026-12-15) */
+  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; y0=Math.max(y0,Math.min(y1-40,(hr.bottom-r3.top)/k3)); } }   /* and fade in below the Tiles | 3D Home row */
   else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
   var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':Math.max(18,(y1-y0)*.07).toFixed(0)+'px'};
   for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
