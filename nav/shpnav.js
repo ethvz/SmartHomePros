@@ -2506,18 +2506,18 @@
     window.SHPZoom = { out: function () { if (zoomed()) zoomTo(1); }, get z() { return Z.z; } };
   })();
 
-  /* View as a person: a frosted pill at the top middle of every app, "Revert to admin view" (Ethan 2026-12-15). A tap drops the view
+  /* View as a person: a thin green banner across the top edge of every app, "Revert to admin view" (Ethan 2026-12-15). A tap drops the view
      and goes back to the Dashboard, where Admin > People opens again on that person (shp_vuback). Top window only. */
   (function () {
     if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) return;
     var who = viewU(); if (!who) return;
-    H.classList.add('shpn-viewing');
+    H.classList.add('shpn-viewing'); if (IPH) H.classList.add('shpn-vuph');   /* (iPhones and the Duo: text under the status band, where taps reach the page) */
     function make() {
       if (document.querySelector('.shpn-vu')) return;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-vu';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-vu'; b.setAttribute('data-topmid', '');   /* (data-topmid: other top-middle pieces, e.g. the Edit mode pill, sit under it) */
       b.setAttribute('aria-label', 'Viewing as ' + who + '. Revert to admin view');
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span><small></small><b>Revert to admin view</b></span>';
-      b.querySelector('small').textContent = 'Viewing as ' + who;
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span><i></i> · Revert to admin view</span>';
+      b.querySelector('i').textContent = 'Viewing as ' + who;
       press(b);
       b.addEventListener('click', function () {
         var id = null; try { id = (JSON.parse(localStorage.getItem('shpd_viewuser') || 'null') || {}).p.id; } catch (e) {}

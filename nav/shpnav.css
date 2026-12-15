@@ -332,22 +332,22 @@ html :is(.shpn-card, #drawer, .dw.shpn-dwc) :focus-visible { outline: 2px solid 
 .shpn-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- View as a person: "Revert to admin view" (nav/shpnav.js, Ethan 2026-12-15) ----------
-   Frosted glass, no outline, top middle of the app (right of the side bar when it is open), below the status bar (--shpn-rt:
-   on the upright Duo that is under the iOS status band, where taps never reach the page). Above everything, menus included. */
-.shpn-vu { position: fixed; z-index: 100003; top: var(--shpn-rt); left: calc(var(--shpn-rx, 0px) + (100vw - var(--shpn-rx, 0px)) / 2);
-  display: flex; align-items: center; gap: 10px; height: 46px; max-width: calc(100vw - var(--shpn-rx, 0px) - 32px); box-sizing: border-box; padding: 0 20px 0 15px; margin: 0;
-  border: 0; border-radius: 23px; background: rgba(29,29,29,.58); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .38); color: #fff; font: 700 15px/1.1 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; opacity: 0; transform: translate(-50%, -14px) scale(.96);
-  transition: opacity .28s ease, transform .42s var(--shpn-e, cubic-bezier(.2, .9, .25, 1)), left .3s var(--shpn-e, ease); }
-.shpn-vu.on { opacity: 1; transform: translate(-50%, 0); }
-.shpn-vu.on.pressed { transform: translate(-50%, 0) scale(.95); }
-.shpn-vu.going { opacity: .6; }
-.shpn-vu svg { flex: none; width: 20px; height: 20px; fill: none; stroke: rgb(5, 229, 175); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.shpn-vu span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.shpn-vu small { font-weight: 500; font-size: 11.5px; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shpn-vu b { font-weight: 700; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .shpn-vu { transition: opacity .2s ease; transform: translate(-50%, 0); } }
+   A thin green banner across the whole app on the very top edge, one row of text, over the page: nothing on the page moves.
+   iPad (and any screen with a status strip of 20px+): it fills that strip, the clock row, where pages leave room already.
+   iPhones and the Duo (html.shpn-vuph): iOS keeps taps in their status band and the island sits in its middle, so the band turns
+   green and the row of text sits just under it. Fill only, no outline. */
+.shpn-vu { position: fixed; z-index: 100003; top: 0; left: 0; right: 0; height: max(env(safe-area-inset-top, 0px), 20px); margin: 0; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; background: rgb(5, 229, 175); color: #000; box-shadow: none;
+  font: 700 12px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateY(-100%); transition: opacity .25s ease, transform .4s var(--shpn-e, ease); }
+.shpn-vu.on { opacity: 1; transform: none; }
+.shpn-vu.on.pressed { background: rgb(4, 200, 153); }
+.shpn-vu.going { opacity: .7; }
+.shpn-vu svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-vu span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shpn-vu span i { font-style: normal; font-weight: 500; opacity: .7; }
+html.shpn-vuph .shpn-vu { height: calc(env(safe-area-inset-top, 0px) + 20px); padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-reduced-motion: reduce) { .shpn-vu { transition: opacity .2s ease; transform: none; } }
 
 /* leaving for another app: a quick fade to black so the switch reads as one app */
 .shpn-leave { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
@@ -1075,16 +1075,3 @@ html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; w
 
 /* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
 html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }
-
-/* View as a person: the Dashboard's header row moves down under the pill, so they never overlap (the apps keep their own rows) */
-html.shpn-home.shpn-viewing body .hero .brand { margin-top: 56px; }
-/* phones: one line, no name (it is on the photo in the corner), so it fits between the header's ends */
-@media (max-width: 599px) {
-  .shpn-vu { height: 38px; padding: 0 14px 0 11px; gap: 7px; border-radius: 19px; font-size: 13.5px; }
-  .shpn-vu small { display: none; }
-  .shpn-vu svg { width: 17px; height: 17px; }
-}
-/* narrow screens: Fast Pitch's and Fast Recruit's top rows fill the width (wordmark, Tiles | 3D Home | PreView, GUIDE), so the pill
-   floats just under them instead of on them */
-@media (max-width: 599px) { html.shpn-pitch .shpn-vu, html.shpn-recruit .shpn-vu { top: calc(var(--shpn-rt) + 54px); } }
-@media (min-width: 600px) and (max-width: 720px) and (orientation: portrait) { html.shpn-pitch .shpn-vu { top: calc(var(--shpn-rt) + 50px); } }
