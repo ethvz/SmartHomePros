@@ -566,7 +566,7 @@
     return t;
   }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined } : { u: null })); } catch (e) {}
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
