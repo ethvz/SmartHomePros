@@ -59,6 +59,9 @@
     { in: 'res', k: 'res_apps', n: 'App Downloads' }, { in: 'res', k: 'res_docs', n: 'Documents' }, { in: 'res', k: 'res_comp', n: 'Compliance' },
     { in: 'res', k: 'res_hs', n: 'Health & Safety' }, { in: 'res', k: 'res_hr', n: 'HR' },
     { in: 'res', k: 'resedit', n: 'Add and edit resources', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    /* Edit mode (nav/editmode.js, Ethan 2026-12-15): admins and owners only (the server refuses anyone else, supabase/edit-mode.sql), so the
+       rank columns stay off; owners can turn it off for the Admins column or for one admin */
+    { g: 'Dashboard', k: 'editmode', n: 'Edit mode', d: 'Tap anything to ask for a change. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
@@ -544,7 +547,10 @@
   var RAW = null;   /* (the stored row behind me: a role or division preview re-reads it at once, so shp_gate is right before the page reloads) */
   function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; RAW = r; me = applyPerms(norm(r)); gate(); return me; }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch() } : { u: null })); } catch (e) {}
+  /* Edit mode while an admin or owner previews the app as someone else (View as / division preview): their own power still counts */
+  function edReal() { if (!me || (!me.viewAs && !me.viewDiv) || !POWERS[me.realRole]) return undefined; var R = get('perms', null) || {}, u = R['editmode|user:' + me.id];
+    if (me.realRole === 'owner') return 1; if (typeof u === 'boolean') return u ? 1 : undefined; return permOn(R, 'editmode', 'role:admin') ? 1 : undefined; }
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), ed: edReal() } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }

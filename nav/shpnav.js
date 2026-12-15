@@ -2505,4 +2505,20 @@
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
+  /* Edit mode (nav/editmode.js, Ethan 2026-12-15): admins and owners tap any part of the app and ask for a change. Loaded only for them
+     (reps and managers never download it): admin or owner power (shp_gate.role; ed = an admin or owner viewing the app as someone else),
+     Admin > Permissions > Edit mode not off, signed in to the real server (not the artifact or local tests). Top window only. */
+  window.__shpeOk = function () {
+    var g = null, c = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); c = JSON.parse(localStorage.getItem('shpd_cfg') || 'null'); } catch (e) {}
+    if (!g || !g.u || g.off || !c || !c.url || window.SHPBackend) return false;
+    if (/[?&]art\b/.test(location.search) || /(^|\.)claudeusercontent\.com$/.test(location.hostname)) return false;
+    if (g.ed) return true;
+    return (g.role === 'admin' || g.role === 'owner') && !(g.apps && g.apps.editmode === false);
+  };
+  if (window.top === window && !EMBED && !/[?&]peek\b/.test(location.search)) (function () {
+    var done = false;
+    function load() { if (done || !window.__shpeOk()) return; done = true; var e = document.createElement('script');
+      e.src = ROOT + 'nav/editmode.js' + ((S && S.src.match(/\?v=\w+/)) || [''])[0]; e.async = true; document.head.appendChild(e); }
+    setTimeout(load, 1800); setInterval(load, 6000);
+  })();
 })();

@@ -11,7 +11,7 @@ Adding a guard: when Ethan reports something that broke, write a function below 
 @guard('<sizes>'), and return None when it holds or a short plain sentence saying what is wrong. Never delete or loosen a guard to
 get a change through; fix the change.
 """
-import argparse, sys
+import argparse, json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / 'sweep'))
 import sweep
@@ -1836,6 +1836,52 @@ def ai_wheel_fits_the_upright_ipad(page):
         if r['hb'] > page.viewport_size['height'] - 110: return 'the AI wheel bubbles run down under All Products, side bar %s' % rail
     page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
     return None
+
+
+@guard('ipad iphone')
+def edit_mode_only_for_admins_and_taps_never_reach_the_app(page):
+    """2026-12-15 (new): Edit mode (nav/editmode.js). Reps and managers never download it; an owner signed in to the server gets the small
+    pill top middle, clear of the side bar; in Edit mode a tap outlines what is under the finger instead of opening it, and Send now
+    saves a request (rpc shp_edit_request) with that part's selector, then calls the shp-edit function. Server calls are faked here."""
+    sent = []
+    def fake(route):
+        u = route.request.url; sent.append((u, route.request.post_data))
+        route.fulfill(status=200, content_type='application/json', body='7' if 'shp_edit_request' in u else '{"ok":true}' if 'shp-edit' in u else '[]')
+    # (no real server: the Dashboard inside the app, ?embed / ?peek, would find no such account and sign the fake one out)
+    page.route(lambda u: '.supabase.co' in u or re.search(r'index\.html\?(.*&)?(embed|peek)', u), lambda r: r.abort())
+    page.route('**/rest/v1/rpc/shp_edit_request', fake); page.route('**/functions/v1/shp-edit', fake)
+    page.route('https://fake.supabase.test/**', fake)
+    def sign(role):
+        page.evaluate("""(role) => { localStorage.setItem('shp_gate', JSON.stringify({ u: 'test', role, apps: {}, div: 'evolution' }));
+          localStorage.setItem('shpd_cfg', JSON.stringify({ url: 'https://fake.supabase.test', key: 'k' }));
+          localStorage.setItem('shpd_sb', JSON.stringify({ at: 'tok', rt: 'r', exp: Date.now() + 36e5, uid: 'test' })); }""", role)
+    loads = []
+    page.on('request', lambda r: loads.append(r.url) if 'editmode.js' in r.url else None)
+    page.goto(sweep.BASE + 'pitch/index.html'); sign('rep'); page.goto(sweep.BASE + 'pitch/index.html'); page.wait_for_timeout(7000)
+    if loads or page.query_selector('.shpe-btn'): return 'a rep got Edit mode'
+    sign('owner'); page.goto(sweep.BASE + 'pitch/index.html'); page.wait_for_timeout(7000)
+    b = page.evaluate("() => { const e = document.querySelector('.shpe-btn'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height, innerWidth, (window.SHPNav && SHPNav.railW()) || 0]; }")
+    if not b: return 'the owner got no Edit mode pill (' + str(page.evaluate("() => [location.href, window.__shpeOk && __shpeOk(), localStorage.getItem('shp_gate')]")) + ')'
+    x, y, w, h, vw, rw = b
+    if w > 60 or h > 34: return f'the pill is not small ({w:.0f}x{h:.0f})'
+    if abs((x + w / 2) - (rw + (vw - rw) / 2)) > 3 or y > 40: return f'the pill is not top middle of the app ({x:.0f},{y:.0f})'
+    page.evaluate("() => SHPEdit.set(true)"); page.wait_for_timeout(300)
+    hit = page.evaluate("""() => { const t = document.querySelector('[data-go]'); if (!t) return null; const r = t.getBoundingClientRect();
+      window.__went = 0; addEventListener('hashchange', () => { window.__went = 1; }); return [r.left + r.width / 2, r.top + r.height / 2, t.getAttribute('data-go')]; }""")
+    if not hit: return 'no Fast Pitch tile to tap'
+    page.mouse.click(hit[0], hit[1]); page.wait_for_timeout(1500)   # (a real press at that spot, as a finger would)
+    if page.evaluate("() => window.__went"): return 'a tap in Edit mode opened the page'
+    if not page.evaluate("() => document.querySelector('.shpe-card.on') && getComputedStyle(document.querySelector('.shpe-hl')).display === 'block'"): return 'a tap in Edit mode did not outline the part and open the card'
+    page.fill('.shpe-card textarea', 'Make this tile bigger'); page.click('.shpe-card [data-a=now]'); page.wait_for_timeout(1500)
+    rq = [json.loads(d or '{}') for u, d in sent if 'shp_edit_request' in u]
+    if not rq: return 'Send now saved nothing'
+    r = rq[0].get('r') or {}
+    if r.get('body') != 'Make this tile bigger' or 'data-go="' + hit[2] + '"' not in (r.get('target') or {}).get('selector', '') or not (r.get('device') or {}).get('viewport'):
+        return 'the request is missing the words, the tile or the device: ' + json.dumps(r)[:200]
+    if not any('functions/v1/shp-edit' in u for u, d in sent): return 'Send now did not ask to start the task'
+    return None
+
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
