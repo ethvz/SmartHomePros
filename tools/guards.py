@@ -1728,6 +1728,30 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+@guard('duo')
+def duo_calendar_header_fits(page):
+    """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
+    beside the side bar: the running-now chip "Fast Start: D" was cut mid-word by the green +, and the X sat against the > arrow,
+    lower than the row and over the month's corner. The chips get their own row under the month line; nothing in the header may
+    overlap, the first chip must show whole, and the X must sit level with + Today < > above the month."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(3500)
+    return page.evaluate("""() => { const W = document.querySelector('.wov .wx:has(> .calv)'); if (!W) return 'the Calendar Tool did not open';
+      const wp = W.closest('.wp'), R = e => e && e.getBoundingClientRect();
+      const it = [['month', W.querySelector('.calbar .ttl')], ['Day/Week/Month', W.querySelector('.seg')], ['+', W.querySelector('.cadd')],
+        ['Today', W.querySelector('.tdy')], ['<', W.querySelectorAll('.cnav')[0]], ['>', W.querySelectorAll('.cnav')[1]], ['X', wp.querySelector('.x')]];
+      const og = W.querySelector('.ongo .og'); if (og) it.push(['first event chip', og]);
+      for (const [n, e] of it) if (!e || R(e).width < 4) return 'no ' + n + ' in the header';
+      for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) { const a = R(it[i][1]), b = R(it[j][1]);
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return it[i][0] + ' overlaps ' + it[j][0]; }
+      if (og) { const o = R(og), g = R(og.parentElement); if (o.right > g.right + 1 || o.left < g.left - 1) return 'the first event chip is cut off'; }
+      const x = R(wp.querySelector('.x')), nx = R(W.querySelectorAll('.cnav')[1]), c = R(W.querySelector('.cadd')), m = R(W.querySelector('.calv'));
+      if (x.left - nx.right < 8) return 'the X is only ' + Math.round(x.left - nx.right) + ' px from >';
+      if (Math.abs((x.top + x.bottom) / 2 - (c.top + c.bottom) / 2) > 3) return 'the X is not level with + Today < >';
+      if (x.bottom > m.top) return 'the X hangs over the month';
+      return null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
