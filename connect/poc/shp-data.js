@@ -59,6 +59,9 @@
     { in: 'res', k: 'res_apps', n: 'App Downloads' }, { in: 'res', k: 'res_docs', n: 'Documents' }, { in: 'res', k: 'res_comp', n: 'Compliance' },
     { in: 'res', k: 'res_hs', n: 'Health & Safety' }, { in: 'res', k: 'res_hr', n: 'HR' },
     { in: 'res', k: 'resedit', n: 'Add and edit resources', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    /* Edit mode (nav/editmode.js, Ethan 2026-12-15): admins and owners only (the server refuses anyone else, supabase/edit-mode.sql), so the
+       rank columns stay off; owners can turn it off for the Admins column or for one admin */
+    { g: 'Dashboard', k: 'editmode', n: 'Edit mode', d: 'Tap anything to ask for a change. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
@@ -562,11 +565,15 @@
     var v = get('viewuser', null); if (!m || !v) return m;
     var ok = v.u === m.id && v.p && v.p.id && v.p.id !== m.id && (m.realRole === 'owner' || m.realRole === 'admin'), t = ok ? norm(v.p) : null;
     if (!t || t.realRole === 'owner' || (m.realRole === 'admin' && t.realRole === 'admin')) { put('viewuser', null); return m; }
-    t.realId = m.id; t.realName = m.n; t.viewUser = { id: t.id, n: t.n }; t.canView = false; t.canDiv = false; t.founder = false; t.viewAs = null; t.viewDiv = null;
+    t.realId = m.id; t.realName = m.n; t.realPw = m.realRole; t.viewUser = { id: t.id, n: t.n }; t.canView = false; t.canDiv = false; t.founder = false; t.viewAs = null; t.viewDiv = null;
     return t;
   }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined } : { u: null })); } catch (e) {}
+  /* Edit mode while an admin or owner previews the app as someone else (View as a role, a division or a person): their own power still counts */
+  function edReal() { var rr = me && (me.viewUser ? me.realPw : me.realRole); if (!me || (!me.viewAs && !me.viewDiv && !me.viewUser) || !POWERS[rr]) return undefined;
+    var R = get('perms', null) || {}, u = R['editmode|user:' + (me.realId || me.id)];
+    if (rr === 'owner') return 1; if (typeof u === 'boolean') return u ? 1 : undefined; return permOn(R, 'editmode', 'role:admin') ? 1 : undefined; }
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined, ed: edReal() } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
