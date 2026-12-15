@@ -1131,8 +1131,8 @@
     draw(); D.refreshPerms().then(function () { draw(); });
     return { draw: draw };
   }
-  function adminPage() {
-    var st = { q: '', div: '', f: 'all', open: null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
+  function adminPage(openId) {
+    var st = { q: '', div: '', f: 'all', open: openId || null, rows: [], sort: CMP[ls('shpc_asort')] ? ls('shpc_asort') : 'active' }, OWN = D.isOwner(), ALL = lv() >= 2;
     var s = sheet(ALL ? 'Admin dashboard' : 'Admin dashboard · ' + (D.DIVS[ME.team] || 'My division'), '<div class="pz-adm' + (OWN ? '' : ' ro') + '"><div class="pz-seg pz-atab" role="radiogroup" aria-label="View"><button type="button" role="radio" data-atab="people" aria-checked="true">' + ic('users') + 'People</button><button type="button" role="radio" data-atab="ins" aria-checked="false">' + ic('chart') + 'Insights</button><button type="button" role="radio" data-atab="rep" aria-checked="false">' + ic('flag') + 'Reports</button><button type="button" role="radio" data-atab="map" aria-checked="false">' + ic('pin') + 'Map</button>' + (ALL ? '<button type="button" role="radio" data-atab="perm" aria-checked="false">' + ic('key') + 'Permissions</button>' : '') + '</div><div class="pz-apeo"><div class="pz-kp pz-akp"></div><div class="pz-atb"><label class="pz-srch">' + ic('search') + '<input type="search" placeholder="' + (ALL ? 'Search name, email or phone' : 'Search by name') + '" autocomplete="off" autocorrect="off" spellcheck="false"></label>' +
       '<div class="pz-sortw"><button type="button" class="pz-sortb" aria-haspopup="menu" aria-expanded="false">' + ic('sort') + '<span></span>' + ic('down') + '</button><div class="pz-sortm" role="menu" aria-label="Sort by">' +
       SORTS.map(function (o) { return '<button type="button" role="menuitemradio" data-sort="' + o[0] + '">' + o[1] + ic('check') + '</button>'; }).join('') + '</div></div>' +
@@ -1215,7 +1215,10 @@
           S.slice(1).forEach(function (x) { l.push([D.pageKey('recruit', x.sid), S[0].name + ' › ' + x.name]); }); });
         FRP = l; if (st.pp) draw(); }, function () {});
     }
-    function detail(r) { var h = detail0(r); return h.slice(0, -6) + permBox(r.p) + '</div>'; }
+    function detail(r) { var h = detail0(r); return h.slice(0, -6) + vuBtn(r.p) + permBox(r.p) + '</div>'; }
+    /* View as this rep (Ethan 2026-12-15): admins and owners see the whole app as this person sees it (their rank, division, apps and
+       permissions), look only; a frosted "Revert to admin view" pill at the top brings them back (nav/shpnav.js) */
+    function vuBtn(p) { return D.canViewAs && D.canViewAs(p) ? '<button type="button" class="pz-vu" data-vu>' + ic('eye') + '<span>View as this rep</span></button>' : ''; }
     function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
@@ -1278,6 +1281,9 @@
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
       if (e.target.closest('[data-ppd]')) { st.pp = st.pp === uid ? null : uid; frPages(); draw(); return; }
+      if (e.target.closest('[data-vu]')) { if (!D.viewUser(p)) { toast('You can’t view the app as ' + first(p.n)); return; }
+        var vb = e.target.closest('[data-vu]'); vb.disabled = true; vb.querySelector('span').textContent = 'Opening ' + first(p.n) + '’s view…';
+        setTimeout(function () { var w = window.top || window; try { w.location.replace(w.location.pathname + w.location.search); } catch (x) { location.replace('index.html?pick'); } }, 250); return; }
       var pgb = e.target.closest('[data-ppg]'); if (pgb) { st.ppg = st.ppg === pgb.dataset.ppg ? null : pgb.dataset.ppg; draw(); return; }
       var pk = e.target.closest('[data-pk]');
       if (pk) { if (!OWN || pk.disabled) return;
@@ -1303,7 +1309,7 @@
     kp.innerHTML = ['People', 'Active now', 'Active this week', 'Time in apps this week', 'Not active 7+ days', 'Access removed'].map(function (t, i) {
       return '<button type="button" disabled class="' + (i === 1 ? 'live zero' : '') + '"><b>' + (i === 1 ? '<i class="pz-live"></i>' : '') + '–</b><small>' + t + '</small></button>'; }).join('');
     $('.pz-sortb span', s).textContent = SORTS.filter(function (o) { return o[0] === st.sort; })[0][1];
-    load(); if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
+    load(); if (openId) tab('people'); else if (ls('shpc_atab') === 'ins') tab('ins'); else if (ls('shpc_atab') === 'rep') tab('rep'); else if (ls('shpc_atab') === 'map') tab('map'); else if (ls('shpc_atab') === 'perm' && ALL) tab('perm');
     /* open forum reports: a count on the Reports tab */
     if (window.shpcForum) shpcForum.openCount().then(function (n) { var tb = $('[data-atab="rep"]', s); if (tb && n) tb.dataset.n = n > 99 ? '99+' : n; });
     var live = setInterval(function () { if (!s.isConnected) { clearInterval(live); return; } if (!document.hidden && (!peo.hidden || !mp.hidden)) load(); }, 60e3);
@@ -2123,14 +2129,17 @@
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
+    /* back from View as a person (the pill, nav/shpnav.js): Admin > People again, on that person */
+    var vub = null; try { vub = sessionStorage.getItem('shp_vuback'); sessionStorage.removeItem('shp_vuback'); } catch (e) {}
+    if (vub && lv() >= 1) setTimeout(function () { adminPage(vub); }, 450);
     if (ME.viewAs || ME.viewDiv) setTimeout(function () { toast('Viewing as ' + [ME.viewAs ? ME.roleName : '', ME.viewDiv ? ME.teamName : ''].filter(Boolean).join(' · '), 'Back to me', function () { D.viewAs('owner'); D.viewDiv(null); location.reload(); }); }, 900);
     D.track('home');
     /* from the side bar in another app: #account opens Account settings, #settings the gear menu */
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (D.mustSwitch()) maybeHomeScreen(); else maybeBeta(maybeHomeScreen);
-    if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (ME.viewUser) { /* (viewing as someone: none of the first-time offers, which would also mark them seen) */ } else if (D.mustSwitch()) maybeHomeScreen(); else maybeBeta(maybeHomeScreen);
+    if (ME.viewUser) { /* (no push offer either) */ } else if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();
       var urg = S.ann.filter(function (a) { return a.urgent && !a.read; })[0];
