@@ -281,6 +281,9 @@
   html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-name^="Background"] > :is([data-pb], [data-pf]) { top: 0 !important; height: 100% !important; }
   html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pb]::before { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 60%, rgba(0,0,0,.34) 86%, rgba(0,0,0,.55) 100%) !important; }
   html.tport.pstack .board .pinbg > .pbsec[data-sid] [data-pf="g"] { background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.08) 62%, rgba(0,0,0,.3) 86%, rgba(0,0,0,.5) 100%) !important; }
+  /* iPad upright, NRG: its two photos (plant | stadium), the seam and the dim are drawn 1024 tall, so they stopped at mid-screen
+     with a hard line behind the cards; they run the full height of the screen instead (each photo covers its box) */
+  html.tport.pstack .board .pinbg > .pbsec[data-sid="sec-nrg"] [data-name="Backdrop"] > * { height: 100% !important; }
   /* phones: only render the sections near the screen */
   .board section[id^="sec-"] { content-visibility: auto; }
   .stk-in > section[id^="sec-"] { content-visibility: visible; }   /* (inside the scaled holder browsers misjudge which sections are on screen) */

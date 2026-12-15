@@ -1727,6 +1727,24 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+@guard('ipad-portrait')
+def recruit_nrg_photo_fills_upright_ipad(page):
+    """2026-12-15 (nightly design sweep): on the upright iPad Fast Recruit's NRG photos (plant | stadium) stopped at mid-screen, a
+    hard line crossed behind the right-hand cards and the lower half was plain black; section photos fill the screen on iPads.
+    With the side bar shown and hidden, the NRG photos showing on screen must run from the top to the bottom of the screen."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(4000)
+        page.evaluate("() => { location.hash = '#nrg'; }"); page.wait_for_timeout(6000)
+        r = page.evaluate("""() => { const ph = [...document.querySelectorAll('.pinbg .pbsec.on [data-name="NRG plant photo"], .pinbg .pbsec.on [data-name="NRG stadium photo"]')];
+          if (ph.length < 2) return 'the NRG photos are not on the pinned background';
+          for (const e of ph) { const q = e.getBoundingClientRect();
+            if (q.top > 2 || q.bottom < innerHeight - 2) return e.dataset.name + ' covers only ' + Math.round(q.top) + '-' + Math.round(q.bottom) + ' of ' + innerHeight + 'px'; }
+          return null; }""")
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
 @guard('ipad')
 def ocp_sd_picture_stays_clear_of_the_format_switch(page):
     """2026-12-15 nightly sweep: on Outdoor Camera Pro > Highlights (24/7 Continuous Playback) the tilted microSD camera filled the top
