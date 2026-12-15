@@ -1791,7 +1791,6 @@ def ocp_sd_picture_stays_clear_of_the_format_switch(page):
     return r
 
 
-<<<<<<< HEAD
 @guard('duo')
 def duo_calendar_header_fits(page):
     """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
