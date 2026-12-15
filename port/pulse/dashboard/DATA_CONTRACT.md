@@ -436,6 +436,13 @@ from `upload()`.
 
 **`resDel(id)`.** Remove one row; same rule as `resSave`.
 
+## 11. Edit mode requests (admins and owners): table `edit_requests`
+
+Beta only (nav/editmode.js, `supabase/edit-mode.sql`). Edit mode turns itself off when `window.SHPBackend` exists, so the port needs nothing
+for it at first. To bring it over later: `rpc shp_edit_request(r jsonb) -> bigint` (body, app, place, url, target {selector, tag, label, text,
+html, box, frame}, device {viewport, model, version, view-as, app state}, optional shot data URL; caller must be admin or owner) and a
+"Send now" call that starts the work queue. Requests are read by the scheduled Claude task, never by reps.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These

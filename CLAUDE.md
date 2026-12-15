@@ -132,6 +132,13 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   Pinch in on Fast Pitch's or Fast Recruit's home screen (every size) to go to the Dashboard (`pinchHome` in shpnav.js: the app's
   #stage shrinks with `scale` + `translate` over the real Dashboard, `index.html?peek` in a frame loaded while on the home screen; Pitch's 3D Home and other pages keep their own pinch).
   On phones (no side bar) the Dashboard's header is menu (hamburger), title, stories, Notifications, settings, your photo.
+- `nav/editmode.js` - Edit mode (Ethan 2026-12-15): admins and owners (FEATS `editmode`, off for every rank) get a small frosted pencil pill,
+  top middle of the app (below the Dashboard header and anything with `data-topmid`), dragged anywhere by its dots (`shpe_pos`, per device).
+  shpnav.js loads it only for them (`__shpeOk`; `shp_gate.ed` keeps it while they View as someone else) and only with the real server
+  (never the artifact or `?art`). On: a green glow and a see-through cover that takes every tap; a tap outlines the part under it (frames too),
+  Bigger / Smaller, a card with Save / Send now and an optional picture from Photos. Rows go to Supabase `edit_requests` (rpc
+  `shp_edit_request`, `supabase/edit-mode.sql`); Send now calls edge function `shp-edit`, which fires the "Edit mode requests" scheduled
+  task through its API trigger (secrets `EDIT_FIRE_URL` / `EDIT_FIRE_TOKEN`, never in the app). That task also runs hourly.
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).
