@@ -1727,6 +1727,22 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+@guard('ipad duo')
+def awards_list_fades_out_above_all_products(page):
+    """2026-12-15 nightly sweep: on Fast Pitch's Awards page (landscape iPad) the All Products pill sat on top of the last visible
+    card's title and the card row was hard-cut at the screen's foot. The list fades out at its bottom like the Video library (.vl2):
+    a mask that is fully clear behind the pill (pitch/index.html #p-awards .scroll)."""
+    pitch(page, 'awards', 3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('#p-awards .scroll'), pb = document.getElementById('prodBtn');
+      if (!sc || !sc.offsetHeight) return 'no Awards list'; if (!pb || !pb.offsetHeight) return null;
+      const cs = getComputedStyle(sc), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Awards list has no bottom fade: cards run hard-cut under All Products';
+      const b = sc.getBoundingClientRect(), k = b.height / sc.offsetHeight, p = pb.getBoundingClientRect();
+      const fromBottom = (b.bottom - (p.top + p.height / 2)) / k;
+      return fromBottom > 50 ? 'the fade does not reach the pill: its centre sits ' + Math.round(fromBottom) + 'px above the list foot, past the clear part (50px)' : null; }""")
+    return r
+
+
 @guard('ipad-portrait')
 def recruit_nrg_photo_fills_upright_ipad(page):
     """2026-12-15 (nightly design sweep): on the upright iPad Fast Recruit's NRG photos (plant | stadium) stopped at mid-screen, a

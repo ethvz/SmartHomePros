@@ -1279,6 +1279,8 @@ html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp)
 .ab .logos.nw{grid-template-rows:repeat(2,minmax(0,1fr))}.ab .logos.nw div{background:#fff;min-height:0;overflow:hidden}.ab .logos.nw img{width:74%;height:78%;max-width:none;max-height:none;object-fit:contain;opacity:1}
 #p-awards{background:#000}
 #p-awards .scroll{padding:0 60px 140px}
+/* the list fades out above the footer row (All Products), like the Video library (.vl2): cards never sit hard-cut under the pill (nightly sweep 2026-12-15) */
+#p-awards .scroll{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 100px),transparent calc(100% - 50px));mask-image:linear-gradient(180deg,#000 calc(100% - 100px),transparent calc(100% - 50px))}
 .aw-h{padding:96px 0 34px}.aw-h .eb{font-size:14px;letter-spacing:2.4px;text-transform:uppercase;color:#9a9a9a;font-weight:500}
 .aw-h h1{font-size:76px;line-height:1;font-weight:500;letter-spacing:-2.2px;margin-top:14px}
 .aw-h h2{font-size:44px;font-weight:500;letter-spacing:-1.2px}
