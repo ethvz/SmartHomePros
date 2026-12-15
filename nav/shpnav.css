@@ -331,6 +331,24 @@ html :is(.shpn-card, #drawer, .dw.shpn-dwc) :focus-visible { outline: 2px solid 
   opacity: 0; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .3s var(--shpn-e); pointer-events: none; text-align: center; }
 .shpn-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- View as a person: "Revert to admin view" (nav/shpnav.js, Ethan 2026-12-15) ----------
+   A thin green banner across the whole app on the very top edge, one row of text, over the page: nothing on the page moves.
+   iPad (and any screen with a status strip of 20px+): it fills that strip, the clock row, where pages leave room already.
+   iPhones and the Duo (html.shpn-vuph): iOS keeps taps in their status band and the island sits in its middle, so the band turns
+   green and the row of text sits just under it. Fill only, no outline. */
+.shpn-vu { position: fixed; z-index: 100003; top: 0; left: 0; right: 0; height: max(env(safe-area-inset-top, 0px), 20px); margin: 0; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; background: rgb(5, 229, 175); color: #000; box-shadow: none;
+  font: 700 12px/1 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateY(-100%); transition: opacity .25s ease, transform .4s var(--shpn-e, ease); }
+.shpn-vu.on { opacity: 1; transform: none; }
+.shpn-vu.on.pressed { background: rgb(4, 200, 153); }
+.shpn-vu.going { opacity: .7; }
+.shpn-vu svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-vu span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shpn-vu span i { font-style: normal; font-weight: 500; opacity: .7; }
+html.shpn-vuph .shpn-vu { height: calc(env(safe-area-inset-top, 0px) + 20px); padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-reduced-motion: reduce) { .shpn-vu { transition: opacity .2s ease; transform: none; } }
+
 /* leaving for another app: a quick fade to black so the switch reads as one app */
 .shpn-leave { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 .shpn-leave.on { opacity: 1; pointer-events: auto; }

@@ -281,6 +281,11 @@ body.wedit .pz-plus { display: flex; animation: pzPlus .35s cubic-bezier(.2,.8,.
 .pz-kill { margin-top: 16px; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; display: inline-flex; align-items: center; gap: 9px; font: inherit; font-size: 15px; font-weight: 700; color: rgb(255, 130, 120); background: rgba(255, 80, 60, .13); cursor: pointer; transition: background .2s, transform .15s; }
 .pz-kill svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-kill:active { transform: scale(.97); }
+/* View as this rep (Admin > People card): green tint pill, no outline */
+.pz-vu { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 46px; margin-top: 16px; padding: 0 18px; border: 0; border-radius: 23px; font: inherit; font-size: 15px; font-weight: 700;
+  color: rgb(var(--g, 5,229,175)); background: rgba(5, 229, 175, .14); cursor: pointer; transition: background .2s, transform .15s; }
+.pz-vu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pz-vu:active { transform: scale(.97); } .pz-vu:disabled { opacity: .7; cursor: progress; }
 .pz-kill.sure { color: #fff; background: rgb(225, 60, 50); }
 .pz-kill.undo { color: #000; background: rgb(var(--g)); }
 @media (max-width: 760px) { .pz-adv, .pz-alist .pz-apn { display: none; } }

@@ -11,6 +11,7 @@
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
   { d: '2026-12-15', lv: 2, f: 'editmode', t: 'Edit mode', s: 'Admins and owners: tap the small pencil at the top of any screen, tap the part you want changed and type what to do. Save it for the hourly pickup, or Send now to start right away. Drag the pencil by its dots to move it.', go: 'shp:wn' },
+  { d: '2026-12-15', lv: 2, t: 'View the app as a rep', s: 'Admin dashboard > People: open someone and tap View as this rep to see the whole app the way they do. Look only: nothing is saved. Tap Revert to admin view at the top to come back.', go: 'shp:admin' },
   { d: '2026-12-12', f: 'res', t: 'Resources', s: 'App downloads, documents, compliance, health & safety and HR in one place, with a button to jump to each. Open it from the Dashboard menu or the new Resources widget. Documents save straight to your device.', go: 'shp:res' },
   { d: '2026-12-12', lv: 2, t: 'Swipe to delete an update', s: 'Admins and owners: swipe an entry here to the left, like an email in Mail, to delete it for everyone. It also stays out of the morning notification. Undo brings it back.', go: 'shp:wn' },
   { d: '2026-12-12', t: 'What’s new every morning', s: 'New features now arrive once a day: at 7 AM they show up here, and a short summary lands on your lock screen. Turn the notification off in Settings > What’s new. Home Screen app with notifications on.', go: 'shp:settings' },

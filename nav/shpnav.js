@@ -179,8 +179,8 @@
       return fetch(a.c.url + '/rest/v1/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, keepalive: !!opt.keepalive }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); }); }
     return {
       _tok: tok, _req: req, _cfg: function () { return ls('cfg'); },
-      get: function (k) { if (window.SHPBackend) return SHPBackend.prefGet(k).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
-      set: function (k, v) { if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
+      get: function (k) { if (viewU()) return Promise.resolve(null); if (window.SHPBackend) return SHPBackend.prefGet(k).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?select=v&k=eq.' + encodeURIComponent(k)).then(function (r) { return r && r[0] ? r[0].v : null; }); }); },
+      set: function (k, v) { if (viewU()) return Promise.resolve(null); if (window.SHPBackend) return SHPBackend.prefSet(k, v).catch(function () { return null; }); return tok().then(function (a) { if (!a) return null; return req(a, 'user_prefs?on_conflict=user_id,k', { method: 'POST', body: { user_id: a.u, k: k, v: v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates' }); }).catch(function () { return null; }); }
     };
   })();
   /* SHPWhere: a rep's general location (nearest city + state) for managers and admins on Admin > People (Ethan, 2026-12-12).
@@ -205,7 +205,7 @@
     }
     /* send it up: row = { city, state } or null to remove */
     function put(row) {
-      var u = who(); if (!u) return Promise.resolve(false);
+      var u = who(); if (!u || viewU()) return Promise.resolve(false);
       if (window.SHPBackend) return SHPBackend.whereSet ? Promise.resolve(SHPBackend.whereSet(row)).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
       var cfg = window.SHPPrefs && SHPPrefs._cfg();
       if (!cfg) { var m = lsg('shpd_where') || {}; if (row) m[u] = { city: row.city, state: row.state, at: new Date().toISOString() }; else delete m[u]; lss('shpd_where', m); return Promise.resolve(true); }   /* (no server: this device keeps it, preview only) */
@@ -262,6 +262,11 @@
      doesn't change the value is not a change. Changes go up a moment later (merged with the account's copy first); on sign-in,
      when the app comes back and every 2 minutes on screen, the account's copy is read and the newer settings applied, then the
      page is told (storage events) so it repaints. */
+  /* View as a person (Admin > People > View as this rep, Ethan 2026-12-15): an admin or owner sees the app as someone else. The
+     Dashboard (connect/poc/shp-data.js) checks they may and writes that person into shp_gate (vu = their name); shpd_viewuser keeps
+     the choice. While it is on nothing is saved: settings, Custom flows, the Door counter and Contacts stay off the account, usage is
+     not counted, and the city is not shared. viewU() = that person's name, or ''. */
+  function viewU() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vu && localStorage.getItem('shpd_viewuser') ? String(g.vu) : ''; } catch (e) { return ''; } }
   window.SHPSync = (function () {
     var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
@@ -285,7 +290,7 @@
       if (hit.length) try { dispatchEvent(new CustomEvent('shp-sync', { detail: hit })); } catch (e) {} }
     /* read the account's copy, keep the newer of each setting on both sides, and send the result back if this device had anything newer */
     function sync(up) {
-      if (!uid() || !window.SHPPrefs) return; if (going) { again = again || (up ? 2 : 1); return; } going = 1;
+      if (!uid() || !window.SHPPrefs || viewU()) return; if (going) { again = again || (up ? 2 : 1); return; } going = 1;
       var done = function () { going = 0; var a = again; again = 0; if (a) sync(a === 2); };
       SHPPrefs.get('settings').then(function (r) {
         var mine = snap(), kt = ktGet(), base = +oGet.call(ST, stampK()) || 0, fresh = !base && !Object.keys(kt).length;
@@ -348,6 +353,7 @@
     var DF = null; try { DF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
     function day() { var d = new Date(); try { if (DF) return DF.format(d); } catch (e) {} return d.toISOString().slice(0, 10); }
     function add(kind, k, ms, n, app) {
+      if (viewU()) return;   /* (viewing as someone: neither their usage nor the admin's) */
       var key = day() + '\u0001' + (app || APP) + '\u0001' + kind + '\u0001' + String(k || '').replace(/\s+/g, ' ').trim().slice(0, 80), o = Q[key] || (Q[key] = [0, 0]);
       o[0] += ms || 0; o[1] += n || 0; dirty = 1;
     }
@@ -2500,7 +2506,31 @@
     window.SHPZoom = { out: function () { if (zoomed()) zoomTo(1); }, get z() { return Z.z; } };
   })();
 
-  window.SHPNav = { app: APP, root: ROOT, selector: selector, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  /* View as a person: a thin green banner across the top edge of every app, "Revert to admin view" (Ethan 2026-12-15). A tap drops the view
+     and goes back to the Dashboard, where Admin > People opens again on that person (shp_vuback). Top window only. */
+  (function () {
+    if (window.top !== window || /[?&](embed|peek)\b/.test(location.search)) return;
+    var who = viewU(); if (!who) return;
+    H.classList.add('shpn-viewing'); if (IPH) H.classList.add('shpn-vuph');   /* (iPhones and the Duo: text under the status band, where taps reach the page) */
+    function make() {
+      if (document.querySelector('.shpn-vu')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-vu'; b.setAttribute('data-topmid', '');   /* (data-topmid: other top-middle pieces, e.g. the Edit mode pill, sit under it) */
+      b.setAttribute('aria-label', 'Viewing as ' + who + '. Revert to admin view');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span><i></i> · Revert to admin view</span>';
+      b.querySelector('i').textContent = 'Viewing as ' + who;
+      press(b);
+      b.addEventListener('click', function () {
+        var id = null; try { id = (JSON.parse(localStorage.getItem('shpd_viewuser') || 'null') || {}).p.id; } catch (e) {}
+        try { localStorage.removeItem('shpd_viewuser'); if (id) sessionStorage.setItem('shp_vuback', id); } catch (e) {}
+        b.classList.add('going'); var to = ROOT + 'index.html?pick' + (/[?&]art\b/.test(location.search) ? '&art' : '');
+        if (APP === 'home') location.replace(to); else leave(to, b);
+      });
+      document.body.appendChild(b); requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.add('on'); }); });
+    }
+    if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
+  })();
+
+  window.SHPNav = { app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
