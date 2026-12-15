@@ -1727,6 +1727,21 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+
+@guard('ipad-portrait')
+def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
+    """2026-12-15: on the upright iPad the Smart Hub's Smart Actions / Works With / Videos put their headline far lower (about 300 px
+    down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
+    Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
+    y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => x.offsetParent); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
+    # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
+    #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
+    at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
+    d = at('dbcp', 'act')
+    for t in ('act', 'with', 'play'):
+        h = at('hub', t)
+        if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
+        if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
 @guard('ipad duo')
 def awards_list_fades_out_above_all_products(page):
     """2026-12-15 nightly sweep: on Fast Pitch's Awards page (landscape iPad) the All Products pill sat on top of the last visible
