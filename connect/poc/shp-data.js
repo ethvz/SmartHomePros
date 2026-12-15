@@ -537,17 +537,39 @@
         function (e) { if (e.shp) throw e; throw err('No connection. Check your signal and try again.'); });
     }
   };
-  function B() { return EXT || (SERVER() && !ART ? SB : LOCAL); }
+  function B0() { return EXT || (SERVER() && !ART ? SB : LOCAL); }
+  /* View as a person (Admin > People, Ethan 2026-12-15): while an admin or owner looks at the app as someone else, it is look only.
+     Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
+     nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
+  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, permSet: 1,
+    calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
+    fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, newPassword: 1, verify: 1, resend: 1, reset: 1, events: 2, socShare: 2 };
+  function viewing() { return !!(me && me.viewUser); }
+  function viewMsg() { return 'View only: you’re seeing ' + (me && me.viewUser ? me.viewUser.n.split(' ')[0] + '’s' : 'their') + ' view. Nothing is saved.'; }
+  function roOf(b) { if (b.__ro) return b.__ro; var o = Object.create(b);
+    Object.keys(RO).forEach(function (k) { if (typeof b[k] === 'function') o[k] = RO[k] === 2 ? function () { return Promise.resolve(null); } : function () { return Promise.reject(err(viewMsg())); }; });
+    try { Object.defineProperty(b, '__ro', { value: o }); } catch (e) {} return o; }
+  function B() { var b = B0(); return viewing() ? roOf(b) : b; }
 
   /* ---------- session ---------- */
   var me = null, ROWS = null;
   var RAW = null;   /* (the stored row behind me: a role or division preview re-reads it at once, so shp_gate is right before the page reloads) */
-  function setMe(r) { if (!me || !r || me.id !== r.id) ROWS = null; RAW = r; me = applyPerms(norm(r)); gate(); return me; }
+  function setMe(r) { if (!me || !r || (me.realId || me.id) !== r.id) ROWS = null; RAW = r; me = applyPerms(imp(norm(r))); gate(); return me; }
+  /* View as a person: { u: the admin's own id, p: that person's row as Admin > People had it } (this device only). Only an admin or
+     owner, by the role the server gave them, and never as an owner, as themselves, or (for an admin) as another admin. Anything else
+     drops it. The result is that person: their name, photo, rank, division, apps and permissions (their own user:<id> rules too). */
+  function imp(m) {
+    var v = get('viewuser', null); if (!m || !v) return m;
+    var ok = v.u === m.id && v.p && v.p.id && v.p.id !== m.id && (m.realRole === 'owner' || m.realRole === 'admin'), t = ok ? norm(v.p) : null;
+    if (!t || t.realRole === 'owner' || (m.realRole === 'admin' && t.realRole === 'admin')) { put('viewuser', null); return m; }
+    t.realId = m.id; t.realName = m.n; t.viewUser = { id: t.id, n: t.n }; t.canView = false; t.canDiv = false; t.founder = false; t.viewAs = null; t.viewDiv = null;
+    return t;
+  }
   /* Fast Pitch and Fast Recruit read this (nav/shpnav.js) to send signed-out people, removed people and turned-off apps back here */
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch() } : { u: null })); } catch (e) {}
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
-  function mustSwitch() { return !!me && B() === SB && !workEmail(me.email); }
+  function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
   var ROWSP = null;   /* (one download for the screens that ask at the same moment) */
   function rows() { return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
@@ -706,6 +728,20 @@
     /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); if (RAW) setMe(RAW); },
     /* ...and their division preview: a division key, or their own division (or null) for their own view again (the page reloads) */
+    /* View as a person (Admin > People > View as this rep): p = the person as the People list has them; null = back to my own view.
+       The page reloads after. Look only (B above); the side bar's pill (nav/shpnav.js) brings the admin back from any app. */
+    viewUser: function (p) {
+      if (!p) { put('viewuser', null); return true; }
+      var real = me && (me.realId ? null : me.realRole); if (!real || (real !== 'owner' && real !== 'admin') || !p.id || p.id === me.id) return false;
+      var rr = p.realRole || p.role; if (rr === 'owner' || (real === 'admin' && rr === 'admin')) return false;
+      put('viewas', null); put('viewdiv', null);
+      put('viewuser', { u: me.id, p: { id: p.id, name: p.n, email: p.email || '', phone: p.phone || '', badge: p.badge || '', role: rr, rank: p.rank, division: p.realTeam != null ? p.realTeam : p.team,
+        apps: (p.access && (p.access.own || p.access.apps)) || {}, reports_to: p.boss || null, avatar: p.av || '', created_at: p.created ? new Date(p.created).toISOString() : null, watch: p.watch || [] } });
+      return true;
+    },
+    viewing: function () { return me && me.viewUser ? { id: me.viewUser.id, n: me.viewUser.n, admin: me.realName } : null; },
+    canViewAs: function (p) { var real = me && !me.realId && me.realRole; if (!p || !(real === 'owner' || real === 'admin') || p.id === me.id || p.disabled) return false;
+      var rr = p.realRole || p.role; return rr !== 'owner' && !(real === 'admin' && rr === 'admin'); },
     viewDiv: function (k) { if (!me || !me.canDiv) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? { u: me.id, d: k } : null); if (RAW) setMe(RAW); },
     /* accounts */
     check: checkUp,
@@ -736,7 +772,7 @@
       });
     },
     /* (this device stops getting the account's push notifications first: connect/push.js keeps its subscription in pushep) */
-    signOut: function () { var ep = get('pushep', null); if (ep && me && B().pushDrop) B().pushDrop(ep).catch(function () {}); put('pushep', null);
+    signOut: function () { put('viewuser', null); var ep = get('pushep', null); if (ep && me && B().pushDrop) B().pushDrop(ep).catch(function () {}); put('pushep', null);
       flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
     workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
@@ -780,7 +816,7 @@
     announcements: function () {
       return Promise.all([B().anns(), rows()]).then(function (r) {
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
-        return (r[0] || []).filter(function (a) { return B() !== LOCAL || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team); })
+        return (r[0] || []).filter(function (a) { return (B0() !== LOCAL && !viewing()) || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team); })
           .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author), co = a.aud === 'all';
             /* sent to Everyone: a company-wide announcement, from Smart Home Pros, never a person's name (Ethan 2026-12-12). by = the real author */
             return { id: a.id, from: co ? 'smarthomepros' : a.author, by: a.author, fromName: co || !f ? 'Smart Home Pros' : f.n, fromRole: co || !f ? '' : f.roleName, aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
@@ -828,7 +864,7 @@
       return Promise.all([B().cals(), rows().then(null, function () { return []; })]).then(function (r) { var l = r[0], pl = r[1], lv = ROLES[me.role].lv, ev = [], hides = [];
         (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides); return; }
           var dv = Array.isArray(x.divs) ? x.divs : [], org = x.org || null, mine = !!org && org === me.id;
-          if (B() === LOCAL && lv < 2 && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
+          if ((B0() === LOCAL || viewing()) && lv < 2 && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
           /* ed: may I edit or remove it? admins and up any event; a leader the ones they added for their organization */
           ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, org: org, ed: lv >= 2 || mine,
             audName: org ? orgName(byId(pl, org), mine) : dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
@@ -871,7 +907,7 @@
         return B().update(uid, patch); }).then(function (r) { ROWS = null; D.track('perm'); return norm(r); });
     },
     /* usage */
-    track: function (a) { if (!me) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); try { if (window.SHPTrack) SHPTrack.hit(a); } catch (e) {} },
+    track: function (a) { if (!me || viewing()) return; Q.push({ t: Date.now(), a: a }); if (!SERVER()) flush(); try { if (window.SHPTrack) SHPTrack.hit(a); } catch (e) {} },
     /* usage insights for the last `days` days, with each person's row joined in; people with no record yet are listed with zeros */
     insights: function (days) {
       try { if (window.SHPTrack) SHPTrack.flush(); } catch (e) {}
