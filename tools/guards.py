@@ -1727,6 +1727,21 @@ def dashboard_button_closes_resources(page):
     return 'the Dashboard button left Resources open' if page.evaluate("() => !!document.querySelector('.rsx.on')") else None
 
 
+@guard('ipad')
+def ocp_sd_picture_stays_clear_of_the_format_switch(page):
+    """2026-12-15 nightly sweep: on Outdoor Camera Pro > Highlights (24/7 Continuous Playback) the tilted microSD camera filled the top
+    right corner on the landscape iPad and the white body sat right under Tiles | 3D Home | PreView: white labels on near-white. The
+    picture must fade in below that row (its top fade, --fc, starts at or under the switch's bottom; pitch/index.html hlFade)."""
+    pitch(page, 'ocp/feat', 6000)
+    r = page.evaluate("""() => { const im = document.querySelector('#ocmCard>img[data-im="ocm/sd2"]'); if (!im || !im.offsetHeight) return 'no picture';
+      const sw = [document.querySelector('#tourBack.on'), document.getElementById('hmode')].find(e => e && e.getBoundingClientRect().height);
+      if (!sw) return 'no switch'; const s = sw.getBoundingClientRect(), b = im.getBoundingClientRect(), k = b.height / im.offsetHeight;
+      if (b.right < s.left || b.left > s.right || b.top >= s.bottom) return null;
+      const fc = parseFloat(im.style.getPropertyValue('--fc')) || 0, top = b.top + fc * k;
+      return top < s.bottom - 1 ? 'the picture shows from y=' + Math.round(top) + ', above the switch bottom y=' + Math.round(s.bottom) : null; }""")
+    return r
+
+
 <<<<<<< HEAD
 @guard('duo')
 def duo_calendar_header_fits(page):
