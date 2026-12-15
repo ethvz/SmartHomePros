@@ -1140,7 +1140,8 @@
     if (dl) { var don = dlMem() ? '1' : '';
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
     var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rmlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
-    if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
+    if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');
+    c = c.replace(/(<i class="shpn-rcmn"[^>]*>)[^<]+/, '$1');   /* (the Feedback count is this app's to fill in) */   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
   /* the bar's buttons keep their full size (the opened iPhone Duo makes them up to 15% bigger, and its floating show / Back / Vivint row
@@ -1859,7 +1860,7 @@
       + btn('shpn-rback', 'Back', RI.back) + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + btn('shpn-rcm', 'Feedback', RI.cm + '<i class="shpn-rcmn" aria-hidden="true"></i>') + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rb shpn-rcm" aria-label="Feedback"' + (cmOk() && cmOk().cm ? '' : ' hidden') + '>' + RI.cm + '<i class="shpn-rcmn" aria-hidden="true"></i></button>' + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -2560,7 +2561,8 @@
     e.onerror = function () { cmLoad.on = 0; }; document.head.appendChild(e);
   }
   function cmGo() { var o = cmOk(); if (!o || !o.cm) return; cmLoad(function () { SHPEdit.set(!SHPEdit.on()); }); }
-  function cmBar() { var o = cmOk(); H.classList.toggle('shpn-nocm', !(o && o.cm)); }
+  /* (the button's own hidden attribute, so the first-frame copy of the bar in the next app has the same buttons: railcheck) */
+  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } }
   cmBar(); addEventListener('storage', function (e) { if (e.key === 'shp_gate') cmBar(); }); setInterval(cmBar, 6000);
   /* admins: the comment code and the badges / Notifications > Feedback load at start (the Dashboard's Notifications frame too) */
   if (!/[?&]peek\b/.test(location.search) && (window.top === window || /[?&]embed=ann\b/.test(location.search))) (function () {
