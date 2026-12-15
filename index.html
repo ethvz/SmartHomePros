@@ -1050,7 +1050,14 @@ html.shpn-home.shpn-float.shpn-scrolled body .hero .brand { background-color: tr
 }
 @media (orientation: landscape) and (min-height: 501px) and (max-height: 640px) {   /* (the Duo: the month takes the card's height, Add to my calendar at its foot) */
   .wov .wb > .wx:has(> .calv) { align-content: flex-start; }
-  .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 130px); }
+  .wov .wx:has(> .calv) > .calv { min-height: calc(100vh - 2 * var(--tlm) - 178px); }
+  /* (the side bar leaves the card too narrow for the running-now chips in the header line: "Fast Start: D" was cut by the +, and the
+     close X sat against ›. The chips get their own row under the month line, as on the big iPads; + Today ‹ › keep to the right) */
+  .wov .wx:has(> .calv) > .ongo { order: 7; flex: 1 1 100%; }
+  .wov .wx:has(> .calv) > .ongo:empty { display: none; }
+  .wov .wx:has(> .calv) .cadd { margin-left: auto; } .wov .wx:has(> .calv) .cnav.nx { margin-right: 52px; }
+  .wov .wx:has(> .calv) > .calv { order: 8; } .wov .wx:has(> .calv) > .pz-sub-b { order: 9; }
+  .wov .wp:has(.wb > .wx > .calhd:first-child ~ .calv) .x { top: 11px; }   /* the X level with + Today ‹ ›, not hanging over the month */
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
   .brand .t .tl { display: none; } .brand .t .ts { display: inline; letter-spacing: .02em; }
