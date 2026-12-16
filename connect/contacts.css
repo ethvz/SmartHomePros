@@ -275,3 +275,80 @@ html.lt .pc-attr, html.lt .pc-meta { color: rgba(14,18,22,.45); }
 html.lt .pc-chips button { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
 html.lt .pc-err { color: rgb(170,40,25); background: rgba(225,60,45,.1); }
 html.lt .pc-del { color: rgb(200,45,30); } html.lt .pc-del.arm { color: #fff; background: rgb(225,60,45); }
+
+/* ==== Corporate: favorites (everyone), admin Edit: drag to reorder, edit a team (connect/contacts.js, Ethan 2026-12-16) ==== */
+.mc-gr { position: relative; }   /* (the cards' offsets are measured from here while one is dragged) */
+.mc.mc-rest .mc-c { animation: none; }   /* a re-draw (a favorite, a saved edit) doesn't replay the opening cascade */
+.mc-h h3 { padding-right: 42px; }   /* room for the star */
+.mc-fav { position: absolute; top: 8px; right: 47px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; color: rgba(255,255,255,.4); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), color .2s; }
+.mc-fav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; transition: fill .2s; }
+.mc-fav[aria-pressed="true"] { color: rgb(var(--y)); }
+.mc-fav[aria-pressed="true"] svg { fill: currentColor; }
+.mc-fav:active { transform: scale(.86); transition-duration: .08s; }
+.mc-fav.pop svg { animation: mcPop .42s cubic-bezier(.2,.8,.2,1); }
+@keyframes mcPop { 40% { transform: scale(1.32); } 100% { transform: none; } }
+.mc-gh { grid-column: 1 / -1; margin: 10px 4px -2px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.mc-gh:first-child { margin-top: 2px; }
+.mc-gh[hidden] { display: none; }
+.mc-gh svg { width: 14px; height: 14px; fill: rgb(var(--y)); stroke: none; }
+/* Edit (admins): the button beside Save all; in Edit the search, filters and buttons step aside for a hint, grips and Add a team */
+.mc-ed { display: none; flex: none; height: 44px; padding: 0 16px 0 13px; border: 0; border-radius: 22px; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s, color .2s; }
+.mc-ed svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.mc-ed:active { transform: scale(.95); transition-duration: .08s; }
+.mc.cce-ok:not(.pc) .mc-ed { display: inline-flex; }
+.mc.cce .mc-ed { color: #000; background: rgb(var(--g)); }
+@media (max-width: 440px) { .mc-ed { width: 44px; padding: 0; justify-content: center; } .mc-ed span { display: none; } }
+@media (max-width: 440px) { .mc.cce-ok:not(.pc) .mc-all { width: 44px; padding: 0; justify-content: center; } .mc.cce-ok:not(.pc) .mc-all span { display: none; } }   /* (an admin's phone: three round buttons, so the title never runs under them) */
+.mc-eh { display: none; grid-column: 1 / -1; margin: 14px 0 0; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.35; color: rgba(255,255,255,.62); }
+.mc-eh i { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(var(--g), .14); color: rgb(var(--g)); }
+.mc-eh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
+.mc.cce:not(.pc) .mc-eh { display: flex; }
+.mc.cce:not(.pc) :is(.mc-all, .mc-bar, .mc-f, .mc-ft, .mc-fav, .mc-bs, .mc-dw, .mc-h > svg) { display: none; }
+.mc-grip { display: none; position: absolute; top: 4px; right: 2px; width: 52px; height: 52px; padding: 0; border: 0; background: none; place-items: center; color: rgba(255,255,255,.5); cursor: grab; touch-action: none; }
+.mc-grip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
+.mc.cce .mc-grip { display: grid; }
+.mc.cce .mc-c { padding-bottom: 6px; }
+.mc.cce .mc-c .mc-d { margin-bottom: 4px; }
+.mc.cce .mc-c .mc-d p { -webkit-line-clamp: 1; }
+.mc-c.drag { z-index: 5; cursor: grabbing; background: rgb(44,44,44); box-shadow: 0 22px 44px -14px rgba(0,0,0,.75); transition: none !important; }
+.mc-c.drag .mc-grip { color: rgb(var(--g)); cursor: grabbing; }
+.mc-gr.dragging { -webkit-user-select: none; user-select: none; }
+.mc-addt { min-height: 64px; border: 1.5px dashed rgba(255,255,255,.22); border-radius: 18px; background: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 16px; font-weight: 600; color: rgb(var(--g)); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), border-color .2s; }
+.mc-addt svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.mc-addt:active { transform: scale(.97); border-color: rgba(var(--g), .6); }
+/* the team form: each number is call only or text only; numbers and emails add and remove in place */
+.cc-ls { display: flex; flex-direction: column; gap: 8px; }
+.cc-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 8px; align-items: center; }
+.cc-row input { width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; outline: 0; margin: 0; border-radius: 16px; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.08); -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: background .2s; }
+.cc-row input:focus { background: rgba(255,255,255,.15); }
+.cc-row input::placeholder { color: rgba(255,255,255,.3); }
+.cc-num .cc-ty { grid-column: 1; grid-row: 2; }
+.cc-num .cc-rm { grid-column: 2; grid-row: 1; }
+@media (min-width: 560px) { .cc-num { grid-template-columns: minmax(0, 1fr) 236px 44px; } .cc-num .cc-ty { grid-column: 2; grid-row: 1; } .cc-num .cc-rm { grid-column: 3; } }
+.cc-ty { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cc-ty button { height: 46px; padding: 0 6px; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14.5px; font-weight: 600; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s, transform .15s; }
+.cc-ty button svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cc-ty button:active { transform: scale(.96); }
+.cc-ty button[data-t="c"][aria-checked="true"] { color: #000; background: rgb(var(--g)); }
+.cc-ty button[data-t="t"][aria-checked="true"] { color: #000; background: rgb(var(--y)); }
+.cc-rm { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: rgba(255,255,255,.7); cursor: pointer; }
+.cc-rm svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.cc-rm:active { background: rgba(255,80,60,.22); color: rgb(255,120,105); }
+.cc-addl { align-self: flex-start; height: 44px; margin-top: 2px; padding: 0 16px 0 12px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: rgb(var(--g)); background: rgba(var(--g), .13); cursor: pointer; transition: transform .15s, background .2s; }
+.cc-addl svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.cc-addl:active { transform: scale(.96); background: rgba(var(--g), .24); }
+.cc-ed .pc-save:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .mc-fav.pop svg { animation: none; } }
+/* Light look */
+html.lt .mc-fav { color: rgba(14,18,22,.35); } html.lt .mc-fav[aria-pressed="true"] { color: rgb(150,170,0); }
+html.lt .mc-gh { color: rgba(14,18,22,.5); } html.lt .mc-gh svg { fill: rgb(150,170,0); }
+html.lt .mc-ed { color: rgb(14,18,22); background: rgba(14,18,22,.07); } html.lt .mc.cce .mc-ed { color: #000; background: rgb(var(--g)); }
+html.lt .mc-eh { color: rgba(14,18,22,.6); } html.lt .mc-eh i { color: rgb(0,150,118); }
+html.lt .mc-grip { color: rgba(14,18,22,.45); }
+html.lt .mc-c.drag { background: #fff; box-shadow: 0 22px 44px -14px rgba(16,24,32,.3); }
+html.lt .mc-addt { border-color: rgba(14,18,22,.2); color: rgb(0,150,118); }
+html.lt .cc-row input { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-row input:focus { background: rgba(14,18,22,.1); }
+html.lt .cc-row input::placeholder { color: rgba(14,18,22,.35); }
+html.lt .cc-ty button, html.lt .cc-rm { color: rgba(14,18,22,.7); background: rgba(14,18,22,.07); }
+html.lt .cc-ty button[data-t="c"][aria-checked="true"] { color: #000; background: rgb(var(--g)); } html.lt .cc-ty button[data-t="t"][aria-checked="true"] { color: #000; background: rgb(var(--y)); }
+html.lt .cc-addl { color: rgb(0,150,118); }

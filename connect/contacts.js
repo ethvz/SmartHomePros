@@ -9,6 +9,14 @@ var VCF_PHOTO = "PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQD
 var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Sales Support;;;;\r\nFN:Vivint – Sales Support\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Main line for 1Stop\\, Account Creation\\, SOS and Assets.\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","1stop":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – 1Stop;;;;\r\nFN:Vivint – 1Stop\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Customer service credits\\, onboarding\\, I9 and tax documents\\, city li\r\n censing\\, Genie issues\\, account discrepancies\\, Insider\\, Workday and Sal\r\n esforce support.\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Call\\, then 1\\, 3\\, 1\r\nitem2.TEL;type=CELL:+18015099080\r\nitem2.X-ABLabel:Text only\r\nitem3.EMAIL;type=INTERNET;type=WORK:1stop@vivint.com\r\nitem3.X-ABLabel:Email\r\nEND:VCARD\r\n","account-creation":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Account Creation;;;;\r\nFN:Vivint – Account Creation\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Pre-install survey\\, customer qualification\\, special exceptions and a\r\n pprovals\\, scheduling work orders.\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Call\\, then 1\\, 1\\, 3\r\nitem2.EMAIL;type=INTERNET;type=WORK:acadvocates@vivint.com\r\nitem2.X-ABLabel:Email\r\nEND:VCARD\r\n","sos":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – SOS;;;;\r\nFN:Vivint – SOS\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Customer escalations\\, customer billing issues\\, paperwork issues (RIC\r\n  and PSA)\\, customer loyalty questions.\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Call\\, then 1\\, 2\r\nitem2.TEL;type=CELL:+18018234406\r\nitem2.X-ABLabel:Text only\r\nitem3.EMAIL;type=INTERNET;type=WORK:sos@vivint.com\r\nitem3.X-ABLabel:Email\r\nEND:VCARD\r\n","assets":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Assets;;;;\r\nFN:Vivint – Assets\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Badge\\, uniform\\, check and iPad requests\\, iPad networking issues.\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Call\r\nitem2.EMAIL;type=INTERNET;type=WORK:salesassets@vivint.com\r\nitem2.X-ABLabel:Email\r\nEND:VCARD\r\n","licensing":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Licensing;;;;\r\nFN:Vivint – Licensing\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:State licensing\\, city and company licensing\\, initial application sta\r\n tus.\r\nitem1.TEL;type=VOICE:+18774791670\r\nitem1.X-ABLabel:Call\r\nitem2.EMAIL;type=INTERNET;type=WORK:employeelicensing@vivint.com\r\nitem2.X-ABLabel:Email\r\nitem3.EMAIL;type=INTERNET;type=WORK:companylicensing@vivint.com\r\nitem3.X-ABLabel:Email\r\nEND:VCARD\r\n","housing":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Housing;;;;\r\nFN:Vivint – Housing\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Rent deductions\\, maintenance issues\\, general housing questions\\, boo\r\n king hotels.\r\nitem1.TEL;type=VOICE:+18012346360\r\nitem1.X-ABLabel:Call\r\nitem2.EMAIL;type=INTERNET;type=WORK:housing@vivint.com\r\nitem2.X-ABLabel:Email\r\nEND:VCARD\r\n","qrf-inbox":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – QRF Inbox;;;;\r\nFN:Vivint – QRF Inbox\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Customer equipment issues\\, troubleshooting requests.\r\nitem1.EMAIL;type=INTERNET;type=WORK:qrfinbox@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","opportunities":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Opportunities;;;;\r\nFN:Vivint – Opportunities\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Package changes after install\\, package upgrades and downgrades.\r\nitem1.EMAIL;type=INTERNET;type=WORK:opportunities@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","buyouts":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Buyouts;;;;\r\nFN:Vivint – Buyouts\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nURL:https://vivintbuyouts.com\r\nNOTE:Gift card requests\\, adjustments and support.\r\nitem1.TEL;type=VOICE:+18448567254\r\nitem1.X-ABLabel:Call\r\nitem2.TEL;type=CELL:+14352222010\r\nitem2.X-ABLabel:Text only\r\nitem3.EMAIL;type=INTERNET;type=WORK:buyouts@vivint.com\r\nitem3.X-ABLabel:Email\r\nEND:VCARD\r\n","sales-commissions":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Sales Commissions;;;;\r\nFN:Vivint – Sales Commissions\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Payment issues: residual\\, dinner\\, travel\\, driver\\, incentives\\, wee\r\n kly pay\\, commissions.\r\nitem1.EMAIL;type=INTERNET;type=WORK:reppay@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","account-arbitration":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Account Arbitration;;;;\r\nFN:Vivint – Account Arbitration\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nNOTE:Sales credit change requests.\r\nitem1.EMAIL;type=INTERNET;type=WORK:accountarbitration@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","competitions-and-incentives":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Competitions & Incentives;;;;\r\nFN:Vivint – Competitions & Incentives\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nURL:https://vivint.atlassian.net\r\nNOTE:Competition and incentive support.\r\nitem1.EMAIL;type=INTERNET;type=WORK:incentives@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","fortiva-retail-credit":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Fortiva Retail Credit;;;;\r\nFN:Vivint – Fortiva Retail Credit\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18007102961\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","customer-loyalty":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Customer Loyalty;;;;\r\nFN:Vivint – Customer Loyalty\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18772750177\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","customer-care":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Customer Care;;;;\r\nFN:Vivint – Customer Care\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18002165232\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","add-payment":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Add Payment;;;;\r\nFN:Vivint – Add Payment\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18336380930\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","insurance":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Insurance;;;;\r\nFN:Vivint – Insurance\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18443640945\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","special-accounts":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Special Accounts;;;;\r\nFN:Vivint – Special Accounts\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18012216828\r\nitem1.X-ABLabel:Call\r\nitem2.EMAIL;type=INTERNET;type=WORK:specialaccounts@vivint.com\r\nitem2.X-ABLabel:Email\r\nEND:VCARD\r\n","citizens-one":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Citizens One;;;;\r\nFN:Vivint – Citizens One\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18447376900\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","military-customers":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Military Customers;;;;\r\nFN:Vivint – Military Customers\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18553688568\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","service-desk":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Service Desk;;;;\r\nFN:Vivint – Service Desk\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18016554357\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","front-desk":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Front Desk;;;;\r\nFN:Vivint – Front Desk\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18012297780\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","strategic-business-development-sbd":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Strategic Business Development (SBD);;;;\r\nFN:Vivint – Strategic Business Development (SBD)\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18557753645\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","genie-bar":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Genie Bar;;;;\r\nFN:Vivint – Genie Bar\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=CELL:+14354667224\r\nitem1.X-ABLabel:Text only\r\nEND:VCARD\r\n","collections":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Collections;;;;\r\nFN:Vivint – Collections\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18883469202\r\nitem1.X-ABLabel:Call\r\nEND:VCARD\r\n","state-licensing":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – State Licensing;;;;\r\nFN:Vivint – State Licensing\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=CELL:+14355006426\r\nitem1.X-ABLabel:Text only\r\nEND:VCARD\r\n","training":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Training;;;;\r\nFN:Vivint – Training\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=CELL:+13854127939\r\nitem1.X-ABLabel:Text only\r\nEND:VCARD\r\n","pay":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Pay;;;;\r\nFN:Vivint – Pay\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:pay@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","amigo":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Amigo;;;;\r\nFN:Vivint – Amigo\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:amigosupport@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","customer-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Customer Support;;;;\r\nFN:Vivint – Customer Support\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:customersupport@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","friends-and-family":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Friends & Family;;;;\r\nFN:Vivint – Friends & Family\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:familyandfriends@vivint.com\r\nitem1.X-ABLabel:Email\r\nitem2.EMAIL;type=INTERNET;type=WORK:EmployeeOffer@vivint.com\r\nitem2.X-ABLabel:Email\r\nEND:VCARD\r\n","claims-damages":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Claims / Damages;;;;\r\nFN:Vivint – Claims / Damages\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:claimresolution@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","backends":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Backends;;;;\r\nFN:Vivint – Backends\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:repbackends@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","retention":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Retention;;;;\r\nFN:Vivint – Retention\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:retention@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","campus-recruiting":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Campus Recruiting;;;;\r\nFN:Vivint – Campus Recruiting\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:dthrecruiting@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","legal":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Legal;;;;\r\nFN:Vivint – Legal\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:legal@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","energy-commissions":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Energy Commissions;;;;\r\nFN:Vivint – Energy Commissions\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:EnergyCommissions@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","vivint-gives-back":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Vivint Gives Back;;;;\r\nFN:Vivint – Vivint Gives Back\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:vivintgivesback@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","moves":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Moves;;;;\r\nFN:Vivint – Moves\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:moves@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","travel":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Travel;;;;\r\nFN:Vivint – Travel\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:travel@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","tax-help":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Tax Help;;;;\r\nFN:Vivint – Tax Help\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:reptaxdocs@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","hr":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – HR;;;;\r\nFN:Vivint – HR\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:MyHR@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","screening":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Screening;;;;\r\nFN:Vivint – Screening\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:screening@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","manual-onboarding":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – Manual Onboarding;;;;\r\nFN:Vivint – Manual Onboarding\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:dthmanualonboarding@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","city-permitting":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint – City Permitting;;;;\r\nFN:Vivint – City Permitting\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.EMAIL;type=INTERNET;type=WORK:citypermits@vivint.com\r\nitem1.X-ABLabel:Email\r\nEND:VCARD\r\n","vivint-sales-contacts":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home Pros//Contacts//EN\r\nN:Vivint Sales Contacts;;;;\r\nFN:Vivint Sales Contacts\r\nORG:Vivint Smart Home\r\n@PHOTO\r\nitem1.TEL;type=VOICE:+18883245771\r\nitem1.X-ABLabel:Sales Support\r\nitem2.TEL;type=VOICE:+18883245771\r\nitem2.X-ABLabel:1Stop\\, then 1\\, 3\\, 1\r\nitem3.TEL;type=CELL:+18015099080\r\nitem3.X-ABLabel:1Stop (text only)\r\nitem4.EMAIL;type=INTERNET;type=WORK:1stop@vivint.com\r\nitem4.X-ABLabel:1Stop\r\nitem5.TEL;type=VOICE:+18883245771\r\nitem5.X-ABLabel:Account Creation\\, then 1\\, 1\\, 3\r\nitem6.EMAIL;type=INTERNET;type=WORK:acadvocates@vivint.com\r\nitem6.X-ABLabel:Account Creation\r\nitem7.TEL;type=VOICE:+18883245771\r\nitem7.X-ABLabel:SOS\\, then 1\\, 2\r\nitem8.TEL;type=CELL:+18018234406\r\nitem8.X-ABLabel:SOS (text only)\r\nitem9.EMAIL;type=INTERNET;type=WORK:sos@vivint.com\r\nitem9.X-ABLabel:SOS\r\nitem10.TEL;type=VOICE:+18883245771\r\nitem10.X-ABLabel:Assets\r\nitem11.EMAIL;type=INTERNET;type=WORK:salesassets@vivint.com\r\nitem11.X-ABLabel:Assets\r\nitem12.TEL;type=VOICE:+18774791670\r\nitem12.X-ABLabel:Licensing\r\nitem13.EMAIL;type=INTERNET;type=WORK:employeelicensing@vivint.com\r\nitem13.X-ABLabel:Licensing\r\nitem14.EMAIL;type=INTERNET;type=WORK:companylicensing@vivint.com\r\nitem14.X-ABLabel:Licensing\r\nitem15.TEL;type=VOICE:+18012346360\r\nitem15.X-ABLabel:Housing\r\nitem16.EMAIL;type=INTERNET;type=WORK:housing@vivint.com\r\nitem16.X-ABLabel:Housing\r\nitem17.EMAIL;type=INTERNET;type=WORK:qrfinbox@vivint.com\r\nitem17.X-ABLabel:QRF Inbox\r\nitem18.EMAIL;type=INTERNET;type=WORK:opportunities@vivint.com\r\nitem18.X-ABLabel:Opportunities\r\nitem19.TEL;type=VOICE:+18448567254\r\nitem19.X-ABLabel:Buyouts\r\nitem20.TEL;type=CELL:+14352222010\r\nitem20.X-ABLabel:Buyouts (text only)\r\nitem21.EMAIL;type=INTERNET;type=WORK:buyouts@vivint.com\r\nitem21.X-ABLabel:Buyouts\r\nitem22.EMAIL;type=INTERNET;type=WORK:reppay@vivint.com\r\nitem22.X-ABLabel:Sales Commissions\r\nitem23.EMAIL;type=INTERNET;type=WORK:accountarbitration@vivint.com\r\nitem23.X-ABLabel:Account Arbitration\r\nitem24.EMAIL;type=INTERNET;type=WORK:incentives@vivint.com\r\nitem24.X-ABLabel:Competitions & Incentives\r\nitem25.TEL;type=VOICE:+18007102961\r\nitem25.X-ABLabel:Fortiva Retail Credit\r\nitem26.TEL;type=VOICE:+18772750177\r\nitem26.X-ABLabel:Customer Loyalty\r\nitem27.TEL;type=VOICE:+18002165232\r\nitem27.X-ABLabel:Customer Care\r\nitem28.TEL;type=VOICE:+18336380930\r\nitem28.X-ABLabel:Add Payment\r\nitem29.TEL;type=VOICE:+18443640945\r\nitem29.X-ABLabel:Insurance\r\nitem30.TEL;type=VOICE:+18012216828\r\nitem30.X-ABLabel:Special Accounts\r\nitem31.EMAIL;type=INTERNET;type=WORK:specialaccounts@vivint.com\r\nitem31.X-ABLabel:Special Accounts\r\nitem32.TEL;type=VOICE:+18447376900\r\nitem32.X-ABLabel:Citizens One\r\nitem33.TEL;type=VOICE:+18553688568\r\nitem33.X-ABLabel:Military Customers\r\nitem34.TEL;type=VOICE:+18016554357\r\nitem34.X-ABLabel:Service Desk\r\nitem35.TEL;type=VOICE:+18012297780\r\nitem35.X-ABLabel:Front Desk\r\nitem36.TEL;type=VOICE:+18557753645\r\nitem36.X-ABLabel:Strategic Business Development (SBD)\r\nitem37.TEL;type=CELL:+14354667224\r\nitem37.X-ABLabel:Genie Bar (text only)\r\nitem38.TEL;type=VOICE:+18883469202\r\nitem38.X-ABLabel:Collections\r\nitem39.TEL;type=CELL:+14355006426\r\nitem39.X-ABLabel:State Licensing (text only)\r\nitem40.TEL;type=CELL:+13854127939\r\nitem40.X-ABLabel:Training (text only)\r\nitem41.EMAIL;type=INTERNET;type=WORK:pay@vivint.com\r\nitem41.X-ABLabel:Pay\r\nitem42.EMAIL;type=INTERNET;type=WORK:amigosupport@vivint.com\r\nitem42.X-ABLabel:Amigo\r\nitem43.EMAIL;type=INTERNET;type=WORK:customersupport@vivint.com\r\nitem43.X-ABLabel:Customer Support\r\nitem44.EMAIL;type=INTERNET;type=WORK:familyandfriends@vivint.com\r\nitem44.X-ABLabel:Friends & Family\r\nitem45.EMAIL;type=INTERNET;type=WORK:EmployeeOffer@vivint.com\r\nitem45.X-ABLabel:Friends & Family\r\nitem46.EMAIL;type=INTERNET;type=WORK:claimresolution@vivint.com\r\nitem46.X-ABLabel:Claims / Damages\r\nitem47.EMAIL;type=INTERNET;type=WORK:repbackends@vivint.com\r\nitem47.X-ABLabel:Backends\r\nitem48.EMAIL;type=INTERNET;type=WORK:retention@vivint.com\r\nitem48.X-ABLabel:Retention\r\nitem49.EMAIL;type=INTERNET;type=WORK:dthrecruiting@vivint.com\r\nitem49.X-ABLabel:Campus Recruiting\r\nitem50.EMAIL;type=INTERNET;type=WORK:legal@vivint.com\r\nitem50.X-ABLabel:Legal\r\nitem51.EMAIL;type=INTERNET;type=WORK:EnergyCommissions@vivint.com\r\nitem51.X-ABLabel:Energy Commissions\r\nitem52.EMAIL;type=INTERNET;type=WORK:vivintgivesback@vivint.com\r\nitem52.X-ABLabel:Vivint Gives Back\r\nitem53.EMAIL;type=INTERNET;type=WORK:moves@vivint.com\r\nitem53.X-ABLabel:Moves\r\nitem54.EMAIL;type=INTERNET;type=WORK:travel@vivint.com\r\nitem54.X-ABLabel:Travel\r\nitem55.EMAIL;type=INTERNET;type=WORK:reptaxdocs@vivint.com\r\nitem55.X-ABLabel:Tax Help\r\nitem56.EMAIL;type=INTERNET;type=WORK:MyHR@vivint.com\r\nitem56.X-ABLabel:HR\r\nitem57.EMAIL;type=INTERNET;type=WORK:screening@vivint.com\r\nitem57.X-ABLabel:Screening\r\nitem58.EMAIL;type=INTERNET;type=WORK:dthmanualonboarding@vivint.com\r\nitem58.X-ABLabel:Manual Onboarding\r\nitem59.EMAIL;type=INTERNET;type=WORK:citypermits@vivint.com\r\nitem59.X-ABLabel:City Permitting\r\nEND:VCARD\r\n"};
 /* DATA:end */
   var ALL = 'vivint-sales-contacts';
+  /* Admin edits and order (Ethan 2026-12-16): BASE is the built-in list above; DEPTS becomes BASE with the changes admins saved
+     (corp_contacts, kept on this device in shpd_cc) laid over it, in the order they set. CUST: teams whose details differ from the
+     built-in ones (their Save card is made here, not the static file). FAV: this person's favorites (shpc_ccfav_<user>, user_prefs cc_fav). */
+  var BASE = DEPTS, BASEF = {}, CUST = {}, FAV = {}, ROWS = [];
+  BASE.forEach(function (d) { BASEF[d.f] = d; });
+  var ALLC = false;   /* (true once admins changed anything: Save all's card is made here too) */
+  try { ROWS = JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []; } catch (e) { ROWS = []; }
+  favLoad(); build();
   var IC = {
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
     text: '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
@@ -43,14 +51,18 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function cardHtml(d, i) {
     var q = [d.n, d.d || '', d.w || ''].concat(d.c, d.t, d.e, d.c.length ? 'call phone' : '', d.t.length ? 'text sms' : '', d.e.length ? 'email' : '').join(' ').toLowerCase();
     var tel = function (p) { return 'tel:+1' + p; }, sms = function (p) { return 'sms:+1' + p; }, ml = function (m) { return 'mailto:' + m; };
-    return '<article class="mc-c' + (d.s ? ' star' : '') + '" style="--i:' + Math.min(i, 14) + '" data-q="' + esc(q) + '" data-k="' + (d.c.length ? 'c' : '') + (d.t.length ? 't' : '') + (d.e.length ? 'e' : '') + '">' +
-      '<button class="mc-h" type="button" aria-expanded="false"><h3>' + (d.s ? svg('star') : '') + '<span>' + esc(d.n) + '</span></h3>' + svg('chev') + '</button>' +
+    /* data-f: the team's key (favorites, admin edits and order); the star is this person's favorite; the grip shows in admin Edit */
+    var fv = !!FAV[d.f];
+    return '<article class="mc-c' + (d.s ? ' star' : '') + (fv ? ' fav' : '') + '" style="--i:' + Math.min(i, 14) + '" data-f="' + esc(d.f) + '" data-q="' + esc(q) + '" data-k="' + (d.c.length ? 'c' : '') + (d.t.length ? 't' : '') + (d.e.length ? 'e' : '') + '">' +
+      '<button class="mc-h" type="button" aria-expanded="false"><h3><span>' + esc(d.n) + '</span></h3>' + svg('chev') + '</button>' +
+      '<button class="mc-fav" type="button" aria-pressed="' + fv + '" aria-label="' + esc((fv ? 'Remove ' + d.n + ' from favorites' : 'Add ' + d.n + ' to favorites')) + '">' + svg('star') + '</button>' +
+      '<button class="mc-grip" type="button" tabindex="-1" aria-label="' + esc('Drag to move ' + d.n) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>' +
       /* what to contact them for, and the keys to press after dialing a shared number */
       (d.p || d.d ? '<div class="mc-d">' + (d.p ? '<span class="mc-p">' + svg('phone') + 'Then press ' + esc(d.p) + '</span>' : '') + (d.d ? '<p>' + esc(d.d) + '</p>' : '') + '</div>' : '') +
       '<div class="mc-bs">' +
         (d.c.length ? btn('c', d.c, tel, 'Call', d.n) : '') + (d.t.length ? btn('t', d.t, sms, 'Text', d.n) : '') + (d.e.length ? btn('e', d.e, ml, 'Email', d.n) : '') +
         (d.w ? '<a class="mc-b k-w" href="' + esc(d.w) + '" target="_blank" rel="noopener" aria-label="' + esc('Website for ' + d.n) + '">' + svg('web') + '<span>Site</span></a>' : '') +
-        '<a class="mc-b mc-sv" href="connect/vcf/' + d.f + '.vcf" data-f="' + d.f + '" data-n="' + esc(d.n) + '" aria-label="Save ' + esc(d.n) + ' to Contacts">' + svg('add') + '<span>Save</span></a>' +
+        '<a class="mc-b mc-sv" href="' + (CUST[d.f] ? '#' : 'connect/vcf/' + d.f + '.vcf') + '" data-f="' + esc(d.f) + '" data-n="' + esc(d.n) + '" aria-label="Save ' + esc(d.n) + ' to Contacts">' + svg('add') + '<span>Save</span></a>' +
       '</div>' +
       '<div class="mc-dw"><div class="mc-as">' +
       d.c.map(function (p) { return act('c', tel(p), d.p ? 'Call, then ' + d.p : 'Call', fmt(p), 'Call ' + d.n + ' ' + fmt(p) + (d.p ? ', then press ' + d.p : '')); }).join('') +
@@ -146,7 +158,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   pn.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { mode = -1; return; }
     var inHd = !!e.target.closest('.mc-hd'), inCtl = !!e.target.closest('input, .mc-f');
-    if (e.target.closest('.pc-lay, .pc-sec')) { mode = -1; return; }   /* the contact form and the section switch keep their own touches */
+    if (e.target.closest('.pc-lay, .pc-sec, .mc-grip, .mc.cce .mc-ls')) { mode = -1; return; }   /* the contact form and the section switch keep their own touches */
     mode = (inHd && !inCtl) || (!inHd && ls.scrollTop <= 0) ? 0 : -1;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0;
   }, { passive: true });
@@ -231,6 +243,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       return;
     }
     flash(b, 'Opening…');
+    if (b.dataset.f === ALL ? ALLC : CUST[b.dataset.f]) { e.preventDefault(); blob(b.dataset.f, b.dataset.n); return; }   /* (an admin changed it: the card is made here) */
     if (navigator.onLine === false && !have[b.dataset.f]) { if (blob(b.dataset.f, b.dataset.n)) e.preventDefault(); }
   });
   el.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('.cp .mc-sv, .cp .mc-all'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
@@ -582,7 +595,273 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   addEventListener('online', pcSyncSoon);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && el.classList.contains('on')) pcSyncSoon(); });
   addEventListener('storage', function (e) { if (e.key && e.key.indexOf('shpc_pc_') === 0) { store = null; if (el.classList.contains('on')) pcRender(); } });
-  function pcOpened() { requestAnimationFrame(sthumb); pcRender(); pcSync(); tplPull(); }
+  function pcOpened() { requestAnimationFrame(sthumb); pcRender(); pcSync(); tplPull(); corpOpened(); }
+  /* ==== Corporate: favorites for everyone, admin edits and order (Ethan 2026-12-16) ====
+     Favorites: the star on each team. Starred teams float to the top under "Favorites", per person (this device: shpc_ccfav_<user>;
+     the account: user_prefs cc_fav, the newer list wins). Admins (ccedit on Admin > Permissions) get Edit beside Save all: drag a team
+     by its grip into the order everyone sees, tap a team to change its name, numbers (call only / text only), keys to press, emails,
+     description and website, add a team or remove one. Saved for everyone in corp_contacts (SHPData.ccSave, supabase/corp-contacts.sql)
+     on top of the built-in list, which stays the offline fallback. */
+  function arr(a) { return Array.isArray(a) ? a.map(String).filter(Boolean) : []; }
+  function norm(x) { x = x || {}; return { n: String(x.n || '').trim(), d: String(x.d || ''), p: String(x.p || ''), w: String(x.w || ''), c: arr(x.c), t: arr(x.t), e: arr(x.e), s: x.s ? 1 : 0 }; }
+  function sig(x) { return JSON.stringify(norm(x)); }
+  function d10(p) { var d = String(p || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; }
+  /* a vCard like tools/vcf.py writes, for teams an admin changed or added (the static files only know the built-in ones) */
+  function vesc(t) { return String(t).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\r?\n/g, '\\n'); }
+  function vfold(line) {
+    var bl = function (c) { return unescape(encodeURIComponent(c)).length; };
+    if (bl(line) <= 75) return line;
+    var out = [], cur = '', n = 0;
+    Array.from(line).forEach(function (ch) { var b = bl(ch); if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; } cur += ch; n += b; });
+    out.push(cur); return out.join('\r\n ');
+  }
+  function vcard(name, list, note, url) {
+    var L = ['BEGIN:VCARD', 'VERSION:3.0', 'PRODID:-//Smart Home Pros//Contacts//EN', 'N:' + vesc(name) + ';;;;', 'FN:' + vesc(name), 'ORG:Vivint Smart Home', '@PHOTO'];
+    if (url) L.push('URL:' + url); if (note) L.push('NOTE:' + vesc(note));
+    list.forEach(function (x, i) { var k = 'item' + (i + 1);
+      L.push(x[0] === 'tel' ? k + '.TEL;type=' + (/text/i.test(x[2]) ? 'CELL' : 'VOICE') + ':+1' + d10(x[1]) : k + '.EMAIL;type=INTERNET;type=WORK:' + x[1]);
+      L.push(k + '.X-ABLabel:' + vesc(x[2])); });
+    L.push('END:VCARD'); return L.map(vfold).join('\r\n') + '\r\n';
+  }
+  function vcOf(d) { var then = d.p ? ', then ' + d.p : '';
+    return vcard('Vivint – ' + d.n, d.c.map(function (p) { return ['tel', p, 'Call' + then]; }).concat(d.t.map(function (p) { return ['tel', p, 'Text only']; }), d.e.map(function (m) { return ['email', m, 'Email']; })), d.d, d.w); }
+  function allCard() { var l = [];
+    DEPTS.forEach(function (d) { var then = d.p ? ', then ' + d.p : '';
+      l = l.concat(d.c.map(function (p) { return ['tel', p, d.n + then]; }), d.t.map(function (p) { return ['tel', p, d.n + ' (text only)']; }), d.e.map(function (m) { return ['email', m, d.n]; })); });
+    return vcard('Vivint Sales Contacts', l, '', ''); }
+  /* the built-in list with the admins' rows laid over it, in their order */
+  function build() {
+    var by = {}, out = [], cust = {};
+    ROWS.forEach(function (r) { if (r && r.id) by[r.id] = r; });
+    BASE.forEach(function (b, i) { var r = by[b.f], d;
+      if (r) { if (r.hidden) return; d = norm(r.data); d.o = +r.ord || 0; if (sig(d) !== sig(b)) cust[b.f] = 1; } else { d = norm(b); d.o = i; }
+      d.f = b.f; d.i = i; out.push(d); });
+    ROWS.forEach(function (r) { if (!r || !r.id || BASEF[r.id] || r.hidden) return; var d = norm(r.data); d.o = +r.ord || 0; d.f = r.id; d.i = 1e4; cust[r.id] = 1; out.push(d); });
+    out.sort(function (a, b) { return a.o - b.o || a.i - b.i; });
+    DEPTS = out; CUST = cust; ALLC = ROWS.length > 0;
+    out.forEach(function (d) { if (cust[d.f]) VCF[d.f] = vcOf(d); });
+    if (ALLC) VCF[ALL] = allCard();
+  }
+  function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s }; }
+  function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden }; });
+    ROWS = Object.keys(by).map(function (k) { return by[k]; }); }
+
+  /* favorites */
+  function favKey() { return 'shpc_ccfav_' + uid(); }
+  function favLoad() { var v = lget(favKey(), null); FAV = {}; ((v && v.ids) || []).forEach(function (f) { FAV[f] = 1; }); return v; }
+  function favSave() { var v = { t: Date.now(), ids: Object.keys(FAV) }; lput(favKey(), v); if (window.SHPPrefs) SHPPrefs.set('cc_fav', v); }
+  function favPull() { if (!window.SHPPrefs || !SHPPrefs.get) return;
+    SHPPrefs.get('cc_fav').then(function (r) { var v = r && (r.v || r), mine = lget(favKey(), null);
+      if (!v || !Array.isArray(v.ids) || !(+v.t > (+(mine && mine.t) || 0))) return; lput(favKey(), v); favLoad(); corpRender(true); }, function () {}); }
+
+  /* the list: favorites first (with their own heading), then every other team; in Edit, one list in the shared order */
+  var gEl = $('.mc-gr'), cce = false, openAt = 0;
+  function cssq(s) { return String(s).replace(/["\\]/g, '\\$&'); }
+  function copyMode(root) {
+    root.querySelectorAll('.mc-sv').forEach(function (b) { b.removeAttribute('href'); b.setAttribute('role', 'button'); b.tabIndex = 0;
+      b.querySelector('svg').outerHTML = svg('copy'); b.querySelector('span').textContent = 'Copy'; b.setAttribute('aria-label', 'Copy ' + b.dataset.n + ' details'); });
+  }
+  function corpRender(flip) {
+    var op = gEl.querySelector('.mc-c.open'), opF = op && op.dataset.f, before = flip ? rects() : null;
+    if (el.classList.contains('on') && Date.now() - openAt > 700) el.classList.add('mc-rest');   /* (no entry animation for a re-draw) */
+    var favs = cce ? [] : DEPTS.filter(function (d) { return FAV[d.f]; }), rest = cce ? DEPTS : DEPTS.filter(function (d) { return !FAV[d.f]; }), i = 0;
+    var card = function (d) { return cardHtml(d, i++); };
+    gEl.innerHTML = (favs.length ? '<h4 class="mc-gh mc-gf">' + svg('star') + 'Favorites</h4>' + favs.map(card).join('') + '<h4 class="mc-gh mc-ga">All teams</h4>' : '') + rest.map(card).join('') +
+      (cce ? '<button class="mc-addt" type="button">' + svg('plus') + '<span>Add a team</span></button>' : '');
+    cards = [].slice.call(gEl.querySelectorAll('.mc-c'));
+    cards.forEach(function (c) { c.querySelectorAll('.mc-a').forEach(function (a) { a.tabIndex = -1; }); });
+    if (!realHost) copyMode(gEl);
+    smallCorp = DEPTS.length + ' teams'; if (sec === 'corp' && small) small.textContent = smallCorp;
+    apply();
+    if (opF && !cce) { var c = gEl.querySelector('.mc-c[data-f="' + cssq(opF) + '"]'); if (c && !c.hidden) setOpen(c, true); }
+    if (before) flipIn(before);
+  }
+  function rects() { var m = {}; cards.forEach(function (c) { if (!c.hidden) m[c.dataset.f] = c.getBoundingClientRect(); }); return m; }
+  function glide(c, dx, dy) {
+    if (!dx && !dy) return; c.style.transition = 'none'; c.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)'; void c.offsetWidth;
+    c.style.transition = 'transform .42s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; clearTimeout(c._g); c._g = setTimeout(function () { c.style.transition = ''; }, 460);
+  }
+  function flipIn(m) { if (reduce && reduce.matches) return; cards.forEach(function (c) { var a = m[c.dataset.f]; if (!a || c.hidden) return; var b = c.getBoundingClientRect(); glide(c, a.left - b.left, a.top - b.top); }); }
+  /* the group headings follow the search: shown only while both groups have a team on screen */
+  var apply0 = apply;
+  apply = function () { apply0(); if (el.classList.contains('pc')) return;
+    var f = gEl.querySelector('.mc-gf'), a = gEl.querySelector('.mc-ga'); if (!f) return;
+    var any = function (fav) { return cards.some(function (c) { return !c.hidden && c.classList.contains('fav') === fav; }); }, hf = any(true);
+    f.hidden = !hf; a.hidden = !(hf && any(false)); };
+  inp.removeEventListener('input', apply0); inp.addEventListener('input', apply);
+
+  gEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.mc-fav'); if (!b || cce) return; e.stopPropagation();
+    var f = b.closest('.mc-c').dataset.f, on = !FAV[f]; if (on) FAV[f] = 1; else delete FAV[f];
+    favSave(); corpRender(true);
+    var nb = gEl.querySelector('.mc-c[data-f="' + cssq(f) + '"] .mc-fav'); if (nb) { nb.classList.add('pop'); nb.focus({ preventScroll: true }); }
+    toast(on ? 'Added to favorites' : 'Removed from favorites');
+  });
+
+  /* ---- admin Edit: the button, the hint, tap a team to edit it ---- */
+  IC.pen = '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>';
+  IC.grip = '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>';
+  var edB = document.createElement('button'); edB.type = 'button'; edB.className = 'mc-ed'; edB.setAttribute('aria-pressed', 'false');
+  edB.innerHTML = svg('pen') + '<span>Edit</span>'; edB.setAttribute('aria-label', 'Edit corporate contacts');
+  $('.mc-top').insertBefore(edB, $('.mc-x'));
+  var hint = document.createElement('p'); hint.className = 'mc-eh';
+  hint.innerHTML = '<i>' + svg('grip') + '</i><span>Drag a team by its dots to move it. Tap a team to edit it. Everyone sees these changes.</span>';
+  $('.mc-hd').appendChild(hint);
+  function canEdit() { var D = window.SHPData; return !!(D && D.ccEdit && D.ccEdit()); }
+  function edOk() { var ok = canEdit(); el.classList.toggle('cce-ok', ok); if (cce && !ok) setCce(false); }
+  function setCce(on) {
+    if (on === cce) return; cce = on; el.classList.toggle('cce', on);
+    edB.querySelector('span').textContent = on ? 'Done' : 'Edit'; edB.setAttribute('aria-pressed', String(on));
+    edB.querySelector('svg').outerHTML = svg(on ? 'ok' : 'pen');
+    if (on) { inp.value = ''; filt = ''; segs.forEach(function (o) { o.setAttribute('aria-selected', String(!o.dataset.f)); }); thumb(); }
+    corpRender(false); ls.scrollTop = 0;
+  }
+  edB.addEventListener('click', function () { if (!cce && !canEdit()) return; setCce(!cce); });
+  secEl.addEventListener('click', function () { if (sec !== 'corp') setCce(false); });
+  gEl.addEventListener('click', function (e) {
+    if (!cce) return;
+    if (e.target.closest('.mc-addt')) { e.stopPropagation(); ccEdit(null); return; }
+    var c = e.target.closest('.mc-c'); if (!c) return;
+    e.stopPropagation(); e.preventDefault(); if (e.target.closest('.mc-grip') || Date.now() - dragAt < 350) return;
+    ccEdit(c.dataset.f);
+  }, true);
+
+  /* ---- drag to reorder (Edit only): the card follows the finger, the others glide out of its way; saved for everyone on release ---- */
+  var drag = null, dragAt = 0;
+  function slot(c, G) { return { x: G.left + c.offsetLeft, y: G.top + c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }; }   /* (layout spot: offsets ignore the glide) */
+  function place() { var c = drag.c, s = slot(c, gEl.getBoundingClientRect()); c.style.transform = 'translate3d(' + (drag.x - drag.ox - s.x) + 'px,' + (drag.y - drag.oy - s.y) + 'px,0) scale(1.03)'; }
+  function hit() {
+    var G = gEl.getBoundingClientRect(), best = null;
+    cards.forEach(function (o) { if (o === drag.c || o.hidden) return; var s = slot(o, G), mx = s.w * .15, my = s.h * .2;
+      if (drag.x > s.x + mx && drag.x < s.x + s.w - mx && drag.y > s.y + my && drag.y < s.y + s.h - my) best = o; });
+    if (!best) return;
+    var was = {}; cards.forEach(function (o) { if (o !== drag.c) was[o.dataset.f] = o.getBoundingClientRect(); });
+    if (cards.indexOf(drag.c) < cards.indexOf(best)) best.after(drag.c); else best.before(drag.c);
+    cards = [].slice.call(gEl.querySelectorAll('.mc-c'));
+    if (!(reduce && reduce.matches)) { var G2 = gEl.getBoundingClientRect(); cards.forEach(function (o) { var a = was[o.dataset.f]; if (!a) return; var s = slot(o, G2); glide(o, a.left - s.x, a.top - s.y); }); }
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+  }
+  function loop() {
+    if (!drag) return; var L = ls.getBoundingClientRect(), edge = 80, v = 0;
+    if (drag.y < L.top + edge) v = -(L.top + edge - drag.y) / 5; else if (drag.y > L.bottom - edge) v = (drag.y - (L.bottom - edge)) / 5;
+    if (v) { var t0 = ls.scrollTop; ls.scrollTop += Math.max(-22, Math.min(22, v)); if (ls.scrollTop !== t0) { hit(); place(); } }
+    drag.raf = requestAnimationFrame(loop);
+  }
+  gEl.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest('.mc-grip'); if (!g || !cce || drag || (e.button && e.button !== 0)) return;
+    e.preventDefault(); var c = g.closest('.mc-c'), r = c.getBoundingClientRect();
+    drag = { c: c, id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, x: e.clientX, y: e.clientY, from: cards.map(function (o) { return o.dataset.f; }).join('|') };
+    try { gEl.setPointerCapture(e.pointerId); } catch (x) {}   /* (on the list, not the grip: the card moves in the page while dragged, which would drop a grip's capture) */
+    clearTimeout(c._g); c.style.transition = 'none'; c.classList.add('drag'); gEl.classList.add('dragging'); place(); loop();
+  });
+  gEl.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); drag.x = e.clientX; drag.y = e.clientY; hit(); place(); });
+  function dragEnd(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return; var c = drag.c, from = drag.from; cancelAnimationFrame(drag.raf); drag = null; dragAt = Date.now();
+    var s = slot(c, gEl.getBoundingClientRect()), r = c.getBoundingClientRect();
+    c.classList.remove('drag'); gEl.classList.remove('dragging'); c.style.transform = ''; glide(c, r.left - s.x, r.top - s.y);
+    var ids = cards.map(function (o) { return o.dataset.f; }); if (ids.join('|') !== from) saveOrder(ids);
+  }
+  gEl.addEventListener('pointerup', dragEnd); gEl.addEventListener('pointercancel', dragEnd); gEl.addEventListener('lostpointercapture', dragEnd);
+  function saveOrder(ids) {
+    var D = window.SHPData, old = ROWS.slice(), by = {}; DEPTS.forEach(function (d) { by[d.f] = d; });
+    var rows = ids.filter(function (f) { return by[f]; }).map(function (f, i) { return { id: f, data: dataOf(by[f]), ord: i, hidden: false }; });
+    rowsPut(rows); build();
+    if (!D || !D.ccSave) { toast('Sign in to save the order'); return; }
+    D.ccSave(rows).then(function () { toast('New order saved for everyone'); }, function (e) {
+      ROWS = old; build(); corpRender(true); toast((e && e.message) || 'Couldn’t save the order. Try again.'); });
+  }
+
+  /* ---- the team form (Edit > tap a team, or Add a team) ---- */
+  var ce = layer('cc-ed', 'Edit team',
+    '<label class="pc-fl"><span>Name</span><input name="n" type="text" autocomplete="off" autocapitalize="words" maxlength="80" enterkeyhint="next"></label>' +
+    '<label class="pc-fl"><span>What they help with</span><textarea name="d" rows="3" maxlength="600" placeholder="What reps contact this team for"></textarea></label>' +
+    '<div class="pc-fl"><span>Phone numbers</span><div class="cc-ls cc-nums"></div><button class="cc-addl" type="button" data-add="num">' + svg('plus') + '<span>Add a number</span></button></div>' +
+    '<label class="pc-fl"><span>After dialing, press</span><input name="p" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="For example 1, 3, 1"></label>' +
+    '<div class="pc-fl"><span>Emails</span><div class="cc-ls cc-mails"></div><button class="cc-addl" type="button" data-add="mail">' + svg('plus') + '<span>Add an email</span></button></div>' +
+    '<label class="pc-fl"><span>Website</span><input name="w" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Optional"></label>' +
+    '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Remove team</span></button>',
+    '<button class="pc-save" type="button">Save</button>');
+  var CE = {}; ['n', 'd', 'p', 'w'].forEach(function (k) { CE[k] = ce.querySelector('[name="' + k + '"]'); });
+  var nums = ce.querySelector('.cc-nums'), mails = ce.querySelector('.cc-mails'), ceSaveB = ce.querySelector('.pc-save'), ceDel = ce.querySelector('.pc-del');
+  var ceF = null, ceArm = 0, ceBusy = 0;
+  function ceErr(m, focus) { var p = ce.querySelector('.pc-err'); p.textContent = m || ''; p.hidden = !m; if (focus) focus.focus(); return false; }
+  function rmB(what) { return '<button class="cc-rm" type="button" aria-label="Remove this ' + what + '">' + svg('x') + '</button>'; }
+  function addNum(v, t) {
+    var r = document.createElement('div'); r.className = 'cc-row cc-num'; r.dataset.t = t || 'c';
+    r.innerHTML = '<input type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(555) 555-0100" aria-label="Phone number">' +
+      '<div class="cc-ty" role="radiogroup" aria-label="This number is"><button type="button" role="radio" data-t="c">' + svg('phone') + 'Call only</button><button type="button" role="radio" data-t="t">' + svg('text') + 'Text only</button></div>' + rmB('number');
+    r.querySelector('input').value = v || ''; nums.appendChild(r); numTy(r); return r;
+  }
+  function numTy(r) { r.querySelectorAll('.cc-ty button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.t === r.dataset.t)); }); }
+  function addMail(v) {
+    var r = document.createElement('div'); r.className = 'cc-row cc-mail';
+    r.innerHTML = '<input type="email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" placeholder="team@example.com" aria-label="Email">' + rmB('email');
+    r.querySelector('input').value = v || ''; mails.appendChild(r); return r;
+  }
+  ce.addEventListener('click', function (e) {
+    var t = e.target.closest('.cc-ty button'); if (t) { var r = t.closest('.cc-row'); r.dataset.t = t.dataset.t; numTy(r); return; }
+    var x = e.target.closest('.cc-rm'); if (x) { var row = x.closest('.cc-row'), box = row.parentNode; row.remove(); if (!box.children.length) (box === nums ? addNum('', 'c') : addMail('')); return; }
+    var a = e.target.closest('.cc-addl'); if (a) { var n = a.dataset.add === 'num' ? addNum('', 'c') : addMail(''); n.querySelector('input').focus(); }
+  });
+  function ccEdit(f) {
+    var d = f ? DEPTS.filter(function (x) { return x.f === f; })[0] : null; ceF = d ? d.f : null;
+    CE.n.value = d ? d.n : ''; CE.d.value = d ? d.d : ''; CE.p.value = d ? d.p : ''; CE.w.value = d ? d.w : '';
+    nums.innerHTML = ''; mails.innerHTML = '';
+    if (d) { d.c.forEach(function (p) { addNum(showPh(p), 'c'); }); d.t.forEach(function (p) { addNum(showPh(p), 't'); }); d.e.forEach(function (m) { addMail(m); }); }
+    if (!nums.children.length) addNum('', 'c'); if (!mails.children.length) addMail('');
+    var ttl = d ? d.n : 'New team'; ce.querySelector('h2').textContent = ttl; ce.setAttribute('aria-label', ttl);
+    ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Remove team'; ceErr('');
+    pcLay(ce);
+  }
+  function ceVals() {
+    var v = { n: CE.n.value.trim().replace(/\s+/g, ' '), d: CE.d.value.trim(), p: CE.p.value.trim(), w: CE.w.value.trim(), c: [], t: [], e: [], s: 0 }, bad = null, badM = null;
+    nums.querySelectorAll('.cc-row').forEach(function (r) { var i = r.querySelector('input'), x = d10(i.value); if (!x) return; if (x.length !== 10) { bad = bad || i; return; }
+      var l = r.dataset.t === 't' ? v.t : v.c; if (l.indexOf(x) < 0) l.push(x); });
+    mails.querySelectorAll('.cc-row input').forEach(function (i) { var m = i.value.trim(); if (!m) return; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { badM = badM || i; return; } if (v.e.indexOf(m) < 0) v.e.push(m); });
+    if (v.w && !/^https?:\/\//i.test(v.w)) v.w = 'https://' + v.w;
+    return { v: v, bad: bad, badM: badM };
+  }
+  function ceBusySet(on, label) { ceBusy = on; ceSaveB.disabled = !!on; ceSaveB.textContent = on && label ? label : 'Save'; ceDel.disabled = !!on; }
+  ceSaveB.addEventListener('click', function () {
+    if (ceBusy) return; var D = window.SHPData, r = ceVals(), v = r.v; ceErr('');
+    if (!v.n) return ceErr('Add the team’s name.', CE.n);
+    if (r.bad) return ceErr('Phone numbers need 10 digits.', r.bad);
+    if (r.badM) return ceErr('That email doesn’t look right.', r.badM);
+    if (v.w && !/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(v.w)) return ceErr('That website doesn’t look right.', CE.w);
+    if (!v.c.length && !v.t.length && !v.e.length && !v.w) return ceErr('Add a phone number, email or website.');
+    if (!D || !D.ccSave || !canEdit()) return ceErr('Only admins can edit corporate contacts.');
+    var old = ceF ? DEPTS.filter(function (x) { return x.f === ceF; })[0] : null; v.s = old ? old.s : 0;
+    if (old && sig(v) === sig(old)) { pcLay(null); return; }
+    var row = { id: ceF || 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: v, ord: old ? old.o : DEPTS.reduce(function (m, d) { return Math.max(m, d.o); }, -1) + 1, hidden: false };
+    ceBusySet(1, 'Saving…');
+    D.ccSave([row]).then(function () {
+      rowsPut([row]); build(); corpRender(true); pcLay(null); toast(old ? 'Saved for everyone' : 'Team added for everyone');
+      if (!old) setTimeout(function () { var c = gEl.querySelector('.mc-c[data-f="' + cssq(row.id) + '"]'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 420);
+    }, function (e) { ceErr((e && e.message) || 'Couldn’t save. Check your connection and try again.'); }).then(function () { ceBusySet(0); });
+  });
+  ceDel.addEventListener('click', function () {
+    if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
+    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to remove it for everyone'; clearTimeout(b._t);
+      b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; }, 3000); return; }
+    var old = DEPTS.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccSave) return;
+    var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: true };
+    ceBusySet(1); clearTimeout(b._t);
+    D.ccSave([row]).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Removed for everyone'); },
+      function (e) { ceErr((e && e.message) || 'Couldn’t remove it. Try again.'); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
+  });
+  ce.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ce.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
+
+  /* each time the sheet opens: who may edit, this person's favorites, then the latest list from the server */
+  function corpOpened() {
+    openAt = Date.now(); el.classList.remove('mc-rest');
+    var was = Object.keys(FAV).sort().join('|'), wasCce = cce; favLoad(); cce = false; el.classList.remove('cce'); edB.querySelector('span').textContent = 'Edit'; edB.setAttribute('aria-pressed', 'false'); edB.querySelector('svg').outerHTML = svg('pen');
+    edOk(); if (wasCce || Object.keys(FAV).sort().join('|') !== was) corpRender(false);
+    favPull();
+    var D = window.SHPData; if (!D || !D.corpContacts) return;
+    D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); }, function () {});
+  }
+  corpRender(false);
+
   setSec(localStorage.getItem('shpc_pcsec') || 'corp', true);
   window.shpcContacts.section = function (k) { setSec(k); };
   window.shpcContacts.sync = pcSync;

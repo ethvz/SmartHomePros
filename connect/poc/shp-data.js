@@ -66,6 +66,10 @@
     { g: 'Dashboard', k: 'comments', n: 'Feedback', d: 'Tap any spot and leave a comment. Managers and up to start', off: ['role:rep'] },
     { g: 'Dashboard', k: 'editmode', n: 'Send to Claude', d: 'Turn feedback into a change Claude makes. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
+    /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
+       description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:
+       shp_perm('ccedit', ranks) in supabase/corp-contacts.sql) */
+    { in: 'calls', k: 'ccedit', n: 'Edit corporate contacts', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
     { in: 'forum', k: 'fmdel', n: 'Delete other people’s posts and comments', d: 'Everyone can delete their own', off: ['role:rep'] },
@@ -261,6 +265,11 @@
       if (o) { o.data = a.data; o.ord = a.ord; o.updated_at = new Date().toISOString(); } else { o = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sec: a.sec, kind: a.kind, data: a.data, ord: a.ord, updated_at: new Date().toISOString() }; l.push(o); }
       put('resl', l); return Promise.resolve(o); },
     resDel: function (id) { put('resl', get('resl', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
+    /* Contacts > Corporate edits (this device only without a server): [{ id, data, ord, hidden }] */
+    ccList: function () { return Promise.resolve(get('ccl', [])); },
+    ccSave: function (rows) { var l = get('ccl', []), by = {}; l.forEach(function (x) { by[x.id] = x; });
+      rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, updated_at: new Date().toISOString() }; });
+      put('ccl', Object.keys(by).map(function (k) { return by[k]; })); return Promise.resolve(); },
     cals: function () { return Promise.resolve(get('cal', [])); },
     /* permissions (this device only without a server): [{ feature, scope, allowed }] */
     perms: function () { return Promise.resolve(get('permrules', [])); },
@@ -473,6 +482,13 @@
       if (a.id) return SB.rest('resources?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', body: { data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Only admins can edit Resources'); return r[0]; }, miss);
       return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
     resDel: function (id) { return SB.rest('resources?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Only admins can edit Resources'); }); },
+    /* Contacts > Corporate (corp_contacts, supabase/corp-contacts.sql): everyone signed in reads, ccedit (admins and owners) writes.
+       null = no table yet or no connection (the sheet keeps this device's last copy, then the built-in list) */
+    ccList: function () { return SB.rest('corp_contacts?select=id,data,ord,hidden,updated_at&order=ord.asc&limit=1000').then(function (r) { return r || []; }, function () { return null; }); },
+    ccSave: function (rows) { return SB.rest('corp_contacts?on_conflict=id', { method: 'POST', body: rows.map(function (r) { return { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden }; }), prefer: 'resolution=merge-duplicates,return=representation' })
+      .then(function (r) { if (!r || r.length !== rows.length) throw err('Only admins can edit corporate contacts'); return r; }, function (e) {
+        if (/corp_contacts|relation|404|PGRST205/i.test(e.message)) throw err('Editing contacts needs the latest database update (corp-contacts.sql).');
+        if (/row-level|42501|permission|403/i.test(e.message)) throw err('Only admins can edit corporate contacts'); throw e; }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
        null = the table is not there yet (keep what this device has) */
@@ -547,7 +563,7 @@
   /* View as a person (Admin > People, Ethan 2026-12-15): while an admin or owner looks at the app as someone else, it is look only.
      Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
      nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
-  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, permSet: 1,
+  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
     calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
     fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, newPassword: 1, verify: 1, resend: 1, reset: 1, events: 2, socShare: 2 };
   function viewing() { return !!(me && me.viewUser); }
@@ -867,6 +883,16 @@
     resSave: function (a) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resSave) b = LOCAL;
       return b.resSave(a).then(function (r) { D.track('res-' + (a.id ? 'edit' : 'add')); return r; }); },
     resDel: function (id) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resDel) b = LOCAL; return b.resDel(id); },
+    /* Contacts > Corporate (connect/contacts.js): the changes admins made to the built-in list, as rows { id, data, ord, hidden }.
+       The last list read is kept on this device (shpd_cc), so the sheet opens offline with them. ccEdit: who may edit (ccedit) */
+    ccCached: function () { return get('cc', null); },
+    corpContacts: function () { var b = B(); if (!b.ccList) b = LOCAL; if (!me) return Promise.resolve(get('cc', null));
+      return b.ccList().then(function (l) { if (l == null) return get('cc', null); l = l.map(function (x) { return { id: x.id, data: x.data || {}, ord: +x.ord || 0, hidden: !!x.hidden }; }); put('cc', l); return l; }, function () { return get('cc', null); }); },
+    ccEdit: function () { return !!me && D.can('ccedit'); },   /* (applyPerms: off for every rank until an owner turns it on; admins and owners on) */
+    ccSave: function (rows) { if (!D.ccEdit()) return Promise.reject(err('Only admins can edit corporate contacts')); var b = B(); if (!b.ccSave) b = LOCAL;
+      return b.ccSave(rows).then(function (r) { var l = get('cc', null) || [], by = {}; l.forEach(function (x) { by[x.id] = x; });
+        rows.forEach(function (x) { by[x.id] = { id: x.id, data: x.data, ord: x.ord, hidden: !!x.hidden }; }); put('cc', Object.keys(by).map(function (k) { return by[k]; }));
+        D.track('cc-edit'); return r; }); },
     upload: function (f) { return B().upload(f); },
     /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
        { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */

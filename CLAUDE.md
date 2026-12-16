@@ -224,6 +224,11 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   pg_cron `shp-wn-digest` calls shp-push `{t:'w'}` every 30 min, which reads the live `connect/whatsnew.js` as data (`wnlist.ts`, keep that
   file plain data) and asks rpc `shp_wn_digest`. Settings > What's new > Morning summary (`shpc_wnpush` '0' = off, follows the account).
   Its tap opens the one entry's place or Notifications > What's new (`shp:wn`). Tests: `node tools/tests/webpush_test.mjs`, `push_fn_test.mjs`.
+- Contacts (Tool): `connect/contacts.js` + `contacts.css` (`window.shpcContacts`). Corporate = the built-in list (`connect/contacts.json` -> `tools/vcf.py`)
+  with admins' changes laid over it from Supabase `corp_contacts` (`supabase/corp-contacts.sql`, `SHPData.corpContacts` / `ccSave`, cached in `shpd_cc`):
+  admins (FEATS `ccedit`) tap Edit to drag teams into the shared order and edit, add or remove a team; a changed team's Save card is made in the
+  page (`vcard()`), not the static .vcf. Everyone stars favorites, which float to the top (`shpc_ccfav_<uid>`, user_prefs `cc_fav`).
+  Customers / Prospects / Recruits are each rep's own (`personal_contacts`).
 - Door tracker: `connect/doors.js` + `doors.css` (`window.shpcDoors`), the Dashboard widget `#secDoors` (first in the grid for everyone; `shpcOrder` puts
   'doors' first in a saved order that lacks it), ported from Ethan's Street Genie concept. Every number is tapped in by hand (no data feed yet): Knock
   (tap +1, hold 430 ms for -1; `[data-hold]` is skipped by the Dashboard's hold-to-edit; no knock statuses, those stay in Street Genie), Doors knocked /
