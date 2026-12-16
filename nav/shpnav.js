@@ -1317,45 +1317,80 @@
     addEventListener('pagehide', noteHere);
     document.addEventListener('visibilitychange', function () { if (document.hidden) noteHere(); });
   }
-  /* Always the newest version (Ethan, Dec 12 2026). An app left open on the Home Screen keeps running the version it opened with
-     until it is swiped closed. So coming back to it asks the network for nav/ver.js (the menu's version number; every offline helper
+  /* Always the newest version (Ethan, Dec 12 2026; Dec 16 2026). An app left open on the Home Screen keeps running the version it
+     opened with until it is swiped closed. So it asks the network for nav/ver.js (the menu's version number; every offline helper
      fetches it fresh) and, when a newer version is live, reloads by itself right where you were (here(): Fast Pitch's #go= place,
-     Fast Recruit's section, the Dashboard). Only on coming back, never while in use, never offline (the ask fails and nothing
-     happens), and not while a recording runs or something typed has not been sent (it waits for the next return). One reload per
-     new version per session, so a stale copy somewhere can never make it reload on every return. */
+     Fast Recruit's section, the Dashboard):
+     - coming back to the app (from another app or the lock screen): at once, wherever you are;
+     - while it stays open on screen (Dec 16: Ethan still had to force-quit): every few minutes and when the network comes back; a
+       newer version then waits for a quiet moment on a home screen (the Dashboard, Fast Pitch's or Fast Recruit's landing page, no
+       menu or card open, nothing touched for 45 s, no sound playing), so it never reloads in the middle of a pitch.
+     Never offline (the ask fails and nothing happens), and never while something typed has not been sent (it waits). "Typed" is
+     only what a person typed into a box that is still showing: boxes the app filled in itself, or forms closed and left behind in
+     a hidden frame, used to count as unsent text forever, which stopped every update (Dec 16 2026). A reload that still came back
+     on the old version (a slow network answering from the saved copy) may try again a minute later, at most 3 times per version. */
+  document.addEventListener('input', function (e) { if (e.isTrusted && e.target) try { e.target.__shpTy = 1; } catch (x) {} }, true);
+  document.__shpTyW = 1;   /* (this page notes what a person types; other pages in frames fall back to "changed from the page's own value") */
   var SHPFresh = (function () {
     if (!TOPWIN) return null;
-    var asking = false;
+    var asking = false, pend = '', touched = Date.now(), EDIT = 'textarea, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=number], input[type=url], [contenteditable=""], [contenteditable=true]';
+    function shown(el, w) {
+      try {
+        if (el.checkVisibility) { if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; }
+        else if (!el.getClientRects().length || w.getComputedStyle(el).visibility === 'hidden') return false;
+      } catch (e) {}
+      return true;
+    }
     function typed() {
-      var docs = [document]; try { for (var i = 0; i < frames.length; i++) { try { if (frames[i].document) docs.push(frames[i].document); } catch (e) {} } } catch (e) {}
-      return docs.some(function (d) {
-        return [].some.call(d.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=number], input[type=url], [contenteditable=""], [contenteditable=true]'), function (el) {
+      var docs = [[document, window]]; try { for (var i = 0; i < frames.length; i++) { try { var f = frames[i], fe = f.frameElement; if (f.document && (!fe || shown(fe, window))) docs.push([f.document, f]); } catch (e) {} } } catch (e) {}
+      return docs.some(function (dw) {
+        var d = dw[0], own = !!d.__shpTyW;
+        return [].some.call(d.querySelectorAll(EDIT), function (el) {
           var v = el.isContentEditable && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA' ? (el.textContent || '') : (el.value || '');
-          return v.trim() && v !== (el.defaultValue || '') && !el.readOnly && !el.disabled;
+          if (!v.trim() || el.readOnly || el.disabled) return false;
+          if (own ? !el.__shpTy : v === (el.defaultValue || '')) return false;
+          return shown(el, dw[1]);
         });
       });
     }
     function busy() { return typed(); }
+    function sounding() { return [].some.call(document.querySelectorAll('video, audio'), function (m) { return !m.paused && !m.muted && m.volume > 0; }); }
+    function quiet() {   /* a calm moment on a home screen: an update loads without anyone noticing it */
+      if (document.hidden || Date.now() - touched < 45000 || busy() || sounding() || embOn() || menuOn()) return false;
+      if (APP === 'home') return !homeNow() && !document.querySelector('.sheet.on, .pz-sh.on, .gmenu.on, .wov.on, .annx.on');
+      if (APP === 'pitch') return document.body.classList.contains('ishome') && !document.querySelector('.modal.on');
+      if (APP === 'recruit') return atAppHome() && !document.querySelector('.dw');
+      return false;
+    }
+    function tries(v) { var r = ssGet('shpn_upd'), o = null; if (r === v) return { v: v, n: 1, t: 0 }; try { o = JSON.parse(r || 'null'); } catch (e) {} return o && o.v === v ? o : { v: v, n: 0, t: 0 }; }   /* (a plain version: the one-try record before Dec 16) */
     function go(v) {
-      ssSet('shpn_upd', v); try { noteHere(); } catch (e) {}
+      var o = tries(v); ssSet('shpn_upd', JSON.stringify({ v: v, n: o.n + 1, t: Date.now() })); try { noteHere(); } catch (e) {}
       var u = APP === 'home' && /[?&]pick\b/.test(location.search) ? location.pathname + location.search.replace(/([?&])(embed|peek)(=[^&]*)?&?/g, '$1').replace(/[?&]$/, '') : here();
       if (APP === 'home' && /[?&]art\b/.test(location.search) && !/[?&]art\b/.test(u)) u += (u.indexOf('?') < 0 ? '?' : '&') + 'art';   /* (the Dashboard: as it is, but always ?pick so the launch setting can't send it elsewhere) */
       try { var a = new URL(u, location.href).href; if (a !== location.href) history.replaceState(history.state, '', a); } catch (e) {}
       leaving = true; location.reload();
     }
-    function check() {
+    function check(idle) {
       var run = window.SHP_VER; if (asking || leaving || !run || document.hidden || navigator.onLine === false || !window.fetch) return;
       asking = true;
       fetch(ROOT + 'nav/ver.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         var m = /SHP_VER\s*=\s*'([^']+)'/.exec(t || ''), v = m && m[1];
-        if (!v || v === run || ssGet('shpn_upd') === v || document.hidden || busy()) return;
+        if (!v || v === run) { pend = ''; return; }
+        var o = tries(v); if (o.n >= 3 || (o.n && Date.now() - o.t < 60000)) return;   /* (already reloaded for it: a stale copy somewhere must not reload it over and over) */
+        if (document.hidden) return;
+        if (idle) { pend = v; if (quiet()) go(v); return; }
+        if (busy()) { pend = v; return; }
         go(v);
       }).catch(function () {}).then(function () { asking = false; });
     }
     var away = 0;
     document.addEventListener('visibilitychange', function () { if (document.hidden) away = Date.now(); else if (away) setTimeout(check, 250); });
     addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(check, 250); });
-    return { check: check };
+    addEventListener('online', function () { setTimeout(function () { check(true); }, 2000); });
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = Date.now(); }, { capture: true, passive: true }); });
+    setInterval(function () { if (!document.hidden) check(true); }, 180000);   /* (open on screen: ask every 3 minutes) */
+    setInterval(function () { if (pend && !leaving && quiet()) go(pend); }, 15000);   /* (a newer version found: load it at the next calm moment on a home screen) */
+    return { check: check, quiet: quiet, busy: busy, calm: function () { touched = 0; } };   /* (calm: for the checks in tools/guards.py) */
   })();
   function appCan() {
     if (APP === 'pitch') { if (document.body.classList.contains('menu')) return true; try { if (window.fpCanBack) return !!window.fpCanBack(); } catch (e) {} var b = document.body.classList; return !b.contains('ishome') || !!document.querySelector('.modal.on'); }
@@ -2538,7 +2573,7 @@
     if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
   })();
 
-  window.SHPNav = { comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  window.SHPNav = { fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
