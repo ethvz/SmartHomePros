@@ -690,6 +690,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] > div > button { padding: 8px 0 !important; }
   html.pph #sec-faqs > .favpin { flex: none; }
   html:not(.pph) .board #sec-faqs > .favpin { margin-top: -150px; margin-bottom: 150px; }   /* (FAQs has 150px of padding on top: its star sits where every other section's does; the questions keep their place below the header) */
+  /* iPad sideways with the side bar hidden: the page is drawn bigger, so the rows close up a little and the whole list sits above the
+     bottom row (menu button, wordmark, Create Custom Flow) instead of its last question running under it (as with the bar open) */
+  html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] { margin-top: 40px !important; }
+  html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs button[aria-expanded] { padding: 20px 0 !important; }
   /* iPhone upright, Hourly comparison: the rate rows share out the tile's height */
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] { flex: 1; display: flex; flex-direction: column; }
