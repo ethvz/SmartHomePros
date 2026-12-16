@@ -450,6 +450,21 @@ Beta only (nav/editmode.js, nav/comments.js, `supabase/comments.sql`); off when 
 the `comments` switch), a list of open rows for admins/owners (no `shot`), `shp_comment_seen(ids)`, `shp_comment_del(id)` and
 `shp_comment_apply(id, body) -> edit_requests id`.
 
+## 13. Contacts > Corporate: admin edits and order, table `corp_contacts`
+
+Optional: without `ccList` / `ccSave` the sheet shows the built-in list (connect/contacts.json) and admin edits stay on the device.
+
+**`ccList()`.** Every row, `[{ id, data, ord, hidden, updated_at }]`, ordered by `ord`. A row is an admin's change on top of the built-in
+list: `id` is a built-in team's key (e.g. `1stop`) or `x-<random>` for a team an admin added; `data` is the team
+`{ n name, d what they help with, p keys to press after dialing, w website, c [call-only numbers, 10 digits], t [text-only numbers], e [emails], s main line }`;
+`ord` its place in the shared order; `hidden` true = removed. Everyone signed in reads it. Resolve with `null` when the backend can't be
+reached (the sheet keeps its last copy).
+
+**`ccSave(rows)`.** Upsert by `id` (`data`, `ord`, `hidden`); a drag sends every visible team with its new `ord`. Only people with `ccedit`
+(admins and owners by default; every sales rank off until an owner turns it on). Reject with a plain message otherwise.
+
+Favorites are per person and go through `prefGet` / `prefSet` key `cc_fav` (`{ t, ids: [team keys] }`, the newer `t` wins): nothing new.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
