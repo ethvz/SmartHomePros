@@ -1479,8 +1479,24 @@ def compatibility_grid_is_whole_and_clear_of_the_footer(page):
     """2026-12-14 (design sweep): Fast Pitch > Compatibility on the opened iPhone Duo held sideways (and on iPads beside the side bar)
     stretched its grid picture to cover a taller page, so both sides were cut off (Sky Control Panel, Xfinity), the grid sat flush
     against the side bar and All Products covered the Xfinity keypads. The picture must keep its shape (1376x964), sit wholly on
-    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards."""
-    pitch(page, 'compat', 4000)
+    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards.
+    2026-12-16: also with the side bar hidden on iPads (the rail-hidden photo rule outranked it and the grid ran under the Vivint
+    wordmark and All Products)."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        r = _compat_check(page)
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+def _pitch_via_home(page, where):
+    """open a Fast Pitch page from its home screen, so Back shows (side bar hidden: the pages step down under the show / Back row)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3000)
+    page.evaluate("w => { location.hash = '#go=' + w; }", where); page.wait_for_timeout(3500)
+
+
+def _compat_check(page):
+    _pitch_via_home(page, 'compat')
     page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
     return page.evaluate(r"""() => { const pg = document.getElementById('p-compat'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Compatibility picture';
         const r = im.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth;
@@ -1490,9 +1506,39 @@ def compatibility_grid_is_whole_and_clear_of_the_footer(page):
         const cardsBottom = r.top + 946 * r.height / 964;
         const pill = [...document.querySelectorAll('button, a, div')].find(e => /^\s*All Products\s*$/.test(e.textContent) && e.getBoundingClientRect().width > 40 && e.getBoundingClientRect().width < 300);
         if (pill && pill.getBoundingClientRect().top < cardsBottom - 1) return 'All Products sits on the panel grid';
+        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
+        if (lr && lr.width > 0 && lr.right > r.left && lr.top < cardsBottom - 1) return 'the Vivint wordmark sits on the panel grid';
         const h = pg.querySelector('.hot[data-cm="2gig"]').getBoundingClientRect(), x = r.left + 30 * r.width / 1376;
         if (Math.abs(h.left - x) > 3) return 'the tap spots are off their cards (2GIG at ' + Math.round(h.left) + ', card at ' + Math.round(x) + ')';
         return null; }""")
+
+
+@guard('ipad ipad-portrait')
+def comparison_and_agreement_end_above_the_footer_row(page):
+    """2026-12-16 (design sweep): with the side bar hidden, Fast Pitch > Comparison on an upright iPad ran its last row (App rating)
+    under the Vivint wordmark and All Products (12 rows of 104 on a shorter stage), and the Purchase & Service Agreement's document
+    on a landscape iPad ran its last signature line under All Products. The table must end above the footer row (bar shown and
+    hidden); the agreement's scroller must fade out above the footer row on landscape iPads."""
+    land = page.viewport_size['width'] > page.viewport_size['height']
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        side = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        _pitch_via_home(page, 'comparisons')
+        r = page.evaluate("""() => { const t = document.getElementById('cmpT'), p = document.getElementById('prodBtn'), l = document.getElementById('barlogo');
+            if (!t || !p) return 'no comparison table or All Products'; const b = t.getBoundingClientRect().bottom;
+            const tops = [p, l].filter(e => e && e.getBoundingClientRect().width > 0).map(e => e.getBoundingClientRect().top);
+            if (b > Math.min(...tops) - 2) return 'the comparison table ends at ' + Math.round(b) + ' px, under the footer row (' + Math.round(Math.min(...tops)) + ' px)';
+            return null; }""")
+        if r: return r + side
+        if not land: continue
+        _pitch_via_home(page, 'psa')
+        r = page.evaluate("""() => { const d = document.querySelector('#p-psa .psa-doc'), p = document.getElementById('prodBtn'); if (!d || !p) return 'no agreement scroller or All Products';
+            const cs = getComputedStyle(d), m = cs.webkitMaskImage || cs.maskImage || ''; if (!/gradient/.test(m)) return 'the agreement does not fade out above the footer row';
+            const r = d.getBoundingClientRect(), k = r.height / d.offsetHeight, end = r.bottom - 68 * k;
+            if (end > p.getBoundingClientRect().top + 2) return 'the agreement is still visible under All Products (fade ends at ' + Math.round(end) + ' px)';
+            return null; }""")
+        if r: return r + side
+    return None
 
 
 @guard('iphone-landscape')
@@ -1579,6 +1625,27 @@ def forum_topic_row_fades_where_it_has_more(page):
     page.evaluate("() => { document.querySelector('.fm-feed .fm-tp').scrollLeft = 9999; }"); page.wait_for_timeout(600)
     r = page.evaluate(q)
     if r[1] <= 0 or r[2] > 0: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
+    return None
+
+
+@guard('iphone')
+def calendar_event_chips_fade_where_they_have_more(page):
+    """2026-12-16 (design sweep): on an upright iPhone the Calendar Tool's running-now chips ("Fast Start: DTH to Dec 31",
+    "Fast Start: G...") were cut mid-word at the card's right edge with a hard line. The row must fade out softly at an end that
+    has more chips (right at first, left once scrolled to the end) and not where it has none, like the Forum's topic row."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(2500)
+    q = """() => { const t = document.querySelector('.wov .ongo'); if (!t || !t.offsetWidth) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--ogFL')) || 0, parseFloat(c.getPropertyValue('--ogFR')) || 0, /gradient/.test(m)]; }"""
+    r = page.evaluate(q)
+    if not r: return 'no event chip row in the Calendar Tool'
+    if r[0] <= 2: return 'the event chips fit on an iPhone (nothing to check: fewer running events this month?)'
+    if not r[3]: return 'the event chip row has no fade mask'
+    if r[1] > 0 or r[2] <= 0: return 'at the start the row should fade on the right only (left %s px, right %s px)' % (r[1], r[2])
+    page.evaluate("() => { document.querySelector('.wov .ongo').scrollLeft = 9999; }"); page.wait_for_timeout(600)
+    r = page.evaluate(q)
+    if r[1] <= 0 or r[2] > 0.5: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
     return None
 
 
@@ -1742,6 +1809,21 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
         h = at('hub', t)
         if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
         if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
+@guard('ipad-portrait')
+def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
+    """2026-12-16 nightly sweep: on the upright iPad the Smart Thermostat's and the other product pages' (Chime Extender...) Works With,
+    Videos and Smart Actions put their headline 150-450 px lower than Doorbell Camera Pro's; headlines sit in one spot per size on
+    every product. Their tabs pin to the top like the cameras and the Smart Hub (pitch/ipp/prodA.css #prScroll / #thScroll)."""
+    y = "() => { const e = [...document.querySelectorAll('.page.on .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"   # (the product page has no .otab: its tabs are one scroll)
+    at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
+    d = at('dbcp', 'act')
+    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'act'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
+        h = at(p, t)
+        if d is None or h is None: return 'the %s/%s headline was not found (Doorbell %s, here %s)' % (p, t, d, h)
+        if abs(d - h) > 6: return 'the %s/%s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (p, t, h, d)
+    return None
+
+
 @guard('ipad duo')
 def awards_list_fades_out_above_all_products(page):
     """2026-12-15 nightly sweep: on Fast Pitch's Awards page (landscape iPad) the All Products pill sat on top of the last visible
@@ -1789,6 +1871,27 @@ def ocp_sd_picture_stays_clear_of_the_format_switch(page):
       const fc = parseFloat(im.style.getPropertyValue('--fc')) || 0, top = b.top + fc * k;
       return top < s.bottom - 1 ? 'the picture shows from y=' + Math.round(top) + ', above the switch bottom y=' + Math.round(s.bottom) : null; }""")
     return r
+
+
+@guard('ipad-portrait')
+def ocp_sd_picture_clear_of_the_words_upright_ipad(page):
+    """2026-12-16 nightly sweep: on Outdoor Camera Pro > Highlights (24/7 Continuous Playback) at 820x1180 the microSD X-ray ran under
+    the "30 days*" caption and its "*45 days with the Premium Video plan" footnote. With the side bar shown and hidden, the picture
+    (its drawn part, contain-fitted) must start below the headline and caption block, and the card must sit above the phone."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        pitch(page, 'ocp/feat', 6000); page.evaluate("() => window.__hlFol && __hlFol()"); page.wait_for_timeout(600)
+        r = page.evaluate("""() => { const im = document.querySelector('#ocmCard>img[data-im="ocm/sd2"]'); if (!im || !im.offsetHeight || !im.naturalWidth) return 'no picture';
+          const ts = document.querySelector('#ocmList').closest('.otab'); let tb = 0;
+          for (const n of [ts.querySelector('.dbm-h'), ts.querySelector('.dbm-cap.on')]) { if (!n || !n.offsetWidth) continue; const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.height) tb = Math.max(tb, q.bottom); }
+          if (!tb) return 'no caption';
+          const b = im.getBoundingClientRect(), sc = Math.min(b.width / im.naturalWidth, b.height / im.naturalHeight), ch = im.naturalHeight * sc, top = b.top + (b.height - ch) / 2;
+          if (top < tb) return 'the picture starts at y=' + Math.round(top) + ', above the end of the words y=' + Math.round(tb);
+          const ph = document.getElementById('ocmPhone').getBoundingClientRect();
+          if (top + .54 * ch > ph.top) return 'the microSD card (to y=' + Math.round(top + .54 * ch) + ') runs behind the phone (top y=' + Math.round(ph.top) + ')';
+          return null; }""")
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
 
 
 @guard('duo')

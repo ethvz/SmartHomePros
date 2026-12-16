@@ -3219,7 +3219,7 @@ kits();
 const BR=['ADT','XFinity Home','SimpliSafe','Google Nest','Ring','Brinks'];
 const CR=[['24/7 security monitoring with 2-way talk through panel',[1,0,0,0,0,1]],['Cameras use light/sound to deter crime',[0,0,0,0,0,0]],['Doorbell detects and protects packages',[0,0,0,0,0,0]],['Professional installation from experts on staff',[1,1,1,0,0,1]],['Integrated lighting, locks, thermostats, and security sensors',[1,0,0,0,0,1]],['Touchscreen display to view camera feeds',[1,1,0,1,0,1]],['Car protection with disturbance alerts',[0,0,0,0,0,0]],['10 days of continuous video recording',[0,0,0,0,0,0]],['In-home professional support',[1,1,0,0,0,1]],['Products designed/developed in-house',[0,0,1,1,1,0]],['60 month interest-free financing',[1,0,0,0,0,0]]];
 const GC='<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="#18a66e" stroke-width="2.6"><path d="M2 8l6 6L20 2"/></svg>', WC=GC.replace('#18a66e','#fff'), XX='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#bfe6d3" stroke-width="1.6"><path d="M2 2l14 14M16 2L2 16"/></svg>';
-$('#cmpT').innerHTML=`<colgroup><col style="width:264px"><col style="width:208px">${BR.map(()=>'<col style="width:133px">').join('')}</colgroup><tr><th></th><th><img src="assets/logo.png?v=94" style="height:21px;filter:brightness(0);margin:auto" alt="vivint"></th>${BR.map(b=>`<th>${b}</th>`).join('')}</tr>`+
+$('#cmpT').style.setProperty('--cmpN',CR.length+1); $('#cmpT').innerHTML=`<colgroup><col style="width:264px"><col style="width:208px">${BR.map(()=>'<col style="width:133px">').join('')}</colgroup><tr><th></th><th><img src="assets/logo.png?v=94" style="height:21px;filter:brightness(0);margin:auto" alt="vivint"></th>${BR.map(b=>`<th>${b}</th>`).join('')}</tr>`+
  CR.map(([l,v])=>`<tr><td class="l">${l}</td><td class="v">${WC}</td>${v.map(x=>`<td class="c">${x?GC:XX}</td>`).join('')}</tr>`).join('')+
  `<tr class="rate"><td class="l">App rating</td><td class="v">4.6</td>${['4.8','4.4','4.8','4.7','4.5','4.6'].map(x=>`<td class="c">${x}</td>`).join('')}</tr>`;
 
@@ -7398,6 +7398,12 @@ html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) 
    at 1376x964, so it keeps that shape and moves with the page; stretched to cover a taller page (1032) it was cropped at both
    sides (Sky Control Panel, Xfinity cut off, no left margin beside the side bar, All Products over the Xfinity keypads) */
 html:not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page>img.full{top:0!important;height:964px!important;object-fit:fill}
+/* (and with the side bar hidden too: the every-page photo rule above for that case outranked it, so the grid ran 56 px lower, under the
+   Vivint wordmark and All Products; nightly design sweep 2026-12-16) */
+html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page:not(#p--)>img.full{top:0!important;height:964px!important;object-fit:fill}
+/* Purchase & Service Agreement, iPad landscape: the document scroller fades out above the footer row (like Awards and the Video library),
+   so its pages never sit under All Products (the last signature line did; nightly design sweep 2026-12-16) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-psa .psa-doc{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px));mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px))}
 /* the page name (eyebrow), side bar hidden: in the row, right of the Vivint wordmark (gtPlace) */
 html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #gTitle{translate:var(--gtx,0px) var(--gty,0px)}
 /* iPhone Duo, opened: the Tiles | 3D Home and category menus 40% bigger (the category menu about its middle, the format menu from its right edge) */
@@ -8233,11 +8239,14 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
       /* upright iPhone (Ethan 2026-12-13): a sideways phone fills the width, so a photo standing above it at the iPad's size ran over the
          headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home | PreView). Too tall for the room under the
          words, it shrinks about its own foot and the middle of its visible part, so it starts just below them, as the Doorbell's does. */
-      if(document.documentElement.classList.contains('pp')){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
+      /* upright iPad, the microSD X-ray only (nightly sweep 2026-12-16): at 820x1180 it ran under the 30 days* caption and its
+         *45 days footnote, so it shrinks the same way to start below them (the other photos keep their iPad spots there) */
+      if(document.documentElement.classList.contains('pp')||(document.documentElement.classList.contains('ipp')&&e[0]==='img[data-im="ocm/sd2"]')){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
         if(ts){ tx(ts.querySelector('.dbm-h')); var cp=ts.querySelector('.dbm-cap.on'); if(cp&&getComputedStyle(cp).display!=='none') tx(cp); }
         var nw=el.naturalWidth||0, nh=el.naturalHeight||0, sc=nw&&nh?Math.min(w/nw,h/nh):0, ch=sc?nh*sc:h, cy=y+(h-ch)/2, lim=tb+10;
         if(tb&&cy<tb-20&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
-          x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } }
+          if(!document.documentElement.classList.contains('pp')){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
+          else { x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } } }
       var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];
       if(e[0]==='#ocmSvw') s='html #stage #ocmSvw:not(#hlz0)';

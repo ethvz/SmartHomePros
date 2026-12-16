@@ -313,6 +313,11 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .cnav svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ongo { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 12px; padding: 0 var(--pad); scrollbar-width: none; }
 .ongo::-webkit-scrollbar { display: none; } .ongo:empty { display: none; }
+/* the running-now chips scroll sideways: the row fades out softly at an end that has more chips (and at the start once scrolled), never a
+   hard cut mid-word at the card's edge (design sweep 2026-12-16; like the Forum's topic row). --ogFL / --ogFR come from ogFade below */
+@property --ogFL { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ogFR { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.ongo { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ogFL), #000 calc(100% - var(--ogFR)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--ogFL), #000 calc(100% - var(--ogFR)), transparent 100%); transition: --ogFL .25s ease, --ogFR .25s ease; }
 .og { flex: none; height: 44px; padding: 0 14px 0 8px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #fff; white-space: nowrap; cursor: pointer; background: rgba(var(--c), .13); box-shadow: none; transition: transform .2s var(--ease), background .2s; }
 .og:active { transform: scale(.96); background: rgba(var(--c), .24); }
 .og i { width: 28px; height: 28px; border-radius: 50%; flex: none; background: rgb(var(--c)) center / cover; }
@@ -3166,6 +3171,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       var p = e.p != null ? POSTS[e.p] : null; if (p && !small(p)) p = null;
       return '<button class="og" data-e="' + e.i + '"' + cs(e) + '><i' + (p ? ' style="background-image:url(' + small(p) + ')"' : '') + '></i>' + esc(e.t) + ' <small>' + (e.s > r.b ? 'from ' + span(e.ss) : 'to ' + span(e.es)) + '</small></button>';
     }).join('');
+    ogFade();
     $$('button', seg).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === calV)); });
     thumb();
   }
@@ -3209,6 +3215,10 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   document.addEventListener('click', function (e) { if (Date.now() - evUp < 700) { evUp = 0; e.stopPropagation(); e.preventDefault(); } }, true);   /* (the click after that lift: not a second tap, and not on the card's backdrop) */
   calv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); calTap(e.target); } });
   $('.ongo').addEventListener('click', function (e) { var b = e.target.closest('[data-e]'); if (b) openEv(+b.dataset.e, b); });
+  /* (the chip row fades only at an end with more chips: see .ongo's mask) */
+  function ogFade() { var g = $('.ongo'); if (!g) return; var max = g.scrollWidth - g.clientWidth, l = g.scrollLeft > 2 ? '40px' : '0px', r = g.scrollLeft < max - 2 ? '40px' : '0px';
+    if (g.style.getPropertyValue('--ogFL') !== l) g.style.setProperty('--ogFL', l); if (g.style.getPropertyValue('--ogFR') !== r) g.style.setProperty('--ogFR', r); }
+  $('.ongo').addEventListener('scroll', ogFade, { passive: true }); if (window.ResizeObserver) new ResizeObserver(ogFade).observe($('.ongo'));
   addEventListener('resize', function () { clearTimeout(calRender._r); calRender._r = setTimeout(function () { calRender(0); }, 150); });
 
   /* event detail */
