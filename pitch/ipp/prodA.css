@@ -56,10 +56,11 @@ html.ipp :is(#prScroll,#hbScroll,#thScroll) .xw-go{right:var(--ipR)!important;le
 html.ipp :is(#prScroll,#hbScroll,#thScroll) .xw-foot:has(~.xw-go.on),html.ipp :is(#prScroll,#hbScroll,#thScroll) .xs:has(.xw-go.on) .xw-foot{max-width:480px}
 /* FAQs: title on top, the questions take the full width below it (the list already scrolls inside itself) */
 html.ipp :is(#prScroll,#hbScroll,#thScroll)>.xs[data-t=faq]>*{margin-top:0!important}
-/* Smart Hub: its Smart Actions / Works With / Videos (and FAQs) pin to the top like Outdoor Camera Pro and Doorbell Camera Pro,
-   eyebrow + headline at the same spot (status bar + 40 / + 68) instead of centred lower down the tall frame */
-html.ipp #hbScroll>.xs{--ipY:20px}
-html.ipp #hbScroll>.xs[data-t=faq]>*{margin-top:var(--ipY)!important}
+/* Smart Hub, Smart Thermostat and the other product pages (Chime Extender...): their Smart Actions / Works With / Videos (and FAQs)
+   pin to the top like Outdoor Camera Pro and Doorbell Camera Pro, eyebrow + headline at the same spot (status bar + 40 / + 68)
+   instead of centred lower down the tall frame (Smart Hub 2026-12-15; thermostat + product pages, nightly sweep 2026-12-16) */
+html.ipp :is(#prScroll,#hbScroll,#thScroll)>.xs{--ipY:20px}
+html.ipp :is(#prScroll,#hbScroll,#thScroll)>.xs[data-t=faq]>*{margin-top:var(--ipY)!important}
 html.ipp :is(#prScroll,#hbScroll,#thScroll) .xf-src{left:var(--ipL)!important;top:calc(var(--ipTop) + 192px)!important}
 html.ipp :is(#prScroll,#hbScroll,#thScroll) .xf-list{left:var(--ipL)!important;right:var(--ipR)!important;top:calc(var(--ipTop) + 250px)!important;bottom:calc(var(--ipBot) + 40px)!important}
 
