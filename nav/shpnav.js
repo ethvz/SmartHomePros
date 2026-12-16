@@ -2610,3 +2610,77 @@
     setTimeout(load, 1500); setInterval(load, 6000);
   })();
 })();
+
+/* Desktop hover (Ethan, Dec 16 2026: "on desktop, hover animations wherever possible: some enlarge, others add a drop shadow and raise
+   slightly, others show screen previews; subtle but refined"). Mouse only: (hover: hover) and (pointer: fine) and a mouse pointer, so
+   iPads, iPhones and the Duo never see it. What can be clicked gets one of three looks, picked from its shape:
+   - lift: big tiles and cards (an app tile, a product tile, a card): rise 4px with a deeper soft shadow and catch a little more light; nothing grows over its neighbours
+   - row: long thin rows in lists and menus: slide 3px to the right (they already light up on their own)
+   - grow: everything smaller (icon buttons, pills, tabs, the side bar's buttons, arrows, X): grows by the same few pixels on anything
+     (a small icon up to 8%, a wider pill less)
+   Screen previews are their own pieces (Fast Recruit's page and section menus). 180-220 ms in, a little faster out. It uses the separate
+   `scale` / `translate` properties and adds to the element's own shadow with the Web Animations API, so it never touches an element's
+   transform, transition or layout. An element already scaled or moved by its own code keeps that and the hover adds to it. Skipped: text fields, whole-page tap areas, reduced
+   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow" picks the look. */
+(function () {
+  try {
+    if (window.__shpHover) return; window.__shpHover = 1;
+    var mq = matchMedia('(hover: hover) and (pointer: fine)'), rm = matchMedia('(prefers-reduced-motion: reduce)');
+    var SEL = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="switch"], [data-go], [onclick], [tabindex="0"], .board .hot, summary, select, label[for], input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"]';
+    var on = [];   // what is hovered now, innermost first
+    var IN = 'cubic-bezier(.2,.8,.2,1)';
+    function stacked(el, r) { var p = el.previousElementSibling, n = el.nextElementSibling;
+      return [p, n].some(function (x) { if (!x || x.tagName !== el.tagName) return false; var q = x.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 40 && Math.abs(q.top - r.top) >= r.height * 0.8; }); }
+    function kind(el, r) {
+      var k = el.getAttribute('data-hover'); if (k) return k;
+      if (Math.min(r.width, r.height) >= 110) return 'lift';
+      if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
+      return 'grow';
+    }
+    function ok(el) {
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
+      if (el.__shph) return true;
+      var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+      if (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35) return false;   // (a whole-page tap area or a backdrop)
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+      try { if (el.getAnimations().some(function (a) { return a.playState === 'running'; })) return false; } catch (e) {}   // (already moving on its own: a pulse, a slide)
+      return true;
+    }
+    // (an element already sized or moved by its own code (Fast Recruit's Guide button is scaled to fit) keeps that and the hover adds to it)
+    function baseS(cs) { var v = (cs.scale || 'none').split(' '); return v[0] === 'none' ? [1, 1] : [parseFloat(v[0]) || 1, parseFloat(v[1] || v[0]) || 1]; }
+    function baseT(cs) { var v = (cs.translate || 'none').split(' '); return v[0] === 'none' ? ['0px', '0px'] : [v[0], v[1] || '0px']; }
+    function frames(el) {
+      var r = el.getBoundingClientRect(), k = kind(el, r), C = getComputedStyle(el), S = baseS(C), T = baseT(C);
+      var tr = function (dx, dy) { return 'calc(' + T[0] + ' + ' + dx + 'px) calc(' + T[1] + ' + ' + dy + 'px)'; };
+      if (k === 'lift') {   // (on these dark screens a shadow alone hardly shows: the tile also catches a little more light, as a raised surface does)
+        var cs = getComputedStyle(el), sh = cs.boxShadow, add = '0 22px 40px -14px rgba(0,0,0,.9), 0 6px 14px rgba(0,0,0,.45)', z = '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgba(0,0,0,0)';
+        var a0 = { translate: tr(0, 0), boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { translate: tr(0, -4), boxShadow: sh === 'none' ? add : sh + ', ' + add };
+        if (cs.filter === 'none') { a0.filter = 'brightness(1)'; a1.filter = 'brightness(1.09)'; }
+        return { d: 220, f: [a0, a1] }; }
+      if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
+      var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
+      return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
+    }
+    function grow(el) {
+      var a = el.__shph; if (a && a.__up) return;
+      if (a) { a.__up = true; a.updatePlaybackRate(1); a.reverse(); return; }   // (it was settling back: turn round from where it is)
+      var F = frames(el);
+      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return; }
+      a.__up = true; el.__shph = a;
+      a.onfinish = function () { if (!a.__up && el.__shph === a) { a.cancel(); el.__shph = null; } };
+    }
+    function settle(el) { var a = el.__shph; if (!a || !a.__up) return; a.__up = false; a.updatePlaybackRate(1.25); a.reverse(); }   // (out a little faster than in)
+    function chain(t) {   // the clickable thing under the pointer, and the one it sits in (a button inside a tile: both stay up)
+      var out = [], el = t && t.closest ? t.closest(SEL) : null;
+      while (el && out.length < 2) { if (ok(el)) out.push(el); el = el.parentElement && el.parentElement.closest(SEL); }
+      return out;
+    }
+    function set(list) { on.forEach(function (el) { if (list.indexOf(el) < 0) settle(el); }); list.forEach(grow); on = list; }
+    addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse' || !mq.matches || rm.matches) { if (on.length) set([]); return; } set(chain(e.target)); }, { capture: true, passive: true });
+    addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && !e.relatedTarget) set([]); }, { capture: true, passive: true });
+    document.addEventListener('mouseleave', function () { set([]); });
+    addEventListener('blur', function () { set([]); });
+    addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } }); on = []; });
+  } catch (e) {}
+})();
