@@ -893,6 +893,10 @@ html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
 }
 /* Permissions > Calendar > Add to calendar off: no subscribe button */
 html.shp-nocaladd .pz-sub-b { display: none !important; }
+/* first + last name side by side (sign-up, Account settings, the Add your last name card) */
+.pz-nm2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pz-nm2 .pz-fl { min-width: 0; }
+.pz-lnf .pz-note { margin: 0; }
 /* Recently deleted (Calendar's bin button; supabase/recently-deleted.sql): each deleted event with its days left and Restore */
 .pz-trl { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .pz-tri { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 8px 8px 12px; border-radius: 18px; background: rgba(255,255,255,.06); animation: pzTrIn .4s cubic-bezier(.2,.8,.2,1) both; }
