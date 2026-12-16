@@ -12,7 +12,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   /* Admin edits and order (Ethan 2026-12-16): BASE is the built-in list above; DEPTS becomes BASE with the changes admins saved
      (corp_contacts, kept on this device in shpd_cc) laid over it, in the order they set. CUST: teams whose details differ from the
      built-in ones (their Save card is made here, not the static file). FAV: this person's favorites (shpc_ccfav_<user>, user_prefs cc_fav). */
-  var BASE = DEPTS, BASEF = {}, CUST = {}, FAV = {}, ROWS = [];
+  var EYE1 = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', EYE0 = EYE1 + '<path d="M4 4l16 16"/>';
+  var BASE = DEPTS, ALLD = DEPTS, BASEF = {}, CUST = {}, FAV = {}, ROWS = [];
   BASE.forEach(function (d) { BASEF[d.f] = d; });
   var ALLC = false;   /* (true once admins changed anything: Save all's card is made here too) */
   try { ROWS = JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []; } catch (e) { ROWS = []; }
@@ -53,8 +54,9 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var tel = function (p) { return 'tel:+1' + p; }, sms = function (p) { return 'sms:+1' + p; }, ml = function (m) { return 'mailto:' + m; };
     /* data-f: the team's key (favorites, admin edits and order); the star is this person's favorite; the grip shows in admin Edit */
     var fv = !!FAV[d.f];
-    return '<article class="mc-c' + (d.s ? ' star' : '') + (fv ? ' fav' : '') + '" style="--i:' + Math.min(i, 14) + '" data-f="' + esc(d.f) + '" data-q="' + esc(q) + '" data-k="' + (d.c.length ? 'c' : '') + (d.t.length ? 't' : '') + (d.e.length ? 'e' : '') + '">' +
-      '<button class="mc-h" type="button" aria-expanded="false"><h3><span>' + esc(d.n) + '</span></h3>' + svg('chev') + '</button>' +
+    return '<article class="mc-c' + (d.s ? ' star' : '') + (fv ? ' fav' : '') + (d.x ? ' off' : '') + '" style="--i:' + Math.min(i, 14) + '" data-f="' + esc(d.f) + '" data-q="' + esc(q) + '" data-k="' + (d.c.length ? 'c' : '') + (d.t.length ? 't' : '') + (d.e.length ? 'e' : '') + '">' +
+      '<button class="mc-h" type="button" aria-expanded="false"><h3><span>' + esc(d.n) + '</span>' + (d.x ? '<em class="mc-hid">Hidden</em>' : '') + '</h3>' + svg('chev') + '</button>' +
+      '<button class="mc-eye" type="button" aria-pressed="' + !d.x + '" aria-label="' + esc((d.x ? 'Show ' + d.n + ' to everyone' : 'Hide ' + d.n + ' from everyone else')) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (d.x ? EYE0 : EYE1) + '</svg></button>' +
       '<button class="mc-fav" type="button" aria-pressed="' + fv + '" aria-label="' + esc((fv ? 'Remove ' + d.n + ' from favorites' : 'Add ' + d.n + ' to favorites')) + '">' + svg('star') + '</button>' +
       '<button class="mc-grip" type="button" tabindex="-1" aria-label="' + esc('Drag to move ' + d.n) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>' +
       /* what to contact them for, and the keys to press after dialing a shared number */
@@ -603,7 +605,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
      description and website, add a team or remove one. Saved for everyone in corp_contacts (SHPData.ccSave, supabase/corp-contacts.sql)
      on top of the built-in list, which stays the offline fallback. */
   function arr(a) { return Array.isArray(a) ? a.map(String).filter(Boolean) : []; }
-  function norm(x) { x = x || {}; return { n: String(x.n || '').trim(), d: String(x.d || ''), p: String(x.p || ''), w: String(x.w || ''), c: arr(x.c), t: arr(x.t), e: arr(x.e), s: x.s ? 1 : 0 }; }
+  function norm(x) { x = x || {}; return { n: String(x.n || '').trim(), d: String(x.d || ''), p: String(x.p || ''), w: String(x.w || ''), c: arr(x.c), t: arr(x.t), e: arr(x.e), s: x.s ? 1 : 0, x: x.x ? 1 : 0 }; }
   function sig(x) { return JSON.stringify(norm(x)); }
   function d10(p) { var d = String(p || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; }
   /* a vCard like tools/vcf.py writes, for teams an admin changed or added (the static files only know the built-in ones) */
@@ -638,11 +640,12 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
       d.f = b.f; d.i = i; out.push(d); });
     ROWS.forEach(function (r) { if (!r || !r.id || BASEF[r.id] || r.hidden) return; var d = norm(r.data); d.o = +r.ord || 0; d.f = r.id; d.i = 1e4; cust[r.id] = 1; out.push(d); });
     out.sort(function (a, b) { return a.o - b.o || a.i - b.i; });
-    DEPTS = out; CUST = cust; ALLC = ROWS.length > 0;
+    /* x: an admin hid the team from everyone else (Edit shows it dimmed with an eye; nobody else sees it, not even in Save all) */
+    ALLD = out; DEPTS = out.filter(function (d) { return !d.x; }); CUST = cust; ALLC = ROWS.length > 0;
     out.forEach(function (d) { if (cust[d.f]) VCF[d.f] = vcOf(d); });
     if (ALLC) VCF[ALL] = allCard();
   }
-  function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s }; }
+  function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s, x: n.x }; }
   function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden }; });
     ROWS = Object.keys(by).map(function (k) { return by[k]; }); }
 
@@ -664,7 +667,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   function corpRender(flip) {
     var op = gEl.querySelector('.mc-c.open'), opF = op && op.dataset.f, before = flip ? rects() : null;
     if (el.classList.contains('on') && Date.now() - openAt > 700) el.classList.add('mc-rest');   /* (no entry animation for a re-draw) */
-    var favs = cce ? [] : DEPTS.filter(function (d) { return FAV[d.f]; }), rest = cce ? DEPTS : DEPTS.filter(function (d) { return !FAV[d.f]; }), i = 0;
+    var favs = cce ? [] : DEPTS.filter(function (d) { return FAV[d.f]; }), rest = cce ? ALLD : DEPTS.filter(function (d) { return !FAV[d.f]; }), i = 0;
     var card = function (d) { return cardHtml(d, i++); };
     gEl.innerHTML = (favs.length ? '<h4 class="mc-gh mc-gf">' + svg('star') + 'Favorites</h4>' + favs.map(card).join('') + '<h4 class="mc-gh mc-ga">All teams</h4>' : '') + rest.map(card).join('') +
       (cce ? '<button class="mc-addt" type="button">' + svg('plus') + '<span>Add a team</span></button>' : '');
@@ -705,7 +708,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   edB.innerHTML = svg('pen') + '<span>Edit</span>'; edB.setAttribute('aria-label', 'Edit corporate contacts');
   $('.mc-top').insertBefore(edB, $('.mc-x'));
   var hint = document.createElement('p'); hint.className = 'mc-eh';
-  hint.innerHTML = '<i>' + svg('grip') + '</i><span>Drag a team by its dots to move it. Tap a team to edit it. Everyone sees these changes.</span>';
+  hint.innerHTML = '<i>' + svg('grip') + '</i><span>Drag a team by its dots to move it, tap the eye to hide it from everyone else, tap a team to edit it.</span>';
   $('.mc-hd').appendChild(hint);
   function canEdit() { var D = window.SHPData; return !!(D && D.ccEdit && D.ccEdit()); }
   function edOk() { var ok = canEdit(); el.classList.toggle('cce-ok', ok); if (cce && !ok) setCce(false); }
@@ -721,6 +724,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   gEl.addEventListener('click', function (e) {
     if (!cce) return;
     if (e.target.closest('.mc-addt')) { e.stopPropagation(); ccEdit(null); return; }
+    var ey = e.target.closest('.mc-eye'); if (ey) { e.stopPropagation(); e.preventDefault(); ccHide(ey.closest('.mc-c').dataset.f); return; }
     var c = e.target.closest('.mc-c'); if (!c) return;
     e.stopPropagation(); e.preventDefault(); if (e.target.closest('.mc-grip') || Date.now() - dragAt < 350) return;
     ccEdit(c.dataset.f);
@@ -763,12 +767,20 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   }
   gEl.addEventListener('pointerup', dragEnd); gEl.addEventListener('pointercancel', dragEnd); gEl.addEventListener('lostpointercapture', dragEnd);
   function saveOrder(ids) {
-    var D = window.SHPData, old = ROWS.slice(), by = {}; DEPTS.forEach(function (d) { by[d.f] = d; });
+    var D = window.SHPData, old = ROWS.slice(), by = {}; ALLD.forEach(function (d) { by[d.f] = d; });
     var rows = ids.filter(function (f) { return by[f]; }).map(function (f, i) { return { id: f, data: dataOf(by[f]), ord: i, hidden: false }; });
     rowsPut(rows); build();
     if (!D || !D.ccSave) { toast('Sign in to save the order'); return; }
     D.ccSave(rows).then(function () { toast('New order saved for everyone'); }, function (e) {
       ROWS = old; build(); corpRender(true); toast((e && e.message) || 'Couldn’t save the order. Try again.'); });
+  }
+
+  /* hide / show a team for everyone else (the eye on each card in Edit) */
+  function ccHide(f) {
+    var D = window.SHPData, d = ALLD.filter(function (x) { return x.f === f; })[0]; if (!d || !D || !D.ccSave) return;
+    var data = dataOf(d); data.x = d.x ? 0 : 1; var row = { id: f, data: data, ord: d.o, hidden: false }, old = ROWS.slice();
+    rowsPut([row]); build(); corpRender(false); toast(data.x ? 'Hidden from everyone else' : 'Showing to everyone');
+    D.ccSave([row]).then(null, function (e) { ROWS = old; build(); corpRender(false); toast((e && e.message) || 'Couldn’t save. Try again.'); });
   }
 
   /* ---- the team form (Edit > tap a team, or Add a team) ---- */
@@ -779,11 +791,14 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     '<label class="pc-fl"><span>After dialing, press</span><input name="p" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="For example 1, 3, 1"></label>' +
     '<div class="pc-fl"><span>Emails</span><div class="cc-ls cc-mails"></div><button class="cc-addl" type="button" data-add="mail">' + svg('plus') + '<span>Add an email</span></button></div>' +
     '<label class="pc-fl"><span>Website</span><input name="w" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Optional"></label>' +
+    '<button class="cc-vis" type="button" role="switch" aria-checked="true"><span><b>Show to everyone</b><small>Off: only admins see this team, in Edit</small></span><i></i></button>' +
     '<p class="pc-err" role="alert" hidden></p><button class="pc-del" type="button">' + svg('trash') + '<span>Remove team</span></button>',
     '<button class="pc-save" type="button">Save</button>');
   var CE = {}; ['n', 'd', 'p', 'w'].forEach(function (k) { CE[k] = ce.querySelector('[name="' + k + '"]'); });
   var nums = ce.querySelector('.cc-nums'), mails = ce.querySelector('.cc-mails'), ceSaveB = ce.querySelector('.pc-save'), ceDel = ce.querySelector('.pc-del');
-  var ceF = null, ceArm = 0, ceBusy = 0;
+  var ceF = null, ceArm = 0, ceBusy = 0, ceX = 0, ceVis = ce.querySelector('.cc-vis');
+  function visSet(x) { ceX = x ? 1 : 0; ceVis.setAttribute('aria-checked', String(!ceX)); }
+  ceVis.addEventListener('click', function () { visSet(!ceX); });
   function ceErr(m, focus) { var p = ce.querySelector('.pc-err'); p.textContent = m || ''; p.hidden = !m; if (focus) focus.focus(); return false; }
   function rmB(what) { return '<button class="cc-rm" type="button" aria-label="Remove this ' + what + '">' + svg('x') + '</button>'; }
   function addNum(v, t) {
@@ -804,11 +819,11 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var a = e.target.closest('.cc-addl'); if (a) { var n = a.dataset.add === 'num' ? addNum('', 'c') : addMail(''); n.querySelector('input').focus(); }
   });
   function ccEdit(f) {
-    var d = f ? DEPTS.filter(function (x) { return x.f === f; })[0] : null; ceF = d ? d.f : null;
+    var d = f ? ALLD.filter(function (x) { return x.f === f; })[0] : null; ceF = d ? d.f : null;
     CE.n.value = d ? d.n : ''; CE.d.value = d ? d.d : ''; CE.p.value = d ? d.p : ''; CE.w.value = d ? d.w : '';
     nums.innerHTML = ''; mails.innerHTML = '';
     if (d) { d.c.forEach(function (p) { addNum(showPh(p), 'c'); }); d.t.forEach(function (p) { addNum(showPh(p), 't'); }); d.e.forEach(function (m) { addMail(m); }); }
-    if (!nums.children.length) addNum('', 'c'); if (!mails.children.length) addMail('');
+    if (!nums.children.length) addNum('', 'c'); if (!mails.children.length) addMail(''); visSet(d ? d.x : 0);
     var ttl = d ? d.n : 'New team'; ce.querySelector('h2').textContent = ttl; ce.setAttribute('aria-label', ttl);
     ceDel.hidden = !d; ceArm = 0; ceDel.classList.remove('arm'); ceDel.querySelector('span').textContent = 'Remove team'; ceErr('');
     pcLay(ce);
@@ -830,9 +845,9 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (v.w && !/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(v.w)) return ceErr('That website doesn’t look right.', CE.w);
     if (!v.c.length && !v.t.length && !v.e.length && !v.w) return ceErr('Add a phone number, email or website.');
     if (!D || !D.ccSave || !canEdit()) return ceErr('Only admins can edit corporate contacts.');
-    var old = ceF ? DEPTS.filter(function (x) { return x.f === ceF; })[0] : null; v.s = old ? old.s : 0;
+    var old = ceF ? ALLD.filter(function (x) { return x.f === ceF; })[0] : null; v.s = old ? old.s : 0; v.x = ceX;
     if (old && sig(v) === sig(old)) { pcLay(null); return; }
-    var row = { id: ceF || 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: v, ord: old ? old.o : DEPTS.reduce(function (m, d) { return Math.max(m, d.o); }, -1) + 1, hidden: false };
+    var row = { id: ceF || 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: v, ord: old ? old.o : ALLD.reduce(function (m, d) { return Math.max(m, d.o); }, -1) + 1, hidden: false };
     ceBusySet(1, 'Saving…');
     D.ccSave([row]).then(function () {
       rowsPut([row]); build(); corpRender(true); pcLay(null); toast(old ? 'Saved for everyone' : 'Team added for everyone');
@@ -843,7 +858,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
     if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to remove it for everyone'; clearTimeout(b._t);
       b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; }, 3000); return; }
-    var old = DEPTS.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccSave) return;
+    var old = ALLD.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccSave) return;
     var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: true };
     ceBusySet(1); clearTimeout(b._t);
     D.ccSave([row]).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Removed for everyone'); },
