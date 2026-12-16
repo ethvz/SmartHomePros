@@ -1879,6 +1879,25 @@
     [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
     leave(landing(a), t);
   }
+  /* Desktop keys (Ethan, Dec 16 2026): from anywhere in the app, Control+P opens Fast Pitch, Control+D the Dashboard, Control+R Fast
+     Recruit (Control, not Command: Command+P / D / R print, bookmark and reload in the browser). The Dashboard's app tiles show the key
+     in their top left corner on desktop. The keys live in SHPKEYS only, so they are easy to change. A text field keeps its own keys
+     (Control+D deletes forward on a Mac); a Tool's card (its own frame) hands the key to the page around it. */
+  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit' };
+  window.__shpKeyGo = function (k) {
+    if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
+    if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
+    var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
+    var G = railGate(); if (G && G.apps && G.apps[k] === false) return; noteHere(); leave(landing(a));
+  };
+  addEventListener('keydown', function (e) {
+    if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+    var k = SHPKEYS[(e.key || '').toLowerCase()]; if (!k) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
+    window.__shpKeyGo(k);
+  }, true);
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
