@@ -66,6 +66,10 @@
     { g: 'Dashboard', k: 'comments', n: 'Feedback', d: 'Tap any spot and leave a comment. Managers and up to start', off: ['role:rep'] },
     { g: 'Dashboard', k: 'editmode', n: 'Send to Claude', d: 'Turn feedback into a change Claude makes. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
+    /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
+       description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:
+       shp_perm('ccedit', ranks) in supabase/corp-contacts.sql) */
+    { in: 'calls', k: 'ccedit', n: 'Edit corporate contacts', d: 'Admins and owners to start', off: RANKS.map(function (r) { return 'role:' + r; }) },
     { in: 'ann', k: 'annpost', n: 'Post announcements', off: ['role:rep'] },
     { in: 'forum', k: 'fmpost', n: 'Post and comment' },
     { in: 'forum', k: 'fmdel', n: 'Delete other people’s posts and comments', d: 'Everyone can delete their own', off: ['role:rep'] },
@@ -281,6 +285,10 @@
     post: function (a) { var l = get('ann2', []); a.id = 'a' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('ann2', l); return Promise.resolve(a); },
     annEdit: function (id, patch) { var l = get('ann2', []), a = l.filter(function (x) { return String(x.id) === String(id); })[0]; if (!a) return Promise.reject(err('That announcement is gone')); Object.assign(a, patch); put('ann2', l); return Promise.resolve(a); },
     annDel: function (id) { put('ann2', get('ann2', []).filter(function (x) { return String(x.id) !== String(id); })); return Promise.resolve(); },
+    /* Recently deleted (this device only without a server): t 'ann' | 'cal' | 'cc'; on = move there, else restore */
+    trash: function (t, id, on) { var k = { ann: 'ann2', cal: 'cal', cc: 'ccl' }[t], l = get(k, []), x = l.filter(function (r) { return String(r.id) === String(id); })[0];
+      if (!x && t === 'cc' && on) { x = { id: id, data: {}, ord: 0 }; l.push(x); }   /* (a built-in team nobody had changed yet) */
+      if (!x) return Promise.reject(err('That one is gone')); x.deleted_at = on ? new Date().toISOString() : null; if (t === 'cc') x.hidden = false; put(k, l); return Promise.resolve(String(id)); },
     socs: function () { return Promise.resolve(get('soc', [])); },
     socPost: function (a) { var l = get('soc', []); a.id = 's' + Date.now(); a.created_at = new Date().toISOString(); l.push(a); put('soc', l); return Promise.resolve(a); },
     socDel: function (id) { put('soc', get('soc', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
@@ -290,6 +298,11 @@
       if (o) { o.data = a.data; o.ord = a.ord; o.updated_at = new Date().toISOString(); } else { o = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sec: a.sec, kind: a.kind, data: a.data, ord: a.ord, updated_at: new Date().toISOString() }; l.push(o); }
       put('resl', l); return Promise.resolve(o); },
     resDel: function (id) { put('resl', get('resl', []).filter(function (x) { return x.id !== id; })); return Promise.resolve(); },
+    /* Contacts > Corporate edits (this device only without a server): [{ id, data, ord, hidden }] */
+    ccList: function () { return Promise.resolve(get('ccl', [])); },
+    ccSave: function (rows) { var l = get('ccl', []), by = {}; l.forEach(function (x) { by[x.id] = x; });
+      rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, deleted_at: by[r.id] ? by[r.id].deleted_at || null : null, updated_at: new Date().toISOString() }; });
+      put('ccl', Object.keys(by).map(function (k) { return by[k]; })); return Promise.resolve(); },
     cals: function () { return Promise.resolve(get('cal', [])); },
     /* permissions (this device only without a server): [{ feature, scope, allowed }] */
     perms: function () { return Promise.resolve(get('permrules', [])); },
@@ -502,6 +515,17 @@
       if (a.id) return SB.rest('resources?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', body: { data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Only admins can edit Resources'); return r[0]; }, miss);
       return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
     resDel: function (id) { return SB.rest('resources?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=representation' }).then(function (r) { if (Array.isArray(r) && !r.length) throw err('Only admins can edit Resources'); }); },
+    /* Contacts > Corporate (corp_contacts, supabase/corp-contacts.sql): everyone signed in reads, ccedit (admins and owners) writes.
+       null = no table yet or no connection (the sheet keeps this device's last copy, then the built-in list) */
+    ccList: function () { var q = function (c) { return SB.rest('corp_contacts?select=id,data,ord,hidden,updated_at' + c + '&order=ord.asc&limit=1000').then(function (r) { return r || []; }); };
+      return q(',deleted_at').then(null, function () { return q('').then(null, function () { return null; }); }); },   /* (before recently-deleted.sql: no deleted_at yet) */
+    /* Recently deleted (supabase/recently-deleted.sql): rpc shp_trash moves a row there (on) or back; null = not allowed */
+    trash: function (t, id, on) { return SB.rest('rpc/shp_trash', { method: 'POST', body: { p_t: t, p_id: String(id), p_on: !!on } }).then(function (r) { if (r == null) throw err(on ? 'You can’t delete that one' : 'You can’t restore that one'); return r; },
+      function (e) { if (/shp_trash|PGRST202|404/i.test(e.message)) throw err('Recently deleted needs the latest database update (recently-deleted.sql).'); throw e; }); },
+    ccSave: function (rows) { return SB.rest('corp_contacts?on_conflict=id', { method: 'POST', body: rows.map(function (r) { return { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden }; }), prefer: 'resolution=merge-duplicates,return=representation' })
+      .then(function (r) { if (!r || r.length !== rows.length) throw err('Only admins can edit corporate contacts'); return r; }, function (e) {
+        if (/corp_contacts|relation|404|PGRST205/i.test(e.message)) throw err('Editing contacts needs the latest database update (corp-contacts.sql).');
+        if (/row-level|42501|permission|403/i.test(e.message)) throw err('Only admins can edit corporate contacts'); throw e; }); },
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
        null = the table is not there yet (keep what this device has) */
@@ -576,7 +600,7 @@
   /* View as a person (Admin > People, Ethan 2026-12-15): while an admin or owner looks at the app as someone else, it is look only.
      Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
      nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
-  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, permSet: 1,
+  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
     calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
     fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, newPassword: 1, verify: 1, resend: 1, reset: 1, events: 2, socShare: 2 };
   function viewing() { return !!(me && me.viewUser); }
@@ -855,7 +879,7 @@
     announcements: function () {
       return Promise.all([B().anns(), rows()]).then(function (r) {
         var read = get('read_' + me.id, {}), l = r[1], lv = ROLES[me.role].lv;
-        return (r[0] || []).filter(function (a) { return (B0() !== LOCAL && !viewing()) || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team); })
+        return (r[0] || []).filter(function (a) { return !a.deleted_at && ((B0() !== LOCAL && !viewing()) || lv >= 2 || a.author === me.id || a.aud === 'all' || (a.aud === 'team' ? under(l, a.author).some(function (p) { return p.id === me.id; }) : a.division === me.team)); })
           .map(function (a) { var f = a.author === me.id ? me : byId(l, a.author), co = a.aud === 'all';
             /* sent to Everyone: a company-wide announcement, from Smart Home Pros, never a person's name (Ethan 2026-12-12). by = the real author */
             return { id: a.id, from: co ? 'smarthomepros' : a.author, by: a.author, fromName: co || !f ? 'Smart Home Pros' : f.n, fromRole: co || !f ? '' : f.roleName, aud: a.aud, audName: audName(a, f), t: Date.parse(a.created_at), urgent: !!a.urgent, title: a.title, body: a.body, files: Array.isArray(a.files) ? a.files : [], read: !!read[a.id] || a.author === me.id }; })
@@ -873,7 +897,16 @@
     },
     /* admins and up edit (title, words, urgent) and remove any announcement */
     editAnn: function (id, a) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can edit announcements')); return B().annEdit(id, { title: a.title, body: a.body, urgent: !!a.urgent }); },
-    removeAnn: function (id) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can remove announcements')); return B().annDel(id); },
+    removeAnn: function (id) { if (ROLES[me.role].lv < 2) return Promise.reject(err('Only admins can remove announcements')); return B().trash('ann', id, true); },
+    /* Recently deleted (supabase/recently-deleted.sql): what was removed in the last 30 days, for the people who may restore it.
+       t: 'ann' | 'cal' | 'cc'. trashed() is when a removed row went (its deleted_at, or for a hides row its created_at), in ms */
+    TRASH_DAYS: 30,
+    trashLeft: function (at) { return Math.max(0, Math.ceil((at + 30 * 864e5 - Date.now()) / 864e5)); },
+    trash: function (t, id, on) { return B().trash(t, id, on).then(function (r) { D.track((on ? 'trash-' : 'restore-') + t); return r; }); },
+    annTrash: function () {
+      if (!me || ROLES[me.role].lv < 2) return Promise.resolve([]);
+      return B().anns().then(function (l) { return (l || []).filter(function (a) { return a.deleted_at && D.trashLeft(Date.parse(a.deleted_at)) > 0; })
+        .map(function (a) { return { id: a.id, title: a.title, files: Array.isArray(a.files) ? a.files : [], at: Date.parse(a.deleted_at) }; }).sort(function (a, b) { return b.at - a.at; }); }); },
     /* social media library: what admins added (the starter content is in shp-poc.js). lib: 'recruit' | 'sell' */
     social: function () {
       return B().socs().then(function (l) { return (l || []).map(function (a) { return { id: a.id, lib: a.lib, cap: a.caption || '', files: Array.isArray(a.files) ? a.files : [], t: Date.parse(a.created_at), mine: a.author === me.id }; })
@@ -896,18 +929,37 @@
     resSave: function (a) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resSave) b = LOCAL;
       return b.resSave(a).then(function (r) { D.track('res-' + (a.id ? 'edit' : 'add')); return r; }); },
     resDel: function (id) { if (!D.resEdit()) return Promise.reject(err('Only admins can edit Resources')); var b = B(); if (!b.resDel) b = LOCAL; return b.resDel(id); },
+    /* Contacts > Corporate (connect/contacts.js): the changes admins made to the built-in list, as rows { id, data, ord, hidden }.
+       The last list read is kept on this device (shpd_cc), so the sheet opens offline with them. ccEdit: who may edit (ccedit) */
+    ccCached: function () { return get('cc', null); },
+    corpContacts: function () { var b = B(); if (!b.ccList) b = LOCAL; if (!me) return Promise.resolve(get('cc', null));
+      return b.ccList().then(function (l) { if (l == null) return get('cc', null); l = l.map(function (x) { return { id: x.id, data: x.data || {}, ord: +x.ord || 0, hidden: !!x.hidden, del: x.deleted_at ? Date.parse(x.deleted_at) : 0 }; }); put('cc', l); return l; }, function () { return get('cc', null); }); },
+    ccEdit: function () { return !!me && D.can('ccedit'); },   /* (applyPerms: off for every rank until an owner turns it on; admins and owners on) */
+    ccSave: function (rows) { if (!D.ccEdit()) return Promise.reject(err('Only admins can edit corporate contacts')); var b = B(); if (!b.ccSave) b = LOCAL;
+      return b.ccSave(rows).then(function (r) { var l = get('cc', null) || [], by = {}; l.forEach(function (x) { by[x.id] = x; });
+        rows.forEach(function (x) { by[x.id] = { id: x.id, data: x.data, ord: x.ord, hidden: !!x.hidden, del: by[x.id] ? by[x.id].del || 0 : 0 }; }); put('cc', Object.keys(by).map(function (k) { return by[k]; }));
+        D.track('cc-edit'); return r; }); },
+    /* remove a team (to Recently deleted, 30 days) or restore it. row { id, data, ord }: a built-in team nobody changed yet gets its row first */
+    ccTrash: function (row, on) { if (!D.ccEdit()) return Promise.reject(err('Only admins can edit corporate contacts'));
+      var c = get('cc', null) || [], has = c.some(function (x) { return x.id === row.id; });
+      return (on && !has ? D.ccSave([{ id: row.id, data: row.data, ord: row.ord, hidden: false }]) : Promise.resolve()).then(function () { return D.trash('cc', row.id, on); }).then(function (r) {
+        var l = get('cc', null) || []; l.forEach(function (x) { if (x.id === row.id) { x.del = on ? Date.now() : 0; x.hidden = false; } }); put('cc', l); return r; }); },
     upload: function (f) { return B().upload(f); },
     /* calendar: events admins add (everyone, or chosen divisions) and built-in events they removed.
        { events: [{ id, t, k, s, e, divs, audName }], hides: [built-in keys] } */
     calendar: function () {
       return Promise.all([B().cals(), rows().then(null, function () { return []; })]).then(function (r) { var l = r[0], pl = r[1], lv = ROLES[me.role].lv, ev = [], hides = [];
-        (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides); return; }
+        var trash = [], gone = [];
+        (l || []).forEach(function (x) { if (x.hides) { hides.push(x.hides);
+            /* a removed built-in (not an edit's stand-in, title '~edit'; not an archived announcement): Recently deleted, admins only */
+            var at = Date.parse(x.created_at); if (lv >= 2 && !x.title && /^(annr|b):/.test(x.hides) && D.trashLeft(at) > 0) gone.push({ id: x.id, key: x.hides, at: at }); return; }
+          if (x.deleted_at) { var da = Date.parse(x.deleted_at); if ((lv >= 2 || (x.org && x.author === me.id)) && D.trashLeft(da) > 0) trash.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, at: da }); return; }
           var dv = Array.isArray(x.divs) ? x.divs : [], org = x.org || null, mine = !!org && org === me.id;
           if ((B0() === LOCAL || viewing()) && lv < 2 && (org ? !mine && !under(pl, org).some(function (p) { return p.id === me.id; }) : dv.length && dv.indexOf(me.team) < 0)) return;
           /* ed: may I edit or remove it? admins and up any event; a leader the ones they added for their organization */
           ev.push({ id: x.id, t: x.title, k: x.kind || 'event', s: x.s, e: x.e || x.s, tm: x.st || null, te: x.st && x.et || null, divs: dv, org: org, ed: lv >= 2 || mine,
             audName: org ? orgName(byId(pl, org), mine) : dv.length ? dv.map(function (d) { return DIVS[d] || d; }).join(', ') : 'Everyone' }); });
-        return { events: ev, hides: hides }; });
+        return { events: ev, hides: hides, trash: trash, gone: gone }; });
     },
     calAdd: function (a) {
       /* a.org: for my organization only (leaders: the only choice; admins and up: one of them) */
@@ -921,7 +973,8 @@
     /* remove: an added event goes; a built-in one is hidden for everyone */
     calRemove: function (o) {
       if (ROLES[me.role].lv < 2 && !(o.id != null && o.org && o.org === me.id)) return Promise.reject(err('Only admins can change the calendar'));
-      return o.id != null ? B().calDel(o.id) : B().calPost({ author: me.id, title: '', hides: String(o.key).slice(0, 200), divs: [] });
+      /* o.edit: the old copy of an edited event goes for good; a real removal goes to Recently deleted (30 days) */
+      return o.id != null ? (o.edit ? B().calDel(o.id) : B().trash('cal', o.id, true)) : B().calPost({ author: me.id, title: o.edit ? '~edit' : '', hides: String(o.key).slice(0, 200), divs: [] });
     },
     /* "Add to my calendar": this person's private feed key (null without a server or before the database update) */
     calKey: function () { return me && B().calKey ? B().calKey() : Promise.resolve(null); },

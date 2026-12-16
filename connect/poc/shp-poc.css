@@ -893,7 +893,31 @@ html.lt .pz-mp > svg { stroke: rgba(14,18,22,.4); }
 }
 /* Permissions > Calendar > Add to calendar off: no subscribe button */
 html.shp-nocaladd .pz-sub-b { display: none !important; }
+<<<<<<< HEAD
 /* first + last name side by side (sign-up, Account settings, the Add your last name card) */
 .pz-nm2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pz-nm2 .pz-fl { min-width: 0; }
 .pz-lnf .pz-note { margin: 0; }
+=======
+/* Recently deleted (Calendar's bin button; supabase/recently-deleted.sql): each deleted event with its days left and Restore */
+.pz-trl { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.pz-tri { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 8px 8px 12px; border-radius: 18px; background: rgba(255,255,255,.06); animation: pzTrIn .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pzTrIn { from { opacity: 0; transform: translateY(8px); } }
+.pz-tric { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; color: rgba(255,255,255,.5); background: rgba(255,255,255,.07); }
+.pz-tric svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-trt { text-align: left; align-items: flex-start; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pz-trt b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-trt small { font-size: 13.5px; color: rgba(255,255,255,.5); }
+.pz-trr { height: 44px; flex: none; padding: 0 16px 0 13px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: rgb(var(--g)); background: rgba(var(--g), .14); box-shadow: none; cursor: pointer; transition: transform .15s, background .2s; }
+.pz-trr svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pz-trr:active { transform: scale(.95); background: rgba(var(--g), .26); } .pz-trr:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .pz-tri { animation: none; } }
+html.lt .pz-tri { background: rgba(14,18,22,.05); } html.lt .pz-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
+html.lt .pz-trt small { color: rgba(14,18,22,.55); } html.lt .pz-trr { color: rgb(0,130,100); }
+.pz-trb { display: none; margin-top: 14px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 22px; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); box-shadow: none; cursor: pointer; transition: transform .2s var(--ease); }
+html.shp-caltr .wov .pz-trb { display: inline-flex; }
+.pz-trb:active { transform: scale(.95); }
+.pz-trb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.lt .pz-trb { color: rgba(14,18,22,.8); background: rgba(14,18,22,.06); }
+.wov .wx > .pz-trb { order: 99; }
+>>>>>>> origin/main
