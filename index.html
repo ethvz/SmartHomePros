@@ -233,7 +233,8 @@ html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px);
 /* desktop only (a mouse): the tile's keyboard shortcut in its top left corner (nav/shpnav.js SHPKEYS; Ethan 2026-12-16) */
 .card .kb { position: absolute; z-index: 2; top: clamp(14px, 2.2vmin, 22px); left: clamp(14px, 2.2vmin, 22px); height: 26px; padding: 0 9px; border-radius: 8px; display: none; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.92); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .card .kb { display: inline-flex; } }
-@media (hover: hover) { .card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 40px 70px -30px rgba(0,0,0,.95); } .card:hover .ph { transform: scale(1.08); } }
+/* with a mouse the whole tile grows a little as one piece (nav/shpnav.js hover, Ethan 2026-12-16), with a soft shadow; nothing inside moves on its own */
+@media (hover: hover) and (pointer: fine) { .card { --shp-hover: grow; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
 .card:active { transform: scale(.975); transition-duration: .12s; }
 .card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* Pulse + Conveyour: drawn art instead of photos */
@@ -1407,7 +1408,7 @@ html.lt .card:focus-visible .go svg, html.lt .card:active .go svg { stroke: #000
 html.lt .card .last, html.lt .card .tag { color: rgba(255,255,255,.9); background: rgba(0,0,0,.45); box-shadow: none; }
 html.lt .card.pitch .last i { background: rgb(var(--g)); }
 html.lt .card.recruit .last i { background: rgb(var(--y)); }
-@media (hover: hover) { html.lt .card:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 40px 70px -30px rgba(0,0,0,.95); } }
+@media (hover: hover) and (pointer: fine) { html.lt .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
 html.lt .card:focus-visible { outline: 2px solid #fff; }
 html.lt .card.mini { background: #101418; }
 html.lt .card.pulse .art { background: radial-gradient(90% 70% at 70% 30%, rgba(var(--pk), .26), transparent 70%); }
@@ -2212,7 +2213,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=25b59041">
+<link rel="stylesheet" href="nav/shpnav.css?v=602b4e18">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=43">
 </head>
 <body>
@@ -3688,7 +3689,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=25b59041" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=602b4e18" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
