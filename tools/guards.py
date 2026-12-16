@@ -35,6 +35,23 @@ def pitch(page, where, wait=2500):
 
 # ---- guards -------------------------------------------------------------------------------------------------------------------
 
+@guard('ipad ipad-portrait iphone')
+def about_nrg_tile_opens_the_nrg_page(page):
+    """2026-12-16: Fast Pitch > About's NRG tile ("Backed by NRG") did nothing when tapped: it had no link and ignored taps, so the
+    NRG page could only be found in the menu. Every About tile must take taps and go somewhere, and the NRG tile must open NRG."""
+    pitch(page, 'about', 3500)
+    bad = page.evaluate("""() => [...document.querySelectorAll('#p-about .ab')].filter(t => { const r = t.getBoundingClientRect();
+      const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t.dataset.go || !(e && t.contains(e)); })
+      .map(t => (t.textContent || '').trim().slice(0, 30) || t.className)""")
+    if bad: return 'About tiles that do nothing when tapped: ' + ', '.join(bad)
+    r = page.evaluate("() => { const t = document.querySelector('#p-about .nrgt'); if (!t) return null; const b = t.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }")
+    if not r: return 'no NRG tile on About'
+    page.mouse.click(r[0], r[1]); page.wait_for_timeout(1500)
+    if not page.evaluate("() => { const p = document.getElementById('p-nrg'); return !!(p && p.classList.contains('on')); }"):
+        return 'tapping the NRG tile on About did not open the NRG page'
+    return None
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
