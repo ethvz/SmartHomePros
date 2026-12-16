@@ -1595,33 +1595,29 @@
       if (b) { closeSheet(s); fin(b.dataset.bt === 'fb'); } else if (e.target.closest('.x') || e.target.classList.contains('scrim')) fin(false); });
     var esc0 = function (e) { if (e.key === 'Escape' && !done) { fin(false); removeEventListener('keydown', esc0); } }; addEventListener('keydown', esc0);
   }
-  /* ---------- last name missing (accounts made before both names were required, Ethan 2026-12-16): one small card, the boxes filled
-     from the Vivint email when it fits (shp-data.js nameGuess), so most people just tap Save. "Not now" or the X: asked again the next
-     day (shpc_lnask, this device), never in the way of the app. Not while viewing as someone, nor inside a host's single sign-on. ---------- */
-  function needName() { return ME && ME.id && !ME.viewUser && !ME.viewAs && !D.sso && !D.nameParts(ME.n).l; }
+  /* ---------- last name missing (accounts made before both names were required). Ethan 2026-12-16: blocked until they add it. One card that
+     can't be closed (like Switch to your Vivint email), the boxes filled from the Vivint email when it fits (shp-data.js nameGuess), so most
+     people just tap Save; Sign out is the only other way. Fast Pitch and Fast Recruit send them back here (shp_gate.nm, nav/shpnav.js).
+     Not while viewing as someone, nor inside a host's single sign-on. ---------- */
+  function needName() { return ME && ME.id && !ME.viewUser && !D.sso && !D.nameParts(ME.n).l; }
   function maybeName(then) {
-    var day = new Date().toDateString();
-    if (!needName() || ls('shpc_lnask') === day) return then && then();
-    setTimeout(function () {
-      if ($('.pz-sh.on') || !needName()) return then && then();
-      var np = D.nameParts(ME.n), ng = D.nameGuess(ME.n, ME.email) || { f: np.f, l: '' };
-      var s = sheet('Add your last name', '<form class="pz-a2 pz-lnf" novalidate><p class="pz-note">Your full name helps your team find you.</p>' + nameFields() +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save</button><button type="button" class="pz-lnk" data-ln="later">Not now</button></form>', 'sm lname');
-      var f = $('form', s), done = 0, fin = function () { if (done) return; done = 1; removeEventListener('keydown', esc0); if (then) setTimeout(then, 500); };
-      f.elements.first.value = ng.f; f.elements.last.value = ng.l;
-      var later = function () { ls('shpc_lnask', day); D.track('lname:later'); fin(); };
-      var esc0 = function (e) { if (e.key === 'Escape') later(); }; addEventListener('keydown', esc0);
-      s.addEventListener('click', function (e) { if (e.target.closest('[data-ln="later"]')) { closeSheet(s); later(); } else if (e.target.closest('.x') || e.target.classList.contains('scrim')) later(); });
-      f.addEventListener('input', function () { var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
-      f.addEventListener('submit', function (e) {
-        e.preventDefault(); var b = $('.pz-go2', f), er = $('.pz-err', f); if (b.getAttribute('aria-busy')) return;
-        var bad = function (m) { b.textContent = 'Save'; b.removeAttribute('aria-busy'); er.textContent = m; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
-        var m = D.nameCheck(f.elements.first.value, f.elements.last.value); if (m) { bad(m); return; }
-        b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
-        D.setNamePhone('name', D.joinName(f.elements.first.value, f.elements.last.value)).then(function (r) { if (r && r.id) ME = r; cacheMe(); paintWho(); D.track('lname:save'); closeSheet(s); toast('Name saved'); fin(); },
-          function (x) { bad(x.message || 'Couldn’t save your name. Try again.'); });
-      });
-    }, 700);
+    if (!needName()) return then && then();
+    if ($('.pz-sh.lname')) return;
+    var np = D.nameParts(ME.n), ng = D.nameGuess(ME.n, ME.email) || { f: np.f, l: '' };
+    var s = sheet('Add your last name', '<form class="pz-a2 pz-lnf" novalidate><p class="pz-note">Add your last name to keep using Smart Home Pros.</p>' + nameFields() +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save</button><button type="button" class="pz-mustout">Sign out</button></form>', 'sm lname pz-must');
+    var f = $('form', s);
+    f.elements.first.value = ng.f; f.elements.last.value = ng.l;
+    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
+    f.addEventListener('input', function () { var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('.pz-go2', f), er = $('.pz-err', f); if (b.getAttribute('aria-busy')) return;
+      var bad = function (m) { b.textContent = 'Save'; b.removeAttribute('aria-busy'); er.textContent = m; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
+      var m = D.nameCheck(f.elements.first.value, f.elements.last.value); if (m) { bad(m); return; }
+      b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
+      D.setNamePhone('name', D.joinName(f.elements.first.value, f.elements.last.value)).then(function (r) { if (r && r.id) ME = r; cacheMe(); paintWho(); D.track('lname:save'); closeSheet(s); toast('Name saved'); if (then) setTimeout(then, 500); },
+        function (x) { bad(x.message || 'Couldn’t save your name. Try again.'); });
+    });
   }
   function maybeBeta(then) {
     if (!betaOn() || !ME || !ME.id || ls('shpc_betaok') === String(ME.id)) return then && then();
@@ -2191,11 +2187,12 @@
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
     /* just signed in and the Dashboard is off for this person: on to their app */
-    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
+    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false && !needName()) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
+    else if (needName() && !ME.viewUser) setTimeout(maybeName, 700);   /* (blocked until they add a last name: the card can't be closed) */
     /* back from View as a person (the pill, nav/shpnav.js): Admin > People again, on that person */
     var vub = null; try { vub = sessionStorage.getItem('shp_vuback'); sessionStorage.removeItem('shp_vuback'); } catch (e) {}
     if (vub && lv() >= 1) setTimeout(function () { adminPage(vub); }, 450);
@@ -2205,7 +2202,7 @@
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (ME.viewUser) { /* (viewing as someone: none of the first-time offers, which would also mark them seen) */ } else if (D.mustSwitch()) maybeHomeScreen(); else maybeName(function () { maybeBeta(maybeHomeScreen); });
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (ME.viewUser) { /* (viewing as someone: none of the first-time offers, which would also mark them seen) */ } else if (D.mustSwitch()) maybeHomeScreen(); else if (needName()) { /* (the name card first; the welcome offers wait for the next open) */ } else maybeBeta(maybeHomeScreen);
     if (ME.viewUser) { /* (no push offer either) */ } else if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();

@@ -685,7 +685,7 @@
      turned off for the person: back to the SHP page, which shows sign-in or says the app is off. */
   if (APP === 'pitch' || APP === 'recruit') {
     try { var G = JSON.parse(localStorage.getItem('shp_gate') || 'null');
-      if (!G || !G.u || G.off || G.bad || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
+      if (!G || !G.u || G.off || G.bad || G.nm || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
   }
   /* the Dashboard turned off for this person (Admin > People > Apps): no way to it from the apps; their app's own home instead */
   var NODASH = false; try { var G1 = JSON.parse(localStorage.getItem('shp_gate') || 'null'); NODASH = !!(G1 && G1.u && G1.apps && G1.apps.home === false && APP !== 'home'); } catch (e) {}

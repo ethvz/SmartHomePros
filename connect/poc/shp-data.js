@@ -613,6 +613,8 @@
   /* ---------- session ---------- */
   var me = null, ROWS = null;
   var RAW = null;   /* (the stored row behind me: a role or division preview re-reads it at once, so shp_gate is right before the page reloads) */
+  /* no last name saved (Ethan, 2026-12-16: blocked until they add it): the apps send them to the Dashboard's name card (shp_gate.nm) */
+  function needLast() { return !!(me && !me.viewUser && !(EXT && EXT.sso) && !nameParts(me.n).l); }
   function setMe(r) { if (!me || !r || (me.realId || me.id) !== r.id) ROWS = null; RAW = r; me = applyPerms(imp(norm(r))); gate(); return me; }
   /* View as a person: { u: the admin's own id, p: that person's row as Admin > People had it } (this device only). Only an admin or
      owner, by the role the server gave them, and never as an owner, as themselves, or (for an admin) as another admin. Anything else
@@ -629,7 +631,7 @@
   function edReal() { var rr = me && (me.viewUser ? me.realPw : me.realRole); if (!me || (!me.viewAs && !me.viewDiv && !me.viewUser) || !POWERS[rr]) return undefined;
     var R = get('perms', null) || {}, u = R['editmode|user:' + (me.realId || me.id)];
     if (rr === 'owner') return 1; if (typeof u === 'boolean') return u ? 1 : undefined; return permOn(R, 'editmode', 'role:admin') ? 1 : undefined; }
-  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined, ed: edReal() } : { u: null })); } catch (e) {}
+  function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), nm: needLast() || undefined, vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined, ed: edReal() } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
