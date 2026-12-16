@@ -1791,6 +1791,27 @@ def ocp_sd_picture_stays_clear_of_the_format_switch(page):
     return r
 
 
+@guard('ipad-portrait')
+def ocp_sd_picture_clear_of_the_words_upright_ipad(page):
+    """2026-12-16 nightly sweep: on Outdoor Camera Pro > Highlights (24/7 Continuous Playback) at 820x1180 the microSD X-ray ran under
+    the "30 days*" caption and its "*45 days with the Premium Video plan" footnote. With the side bar shown and hidden, the picture
+    (its drawn part, contain-fitted) must start below the headline and caption block, and the card must sit above the phone."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        pitch(page, 'ocp/feat', 6000); page.evaluate("() => window.__hlFol && __hlFol()"); page.wait_for_timeout(600)
+        r = page.evaluate("""() => { const im = document.querySelector('#ocmCard>img[data-im="ocm/sd2"]'); if (!im || !im.offsetHeight || !im.naturalWidth) return 'no picture';
+          const ts = document.querySelector('#ocmList').closest('.otab'); let tb = 0;
+          for (const n of [ts.querySelector('.dbm-h'), ts.querySelector('.dbm-cap.on')]) { if (!n || !n.offsetWidth) continue; const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.height) tb = Math.max(tb, q.bottom); }
+          if (!tb) return 'no caption';
+          const b = im.getBoundingClientRect(), sc = Math.min(b.width / im.naturalWidth, b.height / im.naturalHeight), ch = im.naturalHeight * sc, top = b.top + (b.height - ch) / 2;
+          if (top < tb) return 'the picture starts at y=' + Math.round(top) + ', above the end of the words y=' + Math.round(tb);
+          const ph = document.getElementById('ocmPhone').getBoundingClientRect();
+          if (top + .54 * ch > ph.top) return 'the microSD card (to y=' + Math.round(top + .54 * ch) + ') runs behind the phone (top y=' + Math.round(ph.top) + ')';
+          return null; }""")
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
 @guard('duo')
 def duo_calendar_header_fits(page):
     """2026-12-15 (nightly design sweep): on the opened iPhone Duo held sideways the Calendar Tool's one header line had no room
