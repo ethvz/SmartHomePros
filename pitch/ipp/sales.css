@@ -120,5 +120,8 @@ html.ipp #p-social .hot:nth-of-type(4){background-position:calc(222px - var(--th
 
 /* alignment pass: every comparison row the same height (they ranged 65 to 158) */
 html.ipp .cmp tr:has(td.l){height:104px}
+/* ...but never taller than the room above the footer row: with the side bar hidden the stage is shorter (1485) and 12 rows of 104
+   ran App rating under the Vivint wordmark and All Products (nightly design sweep 2026-12-16). --cmpN = the row count (comparison script) */
+html.ipp .cmp tr:has(td.l){height:min(104px,calc((var(--H) - var(--isT) - 100px - var(--isB) - 24px - 62px) / var(--cmpN,12)))}
 /* Reviews: the hero text on the 72px headline line */
 html.ipp #p-reviews .rv2-hero .tx{margin-left:4px}
