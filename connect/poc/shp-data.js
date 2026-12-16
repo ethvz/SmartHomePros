@@ -614,7 +614,7 @@
   var me = null, ROWS = null;
   var RAW = null;   /* (the stored row behind me: a role or division preview re-reads it at once, so shp_gate is right before the page reloads) */
   /* no last name saved (Ethan, 2026-12-16: blocked until they add it): the apps send them to the Dashboard's name card (shp_gate.nm) */
-  function needLast() { return !!(me && !me.viewUser && !(EXT && EXT.sso) && !nameParts(me.n).l); }
+  function needLast() { return !!(me && !ART && !me.viewUser && !(EXT && EXT.sso) && !nameParts(me.n).l); }   /* (not the artifact's built-in Owner) */
   function setMe(r) { if (!me || !r || (me.realId || me.id) !== r.id) ROWS = null; RAW = r; me = applyPerms(imp(norm(r))); gate(); return me; }
   /* View as a person: { u: the admin's own id, p: that person's row as Admin > People had it } (this device only). Only an admin or
      owner, by the role the server gave them, and never as an owner, as themselves, or (for an admin) as another admin. Anything else

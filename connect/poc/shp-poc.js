@@ -1599,7 +1599,7 @@
      can't be closed (like Switch to your Vivint email), the boxes filled from the Vivint email when it fits (shp-data.js nameGuess), so most
      people just tap Save; Sign out is the only other way. Fast Pitch and Fast Recruit send them back here (shp_gate.nm, nav/shpnav.js).
      Not while viewing as someone, nor inside a host's single sign-on. ---------- */
-  function needName() { return ME && ME.id && !ME.viewUser && !D.sso && !D.nameParts(ME.n).l; }
+  function needName() { return ME && ME.id && !D.art && !ME.viewUser && !D.sso && !D.nameParts(ME.n).l; }
   function maybeName(then) {
     if (!needName()) return then && then();
     if ($('.pz-sh.lname')) return;
