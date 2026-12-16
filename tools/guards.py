@@ -1788,6 +1788,21 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
         h = at('hub', t)
         if d is None or h is None: return 'the %s tab headline was not found (Doorbell %s, Smart Hub %s)' % (t, d, h)
         if abs(d - h) > 6: return 'the Smart Hub %s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (t, h, d)
+@guard('ipad-portrait')
+def thermostat_and_product_tab_headlines_pin_to_the_top_on_upright_ipad(page):
+    """2026-12-16 nightly sweep: on the upright iPad the Smart Thermostat's and the other product pages' (Chime Extender...) Works With,
+    Videos and Smart Actions put their headline 150-450 px lower than Doorbell Camera Pro's; headlines sit in one spot per size on
+    every product. Their tabs pin to the top like the cameras and the Smart Hub (pitch/ipp/prodA.css #prScroll / #thScroll)."""
+    y = "() => { const e = [...document.querySelectorAll('.page.on .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"   # (the product page has no .otab: its tabs are one scroll)
+    at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
+    d = at('dbcp', 'act')
+    for p, t in (('therm', 'with'), ('therm', 'videos'), ('therm', 'act'), ('prod', 'with'), ('prod', 'play'), ('prod', 'act')):
+        h = at(p, t)
+        if d is None or h is None: return 'the %s/%s headline was not found (Doorbell %s, here %s)' % (p, t, d, h)
+        if abs(d - h) > 6: return 'the %s/%s headline sits at %d px, the Doorbell Camera Pro one at %d px' % (p, t, h, d)
+    return None
+
+
 @guard('ipad duo')
 def awards_list_fades_out_above_all_products(page):
     """2026-12-15 nightly sweep: on Fast Pitch's Awards page (landscape iPad) the All Products pill sat on top of the last visible
