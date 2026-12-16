@@ -1628,6 +1628,27 @@ def forum_topic_row_fades_where_it_has_more(page):
     return None
 
 
+@guard('iphone')
+def calendar_event_chips_fade_where_they_have_more(page):
+    """2026-12-16 (design sweep): on an upright iPhone the Calendar Tool's running-now chips ("Fast Start: DTH to Dec 31",
+    "Fast Start: G...") were cut mid-word at the card's right edge with a hard line. The row must fade out softly at an end that
+    has more chips (right at first, left once scrolled to the end) and not where it has none, like the Forum's topic row."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4000)
+    page.evaluate("() => shpcGo('shp:cal')"); page.wait_for_timeout(2500)
+    q = """() => { const t = document.querySelector('.wov .ongo'); if (!t || !t.offsetWidth) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--ogFL')) || 0, parseFloat(c.getPropertyValue('--ogFR')) || 0, /gradient/.test(m)]; }"""
+    r = page.evaluate(q)
+    if not r: return 'no event chip row in the Calendar Tool'
+    if r[0] <= 2: return 'the event chips fit on an iPhone (nothing to check: fewer running events this month?)'
+    if not r[3]: return 'the event chip row has no fade mask'
+    if r[1] > 0 or r[2] <= 0: return 'at the start the row should fade on the right only (left %s px, right %s px)' % (r[1], r[2])
+    page.evaluate("() => { document.querySelector('.wov .ongo').scrollLeft = 9999; }"); page.wait_for_timeout(600)
+    r = page.evaluate(q)
+    if r[1] <= 0 or r[2] > 0.5: return 'scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (r[1], r[2])
+    return None
+
+
 @guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
