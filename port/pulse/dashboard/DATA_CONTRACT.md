@@ -443,6 +443,13 @@ for it at first. To bring it over later: `rpc shp_edit_request(r jsonb) -> bigin
 html, box, frame}, device {viewport, model, version, view-as, app state}, optional shot data URL; caller must be admin or owner) and a
 "Send now" call that starts the work queue. Requests are read by the scheduled Claude task, never by reps.
 
+## 12. Feedback on any spot: table `spot_comments`
+
+Beta only (nav/editmode.js, nav/comments.js, `supabase/comments.sql`); off when `window.SHPBackend` exists. To bring it over later:
+`rpc shp_comment_add(r jsonb) -> bigint` (body, app, place, url, go, spot, target, device, optional shot; managers and up or reps with
+the `comments` switch), a list of open rows for admins/owners (no `shot`), `shp_comment_seen(ids)`, `shp_comment_del(id)` and
+`shp_comment_apply(id, body) -> edit_requests id`.
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These

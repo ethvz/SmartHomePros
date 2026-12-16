@@ -1340,7 +1340,8 @@
       F.send(k.k || 'idea', body, { name: ME && ME.n, ctx: c }).then(function (ok) { closeSheet(s); toast(ok ? 'Thanks! Feedback sent' : 'Saved. It sends when you’re back online'); });
     });
   }
-  window.shpcFeedback = function () { if (ME) feedbackSheet(); };
+  /* (Dec 15 2026) Feedback is now tap-a-spot comments (nav/editmode.js) for everyone allowed it; the form stays for anyone else */
+  window.shpcFeedback = function () { if (!ME) return; var o = !EMB && window.__shpeOk && window.__shpeOk(); if (o && o.cm && window.SHPNav && SHPNav.comment) return SHPNav.comment(); feedbackSheet(); };
 
   function fbApi(path, opt) { return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('Sign in again to see feedback'); return SHPPrefs._req(a, path, opt); }); }
   function fbLoad() {

@@ -5960,6 +5960,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   FR.provide('page', () => current ? pageName(current.board) || current.board : '');
   FR.provide('section', () => { const a = currentAid(), ab = a && P && P.artboards[a]; return ab ? (secList(ab.board)[ab.section || 0] || {}).name || '' : ''; });
   FR.provide('seg', () => FLOW ? SEG : null);
+  FR.provide('at', () => { const a = currentAid(), ab = a && P && P.artboards[a]; if (!ab) return null; const x = secList(ab.board).find(y => y.aid === a); return { fn: ab.board, sid: x ? x.sid : '' }; });   // (Feedback, nav/editmode.js: which menu row a comment belongs to)
   FR.provide('zoom', () => Math.round(zoom.z * 100) / 100);
   FR.provide('device', () => [...document.documentElement.classList].filter(c => /^(lite|safe|pland|stack|phone|fill|port)$/.test(c)).join(' '));
   const NOZOOMTAP = '.hsc, button, a, input, select, textarea, label, .hot, [role="button"], [onclick], [data-name="Header"], nav, .pdown, .navmenu, .zoomout';

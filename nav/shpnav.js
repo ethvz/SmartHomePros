@@ -1061,6 +1061,7 @@
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5.5" cy="12" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="18.5" cy="12" r="1.9"/></svg>',
     side: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M14.5 4.5v15"/><path class="rf" d="M14.5 4.5h2.5a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-2.5z"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg>',
+    cm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.6a2 2 0 0 1-2 2h-6.2L8 20.3v-3.2H5.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8 9.3h8M8 12.6h5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/><rect x="13" y="10.5" width="7.5" height="10" rx="2"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
@@ -1141,7 +1142,8 @@
     if (dl) { var don = dlMem() ? '1' : '';
       if (dl.getAttribute('data-on') !== don) dl.setAttribute('data-on', don); }
     var c = (rail.outerHTML + railTg.outerHTML + (k ? k.outerHTML : '') + (l ? l.outerHTML : '') + (mn ? mn.outerHTML : '')).replace(/ pressed\b| shpn-rlit\b| shpn-rmlit\b| shpn-rdlon\b| shpn-rdlbusy\b/g, '');
-    if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');   /* (the next app lights its own button) */
+    if (APP === 'home') c = c.replace(/ shpn-rhome shpn-ron/, ' shpn-rhome');
+    c = c.replace(/(<i class="shpn-rcmn"[^>]*>)[^<]+/, '$1');   /* (the Feedback count is this app's to fill in) */   /* (the next app lights its own button) */
     try { if (localStorage.getItem('shpc_railc') !== c) localStorage.setItem('shpc_railc', c); } catch (e) {}
   }
   /* the bar's buttons keep their full size (the opened iPhone Duo makes them up to 15% bigger, and its floating show / Back / Vivint row
@@ -1278,8 +1280,10 @@
     close(); setTimeout(function () { embOpen('social', lib); }, 120);
   }
   /* Feedback (every menu): the SHP page's Feedback form, over the app; it sends where you were and the device with it */
-  function feedback() {
+  function feedback(plain) {
     try { if (window.SHPFeedback) SHPFeedback.ctx(); } catch (e) {}
+    /* (Dec 15 2026) every menu's Feedback starts comments: tap the spot you mean; the bar at the top has General feedback for the form */
+    if (!plain && !EMBED && cmOk() && cmOk().cm) { if (APP === 'home') shpClose(); close(); setTimeout(function () { cmLoad(function () { SHPEdit.set(true); }); }, 200); return; }
     if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcFeedback) window.shpcFeedback(); }, 200); return; }
     close(); setTimeout(function () { embOpen('feedback'); }, 120);
   }
@@ -1858,7 +1862,7 @@
       + btn('shpn-rback', 'Back', RI.back) + (APP === 'pitch' || APP === 'recruit' || APP === 'home' ? btn('shpn-rdl', 'Download for offline use', '<svg class="shpn-rdr" viewBox="0 0 48 48" aria-hidden="true"><circle class="shpn-rdt" cx="24" cy="24" r="20"/><circle class="shpn-rdp" cx="24" cy="24" r="20"/></svg>' + RI.dl) : '') + '</div>'
       + '<div class="shpn-rapps">' + (NODASH ? '' : fixBtn('shpn-rhome' + (APP === 'home' ? ' shpn-ron' : ''), 'Dashboard', 'Dashboard', RI.dash)) + '<div class="shpn-rscr">' + railVis().map(function (k) { return railItem(k, G); }).join('') + '</div>'
         + fixBtn('shpn-rmore', 'More', 'More', RI.more) + '</div>'
-      + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
+      + '<div class="shpn-rbot">' + '<button type="button" class="shpn-rb shpn-rcm" aria-label="Feedback"' + (cmOk() && cmOk().cm ? '' : ' hidden') + '>' + RI.cm + '<i class="shpn-rcmn" aria-hidden="true"></i></button>' + '<button type="button" class="shpn-rme" aria-label="Settings"></button>' + '<i class="shpn-rmsp" aria-hidden="true"></i></div>';   /* (Notifications live on the Dashboard only: its header's bell) */   /* one button: your photo opens Settings (your name at its top opens Account settings) */
     document.body.appendChild(rail);
     /* the hide/show button lives outside the bar so it stays put when the bar slides away */
     railTg = document.createElement('button'); railTg.type = 'button'; railTg.className = 'shpn-rtg';
@@ -1883,6 +1887,7 @@
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
       if (k && (RDK[k] || k === 'doors')) { e.preventDefault(); railGo(k, t); return; }
+      if (t.classList.contains('shpn-rcm')) { e.preventDefault(); embClose(); cmGo(); return; }   /* comments (nav/editmode.js): tap a spot, leave a comment */
       if (t.classList.contains('shpn-rann')) { e.preventDefault(); if (APP === 'home') homePg('ann'); else embOpen('ann'); return; }   /* Notifications opens over the app; tap again to close */
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
@@ -2532,25 +2537,41 @@
     if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
   })();
 
-  window.SHPNav = { app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  window.SHPNav = { comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
     open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
-  /* Edit mode (nav/editmode.js, Ethan 2026-12-15): admins and owners tap any part of the app and ask for a change. Loaded only for them
-     (reps and managers never download it): admin or owner power (shp_gate.role; ed = an admin or owner viewing the app as someone else),
-     Admin > Permissions > Edit mode not off, signed in to the real server (not the artifact or local tests). Top window only. */
-  window.__shpeOk = function () {
+  /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
+     signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
+     owner (as seen now: viewing as a rep hides the admin parts); ai: may send to Claude (Edit mode switch; shp_gate.ed keeps it while
+     viewing as someone else). Admins load it (and nav/comments.js: badges, Notifications > Feedback) at start; everyone else on a tap. */
+  function cmOk() {
     var g = null, c = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); c = JSON.parse(localStorage.getItem('shpd_cfg') || 'null'); } catch (e) {}
-    if (!g || !g.u || g.off || !c || !c.url || window.SHPBackend) return false;
-    if (/[?&]art\b/.test(location.search) || /(^|\.)claudeusercontent\.com$/.test(location.hostname)) return false;
-    if (g.ed) return true;
-    return (g.role === 'admin' || g.role === 'owner') && !(g.apps && g.apps.editmode === false);
-  };
-  if (window.top === window && !EMBED && !/[?&]peek\b/.test(location.search)) (function () {
-    var done = false;
-    function load() { if (done || !window.__shpeOk()) return; done = true; var e = document.createElement('script');
-      e.src = ROOT + 'nav/editmode.js' + ((S && S.src.match(/\?v=\w+/)) || [''])[0]; e.async = true; document.head.appendChild(e); }
-    setTimeout(load, 1800); setInterval(load, 6000);
+    if (!g || !g.u || g.off || !c || !c.url || window.SHPBackend) return null;
+    if (/[?&]art\b/.test(location.search) || /(^|\.)claudeusercontent\.com$/.test(location.hostname)) return null;
+    var adm = g.role === 'admin' || g.role === 'owner';
+    return { cm: adm || !!g.ed || !!(g.apps && g.apps.comments === true), adm: adm, ai: !!g.ed || (adm && !(g.apps && g.apps.editmode === false)) };
+  }
+  window.__shpeOk = cmOk;
+  function cmVer() { return ((S && S.src.match(/\?v=\w+/)) || [''])[0]; }
+  var cmQ = [];
+  function cmLoad(f) {
+    if (window.SHPEdit) { if (f) f(); return; } if (f) cmQ.push(f); if (cmLoad.on) return; cmLoad.on = 1;
+    var e = document.createElement('script'); e.src = ROOT + 'nav/editmode.js' + cmVer(); e.async = true;
+    e.onload = function () { var q = cmQ; cmQ = []; q.forEach(function (fn) { try { fn(); } catch (x) {} }); };
+    e.onerror = function () { cmLoad.on = 0; }; document.head.appendChild(e);
+  }
+  function cmGo() { var o = cmOk(); if (!o || !o.cm) return; cmLoad(function () { SHPEdit.set(!SHPEdit.on()); }); }
+  /* (the button's own hidden attribute, so the first-frame copy of the bar in the next app has the same buttons: railcheck) */
+  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } }
+  cmBar(); addEventListener('storage', function (e) { if (e.key === 'shp_gate') cmBar(); }); setInterval(cmBar, 6000);
+  /* admins: the comment code and the badges / Notifications > Feedback load at start (the Dashboard's Notifications frame too) */
+  if (!/[?&]peek\b/.test(location.search) && (window.top === window || /[?&]embed=ann\b/.test(location.search))) (function () {
+    var done = 0;
+    function load() { var o = cmOk(); if (done || !o || !o.adm) return; done = 1;
+      var e = document.createElement('script'); e.src = ROOT + 'nav/comments.js' + cmVer(); e.async = true; document.head.appendChild(e);
+      if (window.top === window && !EMBED) cmLoad(); }
+    setTimeout(load, 1500); setInterval(load, 6000);
   })();
 })();
