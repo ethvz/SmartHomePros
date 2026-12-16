@@ -19,7 +19,7 @@ create table if not exists public.corp_contacts (
   updated_at timestamptz not null default now()
 );
 alter table public.corp_contacts enable row level security;
-revoke all on public.corp_contacts from anon;
+revoke all on public.corp_contacts from anon, authenticated;   -- (Supabase grants every table to authenticated by default, TRUNCATE included, which skips row security)
 grant select, insert, update on public.corp_contacts to authenticated;
 drop policy if exists "read corp contacts" on public.corp_contacts;
 create policy "read corp contacts" on public.corp_contacts for select to authenticated using (public.my_role() is not null);
