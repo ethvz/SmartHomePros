@@ -1381,7 +1381,8 @@ def coming_back_loads_the_new_version(page):
         if not real: return name + ': no app version on the page'
         here = page.evaluate("() => window.fpHere ? fpHere() : location.hash")
         # something typed and not sent: it must wait
-        page.evaluate("""() => { const t = document.createElement('textarea'); t.id = '__typed'; t.value = 'half a message'; document.body.appendChild(t); }""")
+        page.evaluate("""() => { const t = document.createElement('textarea'); t.id = '__typed'; t.style.cssText = 'position:fixed;left:40%;top:40%;width:200px;height:60px;z-index:2147483647'; document.body.appendChild(t); t.focus(); }""")
+        page.keyboard.type('half a message')   # (typed by a person: only that counts as unsent, Dec 16 2026)
         page.evaluate(away); page.evaluate(back); page.wait_for_timeout(2500)
         if not page.evaluate("() => !!window.__old"): return name + ': reloaded although something typed was not sent'
         page.evaluate("() => document.getElementById('__typed').remove()")
@@ -1398,9 +1399,51 @@ def coming_back_loads_the_new_version(page):
         if st['h'] != here: return name + ' reloaded somewhere else (' + str(st['h']) + ', was ' + str(here) + ')'
         if name == 'Dashboard' and 'pick' not in st['s']: return 'the Dashboard reloaded without ?pick (it would jump to the launch app)'
         # the same new version again (a stale copy somewhere): never a second reload
-        page.evaluate("() => { window.__old = 1; window.SHP_VER = '0.0.1'; sessionStorage.setItem('shpn_upd', '%s'); }" % real)
+        page.evaluate("() => { window.__old = 1; window.SHP_VER = '0.0.1'; sessionStorage.setItem('shpn_upd', JSON.stringify({ v: '%s', n: 1, t: Date.now() })); }" % real)
         page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); }"); page.evaluate(back); page.wait_for_timeout(2500)
         if not page.evaluate("() => !!window.__old"): return name + ': reloaded twice for the same version'
+    return None
+
+
+@guard('ipad')
+def updates_load_while_the_app_stays_open(page):
+    """2026-12-16: Ethan still had to force-quit the Home Screen app to see a new version. Boxes the app had filled in itself (or forms
+    left in a hidden frame) counted as unsent typing, so coming back never reloaded; and an app left open on screen never asked.
+    Now: only what a person typed into a box that is showing holds an update back; an app that stays open asks by itself and
+    reloads at a calm moment on a home screen, never in the middle of a pitch page or right after a touch."""
+    page.add_init_script("""(() => { let hid = false; window.__setHid = h => { hid = h; };
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hid, configurable: true });
+      Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true }); })()""")
+    def reloaded(secs):
+        for _ in range(secs * 2):
+            page.wait_for_timeout(500)
+            try:
+                if not page.evaluate("() => !!window.__old"): return True
+            except Exception: pass
+        return False
+    old = "() => { window.__old = 1; window.SHP_VER = '0.0.1'; sessionStorage.removeItem('shpn_upd'); }"
+    # 1. coming back: a box the app filled in, and a form left in a hidden frame, must not hold the update back
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("""() => { const i = document.createElement('input'); i.type = 'text'; i.style.cssText = 'position:fixed;left:10px;top:10px;z-index:2147483647'; document.body.appendChild(i); i.value = 'Filled in by the app';
+      const f = document.createElement('iframe'); f.style.display = 'none'; document.body.appendChild(f);
+      const t = f.contentDocument.createElement('textarea'); f.contentDocument.body.appendChild(t); t.value = 'left in a closed form'; }""")
+    page.evaluate(old)
+    page.evaluate("() => { __setHid(true); document.dispatchEvent(new Event('visibilitychange')); __setHid(false); document.dispatchEvent(new Event('visibilitychange')); }")
+    if not reloaded(20): return 'coming back to the Dashboard did not load the newer version (a box the app filled in held it back)'
+    page.wait_for_load_state('load'); page.wait_for_timeout(3000)
+    if not page.evaluate("() => !!(window.SHPNav && SHPNav.fresh)"): return 'no SHPNav.fresh on the Dashboard'
+    # 2. open on Fast Pitch's home screen, untouched for a while: it loads by itself
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    page.evaluate(old); page.evaluate("() => { SHPNav.fresh.calm(); SHPNav.fresh.check(true); }")
+    if not reloaded(20): return 'Fast Pitch left open on its home screen did not load the newer version'
+    page.wait_for_load_state('load'); page.wait_for_timeout(5000)
+    # 3. just touched: it waits
+    page.evaluate(old); page.evaluate("() => { dispatchEvent(new PointerEvent('pointerdown')); SHPNav.fresh.check(true); }")
+    if reloaded(4): return 'Fast Pitch reloaded for an update right after a touch'
+    # 4. in the middle of a pitch page: it waits, even when calm
+    pitch(page, 'hub/modes', 5000)
+    page.evaluate(old); page.evaluate("() => { SHPNav.fresh.calm(); SHPNav.fresh.check(true); }")
+    if reloaded(18): return 'Fast Pitch reloaded for an update in the middle of a pitch page (Smart Hub > Modes)'
     return None
 
 
