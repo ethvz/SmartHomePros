@@ -396,3 +396,7 @@ html.lt .mc-trb svg:last-child { color: rgba(14,18,22,.4); }
 html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.55); }
 html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
 html.lt .mc-trr { color: rgb(0,130,100); }
+
+/* desktop hover (nav/shpnav.js, mouse only): the card grows as one piece and its header row stays still inside it; each button grows on its own (Ethan 2026-12-16) */
+.mc-c, .pc-c { --shp-hover: grow; }
+.mc-h, .pc-h { --shp-hover: none; }

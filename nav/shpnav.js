@@ -2621,7 +2621,7 @@
    Screen previews are their own pieces (Fast Recruit's page and section menus). 180-220 ms in, a little faster out. It uses the separate
    `scale` / `translate` properties and adds to the element's own shadow with the Web Animations API, so it never touches an element's
    transform, transition or layout. An element already scaled or moved by its own code keeps that and the hover adds to it. Skipped: text fields, whole-page tap areas, reduced
-   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; dot = grow around the row's own dot; tile = grow a little, its .lg turns lighter and its picture grows a bit more. */
+   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; dot = grow around the row's own dot; tile = the whole tile grows a little as one piece and its .lg turns lighter. */
 (function () {
   try {
     if (window.__shpHover) return; window.__shpHover = 1;
@@ -2658,11 +2658,10 @@
         var a0 = { translate: tr(0, 0), boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { translate: tr(0, -4), boxShadow: sh === 'none' ? add : sh + ', ' + add };
         if (cs.filter === 'none') { a0.filter = 'brightness(1)'; a1.filter = 'brightness(1.09)'; }
         return { d: 220, f: [a0, a1] }; }
-      if (k === 'tile') {   // (Fast Pitch's product tiles, Ethan 2026-12-16: "the tile turns a lighter gray, and the tile and product grow slightly bigger")
-        var sub = [], bg = el.querySelector('.lg'), im = el.querySelector(':scope > img');
-        // (the tile's grey is set with !important, which an animation cannot change: brightness lifts it from #1c1c1c to about #2e2e2e)
-        if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.65)' }]]);
-        if (im) { var I = baseS(getComputedStyle(im)); sub.push([im, [{ scale: I[0] + ' ' + I[1] }, { scale: (I[0] * 1.04).toFixed(4) + ' ' + (I[1] * 1.04).toFixed(4) }]]); }
+      if (k === 'tile') {   // (Fast Pitch's product tiles, Ethan 2026-12-16: the tile and its product grow as one piece, and the tile turns a lighter grey)
+        var sub = [], bg = el.querySelector('.lg');
+        // (the tile's grey is set with !important, which an animation cannot change: brightness lifts it from #1c1c1c to about #3d3d3d)
+        if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)' }]]);
         return { d: 220, sub: sub, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * 1.03).toFixed(4) + ' ' + (S[1] * 1.03).toFixed(4) }] }; }
       if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
       if (k === 'dot') {   // (a row on a progress line (Fast Recruit's menus): it grows around its own dot, so the dot stays on the line; Ethan 2026-12-16)
@@ -2689,10 +2688,15 @@
       var out = [], el = t && t.closest ? t.closest(SEL) : null;
       // (tiles that are tapped through their parent's listener carry no button markup (Fast Pitch's product tiles, Dec 16 2026: only
       // 4 of them lifted): the outermost of a run of pointer-cursor boxes under the mouse, closer than any button, counts too)
-      var pc = null; for (var x = t, n = 0; x && x.nodeType === 1 && x !== el && n < 8; x = x.parentElement, n++) { if (getComputedStyle(x).cursor === 'pointer') pc = x; else if (pc) break; }
-      if (pc && pc !== el && (!el || el.contains(pc))) { if (ok(pc)) out.push(pc); }
+      // (only a run that ends below a box without the pointer counts: the pointer is inherited, so the text inside a button or a card
+      // shows it too, and that text must not grow on its own; Ethan 2026-12-16)
+      var pc = null, brk = false; for (var x = t, n = 0; x && x.nodeType === 1 && x !== el && n < 8; x = x.parentElement, n++) { if (getComputedStyle(x).cursor === 'pointer') pc = x; else if (pc) { brk = true; break; } }
+      if (pc && brk && pc !== el && (!el || el.contains(pc))) { if (ok(pc)) out.push(pc); }
       while (el && out.length < 2) { if (ok(el)) out.push(el); el = el.parentElement && el.parentElement.closest(SEL); }
-      return out;
+      // (a card that asks for its own look with --shp-hover (Contacts' cards, Ethan 2026-12-16: "the tile as a whole gets slightly bigger,
+      // its parts keep their proportions; then the same for each button in it") rises as one piece, with the button under the mouse)
+      if (out.length < 2) for (var y = t, m = 0; y && y.nodeType === 1 && m < 10; y = y.parentElement, m++) { var hk = y.getAttribute('data-hover') || getComputedStyle(y).getPropertyValue('--shp-hover').trim(), hp = y.parentElement ? getComputedStyle(y.parentElement).getPropertyValue('--shp-hover').trim() : ''; if (hk && hk !== 'none' && (y.hasAttribute('data-hover') || hk !== hp) && out.indexOf(y) < 0 && out.every(function (o) { return y.contains(o); })) { if (ok(y)) out.push(y); break; } }
+      return out.filter(function (o) { return kind(o, o.getBoundingClientRect()) !== 'none'; });
     }
     function set(list) { on.forEach(function (el) { if (list.indexOf(el) < 0) settle(el); }); list.forEach(grow); on = list; }
     addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse' || !mq.matches || rm.matches) { if (on.length) set([]); return; } set(chain(e.target)); }, { capture: true, passive: true });
