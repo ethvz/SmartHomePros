@@ -1193,7 +1193,8 @@
     if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
     /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    /* k whole buttons and half of the next one peeking out under the fade, so it reads as "more below, scroll" (Ethan 2026-12-16) */
+    var hh = Math.round(pd + (it[0].offsetHeight + g) * k + it[0].offsetHeight / 2) + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
     rEnds(sc);
   }
