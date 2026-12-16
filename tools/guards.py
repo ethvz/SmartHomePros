@@ -1479,8 +1479,24 @@ def compatibility_grid_is_whole_and_clear_of_the_footer(page):
     """2026-12-14 (design sweep): Fast Pitch > Compatibility on the opened iPhone Duo held sideways (and on iPads beside the side bar)
     stretched its grid picture to cover a taller page, so both sides were cut off (Sky Control Panel, Xfinity), the grid sat flush
     against the side bar and All Products covered the Xfinity keypads. The picture must keep its shape (1376x964), sit wholly on
-    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards."""
-    pitch(page, 'compat', 4000)
+    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards.
+    2026-12-16: also with the side bar hidden on iPads (the rail-hidden photo rule outranked it and the grid ran under the Vivint
+    wordmark and All Products)."""
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        r = _compat_check(page)
+        if r: return r + ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+    return None
+
+
+def _pitch_via_home(page, where):
+    """open a Fast Pitch page from its home screen, so Back shows (side bar hidden: the pages step down under the show / Back row)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3000)
+    page.evaluate("w => { location.hash = '#go=' + w; }", where); page.wait_for_timeout(3500)
+
+
+def _compat_check(page):
+    _pitch_via_home(page, 'compat')
     page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
     return page.evaluate(r"""() => { const pg = document.getElementById('p-compat'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Compatibility picture';
         const r = im.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth;
@@ -1490,9 +1506,39 @@ def compatibility_grid_is_whole_and_clear_of_the_footer(page):
         const cardsBottom = r.top + 946 * r.height / 964;
         const pill = [...document.querySelectorAll('button, a, div')].find(e => /^\s*All Products\s*$/.test(e.textContent) && e.getBoundingClientRect().width > 40 && e.getBoundingClientRect().width < 300);
         if (pill && pill.getBoundingClientRect().top < cardsBottom - 1) return 'All Products sits on the panel grid';
+        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
+        if (lr && lr.width > 0 && lr.right > r.left && lr.top < cardsBottom - 1) return 'the Vivint wordmark sits on the panel grid';
         const h = pg.querySelector('.hot[data-cm="2gig"]').getBoundingClientRect(), x = r.left + 30 * r.width / 1376;
         if (Math.abs(h.left - x) > 3) return 'the tap spots are off their cards (2GIG at ' + Math.round(h.left) + ', card at ' + Math.round(x) + ')';
         return null; }""")
+
+
+@guard('ipad ipad-portrait')
+def comparison_and_agreement_end_above_the_footer_row(page):
+    """2026-12-16 (design sweep): with the side bar hidden, Fast Pitch > Comparison on an upright iPad ran its last row (App rating)
+    under the Vivint wordmark and All Products (12 rows of 104 on a shorter stage), and the Purchase & Service Agreement's document
+    on a landscape iPad ran its last signature line under All Products. The table must end above the footer row (bar shown and
+    hidden); the agreement's scroller must fade out above the footer row on landscape iPads."""
+    land = page.viewport_size['width'] > page.viewport_size['height']
+    for rail in ('on', 'off'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        side = ' (side bar ' + ('shown' if rail == 'on' else 'hidden') + ')'
+        _pitch_via_home(page, 'comparisons')
+        r = page.evaluate("""() => { const t = document.getElementById('cmpT'), p = document.getElementById('prodBtn'), l = document.getElementById('barlogo');
+            if (!t || !p) return 'no comparison table or All Products'; const b = t.getBoundingClientRect().bottom;
+            const tops = [p, l].filter(e => e && e.getBoundingClientRect().width > 0).map(e => e.getBoundingClientRect().top);
+            if (b > Math.min(...tops) - 2) return 'the comparison table ends at ' + Math.round(b) + ' px, under the footer row (' + Math.round(Math.min(...tops)) + ' px)';
+            return null; }""")
+        if r: return r + side
+        if not land: continue
+        _pitch_via_home(page, 'psa')
+        r = page.evaluate("""() => { const d = document.querySelector('#p-psa .psa-doc'), p = document.getElementById('prodBtn'); if (!d || !p) return 'no agreement scroller or All Products';
+            const cs = getComputedStyle(d), m = cs.webkitMaskImage || cs.maskImage || ''; if (!/gradient/.test(m)) return 'the agreement does not fade out above the footer row';
+            const r = d.getBoundingClientRect(), k = r.height / d.offsetHeight, end = r.bottom - 68 * k;
+            if (end > p.getBoundingClientRect().top + 2) return 'the agreement is still visible under All Products (fade ends at ' + Math.round(end) + ' px)';
+            return null; }""")
+        if r: return r + side
+    return None
 
 
 @guard('iphone-landscape')
