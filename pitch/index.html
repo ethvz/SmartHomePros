@@ -6198,7 +6198,21 @@ html:not(.pp) #bar:not(.home) #barRight.pnav{top:calc(var(--H,1032px)/2 - var(--
   document.addEventListener('click',e=>{ const a=e.target.closest('.nxa'); if(!a) return; e.stopPropagation(); e.preventDefault();
     const sec=a.parentElement, box=sec.parentElement; const secs=[...box.children].filter(c=>!c.hidden&&c.offsetHeight&&c.dataset.t!=null);
     let i=secs.indexOf(sec)+1; while(secs[i]&&secs[i].classList.contains('hum')) i++; /* the scroll animation belongs to Overview: skip past it */
-    const nx=secs[i]; if(nx) jump(box,nx.dataset.t); },true); }
+    const nx=secs[i]; if(nx) jump(box,nx.dataset.t); },true);
+  /* Up / Down arrow keys (a keyboard: desktop, or an iPad's): previous / next section of the page, the same jump as the side menu
+     and the down arrow. Quick presses count from the section the last key chose (the page is still sliding). Nothing happens while
+     typing, with a menu, card, sheet or the 3D Home open, or on pages without sections (Home). Dec 16 2026. */
+  { let lastT=0, lastBox=null, lastS=null;
+    document.addEventListener('keydown',e=>{ if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented) return;
+      const t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return;
+      const B=document.body.classList; if(B.contains('menu')||B.contains('ly-on')||B.contains('hd3')||$('.modal.on')||$('#psheet.on')) return;
+      const box=$('.page.on .lpage'); if(!box||!box.offsetHeight) return;
+      const secs=[...box.children].filter(c=>!c.hidden&&c.offsetHeight&&c.dataset.t!=null&&!c.classList.contains('hum')); if(secs.length<2) return;
+      e.preventDefault();
+      let s=lastBox===box&&performance.now()-lastT<900&&secs.includes(lastS)?lastS:null;
+      if(!s){ const br=box.getBoundingClientRect(), mid=br.top+br.height*.45; s=secs[0]; for(const x of secs){ if(x.getBoundingClientRect().top<=mid) s=x; } }
+      const nx=secs[secs.indexOf(s)+(e.key==='ArrowDown'?1:-1)]; if(!nx) return;
+      lastT=performance.now(); lastBox=box; lastS=nx; jump(box,nx.dataset.t); }); } }
 
 /* Specs sections: center the body on the screen and keep it clear of the side nav (scales down only when it has to) */
 { let shownAt=0; const _sw=show; show=function(p){ shownAt=performance.now(); _sw(p); };

@@ -857,6 +857,22 @@
   .board p.hot.pm-open .hchev { opacity: 1; transform: rotate(180deg); }
   /* touch screens (iPad, iPhone, Duo): no arrows on the header page names (Dec 4 2026); holding a name still opens its section menu */
   @media (hover: none), (pointer: coarse) { .board .hchev { display: none !important; } }
+  /* mouse only (desktop, Dec 16 2026): pointing at a header page name draws a green line under it while its section menu opens */
+  @media (hover: hover) and (pointer: fine) {
+    .board p.hot[data-name^="("]:has(.hchev) { text-decoration: underline 2px; text-decoration-color: rgba(var(--acr),0); text-underline-offset: 14px; transition: text-decoration-color .25s ease, text-underline-offset .3s cubic-bezier(.2,.8,.2,1); }
+    .board p.hot[data-name^="("]:has(.hchev):hover, .board p.hot.pm-open { text-decoration-color: rgb(var(--acr)); text-underline-offset: 8px; }
+    .board p.hot[data-name^="("]:hover .hchev { opacity: 1; }
+  }
+  /* mouse only: pointing at a section in a page's side menu shows a small picture of that section beside it (secPeek) */
+  .spk { position: fixed; z-index: 405; left: 0; top: 0; width: 248px; border-radius: 16px; overflow: hidden; background: #0b0f0e; box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 0 transparent;
+    pointer-events: none; opacity: 0; transform: translateX(-10px) scale(.96); transform-origin: 0 50%; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.8,.2,1), top .26s cubic-bezier(.2,.8,.2,1); }
+  .spk.on { opacity: 1; transform: none; }
+  .spk.snap { transition: opacity .2s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+  .spk .spk-im { width: 100%; aspect-ratio: 16 / 9; background: #0b0f0e no-repeat; background-size: 100% 1100%; transition: background-position .32s cubic-bezier(.2,.8,.2,1); }
+  .spk.snap .spk-im { transition: none; }
+  .spk .spk-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.82)); color: #fff; font: 600 12.5px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; letter-spacing: .01em; }
+  .spk .spk-cap b { display: block; margin-bottom: 3px; font-size: 9px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--acr)); }
+  @media (prefers-reduced-motion: reduce) { .spk, .spk .spk-im { transition: opacity .15s ease !important; transform: none !important; } }
   .pmenu { position: fixed; z-index: 410; display: flex; gap: 14px; padding: 14px; box-sizing: border-box; border-radius: 22px; background: rgba(10,14,13,.94); border: 1px solid transparent;
     box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; color: #fff;
     clip-path: inset(0 calc(50% - var(--ax, 50%) + 50% - 40px) 100% calc(var(--ax, 50%) - 40px) round 18px); opacity: 0;
@@ -5037,6 +5053,64 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   document.addEventListener('pointerdown', e => { if (pmenu && !pmenu.contains(e.target) && !onChev(e) && !(e.target.closest && e.target.closest('.cfm'))) closePmenu(); }, true);   // (.cfm: the checklist from one of its stars)
   addEventListener('resize', () => closePmenu(true)); addEventListener('hashchange', () => closePmenu(true));
   addEventListener('keydown', e => { if (e.key === 'Escape' && pmenu) { e.stopImmediatePropagation(); closePmenu(); } }, true);
+  // ---------------- section peek: a mouse resting on a section in a page's side menu shows that section's picture ----------------
+  // Desktop only (mouse). The picture is that section's frame of the page's preview strip (pv_<page>.webp, the same small file the
+  // menus use: nothing new is downloaded, nothing live is loaded). Moving down the menu slides the picture to the next section.
+  { let pk = null, pkT = 0, pkA = null;
+    const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const hide = () => { clearTimeout(pkT); pkA = null; if (pk) pk.classList.remove('on'); };
+    const sidOf = a => (a.getAttribute('href') || '').replace(/^#sec-/, '');
+    const show = (a, layer) => {
+      const fn = layer._fn, B = P && P.boards[fn], secs = B && B.sections || [], ni = secs.findIndex(s => s.sid === sidOf(a)), n = secs.length;
+      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn)) return hide();
+      if (!pk) { pk = document.createElement('div'); pk.className = 'spk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="spk-im"></div><div class="spk-cap"><b></b><span></span></div>'; document.body.appendChild(pk); }
+      const im = pk.querySelector('.spk-im'), url = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")', was = pk.classList.contains('on') && pk.__fn === fn;
+      pk.classList.toggle('snap', !was); pk.__fn = fn;
+      if (im.style.backgroundImage !== url) im.style.backgroundImage = url;
+      im.style.backgroundSize = '100% ' + (n * 100) + '%'; im.style.backgroundPosition = '0 ' + (ni / (n - 1) * 100) + '%';
+      pk.querySelector('.spk-cap b').textContent = pageName(fn); pk.querySelector('.spk-cap span').textContent = secs[ni].name;
+      // beside the menu (right of its widest name), level with the section pointed at, kept on screen
+      const nav = a.closest('nav'), nr = nav.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      let right = ar.right; nav.querySelectorAll('a').forEach(x => { const r = x.getBoundingClientRect(); if (r.width && r.right > right) right = r.right; });
+      const W = 248, H = Math.round(W * 9 / 16), x = Math.min(innerWidth - W - 12, Math.max(nr.left, right) + 18), y = Math.max(12, Math.min(innerHeight - H - 12, ar.top + ar.height / 2 - H / 2));
+      pk.style.left = Math.round(x) + 'px'; pk.style.top = Math.round(y) + 'px';
+      if (!was) { void pk.offsetWidth; pk.classList.remove('snap'); }
+      requestAnimationFrame(() => pk && pkA === a && pk.classList.add('on')); };
+    addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !fine()) return;
+      const a = e.target.closest && e.target.closest('.board nav a[href^="#sec-"]'), layer = a && a.closest('.layer');
+      if (!a || !layer || layer !== (current && current.layer) || uiBlocks() || layer.__scrubbing) { if (pkA && !(a && a === pkA)) { clearTimeout(pkT); pkT = setTimeout(hide, 120); } return; }
+      clearTimeout(pkT); if (a === pkA) return; pkA = a;
+      // the first picture waits a moment (a mouse passing over the menu doesn't flash it); moving along the menu answers at once
+      if (pk && pk.classList.contains('on')) show(a, layer); else pkT = setTimeout(() => { if (pkA === a && a.matches(':hover')) show(a, layer); }, 180); }, true);
+    ['pointerdown', 'wheel', 'blur', 'resize', 'hashchange'].forEach(ev => addEventListener(ev, hide, { passive: true, capture: true }));
+    addEventListener('fr:state', e => { if (e.detail && (e.detail.machine === 'nav' || e.detail.machine === 'ui')) hide(); });
+    document.addEventListener('mouseleave', hide); }
+  // ---------------- Up / Down arrow keys: previous / next section of the page (keyboards: desktop, or an iPad's keyboard) ----------------
+  // Same jump as tapping the section in the page's side menu. Up from the first section goes back to the page's top. Nothing
+  // happens while typing, while a menu, sheet or video is open, or on pages without sections (Home, FAQs). Left / Right still change pages.
+  { let lastI = -1, lastT = 0, lastL = null;
+    addEventListener('keydown', e => {
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
+      if (overlay || busy || uiBlocks() || !current || !current.layer || !P) return;
+      const L = current.layer, secs = (P.boards[current.board] || {}).sections || [];
+      const as = [...L.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => (!L._keep || L._keep.has((a.getAttribute('href') || '').slice(5))) && a.getClientRects().length)
+        .sort((p, q) => (parseFloat(p.style.top) || 0) - (parseFloat(q.style.top) || 0));
+      if (!as.length) return;
+      e.preventDefault();
+      // where you are: the section on screen, or (keys pressed quickly while the page is still sliding) the one the last key chose
+      let i;
+      if (lastL === L && performance.now() - lastT < 900) i = lastI;
+      else {   // (measured from the sections themselves: a jump can stop a pixel short of a section's start, which the page still counts as the one before)
+        const sc = scrollerOf(L), y0 = sc ? sc.getBoundingClientRect().top : 0, el = a => L.querySelector('[id="' + (a.getAttribute('href') || '').slice(1) + '"]');
+        if (as.every(el)) { i = -1; as.forEach((a, k) => { if (el(a).getBoundingClientRect().top <= y0 + 24) i = k; }); }
+        else { const aid = currentAid(), s = secs.find(x => x.aid === aid); i = s ? as.findIndex(a => a.getAttribute('href') === '#sec-' + s.sid) : -1; } }
+      const j = i + (e.key === 'ArrowDown' ? 1 : -1);
+      if (j >= as.length) return;
+      lastI = Math.max(-1, j); lastT = performance.now(); lastL = L;
+      try { haptic('select'); } catch (err) {}
+      if (j < 0) { const inst = L._inst, sc = scrollerOf(L); if (i < 0) return; if (inst && typeof inst.goTo === 'function') inst.goTo(0); else if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      as[j].click(); }); }
   // ---------------- rearrange by holding and dragging: side-menu sections, header pages ----------------
   // In the Custom flow, hold a section in the side menu (or a page in the header) and drag it to a new spot; it drops into
   // your flow's order (the same order the menu's Edit sets). Outside the flow, dragging asks whether to go into the flow.
