@@ -166,6 +166,8 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   in Supabase (project clnfoxrdymusstlmiepi, set in `config.supabase`; schema + security in `supabase.sql`, Confirm email off); see its README.
   Signed out, everything but `connect/site/` sends people back to the SHP page: an inline `shpgate` script heads every app page
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
+  Names: First name + Last name are both required (sign-up, Account settings; saved as one `profiles.name` "First Last", `nameCheck` in shp-data.js);
+  an account with only a first name gets a small "Add your last name" card on the Dashboard (`maybeName`, filled from the email by `nameGuess`, Not now = again tomorrow, `shpc_lnask`).
   Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + password, never a badge
   screen (older accounts without one can add it in Account settings). The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).

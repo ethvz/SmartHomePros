@@ -177,8 +177,37 @@
   var WORK = /^[^@\s]+@(vivint|smarthomepros)\.com$/;
   function workEmail(e) { return WORK.test(cleanEmail(e)); }
   var WORK_MSG = 'Use your Vivint email (@vivint.com or @smarthomepros.com)';
+  /* names: first AND last are required (Ethan, 2026-12-16). The database keeps one name column, "First Last" (Pulse / Okta fills it
+     whole later), so the first word is the first name and the rest is the last name. */
+  function sq(v) { return String(v || '').trim().replace(/\s+/g, ' '); }
+  function nameParts(n) { n = sq(n); if (n.indexOf('@') >= 0) n = '';   /* (no name saved: the app shows the email instead) */
+    var i = n.indexOf(' '); return i < 0 ? { f: n, l: '' } : { f: n.slice(0, i), l: n.slice(i + 1) }; }
+  function joinName(f, l) { return (sq(f) + ' ' + sq(l)).trim(); }
+  function nameCheck(f, l) {
+    f = sq(f); l = sq(l);
+    if (!/[A-Za-z\u00C0-\u024F]/.test(f)) return 'Enter your first name';
+    if (f.indexOf(' ') >= 0 && !l) return 'Put your last name in its own box';
+    if (!/[A-Za-z\u00C0-\u024F]/.test(l)) return 'Enter your last name';
+    if (joinName(f, l).length > 60) return 'That name is too long';
+    return '';
+  }
+  /* a first-name-only account: the name its Vivint email suggests (first.last@vivint.com, case-insensitive, numbers dropped), or null
+     when the email doesn't fit or its first part isn't their first name (the saved name can also be the last name: "Spiegel") */
+  function capWord(w) { return w.split(/([-'])/).map(function (x) { return x && /[a-z]/i.test(x) ? x.charAt(0).toUpperCase() + x.slice(1).toLowerCase() : x; }).join(''); }
+  function nameGuess(name, email) {
+    var p = nameParts(name); if (p.l) return null;
+    var seg = String(email || '').toLowerCase().split('@')[0].split('.').map(function (x) { return x.replace(/\d+$/, ''); }).filter(Boolean);
+    if (seg.length < 2 || seg.some(function (x) { return !/^[a-z][a-z'-]*$/.test(x); })) return null;
+    var fe = seg[0], le = seg.slice(1).join(' '); if (le.length < 2 || /^(vivint|smarthomepros|shp|sales|rep)$/.test(le)) return null;
+    var n = p.f.toLowerCase();
+    if (!n || n === fe) return { f: p.f || capWord(fe), l: seg.slice(1).map(capWord).join(' ') };
+    if (n === le) return { f: capWord(fe), l: p.f };
+    if (n === fe + le.replace(/ /g, '')) return { f: capWord(fe), l: seg.slice(1).map(capWord).join(' ') };   /* typed as one word: "MarioAguirre" */
+    return null;
+  }
   function checkUp(f) {
-    if (!String(f.name || '').trim()) return 'Enter your full name';
+    if (f.first != null || f.last != null) { var nm = nameCheck(f.first, f.last); if (nm) return nm; f.name = joinName(f.first, f.last); }
+    else if (!nameParts(f.name).l) return 'Enter your first and last name';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(f.email))) return 'Enter a valid email';
     if (!workEmail(f.email)) return WORK_MSG;
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
@@ -754,7 +783,7 @@
       var rr = p.realRole || p.role; return rr !== 'owner' && !(real === 'admin' && rr === 'admin'); },
     viewDiv: function (k) { if (!me || !me.canDiv) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? { u: me.id, d: k } : null); if (RAW) setMe(RAW); },
     /* accounts */
-    check: checkUp,
+    check: checkUp, nameParts: nameParts, joinName: joinName, nameCheck: nameCheck, nameGuess: nameGuess,
     signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
     /* the badge ID is asked when the account is made (or once, for accounts from before badge IDs), not at sign-in */
     signIn: function (email, pw) {
@@ -768,7 +797,7 @@
     /* someone signed in before badge IDs: they add theirs once */
     /* Account settings: the name you go by and your phone (people may change their own; supabase.sql shp_guard) */
     setNamePhone: function (k, v) { v = String(v || '').trim().replace(/\s+/g, ' ');
-      if (k === 'name') { if (v.length < 2) return Promise.reject(err('Enter your name')); return D.updateMe({ name: v.slice(0, 60) }); }
+      if (k === 'name') { var np = nameParts(v), nm = nameCheck(np.f, np.l); if (nm) return Promise.reject(err(nm === 'Enter your last name' ? 'Enter your first and last name' : nm)); return D.updateMe({ name: v.slice(0, 60) }); }
       if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
     resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
