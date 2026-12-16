@@ -37,6 +37,7 @@
     camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'
   };
+  IC.undo = '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>';
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function initials(n) { return String(n || '?').split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''); }
   function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
@@ -55,6 +56,9 @@
     var lg = $('#secCal .lg'); if (!lg) return;
     var FEED0 = 'https://clnfoxrdymusstlmiepi.supabase.co/functions/v1/shp-ics', FEED = FEED0, WC = '';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pz-sub-b'; b.innerHTML = ic('plus') + '<span>Add to my calendar</span>'; lg.parentNode.insertBefore(b, lg.nextSibling);
+    /* Recently deleted (in the open calendar card, for people who removed something in the last 30 days: html.shp-caltr, index.html) */
+    var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'pz-trb'; tb.innerHTML = ic('trash') + '<span>Recently deleted</span>'; b.parentNode.insertBefore(tb, b.nextSibling);
+    tb.addEventListener('click', function (e) { e.stopPropagation(); if (window.shpcCalTrash) shpcCalTrash(); });
     var row = function (k, i, t, s) { return '<button type="button" data-cs="' + k + '"><span class="gi">' + i + '</span><span class="gt"><b>' + t + '</b><small>' + s + '</small></span><span class="ga">' + ic('plus') + '</span></button>'; };
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -230,7 +234,7 @@
   function lv() { return D.ROLES[ME.access.role].lv; }
   function load() {
     return Promise.all([D.stats(ME.id), D.watchlist(), D.announcements(), lv() >= 1 ? D.people() : Promise.resolve([]), D.forum().then(null, function () { return []; })]).then(function (r) {
-      S.forum = r[4] || []; if (window.shpcForumNotif) shpcForumNotif(); S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {}
+      S.forum = r[4] || []; if (window.shpcForumNotif) shpcForumNotif(); S.stats = r[0]; S.ann = r[2]; try { if (window.__annDb) window.__annDb(S.ann, lv() >= 2); } catch (x) {} annTrashLoad();
       return Promise.all(r[1].map(function (id) { return Promise.all([D.person(id), D.stats(id)]); })).then(function (w) {
         S.watch = w.map(function (x) { return { p: x[0], s: x[1] }; }).filter(function (x) { return x.p; });
         var reps = r[3].filter(function (p) { return p.role === 'rep'; });
@@ -350,15 +354,23 @@
       function (x) { if (window.__annArc) __annArc(p.id, !on); toast((x && x.message) || 'Couldn\u2019t ' + (on ? 'hide' : 'unhide') + ' it. Try again.'); });
   };
   window.shpcAnnDel = function (a, done) {
-    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone.' + (a.key ? '' : ' This can’t be undone.') + '</p><p class="pz-err" role="alert"></p>' +
+    var s = sheet('Remove announcement', '<p class="pz-note" style="margin-top:0">“' + esc(a.title) + '” will be removed for everyone. You can restore it from Recently deleted for 30 days.</p><p class="pz-err" role="alert"></p>' +
       '<div class="pz-nfr" style="gap:10px"><button type="button" class="pz-go2" data-no style="flex:1;background:rgba(255,255,255,.12);color:#fff">Keep it</button><button type="button" class="pz-go2" data-yes style="flex:1;background:#ff453a;color:#fff">Remove</button></div>', 'sm');
     var fin = false, end = function (g) { if (fin) return; fin = true; if (done) done(g); };
     $('[data-no]', s).addEventListener('click', function () { closeSheet(s); end(false); });
     $('[data-yes]', s).addEventListener('click', function () { var b = this; if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removing…';
       (a.key ? D.calRemove({ key: a.key }).then(function () { closeSheet(s); end(true); if (window.__annRem) __annRem(a.id, true); return calLoad(); })
-        : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Announcement removed'); },
+        : D.removeAnn(a.id).then(function () { closeSheet(s); end(true); return reload(); })).then(function () { toast('Deleted · in Recently deleted', 'Undo', function () { shpcAnnRestore(a.key ? { key: a.key, sid: a.id } : { id: a.id }); }); },
         function (x) { b.removeAttribute('aria-busy'); b.textContent = 'Remove'; var e = $('.pz-err', s); e.textContent = x.message || 'Couldn’t remove it. Try again.'; e.classList.add('on'); }); });
     setTimeout(function () { if (!s.isConnected) end(false); }, 600000);
+  };
+  /* Recently deleted announcements (admins): posted ones from the database (deleted_at), built-in ones from their 'annr:' hides rows
+     (index.html builds the grid's Recently deleted section; restoring a built-in one deletes its hides row) */
+  function annTrashLoad() { if (!D.annTrash || !window.__annTrash) return Promise.resolve(); return D.annTrash().then(function (l) { __annTrash(l || []); }, function () {}); }
+  window.shpcAnnRestore = function (o) {   /* o: { id } a posted one, or { key, sid } a built-in one */
+    return (o.key ? D.calRestore(o.key).then(function () { if (window.__annRem) __annRem(o.sid, false); return calLoad(); })
+      : D.trash('ann', o.id, false).then(function () { return Promise.all([reload(), annTrashLoad()]); })).then(function () { toast('Restored for everyone'); },
+      function (x) { toast((x && x.message) || 'Couldn\u2019t restore it. Try again.'); });
   };
   /* 'Dec 5', 'December 5, 2026', '12/5', '2026-12-05', 'Dec 5 - 12', 'Dec 29 to Jan 3', '12/5-12/12' -> { s, e, txt } (YYYY-MM-DD), or null */
   function annDates(v) {
@@ -473,7 +485,7 @@
       if (wIn && wIn.value.trim() && !wd) { fail('Check the date, or leave it empty'); wIn.focus(); return; }
       if (ed && ed.stat) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.post({ title: t, body: m, aud: 'all', urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true', files: [{ n: t, u: ed.img, ty: 'image/webp', sz: 0 }] })
-          .then(function () { return D.calRemove({ key: 'annr:' + ed.stat }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
+          .then(function () { return D.calRemove({ key: 'annr:' + ed.stat, edit: 1 }); }).then(function () { closeSheet(s); if (window.__annRem) __annRem(ed.stat, true); return Promise.all([reload(), calLoad()]); })
           .then(function () { toast('Announcement updated'); }, function (x) { if (s.isConnected) fail(x.message || 'Couldn’t save. Try again.'); }); return; }
       if (ed) { go.setAttribute('aria-busy', 'true'); go.textContent = 'Saving…';
         D.editAnn(ed.id, { title: t, body: m, urgent: $('.pz-urg', s).getAttribute('aria-checked') === 'true' }).then(function () { closeSheet(s); return reload(); })
@@ -2060,10 +2072,33 @@
     calLoad();
     window.shpcCalAdd = function (day, ev) { D.orgReady().then(function () { calAdd(day, ev); }); };   /* (first: who is under me, for "My organization") */
     window.shpcCalRemove = function (o) {
-      D.calRemove(o).then(function () { calLoad(); toast('Removed from the calendar', o.id == null ? 'Undo' : null, o.id == null ? function () { D.calRestore(o.key).then(calLoad); } : null); },
+      D.calRemove(o).then(function () { calLoad(); toast('Deleted · in Recently deleted', 'Undo', function () { (o.id == null ? D.calRestore(o.key) : D.trash('cal', o.id, false)).then(calLoad); }); },
         function (er) { toast((er && er.message) || 'Couldn\u2019t remove it. Try again.'); });
     };
   }
+  /* Calendar > Recently deleted (the bin button beside +): events removed in the last 30 days, newest first, with Restore.
+     Added events come back from deleted_at; a removed announcement date ('b:<date>:<title>' hides row) by deleting that row */
+  window.shpcCalTrash = function () {
+    var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var day = function (v) { var a = String(v || '').split('-'); return a.length === 3 ? MO[+a[1] - 1] + ' ' + +a[2] : ''; };
+    var left = function (at) { var n = Math.max(1, D.trashLeft(at)); return n === 1 ? '1 day left' : n + ' days left'; };
+    var s = sheet('Recently deleted', '<p class="pz-note" style="margin-top:0">Deleted events stay here for 30 days, then they\u2019re gone for good.</p><div class="pz-trl"><div class="pz-load"></div></div>', 'sm pz-tr');
+    var box = $('.pz-trl', s), items = [];
+    function paint() {
+      box.innerHTML = items.length ? items.map(function (x, i) { return '<div class="pz-tri"><span class="pz-tric" aria-hidden="true">' + ic('cal') + '</span><span class="pz-trt"><b>' + esc(x.t) + '</b><small>' + esc([x.w, left(x.at)].filter(Boolean).join(' \u00b7 ')) + '</small></span>' +
+        '<button type="button" class="pz-trr" data-i="' + i + '" aria-label="' + esc('Restore ' + x.t) + '">' + ic('undo') + '<span>Restore</span></button></div>'; }).join('')
+        : '<div class="pz-empty big">' + ic('check') + '<span>Nothing deleted in the last 30 days</span></div>';
+    }
+    function fill() { return D.calendar().then(function (d) { if (window.shpcCalData) shpcCalData(d);
+      items = (d.trash || []).map(function (e) { return { id: e.id, t: e.t || 'Event', w: day(e.s) + (e.e && e.e !== e.s ? ' \u2013 ' + day(e.e) : ''), at: e.at }; })
+        .concat((d.gone || []).filter(function (g) { return /^b:/.test(g.key); }).map(function (g) { var m = /^b:([0-9-]+):(.*)$/.exec(g.key) || []; return { key: g.key, t: m[2] || 'Event', w: day(m[1]), at: g.at }; }))
+        .sort(function (a, b) { return b.at - a.at; }); paint(); }, function (x) { box.innerHTML = '<div class="pz-empty big">' + ic('x') + '<span>' + esc((x && x.message) || 'Couldn\u2019t load. Try again.') + '</span></div>'; }); }
+    box.addEventListener('click', function (e) { var b = e.target.closest('.pz-trr'); if (!b || b.disabled) return; var x = items[+b.dataset.i]; if (!x) return;
+      b.disabled = true; $('span', b).textContent = 'Restoring\u2026';
+      (x.key ? D.calRestore(x.key) : D.trash('cal', x.id, false)).then(function () { toast('Restored to the calendar'); return fill(); },
+        function (er) { b.disabled = false; $('span', b).textContent = 'Restore'; toast((er && er.message) || 'Couldn\u2019t restore it. Try again.'); }); });
+    fill();
+  };
   function calAdd(day, ev) {   // ev: an event to edit (saved as a new one, then the old one removed)
     if (lv() < 2 && !D.canTeamCal()) return;
     /* leaders add for their organization only; admins and up also get "My organization" when people report to them */
@@ -2105,7 +2140,7 @@
       var ck = $('[data-ck][aria-checked="true"]', s), org = only || !!$('[data-dv="org"][aria-pressed="true"]', s),
         divs = org ? [] : $$('[data-dv]:not([data-dv=""]):not([data-dv="org"])[aria-pressed="true"]', s).map(function (b) { return b.dataset.dv; });
       go.setAttribute('aria-busy', 'true'); go.textContent = ev ? 'Saving\u2026' : 'Adding\u2026';
-      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org }) : null; }).then(function () {
+      D.calAdd({ t: t, k: ck ? ck.dataset.ck : 'event', s: sd, e: ed, tm: tm, te: te, divs: divs, org: org }).then(function () { return ev ? D.calRemove({ id: ev.id, key: ev.key, org: ev.org, edit: 1 }) : null; }).then(function () {
         closeSheet(s); calLoad(); toast((ev ? 'Saved' : 'Added to the calendar') + (org ? ' for your organization' : divs.length ? ' for ' + divs.map(function (d) { return D.DIVS[d]; }).join(', ') : ''));
       }, function (er2) { fail((er2 && er2.message) || 'Couldn\u2019t add it. Try again.'); });
     });
@@ -2123,7 +2158,7 @@
     wnSetup();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
-    if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); }, function () {}); embed(); return; }
+    if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
     /* just signed in and the Dashboard is off for this person: on to their app */
     if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }

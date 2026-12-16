@@ -10,6 +10,9 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-16', lv: 1, t: 'Recently deleted', s: 'Deleted something by mistake? Removed announcements, calendar events and corporate contacts now wait 30 days in Recently deleted, where you can restore them. Find it in Notifications > Announcements, the open Calendar and Contacts > Edit.', go: 'shp:ann' },
+  { d: '2026-12-16', f: 'calls', t: 'Favorite contacts', s: 'Contacts > Corporate: tap the star on any team and it moves to the top under Favorites. Your favorites follow you to every device.', go: 'shp:calls' },
+  { d: '2026-12-16', lv: 2, f: 'ccedit', t: 'Edit corporate contacts', s: 'Admins: in Contacts > Corporate tap Edit. Drag teams into the order everyone sees, tap the eye to hide a team from everyone else, tap a team to change its name, numbers (call only or text only), emails and description, or add a new team.', go: 'shp:calls' },
   { d: '2026-12-15', lv: 1, f: 'comments', t: 'Feedback on any spot', s: 'Tap the speech bubble above your photo in the side bar (or Feedback in any menu), tap the spot you mean and say exactly what should change.', go: 'shp:wn' },
   { d: '2026-12-15', lv: 2, t: 'View the app as a rep', s: 'Admin dashboard > People: open someone and tap View as this rep to see the whole app the way they do. Look only: nothing is saved. Tap Revert to admin view at the top to come back.', go: 'shp:admin' },
   { d: '2026-12-12', f: 'res', t: 'Resources', s: 'App downloads, documents, compliance, health & safety and HR in one place, with a button to jump to each. Open it from the Dashboard menu or the new Resources widget. Documents save straight to your device.', go: 'shp:res' },

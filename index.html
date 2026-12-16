@@ -71,7 +71,7 @@ addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(\+|=|-|_|0)
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="favicon-32.png?v=4">
-<link rel="stylesheet" href="connect/contacts.css?v=8">
+<link rel="stylesheet" href="connect/contacts.css?v=9">
 <link rel="stylesheet" href="connect/resources.css?v=4">
 <link rel="stylesheet" href="connect/forum.css?v=8">
 <link rel="stylesheet" href="connect/doors.css?v=12">
@@ -2591,22 +2591,27 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var STATIC = POSTS.slice(), ANNADM = false;
   /* admins hide (archive) or remove any announcement, the built-in ones too: kept as calendar "hides" rows
      ('annh:<id>' archived, 'annr:<id>' removed; connect/poc/shp-poc.js shpcAnnHide / shpcAnnDel), so everyone sees the same */
-  var DBP = [], AREM = {}, AARC = {}, ARCH = [], ASIG = '';
+  var DBP = [], AREM = {}, AARC = {}, ARCH = [], ASIG = '', ATR_B = [], ATR_DB = [], ATRL = [];
   function applyAnn() {
     var all = window.__annOff ? [] : DBP.concat(STATIC);   /* (Permissions > Announcements off for this person: none, anywhere) */
     try { $('[data-t="ann"]', axSeg).hidden = !!window.__annOff; } catch (e) {}
     POSTS = all.filter(function (p) { return !AREM[p.id] && !AARC[p.id]; });
     ARCH = ANNADM ? all.filter(function (p) { return AARC[p.id] && !AREM[p.id]; }) : [];
+    /* Recently deleted (admins): built-in ones from their hides rows, posted ones from the database (shp-poc.js annTrashLoad) */
+    ATRL = !ANNADM || window.__annOff ? [] : ATR_B.map(function (g) { var p = STATIC.filter(function (x) { return x.id === g.sid; })[0]; return p ? { id: 'tr-' + p.id, t: p.t, base: p, at: g.at, key: g.key, sid: p.id } : null; }).filter(Boolean)
+      .concat(ATR_DB.map(function (a) { var ph = (a.files || []).filter(function (f) { return /^image\//.test(f.ty || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.u || ''); });
+        return { id: 'tr-db' + a.id, t: a.title, img: ph[0] ? ph[0].u : '', db: a, at: a.at, dbid: a.id }; })).sort(function (a, b) { return b.at - a.at; });
     /* the same announcements as on screen (e.g. the saved copy shown on landing, then the server's): nothing is rebuilt, so
        nothing blinks or swaps; only the counts update */
     var sg = annSig(); if (sg === applyAnn.sg) { unread(); return; } applyAnn.sg = sg;
     buildCircles(); buildGrid(); unread(); buildFeat(); if (window.__calRe) __calRe();
     if (typeof st !== 'undefined' && st.classList.contains('on')) closeStory();
   }
-  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : ''); }   /* (+ : the New announcement tile, once posting is allowed) */
+  function annSig() { return (window.__annOff ? 'off' : '') + (window.shpcNewAnn ? '+' : '') + POSTS.concat(ARCH).map(function (p) { return p.id + '|' + p.t + '|' + (p.img || '') + '|' + (p.sub || '') + '|' + (p.db ? (p.db.body || '') + (p.db.urgent ? 1 : 0) + (p.db.files || []).length : ''); }).join('~') + '#' + ARCH.length + ANNADM + (window.shpcNewAnn ? '+' : '') + '#' + ATRL.map(function (p) { return p.id + p.at; }).join(','); }   /* (+ : the New announcement tile, once posting is allowed) */
   window.__annRe = function () { applyAnn(); };   /* (shp-poc.js, when it learns who may post) */
   window.__annArc = function (id, on) { if (on) AARC[id] = 1; else delete AARC[id]; applyAnn(); };
   window.__annRem = function (id, on) { if (on) AREM[id] = 1; else delete AREM[id]; applyAnn(); };
+  window.__annTrash = function (l) { if (JSON.stringify(l) === JSON.stringify(ATR_DB)) return; ATR_DB = l || []; applyAnn(); };
   var ICONS = { mega: '<path d="M4 10v4h3l6 4V6l-6 4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' };
   /* the circle shows part of the picture: f = [x, y, zoom]; or ic: an icon for text-only posts */
   function crop(el, p) {
@@ -2710,7 +2715,9 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   var AXI = { x: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
     hide: '<svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2"/><path d="M4 20L20 4"/></svg>',
     show: '<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>' };
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    bin: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+    undo: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>' };
   function tile(p, i, arc) {
     var b = document.createElement('div'); b.className = 'ac' + (arc ? ' arc' : ''); b.dataset.p = p.id; b.setAttribute('role', 'button'); b.tabIndex = 0;
     b.style.setProperty('--i', i); b.style.setProperty('--jd', (-(i % 5) * 61) + 'ms'); b.setAttribute('aria-label', p.t + (arc ? ', hidden' : seen[p.id] ? '' : ', new'));
@@ -2719,6 +2726,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       (ANNADM && !arc ? '<button type="button" class="ah" aria-label="Hide ' + esc(p.t) + '">' + AXI.hide + '</button><button type="button" class="ar" aria-label="Remove ' + esc(p.t) + '">' + AXI.x + '</button>' : '') +
       (arc ? '<button type="button" class="aun">' + AXI.show + 'Unhide</button>' : '') +
       '</span><b>' + esc(p.t) + '</b>' + (when(p) ? '<small>' + esc(when(p)) + '</small>' : '');
+    return b;
+  }
+  function trTile(p, i) {
+    var b = document.createElement('div'); b.className = 'ac arc atr'; b.dataset.p = p.id; b.style.setProperty('--i', i);
+    var n = Math.max(1, Math.ceil((p.at + 30 * 864e5 - Date.now()) / 864e5)), src = p.base ? small(p.base) : p.img;
+    var im = src ? ' style="background-image:url(' + esc(src) + ')">' : ' style="background:linear-gradient(140deg, #c9f7ec, #5fd8c4 55%, #2a8f9e);display:grid;place-items:center"><svg class="ic" viewBox="0 0 24 24" style="width:34%;height:auto;fill:none;stroke:#0d3b36;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">' + ICONS.mega + '</svg>';
+    b.innerHTML = '<span class="im"' + im + '<button type="button" class="aun atrr" aria-label="Restore ' + esc(p.t) + '">' + AXI.undo + 'Restore</button></span><b>' + esc(p.t) + '</b><small>' + (n === 1 ? '1 day left' : n + ' days left') + '</small>';
     return b;
   }
   function buildGrid() {
@@ -2733,6 +2747,10 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     if (ARCH.length) {
       var h = document.createElement('div'); h.className = 'axh'; h.innerHTML = AXI.hide + '<span>Archive</span><small>Hidden from everyone · only admins see these</small>'; axGr.appendChild(h);
       ARCH.forEach(function (p, i) { axGr.appendChild(tile(p, POSTS.length + i + 2, true)); });
+    }
+    if (ATRL.length) {   /* Recently deleted: 30 days to restore, then gone for good (supabase/recently-deleted.sql) */
+      var th = document.createElement('div'); th.className = 'axh'; th.innerHTML = AXI.bin + '<span>Recently deleted</span><small>Restore within 30 days · then gone for good</small>'; axGr.appendChild(th);
+      ATRL.forEach(function (p, i) { axGr.appendChild(trTile(p, POSTS.length + ARCH.length + i + 3)); });
     }
   }
   /* hold any announcement (admins): they all wiggle, each with hide (top left) and remove (top right); Done or a tap on empty space ends it */
@@ -2752,6 +2770,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function postOf(el) { var id = el.closest('.ac').dataset.p; return POSTS.concat(ARCH).filter(function (p) { return p.id === id; })[0]; }
   axGr.addEventListener('click', function (e) {
     var b = e.target.closest('button.ah, button.ar, button.aun');
+    if (b && b.classList.contains('atrr')) { e.stopPropagation(); if (b.disabled) return; var q = ATRL.filter(function (x) { return x.id === b.closest('.ac').dataset.p; })[0]; if (!q || !window.shpcAnnRestore) return;
+      b.disabled = true; shpcAnnRestore(q.key ? { key: q.key, sid: q.sid } : { id: q.dbid }).then(function () { b.disabled = false; }); return; }
     if (b) { e.stopPropagation(); var p = postOf(b); if (!p) return;
       if (b.classList.contains('aun')) { if (window.shpcAnnHide) shpcAnnHide(p, false); return; }
       if (b.classList.contains('ah')) { if (window.shpcAnnHide) shpcAnnHide(p, true); return; }
@@ -3100,8 +3120,12 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   buildEV();
   window.__calRe = function () { buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };   /* (applyAnn: the announcements changed) */
   window.shpcCalData = function (d) { CALX = (d && d.events) || []; CALHIDE = {}; var ar = {}, rm = {};
+    /* Recently deleted: the calendar's (its bin button shows while there is any) and the built-in announcements removed in the last 30 days */
+    var gone = (d && d.gone) || []; document.documentElement.classList.toggle('shp-caltr', !!(((d && d.trash) || []).length || gone.some(function (g) { return /^b:/.test(g.key); })));
+    var atb = gone.filter(function (g) { return /^annr:/.test(g.key); }).map(function (g) { return { sid: g.key.slice(5), key: g.key, at: g.at }; });
+    var trCh = JSON.stringify(atb) !== JSON.stringify(ATR_B); ATR_B = atb;
     ((d && d.hides) || []).forEach(function (k) { CALHIDE[k] = 1; var m = /^ann([rh]):(.+)$/.exec(k); if (m) (m[1] === 'r' ? rm : ar)[m[2]] = 1; });
-    var sg = JSON.stringify([ar, rm]); annCPut({ ar: ar, rm: rm }); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
+    var sg = JSON.stringify([ar, rm]); annCPut({ ar: ar, rm: rm }); if (sg !== ASIG) { ASIG = sg; AARC = ar; AREM = rm; applyAnn(); } else if (trCh) applyAnn(); buildEV(); calRender(0); if (window.SHPW) SHPW.render($('#secCal')); };
   /* for the search / ask pill (connect/search.js): announcements and coming events in words, and opening an announcement */
   window.__shpSearch = function () {
     if (!EV.length) buildEV();
@@ -3647,11 +3671,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 })();
 </script>
 <script src="connect/hero/hero.js?v=12" defer></script>
-<script src="connect/contacts.js?v=9" defer></script>
+<script src="connect/contacts.js?v=10" defer></script>
 <script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
 <script src="connect/whatsnew.js?v=82" defer></script>
-<script src="connect/poc/shp-data.js?v=56" defer></script>
+<script src="connect/poc/shp-data.js?v=57" defer></script>
 <script src="connect/poc/shp-poc.js?v=78" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
 <script src="connect/push.js?v=2" defer></script>

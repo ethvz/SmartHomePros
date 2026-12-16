@@ -450,6 +450,37 @@ Beta only (nav/editmode.js, nav/comments.js, `supabase/comments.sql`); off when 
 the `comments` switch), a list of open rows for admins/owners (no `shot`), `shp_comment_seen(ids)`, `shp_comment_del(id)` and
 `shp_comment_apply(id, body) -> edit_requests id`.
 
+## 13. Contacts > Corporate: admin edits and order, table `corp_contacts`
+
+Optional: without `ccList` / `ccSave` the sheet shows the built-in list (connect/contacts.json) and admin edits stay on the device.
+
+**`ccList()`.** Every row, `[{ id, data, ord, hidden, updated_at }]`, ordered by `ord`. A row is an admin's change on top of the built-in
+list: `id` is a built-in team's key (e.g. `1stop`) or `x-<random>` for a team an admin added; `data` is the team
+`{ n name, d what they help with, p keys to press after dialing, w website, c [call-only numbers, 10 digits], t [text-only numbers], e [emails], s main line }`;
+`ord` its place in the shared order; `hidden` true = removed. Everyone signed in reads it. Resolve with `null` when the backend can't be
+reached (the sheet keeps its last copy).
+
+**`ccSave(rows)`.** Upsert by `id` (`data`, `ord`, `hidden`); a drag sends every visible team with its new `ord`. Only people with `ccedit`
+(admins and owners by default; every sales rank off until an owner turns it on). Reject with a plain message otherwise.
+
+Favorites are per person and go through `prefGet` / `prefSet` key `cc_fav` (`{ t, ids: [team keys] }`, the newer `t` wins): nothing new.
+
+## 14. Recently deleted (Corporate contacts, Calendar, Announcements; supabase/recently-deleted.sql)
+
+Removing a corporate team, a calendar event or a posted announcement no longer erases it: the row gets `deleted_at` (and
+`deleted_by`). Deleted rows are left out everywhere (the calendar feed too) and listed for 30 days in that Tool's Recently deleted, for the
+people who were allowed to remove them, who can restore them. A nightly job erases rows deleted more than 30 days ago (a built-in team's
+row stays, so it stays removed).
+
+- `anns()`, `cals()` and `ccList()` also return deleted rows, with `deleted_at` (ISO time), to the people allowed to restore them:
+  announcements their author, admins and owners; calendar events admins and owners, and a leader for an event they added for their
+  organization; corporate rows everyone (the page filters them; `ccedit` people see the list).
+- **`trash(t, id, on)`**: `t` is `'ann'` | `'cal'` | `'cc'`. `on` true moves the row to Recently deleted (sets `deleted_at` now), false
+  restores it (clears it; for `cc` also `hidden` false). Same permission rules as above. Resolve with the id; reject with a plain message when not allowed.
+- Built-in announcements and dates (in the page's own files) are still removed with `cal_events` hides rows (`annr:<id>`, `b:<date>:<title>`);
+  their `created_at` is when they went, and restoring one deletes the hides row (`calDel`). A hides row with title `~edit` is an edit's
+  stand-in, not a deletion. An edited calendar event still replaces the old one outright (`calDel`).
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These
