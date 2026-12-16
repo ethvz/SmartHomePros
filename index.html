@@ -549,8 +549,8 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .seg .pc { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; background: rgb(var(--g)); color: #04241e; transition: background-color .3s, color .3s; }
 .annx .seg .pc:empty { display: none; }
 .annx .seg button[aria-selected="true"] .pc { background: #000; color: rgb(var(--g)); }
-.annx :is(.wnp, .acp, .fmp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
-.annx :is(.wnp, .acp, .fmp)::-webkit-scrollbar { display: none; }
+.annx :is(.wnp, .acp, .fmp, .cmp) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 4px calc(var(--sar) + var(--pad)) calc(var(--sab) + 30px) calc(var(--sal) + var(--pad)); }
+.annx :is(.wnp, .acp, .fmp, .cmp)::-webkit-scrollbar { display: none; }
 .annx [role=tabpanel] { touch-action: pan-y; }
 .annx [role=tabpanel].swl { animation: axin .42s var(--ease); }
 .annx [role=tabpanel].swr { animation: axinr .42s var(--ease); }
@@ -562,6 +562,21 @@ html.shp-caled .cadd { display: grid; } .cadd:active { transform: scale(.92); ba
 .annx .acp .aci svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--g)); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .annx .wnp .grp { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
 .annx .wnp .grp + .grp { margin-top: 12px; }   /* (one card per day: connect/poc/shp-poc.js paintWn) */
+/* Feedback (admins and owners, nav/comments.js): newest first, a green dot on the ones you haven't opened; a tap goes to the spot */
+.annx .cml { max-width: 760px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
+.annx .cmr { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 16px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.annx .cmr + .cmr { box-shadow: inset 0 1px rgba(255,255,255,.08); }
+.annx .cmr:active { background: rgba(255,255,255,.06); }
+.annx .cmr .dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: transparent; }
+.annx .cmr.new .dot { background: rgb(var(--g)); }
+.annx .cmx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.annx .cmw { display: flex; gap: 8px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6); }
+.annx .cmw time { margin-left: auto; font-weight: 500; }
+.annx .cmb { font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.annx .cmp2 { font-size: 13px; color: rgba(255,255,255,.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.annx .cme { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12vh 20px; text-align: center; }
+.annx .cme b { font-size: 20px; font-weight: 700; }
+.annx .cme small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 .annx .acp b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .annx .acp small { max-width: 300px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.55); }
 @media (max-width: 600px) { .annx .seg button { min-width: 0; padding: 0 10px; font-size: 14px; gap: 5px; } .annx .axs { padding-bottom: 12px; } }
@@ -2194,7 +2209,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=1d49d661">
+<link rel="stylesheet" href="nav/shpnav.css?v=e79527f6">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=43">
 </head>
 <body>
@@ -2345,10 +2360,11 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <div class="annx" role="dialog" aria-modal="true" aria-labelledby="axT">
   <div class="pn">
     <div class="hd"><h2 id="axT">Notifications</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="fm" aria-selected="false" tabindex="-1">Forum<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
+    <div class="axs"><div class="seg" role="tablist" aria-label="Notifications"><span class="th" aria-hidden="true"></span><button type="button" role="tab" data-t="ann" aria-selected="true">Announcements<i class="pc"></i></button><button type="button" role="tab" data-t="wn" aria-selected="false" tabindex="-1">What’s new<i class="pc"></i></button><button type="button" role="tab" data-t="fm" aria-selected="false" tabindex="-1">Forum<i class="pc"></i></button><button type="button" role="tab" data-t="cm" aria-selected="false" tabindex="-1" hidden>Feedback<i class="pc"></i></button><button type="button" role="tab" data-t="act" aria-selected="false" tabindex="-1" hidden>Activity</button></div></div>
     <div class="gr" role="tabpanel"></div>
     <div class="wnp" role="tabpanel" hidden></div>
     <div class="fmp" role="tabpanel" hidden></div>
+    <div class="cmp" role="tabpanel" hidden></div>
     <div class="acp" role="tabpanel" hidden><span class="aci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><b>Coming with Pulse</b><small>Get notified about your watch list’s production and more.</small></div>
   </div>
 </div>
@@ -2670,9 +2686,9 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   buildCircles();
   var allBtn = document.createElement('button'); allBtn.className = 'annb'; allBtn.setAttribute('aria-haspopup', 'dialog');
   allBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="t">Notifications</span><i></i>';
-  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0, f = window.shpcForum && shpcForum.notif ? shpcForum.notif.count() : 0;
-    window.__annNew = n; window.__fmNew = f; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || ''; $('.annx .seg [data-t="fm"] .pc').textContent = f ? (f > 99 ? '99+' : f) : '';
-    if (window.__axThumb) __axThumb(); n += w + f; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
+  function unread() { if (!allBtn) return; var n = POSTS.filter(function (p) { return !seen[p.id]; }).length, w = window.__wnNew ? __wnNew() : 0, f = window.shpcForum && shpcForum.notif ? shpcForum.notif.count() : 0, cm = window.__cmNew ? __cmNew() : 0;
+    window.__annNew = n; window.__fmNew = f; $('.annx .seg [data-t="ann"] .pc').textContent = n || ''; $('.annx .seg [data-t="wn"] .pc').textContent = w || ''; $('.annx .seg [data-t="fm"] .pc').textContent = f ? (f > 99 ? '99+' : f) : ''; $('.annx .seg [data-t="cm"] .pc').textContent = cm ? (cm > 99 ? '99+' : cm) : '';
+    if (window.__axThumb) __axThumb(); n += w + f + cm; $('i', allBtn).textContent = n ? n : ''; allBtn.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
     { try { if (localStorage.getItem('shpc_annn') !== String(n)) localStorage.setItem('shpc_annn', String(n)); } catch (e) {} if (window.SHPNav && SHPNav.ann) SHPNav.ann(); } }   /* (the side bar's bell shows the count) */
   unread(); window.__annUnread = unread;
   /* the bell opens on Announcements, or on What's new when only it has something new */
@@ -2852,13 +2868,13 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
   function origin(el, from) { if (!from) return; var r = from.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   function openGrid(from, t) { axOpener = from || null; origin($('.pn', ax), from); axShow(t || 'ann'); ax.classList.add('on'); setTimeout(function () { $('.x', ax).focus({ preventScroll: true }); }, 60); }
   /* the pills: one panel at a time; the green thumb slides under the chosen one (as the calendar's Day / Week / Month) */
-  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
+  function axPanel(t) { return t === 'wn' ? $('.wnp', ax) : t === 'fm' ? $('.fmp', ax) : t === 'cm' ? $('.cmp', ax) : t === 'act' ? $('.acp', ax) : axGr; }
   function axThumb() { var b = $('[data-t="' + axTab + '"]', axSeg), th = $('.th', axSeg); if (!b || !b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function axShow(t) {
     var b = $('[data-t="' + t + '"]', axSeg); if (!b || b.hidden) { var f0 = $$('button[data-t]', axSeg).filter(function (x) { return !x.hidden; })[0]; t = f0 ? f0.dataset.t : 'ann'; }
     if (axTab !== t) jig(false); axTab = t; ax.dataset.tab = t;
     $$('button', axSeg).forEach(function (x) { var on = x.dataset.t === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    ['ann', 'wn', 'fm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
+    ['ann', 'wn', 'fm', 'cm', 'act'].forEach(function (k) { axPanel(k).hidden = k !== t; });
     axPanel(t).scrollTop = 0; axThumb();
     ax.dispatchEvent(new CustomEvent('axtab', { detail: t }));   /* (shp-poc.js: opening What's new counts as seen) */
   }
@@ -3643,7 +3659,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=1d49d661" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=e79527f6" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
