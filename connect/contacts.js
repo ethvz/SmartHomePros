@@ -13,7 +13,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
      (corp_contacts, kept on this device in shpd_cc) laid over it, in the order they set. CUST: teams whose details differ from the
      built-in ones (their Save card is made here, not the static file). FAV: this person's favorites (shpc_ccfav_<user>, user_prefs cc_fav). */
   var EYE1 = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', EYE0 = EYE1 + '<path d="M4 4l16 16"/>';
-  var BASE = DEPTS, ALLD = DEPTS, BASEF = {}, CUST = {}, FAV = {}, ROWS = [];
+  var BASE = DEPTS, ALLD = DEPTS, BASEF = {}, CUST = {}, FAV = {}, ROWS = [], TRASH = [];
   BASE.forEach(function (d) { BASEF[d.f] = d; });
   var ALLC = false;   /* (true once admins changed anything: Save all's card is made here too) */
   try { ROWS = JSON.parse(localStorage.getItem('shpd_cc') || '[]') || []; } catch (e) { ROWS = []; }
@@ -636,17 +636,21 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var by = {}, out = [], cust = {};
     ROWS.forEach(function (r) { if (r && r.id) by[r.id] = r; });
     BASE.forEach(function (b, i) { var r = by[b.f], d;
-      if (r) { if (r.hidden) return; d = norm(r.data); d.o = +r.ord || 0; if (sig(d) !== sig(b)) cust[b.f] = 1; } else { d = norm(b); d.o = i; }
+      if (r) { if (r.hidden || r.del) return; d = norm(r.data); d.o = +r.ord || 0; if (sig(d) !== sig(b)) cust[b.f] = 1; } else { d = norm(b); d.o = i; }
       d.f = b.f; d.i = i; out.push(d); });
-    ROWS.forEach(function (r) { if (!r || !r.id || BASEF[r.id] || r.hidden) return; var d = norm(r.data); d.o = +r.ord || 0; d.f = r.id; d.i = 1e4; cust[r.id] = 1; out.push(d); });
+    ROWS.forEach(function (r) { if (!r || !r.id || BASEF[r.id] || r.hidden || r.del) return; var d = norm(r.data); d.o = +r.ord || 0; d.f = r.id; d.i = 1e4; cust[r.id] = 1; out.push(d); });
     out.sort(function (a, b) { return a.o - b.o || a.i - b.i; });
     /* x: an admin hid the team from everyone else (Edit shows it dimmed with an eye; nobody else sees it, not even in Save all) */
     ALLD = out; DEPTS = out.filter(function (d) { return !d.x; }); CUST = cust; ALLC = ROWS.length > 0;
     out.forEach(function (d) { if (cust[d.f]) VCF[d.f] = vcOf(d); });
     if (ALLC) VCF[ALL] = allCard();
+    /* Recently deleted (removed in the last 30 days; supabase/recently-deleted.sql): newest first */
+    var bb = {}; BASE.forEach(function (b) { bb[b.f] = b; });
+    TRASH = ROWS.filter(function (r) { return r && r.del && r.del > Date.now() - 30 * 864e5; }).map(function (r) {
+      var d = norm(r.data); if (!d.n && bb[r.id]) d = norm(bb[r.id]); d.f = r.id; d.o = +r.ord || 0; d.at = r.del; return d; }).sort(function (a, b) { return b.at - a.at; });
   }
   function dataOf(d) { var n = norm(d); return { n: n.n, d: n.d, p: n.p, w: n.w, c: n.c, t: n.t, e: n.e, s: n.s, x: n.x }; }
-  function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden }; });
+  function rowsPut(rows) { var by = {}; ROWS.forEach(function (r) { by[r.id] = r; }); rows.forEach(function (r) { by[r.id] = { id: r.id, data: r.data, ord: r.ord, hidden: !!r.hidden, del: r.del != null ? r.del : by[r.id] ? by[r.id].del || 0 : 0 }; });
     ROWS = Object.keys(by).map(function (k) { return by[k]; }); }
 
   /* favorites */
@@ -670,7 +674,8 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     var favs = cce ? [] : DEPTS.filter(function (d) { return FAV[d.f]; }), rest = cce ? ALLD : DEPTS.filter(function (d) { return !FAV[d.f]; }), i = 0;
     var card = function (d) { return cardHtml(d, i++); };
     gEl.innerHTML = (favs.length ? '<h4 class="mc-gh mc-gf">' + svg('star') + 'Favorites</h4>' + favs.map(card).join('') + '<h4 class="mc-gh mc-ga">All teams</h4>' : '') + rest.map(card).join('') +
-      (cce ? '<button class="mc-addt" type="button">' + svg('plus') + '<span>Add a team</span></button>' : '');
+      (cce ? '<button class="mc-addt" type="button">' + svg('plus') + '<span>Add a team</span></button>' +
+        (TRASH.length ? '<button class="mc-trb" type="button">' + svg('trash') + '<span>Recently deleted</span><em>' + TRASH.length + '</em>' + svg('chev') + '</button>' : '') : '');
     cards = [].slice.call(gEl.querySelectorAll('.mc-c'));
     cards.forEach(function (c) { c.querySelectorAll('.mc-a').forEach(function (a) { a.tabIndex = -1; }); });
     if (!realHost) copyMode(gEl);
@@ -724,6 +729,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   gEl.addEventListener('click', function (e) {
     if (!cce) return;
     if (e.target.closest('.mc-addt')) { e.stopPropagation(); ccEdit(null); return; }
+    if (e.target.closest('.mc-trb')) { e.stopPropagation(); trOpen(); return; }
     var ey = e.target.closest('.mc-eye'); if (ey) { e.stopPropagation(); e.preventDefault(); ccHide(ey.closest('.mc-c').dataset.f); return; }
     var c = e.target.closest('.mc-c'); if (!c) return;
     e.stopPropagation(); e.preventDefault(); if (e.target.closest('.mc-grip') || Date.now() - dragAt < 350) return;
@@ -856,15 +862,37 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
   });
   ceDel.addEventListener('click', function () {
     if (!ceF || ceBusy) return; var b = ceDel, D = window.SHPData;
-    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to remove it for everyone'; clearTimeout(b._t);
+    if (!ceArm) { ceArm = 1; b.classList.add('arm'); b.querySelector('span').textContent = 'Tap again to delete it for everyone'; clearTimeout(b._t);
       b._t = setTimeout(function () { ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; }, 3000); return; }
-    var old = ALLD.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccSave) return;
-    var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: true };
+    var old = ALLD.filter(function (x) { return x.f === ceF; })[0]; if (!old || !D || !D.ccTrash) return;
+    var row = { id: old.f, data: dataOf(old), ord: old.o, hidden: false, del: Date.now() };
     ceBusySet(1); clearTimeout(b._t);
-    D.ccSave([row]).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Removed for everyone'); },
+    /* to Recently deleted: restorable for 30 days, then erased (the nightly clean-up, supabase/recently-deleted.sql) */
+    D.ccTrash(row, true).then(function () { rowsPut([row]); build(); corpRender(true); pcLay(null); toast('Deleted · in Recently deleted for 30 days'); },
       function (e) { ceErr((e && e.message) || 'Couldn’t remove it. Try again.'); }).then(function () { ceBusySet(0); ceArm = 0; b.classList.remove('arm'); b.querySelector('span').textContent = 'Remove team'; });
   });
   ce.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var all = [].slice.call(ce.querySelectorAll('input, textarea')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
+
+  /* ---- Recently deleted (Edit > Recently deleted): what admins removed in the last 30 days, with Restore ---- */
+  IC.restore = '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>';
+  var tr = layer('cc-tr', 'Recently deleted', '<p class="mc-trn">Deleted teams stay here for 30 days, then they’re gone for good.</p><div class="mc-trl"></div>');
+  tr.querySelector('.pc-bk span').textContent = 'Back';
+  function trDays(at) { var n = Math.max(1, Math.ceil((at + 30 * 864e5 - Date.now()) / 864e5)); return n === 1 ? '1 day left' : n + ' days left'; }
+  function trPaint() {
+    var l = tr.querySelector('.mc-trl');
+    l.innerHTML = TRASH.length ? TRASH.map(function (d) { return '<div class="mc-tri" data-f="' + esc(d.f) + '"><span class="mc-tric" aria-hidden="true">' + svg('trash') + '</span><span class="mc-trt"><b>' + esc(d.n || 'Team') + '</b><small>' + esc(trDays(d.at)) + '</small></span>' +
+      '<button class="mc-trr" type="button" aria-label="' + esc('Restore ' + (d.n || 'team')) + '">' + svg('restore') + '<span>Restore</span></button></div>'; }).join('')
+      : '<p class="mc-tre">' + svg('trash') + '<span>Nothing deleted in the last 30 days</span></p>';
+  }
+  function trOpen() { trPaint(); pcLay(tr); }
+  tr.addEventListener('click', function (e) {
+    var b = e.target.closest('.mc-trr'); if (!b || b.disabled) return; var D = window.SHPData, f = b.closest('.mc-tri').dataset.f, d = TRASH.filter(function (x) { return x.f === f; })[0]; if (!d || !D || !D.ccTrash) return;
+    b.disabled = true; b.querySelector('span').textContent = 'Restoring…';
+    D.ccTrash({ id: f, data: dataOf(d), ord: d.o }, false).then(function () {
+      ROWS.forEach(function (r) { if (r.id === f) { r.del = 0; r.hidden = false; } }); build(); corpRender(false); trPaint(); toast('Restored for everyone');
+      if (!TRASH.length) setTimeout(function () { if (layOn === tr) pcLay(null); }, 500); },
+      function (x) { b.disabled = false; b.querySelector('span').textContent = 'Restore'; toast((x && x.message) || 'Couldn’t restore it. Try again.'); });
+  });
 
   /* each time the sheet opens: who may edit, this person's favorites, then the latest list from the server */
   function corpOpened() {
@@ -873,7 +901,7 @@ var VCF = {"sales-support":"BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Smart Home P
     edOk(); if (wasCce || Object.keys(FAV).sort().join('|') !== was) corpRender(false);
     favPull();
     var D = window.SHPData; if (!D || !D.corpContacts) return;
-    D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); }, function () {});
+    D.corpContacts().then(function (l) { if (!l || JSON.stringify(l) === JSON.stringify(ROWS)) return; ROWS = l; build(); if (!drag && layOn !== ce) corpRender(true); if (layOn === tr) trPaint(); }, function () {});
   }
   corpRender(false);
 
