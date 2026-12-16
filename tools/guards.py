@@ -2039,5 +2039,22 @@ def main():
     sys.exit(1 if fails else 0)
 
 
+
+@guard('duo')
+def side_bar_list_shows_half_of_the_next_button(page):
+    """2026-12-16 (Ethan): on the opened iPhone Duo held sideways the side bar's apps scroll in a short list, and the Counter button sat
+    wholly out of sight below Recruit with nothing showing there was more. The list must end halfway through the next button, under
+    its fade, so a part of it peeks out (between a quarter and three quarters of it showing), in the Dashboard and Fast Pitch."""
+    for url in ('index.html?pick&art', 'pitch/index.html?art'):
+        page.goto(sweep.BASE + url); page.wait_for_timeout(4500)
+        r = page.evaluate("""() => { if (!document.documentElement.classList.contains('shpn-rlist')) return 'the bar is not in list mode';
+          const sc = document.querySelector('.shpn-rail .shpn-rscr, .shpn-rscr'); if (!sc) return 'no list';
+          const b = sc.getBoundingClientRect(); const it = [...sc.children].filter(e => e.classList.contains('shpn-ra') && e.getBoundingClientRect().height > 0);
+          const nx = it.find(e => { const r = e.getBoundingClientRect(); return r.bottom > b.bottom + 1; });
+          if (!nx) return null; const r = nx.getBoundingClientRect(), shown = (b.bottom - r.top) / r.height;
+          return shown < .25 || shown > .75 ? 'the next button shows ' + Math.round(shown * 100) + '% (wanted about half)' : null; }""")
+        if r: return url.split('/')[0].split('?')[0] + ': ' + r
+    return None
+
 if __name__ == '__main__':
     main()
