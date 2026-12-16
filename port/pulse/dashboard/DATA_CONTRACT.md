@@ -465,6 +465,22 @@ reached (the sheet keeps its last copy).
 
 Favorites are per person and go through `prefGet` / `prefSet` key `cc_fav` (`{ t, ids: [team keys] }`, the newer `t` wins): nothing new.
 
+## 14. Recently deleted (Corporate contacts, Calendar, Announcements; supabase/recently-deleted.sql)
+
+Removing a corporate team, a calendar event or a posted announcement no longer erases it: the row gets `deleted_at` (and
+`deleted_by`). Deleted rows are left out everywhere (the calendar feed too) and listed for 30 days in that Tool's Recently deleted, for the
+people who were allowed to remove them, who can restore them. A nightly job erases rows deleted more than 30 days ago (a built-in team's
+row stays, so it stays removed).
+
+- `anns()`, `cals()` and `ccList()` also return deleted rows, with `deleted_at` (ISO time), to the people allowed to restore them:
+  announcements their author, admins and owners; calendar events admins and owners, and a leader for an event they added for their
+  organization; corporate rows everyone (the page filters them; `ccedit` people see the list).
+- **`trash(t, id, on)`**: `t` is `'ann'` | `'cal'` | `'cc'`. `on` true moves the row to Recently deleted (sets `deleted_at` now), false
+  restores it (clears it; for `cc` also `hidden` false). Same permission rules as above. Resolve with the id; reject with a plain message when not allowed.
+- Built-in announcements and dates (in the page's own files) are still removed with `cal_events` hides rows (`annr:<id>`, `b:<date>:<title>`);
+  their `created_at` is when they went, and restoring one deletes the hides row (`calDel`). A hides row with title `~edit` is an edit's
+  stand-in, not a deletion. An edited calendar event still replaces the old one outright (`calDel`).
+
 ## Errors the page knows
 
 The page shows any rejection's `.message` to the person. Keep the messages short and plain, like the ones above. These

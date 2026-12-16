@@ -369,3 +369,30 @@ html.lt .cc-addl { color: rgb(0,150,118); }
 .cc-vis[aria-checked="true"] i { background: rgb(var(--g)); } .cc-vis[aria-checked="true"] i::after { transform: translateX(20px); }
 html.lt .mc-eye { color: rgba(14,18,22,.55); } html.lt .mc-c.off .mc-eye { color: rgb(210,70,50); }
 html.lt .cc-vis { color: rgb(14,18,22); background: rgba(14,18,22,.06); } html.lt .cc-vis small { color: rgba(14,18,22,.5); } html.lt .cc-vis i { background: rgba(14,18,22,.18); }
+/* Recently deleted (admins, Edit): a row under Add a team opens the list; each deleted team has its days left and Restore */
+.mc-trb { grid-column: 1 / -1; min-height: 56px; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.82); background: rgba(255,255,255,.06); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), background .2s; }
+.mc-trb svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-trb span { flex: 1; text-align: left; }
+.mc-trb em { min-width: 26px; height: 26px; padding: 0 8px; box-sizing: border-box; border-radius: 13px; display: grid; place-items: center; font-style: normal; font-size: 14px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.1); }
+.mc-trb svg:last-child { width: 18px; height: 18px; transform: rotate(-90deg); color: rgba(255,255,255,.45); }
+.mc-trb:active { transform: scale(.98); background: rgba(255,255,255,.1); }
+.mc-trn { margin: 2px auto 0; padding: 0 4px; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,.55); }
+.mc-trl { display: flex; flex-direction: column; gap: 8px; }
+.mc-tri { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 8px 8px 12px; border-radius: 18px; background: rgba(255,255,255,.06); animation: mcTrIn .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes mcTrIn { from { opacity: 0; transform: translateY(8px); } }
+.mc-tric { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; color: rgba(255,255,255,.5); background: rgba(255,255,255,.07); }
+.mc-tric svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-trt { text-align: left; align-items: flex-start; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mc-trt b { font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-trt small { font-size: 13.5px; color: rgba(255,255,255,.5); }
+.mc-trr { height: 44px; flex: none; padding: 0 16px 0 13px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 700; color: rgb(var(--g)); background: rgba(var(--g), .14); cursor: pointer; transition: transform .15s, background .2s; }
+.mc-trr svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mc-trr:active { transform: scale(.95); background: rgba(var(--g), .26); } .mc-trr:disabled { opacity: .6; }
+.mc-tre { margin: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15.5px; color: rgba(255,255,255,.5); }
+.mc-tre svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .mc-tri { animation: none; } }
+html.lt .mc-trb { color: rgba(14,18,22,.85); background: rgba(14,18,22,.05); } html.lt .mc-trb em { color: rgba(14,18,22,.7); background: rgba(14,18,22,.08); }
+html.lt .mc-trb svg:last-child { color: rgba(14,18,22,.4); }
+html.lt .mc-trn, html.lt .mc-trt small, html.lt .mc-tre { color: rgba(14,18,22,.55); }
+html.lt .mc-tri { background: rgba(14,18,22,.05); } html.lt .mc-tric { color: rgba(14,18,22,.5); background: rgba(14,18,22,.06); }
+html.lt .mc-trr { color: rgb(0,130,100); }
