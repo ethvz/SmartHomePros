@@ -1,2 +1,2 @@
 /* Smart Home Pros version, written by tools/navstamp.py on every build: never edit by hand. Shown at the bottom of every menu (nav/shpnav.js). */
-window.SHP_VER = '12.17.1'; /* h=5df28ef6f6 d=2026-12-17 */
+window.SHP_VER = '12.17.2'; /* h=50413d8e36 d=2026-12-17 */
