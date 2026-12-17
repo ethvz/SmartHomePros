@@ -918,3 +918,13 @@ html.shp-caltr .wov .pz-trb { display: inline-flex; }
 .pz-trb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 html.lt .pz-trb { color: rgba(14,18,22,.8); background: rgba(14,18,22,.06); }
 .wov .wx > .pz-trb { order: 99; }
+
+/* Admin > People: tap a phone number for Call / Text */
+.pz-ainfo > span.pz-tel { gap: 10px; flex-wrap: nowrap; max-width: 100%; }
+.pz-tel > button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0; background: none; border: 0; color: #fff; font: inherit; cursor: pointer; }
+.pz-tel > button svg, .pz-telc a svg { width: 16px; height: 16px; fill: none; stroke: rgb(var(--g)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-telc { display: none; gap: 8px; }
+.pz-tel.on .pz-telc { display: inline-flex; animation: pzTel .22s cubic-bezier(.2,.8,.2,1); }
+.pz-ainfo .pz-telc a { flex: none; white-space: nowrap; min-height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(var(--g),.16); color: #fff; font-weight: 700; font-size: 13.5px; }
+.pz-ainfo .pz-telc a:active { background: rgba(var(--g),.3); transform: scale(.96); }
+@keyframes pzTel { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
