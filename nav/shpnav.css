@@ -525,7 +525,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
 html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
-html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
+html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-dpon .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
