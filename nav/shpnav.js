@@ -426,6 +426,10 @@
     function scrK() {
       var u = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0);
       var d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      /* the iPhone Duo: its screen.* always reports the outer screen, so its window says open (short side 600+) or closed
+         ("Duo 669x867 L"; before Dec 17 2026 it was counted as "iPhone 466x678") */
+      if (DUO) { d = 'Duo'; a = Math.round(Math.min(innerWidth, duoH())); b = Math.round(Math.max(innerWidth, duoH())); }
+      else if (d === 'iPad' && b > 1.8 * a) d = 'iPhone';   /* (an iPhone asking for the desktop site says it's a Mac with touch) */
       return d + ' ' + a + 'x' + b + ' ' + (innerWidth > innerHeight ? 'L' : 'P');
     }
     /* this app's version: Fast Pitch's FPV, else the app's offline cache name (Fast Recruit 'fast-recruit-<hash>', Dashboard 'shpc-<n>') */
@@ -550,6 +554,7 @@
     function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function model() {
       var ua = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0), k = a + 'x' + b;
+      if (DUO) return 'iPhone Duo';
       if (/iPhone|iPod/.test(ua)) return IPH[k] || 'iPhone (' + k + ')';
       if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return IPAD[k] || 'iPad (' + k + ')';
       if (/Android/.test(ua)) return ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android').replace(/ Build.*/, '');
@@ -685,7 +690,10 @@
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
     /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
-    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
+    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3];
+      if (m[1] === 'Duo') return +m[2] >= 600 ? 'iPhone Duo open' : 'iPhone Duo closed';
+      if (m[1] === 'iPhone' && +m[3] < 1.7 * +m[2]) return 'iPhone Duo';   /* (older rows: the Duo's outer screen, open or closed) */
+      return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
