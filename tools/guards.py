@@ -52,6 +52,21 @@ def about_nrg_tile_opens_the_nrg_page(page):
     return None
 
 
+@guard('iphone')
+def smart_hub_compare_table_fades_at_the_right_edge(page):
+    """2026-12-17: Fast Pitch Smart Hub > Compare on an upright iPhone: the six-rival table slides sideways, but it was hard-cut
+    at the right screen edge (the 4th column cut in half, no fade, no hint there was more). A table wider than its box must fade
+    softly at the right edge, and when slid to the end the last column must sit clear of that fade."""
+    pitch(page, 'hub/cmp', 4000)
+    return page.evaluate("""() => { const t = document.querySelector('#hbCmp .hbt'); if (!t) return 'no Compare table';
+      if (t.scrollWidth <= t.clientWidth + 1) return null;
+      const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || '';
+      if (!/gradient/.test(m) || !/transparent|rgba\\(0, 0, 0, 0\\)/.test(m)) return 'Compare table runs past the screen with no right-edge fade (mask: ' + m + ')';
+      t.scrollLeft = 1e5; const b = t.getBoundingClientRect(), l = t.lastElementChild.getBoundingClientRect(), k = b.width / t.offsetWidth;
+      const pad = parseFloat(cs.paddingRight) * k; t.scrollLeft = 0;
+      if (l.right > b.right - pad + 1) return 'last Compare column ends under the fade (' + Math.round(b.right - l.right) + 'px from the edge, fade ' + Math.round(pad) + 'px)';
+      if (pad < 20 * k) return 'right-edge fade too thin to read as a fade'; return null; }""")
+
 
 @guard('iphone-landscape ipad')
 def protection_more_card_fits_the_screen(page):
