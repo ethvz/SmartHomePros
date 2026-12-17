@@ -230,7 +230,10 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 /* the corner copy of the Smart Hub screen: the hub's own screen never leaves its glass; this duplicate shows what it shows */
 #dmHubM{position:fixed;left:0;top:0;width:1280px;height:750px;transform-origin:0 0;z-index:10;pointer-events:none;opacity:0;transition:opacity .45s}
 #dmHubM.vis{opacity:1}
-#dmHubM iframe{position:absolute;inset:0;width:1280px;height:750px;border:0;background:#000;display:block;border-radius:44px;box-shadow:0 0 0 10px #0c0d0d,0 0 0 13px #d9dbd8,0 40px 90px rgba(0,0,0,.6)}
+/* the copy's page is laid out at the size it is shown (--ms, about a quarter: MIR.fit zooms the page inside) and the frame is scaled back up to fill
+   this 1280 x 750 box: Safari draws every layer of a page at the page's own size, so a full-size page shown small cost full-size memory */
+#dmHubM iframe{position:absolute;left:0;top:0;width:calc(1280px*var(--ms,1));height:calc(750px*var(--ms,1));transform:scale(calc(1/var(--ms,1)));transform-origin:0 0;border:0;background:#000;display:block;border-radius:calc(44px*var(--ms,1));
+  box-shadow:0 0 0 calc(10px*var(--ms,1)) #0c0d0d,0 0 0 calc(13px*var(--ms,1)) #d9dbd8,0 calc(40px*var(--ms,1)) calc(90px*var(--ms,1)) rgba(0,0,0,.6)}
 #dmHubM i{position:absolute;left:50%;top:100%;transform:translate(-50%,46px);font:600 44px/1 "Vivint Sans",-apple-system,sans-serif;font-style:normal;color:rgba(255,255,255,.75);letter-spacing:.06em;white-space:nowrap}
 /* Vivint monitoring speaking through the hub (two-way voice) */
 #dmVoice{position:fixed;z-index:11;left:50%;top:calc(env(safe-area-inset-top,0px) + 22px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:30px;max-width:min(620px,calc(100vw - 24px));transition:opacity .4s,transform .5s var(--ease)}
@@ -620,7 +623,8 @@ function dockMatrix(){ camera.updateMatrixWorld(); const W = innerWidth, H = inn
   if(tmpV.copy(camera.position).sub(P('hub').center).dot(n) < .02) return null;           // looking at the back of the hub
   for(const p of screenCorners()){ const v = p.project(camera); if(v.z > 1 || v.z < -1) return null; pts.push([(v.x + 1)/2*W, (1 - v.y)/2*H]); }
   return homog(pts); }
-function pipMatrix(){ const W = innerWidth, s = Math.min(380, W*(W < 600 ? .62 : .46))/1280,   /* phones: bigger, so the hub screen stays readable */ top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 14;
+function pipScale(){ const W = innerWidth; return Math.min(380, W*(W < 600 ? .62 : .46))/1280; }   /* phones: bigger, so the hub screen stays readable */
+function pipMatrix(){ const W = innerWidth, s = pipScale(), top = (document.documentElement.classList.contains('emb') ? Math.max(22, parseFloat(document.documentElement.style.getPropertyValue('--ft')) || 0) : 18) + 14;
   return `matrix3d(${s},0,0,0,0,${s},0,0,0,0,1,0,${W - 1280*s - 22},${top},0,1)`; }
 function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(), hub = P('hub').model; if(m && m !== EMU.mx){ EMU.mx = m; hubEl.style.transform = m; }   // the transform first: it rides the glass even while it fades
   const off = !m || !hub.visible || occluded('panel', screenCorners(), hub, OCH);
@@ -639,15 +643,31 @@ const MIR = { f:null, doc:null, mo:null, want:false, t:0, raf:0,
     const f = document.createElement('iframe'); f.tabIndex = -1; f.title = ''; mirEl.insertBefore(f, mirEl.firstChild); this.f = f;
     const root = EMU.doc.documentElement.cloneNode(true); root.querySelectorAll('script,iframe').forEach(n => n.remove());
     const d = f.contentDocument; d.open(); d.write('<!doctype html>' + root.outerHTML.replace(/<head([^>]*)>/i, `<head$1><base href="${EMU.doc.URL}">`)); d.close(); this.doc = d; return true; },
+  /* (Dec 17: "press Scenes, the screen goes white, the app closes", iPhone and iPad) the copy used to throw its whole page away and
+     build a new one on every change of the live screen, up to five times a second for a whole automation: Safari kept every dropped
+     page's pictures and layers and ran out of memory (about 500 MB in 40 s at iPad size). Now the copy is brought up to date in place:
+     only what differs from the live screen is touched, and a part is rebuilt only where its structure really changed. */
+  kids(n){ const o = []; for(let c = n.firstChild; c; c = c.nextSibling) if(!(c.nodeType === 1 && (c.nodeName === 'SCRIPT' || c.nodeName === 'IFRAME'))) o.push(c); return o; },
+  fresh(n){ const c = this.doc.importNode(n, true); if(c.nodeType === 1) c.querySelectorAll('script,iframe').forEach(x => x.remove()); return c; },
+  sync(s, d){ this.n++;
+    if(s.nodeType !== 1){ if(d.data !== s.data) d.data = s.data; return; }
+    const sa = s.attributes, da = d.attributes;
+    for(let i = da.length - 1; i >= 0; i--) if(!s.hasAttribute(da[i].name)) d.removeAttribute(da[i].name);
+    for(let i = 0; i < sa.length; i++) if(d.getAttribute(sa[i].name) !== sa[i].value) d.setAttribute(sa[i].name, sa[i].value);
+    const sk = this.kids(s), dk = this.kids(d); let same = sk.length === dk.length;
+    for(let i = 0; same && i < sk.length; i++) same = sk[i].nodeType === dk[i].nodeType && sk[i].nodeName === dk[i].nodeName;
+    if(same){ for(let i = 0; i < sk.length; i++) this.sync(sk[i], dk[i]); return; }
+    this.made++; d.replaceChildren(...sk.map(c => this.fresh(c))); },
+  n:0, made:0, s:1,
+  fit(){ const s = +pipScale().toFixed(4); if(s === this.s) return; this.s = s; mirEl.style.setProperty('--ms', s); if(this.doc && this.doc.documentElement) this.doc.documentElement.style.zoom = s; },
   copy(){ this.raf = 0; const d = this.doc, src = EMU.doc; if(!d || !src || !d.documentElement) return; this.t = performance.now();
-    try { const nb = d.importNode(src.body, true); nb.querySelectorAll('script,iframe').forEach(n => n.remove());
-      const sc = []; src.body.querySelectorAll('[id]').forEach(e => { if(e.scrollLeft || e.scrollTop) sc.push([e.id, e.scrollLeft, e.scrollTop]); });
-      d.documentElement.className = src.documentElement.className; d.documentElement.setAttribute('style', src.documentElement.getAttribute('style') || '');
-      if(d.body) d.documentElement.replaceChild(nb, d.body); else d.documentElement.appendChild(nb);
+    try { const sc = []; src.body.querySelectorAll('[id]').forEach(e => { if(e.scrollLeft || e.scrollTop) sc.push([e.id, e.scrollLeft, e.scrollTop]); });
+      d.documentElement.className = src.documentElement.className; const st = (src.documentElement.getAttribute('style') || '') + ';zoom:' + this.s; if(d.documentElement.getAttribute('style') !== st) d.documentElement.setAttribute('style', st);
+      if(d.body) this.sync(src.body, d.body); else d.documentElement.appendChild(this.fresh(src.body));
       for(const [id, l, t] of sc){ const e = d.getElementById(id); if(e){ e.scrollLeft = l; e.scrollTop = t; } } } catch(e){ console.warn('hub copy', e); } },
   sched(){ if(this.raf || !this.want) return; const dt = performance.now() - this.t; this.raf = dt > 200 ? requestAnimationFrame(() => this.copy()) : setTimeout(() => { this.raf = 0; this.sched(); }, 200 - dt); },
   show(on){ this.want = !!on;
-    if(on){ if(!this.build()) return; this.copy(); mirEl.style.transform = pipMatrix(); mirEl.classList.add('vis');
+    if(on){ if(!this.build()) return; this.fit(); this.copy(); mirEl.style.transform = pipMatrix(); mirEl.classList.add('vis');
       if(!this.mo){ this.mo = new MutationObserver(() => this.sched()); this.mo.observe(EMU.doc.documentElement, { subtree:true, childList:true, attributes:true, characterData:true }); } }
     else { mirEl.classList.remove('vis'); if(this.mo){ this.mo.disconnect(); this.mo = null; } } } };
 async function toPip(){ hubEl.classList.remove('live'); if(MODE.viaApp) return; MIR.show(true); }
@@ -1361,8 +1381,8 @@ function hudOn(){ alarmB.hidden = MODE.kind !== 'panel'; $('#dmHubB').classList.
 addEventListener('keydown', e => { if(e.key === 'Escape'){ if(MODE.run) skip(); else if(MODE.kind) leaveMode(); } });
 addEventListener('resize', () => { if((MODE.kind === 'panel' || MODE.kind === 'app') && !MODE.run){ const p = MODE.kind === 'app' ? appPose() : panelPose(); camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); kick(); }
   if(appEl.classList.contains('pip')) appEl.style.transform = appPip();
-  if(mirEl.classList.contains('vis')) mirEl.style.transform = pipMatrix(); });
+  if(mirEl.classList.contains('vis')){ MIR.fit(); mirEl.style.transform = pipMatrix(); } });
 
 /* ------------------------------------------------------------------ boot */
 DOOR.init(); GAR.init(); TH.paint(); paintArm(); syncAct();
-window.__demo = { LAMP, DT, setDeter, visitor, LINGER, WH, RING, stats:() => ({ anims:anims.size, perFrame:perFrame.size, raf }), M, MODE, EMU, APP, automation, device, enterPanel, enterApp, appMatrix, appPip, enterPad, leaveMode, skip, GAR, DOOR, TH, LOCK, padKey, PAD, parts, SH, fly, pipMatrix, dockMatrix };
+window.__demo = { MIR, LAMP, DT, setDeter, visitor, LINGER, WH, RING, stats:() => ({ anims:anims.size, perFrame:perFrame.size, raf }), M, MODE, EMU, APP, automation, device, enterPanel, enterApp, appMatrix, appPip, enterPad, leaveMode, skip, GAR, DOOR, TH, LOCK, padKey, PAD, parts, SH, fly, pipMatrix, dockMatrix };

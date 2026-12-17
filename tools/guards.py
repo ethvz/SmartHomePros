@@ -237,6 +237,41 @@ def the_3d_home_uses_compressed_textures(page):
 
 
 @guard('ipad iphone')
+def scenes_corner_hub_copy_is_updated_in_place_and_drawn_small(page):
+    """2026-12-17 (Ethan: a rep presses Scenes in the 3D Home, the screen goes white and the app closes, on iPhone and iPad). An
+    automation shows a copy of the Smart Hub screen in the corner. The copy threw its whole page away and rebuilt it on every change of
+    the live screen (up to 5 times a second), and was a full 1280 x 750 page shown at about a quarter size, so Safari paid full-size
+    memory for it. The copy must be brought up to date in place (its parts stay the same parts), stay in step with the live screen,
+    and its page must be laid out at the size it is shown."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm && f.contentWindow.__demo); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.evaluate("() => { document.querySelector('#tour3d>iframe').contentWindow.__demo.automation('stay'); }")
+    ok = False
+    for _ in range(40):
+        ok = page.evaluate("() => { const D = document.querySelector('#tour3d>iframe').contentWindow.__demo, M = D.MIR; return !!(M && M.doc && M.doc.getElementById('gB') && D.EMU.doc) ; }")
+        if ok: break
+        page.wait_for_timeout(1000)
+    if not ok: return 'an automation did not show the corner copy of the Smart Hub (or the 3D Home no longer exposes it as __demo.MIR)'
+    r = page.evaluate("""() => { const D = document.querySelector('#tour3d>iframe').contentWindow.__demo, M = D.MIR, src = D.EMU.doc;
+      const keep = M.doc.getElementById('gB'), body = M.doc.body; keep.__keep = 1;
+      for (let i = 0; i < 5; i++) { src.getElementById('gT').textContent = 'Check ' + i; src.body.setAttribute('data-guard', i); M.copy(); }
+      const now = M.doc.getElementById('gB');
+      return { same: now === keep && now.__keep === 1 && M.doc.body === body, text: M.doc.getElementById('gT').textContent, attr: M.doc.body.getAttribute('data-guard'),
+        w: M.f.offsetWidth, zoom: +M.doc.documentElement.style.zoom || 1, shown: Math.round(M.f.getBoundingClientRect().width), scripts: M.doc.body.querySelectorAll('script,iframe').length }; }""")
+    if not r['same']: return 'the corner copy of the Smart Hub was rebuilt from scratch when the live screen changed (it must be updated in place)'
+    if r['text'] != 'Check 4' or r['attr'] != '4': return f"the corner copy fell out of step with the live Smart Hub screen ({r['text']!r}, {r['attr']!r})"
+    if r['scripts']: return 'the corner copy carries scripts or frames of the live screen'
+    if r['w'] > 420 or r['zoom'] > .4: return f"the corner copy's page is laid out {r['w']} px wide at zoom {r['zoom']} (it must be laid out at the small size it is shown)"
+    if abs(r['shown'] - r['w']) > 3: return f"the corner copy is laid out {r['w']} px wide but shown {r['shown']} px wide"
+    return None
+
+
+@guard('ipad iphone')
 def phones_skip_the_3d_home_room_reflections(page):
     """2026-12-12 (crash report #37, still on v450): iPhones ran out of memory in the 3D Home. Phones and the older 2-3 GB iPads skip
     the room reflection probes, which doubled the shader programs; newer iPads keep them."""
