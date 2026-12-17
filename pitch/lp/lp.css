@@ -260,3 +260,11 @@
 #stage.lps #p-videos .vl2-c:not(.big) .mt{left:18px;right:18px;bottom:14px}
 #stage.lps #p-packages .pk-fine{white-space:nowrap}
 #stage.phl #allTiles .ht[data-k=shp2] img{scale:.78;translate:0 -12%}   /* its title sits under the hub, not on it */
+/* Buyouts: the three steps and the gift card fit above the footer row (step 3 sat under the menu + logo pill and the card ran into
+   the $ pill; nightly design sweep 2026-12-17). Tighter steps, the card smaller beside them; the fine print still scrolls below. */
+#stage.lps #p-buyouts .steps{top:196px}
+#stage.lps #p-buyouts .step{gap:30px;margin-bottom:30px}
+#stage.lps #p-buyouts .step .n{width:76px;height:76px;font-size:32px}
+#stage.lps #p-buyouts .step p{font-size:32px;line-height:38px;padding-top:0}
+#stage.lps #p-buyouts .step:not(:last-child):after{left:37px;top:80px;height:26px}
+#stage.lps #p-buyouts .gcard{top:150px;transform:rotate(9deg) scale(.66)}

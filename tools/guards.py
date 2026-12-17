@@ -1621,6 +1621,22 @@ def phone_sideways_footer_has_a_soft_floor(page):
     return None
 
 
+@guard('iphone-landscape')
+def phone_sideways_buyouts_fit_above_the_footer(page):
+    """2026-12-17 (design sweep): on an iPhone held sideways, Fast Pitch > Buyouts' step 3 ("Receive a Visa gift card...") sat
+    under the menu + logo pill and the $1,000 gift card ran into the footer with the $ pill on it. All three steps and the card
+    must end above the top of every footer button (lp/lp.css)."""
+    pitch(page, 'buyouts', 5000)
+    return page.evaluate("""() => { if (!document.querySelector('#stage.lps')) return 'not the phone-landscape sales layout';
+        const R = e => e.getBoundingClientRect(), bar = document.getElementById('bar');
+        const btns = [...bar.querySelectorAll('button')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0);
+        const pill = getComputedStyle(bar, '::before'), k = R(bar).height / bar.offsetHeight;
+        let hi = Math.min(...btns.map(e => R(e).top)); if (pill.content !== 'none') hi = Math.min(hi, R(bar).bottom - (6 + parseFloat(pill.height)) * k);
+        for (const [s, n] of [['#p-buyouts .step:nth-child(3) p', 'step 3'], ['#p-buyouts .gcard', 'the gift card']]) { const e = document.querySelector(s); if (!e) return 'no ' + n;
+          if (R(e).bottom > hi - 2) return n + ' ends at ' + Math.round(R(e).bottom) + ' px, under the footer row (' + Math.round(hi) + ' px)'; }
+        return null; }""")
+
+
 @guard('iphone')
 def ocp_specs_switches_clear_of_birdseye_button(page):
     """2026-12-14 (design sweep): on an upright iPhone, Outdoor Camera Pro > Specs, the Hardware | Specs switch ran under the round
