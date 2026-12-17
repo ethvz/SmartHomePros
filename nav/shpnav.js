@@ -6,6 +6,68 @@
    - SHP page: its own menu card (selector + the page's sections + Settings).
    - Fast Pitch: the selector goes under its menu header. Fast Recruit: into its menu (created on each open), revealed from the corner.
    window.SHPNav: { app, selector(), open(), close(), toast(msg) }. */
+/* Desktop scroll wheel (Ethan, Dec 17 2026: "on desktop my mouse scroll wheel doesn't scroll a lot of the time unless I have the mouse
+   along the edge. I want the scroll wheel to always work"). Mouse / trackpad computers only (no touch screen): touch never sends wheel
+   events and iPads, iPhones and the Duo are left out on purpose, so their no-rubber-band feel is unchanged.
+   Why it stopped: every page says overscroll-behavior: none on every element (no rubber band). A box that clips its insides (a card,
+   a photo panel, a widget, Fast Pitch's page panels, Fast Recruit's History wheel) counts as a scroll area of its own to the browser,
+   and that rule then stops the wheel from passing on to the page around it, so only the gaps between boxes (like the edge) scrolled.
+   1. Under the pointer, every such box that cannot really scroll up and down itself is marked .shpwh, which lets the wheel pass
+      through it (overscroll-behavior-y: auto). Real lists keep stopping dead at their ends, and the page itself never bounces.
+   2. Over something that sits on top of the page but outside it (Fast Recruit's section menu), the wheel scrolls the page beneath. */
+(function () {
+  try {
+    if (window.__shpWheel) return; window.__shpWheel = 1;
+    if (navigator.maxTouchPoints > 0 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var st = document.createElement('style'); st.textContent = 'html .shpwh{overscroll-behavior-y:auto!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var R = document.documentElement;
+    function clips(c) { var o = c.overflowY; return o !== 'visible' && o !== 'clip'; }
+    function real(n, c) { var o = c.overflowY; return (o === 'auto' || o === 'scroll') && n.scrollHeight - n.clientHeight > 1; }
+    function el(t) { return t && t.nodeType === 1 ? t : t && t.parentElement; }
+    /* 1: before the wheel turns (the pointer is already there), so the browser's own smooth scrolling and snapping do the rest */
+    function mark(t) {
+      for (var n = el(t); n && n !== R && n !== document.body; n = n.parentElement) {
+        var c = getComputedStyle(n);
+        if (!clips(c)) continue;
+        if (real(n, c)) { if (n.classList.contains('shpwh')) n.classList.remove('shpwh'); }
+        else if (!n.classList.contains('shpwh') && c.overscrollBehaviorY !== 'auto') n.classList.add('shpwh');
+      }
+    }
+    addEventListener('mouseover', function (e) { mark(e.target); }, { capture: true, passive: true });
+    /* 2 */
+    function fixedOf(n) { for (; n && n !== R; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; }
+    function canGo(n, dy) { return dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0; }
+    var anim = null;
+    function glide(n, dy) {
+      try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it; a made-up event never scrolls)
+      if (getComputedStyle(n).scrollSnapType.indexOf('none') < 0) { n.scrollBy({ top: dy, behavior: 'smooth' }); return; }
+      if (anim && anim.n === n) { anim.left += dy; return; }
+      anim = { n: n, left: dy };
+      (function step() {
+        var a = anim; if (!a) return;
+        var d = Math.abs(a.left) < 1.5 ? a.left : a.left * 0.3; a.n.scrollTop += d; a.left -= d;
+        if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
+      })();
+    }
+    addEventListener('wheel', function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+      var dy = e.deltaY; if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+      if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= innerHeight;
+      var t = el(e.target); if (!t) return;
+      mark(t);
+      for (var n = t; n && n !== R; n = n.parentElement) { var c = getComputedStyle(n); if (clips(c) && real(n, c)) return; }   // the browser scrolls (or a list stops at its end)
+      var f = fixedOf(t), all = document.elementsFromPoint(e.clientX, e.clientY);
+      for (var i = 0; i < all.length; i++) {
+        var s = all[i]; if (s === R || s === document.body || s.contains(t)) continue;
+        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
+        if (f && !f.contains(s) && fixedOf(s) !== f) return;   // a pop-up's own blank space never scrolls the page behind it
+        e.preventDefault(); glide(s, dy); return;
+      }
+    }, { passive: false });
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
   if (window.SHPNav) return;

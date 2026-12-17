@@ -842,6 +842,34 @@ def insights_tiles_keep_their_height(page):
       return null; }""")
 
 
+@guard('desktop')
+def desktop_wheel_scrolls_wherever_the_mouse_is(page):
+    """2026-12-17: on a computer the mouse wheel did nothing most of the time unless the pointer was along the edge. Every element
+    has overscroll-behavior: none (no rubber band), so a card, photo, widget or page panel that clips its insides stopped the wheel
+    from reaching the page around it; Fast Recruit's section menu is not inside the page at all; and Fast Pitch sprang back to the
+    same section unless the wheel moved it almost half a screen. Over each of those spots a few wheel notches must move the page,
+    and stay moved once it settles."""
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1500)
+        return page.evaluate("s => document.querySelector(s).scrollTop", sel) - y0
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    for x, y, what in ((560, 420, 'an app tile'), (700, 150, 'the header photo')):
+        if roll('main.app', x, y) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+    pitch(page, 'monitoring', 5000)
+    if roll('#monScroll', 760, 300) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the photo did not move to the next section'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    nav = page.evaluate("() => { const n = document.querySelector('.board nav'); if (!n) return null; const r = n.getBoundingClientRect(); return r.width ? [r.left + 10, r.top + r.height / 2] : null; }")
+    if nav and roll(sid, nav[0], nav[1]) < 50: return 'Fast Recruit: the wheel over the section menu did not scroll the page'
+    return None
+
+
 @guard('desktop desktop-big')
 def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
     """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
