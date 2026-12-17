@@ -259,4 +259,10 @@
 #stage.lps #p-videos .vl2-c:not(.big) .pl{top:34%}
 #stage.lps #p-videos .vl2-c:not(.big) .mt{left:18px;right:18px;bottom:14px}
 #stage.lps #p-packages .pk-fine{white-space:nowrap}
+/* Protection: the "Prefer more protection?" card fits the 660-tall screen (it was 848 tall, so its label was cut mid-word and its + sat
+   below the bottom edge); it ends above the footer's dark floor, with a smaller label and the + inside */
+#stage.lps #p-protection>.ptab{top:24px;height:512px}
+#stage.lps #p-protection>.ptab>svg:first-of-type{top:24px!important}
+#stage.lps #p-protection>.ptab .lbl{top:92px;font-size:30px}
+#stage.lps #p-protection>.ptab>svg:last-of-type{bottom:20px!important}
 #stage.phl #allTiles .ht[data-k=shp2] img{scale:.78;translate:0 -12%}   /* its title sits under the hub, not on it */

@@ -5148,7 +5148,9 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     if(on){ box.style.display='block'; card.style.opacity=0;
       /* the card takes the tab's exact height and grows leftward from the tab's right edge to the page's left margin */
       const T=rel(box,tab), H2=rel(box,$('#p-protection h2')), l=parseFloat(H2.left)-12, r=parseFloat(T.left)+parseFloat(T.width);
-      Object.assign(card.style,{left:l+'px',top:T.top,width:(r-l)+'px',height:T.height,transform:'none'}); }
+      /* (iPhone sideways, #stage.lps: the tab is shorter than the screen there, lp/lp.css; the open card keeps the iPad height for its table) */
+      const lps=$('#stage').classList.contains('lps'), Hc=lps?Math.max(parseFloat(T.height),848)+'px':T.height;
+      Object.assign(card.style,{left:l+'px',top:T.top,width:(r-l)+'px',height:Hc,transform:'none'}); }
     const A=rel(box,tab), B=rel(box,card); busy=1;
     const m=document.createElement('div'); m.className='cvMorph'; m.innerHTML=tab.innerHTML; box.appendChild(m);
     tab.style.visibility='hidden';
