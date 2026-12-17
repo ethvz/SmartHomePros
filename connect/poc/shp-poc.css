@@ -928,3 +928,21 @@ html.lt .pz-trb { color: rgba(14,18,22,.8); background: rgba(14,18,22,.06); }
 .pz-ainfo .pz-telc a { flex: none; white-space: nowrap; min-height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(var(--g),.16); color: #fff; font-weight: 700; font-size: 13.5px; }
 .pz-ainfo .pz-telc a:active { background: rgba(var(--g),.3); transform: scale(.96); }
 @keyframes pzTel { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+/* Admin > Insights > Device mix (Dec 17 2026): one bar split by device, then a legend; Screen sizes lists each device's sizes */
+.pz-dmx { display: flex; gap: 3px; height: 22px; margin: 4px 0 16px; border-radius: 11px; overflow: hidden; }
+.pz-dmx i { flex: var(--v) 0 0; min-width: 6px; border-radius: 3px; transform-origin: left; animation: pzBar .7s var(--ease) both; }
+.pz-dmx i:first-child { border-radius: 11px 3px 3px 11px; } .pz-dmx i:last-child { border-radius: 3px 11px 11px 3px; } .pz-dmx i:only-child { border-radius: 11px; }
+.pz-icd .g { --dc: rgb(var(--g)); } .pz-icd .y { --dc: rgb(var(--y)); } .pz-icd .w { --dc: rgba(255,255,255,.82); } .pz-icd .g2 { --dc: rgba(var(--g), .45); } .pz-icd .w2 { --dc: rgba(255,255,255,.32); }
+.pz-dmx i, .pz-dml i, .pz-dmg .pz-ivl i { background: var(--dc); }
+.pz-dml { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 18px; }
+.pz-dml > div { display: grid; grid-template-columns: 12px 1fr; align-items: center; column-gap: 10px; row-gap: 2px; }
+.pz-dml i { width: 12px; height: 12px; border-radius: 50%; }
+.pz-dml span { font-size: 14.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+.pz-dml b { grid-column: 2; font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.pz-dml small { grid-column: 2; font-size: 12px; color: rgba(255,255,255,.45); }
+.pz-dml .zero b { color: rgba(255,255,255,.35); }
+.pz-dmg + .pz-dmg { margin-top: 14px; }
+.pz-dmg .pz-ivl { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.pz-dmg .pz-ivl i { width: 10px; height: 10px; border-radius: 50%; }
+.pz-ibl.dm .pz-ibr .b i { background: var(--dc); }
+.pz-dmg .pz-ivl { text-transform: none; letter-spacing: 0; font-size: 13px; color: rgba(255,255,255,.7); }

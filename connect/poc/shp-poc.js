@@ -676,6 +676,8 @@
     var r = ev.filter(function (e) { return e.day >= from; });
     function agg(kind, byApp) { var m = {}; r.forEach(function (e) { if (e.kind !== kind) return; var key = (byApp ? e.app : '') + '\u0001' + e.k, o = m[key] || (m[key] = { a: e.app, k: e.k, ms: 0, n: 0, _u: {} }); o.ms += +e.ms || 0; o.n += +e.n || 0; o._u[e.u] = 1; });
       return Object.keys(m).map(function (key) { var o = m[key]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
+    var dm = {}; r.forEach(function (e) { if (e.kind !== 'scr') return; var k = e.u + '\u0001' + String(e.k).replace(/ [LP]$/, ''), o = dm[k] || (dm[k] = { u: e.u, k: String(e.k).replace(/ [LP]$/, ''), ms: 0, n: 0 }); o.ms += +e.ms || 0; o.n += +e.n || 0; });
+    x.dmix = Object.keys(dm).map(function (k) { return dm[k]; });
     x.scr = agg('scr'); x.ver = agg('ver', 1); x.crash = agg('crash', 1); x.cscr = agg('cscr'); x.cver = agg('cver', 1);
     var fl = window.SHPFeedback ? SHPFeedback.local().filter(function (f) { return f.kind === 'crash' && String(f.last_at || f.created_at || '').slice(0, 10) >= from; }) : [], c = {}, sc = {};
     fl.forEach(function (f) { var k = f.app + '\u0001' + (f.place || ''), o = c[k] || (c[k] = { a: f.app, k: f.place || '', n: 0, users: 1 }); o.n += +f.n || 1;
@@ -694,6 +696,7 @@
     var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
     var IO = {}; try { IO = JSON.parse(ls('shpc_iord') || '{}') || {}; } catch (e) {}
     var ALLX = {}, SOP = {}, DS = null, dcb = /^(doors|inst|upg)$/.test(ls('shpc_idcb') || '') ? ls('shpc_idcb') : 'doors';
+    var dmv = ls('shpc_idmv') === 'size' ? 'size' : 'type';
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
@@ -763,6 +766,64 @@
         (LS.length > 10 ? '<button type="button" class="pz-imore" data-iall="dc">' + (ALLX.dc ? 'Show fewer' : 'Show all ' + LS.length) + ic(ALLX.dc ? 'up' : 'down') + '</button>' : '') : none('Nobody has logged doors in this range');
       return card('Door counter', tiles + '<div class="pz-isub"><span class="pz-isum">' + use + '</span></div>' + list, 'wide', 'door');
     }
+    /* Device mix (Ethan, Dec 17 2026): what share of people use the apps on a computer, an iPhone, the iPhone Duo or an iPad, and on
+       which screen sizes. Each person counts once, on the device they used most in the range (then, inside it, the size they used
+       most), so the shares add up to 100%. From shp_insights 'dmix' (time per person and screen); before that database update it
+       estimates from the screen totals ('scr'), where someone on two sizes counts twice. Keys come from nav/shpnav.js SHPTrack scrK. */
+    var DMT = [['desk', 'Computer'], ['iphone', 'iPhone'], ['duo', 'iPhone Duo'], ['ipad', 'iPad'], ['android', 'Android'], ['other', 'Other']];
+    function dmKind(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return { t: 'other', s: 'Unknown' };
+      var t = m[1], a = +m[2], b = +m[3], F = window.SHPFeedback, nm = function () { return (F && F.sizeName ? F.sizeName(m[1] + ' ' + m[2] + 'x' + m[3]) : '') || ''; };
+      if (t === 'Duo') return { t: 'duo', s: a >= 600 ? 'Open' : 'Closed', d: b + '×' + a };
+      if (t === 'iPhone' && b < 1.7 * a) return { t: 'duo', s: 'Open or closed (before Dec 17)', d: b + '×' + a };
+      if (t === 'iPad' && b > 1.8 * a) return { t: 'iphone', s: 'iPhone (desktop site)', d: b + '×' + a };
+      if (t === 'iPad') return { t: 'ipad', s: nm() || 'iPad', d: b + '×' + a };
+      if (t === 'iPhone') return { t: 'iphone', s: nm() || 'iPhone', d: b + '×' + a };
+      if (t === 'Computer') return { t: 'desk', s: b + '×' + a + ' screen', d: '' };
+      if (t === 'Android') return { t: 'android', s: b + '×' + a + ' screen', d: '' };
+      return { t: 'other', s: t, d: b + '×' + a }; }
+    function devMix(x) {
+      var est = !x.dmix, T = {}, Z = {}, n = 0, multi = 0;
+      DMT.forEach(function (d) { T[d[0]] = { k: d[0], lab: d[1], u: 0, ms: 0 }; Z[d[0]] = {}; });
+      if (!est) {
+        var per = {}; x.dmix.forEach(function (r) { var p = per[r.u] || (per[r.u] = {}), c = dmKind(r.k), q = p[c.t] || (p[c.t] = { ms: 0, n: 0, z: {} }), z = q.z[c.s] || (q.z[c.s] = { ms: 0, n: 0, d: c.d });
+          q.ms += +r.ms || 0; q.n += +r.n || 0; z.ms += +r.ms || 0; z.n += +r.n || 0; });
+        var top = function (o) { return Object.keys(o).sort(function (a, b) { return o[b].ms - o[a].ms || o[b].n - o[a].n; })[0]; };
+        Object.keys(per).forEach(function (u) { var p = per[u], t = top(p); if (!t) return; n++; if (Object.keys(p).length > 1) multi++;
+          Object.keys(p).forEach(function (k) { T[k].ms += p[k].ms; }); T[t].u++;   /* (time: everyone's time on that device) */
+          var sz = top(p[t].z), o = Z[t][sz] || (Z[t][sz] = { k: sz, d: p[t].z[sz].d, u: 0 }); o.u++; });
+      } else {
+        var bk = {}; (x.scr || []).forEach(function (r) { var k = String(r.k || '').replace(/ [LP]$/, ''), o = bk[k] || (bk[k] = { u: 0, ms: 0 }); o.u = Math.max(o.u, +r.users || 0); o.ms += +r.ms || 0; });
+        Object.keys(bk).forEach(function (k) { var c = dmKind(k), o = bk[k]; n += o.u; T[c.t].u += o.u; T[c.t].ms += o.ms; var z = Z[c.t][c.s] || (Z[c.t][c.s] = { k: c.s, d: c.d, u: 0 }); z.u += o.u; });
+      }
+      return { n: n, multi: multi, est: est, T: T, Z: Z };
+    }
+    function pct(v, n) { if (!n || !v) return '0%'; var p = 100 * v / n; return (p < 1 ? '<1' : Math.round(p)) + '%'; }
+    function mixCard(x) {
+      var M = devMix(x), n = M.n, CL = { desk: 'g', iphone: 'y', duo: 'w', ipad: 'g2', android: 'w2', other: 'w2' };
+      var TL = DMT.map(function (d) { return M.T[d[0]]; }).filter(function (t) { return /^(desk|iphone|duo|ipad)$/.test(t.k) || t.u; });
+      var head = '<div class="pz-isub">' + seg('dmv', [['type', 'Devices'], ['size', 'Screen sizes']], dmv, 'Show') + '</div>';
+      if (!n) return card('Device mix', head + none(D.server() && !D.art && !('scr' in x) ? 'Starts once the latest database update is in (supabase.sql)' : 'No device data yet for this range'), 'wide', 'phone');
+      var stack = '<div class="pz-dmx" role="img" aria-label="' + esc(TL.map(function (t) { return t.lab + ' ' + pct(t.u, n); }).join(', ')) + '">' +
+        TL.filter(function (t) { return t.u; }).map(function (t) { return '<i class="' + CL[t.k] + '" style="--v:' + (t.u / n).toFixed(4) + '"></i>'; }).join('') + '</div>';
+      var html;
+      if (dmv === 'type') {
+        html = stack + '<div class="pz-dml">' + TL.map(function (t) { return '<div class="' + (t.u ? '' : 'zero') + '"><i class="' + CL[t.k] + '"></i><span>' + t.lab + '</span><b>' + pct(t.u, n) + '</b><small>' + pl(t.u, 'person', 'people') + (t.ms ? ' · ' + dur(t.ms) : '') + '</small></div>'; }).join('') + '</div>';
+      } else {
+        var mx = 0; TL.forEach(function (t) { Object.keys(M.Z[t.k]).forEach(function (s) { mx = Math.max(mx, M.Z[t.k][s].u); }); });
+        html = TL.filter(function (t) { return t.u; }).sort(function (a, b) { return b.u - a.u; }).map(function (t) {
+          var L = Object.keys(M.Z[t.k]).map(function (s) { return M.Z[t.k][s]; }).sort(function (a, b) { return b.u - a.u || a.k.localeCompare(b.k); });
+          var cut = !ALLX['dm' + t.k] && L.length > 6, show = cut ? L.slice(0, 5) : L;
+          return '<div class="pz-dmg"><small class="pz-ivl"><i class="' + CL[t.k] + '"></i>' + t.lab + ' · ' + pct(t.u, n) + '</small>' +
+            ibars(show, function (r) { return r.u; }, function (r) { return r.k + (r.d && r.k.indexOf(r.d) < 0 ? ' · ' + r.d : ''); }, function (r) { return '<b>' + pct(r.u, n) + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'dm ' + CL[t.k], null, mx || 1) +
+            (L.length > 6 ? '<button type="button" class="pz-imore" data-iall="dm' + t.k + '">' + (cut ? 'Show all ' + L.length : 'Show fewer') + ic(cut ? 'down' : 'up') + '</button>' : '') + '</div>'; }).join('');
+      }
+      var foot = M.est ? 'An estimate until the latest database update is in: someone on two screens counts twice.'
+        : 'Of ' + pl(n, 'person', 'people') + ', each counted once on the device they used most' + (M.multi ? ' (' + M.multi + ' also used another)' : '') + '.';
+      return card('Device mix', head + html + '<p class="pz-itip2">' + foot + '</p>', 'wide', 'phone');
+    }
+    /* sessions by how the app was opened: the Home Screen app or a browser tab ('iPad · Home Screen' -> 'Home Screen') */
+    function hsRows(L) { var m = {}; L.forEach(function (r) { var k = /Home Screen/.test(r.k) ? 'Home Screen app' : 'Browser'; m[k] = (m[k] || 0) + (+r.n || 0); });
+      return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (a, b) { return b.n - a.n; }); }
     function rngName() { return R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase(); }
     function draw() {
       CI = 0;
@@ -845,7 +906,8 @@
           '<div class="pz-isub"><span class="pz-isum">Taps on the Dashboard</span>' + ordBtn('ft') + '</div>' + rlist('ft', FT, function (r) { return r.n; }, tlab, function (r) { return '<b>' + pl(r.n, 'tap', 'taps') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'tapped'), '', 'bolt') +
         card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
           '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>', '', 'clock') +
-        card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none(), '', 'phone') +
+        mixCard(x) +
+        card('Home Screen app or browser', devT ? hsRows(x.devs || []).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') + '<p class="pz-itip2">Share of sessions</p>' : none(), '', 'fit') +
         card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + md(r.last) : 'Never') + '</small></span>'; }).join('') + (quiet.length > 24 ? '<span class="more">+' + (quiet.length - 24) + '</span>' : '') + '</div>' : none('Everyone has used the apps this week'), 'wide', 'alert') +
         works(x, tot, ss) +
         ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide', 'bug') : '') +
@@ -905,6 +967,7 @@
       b = e.target.closest('[data-pga]'); if (b) { pga = b.dataset.pga; ls('shpc_pga', pga); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgl]'); if (b) { pgl = b.dataset.pgl; ls('shpc_pgl', pgl); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgb]'); if (b) { pgb = b.dataset.pgb; ls('shpc_pgb', pgb); draw(); return; }
+      b = e.target.closest('[data-dmv]'); if (b) { dmv = b.dataset.dmv; ls('shpc_idmv', dmv); draw(); return; }
       b = e.target.closest('[data-dcb]'); if (b) { dcb = b.dataset.dcb; ls('shpc_idcb', dcb); draw(); return; }
       b = e.target.closest('[data-iord]'); if (b) { var k = b.dataset.iord; IO[k] = ord(k) === 'asc' ? 'desc' : 'asc'; ls('shpc_iord', JSON.stringify(IO)); draw(); return; }
       b = e.target.closest('[data-iall]'); if (b) { ALLX[b.dataset.iall] = !ALLX[b.dataset.iall]; draw(); return; }
