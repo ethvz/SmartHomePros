@@ -142,6 +142,18 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('iphone-landscape')
+def recruit_half_photos_fade_in_on_sideways_iphones(page):
+    """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
+    line against the black left half. The phone rule that turns off photo shades also turned off the half photo's fade-in from
+    the left. Photos never end in a hard line: the right-half photo must keep its soft fade."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    return page.evaluate("""() => { const ph = document.querySelector('#sec-environment .lbg-half'); if (!ph) return 'the Environment photo is not a right-half photo';
+      const r = ph.getBoundingClientRect(); if (r.width < 2) return 'the Environment photo is not showing';
+      const a = getComputedStyle(ph, '::after'); if (a.display === 'none' || a.content === 'none' || !/gradient/.test(a.backgroundImage))
+        return 'the Environment photo starts in a hard line (no fade in from the left)'; return null; }""")
+
+
 @guard('ipad iphone')
 def one_3d_scene_at_a_time(page):
     """2026-12-10 (crash report #33): iOS closed Fast Pitch with the 3D Home still loaded under the Smart Hub's 3D on iPads (only
