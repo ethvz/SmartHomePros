@@ -1134,6 +1134,26 @@ def full_screen_video_shows_only_its_x(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def dashboard_settings_and_notifications_hide_corner_buttons(page):
+    """2026-12-17: on the Dashboard with the side bar hidden, Settings left the show button and Back on its card's top-left corner
+    and the menu button on its bottom-left edge; Notifications left the menu button over its bottom-left tile. Like the Tools,
+    they must hide while Settings or Notifications is open (bar hidden only) and come back when it closes."""
+    NAV = """() => [...document.querySelectorAll('body > .shpn-rtg, body > .shpn-rmn')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ').slice(0, 2).join('.'))"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    before = page.evaluate(NAV)
+    if not before: return 'no show / menu buttons on the Dashboard with the side bar hidden'
+    for name, go, close in (('Settings', 'shp:settings', '.sheet.on .x'), ('Notifications', 'shp:ann', '.annx.on .x')):
+        page.evaluate("g => shpcGo(g)", go); page.wait_for_timeout(1200)
+        left = page.evaluate(NAV)
+        if left: return name + ' (side bar hidden): ' + ', '.join(left) + ' still show on its corners'
+        page.evaluate("c => { const x = document.querySelector(c); if (x) x.click(); }", close); page.wait_for_timeout(900)
+        if sorted(page.evaluate(NAV)) != sorted(before): return 'the show / menu buttons did not come back after ' + name + ' closed'
+    return None
+
+
 @guard('ipad')
 def short_window_is_not_healed_on_every_return(page):
     """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
