@@ -2653,13 +2653,15 @@
    slightly, others show screen previews; subtle but refined"). Mouse only: (hover: hover) and (pointer: fine) and a mouse pointer, so
    iPads, iPhones and the Duo never see it. What can be clicked gets one of three looks, picked from its shape:
    - lift: big tiles and cards (an app tile, a product tile, a card): rise 4px with a deeper soft shadow and catch a little more light; nothing grows over its neighbours
-   - row: long thin rows in lists and menus: slide 3px to the right (they already light up on their own)
+   - shade: rows and items of lists, menus, pill menus and FAQ blades (anything with a name in a list or a group): only a lighter grey
+     fill, nothing moves or grows (Ethan 2026-12-17). A coloured or white (selected) one stays as it is.
+   - row: (no longer picked on its own; data-hover="row" still slides a row 3px right)
    - grow: everything smaller (icon buttons, pills, tabs, the side bar's buttons, arrows, X): grows by the same few pixels on anything
      (a small icon up to 8%, a wider pill less)
    Screen previews are their own pieces (Fast Recruit's page and section menus). 180-220 ms in, a little faster out. It uses the separate
    `scale` / `translate` properties and adds to the element's own shadow with the Web Animations API, so it never touches an element's
    transform, transition or layout. An element already scaled or moved by its own code keeps that and the hover adds to it. Skipped: text fields, whole-page tap areas, reduced
-   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; dot = grow around the row's own dot; tile = the whole tile grows a little as one piece and its .lg turns lighter. */
+   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; title = only the row's name grows (Fast Recruit's dotted menus); dot = grow around the row's own dot; tile = the whole tile grows a little as one piece and its .lg turns lighter. */
 (function () {
   try {
     if (window.__shpHover) return; window.__shpHover = 1;
@@ -2675,15 +2677,54 @@
       if (paint(el)) return true;
       var q = el.querySelectorAll('*'); for (var i = 0; i < q.length && i < 40; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= r.width * r.height * 0.6 && paint(q[i])) return true; }
       return false; }
+    // shade: rows and items of lists, menus, pills and FAQ blades only turn a lighter grey: nothing moves or grows, the names stay put
+    // (Ethan 2026-12-17: "I dont want the names to adjust, I just want the tiles to change to a lighter gray when I hover, with no other changes")
+    function rgba(c) { var m = (c || '').match(/[\d.]+/g); return m ? [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1] : [0, 0, 0, 0]; }
+    function cls(x) { return x.tagName + '.' + ((typeof x.className === 'string' ? x.className : '').trim().split(/\s+/)[0] || ''); }
+    function sib(x) { var p = x.parentElement; return !!p && [].some.call(p.children, function (y) { return y !== x && y.tagName === x.tagName && y.getBoundingClientRect().width > 0; }); }   // (one of a group: a list, a menu, a pill of tabs)
+    function media(x) { return /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(x.tagName) || getComputedStyle(x).backgroundImage.indexOf('url(') >= 0; }
+    function tileOf(el, r) {   // what turns grey: the row itself, or the card it is the tap area of (an FAQ blade, an Admin person)
+      if (rgba(getComputedStyle(el).backgroundColor)[3] > 0.02) return el;
+      for (var x = el.parentElement, n = 0; x && n < 2; x = x.parentElement, n++) { var q = x.getBoundingClientRect(); if (Math.abs(q.width - r.width) > 30 || [].filter.call(x.querySelectorAll('*'), function (y) { return cls(y) === cls(el); }).length > 1) break; if (rgba(getComputedStyle(x).backgroundColor)[3] > 0.02) return x; }
+      return el; }
+    function shadeable(el, r) {
+      if (Math.min(r.width, r.height) >= 110 || r.width < 40) return false;
+      if ((el.textContent || '').replace(/\s+/g, '').length < 2) return false;   // (an icon on its own still grows)
+      var a = r.width * r.height, q = el.querySelectorAll('img,video,canvas,picture');
+      for (var i = 0; i < q.length; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= a * 0.4) return false; }   // (a photo button, a story circle: it keeps its own look)
+      var t = tileOf(el, r);
+      if (rgba(getComputedStyle(t).backgroundColor)[3] <= 0.02) {   // (words over a photo (Fast Recruit's header titles) get no grey box behind them)
+        var u = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        for (var j = 0; j < u.length && j < 14; j++) if (!el.contains(u[j]) && media(u[j])) return false;
+        for (var x = t.parentElement, n = 0; x; x = x.parentElement, n++) { if (n > 7 || x === document.body) return false; if (media(x)) return false; if (rgba(getComputedStyle(x).backgroundColor)[3] > 0.5) { var z = x.getBoundingClientRect(); if (z.width * z.height > innerWidth * innerHeight * 0.6) return false; break; } } }   // (a whole screen behind it is a page, not a panel: often a photo)   // (and it sits on a panel, a menu or a pill)
+      var row = r.width >= 200 && r.width >= 4 * r.height && r.height <= 96;
+      return row || sib(el) || (t !== el && sib(t)); }
+    function shadeOf(t) {   // the lighter grey for this tile, or null for a coloured or white one (a selected pill keeps its look)
+      var b = rgba(getComputedStyle(t).backgroundColor), hi = Math.max(b[0], b[1], b[2]), lo = Math.min(b[0], b[1], b[2]);
+      if (b[3] > 0.1 && hi - lo > 24) return null;
+      if (b[3] > 0.5 && (b[0] + b[1] + b[2]) / 3 > 150) return null;
+      if (b[3] >= 0.9) { var m = function (v) { return Math.round(v + (255 - v) * 0.1); }; return 'rgb(' + m(b[0]) + ',' + m(b[1]) + ',' + m(b[2]) + ')'; }
+      if (b[3] > 0.02 && hi > 127) return 'rgba(255,255,255,' + Math.min(0.24, b[3] + 0.07).toFixed(3) + ')';
+      return 'rgba(255,255,255,.08)'; }
+    var st = document.createElement('style'); st.id = 'shpShade';
+    // (a class, not an animation: some pills set their grey with !important, which an animation cannot change; :not(#_) outranks their id rules)
+    st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}';
+    (document.head || document.documentElement).appendChild(st);
+    function shadeOn(el) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', 'shp-sh'); return; }
+      t = tileOf(el, el.getBoundingClientRect()); var c = shadeOf(t); el.__shps = t; t.__to = 0; if (!c) return;
+      t.style.setProperty('--shp-shc', c); t.classList.add('shp-sht'); void t.offsetWidth; t.classList.add('shp-sh'); }
+    function shadeOff(el) { var t = el.__shps; if (!t) return; t.classList.remove('shp-sh'); clearTimeout(t.__to);
+      t.__to = setTimeout(function () { if (!t.classList.contains('shp-sh')) { t.classList.remove('shp-sht'); t.style.removeProperty('--shp-shc'); if (el.__shps === t) el.__shps = null; } }, 260); }
     function kind(el, r) {
       var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim(); if (k) return k;
+      if (shadeable(el, r)) return 'shade';
       if (Math.min(r.width, r.height) >= 110) return surface(el, r) ? 'lift' : 'grow';   // (a big tap area that is only text (Fast Recruit's header page titles on a large screen) grows: lifting it drew an empty box with a shadow behind the words; Ethan 2026-12-17)
       if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
       return 'grow';
     }
     function ok(el) {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
-      if (el.__shph) return true;
+      if (el.__shph || el.__shps) return true;
       var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
       if (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35) return false;   // (a whole-page tap area or a backdrop)
       var cs = getComputedStyle(el);
@@ -2708,6 +2749,14 @@
         if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)' }]]);
         return { d: 220, sub: sub, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * 1.03).toFixed(4) + ' ' + (S[1] * 1.03).toFixed(4) }] }; }
       if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
+      if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
+        // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")
+        var tx = null; el.querySelectorAll('*').forEach(function (x) { if (!x.children.length && (x.textContent || '').trim().length > 1 && (!tx || x.getBoundingClientRect().width > tx.getBoundingClientRect().width)) tx = x; });
+        if (!tx) return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }] };
+        var tr2 = tx.getBoundingClientRect(), kt = tx.offsetWidth / (tr2.width || 1) || 1, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tr2.height))), TC = getComputedStyle(tx), TS = baseS(TC), TT = baseT(TC);
+        var O2 = (TC.transformOrigin || '').split(' '), ox2 = parseFloat(O2[0]); if (isNaN(ox2)) ox2 = tx.offsetWidth / 2;
+        var dx2 = (TS[0] * (st2 - 1) * ox2).toFixed(2);
+        return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }], sub: [[tx, [{ scale: TS[0] + ' ' + TS[1], translate: 'calc(' + TT[0] + ' + 0px) ' + TT[1] }, { scale: (TS[0] * st2).toFixed(4) + ' ' + (TS[1] * st2).toFixed(4), translate: 'calc(' + TT[0] + ' + ' + dx2 + 'px) ' + TT[1] }]]] }; }
       if (k === 'dot') {   // (a row on a progress line (Fast Recruit's menus): it grows around its own dot, so the dot stays on the line; Ethan 2026-12-16)
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;
@@ -2721,6 +2770,7 @@
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
+      if (el.__shps || (!el.__shph && kind(el, el.getBoundingClientRect()) === 'shade')) { shadeOn(el); return; }
       var a = el.__shph; if (a && a.__up) return;
       if (a) { a.__up = true; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1); x.reverse(); }); return; }   // (it was settling back: turn round from where it is)
       var F = frames(el);
@@ -2730,7 +2780,7 @@
       a.oncancel = function () { a.__sub.forEach(function (x) { x.cancel(); }); };
       a.onfinish = function () { if (!a.__up && el.__shph === a) { a.cancel(); el.__shph = null; } };
     }
-    function settle(el) { var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)
+    function settle(el) { if (el.__shps) { shadeOff(el); return; } var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)
     function chain(t) {   // the clickable thing under the pointer, and the one it sits in (a button inside a tile: both stay up)
       var out = [], el = t && t.closest ? t.closest(SEL) : null;
       // (tiles that are tapped through their parent's listener carry no button markup (Fast Pitch's product tiles, Dec 16 2026: only
@@ -2750,6 +2800,6 @@
     addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && !e.relatedTarget) set([]); }, { capture: true, passive: true });
     document.addEventListener('mouseleave', function () { set([]); });
     addEventListener('blur', function () { set([]); });
-    addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } }); on = []; });
+    addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } if (el.__shps) { el.__shps.classList.remove('shp-sh', 'shp-sht'); el.__shps.style.removeProperty('--shp-shc'); el.__shps = null; } }); on = []; });
   } catch (e) {}
 })();
