@@ -5604,7 +5604,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const tol = () => Math.max(1, 2.5 / (scale || 1));
     const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
-    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let lastZ = null, relT = 0;
+    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0; let lastZ = null, relT = 0;
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
       stopSpring(); springing = true;
@@ -5634,8 +5634,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
-      if (dir > 0) return y - a > 0.25 * L ? b : a;
-      return b - y > 0.25 * L ? a : b;
+      const q = performance.now() - wheelT < 700 ? 0.06 : 0.25;   // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen)
+      if (dir > 0) return y - a > q * L ? b : a;
+      return b - y > q * L ? a : b;
     };
     sc.addEventListener('scroll', () => {
       const now = performance.now(), y = sc.scrollTop, dt = now - last.t;
@@ -5686,7 +5687,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
-    sc.addEventListener('wheel', () => { phHold = false; if (springing) stopSpring(); }, { passive: true });
+    sc.addEventListener('wheel', e => { phHold = false; if (springing) stopSpring(); if (!e.ctrlKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) wheelT = performance.now(); }, { passive: true });
     sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
@@ -6219,11 +6220,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }, { passive: true, capture: true });
   addEventListener('keydown', e => { if (overlay || busy || uiBlocks() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if (e.key === 'ArrowRight') swipeTo(1); else if (e.key === 'ArrowLeft') swipeTo(-1); });
 
-  // Escape closes whatever is on top; only with nothing open does it go back a page
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; const u = uiTop();
-    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); }
-    else if (u === 'sheet') closeSheet(); else if (u === 'quickmenu') closeQnav(); else if (u === 'menu') closeMenu();
-    else if (u === 'overlay') closeOverlay(); else back(); });
+  // Escape (Ethan, Dec 17 2026: what a pinch in does on the iPad) closes whatever is on top first; with nothing open, a page shrinks
+  // back to Fast Recruit's Home (the pinch's own animation, pbStart / pbEnd), and on Home it says false so nav/shpnav.js shrinks the
+  // app into the Dashboard. nav/shpnav.js asks this (window.__shpEsc) after its own menu and Tool cards; without it, the key listener below.
+  function escKey() { const u = uiTop();
+    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); return true; }
+    if (u === 'sheet') { closeSheet(); return true; }
+    if (u === 'quickmenu') { closeQnav(); return true; } if (u === 'menu') { closeMenu(); return true; }
+    if (u === 'overlay') { closeOverlay(); return true; }
+    if (busy || pinch) return true;
+    if (!pbCan()) return false;   // (Home: on to the Dashboard)
+    const p = { c0: [innerWidth / 2, innerHeight * .74], t0: -1e9 }; pbStart(p); void p.layer.offsetWidth;
+    requestAnimationFrame(() => { pbPut(p, .72, true); setTimeout(() => pbEnd(p), 200); });
+    return true; }
+  window.__shpEsc = escKey;
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || window.SHPNav) return; escKey(); });
   let fitRaf = 0; addEventListener('resize', () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); });
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   addEventListener('pageshow', () => setTimeout(fit, 50));

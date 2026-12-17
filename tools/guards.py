@@ -865,6 +865,34 @@ def insights_tiles_keep_their_height(page):
       return null; }""")
 
 
+@guard('desktop')
+def desktop_wheel_scrolls_wherever_the_mouse_is(page):
+    """2026-12-17: on a computer the mouse wheel did nothing most of the time unless the pointer was along the edge. Every element
+    has overscroll-behavior: none (no rubber band), so a card, photo, widget or page panel that clips its insides stopped the wheel
+    from reaching the page around it; Fast Recruit's section menu is not inside the page at all; and Fast Pitch sprang back to the
+    same section unless the wheel moved it almost half a screen. Over each of those spots a few wheel notches must move the page,
+    and stay moved once it settles."""
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1500)
+        return page.evaluate("s => document.querySelector(s).scrollTop", sel) - y0
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    for x, y, what in ((560, 420, 'an app tile'), (700, 150, 'the header photo')):
+        if roll('main.app', x, y) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+    pitch(page, 'monitoring', 5000)
+    if roll('#monScroll', 760, 300) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the photo did not move to the next section'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    nav = page.evaluate("() => { const n = document.querySelector('.board nav'); if (!n) return null; const r = n.getBoundingClientRect(); return r.width ? [r.left + 10, r.top + r.height / 2] : null; }")
+    if nav and roll(sid, nav[0], nav[1]) < 50: return 'Fast Recruit: the wheel over the section menu did not scroll the page'
+    return None
+
+
 @guard('desktop desktop-big')
 def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
     """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
@@ -891,6 +919,51 @@ def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
         page.mouse.move(bx[0], bx[1], steps=4); page.wait_for_timeout(400)
         sh = page.evaluate("() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('p.hot') && a.effect.getKeyframes().some(k => k.boxShadow))")
         if sh: return 'hovering the header title %s draws a box with a shadow behind it' % nm
+    return None
+
+
+@guard('desktop')
+def keyboard_arrows_switch_products_and_escape_pinches_back(page):
+    """Ethan, Dec 17 2026: on a computer, Fast Pitch's Left / Right arrow keys go to the previous / next product in the All Products
+    card's order, and Escape does what a pinch in does on the iPad: it closes what is open first (All Products), then a product page
+    shrinks back to the app's home screen, and on the home screen the app shrinks into the Dashboard. Fast Recruit's Escape does the
+    same from a section to its Home, then to the Dashboard."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")   # (the Dashboard, signed out here, clears it: put it back for Fast Recruit)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    order = page.evaluate("() => [...document.querySelectorAll('#psheet .pi')].map(b => b.dataset.pk)")
+    if 'dbcp' not in order: return 'All Products has no Doorbell Camera Pro'
+    page.keyboard.press('ArrowRight'); page.wait_for_timeout(2200)
+    nxt = order[(order.index('dbcp') + 1) % len(order)]
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != nxt: return 'Right arrow on Doorbell Camera Pro did not open %s (on %s)' % (nxt, page.evaluate(W))
+    page.keyboard.press('ArrowLeft'); page.wait_for_timeout(2200)
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != 'dbcp': return 'Left arrow did not go back to Doorbell Camera Pro (on %s)' % page.evaluate(W)
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Escape did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Escape with All Products open left the product page too'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Escape on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Pitch home did not go on to the Dashboard'
+    page.evaluate("g => g && localStorage.setItem('shp_gate', g)", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint')
+    R = "() => { const s = window.FR && FR.snapshot(); return s ? s.page : ''; }"
+    try: page.wait_for_function("() => { const s = window.FR && FR.snapshot(); return s && s.boot === 'ready' && s.nav === 'idle' && s.page && s.page !== 'Home'; }", timeout=30000)
+    except Exception: pass
+    page.wait_for_timeout(800)
+    if page.evaluate(R) in ('Home', ''): return 'Fast Recruit did not open Why Vivint'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.FR && FR.snapshot().page === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(R) != 'Home': return 'Escape on a Fast Recruit section did not go back to its Home (on %s)' % page.evaluate(R)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Recruit Home did not go on to the Dashboard'
     return None
 
 
