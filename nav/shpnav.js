@@ -1502,6 +1502,14 @@
     if (NODASH) return;
     noteHere(); leave(PICK);
   }
+  /* the side bar's Dashboard button (Ethan, Dec 17 2026): always straight to the Dashboard, from any page of any app (an app's own
+     button on the bar already takes you to that app's home page). The Vivint logo with the bar hidden keeps railHome above. */
+  function railDash() {
+    if (APP === 'home') { railHome(); return; }
+    embClose(true); close();
+    if (NODASH) return;
+    noteHere(); leave(PICK);
+  }
   function railGear() {
     if (APP === 'home') { shpClose(); if (window.shpcGear) window.shpcGear(); else { var g = document.querySelector('.gear'); if (g) g.click(); } return; }
     close(); embOpen('settings');
@@ -2027,7 +2035,7 @@
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
-      if (t.classList.contains('shpn-rhome')) return railHome();
+      if (t.classList.contains('shpn-rhome')) return railDash();
       if (t.classList.contains('shpn-rmenu')) return railMenu();
       if (!k) return;
       if (rInfo(k).ext) { close(); return; }   /* the link opens it outside the app */
