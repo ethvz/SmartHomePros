@@ -8,7 +8,11 @@ use graphics. It must behave like an app, not a website: no text selection, imag
 (the shared `appLock` block in every page). Vivint Sans font, Vivint green rgb(5,229,175), lime rgb(223,255,26).
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
-shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
+shapes are fine. Soft glow halos are fine.
+Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
+menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
+(lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons
+only tint. Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
 ## Dev branch (concept work)
 

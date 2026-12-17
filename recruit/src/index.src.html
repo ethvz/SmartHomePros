@@ -869,7 +869,8 @@
     .board p.hot[data-name^="("]:hover, .board p.hot[data-name^="("]:hover * { color: color-mix(in srgb, rgb(var(--acr)) 45%, #fff) !important; }
   }
   /* desktop hover (nav/shpnav.js): rows on a progress line: only the hovered name grows; the dot and line stay (Ethan 2026-12-17; a click grows the dot in place, Press feedback) */
-  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"], .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: title; }   /* (only the hovered page's name changes: the dot, the line and the other names stay still; Ethan 2026-12-17) */
+  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"] { --shp-hover: title; }
+  .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: tint; }   /* (the other dotted menus: the name only changes colour; text grows only on the home menu and the section menu, Ethan 2026-12-17) */   /* (only the hovered page's name changes: the dot, the line and the other names stay still; Ethan 2026-12-17) */
   /* mouse only: pointing at a section in a page's side menu shows a small picture of that section beside it (secPeek) */
   .spk { position: fixed; z-index: 405; left: 0; top: 0; width: 248px; border-radius: 16px; overflow: hidden; background: #0b0f0e; box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 0 transparent;
     pointer-events: none; opacity: 0; transform: translateX(-10px) scale(.96); transform-origin: 0 50%; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.8,.2,1), top .26s cubic-bezier(.2,.8,.2,1); }

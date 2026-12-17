@@ -2769,22 +2769,32 @@
         for (var x = t.parentElement, n = 0; x; x = x.parentElement, n++) { if (n > 7 || x === document.body) return false; if (media(x)) return false; if (rgba(getComputedStyle(x).backgroundColor)[3] > 0.5) { var z = x.getBoundingClientRect(); if (z.width * z.height > innerWidth * innerHeight * 0.6) return false; break; } } }   // (a whole screen behind it is a page, not a panel: often a photo)   // (and it sits on a panel, a menu or a pill)
       var row = r.width >= 200 && r.width >= 4 * r.height && r.height <= 96;
       return row || sib(el) || (t !== el && sib(t)); }
-    function shadeOf(t) {   // the lighter grey for this tile, or null for a coloured or white one (a selected pill keeps its look)
+    function mix(b, to, k) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(b[i] + (to - b[i]) * k); }).join(',') + ')'; }
+    function outlined(t) {   // (it, or a piece across most of it, draws only an outline)
+      var r = t.getBoundingClientRect(), q = [t].concat([].slice.call(t.querySelectorAll('*'), 0, 30));
+      return q.some(function (x) { var c = getComputedStyle(x), b = x.getBoundingClientRect(); return b.width * b.height >= r.width * r.height * 0.6 && (parseFloat(c.borderTopWidth) > 0 || /inset|0px 0px 0px [1-9]/.test(c.boxShadow)); }); }
+    function painted(t) { return rgba(getComputedStyle(t).backgroundColor)[3] > 0.02; }
+    function shadeOf(t) {   // the tile's hover colour: a lighter grey; a coloured tile a lighter shade of its colour, a white one a touch darker
       var b = rgba(getComputedStyle(t).backgroundColor), hi = Math.max(b[0], b[1], b[2]), lo = Math.min(b[0], b[1], b[2]);
-      if (b[3] > 0.1 && hi - lo > 24) return null;
-      if (b[3] > 0.5 && (b[0] + b[1] + b[2]) / 3 > 150) return null;
+      if (b[3] > 0.5 && hi - lo > 24) return mix(b, 255, 0.14);
+      if (b[3] > 0.1 && hi - lo > 24) return 'rgba(' + b[0] + ',' + b[1] + ',' + b[2] + ',' + Math.min(1, b[3] + 0.1).toFixed(3) + ')';
+      if (b[3] > 0.5 && (b[0] + b[1] + b[2]) / 3 > 150) return mix(b, 0, 0.08);
       if (b[3] >= 0.9) { var m = function (v) { return Math.round(v + (255 - v) * 0.1); }; return 'rgb(' + m(b[0]) + ',' + m(b[1]) + ',' + m(b[2]) + ')'; }
       if (b[3] > 0.02 && hi > 127) return 'rgba(255,255,255,' + Math.min(0.24, b[3] + 0.07).toFixed(3) + ')';
       return 'rgba(255,255,255,.08)'; }
     var st = document.createElement('style'); st.id = 'shpShade';
     // (a class, not an animation: some pills set their grey with !important, which an animation cannot change; :not(#_) outranks their id rules)
-    st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}';
+    st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease,color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}html .shp-tn:not(#_):not(#_){color:var(--shp-tc)!important}';
+    function tintOf(el) {   // words with no tile behind them: dim text turns white, white text takes a light mint (the header titles' tint)
+      var c = rgba(getComputedStyle(el).color), a = c[3], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 * a;
+      return l < 0.8 ? '#ffffff' : mix([5, 229, 175], 255, 0.55); }
     (document.head || document.documentElement).appendChild(st);
-    function shadeOn(el) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', 'shp-sh'); return; }
-      t = tileOf(el, el.getBoundingClientRect()); var c = shadeOf(t); el.__shps = t; t.__to = 0; if (!c) return;
-      t.style.setProperty('--shp-shc', c); t.classList.add('shp-sht'); void t.offsetWidth; t.classList.add('shp-sh'); }
-    function shadeOff(el) { var t = el.__shps; if (!t) return; t.classList.remove('shp-sh'); clearTimeout(t.__to);
-      t.__to = setTimeout(function () { if (!t.classList.contains('shp-sh')) { t.classList.remove('shp-sht'); t.style.removeProperty('--shp-shc'); if (el.__shps === t) el.__shps = null; } }, 260); }
+    function shadeOn(el, tint) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', t.__cls); return; }
+      t = tint ? el : tileOf(el, el.getBoundingClientRect()); el.__shps = t; t.__to = 0; t.__cls = tint ? 'shp-tn' : 'shp-sh';
+      if (tint) t.style.setProperty('--shp-tc', tintOf(t)); else { var c = shadeOf(t); if (!c) return; t.style.setProperty('--shp-shc', c); }
+      t.classList.add('shp-sht'); void t.offsetWidth; t.classList.add(t.__cls); }
+    function shadeOff(el) { var t = el.__shps; if (!t) return; t.classList.remove('shp-sh', 'shp-tn'); clearTimeout(t.__to);
+      t.__to = setTimeout(function () { if (!t.classList.contains('shp-sh') && !t.classList.contains('shp-tn')) { t.classList.remove('shp-sht'); t.style.removeProperty('--shp-shc'); t.style.removeProperty('--shp-tc'); if (el.__shps === t) el.__shps = null; } }, 260); }
     function dotW(x) { var w = 0; x.querySelectorAll('*').forEach(function (y) { var q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; }   // (the dot itself: the smallest round piece, not the tap ring around it)
     function here(el) {   // (on a dotted menu the page or section you are on has the big dot)
       for (var n = 0; n < 4 && el.parentElement && getComputedStyle(el.parentElement).getPropertyValue('--shp-hover').trim() === 'title'; n++) el = el.parentElement;   // (the row that asks for it, not a piece inside it)
@@ -2794,11 +2804,17 @@
     function kind(el, r) {
       var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim();
       if (k === 'title' && here(el)) return 'none';   // (the section you are already on: no hover at all; Ethan 2026-12-17)
+      if (k === 'row' || k === 'grow' || k === 'dot') k = '';   // (older looks that moved or resized words: they follow the rule below now)
       if (k) return k;
-      if (shadeable(el, r)) return 'shade';
-      if (Math.min(r.width, r.height) >= 110) return surface(el, r) ? 'lift' : 'grow';   // (a big tap area that is only text (Fast Recruit's header page titles on a large screen) grows: lifting it drew an empty box with a shadow behind the words; Ethan 2026-12-17)
-      if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
-      return 'grow';
+      // (Ethan 2026-12-17: "I dont want hover animations to resize text anywhere other than fast recruit home menu, and fast recruit section
+      // nav bar. I want the primary hover animation to be recoloring of the text or tile behind the text if there is one.")
+      if (shadeable(el, r)) return 'shade';   // (a row or item of a list or menu: its tile, or a grey one, behind it)
+      var t = tileOf(el, r), q = el.querySelectorAll('img,video,canvas,picture'), pic = getComputedStyle(el).backgroundImage.indexOf('url(') >= 0;
+      for (var i = 0; i < q.length && !pic; i++) { var qb = q[i].getBoundingClientRect(); if (qb.width * qb.height >= r.width * r.height * 0.4) pic = true; }
+      if (pic) return 'lift';   // (a photo or video card: it catches a little more light, nothing moves or grows)
+      if (painted(t)) return 'shade';   // (a button or card with a tile of its own: the tile turns lighter)
+      if (Math.min(r.width, r.height) >= 110 && surface(el, r)) return 'lift';   // (a picture card: it catches a little more light, nothing moves)
+      return 'tint';   // (words or an icon with nothing behind them: their colour changes)
     }
     function ok(el) {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
@@ -2818,14 +2834,14 @@
       var tr = function (dx, dy) { return 'calc(' + T[0] + ' + ' + dx + 'px) calc(' + T[1] + ' + ' + dy + 'px)'; };
       if (k === 'lift') {   // (on these dark screens a shadow alone hardly shows: the tile also catches a little more light, as a raised surface does)
         var cs = getComputedStyle(el), sh = cs.boxShadow, add = '0 22px 40px -14px rgba(0,0,0,.9), 0 6px 14px rgba(0,0,0,.45)', z = '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgba(0,0,0,0)';
-        var a0 = { translate: tr(0, 0), boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { translate: tr(0, -4), boxShadow: sh === 'none' ? add : sh + ', ' + add };
+        var a0 = { boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { boxShadow: sh === 'none' ? add : sh + ', ' + add };   // (it no longer rises: nothing moves on a hover, Ethan 2026-12-17)
         if (cs.filter === 'none') { a0.filter = 'brightness(1)'; a1.filter = 'brightness(1.09)'; }
         return { d: 220, f: [a0, a1] }; }
       if (k === 'tile') {   // (Fast Pitch's product tiles, Ethan 2026-12-16: the tile and its product grow as one piece, and the tile turns a lighter grey)
         var sub = [], bg = el.querySelector('.lg');
         // (the tile's grey is set with !important, which an animation cannot change: brightness lifts it from #1c1c1c to about #3d3d3d)
         if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)' }]]);
-        return { d: 220, sub: sub, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * 1.03).toFixed(4) + ' ' + (S[1] * 1.03).toFixed(4) }] }; }
+        return { d: 220, sub: sub, f: [{ opacity: 1 }, { opacity: 1 }] }; }   // (only its grey lightens: it no longer grows, Ethan 2026-12-17)
       if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
       if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
         // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")
@@ -2848,7 +2864,9 @@
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
-      if (el.__shps || (!el.__shph && kind(el, el.getBoundingClientRect()) === 'shade')) { shadeOn(el); return; }
+      var kk = el.__shps ? '' : el.__shph ? 'x' : kind(el, el.getBoundingClientRect());
+      if (kk === 'shade') { var tt = tileOf(el, el.getBoundingClientRect()); if (outlined(tt)) kk = 'tint'; }   // (an outline-only button never gets a fill: no fill and border together)
+      if (el.__shps || kk === 'shade' || kk === 'tint') { shadeOn(el, kk === 'tint' || (el.__shps && el.__shps.__cls === 'shp-tn')); return; }
       var a = el.__shph; if (a && a.__up) return;
       if (a) { a.__up = true; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1); x.reverse(); }); return; }   // (it was settling back: turn round from where it is)
       var F = frames(el);

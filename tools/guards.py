@@ -953,6 +953,14 @@ def desktop_hover_only_turns_lighter_grey(page):
         m = page.evaluate(MOVE, '.shpn-rail')
         if m: return 'hovering a side bar button starts its own effect on ' + m[0]
         page.mouse.move(700, 450, steps=2); page.wait_for_timeout(300)
+    # app-wide (Ethan 2026-12-17): no hover grows or moves anything outside Fast Recruit's home menu and section menu
+    for u in ('index.html?pick&art', 'pitch/index.html?art'):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        pts = page.evaluate("""() => [...document.querySelectorAll('button,a[href],[role=button],[data-go],[onclick],.ht')].filter(e => { const r = e.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (e.contains(h) || h.contains(e)); }).slice(0, 45).map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })""")
+        for x, y in pts:
+            page.mouse.move(x, y); page.wait_for_timeout(200)
+            m = page.evaluate(MOVE, 'body')
+            if m: return 'on %s a hover still grows or moves %s' % (u.split('?')[0], m[0])
     # Fast Recruit home menu: only the hovered name changes
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
     SN = """() => [...document.querySelectorAll('.board [data-name="Landing menu"] .hot')].filter(e => e.getBoundingClientRect().width > 0).map(e => [...e.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))"""
