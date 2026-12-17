@@ -19,15 +19,20 @@ const easeSine = t => -(Math.cos(Math.PI*t) - 1)/2;
 /* ------------------------------------------------------------------ tiny animation engine (rAF only while busy) */
 const anims = new Set(), perFrame = new Set(), waits = new Set(); let raf = 0;
 const SKIP = { on:false };
+/* the demo's own clock: runs at CLK.s times real time (held 2x button during an automation); tweens, waits and flights all read it */
+const CLK = { v:0, r:performance.now(), s:1 };
+const clk = () => CLK.v + (performance.now() - CLK.r)*CLK.s;
+function setSpeed(sp){ if(sp === CLK.s) return; const n = clk(); CLK.v = n; CLK.r = performance.now(); CLK.s = sp;
+  for(const w of waits){ clearTimeout(w.t); w.t = setTimeout(w.fire, Math.max(0, (w.end - n)/sp)); } }
 function kick(){ if(!raf) raf = requestAnimationFrame(tick); }
-function tick(now){ raf = 0;
-  for(const a of [...anims]){ let k = Math.min(1, (now - a.t0)/a.d); try { a.fn(a.ease(k), k); } catch(e){ k = 1; console.warn('demo anim', e); } if(k >= 1){ anims.delete(a); a.res(); } }   // a tween that throws ends: its sequence carries on
+function tick(now){ raf = 0; const c = clk();
+  for(const a of [...anims]){ let k = Math.min(1, (c - a.t0)/a.d); try { a.fn(a.ease(k), k); } catch(e){ k = 1; console.warn('demo anim', e); } if(k >= 1){ anims.delete(a); a.res(); } }   // a tween that throws ends: its sequence carries on
   for(const f of [...perFrame]){ try { f(now); } catch(e){ perFrame.delete(f); console.warn('demo frame', e); } }
   if(anims.size || perFrame.size) kick(); }
 function tween(sec, fn, ease = easeIO){ return new Promise(res => {
   if(SKIP.on || sec <= 0){ fn(1, 1); res(); return; }
-  anims.add({ t0:performance.now(), d:sec*1000*(reduce ? .5 : 1), fn, ease, res }); kick(); }); }
-function wait(sec){ return new Promise(res => { if(SKIP.on){ res(); return; } const w = { res, t:setTimeout(() => { waits.delete(w); res(); }, sec*1000) }; waits.add(w); }); }
+  anims.add({ t0:clk(), d:sec*1000*(reduce ? .5 : 1), fn, ease, res }); kick(); }); }
+function wait(sec){ return new Promise(res => { if(SKIP.on){ res(); return; } const w = { res, end:clk() + sec*1000 }; w.fire = () => { waits.delete(w); res(); }; w.t = setTimeout(w.fire, sec*1000/CLK.s); waits.add(w); }); }
 function flushAll(){ for(const a of [...anims]){ anims.delete(a); try { a.fn(1, 1); } catch(e){} a.res(); } for(const w of [...waits]){ clearTimeout(w.t); waits.delete(w); w.res(); }
   if(state.fly) state.fly.start = -1e9; }
 /* cinematic camera move. Outside the house: a cubic Bezier that arcs over the yard. When either end is inside, the
@@ -70,7 +75,7 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
   const bz = e => { const u = 1 - e; return V(0,0,0).addScaledVector(p0, u*u*u).addScaledVector(W, 3*u*e).addScaledVector(p1, e*e*e); };   // C1 = C2 = W
   state.walk = null; state.hop = false;   // a tour walk or hop still playing would fight this flight
   flyTo(pose, { dur:1e6, done:() => { controls.enabled = !MODE.lockCam; pipLand(); res(true); } });
-  const f = state.fly, start = performance.now(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
+  const f = state.fly, start = clk(), D = dur*1000*(reduce ? .5 : 1), tg = V(0,0,0), L = walkC ? walkC.getLength() : 0;
   if(!f){ res(false); return; }
   setFly(f, p0, t0);
   if(!orb && !walkC && !SKIP.on && dist > .8 && (over ? !!MODE.run : (blocked(p0, W) || blocked(W, p1)))){   // during a live demo, in/out of the house cuts too (no swoop over the roof)
@@ -79,7 +84,7 @@ function fly(pose, dur, opt = {}){ return new Promise(res => {
       setTimeout(() => cutEl.classList.remove('on'), 60); }, 240); kick(); return; }
   const step = now => { try { move(now); } catch(e){ console.warn('demo fly', e); perFrame.delete(step); if(state.fly === f){ f.dur = 1; f.start = -1e9; } else res(false); } };
   const move = now => { if(state.fly !== f){ perFrame.delete(step); res(false); return; }
-    const k = SKIP.on ? 1 : Math.min(1, (now - start)/D), e = easeIO(k);
+    const k = SKIP.on ? 1 : Math.min(1, (clk() - start)/D), e = easeIO(k);
     if(walkC){ const pos = walkC.getPointAt(e); walkC.getPointAt(Math.min(1, e + 1.2/L), tmpA); tmpL.subVectors(tmpA, pos); tmpL.y = 0;
       if(tmpL.lengthSq() < 1e-5) tmpL.subVectors(t1, pos).setY(0); tmpL.normalize();
       tg.copy(pos).addScaledVector(tmpL, 2.2); tg.y = pos.y - .18;
@@ -215,6 +220,9 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmCap .st i.cur{color:#fff;box-shadow:inset 0 0 0 2px var(--vg);transform:scale(1.08)}
 #dmCap .st i.done{background:var(--vg);color:#04110d}
 #dmCap button.nudge{animation:dmNudge .5s}
+#dmCap #dmFast{display:flex;align-items:center;gap:6px;padding:0 14px 0 12px;font-variant-numeric:tabular-nums;touch-action:none;transition:background .2s,color .2s,transform .18s var(--ease)}
+#dmCap #dmFast svg{width:16px;height:16px}
+#dmCap #dmFast.on{background:var(--vg);color:#04110d;transform:scale(1.06)}
 @keyframes dmNudge{30%{transform:scale(1.12);background:rgba(255,255,255,.28)}}
 #dmCap button{height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.1);font-weight:600;font-size:14px;flex:none}
 #dmCap.alarm .st i.cur{box-shadow:inset 0 0 0 2px #ff3b30}
@@ -286,6 +294,7 @@ body.dmMode #dmHud{opacity:0;pointer-events:none;transform:translateY(-10px)}
 `; document.head.appendChild(css);
 
 const IC = {
+  ff:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 6.2v11.6c0 .8.9 1.3 1.6.8L13 13a1.1 1.1 0 0 0 0-1.9L5.1 5.4c-.7-.5-1.6 0-1.6.8zM12.5 6.2v11.6c0 .8.9 1.3 1.6.8L22 13a1.1 1.1 0 0 0 0-1.9l-7.9-5.7c-.7-.5-1.6 0-1.6.8z"/></svg>',
   fan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c-.4-3.2.6-6 3-6.4 2.6-.4 3.2 3.4-1.4 6.6M13.6 12.4c2.6 2 3.6 4.8 2 6.6-1.8 2-4.6-.8-3.2-6M10.5 12.8c-3 1.2-5.9.7-6.5-1.6-.6-2.5 3.2-3.3 6.2.8"/><path d="M3.5 3.5l17 17"/></svg>',
   hub:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.2"/><path d="M3 13.2h18M8.5 19.5h7"/></svg>',
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 5.6h3" stroke-linecap="round"/></svg>',
@@ -339,7 +348,7 @@ const doneB = el('button', { id:'dmDone', class:'glass', hidden:'' }, IC.back + 
 const padEl = el('div', { id:'dmPad', class:'glass', hidden:'' }, '<div class="dots"><i></i><i></i><i></i><i></i></div><div class="cd">Code<b>1234</b></div><div class="ks"></div>');
 const actEl = el('div', { id:'dmAct', class:'glass off' });
 const cutEl = el('div', { id:'dmCut', 'aria-hidden':'true' });
-const capEl = el('div', { id:'dmCap', class:'glass off' }, '<div class="tt"><small></small><b></b><p></p></div><div class="st"></div><button id="dmSkip">Skip</button>');
+const capEl = el('div', { id:'dmCap', class:'glass off' }, '<div class="tt"><small></small><b></b><p></p></div><div class="st"></div><button id="dmFast" aria-label="Hold for double speed">' + IC.ff + '<span>2×</span></button><button id="dmSkip">Skip</button>');
 const runShield = el('div', { id:'dmShieldRun', hidden:'' });
 const redEl = el('div', { id:'dmRed' });
 document.body.appendChild(capEl);   // keep the caption above the run shield
@@ -528,7 +537,7 @@ function emu(){ if(EMU.ready) return EMU.ready;
     pinTime(f, /emu/);
     f.addEventListener('load', () => { const poll = () => { try { const d = f.contentDocument, u = f.contentWindow.eval('UI');
         if(!d || !u || !d.getElementById('gB')) return setTimeout(poll, 80);
-        EMU.w = f.contentWindow; EMU.doc = d; EMU.UI = u; EMU.S = u.S; hookEmu(); res(EMU); } catch(e){ setTimeout(poll, 120); } }; poll(); }); });
+        EMU.w = f.contentWindow; EMU.doc = d; EMU.UI = u; EMU.S = u.S; hookEmu(); pinchWatch(EMU.w); res(EMU); } catch(e){ setTimeout(poll, 120); } }; poll(); }); });
   return EMU.ready; }
 const q = s => EMU.doc && EMU.doc.querySelector(s);
 function emuClick(sel){ const b = q(sel); if(!b) return false; EMU.driving = true; try { b.click(); } finally { EMU.driving = false; } return true; }
@@ -668,7 +677,7 @@ function app(){ if(APP.ready) return APP.ready;
   APP.ready = new Promise(res => { const f = document.createElement('iframe'); f.title = 'Vivint App'; f.setAttribute('allow', 'autoplay');
     f.src = '../appemu/index.html?v=' + (T.TOURV || 1); appEl.insertBefore(f, appEl.firstChild); APP.frame = f; pinTime(f, /appemu/);
     f.addEventListener('load', () => { const poll = () => { try { const w = f.contentWindow; if(!w || !w.__appReady || !w.AppEmu) return setTimeout(poll, 80);
-        APP.w = w; APP.api = w.AppEmu; APP.api.on(fromApp); syncApp(); res(APP); } catch(e){ setTimeout(poll, 120); } }; poll(); }); });
+        APP.w = w; APP.api = w.AppEmu; APP.api.on(fromApp); syncApp(); pinchWatch(w); res(APP); } catch(e){ setTimeout(poll, 120); } }; poll(); }); });
   return APP.ready; }
 const appScr = () => P('app').model.userData.screen;
 const appQuat = () => appScr().obj.getWorldQuaternion(new THREE.Quaternion());
@@ -762,10 +771,26 @@ async function enterPad(k){ if(MODE.run) return; emu(); quietTour(); MODE.kind =
   padEl.classList.remove('bad', 'ok'); padEl.hidden = false; doneB.hidden = false;
   padEl.querySelector('.ks').innerHTML = k === 'keypad' ? '<button data-k="away">Away</button><button data-k="stay">Stay</button>' : '';
   if(!(await fly(padPose(k))) || MODE.kind !== (k === 'lock' ? 'lockpad' : 'keypad') || MODE.run) return; controls.enabled = false; }
-function leaveMode(){ const k = MODE.kind, pk = PAD.k; clearTimeout(padT); padT = 0; MODE.kind = null; setTimeout(hudOn, 0); MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hubEl.classList.remove('live'); appEl.classList.remove('live');
+function leaveMode(whole){ const k = MODE.kind, pk = PAD.k; clearTimeout(padT); padT = 0; MODE.kind = null; setTimeout(hudOn, 0); MODE.lockCam = false; padEl.hidden = true; doneB.hidden = true; hubEl.classList.remove('live'); appEl.classList.remove('live');
   controls.enabled = true; document.body.classList.remove('dmMode');
-  const fk = k === 'panel' ? 'hub' : k === 'app' ? 'app' : pk; if(fk){ state.focus = null; T.focus(fk); } if(!fk || !state.focus) T.overview(); }
+  const fk = whole === true ? null : k === 'panel' ? 'hub' : k === 'app' ? 'app' : pk; if(fk){ state.focus = null; T.focus(fk); } if(!fk || !state.focus) T.overview(); }
 doneB.addEventListener('click', () => { if(MODE.run) return; leaveMode(); });
+/* pinch in (fingers together) on the Smart Hub or Vivint App screen, or on the 3D around it, leaves for the whole home, like
+   pinching out of any product; during an automation it ends the animation (like Skip). Watched in the tour and inside each emulator frame (same origin: each document sees only its own
+   touches). The hub emulator keeps its touchmoves to itself, so there it also counts the ratio it posts and the lift. */
+const PZ = { d:0, w:null };
+const pzOn = () => !!MODE.run || MODE.kind === 'panel' || MODE.kind === 'app';
+function pinchOut(){ PZ.d = 0; PZ.w = null; if(MODE.run) skip(); else if(pzOn()) leaveMode(true); }
+function pinchWatch(w){ if(!w || w.__dmPinch) return; w.__dmPinch = 1;
+  const gap = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+  w.addEventListener('touchstart', e => { if(e.touches.length === 2 && pzOn()){ PZ.d = gap(e.touches[0], e.touches[1]); PZ.w = w; } else if(e.touches.length > 2 || PZ.w === w) PZ.d = 0; }, { capture:true, passive:true });
+  w.addEventListener('touchmove', e => { if(PZ.w !== w || !PZ.d || e.touches.length !== 2) return; if(gap(e.touches[0], e.touches[1])/PZ.d < .7) pinchOut(); }, { capture:true, passive:true });
+  w.addEventListener('touchend', e => { if(PZ.w !== w || !PZ.d) return; const t = [...e.touches, ...e.changedTouches];
+    if(t.length === 2 && gap(t[0], t[1])/PZ.d < .72) return pinchOut(); if(!e.touches.length || e.touches.length > 1) PZ.d = 0; }, { capture:true, passive:true });
+  w.addEventListener('touchcancel', () => { if(PZ.w === w) PZ.d = 0; }, { capture:true, passive:true }); }
+pinchWatch(window);
+addEventListener('message', e => { const d = e.data; if(!d || d.fpEmu !== 'pinch' || !EMU.frame || e.source !== EMU.frame.contentWindow) return;
+  if(d.ph === 'move' && d.r < .7) pinchOut(); });
 padEl.querySelector('.ks').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || padT || MODE.run) return; const kp = parts('keypad'); pressKey(kp[b.dataset.k], GREEN);
   padLater(350, () => automation(b.dataset.k === 'away' ? 'away' : 'stay', { from:'keypad' })); });
 
@@ -868,7 +893,12 @@ function skip(){ if(!MODE.run || SKIP.on) return; if(performance.now() - MODE.ru
   try { WH.a && WH.a.pause(); } catch(e){}
   flushAll(); }
 function nudgeSkip(){ const b = $('#dmSkip'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
-$('#dmSkip').addEventListener('click', e => { e.stopPropagation(); skip(); }); runShield.addEventListener('click', nudgeSkip); capEl.addEventListener('click', nudgeSkip);
+$('#dmSkip').addEventListener('click', e => { e.stopPropagation(); skip(); });
+/* hold 2x: the automation plays at double speed while the button is held, normal speed the moment it is let go */
+{ const fb = $('#dmFast'), up = () => { fb.classList.remove('on'); setSpeed(1); };
+  fb.addEventListener('pointerdown', e => { if(!MODE.run || SKIP.on) return; e.preventDefault(); e.stopPropagation(); try { fb.setPointerCapture(e.pointerId); } catch(_){} fb.classList.add('on'); setSpeed(2); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => fb.addEventListener(t, up));
+  fb.addEventListener('click', e => e.stopPropagation()); fb.addEventListener('contextmenu', e => e.preventDefault()); } runShield.addEventListener('click', nudgeSkip); capEl.addEventListener('click', nudgeSkip);
 let queue = Promise.resolve();
 /* run one sequence at a time; `body(ctx)` does the moves; `withHub` floats the hub UI as picture-in-picture */
 function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async () => {
@@ -878,7 +908,7 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
   else { appShowDock(false); if(withHub){ await Promise.race([emu(), wait(3)]);   // a hub that will not load never holds the house up
       if(EMU.S){ hubEl.classList.remove('live'); showDock(true); if(wasPanel || atHubNow()){ const tok = MODE.runT0, t = () => { if(MODE.run !== name || MODE.runT0 !== tok) return; if(atHubNow()) setTimeout(t, 400); else MIR.show(true); }; setTimeout(t, 900); } else MIR.show(true); } } }   // starting at the hub: the corner copy waits until the camera leaves it
   try { await body(); } catch(e){ console.warn('demo', name, e); failed(); }
-  const wasSkip = SKIP.on; SKIP.on = false; flushAll(); settle(); cleanup(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
+  const wasSkip = SKIP.on; SKIP.on = false; $('#dmFast').classList.remove('on'); setSpeed(1); flushAll(); settle(); cleanup(); EMU.pipWant = APP.pipWant = false; clearTimeout(hubEl._pt); clearTimeout(appEl._pt);   // never carried into the next flight (or onto a screen that docked again)
   await wait(wasSkip ? .2 : 1.1); capEl.classList.add('off'); runShield.hidden = true; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; hudOn(); reconcile();
   MIR.show(false);   // the corner copy never outlives its run (a panel start docks the hub, so enterPanel would not hide it)
   if(wasPanel){ await restore({ kind:'panel' }); }
@@ -887,7 +917,7 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
 /* a sequence threw half-way: nothing is left ringing, open or scanning */
 function failed(){ if(M.alarm || redEl.classList.contains('on')){ SMOKE.off(); M.alarm = false; M.arm = 'dis'; try { HUBDO.clearAlarm(); } catch(e){} } M.door = 0;
   if(DT.auto){ DT.auto = false; setDeter(DCAM, false); } }
-function bail(){ SKIP.on = false; MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; capEl.classList.add('off'); runShield.hidden = true; padEl.hidden = true; doneB.hidden = true;
+function bail(){ SKIP.on = false; $('#dmFast').classList.remove('on'); setSpeed(1); MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; capEl.classList.add('off'); runShield.hidden = true; padEl.hidden = true; doneB.hidden = true;
   hubEl.classList.remove('live'); appEl.classList.remove('live'); controls.enabled = true; document.body.classList.remove('dmMode'); hudOn(); try { T.overview(); } catch(e){} }
 /* make every device match the model in one go (after a skip) */
 function settle(){ GAR.place(M.garage = M.garageOpen ? 1 : 0); GAR.leds(0); const t = parts('lock').turn; if(t) t.rotation.z = M.locked ? 0 : -Math.PI/2;
@@ -1160,7 +1190,7 @@ function mkPerson(path = VPATH){ let f = null; try { f = FIG ? FIG(THREE) : null
     chestAt(u, out){ groundAt(u, out); out.y += f.chestY ?? 1.05; return out; },
     at(u, back, moving = true){ P_.u = u; backW = !!back; groundAt(u, pos); curve.getTangentAt(Math.min(1, Math.max(0, u)), tan); if(back) tan.negate(); g.position.copy(pos);
       const want = Math.atan2(tan.x, tan.z); if(rotY == null) rotY = want; let d = want - rotY; d = Math.atan2(Math.sin(d), Math.cos(d)); rotY += d*(SKIP.on ? 1 : .18); g.rotation.y = rotY;
-      const now = performance.now(), dt = last ? Math.min(.1, (now - last)/1000) : 0; last = now;
+      const now = clk(), dt = last ? Math.min(.1, (now - last)/1000) : 0; last = now;
       const dd = u*len, sl = (f.stepLength && f.stepLength(gait)) || .74; if(lastD != null) ph += Math.abs(dd - lastD)/sl*Math.PI; lastD = dd;   // phase from distance walked: the planted foot stays put
       f.pose(ph, moving ? gait : 0, dt);
       chest.copy(pos).y += f.chestY ?? 1.05; aim.copy(pos).y += f.aimY ?? .55; },
