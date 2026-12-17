@@ -1353,6 +1353,7 @@
   function feedback(plain) {
     try { if (window.SHPFeedback) SHPFeedback.ctx(); } catch (e) {}
     /* (Dec 15 2026) every menu's Feedback starts comments: tap the spot you mean; the bar at the top has General feedback for the form */
+    if (fbSync() === 0) return;   /* (General feedback and Page comments both off for this person: there is no Feedback) */
     if (!plain && !EMBED && cmOk() && cmOk().cm) { if (APP === 'home') shpClose(); close(); setTimeout(function () { cmLoad(function () { SHPEdit.set(true); }); }, 200); return; }
     if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcFeedback) window.shpcFeedback(); }, 200); return; }
     close(); setTimeout(function () { embOpen('feedback'); }, 120);
@@ -2737,7 +2738,8 @@
     if (!g || !g.u || g.off || !c || !c.url || window.SHPBackend) return null;
     if (/[?&]art\b/.test(location.search) || /(^|\.)claudeusercontent\.com$/.test(location.hostname)) return null;
     var adm = g.role === 'admin' || g.role === 'owner';
-    return { cm: adm || !!g.ed || !!(g.apps && g.apps.comments === true), adm: adm, ai: !!g.ed || (adm && !(g.apps && g.apps.editmode === false)) };
+    /* (cm: admins follow the Page comments switch too, Dec 17 2026; gen: the General button on its bar goes with General feedback) */
+    return { cm: (adm && !(g.apps && g.apps.comments === false)) || !!g.ed || !!(g.apps && g.apps.comments === true), gen: !(g.apps && g.apps.fb === false), adm: adm, ai: !!g.ed || (adm && !(g.apps && g.apps.editmode === false)) };
   }
   window.__shpeOk = cmOk;
   function cmVer() { return ((S && S.src.match(/\?v=\w+/)) || [''])[0]; }
@@ -2750,7 +2752,13 @@
   }
   function cmGo() { var o = cmOk(); if (!o || !o.cm) return; cmLoad(function () { SHPEdit.set(!SHPEdit.on()); }); }
   /* (the button's own hidden attribute, so the first-frame copy of the bar in the next app has the same buttons: railcheck) */
-  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } }
+  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } fbSync(); }
+  /* General feedback (FEATS 'fb', Dec 17 2026): its own switch. Off: the form does not open and the comment bar loses General
+     (html.shp-nofbg); off and no Page comments either: every Feedback link is gone (html.shp-nofb, shpnav.css). 0 = no Feedback at all */
+  function fbSync() { var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
+    var form = !(g && g.apps && g.apps.fb === false), o = cmOk(), cm = !!(o && o.cm);
+    try { H.classList.toggle('shp-nofbg', !form); H.classList.toggle('shp-nofb', !form && !cm); } catch (e) {}
+    return form ? 2 : cm ? 1 : 0; }
   cmBar(); addEventListener('storage', function (e) { if (e.key === 'shp_gate') cmBar(); }); setInterval(cmBar, 6000);
   /* admins: the comment code and the badges / Notifications > Feedback load at start (the Dashboard's Notifications frame too) */
   if (!/[?&]peek\b/.test(location.search) && (window.top === window || /[?&]embed=ann\b/.test(location.search))) (function () {

@@ -403,7 +403,7 @@ Without `whereSet` the page sends nothing. In Pulse, the rep's office or market 
 ## 9. Permissions (Admin > Permissions): table `perm_rules`
 
 What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
-owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
+owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `home pitch recruit pulse book`, the Feedback keys `fb` (the form) `comments` (page comments) `editmode` (Send to Claude; off for every rank and the Admins column to start), the Tool
 keys `cal calls forum doors rec`, `ann` (announcements), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
 view, `fpsoc` / `frsoc` each app's Shareable content, `frsoon` Fast Recruit's coming-soon sections, `caladd` Add to calendar, `annpost`
 post announcements, `fmpost` post and comment, `fmdel` delete other people's posts and comments, `rcalc`; the old `fpx` still counts for

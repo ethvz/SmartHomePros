@@ -114,7 +114,7 @@
     tip.style.top = Math.round((bar._b || (safeT + 50)) + 10) + 'px'; tip.classList.add('on');
     tip._t = setTimeout(function () { tip.classList.remove('on'); }, ms || 2600); }
   bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
-    if (b.dataset.a === 'done') setOn(false); else if (b.dataset.a === 'gen') { pick = null; showHl(); openCompose(); } });
+    if (b.dataset.a === 'done') setOn(false); else if (b.dataset.a === 'gen') { var og = okf(); if (og && og.gen === false) return; pick = null; showHl(); openCompose(); } });
   ['pointerdown', 'touchstart'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
 
   /* ---------- picking a part of the screen ---------- */
