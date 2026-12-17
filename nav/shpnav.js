@@ -2669,9 +2669,15 @@
     var IN = 'cubic-bezier(.2,.8,.2,1)';
     function stacked(el, r) { var p = el.previousElementSibling, n = el.nextElementSibling;
       return [p, n].some(function (x) { if (!x || x.tagName !== el.tagName) return false; var q = x.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 40 && Math.abs(q.top - r.top) >= r.height * 0.8; }); }
+    function paint(x) { var c = getComputedStyle(x), m = (c.backgroundColor || '').match(/[\d.]+/g);
+      return /^(IMG|VIDEO|CANVAS|PICTURE|svg)$/i.test(x.tagName) || (c.backgroundImage && c.backgroundImage !== 'none') || (m && (m.length < 4 || +m[3] > 0)) || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none'; }
+    function surface(el, r) {   // (it draws a card or a picture of its own, or a child does across most of it)
+      if (paint(el)) return true;
+      var q = el.querySelectorAll('*'); for (var i = 0; i < q.length && i < 40; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= r.width * r.height * 0.6 && paint(q[i])) return true; }
+      return false; }
     function kind(el, r) {
       var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim(); if (k) return k;
-      if (Math.min(r.width, r.height) >= 110) return 'lift';
+      if (Math.min(r.width, r.height) >= 110) return surface(el, r) ? 'lift' : 'grow';   // (a big tap area that is only text (Fast Recruit's header page titles on a large screen) grows: lifting it drew an empty box with a shadow behind the words; Ethan 2026-12-17)
       if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
       return 'grow';
     }
@@ -2706,19 +2712,22 @@
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;
         var sd = Math.min(1.08, Math.max(1.04, 1 + 5 / r.height));
-        return { d: 180, o: ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px', f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4) }] }; }
+        // (it grows from its own centre and a matching shift keeps the dot still. Not transform-origin: Fast Recruit redraws its menu rows'
+        // style attribute while the pointer moves, which wiped an inline origin mid-hover and the dot slid off the line; Ethan 2026-12-17)
+        var O = (C.transformOrigin || '').split(' '), cx = parseFloat(O[0]), cy = parseFloat(O[1]); if (isNaN(cx)) cx = el.offsetWidth / 2; if (isNaN(cy)) cy = el.offsetHeight / 2;
+        var dx = S[0] * (1 - sd) * (ox - cx), dy = S[1] * (1 - sd) * (oy - cy);
+        return { d: 180, f: [{ scale: S[0] + ' ' + S[1], translate: tr(0, 0) }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4), translate: tr(dx.toFixed(2), dy.toFixed(2)) }] }; }
       var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
       var a = el.__shph; if (a && a.__up) return;
       if (a) { a.__up = true; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1); x.reverse(); }); return; }   // (it was settling back: turn round from where it is)
-      var F = frames(el), o0 = null;
-      if (F.o) { o0 = el.style.transformOrigin; el.style.transformOrigin = F.o; }
-      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { if (F.o) el.style.transformOrigin = o0; return; }
+      var F = frames(el);
+      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return; }
       a.__up = true; el.__shph = a;
       a.__sub = (F.sub || []).map(function (p) { try { return p[0].animate(p[1], { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return null; } }).filter(Boolean);
-      a.oncancel = function () { if (F.o) el.style.transformOrigin = o0; a.__sub.forEach(function (x) { x.cancel(); }); };
+      a.oncancel = function () { a.__sub.forEach(function (x) { x.cancel(); }); };
       a.onfinish = function () { if (!a.__up && el.__shph === a) { a.cancel(); el.__shph = null; } };
     }
     function settle(el) { var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)

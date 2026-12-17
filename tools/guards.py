@@ -19,7 +19,8 @@ from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
-         'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo-up': (604, 859, True),
+         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -839,6 +840,35 @@ def insights_tiles_keep_their_height(page):
         if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
         if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
       return null; }""")
+
+
+@guard('desktop desktop-big')
+def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
+    """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
+    its dot through an inline transform-origin, and Fast Recruit redraws the rows' style attribute while the pointer moves, which
+    wiped it mid-hover (the row then grew from its middle). And on a large screen the header page titles (Why Vivint, FAQs) are big
+    enough to get the lift look, which drew an empty box with a shadow behind the words: they must only grow.
+    Each hovered row's dot must stay put (shortly after and once settled), and a header title's hover must carry no shadow."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    S = '.board nav a[href^="#sec-"]'
+    M = """(S) => [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span');
+      if (!d) return null; const q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })"""
+    b0 = page.evaluate(M, S)
+    if len(b0) < 5 or None in b0: return 'Why Vivint has no section menu with dots (%d rows)' % len(b0)
+    for i in (2, 3, 4, 3, 1):
+        bx = page.evaluate("([S, i]) => { const r = [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0)[i].getBoundingClientRect(); return [r.left + r.width * 0.6, r.top + r.height / 2]; }", [S, i])
+        page.mouse.move(bx[0], bx[1], steps=4)
+        for t in (120, 450):
+            page.wait_for_timeout(120 if t == 120 else 330)
+            d = page.evaluate(M, S)[i]; off = max(abs(d[0] - b0[i][0]), abs(d[1] - b0[i][1]))
+            if off > 0.8: return 'hovering section row %d moved its dot %.1fpx off the line (%dms)' % (i + 1, off, t)
+    for nm in ('FAQs', 'Experience'):
+        bx = page.evaluate("nm => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith(nm) && e.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", nm)
+        if not bx: return 'no header title ' + nm
+        page.mouse.move(bx[0], bx[1], steps=4); page.wait_for_timeout(400)
+        sh = page.evaluate("() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('p.hot') && a.effect.getKeyframes().some(k => k.boxShadow))")
+        if sh: return 'hovering the header title %s draws a box with a shadow behind it' % nm
+    return None
 
 
 @guard('ipad ipad-portrait duo')
@@ -2266,7 +2296,8 @@ def main():
                 # a fresh browser every 40 checks; every check still runs exactly as before
                 if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
-                ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+                else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
                 try: msg = f(page)
                 except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]
