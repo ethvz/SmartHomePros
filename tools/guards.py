@@ -251,6 +251,29 @@ def the_3d_home_shares_repeated_shapes(page):
 
 
 @guard('ipad')
+def the_3d_home_survives_a_failed_plan_read(page):
+    """2026-12-17 (crash report #104): on an iPad the 3D Home's floor plan (mdl/ranch.json, read from the downloaded bundle) failed to
+    read once and the tour died with "null is not an object (evaluating 'RJ.FL')". A failed read must be tried again and, if it still
+    fails, show the loader's failure card with Try again, never a script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.add_init_script("""(() => { const f = window.fetch; window.fetch = function(u){ const s = String(u && u.url || u);
+      if (/assets\\/tour\\//.test(location.pathname) && s.startsWith('blob:')) return Promise.reject(new TypeError('Load failed'));
+      return f.apply(this, arguments); }; })()""")
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(10):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const d = f.contentDocument;
+          return { fail: !!d.querySelector('#loading.fail'), retry: !!d.getElementById('ldRetry') }; } catch(e) { return null; } }""")
+        if st and st['fail']: break
+        page.wait_for_timeout(1000)
+    bad = [e for e in errs if 'RJ' in e or 'ranch' in e]
+    if bad: return '3D Home script error when the plan could not be read: ' + bad[0][:150]
+    if not st: return 'the 3D Home frame did not open'
+    if not st['fail'] or not st['retry']: return 'the 3D Home did not show its failure card with Try again when the plan could not be read'
+    return None
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
@@ -1151,6 +1174,26 @@ def full_screen_video_shows_only_its_x(page):
             if left: return name + ': ' + ', '.join(left) + ' still show over the full-screen video' + tag
             page.evaluate("() => document.querySelector('#vlp.on .x, .vl-pl.on .vl-px').click()"); page.wait_for_timeout(800)
             if sorted(page.evaluate(NAV)) != sorted(before): return name + ': the side bar buttons did not come back after the video closed' + tag
+    return None
+
+
+@guard('ipad ipad-portrait')
+def dashboard_settings_and_notifications_hide_corner_buttons(page):
+    """2026-12-17: on the Dashboard with the side bar hidden, Settings left the show button and Back on its card's top-left corner
+    and the menu button on its bottom-left edge; Notifications left the menu button over its bottom-left tile. Like the Tools,
+    they must hide while Settings or Notifications is open (bar hidden only) and come back when it closes."""
+    NAV = """() => [...document.querySelectorAll('body > .shpn-rtg, body > .shpn-rmn')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ').slice(0, 2).join('.'))"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    before = page.evaluate(NAV)
+    if not before: return 'no show / menu buttons on the Dashboard with the side bar hidden'
+    for name, go, close in (('Settings', 'shp:settings', '.sheet.on .x'), ('Notifications', 'shp:ann', '.annx.on .x')):
+        page.evaluate("g => shpcGo(g)", go); page.wait_for_timeout(1200)
+        left = page.evaluate(NAV)
+        if left: return name + ' (side bar hidden): ' + ', '.join(left) + ' still show on its corners'
+        page.evaluate("c => { const x = document.querySelector(c); if (x) x.click(); }", close); page.wait_for_timeout(900)
+        if sorted(page.evaluate(NAV)) != sorted(before): return 'the show / menu buttons did not come back after ' + name + ' closed'
     return None
 
 
