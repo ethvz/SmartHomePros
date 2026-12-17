@@ -1079,6 +1079,10 @@ html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; w
 
 /* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
 html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }
+/* General feedback and Page comments both off for this person (Dec 17 2026): no Feedback link anywhere (Fast Pitch's menu links,
+   Fast Recruit's menu, the Dashboard's bar and the beta card's link); General feedback alone off: the comment bar has no General */
+html.shp-nofb #drawer [data-fb], html.shp-nofb .dfoot [data-fb], html.shp-nofb .dw .dw-fb, html.shp-nofb.shpn-home .fbar, html.shp-nofb .betaw [data-bt="fb"] { display: none !important; }
+html.shp-nofbg .shpe-bar [data-a="gen"] { display: none !important; }
 
 /* Comments (nav/editmode.js, Dec 15 2026): the speech bubble above your photo starts comment mode; admins see how many comments
    they haven't opened yet (nav/comments.js). Lit while comment mode is on. Gone for anyone an owner switched Comments off for. */

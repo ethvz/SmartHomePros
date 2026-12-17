@@ -2234,6 +2234,103 @@ def tools_follow_permissions(page):
     return None
 
 
+@guard('ipad iphone')
+def people_apps_switches_match_their_permissions(page):
+    """2026-12-17, Ethan: "the new permissions under people dont sync up with the general app permissions for that person". An open
+    card in Admin > People has Apps / Tools switches and, below, a Permissions list with the same apps and Tools. The top ones showed
+    only the person's own switch, so an app that was off for their rank, or turned off for them in Permissions, still showed on. Both
+    must show what the person really gets (SHPData.permEff) after every tap on either one, and so must the closed card's count."""
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpd_users', JSON.stringify({ t1: { id: 't1', email: 'pat@example.com', name: 'Pat Sample', phone: '', badge: '', division: 'puma', role: 'rep',"
+                  " apps: { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true }, disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null } }));"
+                  " localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    page.evaluate("async () => { await SHPData.setPerm('pulse', 'role:rep', false); document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcGo('shp:admin'); }"); page.wait_for_timeout(1800)
+    C = '.pz-ac[data-u="t1"] '
+    if not page.locator(C + '.pz-ah').count(): return 'the sample rep is not on Admin > People'
+    page.evaluate("(C) => document.querySelector(C + '.pz-ah').click()", C); page.wait_for_timeout(400)
+    page.evaluate("(C) => document.querySelector(C + '[data-ppd]').click()", C); page.wait_for_timeout(500)
+    read = ("async (C) => { const c = document.querySelector(C), on = s => { const e = c.querySelector(s); return e ? e.getAttribute('aria-checked') === 'true' : null; },"
+            " p = (await SHPData.allPeople()).find(x => x.id === 't1'), n = c.querySelector('.pz-apn').textContent;"
+            " return { pulse: [on('[data-app=\"pulse\"]'), on('[data-pk=\"pulse\"]'), SHPData.permEff(p, 'pulse')], forum: [on('[data-app=\"forum\"]'), on('[data-pk=\"forum\"]'), SHPData.permEff(p, 'forum')], n: n }; }")
+    def check(step, pulse, forum):
+        page.wait_for_timeout(900); r = page.evaluate(read, C)
+        for k, want in (('pulse', pulse), ('forum', forum)):
+            if r[k] != [want, want, want]: return '%s: %s shows Apps/Tools %s, Permissions %s, and the person gets %s (all three should be %s)' % (step, k, r[k][0], r[k][1], r[k][2], want)
+        return None
+    tap = lambda sel: page.evaluate("(s) => document.querySelector(s).click()", C + sel)
+    try:
+        e = check('Pulse off for Reps', False, True)
+        if e: return e
+        if '4/5' not in page.evaluate(read, C)['n']: return 'the closed card does not count Pulse as off for a Rep whose rank has it off'
+        for step, sel, pulse, forum in (('Apps switch turned Pulse on', '[data-app="pulse"]', True, True), ('Permissions turned Pulse off', '[data-pk="pulse"]', False, True),
+                                        ('Permissions turned Pulse on', '[data-pk="pulse"]', True, True), ('Apps switch turned Pulse off', '[data-app="pulse"]', False, True),
+                                        ('Permissions turned Forum off', '[data-pk="forum"]', False, False), ('Tools switch turned Forum on', '[data-app="forum"]', False, True),
+                                        ('Tools switch turned Forum off', '[data-app="forum"]', False, False), ('Permissions turned Forum on', '[data-pk="forum"]', False, True)):
+            tap(sel); e = check(step, pulse, forum)
+            if e: return e
+    finally:
+        page.evaluate("async () => { for (const k of ['pulse', 'forum']) { await SHPData.setPerm(k, 'role:rep', null); await SHPData.setPerm(k, 'user:t1', null); } }")
+    return None
+
+
+@guard('ipad')
+def permission_switches_sync_and_work(page):
+    """2026-12-17, Ethan: "turning on 'all coming soon sections' also doesn't turn on the individual coming soon sections and vice versa.
+    scan through all permissions and make sure they're all there, they all sync with the other relevant permissions, and test that
+    they all work", plus three Feedback switches (General feedback / Page comments / Send to Claude, the last owners only to start).
+    - the coming-soon list in shp-data.js (SOON) is recruit/proto.json's `ph` sections, and every one is on the Permissions grid;
+    - All coming-soon sections sets every section for a rank, a section alone shows a dash on it, and all sections the same moves it;
+    - every switch (features, Fast Pitch pages, Fast Recruit sections) turned off for Reps is off for a Rep, and on again after;
+      everything inside a switched-off app or Tool is off with it;
+    - General feedback off for Reps: the Dashboard's Feedback bar is gone and the form does not open."""
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    r = page.evaluate("""async () => {
+      const D = SHPData, P = await (await fetch('recruit/proto.json')).json(), bad = [], ph = [], pages = [];
+      if (!D.SOON || !D.soonAll || !D.permParent) return ['the coming-soon switches do not follow each other (no SHPData.SOON)'];
+      Object.values(P.boards).forEach(b => { const S = (b.sections || []).filter(x => x.sid); S.forEach(x => { if (x.ph) ph.push(D.pageKey('recruit', x.sid)); }); if (S.length > 1) S.slice(1).forEach(x => pages.push(D.pageKey('recruit', x.sid))); });
+      if (JSON.stringify(ph.slice().sort()) !== JSON.stringify(D.SOON.slice().sort())) bad.push('SOON in shp-data.js is not the coming-soon sections in recruit/proto.json: ' + ph.join(' '));
+      ph.forEach(k => { if (pages.indexOf(k) < 0) bad.push(k + ' is coming soon but has no row on the Permissions grid'); });
+      ['fb', 'comments', 'editmode', 'home'].forEach(k => { if (!D.FEATS.some(f => f.k === k)) bad.push('no ' + k + ' switch'); });
+      if (D.permOn({}, 'editmode', 'role:admin')) bad.push('Send to Claude starts on for the Admins column (owners only to start)');
+      if (!D.permOn({}, 'fb', 'role:rep')) bad.push('General feedback starts off for Reps');
+      const kids = sc => D.SOON.map(k => +D.permOn(D.permRules(), k, sc)).join(''), sc = 'role:manager', all = n => String(n).repeat(D.SOON.length);
+      const want = (step, a, k) => { if (D.soonAll(sc) !== a || kids(sc) !== k) bad.push(step + ': All coming-soon sections is ' + D.soonAll(sc) + ' and the sections are ' + kids(sc) + ' (should be ' + a + ' and ' + k + ')'); };
+      want('to start', false, all(0));
+      await D.setPerm('frsoon', sc, true); want('All coming-soon sections turned on', true, all(1));
+      await D.setPerm(D.SOON[0], sc, false); want('one section turned off', 'some', '0' + all(1).slice(1));
+      await D.setPerm('frsoon', sc, true); want('All turned on again', true, all(1));
+      for (const k of D.SOON) await D.setPerm(k, sc, false); want('every section turned off one by one', false, all(0));
+      if (Object.keys(D.permRules()).length) bad.push('rules left behind after the sections went back to where they started: ' + Object.keys(D.permRules()).join(' '));
+      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
+      await D.setPerm(D.SOON[1], 'role:rep', true); let g = gate();
+      if (g[D.SOON[1]] !== true || g[D.SOON[0]] !== false || g.frsoon !== false) bad.push('one coming-soon section on for Reps: a Rep gets ' + JSON.stringify([g[D.SOON[1]], g[D.SOON[0]], g.frsoon]) + ' (should be true, false, false)');
+      await D.setPerm(D.SOON[1], 'role:rep', null);
+      const keys = D.FEATS.map(f => f.k).concat(D.FP_PAGES.map(x => D.pageKey('pitch', x[0])), pages), inside = k => D.FEATS.map(f => f.k).concat(D.SOON).filter(x => D.permParent(x) === k);
+      for (const k of keys) {
+        await D.setPerm(k, 'role:rep', false); g = gate(); if (g[k] !== false) bad.push(k + ' off for Reps is still on for a Rep');
+        inside(k).forEach(c => { if (g[c] !== false) bad.push(c + ' is still on for a Rep with ' + k + ' off'); });
+        await D.setPerm(k, 'role:rep', true); g = gate(); const p = D.permParent(k);
+        if (g[k] === false && !(p && g[p] === false)) bad.push(k + ' on for Reps is still off for a Rep');
+        await D.setPerm(k, 'role:rep', null); if (k === 'frsoon') for (const c of D.SOON) await D.setPerm(c, 'role:rep', null);
+      }
+      if (Object.keys(D.permRules()).length) bad.push('rules left behind: ' + Object.keys(D.permRules()).join(' '));
+      return bad; }""")
+    if r: return '; '.join(r[:4])
+    try:
+        page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', false); SHPData.viewAs('rep'); }")
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+        left = page.evaluate("async () => { const v = s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length); const bar = v('.fbar'); if (window.shpcFeedback) shpcFeedback(); await new Promise(r => setTimeout(r, 800)); return [bar, v('.pz-fbf')]; }")
+    finally:
+        page.evaluate("async () => { SHPData.viewAs('owner'); }"); page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+        page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', null); }")
+    if left[0]: return 'General feedback is off for Reps but the Dashboard still shows the Feedback bar to a Rep'
+    if left[1]: return 'General feedback is off for Reps but the Feedback form still opened for a Rep'
+    return None
+
+
 @guard('ipad ipad-portrait')
 def dashboard_button_closes_resources(page):
     """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
