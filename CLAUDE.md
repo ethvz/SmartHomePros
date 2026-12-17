@@ -12,7 +12,8 @@ shapes are fine. Soft glow halos are fine.
 Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
 menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
 (lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons
-only tint. Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
+only tint. Two big tiles Ethan kept growing as one piece (whole tile, nothing inside alone): Fast Pitch's product tiles (`tile`) and the
+Dashboard's app tiles (`piece`). Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
 ## Dev branch (concept work)
 

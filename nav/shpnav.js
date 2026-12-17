@@ -2848,6 +2848,8 @@
       var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim();
       if (k === 'title' && here(el)) return 'none';   // (the section you are already on: no hover at all; Ethan 2026-12-17)
       if (k === 'row' || k === 'grow' || k === 'dot') k = '';   // (older looks that moved or resized words: they follow the rule below now)
+      // (`piece`: a big tile that grows a little as one piece (the Dashboard's app tiles; Fast Pitch's product tiles are `tile`). Ethan kept
+      // these two on Dec 17 2026; everything else follows the recolour rule. Falls through to the plain grow in frames())
       if (k) return k;
       // (Ethan 2026-12-17: "I dont want hover animations to resize text anywhere other than fast recruit home menu, and fast recruit section
       // nav bar. I want the primary hover animation to be recoloring of the text or tile behind the text if there is one.")
@@ -2884,7 +2886,8 @@
         var sub = [], bg = el.querySelector('.lg');
         // (the tile's grey is set with !important, which an animation cannot change: brightness lifts it from #1c1c1c to about #3d3d3d)
         if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)' }]]);
-        return { d: 220, sub: sub, f: [{ opacity: 1 }, { opacity: 1 }] }; }   // (only its grey lightens: it no longer grows, Ethan 2026-12-17)
+        // (Ethan 2026-12-17 kept this one: the whole tile grows a little as one piece; nothing inside it grows on its own)
+        return { d: 220, sub: sub, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * 1.03).toFixed(4) + ' ' + (S[1] * 1.03).toFixed(4) }] }; }
       if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
       if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
         // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")

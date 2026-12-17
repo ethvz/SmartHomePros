@@ -930,6 +930,7 @@ def desktop_hover_only_turns_lighter_grey(page):
     Ethan wants: lists, menus, pills and FAQ blades only turn a lighter grey (nothing grows or moves), the dimmed pill comes back to
     full colour under the mouse, on Fast Recruit's dotted menus only the hovered name changes, a click grows the dot in place, and
     the header titles only tint."""
+    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, .cards > .card') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     MOVE = """(sel) => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
     BG = "(sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 0)[0]; return e ? getComputedStyle(e).backgroundColor : null; }"
     def at(sel, i=0):
@@ -982,8 +983,17 @@ def desktop_hover_only_turns_lighter_grey(page):
         pts = page.evaluate("""() => [...document.querySelectorAll('button,a[href],[role=button],[data-go],[onclick],.ht')].filter(e => { const r = e.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (e.contains(h) || h.contains(e)); }).slice(0, 45).map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })""")
         for x, y in pts:
             page.mouse.move(x, y); page.wait_for_timeout(200)
-            m = page.evaluate(MOVE, 'body')
+            m = [x for x in page.evaluate(MOVE2) if x]
             if m: return 'on %s a hover still grows or moves %s' % (u.split('?')[0], m[0])
+    # the two Ethan kept (Dec 17 2026): the Dashboard's app tiles and Fast Pitch's product tiles grow as one piece
+    for u, sel in (('index.html?pick&art', '.cards > .card'), ('pitch/index.html?art', '#homeTrack .ht')):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        b = page.evaluate("(s) => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+        if not b: return 'no %s to hover on %s' % (sel, u.split('?')[0])
+        page.mouse.move(b[0], b[1], steps=3); page.wait_for_timeout(400)
+        g = page.evaluate("(s) => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches(s) && a.effect.getKeyframes().some(k => k.scale && k.scale !== '1' && k.scale !== '1 1'))", sel)
+        if not g: return 'on %s the %s tile no longer grows as one piece' % (u.split('?')[0], sel)
+        page.mouse.move(5, 5); page.wait_for_timeout(300)
     # Fast Recruit home menu: only the hovered name changes
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
     SN = """() => [...document.querySelectorAll('.board [data-name="Landing menu"] .hot')].filter(e => e.getBoundingClientRect().width > 0).map(e => [...e.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))"""
