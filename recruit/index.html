@@ -468,6 +468,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pb] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html.pland .board section[id^="sec-"] [data-pb] > img { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 50% !important; }
   html.pland .board section[id^="sec-"] [data-pb]::after { display: none !important; }
+  /* (except an upright photo on the right half, e.g. Environment: it keeps its soft fade in from the black left half, never a hard line) */
+  html.pland:not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-half[data-pb]::after { display: block !important; }
   html.pland .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 76%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.55) 100%); }
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,.16) 74%, rgba(0,0,0,.34) 100%) !important; }
   html.pland .board section[id^="sec-"] [data-name^="Background"] [data-pf="g"]:not([data-name^="Background"] > *) { background: none !important; }

@@ -7428,6 +7428,10 @@ html:not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page>img.full{top:0!i
 /* (and with the side bar hidden too: the every-page photo rule above for that case outranked it, so the grid ran 56 px lower, under the
    Vivint wordmark and All Products; nightly design sweep 2026-12-16) */
 html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page:not(#p--)>img.full{top:0!important;height:964px!important;object-fit:fill}
+/* Vivint Gives Back, iPad landscape with the side bar hidden: its picture is the whole page too (cream panel + white "at a glance" card),
+   so it keeps its 1376x964 shape and ends above the footer row, softly fading into black below the card; stretched to the bottom edge it
+   put the white Vivint wordmark on the cream panel against the card's bottom edge (nightly design sweep 2026-12-17) */
+html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-gives.page:not(#p--)>img.full{top:0!important;height:964px!important;object-fit:fill;clip-path:none;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent)}
 /* Purchase & Service Agreement, iPad landscape: the document scroller fades out above the footer row (like Awards and the Video library),
    so its pages never sit under All Products (the last signature line did; nightly design sweep 2026-12-16) */
 html:not(.pp):not(.ipp) #stage:not(.phl) #p-psa .psa-doc{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px));mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px))}

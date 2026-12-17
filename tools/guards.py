@@ -177,6 +177,18 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('iphone-landscape')
+def recruit_half_photos_fade_in_on_sideways_iphones(page):
+    """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
+    line against the black left half. The phone rule that turns off photo shades also turned off the half photo's fade-in from
+    the left. Photos never end in a hard line: the right-half photo must keep its soft fade."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    return page.evaluate("""() => { const ph = document.querySelector('#sec-environment .lbg-half'); if (!ph) return 'the Environment photo is not a right-half photo';
+      const r = ph.getBoundingClientRect(); if (r.width < 2) return 'the Environment photo is not showing';
+      const a = getComputedStyle(ph, '::after'); if (a.display === 'none' || a.content === 'none' || !/gradient/.test(a.backgroundImage))
+        return 'the Environment photo starts in a hard line (no fade in from the left)'; return null; }""")
+
+
 @guard('ipad iphone')
 def one_3d_scene_at_a_time(page):
     """2026-12-10 (crash report #33): iOS closed Fast Pitch with the 3D Home still loaded under the Smart Hub's 3D on iPads (only
@@ -1648,6 +1660,23 @@ def _compat_check(page):
         if (lr && lr.width > 0 && lr.right > r.left && lr.top < cardsBottom - 1) return 'the Vivint wordmark sits on the panel grid';
         const h = pg.querySelector('.hot[data-cm="2gig"]').getBoundingClientRect(), x = r.left + 30 * r.width / 1376;
         if (Math.abs(h.left - x) > 3) return 'the tap spots are off their cards (2GIG at ' + Math.round(h.left) + ', card at ' + Math.round(x) + ')';
+        return null; }""")
+
+
+@guard('ipad')
+def gives_back_picture_ends_above_the_vivint_wordmark(page):
+    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back on a landscape iPad with the side bar hidden stretched its picture
+    (cream panel + white "at a glance" card) to the bottom edge, so the white Vivint wordmark sat on the cream panel against the card's
+    bottom edge, nearly invisible. The picture must keep its 1376x964 shape and end above the wordmark (side bar hidden)."""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    _pitch_via_home(page, 'gives')
+    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+    return page.evaluate(r"""() => { const pg = document.getElementById('p-gives'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Gives Back picture';
+        const r = im.getBoundingClientRect();
+        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Gives Back picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
+        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
+        if (!lr || !lr.width) return 'no Vivint wordmark beside the menu button';
+        if (lr.right > r.left && lr.left < r.right && lr.top < r.bottom - 1) return 'the Vivint wordmark sits on the Gives Back picture (wordmark top ' + Math.round(lr.top) + ', picture bottom ' + Math.round(r.bottom) + ')';
         return null; }""")
 
 
