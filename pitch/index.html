@@ -1872,6 +1872,13 @@ body.pkon #bar{z-index:61!important}
 .rv2-sc .rc h4{font-size:21px!important;font-weight:500!important;margin:30px 0 10px!important;color:#fff;letter-spacing:-.3px}
 .rv2-sc .rc p{font-size:16px!important;line-height:1.5!important;color:#c7c7cc!important}
 .rv2-sc::after{content:"";flex:none;width:8px}
+/* Reviews and Patents rows: a soft fade at an edge where more cards continue, never a hard cut mid-word at the screen edge (design sweep
+   2026-12-17, the same fade as the chip/tab rows). Reviews fades only at an end with more to scroll (--rvL/--rvR, set on scroll below);
+   the Patents rows run on both sides all the time, so #prows (the page's whole box) fades both edges. */
+@property --rvL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --rvR{syntax:'<length>';inherits:false;initial-value:0px}
+.rv2-sc{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--rvL),#000 calc(100% - var(--rvR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--rvL),#000 calc(100% - var(--rvR)),transparent 100%);transition:--rvL .25s ease,--rvR .25s ease}
+#p-patents #prows{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
 
 /* ===== Built-in pinch zoom: page content zooms, controls stay pinned ===== */
 #screen .page.zm{transform-origin:0 0}
@@ -3228,6 +3235,9 @@ $('#cmpT').style.setProperty('--cmpN',CR.length+1); $('#cmpT').innerHTML=`<colgr
 const RV=[['Beverly','Mar 20, 2024','It was thorough and informative','They were prompt and everything went smoothly.'],['Ronald Perry','Mar 20, 2024','Great service and responsive','Great service and responsive'],['John Gardner','Mar 19, 2024','Great Customer Service','The agent was great and understanding of what happened..I forgot to update file after the old one was compromised.'],['Barbara P','Mar 18, 2024','Peace of mind with Vivint','Great customer service and with three properties we have peace of mind'],['Mrs Gilda','Mar 17, 2024','Extremely satisfied','Extremely satisfied with our initial installation service and additional requirements for our home. Thanks!!'],['James Cox','Mar 14, 2024','the representative explained every step...','the representative explained every step and took time in resolving my problem.'],['James Cox','Mar 16, 2024','Our system has always worked correctly','Our system has always worked correctly. If we have a problem with equipment, it is fixed quickly or a replacement is sent.']];
 const rc=RV.map(r=>`<div class="rc"><div class="top"><div><b>${r[0]}</b><div class="d">${r[1]}</div></div><div class="st">★★★★★</div></div><h4>${r[2]}</h4><p>${r[3]}</p></div>`).join('');
 $('#rtrack').innerHTML=rc;
+{ const t=$('#rtrack'), upd=()=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';   /* fade only where more cards continue */
+    if(t.style.getPropertyValue('--rvL')!==l) t.style.setProperty('--rvL',l); if(t.style.getPropertyValue('--rvR')!==r) t.style.setProperty('--rvR',r); };
+  t.addEventListener('scroll',upd,{passive:true}); try{ new ResizeObserver(upd).observe(t); }catch(e){} addEventListener('resize',upd); upd(); }
 
 /* ---------- AI technologies ---------- */
 const AI={

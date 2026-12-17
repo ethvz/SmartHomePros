@@ -1979,6 +1979,28 @@ def awards_list_fades_out_above_all_products(page):
     return r
 
 
+@guard('ipad iphone')
+def reviews_and_patents_rows_fade_at_the_edge(page):
+    """2026-12-17 design sweep: Fast Pitch's Reviews card row ended in a hard cut at the screen's right edge (the last card's words cut
+    mid-word, "B…", "P…") and the Patents card rows were hard-cut at both edges (worst on iPhone). Both now fade softly where more cards
+    continue: Reviews only at an end with more to scroll (--rvL/--rvR), Patents (#prows) on both sides (pitch/index.html)."""
+    pitch(page, 'reviews', 3000)
+    r = page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
+      const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Reviews row has no edge fade: the last card is hard-cut at the screen edge';
+      if (t.scrollWidth - t.clientWidth > 4 && !(parseFloat(t.style.getPropertyValue('--rvR')) > 0)) return 'the Reviews row does not fade on the right while more cards continue';
+      if (t.scrollLeft < 2 && parseFloat(t.style.getPropertyValue('--rvL')) > 0) return 'the Reviews row fades its first card before it is scrolled';
+      return null; }""")
+    if r: return r
+    pitch(page, 'patents', 3000)
+    return page.evaluate("""() => { const p = document.getElementById('prows'), s = document.getElementById('p-patents'); if (!p || !s) return 'no Patents rows';
+      const cs = getComputedStyle(p), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Patents rows have no edge fade: cards are hard-cut at both screen edges';
+      const a = p.getBoundingClientRect(), b = s.getBoundingClientRect();
+      if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2 || a.height < 100) return 'the Patents fade box (#prows) does not span the page, so the fade misses the screen edges';
+      return null; }""")
+
+
 @guard('ipad-portrait')
 def recruit_nrg_photo_fills_upright_ipad(page):
     """2026-12-15 (nightly design sweep): on the upright iPad Fast Recruit's NRG photos (plant | stadium) stopped at mid-screen, a
