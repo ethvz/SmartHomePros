@@ -52,6 +52,26 @@ def about_nrg_tile_opens_the_nrg_page(page):
     return None
 
 
+
+@guard('iphone-landscape ipad')
+def protection_more_card_fits_the_screen(page):
+    """2026-12-17: Fast Pitch > Protection on an iPhone held sideways: the "Prefer more protection?" card was taller than the screen,
+    so its sideways label was cut mid-word and its + sat below the bottom edge. The card, its label and its + must all be on screen,
+    the label clear of the +, and the opened coverage card still tall enough for its table."""
+    pitch(page, 'protection', 3500)
+    r = page.evaluate("""() => { const t = document.querySelector('#p-protection > .ptab'); if (!t) return 'no card';
+      const B = e => e.getBoundingClientRect(), c = B(t), l = B(t.querySelector('.lbl')), s = t.querySelectorAll('svg'), p = B(s[s.length - 1]);
+      if (c.top < 0 || c.bottom > innerHeight - 40) return 'card runs off the screen (' + Math.round(c.top) + '..' + Math.round(c.bottom) + ' of ' + innerHeight + ')';
+      if (l.bottom > p.top) return 'label runs into the + button';
+      if (p.bottom > c.bottom) return '+ button outside the card';
+      return null; }""")
+    if r: return r
+    page.evaluate("() => cov(1)"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const c = document.querySelector('#covTbl .cv-card'), t = document.querySelector('#covT');
+      if (!c || !t) return null; return t.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 2 ? 'coverage table runs out of the open card' : null; }""")
+    page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
+    return r
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
