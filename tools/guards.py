@@ -467,6 +467,65 @@ def door_counter_button_lit_while_small(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone')
+def door_counter_stays_put_switching_apps(page):
+    """2026-12-17 (Ethan): "if I have door counter open and switch from one microapp to another, it fades away and reopens when the new
+    app opens. I want it to stay on the screen unchanged in all sizes including when it's an edge tab." Leaving, the page notes the
+    tile as it is (nav/shpnav.js pillCache); the next page's head draws that copy from its very first frame (shpdp), above the app's
+    black cover, named shpn-dp for the blend, and the live tile takes its place in the same spot with no fade-in. On iPads the full
+    counter comes along too: its frame is named shpn-dc for the blend and the next app opens it again under the held picture."""
+    page.add_init_script("""if (/\\/recruit\\//.test(location.pathname)) { window.__dpre = null; window.__dcdim = false;
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (d) { if (d.nodeType !== 1 || !d.classList) return;
+        if (d.classList.contains('shpn-dpre') && !window.__dpre) window.__dpre = { t: d.style.transform, c: d.className, body: !!document.body };
+        if (d.classList.contains('shpn-dcdim')) window.__dcdim = !document.body; }); }); }).observe(document, { childList: true, subtree: true }); }""")
+    # (the switch lands on recruit/index.html without ?art, so the Dashboard frames it makes would sign the test out: keep them on ?art)
+    page.route('**/index.html?pick&peek*', lambda r: r.abort())
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")
+    for dock in ('', 'r'):
+        page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)
+        if dock: page.click('.shpn-dpm'); page.wait_for_timeout(1000)
+        was = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); return p && { t: p.style.transform, c: p.className, n: getComputedStyle(p).viewTransitionName }; }""")
+        if not was: return 'no small tile in Fast Pitch'
+        if 'view' in page.evaluate("() => typeof CSS !== 'undefined' && CSS.supports('view-transition-name: a') ? 'view' : ''") and was['n'] != 'shpn-dp':
+            return 'the tile is not named for the blend between the apps (' + str(was['n']) + ')'
+        with page.expect_navigation(timeout=90000):
+            page.evaluate("(g) => { localStorage.setItem('shp_gate', g); window.__shpKeyGo('recruit'); }", gate)
+        page.wait_for_timeout(4000)
+        r = page.evaluate("""(was) => { const what = was.c.indexOf('dk') >= 0 ? 'the edge tab' : 'the tile';
+          if (!window.__dpre) return what + ' was not drawn from the first frame of Fast Recruit';
+          if (window.__dpre.body) return what + ' was drawn only once the page had started, not from its first frame';
+          if (window.__dpre.t !== was.t) return what + ' was drawn somewhere else in Fast Recruit (' + window.__dpre.t + ' vs ' + was.t + ')';
+          if (document.querySelector('.shpn-dpre')) return 'the first-frame copy of ' + what + ' was left behind';
+          const p = document.querySelector('.shpn-dpill'); if (!p || !p.classList.contains('in')) return what + ' is gone after the switch';
+          if (p.style.transform !== was.t) return what + ' moved after the switch (' + p.style.transform + ' vs ' + was.t + ')';
+          if ((p.className.indexOf('dk') >= 0) !== (was.c.indexOf('dk') >= 0)) return what + ' changed between tile and tab';
+          return null; }""", was)
+        if r: return r
+    # the full counter (iPads: the side bar's Counter button)
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    page.evaluate("(g) => localStorage.setItem('shp_gate', g)", gate)
+    if not page.is_visible('.shpn-rail .shpn-rdoor'): return None   # (phones: no side bar, so no full counter over the apps)
+    if page.query_selector('.shpn-dpill'): page.click('.shpn-rdoor'); page.wait_for_timeout(800)   # (the tile from above: this tap puts it away)
+    page.click('.shpn-rdoor'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => { const f = document.querySelector('.shpn-emb.on'); return !!(f && f.contentDocument.querySelector('.wov.on[data-k=\"doors\"]')); }"): return 'the full counter did not open over Fast Pitch'
+    page.add_init_script("addEventListener('pageswap', () => { try { const f = document.querySelector('.shpn-emb'); sessionStorage.setItem('dcg', JSON.stringify({ on: !!(f && f.classList.contains('on')), n: f && f.style.viewTransitionName, dim: !!document.querySelector('.shpn-dcdim') })); } catch (e) {} });")
+    with page.expect_navigation(timeout=90000):
+        page.click('.shpn-rail [data-ra="recruit"]')
+    page.wait_for_timeout(1500)
+    g = page.evaluate("() => JSON.parse(sessionStorage.getItem('dcg') || 'null')")
+    if g and (not g['on'] or g['n'] != 'shpn-dc' or not g['dim']): return 'leaving with the full counter open, it was closed or not named for the blend ' + str(g)
+    if not page.evaluate("() => +sessionStorage.getItem('shpn_dcopen') > 0 || !!document.querySelector('.shpn-emb.on')"): return 'leaving, the open full counter was not passed on to Fast Recruit'
+    # (arriving: here on ?art, so the counter's Dashboard frame stays signed in in this test)
+    page.evaluate("(g) => { sessionStorage.setItem('shpn_dcopen', String(Date.now())); localStorage.setItem('shp_gate', g); }", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(9000)
+    return page.evaluate("""() => { const g = JSON.parse(sessionStorage.getItem('dcg') || 'null');
+      if (!window.__dcdim) return 'Fast Recruit did not draw the counter backdrop from its first frame';
+      const f = document.querySelector('.shpn-emb.on'); if (!f || !f.contentDocument.querySelector('.wov.on[data-k="doors"]')) return 'the full counter did not come along to Fast Recruit';
+      if (document.querySelector('.shpn-dcdim')) return 'the stand-in backdrop stayed after the counter opened';
+      return null; }""")
+
+
 @guard()
 def door_counter_every_size_has_every_button(page):
     """2026-12-11 (Ethan): every Door counter tile size (small, medium, large) has the same buttons and numbers: Past days,
