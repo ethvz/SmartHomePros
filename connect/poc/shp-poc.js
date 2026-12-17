@@ -1233,6 +1233,11 @@
     /* View as this rep (Ethan 2026-12-15): admins and owners see the whole app as this person sees it (their rank, division, apps and
        permissions), look only; a frosted "Revert to admin view" pill at the top brings them back (nav/shpnav.js) */
     function vuBtn(p) { return D.canViewAs && D.canViewAs(p) ? '<button type="button" class="pz-vu" data-vu>' + ic('eye') + '<span>View as this rep</span></button>' : ''; }
+    /* a person's phone number: a tap opens Call and Text beside it (Ethan, 2026-12-17) */
+    function phoneAct(ph) {
+      var n = esc(ph.replace(/[^\d+]/g, ''));
+      return '<span class="pz-tel"><button type="button" data-ph aria-expanded="false">' + ic('phone') + esc(fmtPhone(ph)) + '</button><span class="pz-telc"><a href="tel:' + n + '">' + ic('phone') + 'Call</a><a href="sms:' + n + '">' + ic('chat') + 'Text</a></span></span>';
+    }
     function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
       var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
@@ -1240,7 +1245,7 @@
       var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
         /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
         '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>';
-      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? phoneAct(p.phone) : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         /* general location: the nearest city to where the rep's app last was, shared from its Location permission (nav/shpnav.js SHPWhere) */
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
@@ -1294,6 +1299,7 @@
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); if (mv) mv.draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
+      var ph = e.target.closest('[data-ph]'); if (ph) { var po = ph.getAttribute('aria-expanded') !== 'true'; ph.setAttribute('aria-expanded', String(po)); ph.parentNode.classList.toggle('on', po); return; }
       if (e.target.closest('[data-ppd]')) { st.pp = st.pp === uid ? null : uid; frPages(); draw(); return; }
       if (e.target.closest('[data-vu]')) { if (!D.viewUser(p)) { toast('You can’t view the app as ' + first(p.n)); return; }
         var vb = e.target.closest('[data-vu]'); vb.disabled = true; vb.querySelector('span').textContent = 'Opening ' + first(p.n) + '’s view…';
