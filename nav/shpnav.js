@@ -685,7 +685,7 @@
      turned off for the person: back to the SHP page, which shows sign-in or says the app is off. */
   if (APP === 'pitch' || APP === 'recruit') {
     try { var G = JSON.parse(localStorage.getItem('shp_gate') || 'null');
-      if (!G || !G.u || G.off || G.bad || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
+      if (!G || !G.u || G.off || G.bad || G.nm || (G.apps && G.apps[APP] === false)) { location.replace(PICK); return; } } catch (e) {}
   }
   /* the Dashboard turned off for this person (Admin > People > Apps): no way to it from the apps; their app's own home instead */
   var NODASH = false; try { var G1 = JSON.parse(localStorage.getItem('shp_gate') || 'null'); NODASH = !!(G1 && G1.u && G1.apps && G1.apps.home === false && APP !== 'home'); } catch (e) {}
@@ -1879,6 +1879,44 @@
     [].forEach.call(rail.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); if (t) t.classList.add('shpn-ron'); H.classList.add('shpn-noback'); embClose(true);
     leave(landing(a), t);
   }
+  /* Desktop keys (Ethan, Dec 16 2026): from anywhere in the app, Control+P opens Fast Pitch, Control+D the Dashboard, Control+R Fast
+     Recruit (Control, not Command: Command+P / D / R print, bookmark and reload in the browser). The Dashboard's app tiles show the key
+     in their top left corner on desktop. The keys live in SHPKEYS only, so they are easy to change. A text field keeps its own keys
+     (Control+D deletes forward on a Mac); a Tool's card (its own frame) hands the key to the page around it. */
+  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit' };
+  window.__shpKeyGo = function (k) {
+    if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
+    if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
+    var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
+    var G = railGate(); if (G && G.apps && G.apps[k] === false) return; noteHere(); leave(landing(a));
+  };
+  /* the side bar's Dashboard / Fast Pitch / Fast Recruit buttons name their key when the mouse rests on them (a pill right of the bar, mouse only) */
+  (function () {
+    var tip = null, KN = {}; for (var c in SHPKEYS) KN[SHPKEYS[c]] = c.toUpperCase();
+    var fine = matchMedia('(hover: hover) and (pointer: fine)');
+    function hide() { if (tip) tip.style.opacity = '0'; }
+    addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse' || !fine.matches) return;
+      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra') : null, k = b && (b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
+      if (!k || !KN[k]) { hide(); return; }
+      if (!tip) { tip = document.createElement('div'); tip.className = 'shpn-ktip'; tip.setAttribute('aria-hidden', 'true');
+        tip.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:8px;font:600 13px/1 inherit;font-family:inherit;color:#fff;background:rgba(40,40,40,.96);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap';
+        document.body.appendChild(tip); }
+      var n = k === 'home' ? 'Dashboard' : (rInfo(k) || {}).full || '';
+      tip.innerHTML = '<span>' + n + '</span><b style="font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.04em">\u2303' + KN[k] + '</b>';
+      var r = b.getBoundingClientRect(), rr = rail ? rail.getBoundingClientRect() : r;
+      tip.style.left = Math.round(Math.max(r.right, rr.right) + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2 - 15) + 'px'; tip.style.opacity = '1';
+    }, { capture: true, passive: true });
+    addEventListener('pointerdown', hide, true); document.addEventListener('mouseleave', hide); addEventListener('blur', hide);
+  })();
+  addEventListener('keydown', function (e) {
+    if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+    var k = SHPKEYS[(e.key || '').toLowerCase()]; if (!k) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
+    window.__shpKeyGo(k);
+  }, true);
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;

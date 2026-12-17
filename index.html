@@ -230,7 +230,11 @@ html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px);
 .card .last i, .card .tag i { width: 6px; height: 6px; border-radius: 3px; }
 .card.pitch .last i { background: rgb(var(--g)); } .card.recruit .last i { background: rgb(var(--y)); }
 .card.was .last { display: inline-flex; }
-@media (hover: hover) { .card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 40px 70px -30px rgba(0,0,0,.95); } .card:hover .ph { transform: scale(1.08); } }
+/* desktop only (a mouse): the tile's keyboard shortcut in its top left corner (nav/shpnav.js SHPKEYS; Ethan 2026-12-16) */
+.card .kb { position: absolute; z-index: 2; top: clamp(14px, 2.2vmin, 22px); left: clamp(14px, 2.2vmin, 22px); height: 26px; padding: 0 9px; border-radius: 8px; display: none; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.92); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .card .kb { display: inline-flex; } }
+/* with a mouse the whole tile grows a little as one piece (nav/shpnav.js hover, Ethan 2026-12-16), with a soft shadow; nothing inside moves on its own */
+@media (hover: hover) and (pointer: fine) { .card { --shp-hover: grow; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
 .card:active { transform: scale(.975); transition-duration: .12s; }
 .card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* Pulse + Conveyour: drawn art instead of photos */
@@ -1404,7 +1408,7 @@ html.lt .card:focus-visible .go svg, html.lt .card:active .go svg { stroke: #000
 html.lt .card .last, html.lt .card .tag { color: rgba(255,255,255,.9); background: rgba(0,0,0,.45); box-shadow: none; }
 html.lt .card.pitch .last i { background: rgb(var(--g)); }
 html.lt .card.recruit .last i { background: rgb(var(--y)); }
-@media (hover: hover) { html.lt .card:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 40px 70px -30px rgba(0,0,0,.95); } }
+@media (hover: hover) and (pointer: fine) { html.lt .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
 html.lt .card:focus-visible { outline: 2px solid #fff; }
 html.lt .card.mini { background: #101418; }
 html.lt .card.pulse .art { background: radial-gradient(90% 70% at 70% 30%, rgba(var(--pk), .26), transparent 70%); }
@@ -2209,7 +2213,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=9296a963">
+<link rel="stylesheet" href="nav/shpnav.css?v=b98bbadd">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=43">
 </head>
 <body>
@@ -2240,7 +2244,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     var im = b.querySelector('.mk'); if (im && !(im.complete && im.naturalWidth)) { im.style.opacity = '0'; var on = function () { im.style.transition = 'opacity .3s'; im.style.opacity = ''; }; im.addEventListener('load', on); im.addEventListener('error', on); } })();   /* (its circles and photo arrive below: re-fitted before the first paint) */</script>
   <div class="spacer"></div>
   <section class="cards" aria-label="Apps">
-    <button class="card pitch" data-k="pitch" data-app="pitch" aria-label="Open Fast Pitch">
+    <button class="card pitch" data-k="pitch" data-app="pitch" aria-label="Open Fast Pitch" aria-keyshortcuts="Control+P">
+      <span class="kb" aria-hidden="true">⌃P</span>
       <span class="ph"><video class="pv" src="pitch/assets/vl/imagine_loop.mp4?v=1" poster="pitch/assets/vl/imagine.webp?v=1" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video></span><span class="sh"></span>
       <span class="last"><i></i>Last used</span>
       <span class="bd">
@@ -2248,7 +2253,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
         <span class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
       </span>
     </button>
-    <button class="card recruit" data-k="recruit" data-app="recruit" aria-label="Open Fast Recruit">
+    <button class="card recruit" data-k="recruit" data-app="recruit" aria-label="Open Fast Recruit" aria-keyshortcuts="Control+R">
+      <span class="kb" aria-hidden="true">⌃R</span>
       <span class="ph"><video class="pv" src="connect/recruit_ho.mp4?v=1" poster="connect/recruit_ho.jpg?v=1" muted playsinline loop autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video></span><span class="sh"></span>
       <span class="last"><i></i>Last used</span>
       <span class="bd">
@@ -3674,7 +3680,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/contacts.js?v=10" defer></script>
 <script src="connect/search.js?v=8" defer></script>
 <!-- proof of concept: sign-in, per-person widgets, announcements, access and usage (demo data until Vivint data is connected) -->
-<script src="connect/whatsnew.js?v=82" defer></script>
+<script src="connect/whatsnew.js?v=83" defer></script>
 <script src="connect/poc/shp-data.js?v=57" defer></script>
 <script src="connect/poc/shp-poc.js?v=78" defer></script>
 <script src="connect/forum.js?v=11" defer></script>
@@ -3683,7 +3689,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=9296a963" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=b98bbadd" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>

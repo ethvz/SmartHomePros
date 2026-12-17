@@ -164,9 +164,11 @@
   /* ---------- sign in / create account ---------- */
   function fmtPhone(v) { var d = String(v).replace(/\D/g, '').replace(/^1(?=\d{10})/, '').slice(0, 10); return d.length < 4 ? d : d.length < 7 ? '(' + d.slice(0, 3) + ') ' + d.slice(3) : '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); }
   function field(name, label, type, ac, extra) {
-    return '<label class="pz-fl"><span>' + label + '</span><input name="' + name + '" type="' + type + '" autocomplete="' + ac + '" autocapitalize="' + (type === 'text' && name === 'name' ? 'words' : 'off') + '" autocorrect="off" spellcheck="false"' + (extra || '') + '>' +
+    return '<label class="pz-fl"><span>' + label + '</span><input name="' + name + '" type="' + type + '" autocomplete="' + ac + '" autocapitalize="' + (type === 'text' && /^(name|first|last)$/.test(name) ? 'words' : 'off') + '" autocorrect="off" spellcheck="false"' + (extra || '') + '>' +
       (type === 'password' ? '<button type="button" class="pz-eye" aria-label="Show password">' + ic('eye') + '</button>' : '') + '</label>';
   }
+  /* first and last name side by side, both required (Ethan, 2026-12-16; saved together as one "First Last" name, shp-data.js nameCheck) */
+  function nameFields() { return '<div class="pz-nm2">' + field('first', 'First name', 'text', 'given-name', ' maxlength="30"') + field('last', 'Last name', 'text', 'family-name', ' maxlength="40"') + '</div>'; }
   function signInScreen(mode) {
     var el = document.createElement('div'); el.className = 'pz-in'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Sign in');
     el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p class="pz-tag"></p><form class="pz-f" novalidate></form>' +
@@ -177,7 +179,7 @@
       in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>Not your Vivint Okta login.</b> This is a separate Smart Home Pros account. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
-      up: ['Create your account. It takes a minute.', field('name', 'Full name', 'text', 'name') + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
+      up: ['Create your account. It takes a minute.', nameFields() + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
         field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
@@ -217,7 +219,7 @@
         if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else if (/Confirm your email first/.test(x.message)) { email = val('email'); show('code', 'Your email isn’t confirmed yet. Enter the code we sent to ' + email.trim() + ', or send a new one.'); } else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
-          var form = { name: val('name'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
+          var form = { first: val('first'), last: val('last'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
           D.signUp(form).then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish.'); } }, function (x) { busy(false); fail(x.message); });
         }
@@ -1455,7 +1457,7 @@
       '<form class="pz-arf" novalidate>' + form + '<p class="pz-err" role="alert"></p></form></div>'; };
     var s = sheet('Account settings', '<div class="pz-acct"><div class="pz-ap"><button type="button" class="pz-aph" aria-label="Change profile photo"></button><b class="nm"></b><small></small><div class="pz-apb"></div>' +
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
-      row('name', 'users', 'Name', '', field('name', 'The name you go by', 'text', 'name', ' maxlength="60"') + '<button type="submit" class="pz-go2">Save name</button>') +
+      row('name', 'users', 'Name', '', nameFields() + '<button type="submit" class="pz-go2">Save name</button>') +
       row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
       (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
@@ -1473,7 +1475,7 @@
     function paint() {
       ap.innerHTML = av(ME, 'xl') + '<i>' + ic('camera') + '</i>'; $('.pz-ap .nm', s).textContent = ME.n; $('.pz-ap small', s).textContent = ME.roleName + (ME.teamName ? ' · ' + ME.teamName : '');
       $('.pz-apb', s).innerHTML = '<button type="button" class="pz-chip" data-ph="pick">' + ic('camera') + '<span>' + (ME.av ? 'Change photo' : 'Add photo') + '</span></button>' + (ME.av ? '<button type="button" class="pz-chip" data-ph="rm">' + ic('trash') + '<span>Remove</span></button>' : '');
-      $('[data-r="name"] .gt b', s).textContent = ME.n; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; if (!D.sso) $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
+      $('[data-r="name"] .gt b', s).textContent = D.nameParts(ME.n).l ? ME.n : ME.n + ' · add your last name'; $('[data-r="phone"] .gt b', s).textContent = ME.phone || 'Add it'; if (!D.sso) $('[data-r="email"] .gt b', s).textContent = ME.email; $('[data-r="badge"] .gt b', s).textContent = ME.badge || 'Add it'; paintWho(); cacheMe();
     }
     paint();
     function photo(d, msg, undo) {
@@ -1483,7 +1485,7 @@
     }
     function toggle(r, on) {
       $$('.pz-arow', s).forEach(function (x) { var o = x === r && on; if (x.classList.contains('open') === o) return; x.classList.toggle('open', o); $('.pz-arh', x).setAttribute('aria-expanded', String(o));
-        var f = $('.pz-arf', x); if (o) { f.reset(); if (f.elements.name && x.dataset.r === 'name') f.elements.name.value = ME.n; if (f.elements.phone && x.dataset.r === 'phone') f.elements.phone.value = ME.phone || ''; $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
+        var f = $('.pz-arf', x); if (o) { f.reset(); if (f.elements.first && x.dataset.r === 'name') { var np = D.nameParts(ME.n), ng = !np.l && D.nameGuess(ME.n, ME.email); f.elements.first.value = ng ? ng.f : np.f; f.elements.last.value = ng ? ng.l : np.l; } if (f.elements.phone && x.dataset.r === 'phone') f.elements.phone.value = ME.phone || ''; $$('.pz-err', f).forEach(function (e) { e.classList.remove('on'); }); f.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); setTimeout(function () { var i = $('input', f); if (i) i.focus({ preventScroll: true }); }, 60); } });
     }
     s.addEventListener('click', function (e) {
       if (e.target.closest('.pz-aph, [data-ph="pick"]')) { fi.value = ''; fi.click(); return; }
@@ -1501,7 +1503,8 @@
       if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
         if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
         ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
-      else if (r === 'name' || r === 'phone') D.setNamePhone(r, v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
+      else if (r === 'name' && D.nameCheck(v('first'), v('last'))) fail({ message: D.nameCheck(v('first'), v('last')) });
+      else if (r === 'name' || r === 'phone') D.setNamePhone(r, r === 'name' ? D.joinName(v('first'), v('last')) : v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
       else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
       else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });
@@ -1591,6 +1594,30 @@
     s.addEventListener('click', function (e) { var b = e.target.closest('[data-bt]');
       if (b) { closeSheet(s); fin(b.dataset.bt === 'fb'); } else if (e.target.closest('.x') || e.target.classList.contains('scrim')) fin(false); });
     var esc0 = function (e) { if (e.key === 'Escape' && !done) { fin(false); removeEventListener('keydown', esc0); } }; addEventListener('keydown', esc0);
+  }
+  /* ---------- last name missing (accounts made before both names were required). Ethan 2026-12-16: blocked until they add it. One card that
+     can't be closed (like Switch to your Vivint email), the boxes filled from the Vivint email when it fits (shp-data.js nameGuess), so most
+     people just tap Save; Sign out is the only other way. Fast Pitch and Fast Recruit send them back here (shp_gate.nm, nav/shpnav.js).
+     Not while viewing as someone, nor inside a host's single sign-on. ---------- */
+  function needName() { return ME && ME.id && !D.art && !ME.viewUser && !D.sso && !D.nameParts(ME.n).l; }
+  function maybeName(then) {
+    if (!needName()) return then && then();
+    if ($('.pz-sh.lname')) return;
+    var np = D.nameParts(ME.n), ng = D.nameGuess(ME.n, ME.email) || { f: np.f, l: '' };
+    var s = sheet('Add your last name', '<form class="pz-a2 pz-lnf" novalidate><p class="pz-note">Add your last name to keep using Smart Home Pros.</p>' + nameFields() +
+      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save</button><button type="button" class="pz-mustout">Sign out</button></form>', 'sm lname pz-must');
+    var f = $('form', s);
+    f.elements.first.value = ng.f; f.elements.last.value = ng.l;
+    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
+    f.addEventListener('input', function () { var er = $('.pz-err.on', f); if (er) er.classList.remove('on'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('.pz-go2', f), er = $('.pz-err', f); if (b.getAttribute('aria-busy')) return;
+      var bad = function (m) { b.textContent = 'Save'; b.removeAttribute('aria-busy'); er.textContent = m; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
+      var m = D.nameCheck(f.elements.first.value, f.elements.last.value); if (m) { bad(m); return; }
+      b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
+      D.setNamePhone('name', D.joinName(f.elements.first.value, f.elements.last.value)).then(function (r) { if (r && r.id) ME = r; cacheMe(); paintWho(); D.track('lname:save'); closeSheet(s); toast('Name saved'); if (then) setTimeout(then, 500); },
+        function (x) { bad(x.message || 'Couldn’t save your name. Try again.'); });
+    });
   }
   function maybeBeta(then) {
     if (!betaOn() || !ME || !ME.id || ls('shpc_betaok') === String(ME.id)) return then && then();
@@ -2160,11 +2187,12 @@
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
     /* just signed in and the Dashboard is off for this person: on to their app */
-    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
+    if (!/[?&]peek\b/.test(location.search) && ME.access.apps.home === false && !needName()) { var to0 = ME.access.apps.pitch !== false ? 'pitch' : ME.access.apps.recruit !== false ? 'recruit' : null;
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
     if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
+    else if (needName() && !ME.viewUser) setTimeout(maybeName, 700);   /* (blocked until they add a last name: the card can't be closed) */
     /* back from View as a person (the pill, nav/shpnav.js): Admin > People again, on that person */
     var vub = null; try { vub = sessionStorage.getItem('shp_vuback'); sessionStorage.removeItem('shp_vuback'); } catch (e) {}
     if (vub && lv() >= 1) setTimeout(function () { adminPage(vub); }, 450);
@@ -2174,7 +2202,7 @@
     var hs = location.hash, hx = /^#shp=(\w+)$/.exec(hs);
     if (hx) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { shpGo(hx[1]); }, 600); }
     else if (hs === '#account' || hs === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (ME.viewUser) { /* (viewing as someone: none of the first-time offers, which would also mark them seen) */ } else if (D.mustSwitch()) maybeHomeScreen(); else maybeBeta(maybeHomeScreen);
+      setTimeout(hs === '#account' ? accountPage : window.shpcGear, 500); } else if (ME.viewUser) { /* (viewing as someone: none of the first-time offers, which would also mark them seen) */ } else if (D.mustSwitch()) maybeHomeScreen(); else if (needName()) { /* (the name card first; the welcome offers wait for the next open) */ } else maybeBeta(maybeHomeScreen);
     if (ME.viewUser) { /* (no push offer either) */ } else if (window.SHPPush) maybePush(); else addEventListener('shppush-ready', maybePush, { once: true });
     load().then(function () {
       placeWidgets(); addRm();
