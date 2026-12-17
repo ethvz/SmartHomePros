@@ -1710,7 +1710,9 @@
     if (menuOn() || embOn()) return true;
     return !!document.querySelector('.shpn-rmp, .wov.on, .sheet.on, .annx.on, .gmenu.on, .pz-sh.on, .story.on, .evp.on, #drawer.open, .dw.on');
   }
-  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd);
+  /* the side bar's Counter button stays lit while the small tile is out and showing (Ethan, Dec 17 2026), as it does for the full counter */
+  function pillLit() { var on = !!pill && !pill.classList.contains('off'); if (H.classList.contains('shpn-dpon') !== on) H.classList.toggle('shpn-dpon', on); }
+  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd); pillLit();
     var t = pillDay(); if (pill.dataset.d !== t) { pill.dataset.d = t; pillPaint(); } }
   function pillMake(at) {
     if (pill || EMBED || toolOff('doors')) return;
@@ -1878,7 +1880,7 @@
      moving and it bounces back to the full counter (connect/doors.js lift). In an app the counter's frame passes the finger on. */
   var pillWas = null;
   function pillGrab(x, y) {
-    pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); }
+    pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); pillLit(); }
     var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o);
     pillDrag = { ext: 1, dx: 18, dy: 28, x0: x, y0: y, moved: false }; pillMake({ x: x, y: y });
     if (pill) { pillDrag.dx = pill.offsetWidth / 2; pillDrag.dy = 18; }
@@ -1902,7 +1904,7 @@
   });
   function pillOff(save) {
     if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
-    clearInterval(pillT); if (!pill) return; var p = pill; pill = null; p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
+    clearInterval(pillT); if (!pill) return; var p = pill; pill = null; pillLit(); p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
   }
   function pillOn(quiet) { var o = pillGet(); o.on = 1; o.dock = ''; o.full = 0; pillSet(o); pillMake(quiet ? { place: 1 } : null); }
   /* the counter's minimize button (connect/doors.js): in an app the counter sits in the Dashboard's frame, which asks this window */
@@ -1945,7 +1947,8 @@
   }, 1500);
   function railGo(k, t) {
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
-    if (k === 'doors') { doorsGo(); return; }
+    /* a tap on the lit Counter while the small tile is out puts it away, as a tap does for the full counter (Ethan, Dec 17 2026) */
+    if (k === 'doors') { if (pill && !pill.classList.contains('off')) { pillOff(true); return; } doorsGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
