@@ -233,6 +233,8 @@ takes it as `?k=` and then also lists the `org` events of every leader above tha
   - `errs`: `[{ a, k, n, users }]`, at most 30; admins and owners only, else `[]`
   - `sess`: a number
   - `scr`, `crash`, `cscr`: `[{ k, ms?, n, users }]`
+  - `dmix`: `[{ u, k, ms, n }]`, `kind='scr'` per person and screen with the orientation dropped (`'iPad 820x1180'`,
+    `'Duo 669x867'`), at most 5000
   - `ver`, `cver`: `[{ a, k, ms?, n, users }]`
   - `fbc`, `fbs`: crash feedback summaries for admins and owners (may be `[]` at first)
   - `today`: `'YYYY-MM-DD'`

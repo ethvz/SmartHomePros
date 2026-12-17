@@ -392,6 +392,10 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
     -- what works and what doesn't: time and sessions per screen size + orientation and per app version, crashes per section,
     -- screen and version (rates are worked out on the Admin page), and the crash reports themselves by place and by screen
     'scr', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(ms) as ms, sum(n) as n, count(distinct user_id) as users from r where kind = 'scr' group by k) x),
+    -- device mix (2026-12-17): each person's time and sessions per screen (orientation dropped), so the Admin page can count
+    -- every person once, on the device and screen they used most.
+    'dmix', (select coalesce(jsonb_agg(x), '[]') from (select user_id as u, regexp_replace(k, ' [LP]$', '') as k,
+        sum(ms) as ms, sum(n) as n from r where kind = 'scr' group by 1, 2 order by 1 limit 5000) x),
     'ver', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(ms) as ms, sum(n) as n, count(distinct user_id) as users from r where kind = 'ver' group by app, k order by sum(ms) desc limit 60) x),
     'crash', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, count(distinct user_id) as users from r where kind = 'crash' group by app, k order by sum(n) desc limit 100) x),
     'cscr', (select coalesce(jsonb_agg(x), '[]') from (select k, sum(n) as n, count(distinct user_id) as users from r where kind = 'cscr' group by k) x),

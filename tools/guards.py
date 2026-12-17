@@ -19,7 +19,8 @@ from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
-         'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo-up': (604, 859, True),
+         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -233,6 +234,41 @@ def the_3d_home_uses_compressed_textures(page):
     if r['lm'] < 3: return f"only {r['lm']} of the 3 lightmaps loaded compressed"
     bad = [e for e in errs if 'ktx' in e.lower() or 'RGBA32' in e]
     return ('3D Home texture loader: ' + bad[0][:150]) if bad else None
+
+
+@guard('ipad iphone')
+def scenes_corner_hub_copy_is_updated_in_place_and_drawn_small(page):
+    """2026-12-17 (Ethan: a rep presses Scenes in the 3D Home, the screen goes white and the app closes, on iPhone and iPad). An
+    automation shows a copy of the Smart Hub screen in the corner. The copy threw its whole page away and rebuilt it on every change of
+    the live screen (up to 5 times a second), and was a full 1280 x 750 page shown at about a quarter size, so Safari paid full-size
+    memory for it. The copy must be brought up to date in place (its parts stay the same parts), stay in step with the live screen,
+    and its page must be laid out at the size it is shown."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm && f.contentWindow.__demo); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    page.evaluate("() => { document.querySelector('#tour3d>iframe').contentWindow.__demo.automation('stay'); }")
+    ok = False
+    for _ in range(40):
+        ok = page.evaluate("() => { const D = document.querySelector('#tour3d>iframe').contentWindow.__demo, M = D.MIR; return !!(M && M.doc && M.doc.getElementById('gB') && D.EMU.doc) ; }")
+        if ok: break
+        page.wait_for_timeout(1000)
+    if not ok: return 'an automation did not show the corner copy of the Smart Hub (or the 3D Home no longer exposes it as __demo.MIR)'
+    r = page.evaluate("""() => { const D = document.querySelector('#tour3d>iframe').contentWindow.__demo, M = D.MIR, src = D.EMU.doc;
+      const keep = M.doc.getElementById('gB'), body = M.doc.body; keep.__keep = 1;
+      for (let i = 0; i < 5; i++) { src.getElementById('gT').textContent = 'Check ' + i; src.body.setAttribute('data-guard', i); M.copy(); }
+      const now = M.doc.getElementById('gB');
+      return { same: now === keep && now.__keep === 1 && M.doc.body === body, text: M.doc.getElementById('gT').textContent, attr: M.doc.body.getAttribute('data-guard'),
+        w: M.f.offsetWidth, zoom: +M.doc.documentElement.style.zoom || 1, shown: Math.round(M.f.getBoundingClientRect().width), scripts: M.doc.body.querySelectorAll('script,iframe').length }; }""")
+    if not r['same']: return 'the corner copy of the Smart Hub was rebuilt from scratch when the live screen changed (it must be updated in place)'
+    if r['text'] != 'Check 4' or r['attr'] != '4': return f"the corner copy fell out of step with the live Smart Hub screen ({r['text']!r}, {r['attr']!r})"
+    if r['scripts']: return 'the corner copy carries scripts or frames of the live screen'
+    if r['w'] > 420 or r['zoom'] > .4: return f"the corner copy's page is laid out {r['w']} px wide at zoom {r['zoom']} (it must be laid out at the small size it is shown)"
+    if abs(r['shown'] - r['w']) > 3: return f"the corner copy is laid out {r['w']} px wide but shown {r['shown']} px wide"
+    return None
 
 
 @guard('ipad iphone')
@@ -804,6 +840,108 @@ def insights_tiles_keep_their_height(page):
         if (h > 200) return 'the "' + lab + '" tile is ' + Math.round(h) + 'px tall';
         if (parseFloat(getComputedStyle(t).paddingTop) < 10) return 'the "' + lab + '" tile lost its padding'; }
       return null; }""")
+
+
+@guard('desktop')
+def desktop_wheel_scrolls_wherever_the_mouse_is(page):
+    """2026-12-17: on a computer the mouse wheel did nothing most of the time unless the pointer was along the edge. Every element
+    has overscroll-behavior: none (no rubber band), so a card, photo, widget or page panel that clips its insides stopped the wheel
+    from reaching the page around it; Fast Recruit's section menu is not inside the page at all; and Fast Pitch sprang back to the
+    same section unless the wheel moved it almost half a screen. Over each of those spots a few wheel notches must move the page,
+    and stay moved once it settles."""
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1500)
+        return page.evaluate("s => document.querySelector(s).scrollTop", sel) - y0
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    for x, y, what in ((560, 420, 'an app tile'), (700, 150, 'the header photo')):
+        if roll('main.app', x, y) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+    pitch(page, 'monitoring', 5000)
+    if roll('#monScroll', 760, 300) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the photo did not move to the next section'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    nav = page.evaluate("() => { const n = document.querySelector('.board nav'); if (!n) return null; const r = n.getBoundingClientRect(); return r.width ? [r.left + 10, r.top + r.height / 2] : null; }")
+    if nav and roll(sid, nav[0], nav[1]) < 50: return 'Fast Recruit: the wheel over the section menu did not scroll the page'
+    return None
+
+
+@guard('desktop desktop-big')
+def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
+    """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
+    its dot through an inline transform-origin, and Fast Recruit redraws the rows' style attribute while the pointer moves, which
+    wiped it mid-hover (the row then grew from its middle). And on a large screen the header page titles (Why Vivint, FAQs) are big
+    enough to get the lift look, which drew an empty box with a shadow behind the words: they must only grow.
+    Each hovered row's dot must stay put (shortly after and once settled), and a header title's hover must carry no shadow."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    S = '.board nav a[href^="#sec-"]'
+    M = """(S) => [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span');
+      if (!d) return null; const q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })"""
+    b0 = page.evaluate(M, S)
+    if len(b0) < 5 or None in b0: return 'Why Vivint has no section menu with dots (%d rows)' % len(b0)
+    for i in (2, 3, 4, 3, 1):
+        bx = page.evaluate("([S, i]) => { const r = [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0)[i].getBoundingClientRect(); return [r.left + r.width * 0.6, r.top + r.height / 2]; }", [S, i])
+        page.mouse.move(bx[0], bx[1], steps=4)
+        for t in (120, 450):
+            page.wait_for_timeout(120 if t == 120 else 330)
+            d = page.evaluate(M, S)[i]; off = max(abs(d[0] - b0[i][0]), abs(d[1] - b0[i][1]))
+            if off > 0.8: return 'hovering section row %d moved its dot %.1fpx off the line (%dms)' % (i + 1, off, t)
+    for nm in ('FAQs', 'Experience'):
+        bx = page.evaluate("nm => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith(nm) && e.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", nm)
+        if not bx: return 'no header title ' + nm
+        page.mouse.move(bx[0], bx[1], steps=4); page.wait_for_timeout(400)
+        sh = page.evaluate("() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('p.hot') && a.effect.getKeyframes().some(k => k.boxShadow))")
+        if sh: return 'hovering the header title %s draws a box with a shadow behind it' % nm
+    return None
+
+
+@guard('desktop')
+def keyboard_arrows_switch_products_and_escape_pinches_back(page):
+    """Ethan, Dec 17 2026: on a computer, Fast Pitch's Left / Right arrow keys go to the previous / next product in the All Products
+    card's order, and Escape does what a pinch in does on the iPad: it closes what is open first (All Products), then a product page
+    shrinks back to the app's home screen, and on the home screen the app shrinks into the Dashboard. Fast Recruit's Escape does the
+    same from a section to its Home, then to the Dashboard."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")   # (the Dashboard, signed out here, clears it: put it back for Fast Recruit)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    order = page.evaluate("() => [...document.querySelectorAll('#psheet .pi')].map(b => b.dataset.pk)")
+    if 'dbcp' not in order: return 'All Products has no Doorbell Camera Pro'
+    page.keyboard.press('ArrowRight'); page.wait_for_timeout(2200)
+    nxt = order[(order.index('dbcp') + 1) % len(order)]
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != nxt: return 'Right arrow on Doorbell Camera Pro did not open %s (on %s)' % (nxt, page.evaluate(W))
+    page.keyboard.press('ArrowLeft'); page.wait_for_timeout(2200)
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != 'dbcp': return 'Left arrow did not go back to Doorbell Camera Pro (on %s)' % page.evaluate(W)
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Escape did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Escape with All Products open left the product page too'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Escape on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Pitch home did not go on to the Dashboard'
+    page.evaluate("g => g && localStorage.setItem('shp_gate', g)", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint')
+    R = "() => { const s = window.FR && FR.snapshot(); return s ? s.page : ''; }"
+    try: page.wait_for_function("() => { const s = window.FR && FR.snapshot(); return s && s.boot === 'ready' && s.nav === 'idle' && s.page && s.page !== 'Home'; }", timeout=30000)
+    except Exception: pass
+    page.wait_for_timeout(800)
+    if page.evaluate(R) in ('Home', ''): return 'Fast Recruit did not open Why Vivint'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.FR && FR.snapshot().page === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(R) != 'Home': return 'Escape on a Fast Recruit section did not go back to its Home (on %s)' % page.evaluate(R)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Recruit Home did not go on to the Dashboard'
+    return None
 
 
 @guard('ipad ipad-portrait duo')
@@ -2328,7 +2466,8 @@ def main():
                 # a fresh browser every 40 checks; every check still runs exactly as before
                 if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
-                ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+                else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
                 try: msg = f(page)
                 except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]

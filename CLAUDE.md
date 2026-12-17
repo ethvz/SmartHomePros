@@ -75,7 +75,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
   room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
   throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
-  close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
+  close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. In the Smart Hub / Vivint App
+  emulator close-ups a pinch in goes back to the whole home (`pinchWatch` in demo.js, also inside each emulator frame); while an
+  automation plays, holding the 2× pill in its caption doubles the speed (`CLK` / `setSpeed`: tweens, waits and flights) and a pinch in ends it like Skip. See `tools/house/README.md`.
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for everyone since Dec 10 2026: the
   `fpadm` script at the top of pitch/index.html now always sets `html.fpadm` (it used to check shp_gate.role for admin|owner), which shows anything with class `fpadmo`; put the role check back to hide a future concept.
   PreView is the 3D Home's third format (Tiles | 3D Home | PreView, `data-hm="pv"`; `assets/tour/preview.js`, loaded the first time

@@ -6,6 +6,68 @@
    - SHP page: its own menu card (selector + the page's sections + Settings).
    - Fast Pitch: the selector goes under its menu header. Fast Recruit: into its menu (created on each open), revealed from the corner.
    window.SHPNav: { app, selector(), open(), close(), toast(msg) }. */
+/* Desktop scroll wheel (Ethan, Dec 17 2026: "on desktop my mouse scroll wheel doesn't scroll a lot of the time unless I have the mouse
+   along the edge. I want the scroll wheel to always work"). Mouse / trackpad computers only (no touch screen): touch never sends wheel
+   events and iPads, iPhones and the Duo are left out on purpose, so their no-rubber-band feel is unchanged.
+   Why it stopped: every page says overscroll-behavior: none on every element (no rubber band). A box that clips its insides (a card,
+   a photo panel, a widget, Fast Pitch's page panels, Fast Recruit's History wheel) counts as a scroll area of its own to the browser,
+   and that rule then stops the wheel from passing on to the page around it, so only the gaps between boxes (like the edge) scrolled.
+   1. Under the pointer, every such box that cannot really scroll up and down itself is marked .shpwh, which lets the wheel pass
+      through it (overscroll-behavior-y: auto). Real lists keep stopping dead at their ends, and the page itself never bounces.
+   2. Over something that sits on top of the page but outside it (Fast Recruit's section menu), the wheel scrolls the page beneath. */
+(function () {
+  try {
+    if (window.__shpWheel) return; window.__shpWheel = 1;
+    if (navigator.maxTouchPoints > 0 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var st = document.createElement('style'); st.textContent = 'html .shpwh{overscroll-behavior-y:auto!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var R = document.documentElement;
+    function clips(c) { var o = c.overflowY; return o !== 'visible' && o !== 'clip'; }
+    function real(n, c) { var o = c.overflowY; return (o === 'auto' || o === 'scroll') && n.scrollHeight - n.clientHeight > 1; }
+    function el(t) { return t && t.nodeType === 1 ? t : t && t.parentElement; }
+    /* 1: before the wheel turns (the pointer is already there), so the browser's own smooth scrolling and snapping do the rest */
+    function mark(t) {
+      for (var n = el(t); n && n !== R && n !== document.body; n = n.parentElement) {
+        var c = getComputedStyle(n);
+        if (!clips(c)) continue;
+        if (real(n, c)) { if (n.classList.contains('shpwh')) n.classList.remove('shpwh'); }
+        else if (!n.classList.contains('shpwh') && c.overscrollBehaviorY !== 'auto') n.classList.add('shpwh');
+      }
+    }
+    addEventListener('mouseover', function (e) { mark(e.target); }, { capture: true, passive: true });
+    /* 2 */
+    function fixedOf(n) { for (; n && n !== R; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; }
+    function canGo(n, dy) { return dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0; }
+    var anim = null;
+    function glide(n, dy) {
+      try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it; a made-up event never scrolls)
+      if (getComputedStyle(n).scrollSnapType.indexOf('none') < 0) { n.scrollBy({ top: dy, behavior: 'smooth' }); return; }
+      if (anim && anim.n === n) { anim.left += dy; return; }
+      anim = { n: n, left: dy };
+      (function step() {
+        var a = anim; if (!a) return;
+        var d = Math.abs(a.left) < 1.5 ? a.left : a.left * 0.3; a.n.scrollTop += d; a.left -= d;
+        if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
+      })();
+    }
+    addEventListener('wheel', function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+      var dy = e.deltaY; if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+      if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= innerHeight;
+      var t = el(e.target); if (!t) return;
+      mark(t);
+      for (var n = t; n && n !== R; n = n.parentElement) { var c = getComputedStyle(n); if (clips(c) && real(n, c)) return; }   // the browser scrolls (or a list stops at its end)
+      var f = fixedOf(t), all = document.elementsFromPoint(e.clientX, e.clientY);
+      for (var i = 0; i < all.length; i++) {
+        var s = all[i]; if (s === R || s === document.body || s.contains(t)) continue;
+        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
+        if (f && !f.contains(s) && fixedOf(s) !== f) return;   // a pop-up's own blank space never scrolls the page behind it
+        e.preventDefault(); glide(s, dy); return;
+      }
+    }, { passive: false });
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
   if (window.SHPNav) return;
@@ -364,6 +426,10 @@
     function scrK() {
       var u = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0);
       var d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      /* the iPhone Duo: its screen.* always reports the outer screen, so its window says open (short side 600+) or closed
+         ("Duo 669x867 L"; before Dec 17 2026 it was counted as "iPhone 466x678") */
+      if (DUO) { d = 'Duo'; a = Math.round(Math.min(innerWidth, duoH())); b = Math.round(Math.max(innerWidth, duoH())); }
+      else if (d === 'iPad' && b > 1.8 * a) d = 'iPhone';   /* (an iPhone asking for the desktop site says it's a Mac with touch) */
       return d + ' ' + a + 'x' + b + ' ' + (innerWidth > innerHeight ? 'L' : 'P');
     }
     /* this app's version: Fast Pitch's FPV, else the app's offline cache name (Fast Recruit 'fast-recruit-<hash>', Dashboard 'shpc-<n>') */
@@ -488,6 +554,7 @@
     function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function model() {
       var ua = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0), k = a + 'x' + b;
+      if (DUO) return 'iPhone Duo';
       if (/iPhone|iPod/.test(ua)) return IPH[k] || 'iPhone (' + k + ')';
       if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return IPAD[k] || 'iPad (' + k + ')';
       if (/Android/.test(ua)) return ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android').replace(/ Build.*/, '');
@@ -623,7 +690,10 @@
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
     /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
-    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
+    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3];
+      if (m[1] === 'Duo') return +m[2] >= 600 ? 'iPhone Duo open' : 'iPhone Duo closed';
+      if (m[1] === 'iPhone' && +m[3] < 1.7 * +m[2]) return 'iPhone Duo';   /* (older rows: the Duo's outer screen, open or closed) */
+      return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
@@ -1441,6 +1511,14 @@
     if (NODASH) return;
     noteHere(); leave(PICK);
   }
+  /* the side bar's Dashboard button (Ethan, Dec 17 2026): always straight to the Dashboard, from any page of any app (an app's own
+     button on the bar already takes you to that app's home page). The Vivint logo with the bar hidden keeps railHome above. */
+  function railDash() {
+    if (APP === 'home') { railHome(); return; }
+    embClose(true); close();
+    if (NODASH) return;
+    noteHere(); leave(PICK);
+  }
   function railGear() {
     if (APP === 'home') { shpClose(); if (window.shpcGear) window.shpcGear(); else { var g = document.querySelector('.gear'); if (g) g.click(); } return; }
     close(); embOpen('settings');
@@ -1918,6 +1996,19 @@
     try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
     window.__shpKeyGo(k);
   }, true);
+  /* Escape on a keyboard (Ethan, Dec 17 2026): what a pinch in does on the iPad. First it closes what is open (the menu, a Tool's card,
+     then the app's own pop-ups: each app's window.__shpEsc closes them, or shrinks a page back to the app's home screen, and says
+     true); on the app's home screen it shrinks the app into the Dashboard (__shpEscHome, the pinch's own animation). A text field
+     keeps its Escape. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || APP === 'home' || EMBED || leaving) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (H.classList.contains('shpn-redit') || more) return;   /* (the side bar's edit mode / More list: their own Escape closes them) */
+    if (H.classList.contains('shpn-open')) { close(); return; }
+    if (embOn()) { embClose(); return; }
+    try { if (window.__shpEsc && window.__shpEsc()) return; } catch (x) {}
+    if (!NODASH && window.__shpEscHome) window.__shpEscHome();
+  });
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
@@ -1966,7 +2057,7 @@
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
-      if (t.classList.contains('shpn-rhome')) return railHome();
+      if (t.classList.contains('shpn-rhome')) return railDash();
       if (t.classList.contains('shpn-rmenu')) return railMenu();
       if (!k) return;
       if (rInfo(k).ext) { close(); return; }   /* the link opens it outside the app */
@@ -2367,7 +2458,7 @@
      pinch) opens the Dashboard, otherwise it springs back. The app's own outer box (#stage) moves with `scale` + `translate`,
      so its own fit (`transform`) is untouched. */
   (function pinchHome() {
-    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH || !window.TouchEvent) return;
+    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH) return;
     var box = function () { return document.getElementById('stage'); };   /* both apps: the whole screen box (Recruit's #viewport inside it paints its black) */
     var atHome = function () {
       if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;
@@ -2385,6 +2476,25 @@
       pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
     };
     var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
+    /* Escape on a keyboard, on the home screen (desktop): the same shrink into the Dashboard as a quick pinch, no fingers.
+       The app shrinks toward the lower middle of the screen; the Dashboard (or its sign, when not loaded yet) comes forward. */
+    window.__shpEscHome = function () {
+      if (g || !atHome()) return false; var el = box(); if (!el) return false;
+      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect(), live = !!(pf && pf.classList.contains('ok'));
+      g = { el: el, t0: Date.now(), c: 1, P: [innerWidth / 2, innerHeight * .74], live: live, key: true,
+        O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
+      if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
+        if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }
+        if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
+      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      var gg = g; void el.offsetWidth;
+      requestAnimationFrame(function () { put(.72, true);
+        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+          try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
+          noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
+      return true;
+    };
+    if (!window.TouchEvent) return;   /* (no touch screen: the rest is the pinch itself) */
     setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
@@ -2677,9 +2787,15 @@
     var IN = 'cubic-bezier(.2,.8,.2,1)';
     function stacked(el, r) { var p = el.previousElementSibling, n = el.nextElementSibling;
       return [p, n].some(function (x) { if (!x || x.tagName !== el.tagName) return false; var q = x.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 40 && Math.abs(q.top - r.top) >= r.height * 0.8; }); }
+    function paint(x) { var c = getComputedStyle(x), m = (c.backgroundColor || '').match(/[\d.]+/g);
+      return /^(IMG|VIDEO|CANVAS|PICTURE|svg)$/i.test(x.tagName) || (c.backgroundImage && c.backgroundImage !== 'none') || (m && (m.length < 4 || +m[3] > 0)) || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none'; }
+    function surface(el, r) {   // (it draws a card or a picture of its own, or a child does across most of it)
+      if (paint(el)) return true;
+      var q = el.querySelectorAll('*'); for (var i = 0; i < q.length && i < 40; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= r.width * r.height * 0.6 && paint(q[i])) return true; }
+      return false; }
     function kind(el, r) {
       var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim(); if (k) return k;
-      if (Math.min(r.width, r.height) >= 110) return 'lift';
+      if (Math.min(r.width, r.height) >= 110) return surface(el, r) ? 'lift' : 'grow';   // (a big tap area that is only text (Fast Recruit's header page titles on a large screen) grows: lifting it drew an empty box with a shadow behind the words; Ethan 2026-12-17)
       if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
       return 'grow';
     }
@@ -2714,19 +2830,22 @@
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;
         var sd = Math.min(1.08, Math.max(1.04, 1 + 5 / r.height));
-        return { d: 180, o: ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px', f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4) }] }; }
+        // (it grows from its own centre and a matching shift keeps the dot still. Not transform-origin: Fast Recruit redraws its menu rows'
+        // style attribute while the pointer moves, which wiped an inline origin mid-hover and the dot slid off the line; Ethan 2026-12-17)
+        var O = (C.transformOrigin || '').split(' '), cx = parseFloat(O[0]), cy = parseFloat(O[1]); if (isNaN(cx)) cx = el.offsetWidth / 2; if (isNaN(cy)) cy = el.offsetHeight / 2;
+        var dx = S[0] * (1 - sd) * (ox - cx), dy = S[1] * (1 - sd) * (oy - cy);
+        return { d: 180, f: [{ scale: S[0] + ' ' + S[1], translate: tr(0, 0) }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4), translate: tr(dx.toFixed(2), dy.toFixed(2)) }] }; }
       var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
       var a = el.__shph; if (a && a.__up) return;
       if (a) { a.__up = true; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1); x.reverse(); }); return; }   // (it was settling back: turn round from where it is)
-      var F = frames(el), o0 = null;
-      if (F.o) { o0 = el.style.transformOrigin; el.style.transformOrigin = F.o; }
-      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { if (F.o) el.style.transformOrigin = o0; return; }
+      var F = frames(el);
+      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return; }
       a.__up = true; el.__shph = a;
       a.__sub = (F.sub || []).map(function (p) { try { return p[0].animate(p[1], { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return null; } }).filter(Boolean);
-      a.oncancel = function () { if (F.o) el.style.transformOrigin = o0; a.__sub.forEach(function (x) { x.cancel(); }); };
+      a.oncancel = function () { a.__sub.forEach(function (x) { x.cancel(); }); };
       a.onfinish = function () { if (!a.__up && el.__shph === a) { a.cancel(); el.__shph = null; } };
     }
     function settle(el) { var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)
