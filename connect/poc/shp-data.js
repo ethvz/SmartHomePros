@@ -47,7 +47,9 @@
      shp_gate.apps[key] === false (see fpx in pitch/index.html). */
   var RANKS = ['rep', 'manager', 'director', 'srmanager', 'regional', 'srregional', 'partner'];   /* sales ranks; admin and owner are app powers */
   var FEATS = [
-    { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
+    /* (Dashboard: on People's Apps switches from the start; on this list too since Dec 17 2026, so the two show the same apps. Off: the
+       person goes straight to their app) */
+    { g: 'Apps', k: 'home', n: 'Dashboard' }, { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
     { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
     { g: 'Dashboard', k: 'ann', n: 'Announcements' },
     { g: 'Dashboard', k: 'res', n: 'Resources' },
@@ -63,8 +65,13 @@
        rank columns stay off; owners can turn it off for the Admins column or for one admin */
     /* Feedback (nav/editmode.js, Ethan 2026-12-15): tap a spot and leave a specific comment; managers and up to start, owners switch it
        on for single reps in their People card (server: shp_perm('comments', ['role:rep']) in supabase/comments.sql) */
-    { g: 'Dashboard', k: 'comments', n: 'Feedback', d: 'Tap any spot and leave a comment. Managers and up to start', off: ['role:rep'] },
-    { g: 'Dashboard', k: 'editmode', n: 'Send to Claude', d: 'Turn feedback into a change Claude makes. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    /* three switches (Ethan 2026-12-17): `fb` General feedback = the first Feedback, a form about the app as a whole (everyone to start;
+       off and without Page comments, every Feedback link is gone: nav/shpnav.js fbSync, html.shp-nofb); `comments` Page comments = tap a
+       spot and comment on it (with `fb` its top bar also offers General); `editmode` Send to Claude = owners only to start: off for every
+       rank and for the Admins column, an owner switches it on for the Admins column or for one admin (the server refuses the ranks) */
+    { g: 'Feedback', k: 'fb', n: 'General feedback', d: 'The Feedback form: ideas and problems about the app as a whole' },
+    { g: 'Feedback', k: 'comments', n: 'Page comments', d: 'Tap any spot and leave a comment on it. Managers and up to start', off: ['role:rep'] },
+    { g: 'Feedback', k: 'editmode', need: 'comments', n: 'Send to Claude', d: 'Turn a comment into a change Claude makes. Needs Page comments. Owners only to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
        description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:
@@ -89,7 +96,16 @@
   function pageKey(app, id) { return ((app === 'pitch' ? 'fp_' : 'fr_') + String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24); }
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
   var INH = { fppv: 'fpx', fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
-  function permDef(R, f, s) { var v = INH[f] && R && R[INH[f] + '|' + s]; return typeof v === 'boolean' ? v : featDef(f, s); }
+  /* Fast Recruit's coming-soon sections (recruit/proto.json `ph`; guard permission_switches_sync_and_work keeps this list in step). Each
+     has its own switch; "All coming-soon sections" (frsoon) is all of them at once (Ethan 2026-12-17: the two did not follow each
+     other). For a rank or a division a section follows frsoon until it has a rule of its own; frsoon shows on only when every one is
+     on; a tap on frsoon sets them all (setPerm). A coming-soon section added later starts wherever frsoon is. */
+  var SOON = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
+  function isSoon(k) { return SOON.indexOf(k) >= 0; }
+  /* the switch this one sits inside: turned off, everything inside it is off too (an app's pages, a Tool's own switches) */
+  function parentOf(k) { var x = FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.in || x.need || null : /^fp_/.test(k) ? 'pitch' : /^fr_/.test(k) ? 'recruit' : null; }
+  function permDef(R, f, s) { var v = INH[f] && R && R[INH[f] + '|' + s]; if (typeof v === 'boolean') return v;
+    if (isSoon(f) && !/^user:/.test(s)) { v = R && R['frsoon|' + s]; return typeof v === 'boolean' ? v : featDef('frsoon', s); } return featDef(f, s); }
   function permOn(R, f, s) { var v = R && R[f + '|' + s]; return typeof v === 'boolean' ? v : permDef(R, f, s); }
   /* what a person gets from their rank (or the Admins column) and division alone, before their own settings */
   function permBase(R, m, k) {
@@ -106,14 +122,21 @@
     if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
     var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
     /* every catalogued feature, plus any page that has a rule (pages are on unless a rule says otherwise) */
-    var keys = FEATS.map(function (x) { return x.k; }); Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (keys.indexOf(f) < 0) keys.push(f); });
+    var keys = FEATS.map(function (x) { return x.k; }).concat(SOON); Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (keys.indexOf(f) < 0) keys.push(f); });
     if (pw !== 'owner') keys.forEach(function (k) {
       var r, d = false, u = R[k + '|user:' + m.id];   /* (the owner's setting for this one person wins over rank and division) */
+      if (typeof u !== 'boolean' && isSoon(k)) u = R['frsoon|user:' + m.id];   /* (set for them before the sections had their own answer) */
       if (typeof u === 'boolean') { r = !u; if (r) { a[k] = false; blk[k] = 'user'; } else if (a[k] !== false) a[k] = true; return; }
       if (pw === 'admin') r = !permOn(R, k, 'role:admin');
       else { r = !!rk && !permOn(R, k, 'role:' + rk); d = !!m.team && !permOn(R, k, 'div:' + m.team); }
       if (r || d) { a[k] = false; blk[k] = r && d ? 'both' : r ? 'role' : 'div'; }
       else if (a[k] !== false) a[k] = true;   /* (said out loud, so the apps don't fall back to their old role checks: frsoon) */ });
+    if (pw !== 'owner') {
+      /* "All coming-soon sections" is on only when every coming-soon section is (each one carries its own answer) */
+      a.frsoon = SOON.every(function (k) { return a[k] !== false; }); if (!a.frsoon && !blk.frsoon) blk.frsoon = 'role';
+      /* inside something that is off: off too (Fast Pitch off -> its pages, 3D Home...; Forum off -> Post and comment; twice for two levels) */
+      for (var n = 0; n < 2; n++) keys.forEach(function (k) { var p = parentOf(k); if (p && a[p] === false && a[k] !== false) { a[k] = false; blk[k] = blk[k] || 'in'; } });
+    }
     m.access.apps = a; m.access.ruled = blk; return m;
   }
   /* what a role can do (apps are set per person by the owner) */
@@ -636,6 +659,12 @@
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
   var ROWSP = null;   /* (one download for the screens that ask at the same moment) */
+  /* one rule: on true / false, or null = back to the default. Owners only (the server checks too) */
+  function set1(f, sc, on) {
+    if (!me || me.realRole !== 'owner') return Promise.reject(err('Only owners can change permissions'));
+    if (on != null && !/^user:/.test(sc) && on === permDef(get('perms', null) || {}, f, sc)) on = null;   /* (the default: no rule kept; a person's own setting is always kept) */
+    return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
+      put('perms', R); put('permwho', w); applyPerms(me); gate(); }); }
   function rows() { return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
@@ -771,7 +800,21 @@
     FEATS: FEATS, FP_PAGES: FP_PAGES, pageKey: pageKey, RANKS: RANKS, permOn: permOn, featDef: featDef, INH: INH,
     permBase: function (m, k) { return permBase(get('perms', null) || {}, m, k); },
     /* one person's own setting for a feature: true / false, or undefined (follows rank and division) */
-    permUser: function (id, k) { var v = (get('perms', null) || {})[k + '|user:' + id]; return typeof v === 'boolean' ? v : undefined; },
+    /* what one person really gets for an app, Tool or feature: their own setting, else their rank and division, and their Apps and
+       Tools switch on. The People card's Apps / Tools switches and its Permissions list both show this, so they always agree (Ethan 2026-12-17) */
+    permEff: function (m, k) { var o = (m.access.own || m.access.apps)[k], u, p = parentOf(k); if (powerOf(m) === 'owner') return o !== false;
+      if (k === 'frsoon') return SOON.every(function (x) { return D.permEff(m, x); });
+      if (p && !D.permEff(m, p)) return false;   /* (inside something that is off for them) */
+      u = D.permUser(m.id, k); return !!(u !== undefined ? u : D.permBase(m, k)) && o !== false; },
+    SOON: SOON, isSoon: isSoon, permParent: parentOf,
+    /* a rank's or division's answer for "All coming-soon sections": true (every section on), false (none) or 'some' */
+    soonAll: function (sc) { var R = get('perms', null) || {}, n = SOON.filter(function (k) { return permOn(R, k, sc); }).length; return n === SOON.length ? true : n ? 'some' : false; },
+    /* one person's coming-soon sections, all at once (People card): each section gets the answer, kept only where it differs from their rank and division */
+    setSoonUser: function (m, on, one) { var sc = 'user:' + m.id, R = get('perms', null) || {}, W = {};   /* (one: only that section changes; the rest keep what they have now) */
+      SOON.forEach(function (k) { var u = D.permUser(m.id, k), b = D.permBase(m, k), now = u !== undefined ? u : b, to = !one || one === k ? !!on : now; W[k] = to === b ? null : to; });
+      var q = typeof R['frsoon|' + sc] === 'boolean' ? set1('frsoon', sc, null) : Promise.resolve();
+      SOON.forEach(function (k) { q = q.then(function () { var u = (get('perms', null) || {})[k + '|' + sc]; if ((typeof u === 'boolean' ? u : null) !== W[k]) return set1(k, sc, W[k]); }); }); return q; },
+    permUser: function (id, k) { var R = get('perms', null) || {}, v = R[k + '|user:' + id]; if (typeof v !== 'boolean' && isSoon(k)) v = R['frsoon|user:' + id]; return typeof v === 'boolean' ? v : undefined; },
     /* everyone with a setting of their own: { id: count } */
     permUsers: function () { var o = {}; Object.keys(get('perms', null) || {}).forEach(function (k) { var m = /\|user:(.+)$/.exec(k); if (m) o[m[1]] = (o[m[1]] || 0) + 1; }); return o; },
     permRules: function () { return get('perms', null) || {}; },
@@ -787,9 +830,14 @@
     /* on: true / false, or null = back to the default. Owners only (the server checks too) */
     setPerm: function (f, sc, on) {
       if (!me || me.realRole !== 'owner') return Promise.reject(err('Only owners can change permissions'));
-      if (on != null && !/^user:/.test(sc) && on === permDef(get('perms', null) || {}, f, sc)) on = null;   /* (the default: no rule kept; a person's own setting is always kept) */
-      return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
-        put('perms', R); put('permwho', w); applyPerms(me); gate(); }); },
+      var usr = /^user:/.test(sc), R0 = function () { return get('perms', null) || {}; };
+      /* the coming-soon switches follow each other for a rank or a division: frsoon sets every section (their own rules go); a section
+         that makes them all the same again moves frsoon there, so a section added later starts with the rest */
+      var clear = function () { var q = Promise.resolve(); SOON.forEach(function (k) { q = q.then(function () { if (typeof R0()[k + '|' + sc] === 'boolean') return set1(k, sc, null); }); }); return q; };
+      if (!usr && f === 'frsoon' && on != null) return set1(f, sc, !!on).then(clear);
+      if (!usr && isSoon(f)) return set1(f, sc, on).then(function () { var v = SOON.map(function (k) { return permOn(R0(), k, sc); }), same = v.every(function (x) { return x === v[0]; });
+        if (same && permOn(R0(), 'frsoon', sc) !== v[0]) return set1('frsoon', sc, v[0]).then(clear); });
+      return set1(f, sc, on); },
     /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); if (RAW) setMe(RAW); },
     /* ...and their division preview: a division key, or their own division (or null) for their own view again (the page reloads) */

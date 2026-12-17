@@ -1091,11 +1091,15 @@
     function row(f, C, R, cls, lead) {
       var ew = [f.d, elsewhere(f.k, R)].filter(Boolean).join(' · ');
       return '<div class="pz-pf' + (cls ? ' ' + cls : '') + '">' + (lead || '') + '<b>' + esc(f.n) + (f.soon ? '<em class="pz-psoon">Soon</em>' : '') + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
-        var on = D.permOn(R, f.k, c.s);
-        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+        /* "All coming-soon sections": on when every coming-soon section is on for that column, a dash when only some are. Inside
+           something that is off for that column (Fast Pitch off for Reps -> its pages): dimmed, the parent comes first */
+        var sa = f.k === 'frsoon' ? D.soonAll(c.s) : null, on = sa === null ? D.permOn(R, f.k, c.s) : sa === true, par = D.permParent(f.k), gone = !!par && !pOn(R, par, c.s);
+        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (sa === 'some' ? ' some' : '') + (gone ? ' gone' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + (sa === 'some' ? 'mixed' : on) + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (gone ? 'off, ' + featName(par) + ' is off' : sa === 'some' ? 'some on' : on ? 'on' : 'off')) + '"' + (OWN && !gone ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
       }).join('');
     }
     function sub(t) { return '<div class="pz-psg">' + esc(t) + '</div>'; }
+    /* is it on for that column, counting what it sits inside (two levels: a section inside Fast Recruit) */
+    function pOn(R, k, s) { var p = D.permParent(k); return (k === 'frsoon' ? D.soonAll(s) === true : D.permOn(R, k, s)) && (!p || pOn(R, p, s)); }
     function featName(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
     function draw() {
       var R = D.permRules(), C = cols(), h = '';
@@ -1111,7 +1115,7 @@
           if (!ex) return;
           kids.forEach(function (y) { h += row(y, C, R, 'pz-psub'); });
           if (f.k === 'pitch') { h += sub('Pages'); D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); }); }
-          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); }); }
+          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row({ k: x.k, n: x.n, soon: x.soon || D.isSoon(x.k) }, C, R, 'pz-psub'); }); }); }
         });
       });
       grid.innerHTML = h;
@@ -1126,7 +1130,7 @@
       var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {}, ks = Object.keys(N), SC = RK.map(function (k) { return 'role:' + k; }).concat(D.TEAMS.map(function (t) { return 'div:' + t.id; }));
       Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (ks.indexOf(f) < 0) ks.push(f); });
       /* every switch that is off for a rank or a division (a person's own settings show on their card in People) */
-      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
+      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; if (k === 'frsoon') return;   /* (its sections are listed one by one) */ SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
       var scName = function (s) { var p = s.split(':'); return p[0] === 'div' ? D.DIVS[p[1]] || p[1] : rankName(p[1]); };
       reg.innerHTML = '<div class="pz-lb">Made for a division or role</div><div class="pz-pmade">' + mine.map(function (f) {
           return '<div class="pz-pmi"><b>' + esc(f.n) + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b><span>' + esc(D.APPS[f.app] || '') + ' · made for ' + esc(f.for) + '</span><small>Now: ' + esc(onFor(f.k, R)) + '</small></div>'; }).join('') + '</div>' +
@@ -1138,7 +1142,7 @@
       var x = e.target.closest('[data-pex]'); if (x) { open[x.dataset.pex] = !open[x.dataset.pex]; ls('shpc_pex', JSON.stringify(open)); draw(); return; }
       var c = e.target.closest('button.pz-pc'); if (!c || c.disabled || !OWN) return;
       var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
-      busy[k] = 1; c.classList.toggle('on', on); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
+      busy[k] = 1; c.classList.toggle('on', on); c.classList.remove('some'); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
       D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
         function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
     });
@@ -1193,7 +1197,7 @@
     /* can I turn this person's apps and Tools on or off? (owners use OWN; leaders: their organization; admins: anyone below admin) */
     function CAN(p) { return !OWN && D.canApps(p, st.rows.map(function (x) { return x.p; })); }
     function row(r) {
-      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
+      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return D.permEff(p, a); }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return D.permEff(p, a); }).length;   /* (what they really get: rank, division and their own settings too) */
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + (ALL && PU[p.id] ? '<i class="pz-pov" title="Has their own permissions" aria-label="Has their own permissions">' + ic('key') + '</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(D.ROLES[p.role].s || p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + ((OWN || CAN(p)) && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : (OWN || CAN(p)) && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
@@ -1208,9 +1212,13 @@
       if (!o) return h;
       if (p.role === 'owner') return h + '<p class="pz-note pz-rn">Owners always see everything.</p>';
       var line = function (k, nm, cls) {
-        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = (u !== undefined ? u : b) && own !== false;
-        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled ? '' : ' disabled') + '><span>' + esc(nm) +
-          (u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = D.permEff(p, k), par = D.permParent(k), gone = par && !D.permEff(p, par);
+        /* "All coming-soon sections" is every coming-soon section at once: on when they all are, set for this person when one of them is */
+        if (k === 'frsoon') { b = D.SOON.every(function (x) { return D.permBase(p, x); }); u = D.SOON.some(function (x) { return D.permUser(p.id, x) !== undefined; }) ? on : undefined; }
+        /* inside something that is off for them (Fast Pitch off -> its pages): off, dimmed, and it says what to turn on first */
+        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined && !gone ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled && !gone ? '' : ' disabled') + '><span>' + esc(nm) +
+          (gone ? '<small>' + esc(pname(par)) + ' is off</small>' : u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+      function pname(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
       var G = []; D.FEATS.forEach(function (f) { if (f.g && f.g !== 'Made for a division or role' && G.indexOf(f.g) < 0) G.push(f.g); });
       var body = G.map(function (g) { return '<div class="pz-lb">' + esc(g) + '</div><div class="pz-sws pz-psws">' + D.FEATS.filter(function (f) { return f.g === g; }).map(function (f) {
           var t = line(f.k, f.n); D.FEATS.filter(function (y) { return y.in === f.k; }).forEach(function (y) { t += line(y.k, y.n, 'pz-pss'); });
@@ -1235,11 +1243,15 @@
     function vuBtn(p) { return D.canViewAs && D.canViewAs(p) ? '<button type="button" class="pz-vu" data-vu>' + ic('eye') + '<span>View as this rep</span></button>' : ''; }
     function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
-      var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
+      /* Apps and Tools show what the person really gets, the same answer as the Permissions list below (Ethan 2026-12-17: the two did
+         not agree). Off because of their rank, division or an owner's setting: an owner's tap turns it on for them alone; a leader
+         cannot change it, so it is dimmed and says why */
+      var sw = function (k, n) { var on = D.permEff(p, k), rule = !on && a.apps[k] !== false, u = D.permUser(p.id, k);
+        return '<button type="button" role="switch" class="pz-sw pz-psw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled || (rule && !OWN) ? ' disabled' : '') + '><span>' + esc(n) + (rule ? '<small>' + (u === false ? 'Turned off for ' + esc(first(p.n)) : 'Off for their rank or division') + '</small>' : '') + '</span><i></i></button>'; };
       var rankSeg = '<div class="pz-lb">Rank</div><div class="pz-seg pz-seg5 pz-seg6 pz-seg7" role="radiogroup" aria-label="Rank">' + D.ROLE_ORDER.filter(function (k) { return D.ROLES[k].lv < 2; }).map(function (k) { return '<button type="button" role="radio" data-rank="' + k + '" aria-checked="' + (k === p.rank) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>';
-      var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
+      var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k]); }).join('') + '</div>' +
         /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
-        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>';
+        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k]); }).join('') + '</div>';
       return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         /* general location: the nearest city to where the rep's app last was, shared from its Location permission (nav/shpnav.js SHPWhere) */
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
@@ -1301,13 +1313,22 @@
       var pgb = e.target.closest('[data-ppg]'); if (pgb) { st.ppg = st.ppg === pgb.dataset.ppg ? null : pgb.dataset.ppg; draw(); return; }
       var pk = e.target.closest('[data-pk]');
       if (pk) { if (!OWN || pk.disabled) return;
-        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !((u0 !== undefined ? u0 : b0) && own0 !== false);
+        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !D.permEff(p, k);
         pk.setAttribute('aria-checked', String(nv));
+        /* the coming-soon switches follow each other: "All coming-soon sections" sets every section, a section only itself */
+        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }
         if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
         D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
         return; }
       if (!OWN && !CAN(p)) return;
-      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
+      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var ak = ap.dataset.app, aon = D.permEff(p, ak), apps = Object.assign({}, p.access.apps), ab = D.permBase(p, ak);
+        /* off -> on: whatever holds it off lets go (their own switch, and for an owner a setting for this person alone when their rank
+           or division has it off); on -> off: their own switch, as before (or the setting that held it on for them alone) */
+        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
+        if (aon) { apps[ak] = false; change(uid, { apps: apps }); return; }
+        if (apps[ak] === false) { apps[ak] = true; change(uid, { apps: apps }); }
+        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); }
+        return; }
       if (!OWN) return;
       /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
       var rk = e.target.closest('[data-rank]'); if (rk && !rk.disabled && rk.dataset.rank !== p.rank) { var k = rk.dataset.rank; change(uid, p.power ? { rank: k } : { role: k, rank: k }, first(p.n) + ' is now ' + (k === 'director' ? 'an ' : 'a ') + D.ROLES[k].n); return; }
@@ -1335,6 +1356,7 @@
   var FBK = [['idea', 'Idea', 'bulb'], ['bug', 'Problem', 'bug'], ['content', 'Wrong info', 'doc'], ['other', 'Other', 'chat']];
   var FBST = { 'new': 'New', working: 'Claude is on it', ready: 'Ready for your OK', approved: 'Approved, going live', fixed: 'Fixed', done: 'Done', declined: 'Declined' };
   function feedbackSheet() {
+    if (ME && !D.can('fb')) return;   /* (General feedback switched off for this person: Admin > Permissions) */
     var F = window.SHPFeedback; if (!F) return;
     var c = F.ctx(), meta = [['Where', c.appName + (c.place && c.place !== c.appName ? ' › ' + c.place : '')], ['Device', c.model], ['Screen', c.screen.split(' (')[0] + ' · ' + c.orientation]];
     var s = sheet('Feedback', '<form class="pz-nf pz-fbf" novalidate><p class="pz-fbl">Ideas, problems, wrong info, anything. It goes straight to the team.</p>' +
@@ -1355,7 +1377,7 @@
     });
   }
   /* (Dec 15 2026) Feedback is now tap-a-spot comments (nav/editmode.js) for everyone allowed it; the form stays for anyone else */
-  window.shpcFeedback = function () { if (!ME) return; var o = !EMB && window.__shpeOk && window.__shpeOk(); if (o && o.cm && window.SHPNav && SHPNav.comment) return SHPNav.comment(); feedbackSheet(); };
+  window.shpcFeedback = function () { if (!ME) return; if (!D.can('fb') && !D.can('comments')) return; var o = !EMB && window.__shpeOk && window.__shpeOk(); if (o && o.cm && window.SHPNav && SHPNav.comment) return SHPNav.comment(); feedbackSheet(); };
 
   function fbApi(path, opt) { return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('Sign in again to see feedback'); return SHPPrefs._req(a, path, opt); }); }
   function fbLoad() {
