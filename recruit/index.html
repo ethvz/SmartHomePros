@@ -1585,8 +1585,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=1af022ff">
-<script src="../nav/shpnav.js?v=1af022ff" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=ee7e7fbf">
+<script src="../nav/shpnav.js?v=ee7e7fbf" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -6245,11 +6245,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }, { passive: true, capture: true });
   addEventListener('keydown', e => { if (overlay || busy || uiBlocks() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if (e.key === 'ArrowRight') swipeTo(1); else if (e.key === 'ArrowLeft') swipeTo(-1); });
 
-  // Escape closes whatever is on top; only with nothing open does it go back a page
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; const u = uiTop();
-    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); }
-    else if (u === 'sheet') closeSheet(); else if (u === 'quickmenu') closeQnav(); else if (u === 'menu') closeMenu();
-    else if (u === 'overlay') closeOverlay(); else back(); });
+  // Escape (Ethan, Dec 17 2026: what a pinch in does on the iPad) closes whatever is on top first; with nothing open, a page shrinks
+  // back to Fast Recruit's Home (the pinch's own animation, pbStart / pbEnd), and on Home it says false so nav/shpnav.js shrinks the
+  // app into the Dashboard. nav/shpnav.js asks this (window.__shpEsc) after its own menu and Tool cards; without it, the key listener below.
+  function escKey() { const u = uiTop();
+    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); return true; }
+    if (u === 'sheet') { closeSheet(); return true; }
+    if (u === 'quickmenu') { closeQnav(); return true; } if (u === 'menu') { closeMenu(); return true; }
+    if (u === 'overlay') { closeOverlay(); return true; }
+    if (busy || pinch) return true;
+    if (!pbCan()) return false;   // (Home: on to the Dashboard)
+    const p = { c0: [innerWidth / 2, innerHeight * .74], t0: -1e9 }; pbStart(p); void p.layer.offsetWidth;
+    requestAnimationFrame(() => { pbPut(p, .72, true); setTimeout(() => pbEnd(p), 200); });
+    return true; }
+  window.__shpEsc = escKey;
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || window.SHPNav) return; escKey(); });
   let fitRaf = 0; addEventListener('resize', () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); });
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   addEventListener('pageshow', () => setTimeout(fit, 50));
