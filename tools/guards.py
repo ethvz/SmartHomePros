@@ -52,6 +52,26 @@ def about_nrg_tile_opens_the_nrg_page(page):
     return None
 
 
+
+@guard('iphone-landscape ipad')
+def protection_more_card_fits_the_screen(page):
+    """2026-12-17: Fast Pitch > Protection on an iPhone held sideways: the "Prefer more protection?" card was taller than the screen,
+    so its sideways label was cut mid-word and its + sat below the bottom edge. The card, its label and its + must all be on screen,
+    the label clear of the +, and the opened coverage card still tall enough for its table."""
+    pitch(page, 'protection', 3500)
+    r = page.evaluate("""() => { const t = document.querySelector('#p-protection > .ptab'); if (!t) return 'no card';
+      const B = e => e.getBoundingClientRect(), c = B(t), l = B(t.querySelector('.lbl')), s = t.querySelectorAll('svg'), p = B(s[s.length - 1]);
+      if (c.top < 0 || c.bottom > innerHeight - 40) return 'card runs off the screen (' + Math.round(c.top) + '..' + Math.round(c.bottom) + ' of ' + innerHeight + ')';
+      if (l.bottom > p.top) return 'label runs into the + button';
+      if (p.bottom > c.bottom) return '+ button outside the card';
+      return null; }""")
+    if r: return r
+    page.evaluate("() => cov(1)"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const c = document.querySelector('#covTbl .cv-card'), t = document.querySelector('#covT');
+      if (!c || !t) return null; return t.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 2 ? 'coverage table runs out of the open card' : null; }""")
+    page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
+    return r
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
@@ -227,6 +247,29 @@ def the_3d_home_shares_repeated_shapes(page):
       return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
     if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
     if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
+    return None
+
+
+@guard('ipad')
+def the_3d_home_survives_a_failed_plan_read(page):
+    """2026-12-17 (crash report #104): on an iPad the 3D Home's floor plan (mdl/ranch.json, read from the downloaded bundle) failed to
+    read once and the tour died with "null is not an object (evaluating 'RJ.FL')". A failed read must be tried again and, if it still
+    fails, show the loader's failure card with Try again, never a script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.add_init_script("""(() => { const f = window.fetch; window.fetch = function(u){ const s = String(u && u.url || u);
+      if (/assets\\/tour\\//.test(location.pathname) && s.startsWith('blob:')) return Promise.reject(new TypeError('Load failed'));
+      return f.apply(this, arguments); }; })()""")
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(10):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const d = f.contentDocument;
+          return { fail: !!d.querySelector('#loading.fail'), retry: !!d.getElementById('ldRetry') }; } catch(e) { return null; } }""")
+        if st and st['fail']: break
+        page.wait_for_timeout(1000)
+    bad = [e for e in errs if 'RJ' in e or 'ranch' in e]
+    if bad: return '3D Home script error when the plan could not be read: ' + bad[0][:150]
+    if not st: return 'the 3D Home frame did not open'
+    if not st['fail'] or not st['retry']: return 'the 3D Home did not show its failure card with Try again when the plan could not be read'
     return None
 
 
@@ -1134,6 +1177,26 @@ def full_screen_video_shows_only_its_x(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def dashboard_settings_and_notifications_hide_corner_buttons(page):
+    """2026-12-17: on the Dashboard with the side bar hidden, Settings left the show button and Back on its card's top-left corner
+    and the menu button on its bottom-left edge; Notifications left the menu button over its bottom-left tile. Like the Tools,
+    they must hide while Settings or Notifications is open (bar hidden only) and come back when it closes."""
+    NAV = """() => [...document.querySelectorAll('body > .shpn-rtg, body > .shpn-rmn')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ').slice(0, 2).join('.'))"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    before = page.evaluate(NAV)
+    if not before: return 'no show / menu buttons on the Dashboard with the side bar hidden'
+    for name, go, close in (('Settings', 'shp:settings', '.sheet.on .x'), ('Notifications', 'shp:ann', '.annx.on .x')):
+        page.evaluate("g => shpcGo(g)", go); page.wait_for_timeout(1200)
+        left = page.evaluate(NAV)
+        if left: return name + ' (side bar hidden): ' + ', '.join(left) + ' still show on its corners'
+        page.evaluate("c => { const x = document.querySelector(c); if (x) x.click(); }", close); page.wait_for_timeout(900)
+        if sorted(page.evaluate(NAV)) != sorted(before): return 'the show / menu buttons did not come back after ' + name + ' closed'
+    return None
+
+
 @guard('ipad')
 def short_window_is_not_healed_on_every_return(page):
     """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
@@ -1619,6 +1682,22 @@ def phone_sideways_footer_has_a_soft_floor(page):
             return null; }""")
         if r: return where + ': ' + r
     return None
+
+
+@guard('iphone-landscape')
+def phone_sideways_buyouts_fit_above_the_footer(page):
+    """2026-12-17 (design sweep): on an iPhone held sideways, Fast Pitch > Buyouts' step 3 ("Receive a Visa gift card...") sat
+    under the menu + logo pill and the $1,000 gift card ran into the footer with the $ pill on it. All three steps and the card
+    must end above the top of every footer button (lp/lp.css)."""
+    pitch(page, 'buyouts', 5000)
+    return page.evaluate("""() => { if (!document.querySelector('#stage.lps')) return 'not the phone-landscape sales layout';
+        const R = e => e.getBoundingClientRect(), bar = document.getElementById('bar');
+        const btns = [...bar.querySelectorAll('button')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0);
+        const pill = getComputedStyle(bar, '::before'), k = R(bar).height / bar.offsetHeight;
+        let hi = Math.min(...btns.map(e => R(e).top)); if (pill.content !== 'none') hi = Math.min(hi, R(bar).bottom - (6 + parseFloat(pill.height)) * k);
+        for (const [s, n] of [['#p-buyouts .step:nth-child(3) p', 'step 3'], ['#p-buyouts .gcard', 'the gift card']]) { const e = document.querySelector(s); if (!e) return 'no ' + n;
+          if (R(e).bottom > hi - 2) return n + ' ends at ' + Math.round(R(e).bottom) + ' px, under the footer row (' + Math.round(hi) + ' px)'; }
+        return null; }""")
 
 
 @guard('iphone')

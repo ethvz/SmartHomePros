@@ -993,7 +993,11 @@ M.frost = phys(0xb9b4aa, {r:.45, x:{emissive:0xffe0bc, emissiveIntensity:.22}});
    (tools/house/ranch_layout.py + ranch.py + ranch_bake.py). mdl/ranch.glb holds every static surface; its light comes from three
    baked atlases (bake/int = rooms, bake/ext = outside walls and roofs, bake/gnd = the yard), so it draws as albedo x lightmap and
    costs almost nothing on an iPad. mdl/ranch.json is the plan: rooms, walls, the walk graph, product spots, furniture. */
-const RJ = await fetch(PK('mdl/ranch.json')).then(r => r.json()).catch(() => null);
+/* (crash report #104: on an iPad under memory pressure the plan's read failed once and the whole tour stopped with a script error:
+   try twice, then show the loader's failure + Try again instead of building nothing behind it) */
+const RJ = await (async () => { for(let i = 0; i < 2; i++){ try { const j = await fetch(PK('mdl/ranch.json')).then(r => r.json()); if(j && j.FL != null) return j; } catch(e){}
+  await new Promise(r => setTimeout(r, 400)); } return null; })();
+if(!RJ){ window.__ld && __ld.fail(); await new Promise(()=>{}); }
 const FL = RJ.FL, CH = RJ.CH, EAVE = RJ.EAVE, EYE = 1.55;
 const inRoom = (k, x, z, pad=0) => { const r = RJ.rooms[k]; return x > r.x[0]-pad && x < r.x[1]+pad && z > r.z[0]-pad && z < r.z[1]+pad; };
 const inHouse = (x, z, pad=0) => (x > RJ.house.x[0]-pad && x < RJ.house.x[1]+pad && z > RJ.house.z[0]-pad && z < RJ.house.z[1]+pad) || inRoom('garage', x, z, pad);
