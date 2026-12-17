@@ -1573,6 +1573,23 @@ def _compat_check(page):
         return null; }""")
 
 
+@guard('ipad')
+def gives_back_picture_ends_above_the_vivint_wordmark(page):
+    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back on a landscape iPad with the side bar hidden stretched its picture
+    (cream panel + white "at a glance" card) to the bottom edge, so the white Vivint wordmark sat on the cream panel against the card's
+    bottom edge, nearly invisible. The picture must keep its 1376x964 shape and end above the wordmark (side bar hidden)."""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    _pitch_via_home(page, 'gives')
+    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+    return page.evaluate(r"""() => { const pg = document.getElementById('p-gives'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Gives Back picture';
+        const r = im.getBoundingClientRect();
+        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Gives Back picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
+        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
+        if (!lr || !lr.width) return 'no Vivint wordmark beside the menu button';
+        if (lr.right > r.left && lr.left < r.right && lr.top < r.bottom - 1) return 'the Vivint wordmark sits on the Gives Back picture (wordmark top ' + Math.round(lr.top) + ', picture bottom ' + Math.round(r.bottom) + ')';
+        return null; }""")
+
+
 @guard('ipad ipad-portrait')
 def comparison_and_agreement_end_above_the_footer_row(page):
     """2026-12-16 (design sweep): with the side bar hidden, Fast Pitch > Comparison on an upright iPad ran its last row (App rating)
