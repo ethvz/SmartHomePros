@@ -231,6 +231,29 @@ def the_3d_home_shares_repeated_shapes(page):
 
 
 @guard('ipad')
+def the_3d_home_survives_a_failed_plan_read(page):
+    """2026-12-17 (crash report #104): on an iPad the 3D Home's floor plan (mdl/ranch.json, read from the downloaded bundle) failed to
+    read once and the tour died with "null is not an object (evaluating 'RJ.FL')". A failed read must be tried again and, if it still
+    fails, show the loader's failure card with Try again, never a script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.add_init_script("""(() => { const f = window.fetch; window.fetch = function(u){ const s = String(u && u.url || u);
+      if (/assets\\/tour\\//.test(location.pathname) && s.startsWith('blob:')) return Promise.reject(new TypeError('Load failed'));
+      return f.apply(this, arguments); }; })()""")
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(10):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const d = f.contentDocument;
+          return { fail: !!d.querySelector('#loading.fail'), retry: !!d.getElementById('ldRetry') }; } catch(e) { return null; } }""")
+        if st and st['fail']: break
+        page.wait_for_timeout(1000)
+    bad = [e for e in errs if 'RJ' in e or 'ranch' in e]
+    if bad: return '3D Home script error when the plan could not be read: ' + bad[0][:150]
+    if not st: return 'the 3D Home frame did not open'
+    if not st['fail'] or not st['retry']: return 'the 3D Home did not show its failure card with Try again when the plan could not be read'
+    return None
+
+
+@guard('ipad')
 def offline_helper_without_a_worker_is_no_crash(page):
     """2026-12-10 (crash report #36): a service worker registration with no worker in it made nav/shpnav.js throw
     "null is not an object (evaluating 'w.addEventListener')". It must fail quietly instead."""
