@@ -426,6 +426,10 @@
     function scrK() {
       var u = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0);
       var d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      /* the iPhone Duo: its screen.* always reports the outer screen, so its window says open (short side 600+) or closed
+         ("Duo 669x867 L"; before Dec 17 2026 it was counted as "iPhone 466x678") */
+      if (DUO) { d = 'Duo'; a = Math.round(Math.min(innerWidth, duoH())); b = Math.round(Math.max(innerWidth, duoH())); }
+      else if (d === 'iPad' && b > 1.8 * a) d = 'iPhone';   /* (an iPhone asking for the desktop site says it's a Mac with touch) */
       return d + ' ' + a + 'x' + b + ' ' + (innerWidth > innerHeight ? 'L' : 'P');
     }
     /* this app's version: Fast Pitch's FPV, else the app's offline cache name (Fast Recruit 'fast-recruit-<hash>', Dashboard 'shpc-<n>') */
@@ -550,6 +554,7 @@
     function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function model() {
       var ua = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0), k = a + 'x' + b;
+      if (DUO) return 'iPhone Duo';
       if (/iPhone|iPod/.test(ua)) return IPH[k] || 'iPhone (' + k + ')';
       if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return IPAD[k] || 'iPad (' + k + ')';
       if (/Android/.test(ua)) return ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android').replace(/ Build.*/, '');
@@ -685,7 +690,10 @@
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
     /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
-    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
+    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3];
+      if (m[1] === 'Duo') return +m[2] >= 600 ? 'iPhone Duo open' : 'iPhone Duo closed';
+      if (m[1] === 'iPhone' && +m[3] < 1.7 * +m[2]) return 'iPhone Duo';   /* (older rows: the Duo's outer screen, open or closed) */
+      return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
@@ -1987,6 +1995,19 @@
     try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
     window.__shpKeyGo(k);
   }, true);
+  /* Escape on a keyboard (Ethan, Dec 17 2026): what a pinch in does on the iPad. First it closes what is open (the menu, a Tool's card,
+     then the app's own pop-ups: each app's window.__shpEsc closes them, or shrinks a page back to the app's home screen, and says
+     true); on the app's home screen it shrinks the app into the Dashboard (__shpEscHome, the pinch's own animation). A text field
+     keeps its Escape. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || APP === 'home' || EMBED || leaving) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (H.classList.contains('shpn-redit') || more) return;   /* (the side bar's edit mode / More list: their own Escape closes them) */
+    if (H.classList.contains('shpn-open')) { close(); return; }
+    if (embOn()) { embClose(); return; }
+    try { if (window.__shpEsc && window.__shpEsc()) return; } catch (x) {}
+    if (!NODASH && window.__shpEscHome) window.__shpEscHome();
+  });
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
@@ -2436,7 +2457,7 @@
      pinch) opens the Dashboard, otherwise it springs back. The app's own outer box (#stage) moves with `scale` + `translate`,
      so its own fit (`transform`) is untouched. */
   (function pinchHome() {
-    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH || !window.TouchEvent) return;
+    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH) return;
     var box = function () { return document.getElementById('stage'); };   /* both apps: the whole screen box (Recruit's #viewport inside it paints its black) */
     var atHome = function () {
       if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;
@@ -2454,6 +2475,25 @@
       pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
     };
     var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
+    /* Escape on a keyboard, on the home screen (desktop): the same shrink into the Dashboard as a quick pinch, no fingers.
+       The app shrinks toward the lower middle of the screen; the Dashboard (or its sign, when not loaded yet) comes forward. */
+    window.__shpEscHome = function () {
+      if (g || !atHome()) return false; var el = box(); if (!el) return false;
+      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect(), live = !!(pf && pf.classList.contains('ok'));
+      g = { el: el, t0: Date.now(), c: 1, P: [innerWidth / 2, innerHeight * .74], live: live, key: true,
+        O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
+      if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
+        if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }
+        if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
+      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      var gg = g; void el.offsetWidth;
+      requestAnimationFrame(function () { put(.72, true);
+        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+          try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
+          noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
+      return true;
+    };
+    if (!window.TouchEvent) return;   /* (no touch screen: the rest is the pinch itself) */
     setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
