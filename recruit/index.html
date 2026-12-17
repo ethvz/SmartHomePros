@@ -1588,8 +1588,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=c168de2e">
-<script src="../nav/shpnav.js?v=c168de2e" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=a5b688db">
+<script src="../nav/shpnav.js?v=a5b688db" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -5093,9 +5093,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
     const hide = () => { clearTimeout(pkT); pkA = null; if (pk) pk.classList.remove('on'); };
     const sidOf = a => (a.getAttribute('href') || '').replace(/^#sec-/, '');
+    const dotW = x => { let w = 0; x.querySelectorAll('*').forEach(y => { const q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; };
+    const hereRow = a => { const w = dotW(a), o = [...a.parentElement.children].filter(y => y !== a && y.tagName === a.tagName && y.getBoundingClientRect().width > 0).map(dotW).filter(Boolean); return !!w && o.length > 0 && w > Math.min(...o) * 1.25; };   // (the section you are on has the big dot)
     const show = (a, layer) => {
       const fn = layer._fn, B = P && P.boards[fn], secs = B && B.sections || [], ni = secs.findIndex(s => s.sid === sidOf(a)), n = secs.length;
-      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn)) return hide();
+      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn) || hereRow(a)) return hide();   // (no picture of the section you are already on; Ethan 2026-12-17)
       if (!pk) { pk = document.createElement('div'); pk.className = 'spk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="spk-im"></div><div class="spk-cap"><b></b><span></span></div>'; document.body.appendChild(pk); }
       const im = pk.querySelector('.spk-im'), url = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")', was = pk.classList.contains('on') && pk.__fn === fn;
       pk.classList.toggle('snap', !was); pk.__fn = fn;

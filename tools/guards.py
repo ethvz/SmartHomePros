@@ -910,6 +910,21 @@ def desktop_hover_only_turns_lighter_grey(page):
     if m: return 'hovering a section of the product pill still grows it: ' + m[0]
     if page.evaluate("() => { const b = [...document.querySelectorAll('#barRight.pnav .bbtn:not(.on)')].filter(e => e.getBoundingClientRect().width > 0)[1]; return getComputedStyle(b).backgroundColor; }") in ('rgba(0, 0, 0, 0)', 'transparent'):
         return 'hovering a section of the product pill shows no lighter grey oval'
+    # Fast Pitch home: the category menu only greys the name and draws the green line under it
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    xy = page.evaluate("() => { const e = [...document.querySelectorAll('#bar.home #barRight .bbtn:not(.on)')].find(e => e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
+    if not xy: return 'Fast Pitch home has no category menu'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    m = page.evaluate(MOVE, '#barRight')
+    if m: return 'hovering a category on Fast Pitch home still grows it: ' + m[0]
+    c = page.evaluate("() => { const e = document.querySelector('.bbtn.gq'); return [getComputedStyle(e).color, getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('span'), '::after').opacity]; }")
+    if c[0] == xy[2] or c[1] not in ('rgba(0, 0, 0, 0)', 'transparent') or float(c[2]) < 0.9: return 'a hovered category should turn a lighter grey with the green line under it and no fill (%s)' % c
+    # the side bar: one effect per button (its tile and icon together), nothing inside it grows
+    for sel in ('.shpn-rail .shpn-ra:not(.shpn-ron)', '.shpn-rail .shpn-ra:not(.shpn-ron) .shpn-ri'):
+        xy = at(sel); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+        m = page.evaluate(MOVE, '.shpn-rail')
+        if m: return 'hovering a side bar button starts its own effect on ' + m[0]
+        page.mouse.move(700, 450, steps=2); page.wait_for_timeout(300)
     # Fast Recruit home menu: only the hovered name changes
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
     SN = """() => [...document.querySelectorAll('.board [data-name="Landing menu"] .hot')].filter(e => e.getBoundingClientRect().width > 0).map(e => [...e.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))"""
@@ -931,6 +946,11 @@ def desktop_hover_only_turns_lighter_grey(page):
     off = max(abs(d1[3][0] - d0[3][0]), abs(d1[3][1] - d0[3][1]))
     if off > 0.8: return 'pressing a section in the menu moved its dot %.1fpx off the line' % off
     if d1[3][2] < d0[3][2] * 1.2: return 'pressing a section in the menu did not grow its dot'
+    page.wait_for_timeout(3500); page.mouse.move(700, 450, steps=2); page.wait_for_timeout(400)
+    ws = [d[2] for d in page.evaluate(D)]; cur = ws.index(max(ws))
+    xy = at('.board nav a[href^="#sec-"]', cur); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    if page.evaluate("i => { const a = [...document.querySelectorAll('.board nav a[href^=\"#sec-\"]')].filter(a => a.getBoundingClientRect().width > 0)[i]; return document.getAnimations().some(x => x.effect && x.effect.target && a.contains(x.effect.target) && x.effect.getKeyframes().some(k => k.scale && k.scale !== '1')); }", cur):
+        return 'hovering the section you are already on still animates it'
     page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
     xy = page.evaluate("() => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith('Experience') && e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
     if not xy: return 'no Experience header title'

@@ -2715,8 +2715,16 @@
       t.style.setProperty('--shp-shc', c); t.classList.add('shp-sht'); void t.offsetWidth; t.classList.add('shp-sh'); }
     function shadeOff(el) { var t = el.__shps; if (!t) return; t.classList.remove('shp-sh'); clearTimeout(t.__to);
       t.__to = setTimeout(function () { if (!t.classList.contains('shp-sh')) { t.classList.remove('shp-sht'); t.style.removeProperty('--shp-shc'); if (el.__shps === t) el.__shps = null; } }, 260); }
+    function dotW(x) { var w = 0; x.querySelectorAll('*').forEach(function (y) { var q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; }   // (the dot itself: the smallest round piece, not the tap ring around it)
+    function here(el) {   // (on a dotted menu the page or section you are on has the big dot)
+      for (var n = 0; n < 4 && el.parentElement && getComputedStyle(el.parentElement).getPropertyValue('--shp-hover').trim() === 'title'; n++) el = el.parentElement;   // (the row that asks for it, not a piece inside it)
+      var w = dotW(el), p = el.parentElement; if (!w || !p) return false;
+      var o = [].filter.call(p.children, function (y) { return y !== el && y.tagName === el.tagName && y.getBoundingClientRect().width > 0; }).map(dotW).filter(Boolean);
+      return o.length > 0 && w > Math.min.apply(null, o) * 1.25; }
     function kind(el, r) {
-      var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim(); if (k) return k;
+      var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim();
+      if (k === 'title' && here(el)) return 'none';   // (the section you are already on: no hover at all; Ethan 2026-12-17)
+      if (k) return k;
       if (shadeable(el, r)) return 'shade';
       if (Math.min(r.width, r.height) >= 110) return surface(el, r) ? 'lift' : 'grow';   // (a big tap area that is only text (Fast Recruit's header page titles on a large screen) grows: lifting it drew an empty box with a shadow behind the words; Ethan 2026-12-17)
       if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
