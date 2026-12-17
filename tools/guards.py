@@ -444,6 +444,29 @@ def door_counter_minimize_pill(page):
     return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
 
 
+@guard('ipad ipad-portrait')
+def door_counter_button_lit_while_small(page):
+    """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
+    full counter is open, and a tap on it then puts the tile away (it does not open the full counter), in an app and on the Dashboard."""
+    for url in ('pitch/index.html?art', 'index.html?pick&art'):
+        where = ' in ' + url.split('?')[0]
+        page.goto(sweep.BASE + url); page.wait_for_timeout(3500)
+        page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+        if not page.query_selector('.shpn-rdoor'): return 'no Counter button on the side bar' + where
+        page.evaluate("() => SHPNav.doorsMin()"); page.wait_for_timeout(1600)
+        r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p || p.classList.contains('off')) return 'no small tile after shrinking';
+          const b = document.querySelector('.shpn-rdoor'), c = getComputedStyle(b).color, h = getComputedStyle(document.querySelector('.shpn-rcal') || b.parentNode).color;
+          return /\\b229\\b/.test(c) && c !== h ? null : 'the Counter button is not lit while the small tile is out (' + c + ')'; }""")
+        if r: return r + where
+        page.click('.shpn-rdoor'); page.wait_for_timeout(1200)
+        r = page.evaluate("""() => { if (document.querySelector('.shpn-dpill')) return 'a tap on the lit Counter button did not put the small tile away';
+          if (document.documentElement.classList.contains('shpn-embon') || document.querySelector('.wov.on[data-k="doors"]')) return 'a tap on the lit Counter button opened the full counter instead of closing it';
+          if (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on) return 'the tile was not saved as closed';
+          return /\\b229\\b/.test(getComputedStyle(document.querySelector('.shpn-rdoor')).color) ? 'the Counter button stayed lit after closing' : null; }""")
+        if r: return r + where
+    return None
+
+
 @guard()
 def door_counter_every_size_has_every_button(page):
     """2026-12-11 (Ethan): every Door counter tile size (small, medium, large) has the same buttons and numbers: Past days,
