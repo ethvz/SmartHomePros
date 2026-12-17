@@ -1585,8 +1585,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=1af022ff">
-<script src="../nav/shpnav.js?v=1af022ff" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=c2ff1acf">
+<script src="../nav/shpnav.js?v=c2ff1acf" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -5630,7 +5630,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const tol = () => Math.max(1, 2.5 / (scale || 1));
     const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
-    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let lastZ = null, relT = 0;
+    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0; let lastZ = null, relT = 0;
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
       stopSpring(); springing = true;
@@ -5660,8 +5660,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
-      if (dir > 0) return y - a > 0.25 * L ? b : a;
-      return b - y > 0.25 * L ? a : b;
+      const q = performance.now() - wheelT < 700 ? 0.06 : 0.25;   // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen)
+      if (dir > 0) return y - a > q * L ? b : a;
+      return b - y > q * L ? a : b;
     };
     sc.addEventListener('scroll', () => {
       const now = performance.now(), y = sc.scrollTop, dt = now - last.t;
@@ -5712,7 +5713,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
-    sc.addEventListener('wheel', () => { phHold = false; if (springing) stopSpring(); }, { passive: true });
+    sc.addEventListener('wheel', e => { phHold = false; if (springing) stopSpring(); if (!e.ctrlKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) wheelT = performance.now(); }, { passive: true });
     sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
