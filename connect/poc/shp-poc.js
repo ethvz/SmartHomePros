@@ -699,8 +699,42 @@
     var dmv = ls('shpc_idmv') === 'size' ? 'size' : 'type';
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
+      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div>' +
+      '<nav class="pz-inav" aria-label="Jump to" hidden><div class="pz-inv"></div></nav><div class="pz-ibody"><div class="pz-load"></div></div>';
     var body = $('.pz-ibody', box);
+    /* Jump to (Ethan, Dec 17 2026: "so much content that it's hard to navigate"): a row of pills that stays at the top while the page
+       scrolls, one per card (from the cards' own titles, so a new card joins it by itself); a tap scrolls to that card, and the pill of
+       the card you are looking at lights up as you scroll. */
+    var nav = $('.pz-inav', box), nvl = $('.pz-inv', box), scl = null, NV = [], nvOn = -1;
+    function nvSc() { return scl || (scl = box.closest('.bd') || box.parentNode); }
+    function navFill() {
+      NV = []; var parts = [].slice.call(body.children).filter(function (el) { return el.classList.contains('pz-its') || el.classList.contains('pz-icd'); });
+      parts.forEach(function (el, i) { var t = el.classList.contains('pz-its') ? 'Overview' : (($('.pz-ih > span:last-child', el) || {}).textContent || '').split(' · ')[0].trim();
+        if (!t) return; el.setAttribute('data-ij', NV.length); NV.push({ el: el, t: t }); });
+      nav.hidden = NV.length < 3; nvOn = -1;
+      nvl.innerHTML = NV.map(function (n, i) { return '<button type="button" data-ij="' + i + '">' + esc(n.t) + '</button>'; }).join('');
+      nvSpy();
+    }
+    function nvTop() { return nav.hidden ? 0 : nav.getBoundingClientRect().height; }
+    function nvGo(i) { var n = NV[i], sc = nvSc(); if (!n) return;
+      var y = n.el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - nvTop() - 10;
+      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { sc.scrollTo({ top: Math.max(0, y), behavior: rm ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = Math.max(0, y); }
+      nvMark(i); }
+    function nvMark(i) { if (i === nvOn) return; nvOn = i;
+      $$('button', nvl).forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      var b = nvl.children[i]; if (!b) return;   /* keep the lit pill in view, sideways only */
+      var l = b.offsetLeft - 24, r = b.offsetLeft + b.offsetWidth + 24;
+      if (l < nvl.scrollLeft) nvl.scrollTo({ left: l, behavior: 'smooth' }); else if (r > nvl.scrollLeft + nvl.clientWidth) nvl.scrollTo({ left: r - nvl.clientWidth, behavior: 'smooth' }); }
+    var nvLock = 0;
+    function nvSpy() { if (!NV.length || box.hidden || Date.now() < nvLock) return; var sc = nvSc(), lim = sc.getBoundingClientRect().top + nvTop() + 40, on = 0;
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) { var vis = NV.filter(function (n) { return n.el.getBoundingClientRect().top < sc.getBoundingClientRect().bottom; }); on = NV.indexOf(vis[vis.length - 1]); }
+      else NV.forEach(function (n, i) { if (n.el.getBoundingClientRect().top <= lim) on = i; });
+      nvMark(Math.max(0, on)); }
+    var nvRaf = 0; nvSc().addEventListener('scroll', function () { if (!nvRaf) nvRaf = requestAnimationFrame(function () { nvRaf = 0; nvSpy(); }); }, { passive: true });
+    /* a mouse wheel over the pills moves them sideways (on a computer there is no swipe) */
+    nvl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nvl.scrollWidth > nvl.clientWidth) { nvl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    nvl.addEventListener('click', function (e) { var b = e.target.closest('[data-ij]'); if (!b) return; e.stopPropagation(); var i = +b.dataset.ij; nvGo(i); nvLock = Date.now() + 700; });
     function load() { body.innerHTML = '<div class="pz-load"></div>';
       Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; }), D.doorStats ? D.doorStats(days).then(null, function () { return null; }) : null]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; DS = Array.isArray(r[3]) ? r[3] : null; fresh = true; draw(); },
         function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
@@ -912,6 +946,7 @@
         works(x, tot, ss) +
         ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide', 'bug') : '') +
         (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+      navFill();
       if (fresh) { fresh = false; body.classList.remove('anim'); void body.offsetWidth; body.classList.add('anim'); countUp(body); clearTimeout(body._at); body._at = setTimeout(function () { body.classList.remove('anim'); }, 1600); }
     }
     /* numbers count up from 0 when the dashboard opens or the range changes (not with reduced motion) */
