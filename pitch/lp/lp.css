@@ -129,7 +129,7 @@
 #stage.phl .dbm-phone{top:34px!important;scale:.66;transform-origin:0 0;translate:220px 0}   /* JS centres it (inline !important); shift it clear of the list */
 #stage.phl .dbm-hub{left:720px;top:60px;scale:.7;transform-origin:0 0}
 #stage.phl .dbm-card{height:var(--H)}
-#stage.phl .dbm-cap:not(.ocm-cap){top:auto;bottom:100px;left:auto;right:40px;width:380px}
+#stage.phl .dbm-cap:not(.ocm-cap){top:auto;bottom:200px;left:auto;right:40px;width:380px}   /* (right of the phone, clear above the round Bird's-eye button) */
 #stage.phl .ocm-phone{width:570px;height:281px}
 #stage.phl .ocm-phone.port{width:334px;height:439px}
 #stage.phl .ocm-fade{width:calc(var(--gx,0px) + 720px)}
