@@ -2131,8 +2131,12 @@ html.booted #stage{animation:bootIn .35s ease both}
 #p-nrg{background:#000;overflow:visible!important}
 #p-nrg .ng-bg{position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W,1376px);overflow:hidden}
 #p-nrg .ng-bg img{position:absolute;top:0;height:100%;object-fit:cover;opacity:.6}
-#p-nrg .ng-p1{left:0;width:57%;object-position:60% 40%}
-#p-nrg .ng-p2{right:0;width:52%;object-position:45% 50%}
+#p-nrg .ng-p1{left:0;width:57%;object-position:60% 40%;-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}
+#p-nrg .ng-p2{right:0;width:52%;object-position:45% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}  /* the two photos cross-fade over 48-57%: no hard edge */
+html.ipp #p-nrg .ng-p1{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}  /* upright iPad: stacked, cross-fade over 46-56% */
+html.ipp #p-nrg .ng-p2{-webkit-mask-image:linear-gradient(180deg,transparent,#000 19%);mask-image:linear-gradient(180deg,transparent,#000 19%)}
+html.pp #p-nrg .ng-p1{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent)}  /* upright iPhone: stacked, cross-fade over 44-52% */
+html.pp #p-nrg .ng-p2{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)}
 #p-nrg .ng-seam{position:absolute;top:0;bottom:0;left:41%;width:20%;background:linear-gradient(90deg,transparent,#000 50%,transparent)}
 #p-nrg .ng-sc{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.26) 30%,rgba(0,0,0,.08)),linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.5))}
 #p-nrg .ng-h{position:absolute;left:96px;top:120px}
