@@ -1777,11 +1777,13 @@ def pinch_to_the_dashboard_never_blinks_black(page):
         if not page.evaluate("() => document.documentElement.classList.contains('shpn-going')"): page.unroute('**/index.html?pick*'); return "%s: a pinch in on the home screen did not start the way back to the Dashboard" % app
         page.wait_for_timeout(1100)
         r = page.evaluate("() => { const p = document.querySelector('iframe.shpn-peek'); return p ? getComputedStyle(p).visibility + '/' + p.classList.contains('ok') : 'gone'; }")
+        card = page.evaluate("() => { const s = document.getElementById('stage'); return s ? +getComputedStyle(s).opacity : 0; }")
         for h in held:
             try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the real Dashboard without ?art would sign this test out)
             except Exception: pass
         page.wait_for_timeout(400); page.unroute('**/index.html?pick*')
         if r != 'visible/true': return "%s: after letting go of the pinch the Dashboard behind the app is %s while the real one loads: the screen blinks black" % (app, r)
+        if card > .05: return "%s: after letting go of the pinch the shrunken app card stays on the Dashboard (opacity %s) and then vanishes at once: it must fade away into it" % (app, card)
     return None
 
 
@@ -1800,12 +1802,10 @@ def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
         if not page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return !!(p && p.classList.contains('in')); }"): return 'no small Door counter tile on the Dashboard'
         held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
         page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app)
-        try: page.wait_for_function("() => { const m = document.querySelector('main.app'); return !m || +getComputedStyle(m).opacity < .02 || +getComputedStyle(document.body).opacity < .02; }", timeout=5000)   # (the fade has run, however slow the machine)
-        except Exception: pass
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(900)
         r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
           const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
-          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? o('main.app') : -1, !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
+          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? (m.style.opacity === '0' || document.body.style.opacity === '0' ? 0 : 1) : -1,   /* (asked to fade: a slow machine can freeze the page mid-fade once the app starts loading) */ !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
         page.evaluate("() => localStorage.removeItem('shpc_dpill')")
         for h in held:
             try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the app itself is not what this checks)

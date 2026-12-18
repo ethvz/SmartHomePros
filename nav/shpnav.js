@@ -2552,7 +2552,7 @@
       if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
         if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }
         if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
-      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
       var gg = g; void el.offsetWidth;
       requestAnimationFrame(function () { put(.72, true);
         setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
@@ -2574,6 +2574,9 @@
     /* iPads: the side bar is the same bar in every app, so it stays exactly where it is, solid, all through the pinch (Ethan, Dec 17 2026:
        "two master nav bars and it makes it blink": it used to fade away over the Dashboard copy's own bar). Phones: the corner goes, the Dashboard has none. */
     var chrome = function () { return H.classList.contains('shpn-hasrail') ? [] : [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };
+    /* Fast Pitch's start-up fade (bootIn, kept at its end forever) outranks an opacity set here, so its card never dimmed under the
+       fingers and sat on the Dashboard at full strength after letting go, then vanished at once (Dec 17 2026). Long finished: let it go. */
+    function noBoot(el) { try { if (getComputedStyle(el).animationName === 'bootIn') el.style.animation = 'none'; } catch (x) {} }
     function lightHome() { try { var r = document.querySelector('.shpn-rail'), hm = r && r.querySelector('.shpn-rhome'); if (!hm) return;   /* on the way to the Dashboard: its button lights now, as after a tap on it */
       [].forEach.call(r.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); hm.classList.add('shpn-ron'); H.classList.add('shpn-noback'); } catch (x) {} }
     var put = function (c, anim, v) {
@@ -2610,7 +2613,7 @@
       if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
         if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }   /* not loaded yet: the Dashboard sign */
         if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
-      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
     }, { capture: true, passive: false });
     addEventListener('touchmove', function (e) {
       if (!g) return; e.preventDefault(); e.stopImmediatePropagation();
