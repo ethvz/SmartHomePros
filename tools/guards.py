@@ -1799,7 +1799,10 @@ def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
         page.evaluate("() => { localStorage.removeItem('shpc_dpill'); sessionStorage.removeItem('shpc_dpillc'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)   # (the small Door counter tile is out)
         if not page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return !!(p && p.classList.contains('in')); }"): return 'no small Door counter tile on the Dashboard'
         held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
-        page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app); page.wait_for_timeout(700)
+        page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app)
+        try: page.wait_for_function("() => { const m = document.querySelector('main.app'); return !m || +getComputedStyle(m).opacity < .02 || +getComputedStyle(document.body).opacity < .02; }", timeout=5000)   # (the fade has run, however slow the machine)
+        except Exception: pass
+        page.wait_for_timeout(200)
         r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
           const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
           return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? o('main.app') : -1, !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
