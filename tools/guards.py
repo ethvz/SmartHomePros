@@ -69,6 +69,22 @@ def smart_hub_compare_table_fades_at_the_right_edge(page):
       if (pad < 20 * k) return 'right-edge fade too thin to read as a fade'; return null; }""")
 
 
+@guard('iphone iphone-landscape ipad ipad-portrait')
+def dashboard_menu_more_names_are_never_cut(page):
+    """2026-12-18 (nightly design sweep): the Dashboard's new menu cut "Shareable content" in its More rows to "Shareable c..." on an
+    upright iPhone and "Shareable conte..." sideways. Every More row's name must show whole (a second line is fine), inside its row
+    and inside the menu."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("""() => { const b = [...document.querySelectorAll('.shpn-rmn, .hbm')].find(e => e.offsetParent || getComputedStyle(e).position === 'fixed'); b && b.click(); }""")
+    page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const rows = [...document.querySelectorAll('.shpn-sg .shpn-s')].filter(e => e.getBoundingClientRect().width > 0);
+      if (!rows.length) return 'the Dashboard menu showed no More rows';
+      const bad = rows.filter(r => { const s = r.querySelector('span'), b = s.getBoundingClientRect(), o = r.getBoundingClientRect();
+        return s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1 || b.right > o.right + 1 || b.bottom > o.bottom + 1 || o.right > innerWidth; })
+        .map(r => r.textContent.trim());
+      return bad.length ? 'Dashboard menu names cut or outside their row: ' + bad.join(', ') : null; }""")
+
+
 @guard('iphone-landscape ipad')
 def protection_more_card_fits_the_screen(page):
     """2026-12-17: Fast Pitch > Protection on an iPhone held sideways: the "Prefer more protection?" card was taller than the screen,
@@ -2496,6 +2512,10 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     page.fill(F + ' [name=code]', '123456'); page.wait_for_timeout(3500)
     if not any(a == 'verify' and '123456' in b and '"email"' in b for a, b in seen): return 'the 6-digit code was not checked with the server'
     if page.evaluate(mode): return 'a good code does not sign you in (still on the %s screen)' % page.evaluate(mode)
+    # crash #126 (Dec 18 2026): the code screen handed the Dashboard the server's raw profile row instead of the signed-in person, so
+    # the Dashboard stopped on 'ME.access.apps' right after a good code. Signed in means the Dashboard finished starting (it notes who you are)
+    if (page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpc_me')).id; } catch (e) { return null; } }") != me):
+        return 'after a good code the Dashboard did not finish starting (crash #126: ME.access.apps)'
     # signed in: Account settings has no password and no email change
     page.evaluate("() => { const b = document.querySelector('.pz-sh .x, .a2-x'); }")
     page.goto(sweep.BASE + 'index.html?pick#account'); page.wait_for_timeout(5000)
