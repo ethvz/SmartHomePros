@@ -6402,7 +6402,7 @@ window.DBCH=(()=>{ const D={"secs": [["Standard chimes", 5], ["April Fools’", 
     /* storage caption: keep its spot, but never under the phone or the side nav; shrink to fit when space is tight */
     { const c=$('#dbmCap'); if(c){ c.style.transform=''; c.style.left=''; const pr=ph.getBoundingClientRect(), rl=$('#barRight.pnav'), rr0=rl&&rl.getBoundingClientRect(), rr=rr0&&rr0.height>rr0.width&&rr0.left>innerWidth/2?rr0:null;
         const minL=pr.right+18*k, maxR=(rr&&rr.width?rr.left:br.right)-14*k; const cr=c.getBoundingClientRect(); let L=Math.max(cr.left,minL);
-        const sc=Math.min(1,(maxR-L)/cr.width); c.style.left=(910+(L-cr.left)/k)+'px'; c.style.transformOrigin='0 0'; c.style.setProperty('transform',sc<.97?`scale(${sc.toFixed(3)})`:'none','important'); } }
+        const sc=Math.min(1,(maxR-L)/cr.width); c.style.left=((sec.closest('#stage.phl')?c.offsetLeft:910)+(L-cr.left)/k)+'px';   /* (iPhone on its side: lp/lp.css anchors it from the right, not at 910, so it moves from where it is: it used to land on the phone, design sweep 2026-12-18) */ c.style.transformOrigin='0 0'; c.style.setProperty('transform',sc<.97?`scale(${sc.toFixed(3)})`:'none','important'); } }
     return; const l=L.getBoundingClientRect().left; const rgt=sr.left+(868+372)*k; /* phone's resting right edge */
     const dx=((br.right-rgt)-(l-br.left))/2/k; sec.style.setProperty('--dbx',dx.toFixed(1)+'px'); fitKey=key; };
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) balance(); },{threshold:[0]}).observe(sec);
@@ -8240,9 +8240,9 @@ function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.c
   if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
   /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home | PreView row too
      (white under the labels made them unreadable, nightly sweep 2026-12-15) */
-  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; y0=Math.max(y0,Math.min(y1-40,(hr.bottom-r3.top)/k3)); } }   /* and fade in below the Tiles | 3D Home row */
+  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; var yh=(hr.bottom-r3.top)/k3; y0=Math.max(y0,Math.min(y1-40,yh)); if(fph&&yh>y1-40) y0=y1; } }   /* and fade in below the Tiles | 3D Home row */   /* (iPhone on its side: that row is at the bottom, below the phone, so nothing is left to show: no 40px strip of photo with a hard edge, design sweep 2026-12-18) */
   else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
-  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':Math.max(18,(y1-y0)*.07).toFixed(0)+'px'};
+  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':(y1>y0?Math.max(18,(y1-y0)*.07):0).toFixed(0)+'px'};
   for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
 var fro=window.ResizeObserver&&new ResizeObserver(function(){ hlFade(); });
 function watch(){ if(!fro) return; document.querySelectorAll(FADE).forEach(function(im){ if(!im.__hlf){ im.__hlf=1; fro.observe(im); im.addEventListener(im.tagName==='VIDEO'?'loadedmetadata':'load',hlFade); } }); }
@@ -8427,4 +8427,4 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=10">
+<link rel="stylesheet" href="lp/lp.css?v=11">

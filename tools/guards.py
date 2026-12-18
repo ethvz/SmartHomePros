@@ -3095,6 +3095,27 @@ def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
     return '; '.join(bad[:4]) or None
 
 
+@guard('iphone-landscape')
+def doorbell_storage_caption_clear_of_the_phone_sideways_iphone(page):
+    """2026-12-18 (design sweep): on Doorbell Camera Pro > Highlights (24/7 Continuous Playback) on an iPhone on its side, the
+    "10 days / 30 days*" figures and captions were drawn over the phone's video and the *45 days footnote sat on the phone's bottom
+    edge, with a 40px strip of the X-ray photo showing through. The caption block must sit right of the phone, inside the screen,
+    clear of the round Bird's-eye button, and no strip of photo may show beside it."""
+    pitch(page, 'dbcp/feat', 5000)
+    r = page.evaluate("""() => { const c = document.querySelector('#dbmCap.on'), ph = document.getElementById('dbmPhone'); if (!c || !c.offsetWidth || !ph) return 'no storage caption';
+      const p = ph.getBoundingClientRect(); let L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+      for (const n of c.querySelectorAll('b,span,em')) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (!q.width) continue;
+        if (q.left < p.right && q.right > p.left && q.top < p.bottom && q.bottom > p.top) return '"' + n.textContent.slice(0, 24) + '" is drawn on the phone';
+        L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
+      if (L < 0 || T < 0 || R > innerWidth || B > innerHeight) return 'the caption runs off the screen';
+      for (const b of document.querySelectorAll('#fpTools, #fpTools *')) { const q = b.getBoundingClientRect(); if (q.width && q.left < R && q.right > L && q.top < B && q.bottom > T) return 'the caption runs under the round Bird-eye view button'; }
+      for (const im of document.querySelectorAll('#dbmCard>img')) { if (getComputedStyle(im).opacity < .5) continue; const fc = parseFloat(im.style.getPropertyValue('--fc')), fd = parseFloat(im.style.getPropertyValue('--fd'));
+        if (fd - fc > 0 && fd - fc < 60) return 'a ' + Math.round(fd - fc) + 'px strip of the photo shows beside the phone'; }
+      return null; }""")
+    return r
+
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
