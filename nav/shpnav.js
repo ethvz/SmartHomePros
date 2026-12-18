@@ -1263,7 +1263,12 @@
     if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
     /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    /* k whole buttons and half of the next one peeking out of the fade (Ethan 2026-12-18: a hint that there is more to scroll to;
+       showing exactly k left the next button hidden in the padding, so the fade had nothing to fade). The half button's spot is
+       counted in the fit, so the bar still fits */
+    var ih = it[0].offsetHeight, pk = Math.round(ih / 2), hh = ih * k + g * k + pk + pd + 'px';
+    if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    var pv = pk + 'px'; if (H.style.getPropertyValue('--shpn-rpk') !== pv) H.style.setProperty('--shpn-rpk', pv);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
     rEnds(sc);
   }
@@ -2900,11 +2905,12 @@
       if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
         // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")
         var tx = null; el.querySelectorAll('*').forEach(function (x) { if (!x.children.length && (x.textContent || '').trim().length > 1 && (!tx || x.getBoundingClientRect().width > tx.getBoundingClientRect().width)) tx = x; });
-        if (!tx) return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }] };
-        var tr2 = tx.getBoundingClientRect(), kt = tx.offsetWidth / (tr2.width || 1) || 1, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tr2.height))), TC = getComputedStyle(tx), TS = baseS(TC), TT = baseT(TC);
-        var O2 = (TC.transformOrigin || '').split(' '), ox2 = parseFloat(O2[0]); if (isNaN(ox2)) ox2 = tx.offsetWidth / 2;
-        var dx2 = (TS[0] * (st2 - 1) * ox2).toFixed(2);
-        return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }], sub: [[tx, [{ scale: TS[0] + ' ' + TS[1], translate: 'calc(' + TT[0] + ' + 0px) ' + TT[1] }, { scale: (TS[0] * st2).toFixed(4) + ' ' + (TS[1] * st2).toFixed(4), translate: 'calc(' + TT[0] + ' + ' + dx2 + 'px) ' + TT[1] }]]] }; }
+        if (!tx) return { d: 180, f: [{ outlineOffset: C.outlineOffset }, { outlineOffset: C.outlineOffset }] };
+        // (its font size grows, not a scale: in Safari on a Mac a scaled name got a layer of its own, which moved the whole list by a pixel
+        // and cut off its last letter (Ethan's recording, Dec 17 2026). The name sits on its own (absolute or a flex row), so a bigger
+        // font moves nothing else; nothing here makes a layer, so nothing else is redrawn)
+        var fs0 = parseFloat(getComputedStyle(tx).fontSize) || 16, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tx.getBoundingClientRect().height))), OC = C.outlineOffset;
+        return { d: 180, f: [{ outlineOffset: OC }, { outlineOffset: OC }], sub: [[tx, [{ fontSize: fs0 + 'px' }, { fontSize: (fs0 * st2).toFixed(2) + 'px' }]]] }; }
       if (k === 'dot') {   // (a row on a progress line (Fast Recruit's menus): it grows around its own dot, so the dot stays on the line; Ethan 2026-12-16)
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;
