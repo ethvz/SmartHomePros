@@ -1,9 +1,6 @@
 """Smart Home Pros build.
 
   python3 tools/build.py            rebuild Fast Recruit from its source in this repo (recruit/src/index.src.html), then patch both apps
-  python3 tools/build.py --from-fr  one-off: re-import recruit/ from an old ethvz/Fast-Recruit checkout (FR_REPO, default ../Fast-Recruit)
-  python3 tools/build.py --pitch    also re-copy pitch/ from a Fast Pitch checkout (only for the first import:
-                                    pitch/ is Fast Pitch's home now, edit it in place)
 
 All three apps live in this repo: the Dashboard (index.html, connect/), Fast Pitch (pitch/, edited in place) and Fast Recruit
 (recruit/: edit recruit/src/index.src.html, never recruit/index.html; this script writes recruit/index.html from it, keeps the
@@ -19,12 +16,6 @@ Patches (all idempotent, applied on every run):
 import hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FR = os.environ.get('FR_REPO', os.path.join(os.path.dirname(ROOT), 'Fast-Recruit'))   # local checkout of ethvz/Fast-Recruit, branch connect-source
-FP = sys.argv[sys.argv.index('--pitch') + 1] if '--pitch' in sys.argv and len(sys.argv) > sys.argv.index('--pitch') + 1 else '/tmp/fpchk'
-
-
-def tracked(repo):
-    return subprocess.run(['git', '-C', repo, 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n')
 
 
 # switching apps: the screen is black from the first frame until nav/shpnav.js assembles it (shp_asm, set by the side bar / SHP page)
@@ -49,17 +40,6 @@ def gate(s, root='../'):
     g += '<script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\\/pitch\\//.test(p)?\'pitch\':/\\/recruit\\//.test(p)?\'recruit\':\'\';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add(\'shp-duo\',\'shp-duo-in\');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem(\'shpn_trail\')||\'[]\'),L=JSON.parse(s.getItem(\'shpn_last\')||\'null\');bk=(t&&t.length)||(!s.getItem(\'shpn_viaback\')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add(\'shpn-\'+a,\'shpn-hasrail\');if(!bk)h.classList.add(\'shpn-noback\');var z=null;try{var m=JSON.parse(localStorage.getItem(\'shpc_railz\')||\'{}\')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add(\'shpn-rlist\');try{var rh=(JSON.parse(localStorage.getItem(\'shpc_railh\')||\'{}\')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty(\'--shpn-rh\',rh+\'px\')}catch(e){}if(z){if(z.rz)h.style.setProperty(\'--shpn-rz\',z.rz);if(z.dz)h.style.setProperty(\'--shpn-dz\',z.dz);if(z.sh)h.style.setProperty(\'--shpn-rsh\',z.sh)}if(localStorage.getItem(\'shpc_rail\')!==\'off\'){h.classList.add(\'shpn-railon\');h.style.setProperty(\'--shpn-rx\',u?\'84px\':\'76px\')}var c=localStorage.getItem(\'shpc_railc\');if(!c)return;var d=document.createElement(\'div\');d.innerHTML=c;[].forEach.call(d.querySelectorAll(\'.shpn-ron\'),function(x){x.classList.remove(\'shpn-ron\')});var o=d.querySelector(\'[data-ra="\'+a+\'"]\');if(o)o.classList.add(\'shpn-ron\');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add(\'shpn-pre\');h.appendChild(e)}h.classList.add(\'shpn-rpre\');if(lm){var n=0,f=function(){var sc=h.querySelector(\'.shpn-pre .shpn-rscr\');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!==\'flex\'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector(\'.shpn-ron\');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script>'
     g += SHPASM + SHPVT + SHPDP
     return s[:m.end()] + g + s[m.end():]
-
-def copy_tree(src_repo, dst, skip):
-    if os.path.isdir(dst):
-        shutil.rmtree(dst)
-    for f in tracked(src_repo):
-        if not f or any(f == s or f.startswith(s) for s in skip):
-            continue
-        d = os.path.join(dst, f)
-        os.makedirs(os.path.dirname(d), exist_ok=True)
-        shutil.copy2(os.path.join(src_repo, f), d)
-
 
 def sub(s, old, new, label, count=1):
     if new in s:
@@ -196,14 +176,7 @@ def build_recruit():
 
 
 if __name__ == '__main__':
-    if '--from-fr' in sys.argv:   # legacy import from the old Fast-Recruit repo (keeps recruit/src)
-        keep = os.path.join(ROOT, 'recruit', 'src'); tmp = keep + '.keep'
-        if os.path.isdir(keep): shutil.move(keep, tmp)
-        copy_tree(FR, os.path.join(ROOT, 'recruit'), ['src/', 'README.md', '.gitignore'])
-        if os.path.isdir(tmp): shutil.move(tmp, keep)
     build_recruit()
-    if '--pitch' in sys.argv:
-        copy_tree(FP, os.path.join(ROOT, 'pitch'), ['README.md', 'tools/', '.gitignore'])
     patch_recruit(); patch_pitch()
     import navstamp; navstamp.stamp()   # the SHP page + Fast Pitch load the shared nav by content version
     print("Smart Home Pros built")
