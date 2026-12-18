@@ -2086,6 +2086,15 @@
     try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
     window.__shpKeyGo(k);
   }, true);
+  /* Delete (Backspace) is a second Escape (Ethan, Dec 18 2026): in full screen, Safari and Chrome on a Mac take Escape for themselves
+     (they leave full screen and the page never hears the key), so Delete does everything Escape does in every page and pop-up.
+     A text field keeps its Delete. Each Escape handler reads e.key, so the key is passed on as an Escape on the same spot. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    (t && t.dispatchEvent ? t : document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true, composed: true }));
+  }, true);
   /* Escape on a keyboard (Ethan, Dec 17 2026): what a pinch in does on the iPad. First it closes what is open (the menu, a Tool's card,
      then the app's own pop-ups: each app's window.__shpEsc closes them, or shrinks a page back to the app's home screen, and says
      true); on the app's home screen it shrinks the app into the Dashboard (__shpEscHome, the pinch's own animation). A text field
