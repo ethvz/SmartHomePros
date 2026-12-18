@@ -923,6 +923,114 @@ def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
 
 
 @guard('desktop')
+def desktop_hover_only_turns_lighter_grey(page):
+    """2026-12-17: on a Mac with a mouse, hovering the Admin dashboard's people, Fast Pitch's menu, its product section pill and its
+    FAQ blades made the names grow and shift; the section pill stayed dimmed; Fast Recruit's home menu and section menus grew the
+    whole row (dot, line and the rows around it stuttered), a click slid the dot off the line, and the header titles grew.
+    Ethan wants: lists, menus, pills and FAQ blades only turn a lighter grey (nothing grows or moves), the dimmed pill comes back to
+    full colour under the mouse, on Fast Recruit's dotted menus only the hovered name changes, a click grows the dot in place, and
+    the header titles only tint."""
+    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, .cards > .card') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    MOVE = """(sel) => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    BG = "(sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 0)[0]; return e ? getComputedStyle(e).backgroundColor : null; }"
+    def at(sel, i=0):
+        return page.evaluate("([s, i]) => { const e = [...document.querySelectorAll(s)].filter(e => e.getBoundingClientRect().width > 0)[i]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 80), r.top + r.height / 2]; }", [sel, i])
+    # Admin dashboard > People
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => window.shpcGo && shpcGo('shp:admin')"); page.wait_for_timeout(3000)
+    page.evaluate("() => { const a = document.querySelector('.pz-ac'); if (a) for (let i = 0; i < 3; i++) a.parentNode.appendChild(a.cloneNode(true)); document.querySelectorAll('.pz-ac')[1].classList.add('gq'); }")
+    b0 = page.evaluate(BG, '.pz-ac.gq'); xy = at('.pz-ac.gq .pz-ah')
+    if not xy: return 'Admin > People has no person rows'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+    m = page.evaluate(MOVE, '.pz-ac.gq')
+    if m: return 'hovering a person on Admin > People still moves or grows ' + m[0]
+    if page.evaluate(BG, '.pz-ac.gq') == b0: return 'hovering a person on Admin > People did not turn the row a lighter grey'
+    # Fast Pitch: FAQ blade, then the product section pill
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/faq'); page.wait_for_timeout(5000)
+    page.evaluate("() => { const q = [...document.querySelectorAll('.xf')].filter(e => e.getBoundingClientRect().width > 0)[1]; if (q) q.classList.add('gq'); }")
+    b0 = page.evaluate(BG, '.xf.gq'); xy = at('.xf.gq .xf-q')
+    if not xy: return 'Doorbell Camera Pro > FAQs has no blades'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+    m = page.evaluate(MOVE, '.xf.gq')
+    if m: return 'hovering an FAQ blade still moves or grows ' + m[0]
+    if page.evaluate(BG, '.xf.gq') == b0: return 'hovering an FAQ blade did not turn it a lighter grey'
+    page.mouse.move(700, 450, steps=3); page.wait_for_timeout(5500)
+    if not page.evaluate("() => document.querySelector('#barRight.pnav.idle')"): return 'the product section pill did not dim while idle (test setup)'
+    xy = at('#barRight.pnav .bbtn:not(.on)', 1); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    if float(page.evaluate("() => getComputedStyle(document.querySelector('#barRight')).opacity")) < 0.99: return 'the dimmed product section pill stays dimmed under the mouse'
+    m = page.evaluate(MOVE, '#barRight')
+    if m: return 'hovering a section of the product pill still grows it: ' + m[0]
+    if page.evaluate("() => { const b = [...document.querySelectorAll('#barRight.pnav .bbtn:not(.on)')].filter(e => e.getBoundingClientRect().width > 0)[1]; return getComputedStyle(b).backgroundColor; }") in ('rgba(0, 0, 0, 0)', 'transparent'):
+        return 'hovering a section of the product pill shows no lighter grey oval'
+    # Fast Pitch home: the category menu only greys the name and draws the green line under it
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    xy = page.evaluate("() => { const e = [...document.querySelectorAll('#bar.home #barRight .bbtn:not(.on)')].find(e => e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
+    if not xy: return 'Fast Pitch home has no category menu'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    m = page.evaluate(MOVE, '#barRight')
+    if m: return 'hovering a category on Fast Pitch home still grows it: ' + m[0]
+    c = page.evaluate("() => { const e = document.querySelector('.bbtn.gq'); return [getComputedStyle(e).color, getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('span'), '::after').opacity]; }")
+    if c[0] == xy[2] or c[1] not in ('rgba(0, 0, 0, 0)', 'transparent') or float(c[2]) < 0.9: return 'a hovered category should turn a lighter grey with the green line under it and no fill (%s)' % c
+    # the side bar: one effect per button (its tile and icon together), nothing inside it grows
+    for sel in ('.shpn-rail .shpn-ra:not(.shpn-ron)', '.shpn-rail .shpn-ra:not(.shpn-ron) .shpn-ri'):
+        xy = at(sel); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+        m = page.evaluate(MOVE, '.shpn-rail')
+        if m: return 'hovering a side bar button starts its own effect on ' + m[0]
+        page.mouse.move(700, 450, steps=2); page.wait_for_timeout(300)
+    # app-wide (Ethan 2026-12-17): no hover grows or moves anything outside Fast Recruit's home menu and section menu
+    for u in ('index.html?pick&art', 'pitch/index.html?art'):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        pts = page.evaluate("""() => [...document.querySelectorAll('button,a[href],[role=button],[data-go],[onclick],.ht')].filter(e => { const r = e.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (e.contains(h) || h.contains(e)); }).slice(0, 45).map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })""")
+        for x, y in pts:
+            page.mouse.move(x, y); page.wait_for_timeout(200)
+            m = [x for x in page.evaluate(MOVE2) if x]
+            if m: return 'on %s a hover still grows or moves %s' % (u.split('?')[0], m[0])
+    # the two Ethan kept (Dec 17 2026): the Dashboard's app tiles and Fast Pitch's product tiles grow as one piece
+    for u, sel in (('index.html?pick&art', '.cards > .card'), ('pitch/index.html?art', '#homeTrack .ht')):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        b = page.evaluate("(s) => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+        if not b: return 'no %s to hover on %s' % (sel, u.split('?')[0])
+        page.mouse.move(b[0], b[1], steps=3); page.wait_for_timeout(400)
+        g = page.evaluate("(s) => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches(s) && a.effect.getKeyframes().some(k => k.scale && k.scale !== '1' && k.scale !== '1 1'))", sel)
+        if not g: return 'on %s the %s tile no longer grows as one piece' % (u.split('?')[0], sel)
+        page.mouse.move(5, 5); page.wait_for_timeout(300)
+    # Fast Recruit home menu: only the hovered name changes
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+    SN = """() => [...document.querySelectorAll('.board [data-name="Landing menu"] .hot')].filter(e => e.getBoundingClientRect().width > 0).map(e => [...e.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))"""
+    s0 = page.evaluate(SN)
+    if len(s0) < 3: return 'Fast Recruit home has no page menu'
+    xy = at('.board [data-name="Landing menu"] .hot', 2)
+    for k in range(6): page.mouse.move(xy[0] + k * 9, xy[1] + (k % 2) * 5); page.wait_for_timeout(70)
+    page.wait_for_timeout(400); s1 = page.evaluate(SN)
+    for i, (a, c) in enumerate(zip(s0, s1)):
+        for j, (u, v) in enumerate(zip(a, c)):
+            if u != v and not (i == 2 and j == len(a) - 1): return 'hovering a page on Fast Recruit home moved %s of row %d (%s -> %s)' % ('its name' if j == len(a) - 1 else 'the dot', i + 1, u, v)
+    if s0[2][-1] == s1[2][-1]: return 'hovering a page on Fast Recruit home did not change its name at all'
+    # Fast Recruit section menu: a click grows the dot in place; header titles only tint
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    D = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span'), q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width]; })"""
+    d0 = page.evaluate(D); xy = at('.board nav a[href^="#sec-"]', 3)
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(300); page.mouse.down(); page.wait_for_timeout(120)
+    d1 = page.evaluate(D); page.mouse.up()
+    off = max(abs(d1[3][0] - d0[3][0]), abs(d1[3][1] - d0[3][1]))
+    if off > 0.8: return 'pressing a section in the menu moved its dot %.1fpx off the line' % off
+    if d1[3][2] < d0[3][2] * 1.2: return 'pressing a section in the menu did not grow its dot'
+    page.wait_for_timeout(3500); page.mouse.move(700, 450, steps=2); page.wait_for_timeout(400)
+    ws = [d[2] for d in page.evaluate(D)]; cur = ws.index(max(ws))
+    xy = at('.board nav a[href^="#sec-"]', cur); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    if page.evaluate("i => { const a = [...document.querySelectorAll('.board nav a[href^=\"#sec-\"]')].filter(a => a.getBoundingClientRect().width > 0)[i]; return document.getAnimations().some(x => x.effect && x.effect.target && a.contains(x.effect.target) && x.effect.getKeyframes().some(k => k.scale && k.scale !== '1')); }", cur):
+        return 'hovering the section you are already on still animates it'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    xy = page.evaluate("() => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith('Experience') && e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
+    if not xy: return 'no Experience header title'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    m = page.evaluate(MOVE, 'p.hot.gq')
+    if m: return 'hovering a header title still grows it'
+    if page.evaluate("() => getComputedStyle(document.querySelector('p.hot.gq')).color") == xy[2]: return 'hovering a header title does not tint it'
+    return None
+
+
+@guard('desktop')
 def keyboard_arrows_switch_products_and_escape_pinches_back(page):
     """Ethan, Dec 17 2026: on a computer, Fast Pitch's Left / Right arrow keys go to the previous / next product in the All Products
     card's order, and Escape does what a pinch in does on the iPad: it closes what is open first (All Products), then a product page
