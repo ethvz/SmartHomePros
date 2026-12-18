@@ -1006,6 +1006,11 @@ def desktop_hover_only_turns_lighter_grey(page):
         for j, (u, v) in enumerate(zip(a, c)):
             if u != v and not (i == 2 and j == len(a) - 1): return 'hovering a page on Fast Recruit home moved %s of row %d (%s -> %s)' % ('its name' if j == len(a) - 1 else 'the dot', i + 1, u, v)
     if s0[2][-1] == s1[2][-1]: return 'hovering a page on Fast Recruit home did not change its name at all'
+    # (Ethan's recording, Dec 17 2026: in Safari on a Mac a scaled or faded name gets a layer of its own, which shifted the whole list a
+    # pixel and cut off the name's last letter: the hovered name grows by its font size, and nothing in the menu animates scale,
+    # transform, translate or opacity)
+    lay = page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-name="Landing menu"]') && a.effect.getKeyframes().some(k => k.scale || k.transform || k.translate || k.opacity !== undefined)).map(a => a.effect.target.tagName + ' ' + Object.keys(a.effect.getKeyframes()[0]).join(','))""")
+    if lay: return 'hovering a page on Fast Recruit home animates %s, which makes Safari redraw the menu (it jumps a pixel, the last letter is cut off)' % lay[0]
     # Fast Recruit section menu: a click grows the dot in place; header titles only tint
     page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
     D = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span'), q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width]; })"""
