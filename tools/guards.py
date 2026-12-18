@@ -1171,6 +1171,33 @@ def keyboard_arrows_switch_products_and_escape_pinches_back(page):
     return None
 
 
+@guard('desktop')
+def delete_key_works_like_escape(page):
+    """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
+    so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
+    back to Fast Pitch's home screen. Delete inside a text field still deletes text."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    if page.evaluate(W) == 'Home': return 'Fast Pitch did not open Doorbell Camera Pro'
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    if not page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'All Products did not open'
+    page.keyboard.press('Backspace'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Delete did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Delete with All Products open left the product page too'
+    page.evaluate("""() => { const i = document.createElement('input'); i.id = 'shpDelT'; i.value = 'abc';
+      i.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.appendChild(i); i.focus(); }""")
+    page.keyboard.press('Backspace'); page.wait_for_timeout(500)
+    v = page.evaluate("() => document.getElementById('shpDelT').value")
+    page.evaluate("() => { const i = document.getElementById('shpDelT'); i.blur(); i.remove(); }")
+    if v != 'ab': return 'Delete in a text field did not delete a letter (it reads %r)' % v
+    if page.evaluate(W) == 'Home': return 'Delete in a text field left the product page'
+    page.keyboard.press('Backspace')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Delete on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    return None
+
+
 @guard('ipad ipad-portrait duo')
 def recruit_menu_jump_lands_on_the_section(page):
     """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
