@@ -1648,7 +1648,9 @@ def pinch_to_the_dashboard_never_blinks_black(page):
     showing behind the shrinking app was thrown away a moment after letting go (the home-screen timer saw the app leaving), so the
     screen went black until the real Dashboard loaded; and its top banner had moved on to a later announcement, so the picture
     jumped back to the first on landing. After letting go, the Dashboard behind must stay on screen until the real one takes over,
-    and it must wait on the first banner."""
+    and it must wait on the first banner. His screen recording the same evening: "there's 2 master nav bars and it makes it blink. I
+    want the master nav bar to stay stationary across all apps": the app's side bar faded out over the Dashboard copy's own (shrunk,
+    so offset) bar. The app's bar must stay solid through the pinch and the copy must draw none."""
     for app, ready in (('pitch', "document.documentElement.classList.contains('booted')"), ('recruit', "document.documentElement.getAttribute('data-fr-boot') === 'ready'")):
         page.goto(sweep.BASE + app + '/index.html?art' + ('#recruiting-home' if app == 'recruit' else ''), wait_until='commit', timeout=90000)
         page.wait_for_function(ready, timeout=90000)
@@ -1661,7 +1663,13 @@ def pinch_to_the_dashboard_never_blinks_black(page):
         held = []; page.route('**/index.html?pick*', lambda r: held.append(r))   # (the real Dashboard takes its time, like on a slow connection)
         page.evaluate("""() => { const W = innerWidth, H = innerHeight, t = document.getElementById('stage') || document.body;
           const ev = (n, d) => { const e = new Event(n, { bubbles: true, cancelable: true }); e.touches = d ? [{ clientX: W / 2 - d, clientY: H / 2 }, { clientX: W / 2 + d, clientY: H / 2 }] : []; t.dispatchEvent(e); };
-          ev('touchstart', 200); for (let d = 190; d >= 90; d -= 20) ev('touchmove', d); ev('touchend', 0); }""")
+          window.__gEnd = () => ev('touchend', 0); ev('touchstart', 200); for (let d = 190; d >= 90; d -= 20) ev('touchmove', d); }""")
+        page.wait_for_timeout(250)
+        bars = page.evaluate("""() => { const o = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).opacity : '1'; }, d = document.querySelector('iframe.shpn-peek').contentDocument;
+          return [o('.shpn-rail'), o('.shpn-rtg'), [...d.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-rmn')].filter(e => getComputedStyle(e).visibility !== 'hidden').length]; }""")
+        page.evaluate("() => __gEnd()")
+        if bars[0] != '1' or bars[1] != '1': page.unroute('**/index.html?pick*'); return "%s: the side bar fades during the pinch (opacity %s / %s): it must stay solid and still" % (app, bars[0], bars[1])
+        if bars[2]: page.unroute('**/index.html?pick*'); return "%s: the Dashboard behind the app draws its own side bar (%d pieces): two bars show through each other" % (app, bars[2])
         if not page.evaluate("() => document.documentElement.classList.contains('shpn-going')"): page.unroute('**/index.html?pick*'); return "%s: a pinch in on the home screen did not start the way back to the Dashboard" % app
         page.wait_for_timeout(1100)
         r = page.evaluate("() => { const p = document.querySelector('iframe.shpn-peek'); return p ? getComputedStyle(p).visibility + '/' + p.classList.contains('ok') : 'gone'; }")

@@ -2492,7 +2492,7 @@
       el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
       var gg = g; void el.offsetWidth;
       requestAnimationFrame(function () { put(.72, true);
-        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
           try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
           noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
       return true;
@@ -2508,7 +2508,11 @@
     ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
-    var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
+    /* iPads: the side bar is the same bar in every app, so it stays exactly where it is, solid, all through the pinch (Ethan, Dec 17 2026:
+       "two master nav bars and it makes it blink": it used to fade away over the Dashboard copy's own bar). Phones: the corner goes, the Dashboard has none. */
+    var chrome = function () { return H.classList.contains('shpn-hasrail') ? [] : [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };
+    function lightHome() { try { var r = document.querySelector('.shpn-rail'), hm = r && r.querySelector('.shpn-rhome'); if (!hm) return;   /* on the way to the Dashboard: its button lights now, as after a tap on it */
+      [].forEach.call(r.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); hm.classList.add('shpn-ron'); H.classList.add('shpn-noback'); } catch (x) {} }
     var put = function (c, anim, v) {
       var el = g.el, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
       var k = g.k || (g.k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1));   /* the app's own fit scale: measured once, never mid-pinch */
@@ -2555,7 +2559,7 @@
       if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
       var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
-        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
         try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
         setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
