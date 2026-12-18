@@ -789,7 +789,8 @@
     if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
-    if (VTX) { location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
+    try { if (pill) pillCache(); } catch (e) {}   /* (now, not at pagehide: the next page's head can read before this one hides) */
+    if (VTX) { if (Date.now() < dcKeepT) dcLeave(); location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
@@ -1330,7 +1331,7 @@
     try { emb.src = 'about:blank'; } catch (e) {} emb.remove(); emb = null; embReady = false; embQ = null;
   }
   function embClose(quiet) {
-    if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
+    if (!embOn() || (Date.now() < dcKeepT && embK === 'doors')) return;   /* (switching apps with the Door counter open: it stays, dcMark) */ emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
     if (!quiet && embReady) emb.contentWindow.postMessage({ shp: 'embed-hide' }, location.origin);
     backSync();
   }
@@ -1734,6 +1735,8 @@
       '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>' +
       '<span class="shpn-dpz" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M20 4.5A15.5 15.5 0 0 1 4.5 20"/></svg></span>';
     pillZoom(); document.body.appendChild(pill); pillPaint();
+    var pre = document.querySelectorAll('.shpn-dpre');   /* (the copy the page's head drew from the first frame, shpdp: the live tile takes its place, no fade) */
+    if (pre.length) { at = { place: 1 }; [].forEach.call(pre, function (x) { x.remove(); }); }
     if (at && at.place) { pillPlace(false); pill.classList.add('in'); }
     else if (at) { pill.classList.add('in', 'drag', 'grab'); pillAt(at.x, at.y); }
     else { pillPlace(false); requestAnimationFrame(function () { if (pill) pill.classList.add('in'); }); }
@@ -1908,6 +1911,15 @@
     var r = emb.getBoundingClientRect(), x = r.left + (+e.data.x || 0), y = r.top + (+e.data.y || 0);
     if (e.data.ph === 'grab') pillGrab(x, y); else if (e.data.ph === 'move') { if (pillDrag && pillDrag.ext) pillMove(x, y); } else if (e.data.ph === 'drop') pillDrop();
   });
+  /* switching apps (Ethan, Dec 17 2026: the tile faded away and came back with every app switch): leaving, the page notes the tile as
+     it is (place, tucked or not, numbers); the next page's head draws that copy from its first frame (the shpdp script), and the blend
+     between the pages (view-transition-name shpn-dp, shpnav.css) keeps it in place, so it never moves or blinks */
+  function pillCache() {
+    try { if (!pill || pill.classList.contains('off') || !pill.classList.contains('in') || pillDrag) { sessionStorage.removeItem('shpc_dpillc'); return; }
+      var c = pill.className.split(' ').filter(function (k) { return k && k !== 'drag' && k !== 'grab' && k !== 'mo' && k !== 'rsz'; }).join(' ');
+      sessionStorage.setItem('shpc_dpillc', JSON.stringify({ w: innerWidth, h: innerHeight, t: Date.now(), c: c, s: 'transform:' + pill.style.transform + ';transition:none', x: pill.innerHTML })); } catch (e) {}
+  }
+  addEventListener('pagehide', function () { if (!EMBED && pill) pillCache(); });   /* (no tile yet: a page let go of while loading keeps the note for the next) */
   function pillOff(save) {
     if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
     clearInterval(pillT); if (!pill) return; var p = pill; pill = null; pillLit(); p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
@@ -1942,6 +1954,49 @@
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
+  /* Switching apps with the full Door counter open (Ethan, Dec 17 2026: it should stay on the screen, unchanged). A tap on the side
+     bar that goes to another app (dcMark) keeps the counter open; leaving, the page names the card (or the frame that holds it)
+     shpn-dc for the blend between the pages and swaps the card's dim backdrop for the same one drawn by this page (.shpn-dcdim), so
+     only the card is in that picture. The next page draws the dim from its first frame (the shpdp head script), opens the counter
+     under the picture (shpnav.css holds the picture up to 2.4 s) and lets go of it once its own card has settled (dcArrive). */
+  var dcKeepT = 0;
+  function dcOpenNow() {
+    if (EMBED || window.top !== window) return null;
+    if (APP === 'home') return document.querySelector('.wov.on[data-k="doors"] .wp');
+    if (!emb || !embOn() || embK !== 'doors' || emb.classList.contains('shpn-embld')) return null;
+    try { return emb.contentDocument.querySelector('.wov.on[data-k="doors"]') ? emb : null; } catch (e) { return null; }
+  }
+  function dcMark(k) {
+    if (!VTX || !k || k === APP || !(k === 'home' || k === 'pitch' || k === 'recruit')) return;
+    if (k === 'home' && (NODASH || !atAppHome())) return;   /* (the Dashboard button inside an app goes to the app's home first) */
+    var G = railGate(); if (k !== 'home' && G && G.apps && G.apps[k] === false) return;
+    if (dcOpenNow()) dcKeepT = Date.now() + 1500;
+  }
+  function dcDim() { var d = document.querySelector('.shpn-dcdim'); if (!d) { d = document.createElement('div'); d.className = 'shpn-dcdim'; H.appendChild(d); } return d; }
+  function dcLeave() {
+    var el = dcOpenNow(); if (!el) return;
+    try { sessionStorage.setItem('shpn_dcopen', String(Date.now())); } catch (e) {}
+    el.style.viewTransitionName = 'shpn-dc';
+    if (el === emb) { dcDim(); try { var sc = emb.contentDocument.querySelector('.wov .scrim'); if (sc) { sc.style.transition = 'none'; sc.style.opacity = '0'; } } catch (e) {} }
+  }
+  function dcRelease() {
+    [].forEach.call(document.querySelectorAll('.shpn-dcdim'), function (d) { d.remove(); });
+    try { document.getAnimations().forEach(function (a) { var pe = a.effect && a.effect.pseudoElement; if (pe && pe.indexOf('shpn-dc') >= 0) a.finish(); }); } catch (e) {}
+  }
+  function dcArrive() {
+    var t = 0; try { t = +sessionStorage.getItem('shpn_dcopen') || 0; sessionStorage.removeItem('shpn_dcopen'); } catch (e) {}
+    if (!t || Date.now() - t > 6000 || toolOff('doors')) { dcRelease(); return; }
+    var t0 = Date.now(), doc = function () { if (APP === 'home') return document; return emb && !emb.classList.contains('shpn-embld') ? emb.contentDocument : null; };
+    var tick = function () {
+      var d = null; try { d = doc(); } catch (e) {}
+      var w = d && d.querySelector('.wov.on[data-k="doors"]'), busy = true;
+      if (w) try { busy = w.getAnimations({ subtree: true }).some(function (a) { return a.playState === 'running' && isFinite(a.effect.getComputedTiming().endTime); }); } catch (e) { busy = false; }
+      if (!busy || Date.now() - t0 > 2300) { requestAnimationFrame(function () { requestAnimationFrame(dcRelease); }); return; }
+      setTimeout(tick, 40);
+    };
+    if (APP === 'home') { var n = 0, op = function () { if (window.shpcPage && window.shpcDoors) { shpcPage.open('doors'); tick(); } else if (++n < 60) setTimeout(op, 50); else dcRelease(); }; op(); }
+    else { embOpen('doors'); tick(); }
+  }
   /* the Recorder Tool was taken out at Legal's request (Dec 13 2026). Its recordings and transcripts only ever lived on the device,
      so each device wipes what is left once: the 'shp-rec' IndexedDB, its shprec_* keys and the downloaded transcript model. */
   if (!EMBED) setTimeout(function () {
@@ -2056,6 +2111,7 @@
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
       if (H.classList.contains('shpn-redit')) { e.preventDefault(); return; }   /* (editing: the icons don't open) */
+      dcMark(t.classList.contains('shpn-rhome') ? 'home' : t.dataset.ra);   /* (to another app: the open Door counter comes along) */
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
@@ -2397,7 +2453,9 @@
     if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
-    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) setTimeout(pillMake, 300); } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    try { dcArrive(); } catch (e) { dcRelease(); }
+    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) { if (document.querySelector('.shpn-dpre')) pillMake({ place: 1 }); else setTimeout(pillMake, 300); } } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    [].forEach.call(document.querySelectorAll('.shpn-dpre'), function (x) { x.remove(); });   /* (a copy left over: the counter is off or not for this person) */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
