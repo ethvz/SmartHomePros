@@ -3001,6 +3001,38 @@ def feedback_only_for_allowed_people_and_taps_never_reach_the_app(page):
 
 
 
+@guard('iphone')
+def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
+    """2026-12-18 (nightly design sweep): Fast Recruit on an upright iPhone: WebKit's text-wrap: pretty set card copy in a column
+    about half its width, so Growth's card text ran out of the bottom of its cards, Preseason's "Knock at home" text ran toward the
+    tab bar, Keys to success card 5's title poked above the card, and Environment's paragraph ran into its three pills. Card copy
+    must wrap across its card's width and stay inside the card, and Environment's pills must sit below the paragraph."""
+    CHK = """([sel, card]) => { const out = []; document.querySelectorAll(sel).forEach(c => { const cb = c.getBoundingClientRect(); if (cb.width < 20) return;
+      c.querySelectorAll('div').forEach(e => { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 30)) return;
+        const g = document.createRange(); g.selectNodeContents(e); const ls = [...g.getClientRects()].filter(r => r.width > 1), eb = e.getBoundingClientRect();
+        if (!ls.length) return; const top = Math.min(...ls.map(r => r.top)), bot = Math.max(...ls.map(r => r.bottom)), wide = Math.max(...ls.map(r => r.width));
+        const name = (e.textContent || '').trim().slice(0, 24);
+        if (top < cb.top - 1 || bot > cb.bottom + 1) out.push(card + ' "' + name + '" runs out of its card');
+        const rows = new Set(ls.map(r => Math.round(r.top))).size;
+        if (rows >= 3 && wide < eb.width * 0.62) out.push(card + ' "' + name + '" wraps in a column ' + Math.round(100 * wide / eb.width) + '% of its width'); }); });
+      return out; }"""
+    bad = []
+    for hsh, sel, card in [('growth', '#sec-growth [data-name="Skill tile"]', 'Growth card'),
+                           ('preseason-projections', '#sec-preseason-projections :is([data-name="Home market card"], [data-name="Blitz card"])', 'Preseason card'),
+                           ('keys-to-success', '#sec-matts-big-3 [data-name="Rule card"]', 'Keys card')]:
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + hsh); page.wait_for_timeout(6000)
+        n = page.evaluate("s => document.querySelectorAll(s).length", sel)
+        if not n: return 'no cards found for ' + card
+        bad += page.evaluate(CHK, [sel, card])
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    env = page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]'), t = document.querySelector('#sec-environment [data-name="Environment tags"]');
+      if (!p || !t) return 'no Environment paragraph or pills'; const g = document.createRange(); g.selectNodeContents(p);
+      const bot = Math.max(...[...g.getClientRects()].map(r => r.bottom)), top = Math.min(...[...t.children].map(c => c.getBoundingClientRect().top));
+      return top < bot + 2 ? 'Environment pills overlap the paragraph (' + Math.round(bot - top) + 'px)' : null; }""")
+    if env: bad.append(env)
+    return '; '.join(bad[:4]) or None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
@@ -3031,3 +3063,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
