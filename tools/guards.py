@@ -1100,6 +1100,30 @@ def recruit_menu_jump_lands_on_the_section(page):
     return None
 
 
+@guard('ipad duo')
+def side_bar_list_shows_half_of_the_next_button(page):
+    """2026-12-18: with more page buttons on the side bar than fit, the scrolling list showed only whole buttons, so the next one sat
+    hidden below it and the fade at its end had nothing to fade: nothing said there was more. Ethan asked for the next button to show
+    half way out of the list, fading out, above More. With every page on the bar, the list must be on and the first button below
+    its visible end must show 35-65% of itself; at the end of the list the last button shows whole and nothing peeks below."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
+      if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
+      const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
+        const n = it.find(e => e.getBoundingClientRect().bottom > b + 1); if (!n) return null; const q = n.getBoundingClientRect();
+        return { k: n.getAttribute('data-ra'), f: (b - q.top) / q.height }; };
+      sc.scrollTop = 0; const a = peek(); sc.scrollTop = sc.scrollHeight; const z = peek(); sc.scrollTop = 0; return [a, z]; }""")
+    if r == 'skip': return 'every page on the bar did not turn on the scrolling list (the check could not run)'
+    a, z = r
+    if not a: return 'the side bar list shows no button peeking out below it, though more are below'
+    if not (0.35 <= a['f'] <= 0.65): return 'the button below the side bar list (%s) shows %d%% of itself, not about half' % (a['k'], round(a['f'] * 100))
+    if z: return 'at the end of the side bar list a button (%s) is still cut off below it' % z['k']
+    return None
+
+
 @guard('ipad ipad-portrait duo')
 def settings_and_menus_open_beside_the_side_bar(page):
     """2026-12-11: Settings opened from the side bar's photo sat partly under the bar on the Dashboard (the menu 8px under it, the

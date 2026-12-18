@@ -1263,7 +1263,12 @@
     if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
     /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    /* k whole buttons and half of the next one peeking out of the fade (Ethan 2026-12-18: a hint that there is more to scroll to;
+       showing exactly k left the next button hidden in the padding, so the fade had nothing to fade). The half button's spot is
+       counted in the fit, so the bar still fits */
+    var ih = it[0].offsetHeight, pk = Math.round(ih / 2), hh = ih * k + g * k + pk + pd + 'px';
+    if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    var pv = pk + 'px'; if (H.style.getPropertyValue('--shpn-rpk') !== pv) H.style.setProperty('--shpn-rpk', pv);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
     rEnds(sc);
   }
