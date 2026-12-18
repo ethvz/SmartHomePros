@@ -353,6 +353,11 @@ Sending (server side, after each row is saved; once per event, only while it is 
   `shpc_fmn` (JSON, `{"up":0}` = upvotes off; new posts are opt-in, `{"post":1}` = on) inside user_prefs `settings`.
 - Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
   `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
+- New feedback (2026-12-18, `supabase/feedback-push.sql`): a Feedback form row (idea / bug / content / other, never `crash` or an
+  automatic Return check with `info.returnCheck`) or a new page comment: kind `fb` to admins and owners whose `fbpush` permission
+  is on (it starts off for every rank and the Admins column: owners only) and who haven't set settings key `shpc_fbpush` to `'0'`;
+  never to the person who wrote it. `go` is `shp:feedback` (the form list) or `shp:cm` (Notifications > Feedback); a tap opens
+  `index.html?pick&wngo=<go>`.
 - **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
   Web Push needs the page's own domain and service worker (the Dashboard's `sw.js` is registered on github.io only today:
   register it on the new domain too). The native app replaces Web Push with APNs behind the same `pushSave` call.

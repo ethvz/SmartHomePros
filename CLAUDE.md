@@ -153,6 +153,10 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   editable prompt and Send to Claude (FEATS `editmode`, admins/owners): rpc `shp_comment_apply` -> `edit_requests`
   (`supabase/edit-mode.sql`), then edge function `shp-edit` fires the "Edit mode requests" scheduled task (hourly, secrets
   `EDIT_FIRE_URL` / `EDIT_FIRE_TOKEN`, never in the app). Crash reports still go to `feedback` (SHPFeedback) as before.
+  Feedback push (Ethan 2026-12-18, `supabase/feedback-push.sql`): each new Feedback form row (not crashes or automatic Return checks) and
+  page comment calls shp-push (`t` 'f' / 'm', rpc `shp_push_fb`) and pushes to admins/owners with FEATS `fbpush` on (off for every rank
+  and the Admins column: owners only) unless Settings > Feedback is off (`shpc_fbpush` '0', synced); a tap opens Settings > Feedback
+  (`shp:feedback`) or Notifications > Feedback (`shp:cm`).
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).

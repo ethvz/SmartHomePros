@@ -317,7 +317,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush), the owners' feedback push (shpc_fbpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -332,7 +332,7 @@
   /* the owner's role or division preview (Account settings > View the app as): the same banner, Ethan 2026-12-15. vp = 'Rep · Puma' */
   function viewP() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vp && !g.vu && (localStorage.getItem('shpd_viewas') || localStorage.getItem('shpd_viewdiv')) ? String(g.vp) : ''; } catch (e) { return ''; } }
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush|fbpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
