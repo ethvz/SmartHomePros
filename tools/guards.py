@@ -69,6 +69,22 @@ def smart_hub_compare_table_fades_at_the_right_edge(page):
       if (pad < 20 * k) return 'right-edge fade too thin to read as a fade'; return null; }""")
 
 
+@guard('iphone iphone-landscape ipad ipad-portrait')
+def dashboard_menu_more_names_are_never_cut(page):
+    """2026-12-18 (nightly design sweep): the Dashboard's new menu cut "Shareable content" in its More rows to "Shareable c..." on an
+    upright iPhone and "Shareable conte..." sideways. Every More row's name must show whole (a second line is fine), inside its row
+    and inside the menu."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("""() => { const b = [...document.querySelectorAll('.shpn-rmn, .hbm')].find(e => e.offsetParent || getComputedStyle(e).position === 'fixed'); b && b.click(); }""")
+    page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const rows = [...document.querySelectorAll('.shpn-sg .shpn-s')].filter(e => e.getBoundingClientRect().width > 0);
+      if (!rows.length) return 'the Dashboard menu showed no More rows';
+      const bad = rows.filter(r => { const s = r.querySelector('span'), b = s.getBoundingClientRect(), o = r.getBoundingClientRect();
+        return s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1 || b.right > o.right + 1 || b.bottom > o.bottom + 1 || o.right > innerWidth; })
+        .map(r => r.textContent.trim());
+      return bad.length ? 'Dashboard menu names cut or outside their row: ' + bad.join(', ') : null; }""")
+
+
 @guard('iphone-landscape ipad')
 def protection_more_card_fits_the_screen(page):
     """2026-12-17: Fast Pitch > Protection on an iPhone held sideways: the "Prefer more protection?" card was taller than the screen,
@@ -2496,6 +2512,10 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     page.fill(F + ' [name=code]', '123456'); page.wait_for_timeout(3500)
     if not any(a == 'verify' and '123456' in b and '"email"' in b for a, b in seen): return 'the 6-digit code was not checked with the server'
     if page.evaluate(mode): return 'a good code does not sign you in (still on the %s screen)' % page.evaluate(mode)
+    # crash #126 (Dec 18 2026): the code screen handed the Dashboard the server's raw profile row instead of the signed-in person, so
+    # the Dashboard stopped on 'ME.access.apps' right after a good code. Signed in means the Dashboard finished starting (it notes who you are)
+    if (page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpc_me')).id; } catch (e) { return null; } }") != me):
+        return 'after a good code the Dashboard did not finish starting (crash #126: ME.access.apps)'
     # signed in: Account settings has no password and no email change
     page.evaluate("() => { const b = document.querySelector('.pz-sh .x, .a2-x'); }")
     page.goto(sweep.BASE + 'index.html?pick#account'); page.wait_for_timeout(5000)
@@ -2999,6 +3019,80 @@ def feedback_only_for_allowed_people_and_taps_never_reach_the_app(page):
     if not any('shp_comment_apply' in u for u, d in sent) or not any('functions/v1/shp-edit' in u for u, d in sent): return 'Apply did not send the request to Claude'
     return None
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def nrg_photos_blend_with_no_hard_seam(page):
+    """2026-12-18 (nightly design sweep): Fast Pitch > NRG's background is two photos (a plant and Reliant stadium). They are see-through
+    (opacity .6), so the edge of the one underneath showed through as a hard straight line (x 705 at 1180x820). Photos never end in a
+    hard crop line: each photo must fade out (mask gradient) across the part where the two overlap, sideways or stacked."""
+    pitch(page, 'nrg', 3000)
+    r = page.evaluate("""() => { const q = s => document.querySelector('#p-nrg ' + s); const a = q('.ng-p1'), b = q('.ng-p2'); if (!a || !b) return null;
+      const m = e => { const c = getComputedStyle(e); return c.maskImage || c.webkitMaskImage || 'none'; };
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return { side: rb.left > ra.left + 10, m1: m(a), m2: m(b) }; }""")
+    if not r: return 'no NRG photos'
+    for k, n in (('m1', 'plant'), ('m2', 'stadium')):
+        v = r[k]
+        if 'linear-gradient' not in v: return f'the {n} photo has no fade at the join (mask {v[:60]})'
+        if r['side'] and '90deg' not in v: return f'the photos sit side by side but the {n} photo does not fade sideways ({v[:60]})'
+        if not r['side'] and 'deg' in v and '180deg' not in v: return f'the photos are stacked but the {n} photo does not fade top to bottom ({v[:60]})'
+    return None
+
+
+
+@guard('iphone')
+def works_with_pairings_row_fades_where_it_has_more(page):
+    """2026-12-18 (design sweep): on an upright iPhone the Works With ("Better together") pairings row on Doorbell Camera Pro and
+    Outdoor Camera Pro (Smart Lock / Outdoor Camera / Indoor Camera...) was cut hard mid-pill at the right screen edge. A row that
+    scrolls on must fade softly at an end with more chips (right at first, left at the end); a row that fits (Smart Hub) does not fade."""
+    q = """() => { const t = [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth); if (!t) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--xwL')) || 0, parseFloat(c.getPropertyValue('--xwR')) || 0, /gradient/.test(m)]; }"""
+    for where in ('dbcp/with', 'ocp/with', 'hub/with'):
+        pitch(page, where, 4000); r = page.evaluate(q)
+        if not r: return '%s: no pairings row on screen' % where
+        if r[0] <= 2:
+            if r[1] > 0 or r[2] > 0: return '%s: the pairings row fits but still fades (left %s px, right %s px)' % (where, r[1], r[2])
+            if where != 'hub/with': return '%s: the pairings row fits on an iPhone (nothing to check: fewer pairings?)' % where
+            continue
+        if not r[3] or r[2] <= 0: return '%s: the pairings row runs past the screen edge with no soft fade on the right' % where
+        if r[1] > 0: return '%s: at the start the row should fade on the right only (left %s px)' % (where, r[1])
+        page.evaluate("() => { [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth).scrollLeft = 9999; }"); page.wait_for_timeout(600)
+        r = page.evaluate(q)
+        if r[1] <= 0 or r[2] > 0: return '%s: scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (where, r[1], r[2])
+    return None
+
+
+
+@guard('iphone')
+def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
+    """2026-12-18 (nightly design sweep): Fast Recruit on an upright iPhone: WebKit's text-wrap: pretty set card copy in a column
+    about half its width, so Growth's card text ran out of the bottom of its cards, Preseason's "Knock at home" text ran toward the
+    tab bar, Keys to success card 5's title poked above the card, and Environment's paragraph ran into its three pills. Card copy
+    must wrap across its card's width and stay inside the card, and Environment's pills must sit below the paragraph."""
+    CHK = """([sel, card]) => { const out = []; document.querySelectorAll(sel).forEach(c => { const cb = c.getBoundingClientRect(); if (cb.width < 20) return;
+      c.querySelectorAll('div').forEach(e => { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 30)) return;
+        const g = document.createRange(); g.selectNodeContents(e); const ls = [...g.getClientRects()].filter(r => r.width > 1), eb = e.getBoundingClientRect();
+        if (!ls.length) return; const top = Math.min(...ls.map(r => r.top)), bot = Math.max(...ls.map(r => r.bottom)), wide = Math.max(...ls.map(r => r.width));
+        const name = (e.textContent || '').trim().slice(0, 24);
+        if (top < cb.top - 1 || bot > cb.bottom + 1) out.push(card + ' "' + name + '" runs out of its card');
+        const rows = new Set(ls.map(r => Math.round(r.top))).size;
+        if (rows >= 3 && wide < eb.width * 0.62) out.push(card + ' "' + name + '" wraps in a column ' + Math.round(100 * wide / eb.width) + '% of its width'); }); });
+      return out; }"""
+    bad = []
+    for hsh, sel, card in [('growth', '#sec-growth [data-name="Skill tile"]', 'Growth card'),
+                           ('preseason-projections', '#sec-preseason-projections :is([data-name="Home market card"], [data-name="Blitz card"])', 'Preseason card'),
+                           ('keys-to-success', '#sec-matts-big-3 [data-name="Rule card"]', 'Keys card')]:
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + hsh); page.wait_for_timeout(6000)
+        n = page.evaluate("s => document.querySelectorAll(s).length", sel)
+        if not n: return 'no cards found for ' + card
+        bad += page.evaluate(CHK, [sel, card])
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    env = page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]'), t = document.querySelector('#sec-environment [data-name="Environment tags"]');
+      if (!p || !t) return 'no Environment paragraph or pills'; const g = document.createRange(); g.selectNodeContents(p);
+      const bot = Math.max(...[...g.getClientRects()].map(r => r.bottom)), top = Math.min(...[...t.children].map(c => c.getBoundingClientRect().top));
+      return top < bot + 2 ? 'Environment pills overlap the paragraph (' + Math.round(bot - top) + 'px)' : null; }""")
+    if env: bad.append(env)
+    return '; '.join(bad[:4]) or None
 
 
 @guard('iphone-landscape')
@@ -3052,3 +3146,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
