@@ -8,6 +8,9 @@
      The entries come from the live connect/whatsnew.js (read as data, wnlist.ts); rpc shp_wn_digest picks the people whose
      local time is 7 AM, who haven't had today's yet and have entries they can see and haven't seen, and records each one sent,
      so calling it again (or by anyone else) sends nothing new.
+   - POST {t: 'f' | 'm', id}: new feedback (the Feedback form, or a page comment), sent by the database (supabase/feedback-push.sql,
+     shp_push_fire_fb). rpc shp_push_fb picks who hears (admins and owners with the Admin > Permissions "Feedback push" switch on:
+     owners only to start) and sends each row once, only while fresh. Crashes never come here.
    - GET ?key: the public VAPID key the app subscribes with (connect/push.js).
    The VAPID key pair is made here the first time and kept in push_keys (only the server can read it): no secret to set by hand.
    Deployed with verify_jwt off (the database's call carries no sign-in). Redeploy with the Supabase MCP / CLI after editing. */
@@ -42,7 +45,7 @@ async function keys(): Promise<Vapid> {
   return KEYS;
 }
 
-type Row = { endpoint: string; p256dh: string; auth: string; msg: { title: string; body: string; post?: number; go?: string; kind: string; tag: string } };
+type Row = { endpoint: string; p256dh: string; auth: string; msg: { title: string; body: string; post?: number; go?: string; kind: string; tag: string } };   /* kind: reply comment post up report test wn fb */
 async function deliver(rows: Row[]) {
   const v = await keys(); let sent = 0, gone = 0, failed = 0;
   for (let i = 0; i < rows.length; i += 40) {
@@ -76,6 +79,10 @@ Deno.serve(async (req) => {
       if (!r.ok) throw new Error("whatsnew " + r.status);
       const list = parseWN(await r.text());
       const rows = list.length ? await rpc("shp_wn_digest", { p_list: list }) || [] : [];
+      return json(rows.length ? await deliver(rows) : { sent: 0 });
+    }
+    if (b && /^[fm]$/.test(b.t) && +b.id > 0) {   /* new feedback (form 'f', page comment 'm'): owners, rpc shp_push_fb */
+      const rows = await rpc("shp_push_fb", { p_t: b.t, p_id: +b.id }) || [];
       return json(rows.length ? await deliver(rows) : { sent: 0 });
     }
     if (!b || !/^[cpvr]$/.test(b.t) || !(+b.id > 0)) return json({ error: "bad event" }, 400);
