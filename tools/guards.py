@@ -88,6 +88,22 @@ def protection_more_card_fits_the_screen(page):
     page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
     return r
 
+@guard('ipad')
+def hdr_photos_never_dim_the_app_in_safari(page):
+    """2026-12-17: on Ethan's iPad the Dashboard looked muted in Safari (greyish blacks, dimmer whites) but right in the Home Screen
+    app. Safari 26 shows HDR photos (iPhone shots in announcements) brighter than white and dims everything else beside them.
+    Every app page's appLock block must keep html{dynamic-range-limit:standard} so HDR pictures show like normal ones."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass   # (a page that moves on by itself as it opens)
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => /html\\{dynamic-range-limit:standard\\}/.test(s.textContent))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
