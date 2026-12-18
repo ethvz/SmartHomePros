@@ -233,7 +233,10 @@
       var c = ls('cfg'), s = ls('sb'); if (!c || !s || !s.at) return Promise.resolve(null);
       if (s.exp - Date.now() > 60e3) return Promise.resolve({ c: c, t: s.at, u: s.uid });
       return fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
+        /* the server says this sign-in is over (supabase/session-rules.sql: not used for 3 days, or 30 days old; never lost signal, a busy
+           server, or another page having renewed it first): signed out here too, so the next page load goes to the sign-in screen */
+        .then(function (r) { if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 429) { var n0 = ls('sb'); if (n0 && n0.rt === s.rt) try { localStorage.removeItem('shpd_sb'); localStorage.removeItem('shp_gate'); } catch (e) {} }
+          return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
           var n = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || s.uid };
           try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
     }
@@ -883,7 +886,7 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
-    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>',   /* (the Dashboard header's gear) */
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
     ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
@@ -898,46 +901,73 @@
     var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
   }
   function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
+  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; apps are app
+     icons; Tools (cards over the page) are tiles with an icon chip; the other places are plain rows; Settings sits at the very bottom,
+     beside the version, with no title. Wherever the side bar shows with the menu (iPads, the upright iPhone), the menu lists only the
+     apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
+     there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
+  var APC = { pitch: '5, 229, 175', recruit: '223, 255, 26', pulse: '255, 102, 204', book: '255, 135, 54' };   /* (the Dashboard tiles' colours) */
+  var MTOOLS = [{ rk: 'cal', k: 'cal', n: 'Calendar' }, { rk: 'con', k: 'calls', n: 'Contacts' }, { rk: 'forum', k: 'forum', n: 'Forum' }, { rk: 'doors', k: 'doors', n: 'Door counter' }];
+  function menuBar() { return H.classList.contains('shpn-hasrail') || !!(window.matchMedia && matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches); }
+  function shpGo(p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; }
   function shpBuild() {
     dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
-      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
+      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div><div class="shpn-mbody"></div></nav>';
     var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
-    var la = document.createElement('div'); la.className = 'shpn-lb shpn-lba'; la.textContent = 'Apps'; card.appendChild(la);
-    card.appendChild(selector());
-    /* "Tools" (Calendar, Contacts, Forum, Door counter: cards over the page) above the rest, under the apps (Ethan's names, 2026-12-11) */
-    var grp = function (t) { var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = t; card.appendChild(lb);
-      var gg = document.createElement('div'); gg.className = 'shpn-g'; card.appendChild(gg); return gg; };
-    var g = grp('Tools');
-    var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
-    var items = [
-      { k: 'cal', n: 'Calendar', go: go('cal') },
-      { k: 'calls', n: 'Contacts', go: go('calls') },
-      { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'doors', n: 'Door counter', go: go('doors') },
-      { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
-      { k: 'res', n: 'Resources', go: go('res') },
-      { k: 'vid', n: 'Video library', go: go('videos') },
-      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
-      { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
-      { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
-    ];
-    items.forEach(function (it) {
-      if (it.more) g = grp('More');
-      if (toolOff(it.k)) return;   /* (turned off for this person in Admin > People > Tools) */
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
-      press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
-    });
-    [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
-    var ve = verEl(); if (ve) card.appendChild(ve);
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
   }
+  function shpFill() {
+    var body = dw.querySelector('.shpn-mbody'); body.innerHTML = '';
+    var bar = menuBar(), off = railOff();
+    var onBar = function (rk) { return bar && off.indexOf(rk) < 0; };
+    var add = function (el, cls, html) { var e = document.createElement(el); if (cls) e.className = cls; if (html != null) e.innerHTML = html; body.appendChild(e); return e; };
+    var label = function (t) { add('div', 'shpn-lb', null).textContent = t; };
+    var btn = function (parent, cls, html, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; press(b);
+      b.addEventListener('click', fn); parent.appendChild(b); return b; };
+    var later = function (fn) { return function () { shpClose(); setTimeout(fn, 220); }; };
+    /* search: a field, not a button to a page. The search opens inside the tap, so iOS raises the keyboard at once */
+    if (window.shpcSearch) btn(body, 'shpn-sb', SEC_IC.srch + '<span>Search or ask</span>', function () { lastFocus = null; try { shpcSearch.open(); } catch (e) {} shpClose(); }).setAttribute('aria-label', 'Search or ask');
+    /* apps not on the bar: app icons in their own colour */
+    var apps = appOrder().filter(function (a) { return !onBar(a.k) && !toolOff(a.k); });
+    if (apps.length) {
+      label('Apps'); var ag = add('div', 'shpn-ag', null);
+      apps.forEach(function (a) {
+        var el = a.ext ? document.createElement('a') : document.createElement('button');
+        if (a.ext) { el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; } else el.type = 'button';
+        var nm = (APPS.filter(function (x) { return x.k === a.k; })[0] || a).n;   /* (the full name: the bar's labels are short) */
+        el.className = 'shpn-ap'; el.style.setProperty('--ac', APC[a.k] || '5, 229, 175'); el.setAttribute('aria-label', nm + (a.ext ? ' (opens in Safari)' : ''));
+        el.innerHTML = '<i>' + (IC[a.k] || '') + '</i><span>' + nm + '</span>' + (a.ext ? IC.ext : ''); press(el);
+        el.addEventListener('click', function (e) { e.stopPropagation(); if (a.ext) { setTimeout(shpClose, 250); return; } e.preventDefault();
+          if (a.k === 'pitch' || a.k === 'recruit') try { localStorage.setItem('shpc_last', a.k); } catch (x) {}
+          leave(landing(a), el); });
+        ag.appendChild(el);
+      });
+    }
+    /* Tools not on the bar: tiles with an icon chip (they open as a card over the page) */
+    var tools = MTOOLS.filter(function (t) { return !onBar(t.rk) && !toolOff(t.rk); });
+    if (tools.length) { label('Tools'); var tg = add('div', 'shpn-g', null);
+      tools.forEach(function (t) { btn(tg, 'shpn-t', SEC_IC[t.k] + '<span>' + t.n + '</span>', later(shpGo(t.k))); }); }
+    /* the other places: plain rows */
+    var more = [
+      { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'res', n: 'Resources', go: shpGo('res') },
+      { k: 'vid', n: 'Video library', go: shpGo('videos') },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } }
+    ].filter(function (it) { return !toolOff(it.k); });
+    if (more.length) { label('More'); var sg = add('div', 'shpn-sg', null);
+      more.forEach(function (it) { btn(sg, 'shpn-s', SEC_IC[it.k] + '<span>' + it.n + '</span>', later(it.go)); }); }
+    /* the bottom line: Settings (no title over it) and the version */
+    var ft = add('div', 'shpn-ft', null);
+    btn(ft, 'shpn-set', SEC_IC.set + '<span>Settings</span>', later(function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } }));
+    var ve = verEl(); if (ve) ft.appendChild(ve);
+  }
   function shpOpen() {
     if (!dw) shpBuild();
     if (dw.classList.contains('on')) return shpClose();
-    /* only the sections that are on the page now (widgets can be turned off or are for admins only) */
+    shpFill();
     lastFocus = document.activeElement;
     var card = dw.querySelector('.shpn-card');
     dw.style.visibility = 'visible'; fromBurger(card); dw.style.visibility = '';
@@ -2025,8 +2055,11 @@
      Recruit (Control, not Command: Command+P / D / R print, bookmark and reload in the browser). The Dashboard's app tiles show the key
      in their top left corner on desktop. The keys live in SHPKEYS only, so they are easy to change. A text field keeps its own keys
      (Control+D deletes forward on a Mac); a Tool's card (its own frame) hands the key to the page around it. */
-  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit' };
+  /* Control+B (Ethan, Dec 18 2026) hides or shows the side bar, like its hide/show button: an open menu closes first, so a menu is never
+     left open without the bar beside it. Only where the bar is (iPad-sized screens and up). */
+  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit', b: 'bar' };
   window.__shpKeyGo = function (k) {
+    if (k === 'bar') { if (rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
     if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
     if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
     var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
@@ -2039,14 +2072,14 @@
     function hide() { if (tip) tip.style.opacity = '0'; }
     addEventListener('pointerover', function (e) {
       if (e.pointerType !== 'mouse' || !fine.matches) return;
-      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra') : null, k = b && (b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
+      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk)') : null, k = b && (b.classList.contains('shpn-rtg') ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
       if (!k || !KN[k]) { hide(); return; }
       if (!tip) { tip = document.createElement('div'); tip.className = 'shpn-ktip'; tip.setAttribute('aria-hidden', 'true');
         tip.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:8px;font:600 13px/1 inherit;font-family:inherit;color:#fff;background:rgba(40,40,40,.96);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap';
         document.body.appendChild(tip); }
-      var n = k === 'home' ? 'Dashboard' : (rInfo(k) || {}).full || '';
+      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
       tip.innerHTML = '<span>' + n + '</span><b style="font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.04em">\u2303' + KN[k] + '</b>';
-      var r = b.getBoundingClientRect(), rr = rail ? rail.getBoundingClientRect() : r;
+      var r = b.getBoundingClientRect(), rr = rail && (k !== 'bar' || railOpen()) ? rail.getBoundingClientRect() : r;   /* (bar hidden: beside the show button) */
       tip.style.left = Math.round(Math.max(r.right, rr.right) + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2 - 15) + 'px'; tip.style.opacity = '1';
     }, { capture: true, passive: true });
     addEventListener('pointerdown', hide, true); document.addEventListener('mouseleave', hide); addEventListener('blur', hide);
@@ -2058,6 +2091,15 @@
     e.preventDefault();
     try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
     window.__shpKeyGo(k);
+  }, true);
+  /* Delete (Backspace) is a second Escape (Ethan, Dec 18 2026): in full screen, Safari and Chrome on a Mac take Escape for themselves
+     (they leave full screen and the page never hears the key), so Delete does everything Escape does in every page and pop-up.
+     A text field keeps its Delete. Each Escape handler reads e.key, so the key is passed on as an Escape on the same spot. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    (t && t.dispatchEvent ? t : document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true, composed: true }));
   }, true);
   /* Escape on a keyboard (Ethan, Dec 17 2026): what a pinch in does on the iPad. First it closes what is open (the menu, a Tool's card,
      then the app's own pop-ups: each app's window.__shpEsc closes them, or shrinks a page back to the app's home screen, and says
@@ -2560,15 +2602,17 @@
           noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
       return true;
     };
-    if (!window.TouchEvent) return;   /* (no touch screen: the rest is the pinch itself) */
-    setInterval(function () {
+    /* no touch screen (a Mac's Safari, Firefox): no pinch, no Dashboard frame behind, but Escape / Delete above still shrinks the app
+       with put() below (Dec 18 2026: an early return here left put undefined, so on a Mac the key did nothing on the home screen) */
+    var touch = !!window.TouchEvent;
+    if (touch) setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
       else if (!leaving) { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */   /* (not while leaving for the Dashboard: it is what shows behind the shrinking app until the real one takes over. Dec 17: it was dropped here a moment after letting go, so the screen blinked black) */
     }, 300);
-    addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
+    if (touch) addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
-    ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
+    if (touch) ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
     /* iPads: the side bar is the same bar in every app, so it stays exactly where it is, solid, all through the pinch (Ethan, Dec 17 2026:
@@ -2598,6 +2642,7 @@
     var clear = function () { var el = box(); if (el) { el.style.transition = el.style.scale = el.style.translate = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.zIndex = ''; }
       if (dim) { dim.remove(); dim = null; } if (pf) { pf.style.transition = pf.style.scale = ''; }
       chrome().forEach(function (x) { x.style.transition = x.style.opacity = ''; }); H.classList.remove('shpn-pinch'); };
+    if (!touch) return;   /* (the rest is the pinch itself) */
     addEventListener('touchstart', function (e) {
       if (g || e.touches.length !== 2 || !atHome()) return;
       var el = box(); if (!el) return;
@@ -2799,7 +2844,7 @@
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
-    open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
+    open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
      owner (as seen now: viewing as a rep hides the admin parts); ai: may send to Claude (Edit mode switch; shp_gate.ed keeps it while

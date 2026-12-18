@@ -108,7 +108,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   `recruit/src/index.src.html` (with `recruit/src/STATE.md`, `crash-log.md`, `bake.py`): edit that, never `recruit/index.html`, then run
   `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
-  The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
+  The old ethvz/Fast-Recruit repo is retired (moved here 2026-12-02); nothing here reads from it any more.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
   the left edge. Top: hide/show (the side-panel icon, fixed in the bar's top spot `.shpn-rsp`), back (only when there is somewhere to go back to: the exact last place, see
   below), then the download ring (one ring for the whole app, the same in every app: both apps' offline copies; `SHPDl` in shpnav.js is the one
@@ -162,7 +162,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   404s on GitHub Pages - un-ignore it if wanted there).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
-- `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
+- `connect/poc/` - accounts on the SHP page (on for everyone): no passwords (Ethan 2026-12-17): sign-up and every sign-in are the Vivint email + a 6-digit code emailed to that inbox (Supabase /otp then /verify, `SB.signUp` / `SB.signIn` / `verify`; guard `sign_in_is_vivint_email_and_a_code_no_passwords`; sender = a Gmail made for the app, ~500 emails a day; a sign-in ends when its device has not been online for 3 days or it is 30 days old: pg_cron `shp-session-rules`, `supabase/session-rules.sql`; only the server ending it signs a device out, never lost signal or a 5xx; sign-up asks name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
   your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access; its Permissions tab (`permView`, admins and up see it, only owners change it) is a grid of features (`FEATS` in shp-data.js: apps, Tools, `fpx` = PreView + Bird's-eye view) by role or by division, rules in Supabase `perm_rules` (no row = on); someone sees a feature only when their role AND division allow it AND their own People switch is on, owners always see everything; `applyPerms` folds it into `access.apps` / `shp_gate.apps`, so every existing app/Tool check follows; to make a new feature switchable add a FEATS line and hide it where `shp_gate.apps[key] === false`; Admin and Owner are app powers: owners see everything, admins follow the Admins column, everyone else needs rank AND division; Fast Pitch and Fast Recruit rows drop down to their pages: `fp_<page>` (`FP_PAGES`, pitch `__fpOff` hides `[data-go]` and `go()` refuses) and `fr_<section>` (from recruit/proto.json; recruit/src hides them like coming-soon sections, `OFFS`/`STD`); inside an app or Tool are FEATS with `in:` (rows at the top of its drop-down): Fast Pitch `fp3d` 3D Home, `fppv` PreView,
   `fpbe` Bird's-eye view (pitch head script classes `fp3d` / `fpadm` / `fpbe`, elements `.fp3do` / `.fpadmo` / `.fpbeo`; `fpx` = the old
@@ -179,7 +179,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
   Names: First name + Last name are both required (sign-up, Account settings; saved as one `profiles.name` "First Last", `nameCheck` in shp-data.js);
   an account with only a first name is blocked by an "Add your last name" card on the Dashboard that cannot be closed (`maybeName`, filled from the email by `nameGuess`, Sign out the only other way; Fast Pitch / Fast Recruit send them back through `shp_gate.nm`).
-  Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + password, never a badge
+  Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + emailed code, never a badge
   screen (older accounts without one can add it in Account settings). The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in Notifications > Announcements. Posted ones join the
@@ -273,7 +273,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
   `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).
 
-The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies.
+The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies. Keep those
+repos (archived is fine) so old bookmarks and Home Screen icons still land here; nothing in this repo reads from them (link previews use
+this site's own og.jpg).
 
 ## Testing
 
