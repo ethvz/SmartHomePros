@@ -1881,6 +1881,80 @@ def pinch_shows_the_real_dashboard_behind_soon(page):
 
 
 @guard('ipad ipad-portrait')
+def pinch_to_the_dashboard_never_blinks_black(page):
+    """Ethan, Dec 17 2026: "when I pinch to close out of Fast Pitch or Fast Recruit, the Dashboard blinks and stutters". The Dashboard
+    showing behind the shrinking app was thrown away a moment after letting go (the home-screen timer saw the app leaving), so the
+    screen went black until the real Dashboard loaded; and its top banner had moved on to a later announcement, so the picture
+    jumped back to the first on landing. After letting go, the Dashboard behind must stay on screen until the real one takes over,
+    and it must wait on the first banner. His screen recording the same evening: "there's 2 master nav bars and it makes it blink. I
+    want the master nav bar to stay stationary across all apps": the app's side bar faded out over the Dashboard copy's own (shrunk,
+    so offset) bar. The app's bar must stay solid through the pinch and the copy must draw none."""
+    for app, ready in (('pitch', "document.documentElement.classList.contains('booted')"), ('recruit', "document.documentElement.getAttribute('data-fr-boot') === 'ready'")):
+        page.goto(sweep.BASE + app + '/index.html?art' + ('#recruiting-home' if app == 'recruit' else ''), wait_until='commit', timeout=90000)
+        page.wait_for_function(ready, timeout=90000)
+        try: page.wait_for_function("() => { const p = document.querySelector('iframe.shpn-peek.ok'); return !!(p && p.contentDocument && p.contentDocument.querySelector('.hfeat .fs')); }", timeout=40000)
+        except Exception: return "%s: the Dashboard never loaded behind the home screen" % app
+        page.wait_for_timeout(600)
+        b = page.evaluate("""() => { const d = document.querySelector('iframe.shpn-peek').contentDocument, f = d.querySelector('.hfeat'), on = d.querySelector('.hfeat .fs.on');
+          return [f.classList.contains('paused'), on ? on.dataset.j : null]; }""")
+        if not b[0] or b[1] != '0': return "%s: the Dashboard behind the app does not wait on its first banner (paused %s, banner %s), so the picture changes on landing" % (app, b[0], b[1])
+        held = []; page.route('**/index.html?pick*', lambda r: held.append(r))   # (the real Dashboard takes its time, like on a slow connection)
+        page.evaluate("""() => { const W = innerWidth, H = innerHeight, t = document.getElementById('stage') || document.body;
+          const ev = (n, d) => { const e = new Event(n, { bubbles: true, cancelable: true }); e.touches = d ? [{ clientX: W / 2 - d, clientY: H / 2 }, { clientX: W / 2 + d, clientY: H / 2 }] : []; t.dispatchEvent(e); };
+          window.__gEnd = () => ev('touchend', 0); ev('touchstart', 200); for (let d = 190; d >= 90; d -= 20) ev('touchmove', d); }""")
+        page.wait_for_timeout(250)
+        bars = page.evaluate("""() => { const o = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).opacity : '1'; }, d = document.querySelector('iframe.shpn-peek').contentDocument;
+          return [o('.shpn-rail'), o('.shpn-rtg'), [...d.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-rmn')].filter(e => getComputedStyle(e).visibility !== 'hidden').length]; }""")
+        page.evaluate("() => __gEnd()")
+        if bars[0] != '1' or bars[1] != '1': page.unroute('**/index.html?pick*'); return "%s: the side bar fades during the pinch (opacity %s / %s): it must stay solid and still" % (app, bars[0], bars[1])
+        if bars[2]: page.unroute('**/index.html?pick*'); return "%s: the Dashboard behind the app draws its own side bar (%d pieces): two bars show through each other" % (app, bars[2])
+        if not page.evaluate("() => document.documentElement.classList.contains('shpn-going')"): page.unroute('**/index.html?pick*'); return "%s: a pinch in on the home screen did not start the way back to the Dashboard" % app
+        page.wait_for_timeout(1100)
+        r = page.evaluate("() => { const p = document.querySelector('iframe.shpn-peek'); return p ? getComputedStyle(p).visibility + '/' + p.classList.contains('ok') : 'gone'; }")
+        card = page.evaluate("() => { const s = document.getElementById('stage'); return s ? +getComputedStyle(s).opacity : 0; }")
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the real Dashboard without ?art would sign this test out)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute('**/index.html?pick*')
+        if r != 'visible/true': return "%s: after letting go of the pinch the Dashboard behind the app is %s while the real one loads: the screen blinks black" % (app, r)
+        if card > .05: return "%s: after letting go of the pinch the shrunken app card stays on the Dashboard (opacity %s) and then vanishes at once: it must fade away into it" % (app, card)
+    return None
+
+
+
+@guard('ipad ipad-portrait')
+def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
+    """Ethan, Dec 17 2026: "when you open Fast Pitch and Fast Recruit from Dashboard, the master nav bar fades away and comes back. I
+    want it to stay stationary on the screen". A tap on a Dashboard app tile faded the whole page out, side bar included, before the
+    app loaded. Only the page under the bar may fade: the bar stays solid, with the app's button lit, until the app takes over.
+    The same evening: "the counter stays on page when I go from fast pitch or fast recruit to dashboard, but fades and reappears when
+    I go from dashboard to one of the apps": the small Door counter stays solid too, and its note for the app's first frame is written."""
+    for app in ('pitch', 'recruit'):
+        page.goto(sweep.BASE + 'index.html?pick&art', wait_until='load'); page.wait_for_timeout(3000)
+        if not page.evaluate("() => !!document.querySelector('body > .shpn-rail')"): return 'the Dashboard has no side bar on this iPad'
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); sessionStorage.removeItem('shpc_dpillc'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)   # (the small Door counter tile is out)
+        if not page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return !!(p && p.classList.contains('in')); }"): return 'no small Door counter tile on the Dashboard'
+        held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
+        page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app)
+        page.wait_for_timeout(900)
+        r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
+          const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
+          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? (m.style.opacity === '0' || document.body.style.opacity === '0' ? 0 : 1) : -1,   /* (asked to fade: a slow machine can freeze the page mid-fade once the app starts loading) */ !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
+        page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the app itself is not what this checks)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute(pat)
+        if not held: return 'a tap on the %s tile did not open the app' % app
+        if r[0] != 1 or r[1] != 1 or r[2] != 1: return 'opening %s from the Dashboard fades the side bar (bar %s, hide button %s, menu button %s): it must stay solid' % (app, r[0], r[1], r[2])
+        if r[3] > .05: return 'opening %s from the Dashboard no longer fades the page under the side bar (%s)' % (app, r[3])
+        if not r[4]: return "opening %s from the Dashboard does not light the app's side bar button before it loads" % app
+        if r[5] != 1: return 'opening %s from the Dashboard fades the small Door counter (%s): it must stay on screen like the side bar' % (app, r[5])
+        if not r[6]: return 'opening %s from the Dashboard leaves no note of the small Door counter for the app to draw from its first frame' % app
+    return None
+
+
+@guard('ipad ipad-portrait')
 def ipad_app_sizes_from_the_settled_window(page):
     """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
     old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home

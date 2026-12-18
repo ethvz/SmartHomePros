@@ -2594,10 +2594,10 @@
       if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
         if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }
         if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
-      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
       var gg = g; void el.offsetWidth;
       requestAnimationFrame(function () { put(.72, true);
-        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
           try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
           noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
       return true;
@@ -2608,14 +2608,21 @@
     if (touch) setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
-      else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
+      else if (!leaving) { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */   /* (not while leaving for the Dashboard: it is what shows behind the shrinking app until the real one takes over. Dec 17: it was dropped here a moment after letting go, so the screen blinked black) */
     }, 300);
     if (touch) addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
     if (touch) ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
-    var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
+    /* iPads: the side bar is the same bar in every app, so it stays exactly where it is, solid, all through the pinch (Ethan, Dec 17 2026:
+       "two master nav bars and it makes it blink": it used to fade away over the Dashboard copy's own bar). Phones: the corner goes, the Dashboard has none. */
+    var chrome = function () { return H.classList.contains('shpn-hasrail') ? [] : [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };
+    /* Fast Pitch's start-up fade (bootIn, kept at its end forever) outranks an opacity set here, so its card never dimmed under the
+       fingers and sat on the Dashboard at full strength after letting go, then vanished at once (Dec 17 2026). Long finished: let it go. */
+    function noBoot(el) { try { if (getComputedStyle(el).animationName === 'bootIn') el.style.animation = 'none'; } catch (x) {} }
+    function lightHome() { try { var r = document.querySelector('.shpn-rail'), hm = r && r.querySelector('.shpn-rhome'); if (!hm) return;   /* on the way to the Dashboard: its button lights now, as after a tap on it */
+      [].forEach.call(r.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); hm.classList.add('shpn-ron'); H.classList.add('shpn-noback'); } catch (x) {} }
     var put = function (c, anim, v) {
       var el = g.el, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
       var k = g.k || (g.k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1));   /* the app's own fit scale: measured once, never mid-pinch */
@@ -2651,7 +2658,7 @@
       if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
         if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }   /* not loaded yet: the Dashboard sign */
         if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
-      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
     }, { capture: true, passive: false });
     addEventListener('touchmove', function (e) {
       if (!g) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -2663,7 +2670,7 @@
       if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
       var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
-        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
         try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
         setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
@@ -2832,7 +2839,8 @@
     if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
   })();
 
-  window.SHPNav = { fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  window.SHPNav = { keepPill: function () { try { if (pill) pillCache(); } catch (e) {} },   /* (the Dashboard's app tiles, on a tap: the minimized Door counter's note for the next page, as leave() does) */
+    fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },

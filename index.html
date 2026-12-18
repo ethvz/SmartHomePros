@@ -16,7 +16,7 @@ html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announc
 html.shp-embed,html.shp-embed body{background:transparent!important}
 html.shp-embed body>:is(.pz-site,.pz-in,.bg,.app,.rbar,#lyBtn,#shpcDock,#shpcTab,#shpcScr,.upd,.shpn-rail,.shpn-rtg,.shpn-corner){display:none!important}
 html.shp-embed .gmenu [data-m="rearrange"]{display:none!important}
-html.shp-peek,html.shp-peek *{pointer-events:none!important}html.shp-peek :is(.upd,.toast,.pz-sh){display:none!important}html.shp-peek *{animation-iteration-count:1!important}</style>
+html.shp-peek,html.shp-peek *{pointer-events:none!important}html.shp-peek :is(.upd,.toast,.pz-sh){display:none!important}html.shp-peek *{animation-iteration-count:1!important}html.shp-peek :is(.shpn-rail,.shpn-rtg,.shpn-rmn,.shpn-rlg){visibility:hidden!important}/* (behind an app during a pinch: the app's own side bar is the one on screen, so this copy draws none. Two bars showed through each other, Dec 17 2026) */</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
@@ -2218,7 +2218,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 /* more room between the Smart Home Pros logo and the story circles */
 .brand .t { margin-right: clamp(14px, 2.2vw, 26px); }
 </style>
-<link rel="stylesheet" href="nav/shpnav.css?v=bae69cdb">
+<link rel="stylesheet" href="nav/shpnav.css?v=4aee9e1f">
 <link rel="stylesheet" href="connect/poc/shp-poc.css?v=43">
 </head>
 <body>
@@ -2466,9 +2466,17 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       if (busy) return; busy = true;
       var app = card.dataset.app; try { localStorage.setItem('shpc_last', app); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (e) {}   // the app assembles its first screen on arrival (nav/shpnav.js)
       /* no zoom into the card: the SHP page just fades out and the app assembles its first screen (nav/shpnav.js) */
-      document.body.style.transition = 'opacity .16s ease-out'; document.body.style.opacity = '0';
+      /* (the side bar is the same bar in the app: it stays solid and still while the page under it fades, and already looks like the app's,
+         its button lit, like after a tap on the bar. Ethan, Dec 17 2026: "the master nav bar fades away and comes back. I want it to stay stationary") */
+      var BAR = /(^|\s)shpn-(rail|rtg|rmn|rlg|dpill|dpre)(\s|$)/,   /* (and the minimized Door counter: it stays on screen through app switches) */
+         fade = [].filter.call(document.body.children, function (c) { return !BAR.test(c.className || '') && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName); });
+      fade.forEach(function (c) { c.style.transition = 'opacity .16s ease-out'; c.style.opacity = '0'; });
+      try { if (window.SHPNav && SHPNav.keepPill) SHPNav.keepPill(); } catch (e) {}
+      var rl = document.querySelector('body > .shpn-rail'), rb = rl && rl.querySelector('[data-ra="' + app + '"]'), lit = rl ? [].slice.call(rl.querySelectorAll('.shpn-ron')) : [];
+      if (rb) { lit.forEach(function (x) { x.classList.remove('shpn-ron'); }); rb.classList.add('shpn-ron'); }
       setTimeout(function () { location.href = app + '/index.html' + (app === 'recruit' ? '#recruiting-home' : ''); }, 170);   /* (an app always opens on its home page) */
-      addEventListener('pageshow', function (e) { if (e.persisted) { document.body.style.opacity = ''; busy = false; } }, { once: true });   // back from the app: visible again
+      addEventListener('pageshow', function (e) { if (e.persisted) { fade.forEach(function (c) { c.style.transition = c.style.opacity = ''; });
+        if (rb) { rb.classList.remove('shpn-ron'); lit.forEach(function (x) { x.classList.add('shpn-ron'); }); } busy = false; } }, { once: true });   // back from the app: visible again
     });
   });
   /* settings sheet */
@@ -2834,8 +2842,8 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
     $$('button', fdots).forEach(function (d, i) { var on = i === fcur, bb = $('b', d); d.classList.toggle('on', on); d.setAttribute('aria-selected', String(on)); if (on) { bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; } });
     fPause();
   }
-  var fHeld = false, fSeen = true;
-  function fPause() { var sv = $('.story'); feat.classList.toggle('paused', fHeld || !fSeen || document.hidden || !!(fRM && fRM.matches) || !!(sv && sv.classList.contains('on'))); }
+  var fHeld = false, fSeen = true, fPeek = /[?&]peek\b/.test(location.search);   /* (the copy behind an app during a pinch stays on the first banner: the Dashboard you land on starts there too) */
+  function fPause() { var sv = $('.story'); feat.classList.toggle('paused', fPeek || fHeld || !fSeen || document.hidden || !!(fRM && fRM.matches) || !!(sv && sv.classList.contains('on'))); }
   fdots.addEventListener('animationend', function (e) { if (e.target.tagName === 'B' && e.target.closest('.on')) fShow(fcur + 1, 1); });
   fdots.addEventListener('click', function (e) { var d = e.target.closest('[data-j]'); if (d) fShow(+d.dataset.j, +d.dataset.j > fcur ? 1 : -1); });
   fsl.addEventListener('click', function (e) { var b = e.target.closest('.fs'); if (!b || fDrag) { fDrag = false; return; } openStory(FE, +b.dataset.j, b); fPause(); });
@@ -3698,7 +3706,7 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
 <script src="connect/resources.js?v=6" defer></script>
 <!-- shared navigation (corner logo + menu with the app selector): same in all three apps -->
 <script src="nav/ver.js" defer></script>
-<script src="nav/shpnav.js?v=bae69cdb" data-app="home" defer></script>
+<script src="nav/shpnav.js?v=4aee9e1f" data-app="home" defer></script>
 <!-- editor dock (Edit layout + Screens), shared with Fast Pitch and Fast Recruit. It follows #lyBtn: shown only to people
      who can edit the claude.ai artifact; here Edit layout opens Edit home screen. Starts tucked away as a pull tab. -->
 <script>
