@@ -135,6 +135,8 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmHub iframe{position:absolute;inset:0;width:1280px;height:750px;border:0;background:#000;display:block}
 #dmHub.pip{z-index:10}
 #dmHub.pip iframe{border-radius:44px;box-shadow:0 0 0 10px #0c0d0d,0 0 0 13px #d9dbd8,0 40px 90px rgba(0,0,0,.6)}
+#dmHub > i{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,46px);font:600 44px/1 "Vivint Sans",-apple-system,sans-serif;font-style:normal;color:rgba(255,255,255,.75);letter-spacing:.06em;white-space:nowrap}
+#dmHub.pip > i{display:block}
 /* Vivint App emulator: one iframe, docked on the 3D phone's glass on the island (homography) or floating as picture-in-picture */
 #dmApp{position:fixed;left:0;top:0;width:440px;height:956px;transform-origin:0 0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s;border-radius:55px;overflow:hidden}
 #dmApp.vis{opacity:1}
@@ -228,13 +230,6 @@ const css = document.createElement('style'); css.id = 'demoCss'; css.textContent
 #dmCap.alarm .st i.cur{box-shadow:inset 0 0 0 2px #ff3b30}
 #dmShieldRun{position:fixed;inset:0;z-index:9}
 /* the corner copy of the Smart Hub screen: the hub's own screen never leaves its glass; this duplicate shows what it shows */
-#dmHubM{position:fixed;left:0;top:0;width:1280px;height:750px;transform-origin:0 0;z-index:10;pointer-events:none;opacity:0;transition:opacity .45s}
-#dmHubM.vis{opacity:1}
-/* the copy's page is laid out at the size it is shown (--ms, about a quarter: MIR.fit zooms the page inside) and the frame is scaled back up to fill
-   this 1280 x 750 box: Safari draws every layer of a page at the page's own size, so a full-size page shown small cost full-size memory */
-#dmHubM iframe{position:absolute;left:0;top:0;width:calc(1280px*var(--ms,1));height:calc(750px*var(--ms,1));transform:scale(calc(1/var(--ms,1)));transform-origin:0 0;border:0;background:#000;display:block;border-radius:calc(44px*var(--ms,1));
-  box-shadow:0 0 0 calc(10px*var(--ms,1)) #0c0d0d,0 0 0 calc(13px*var(--ms,1)) #d9dbd8,0 calc(40px*var(--ms,1)) calc(90px*var(--ms,1)) rgba(0,0,0,.6)}
-#dmHubM i{position:absolute;left:50%;top:100%;transform:translate(-50%,46px);font:600 44px/1 "Vivint Sans",-apple-system,sans-serif;font-style:normal;color:rgba(255,255,255,.75);letter-spacing:.06em;white-space:nowrap}
 /* Vivint monitoring speaking through the hub (two-way voice) */
 #dmVoice{position:fixed;z-index:11;left:50%;top:calc(env(safe-area-inset-top,0px) + 22px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:30px;max-width:min(620px,calc(100vw - 24px));transition:opacity .4s,transform .5s var(--ease)}
 .emb #dmVoice{top:max(26px,var(--ft,0px))}
@@ -339,8 +334,7 @@ const SCN = [['stay','Arm Stay','Someone is home', IC.shield, '#ff9a3c'], ['away
   ['deter','Smart Deter · Driveway','Outdoor Camera Pro + Spotlight Pro light up a prowler', IC.person, '#ff3b30'], ['deterBack','Smart Deter · Backyard','Outdoor Camera Pro warns off a trespasser', IC.person, '#ff3b30']];
 const scenesEl = el('div', { id:'dmScenes', class:'glass off' }, '<h3>Automations</h3>' + SCN.map(([k, t, s, i, c]) =>
   `<button class="dmSc${/^deter|smoke/.test(k) ? ' wide' : ''}" data-sc="${k}" style="--c:${c}"><i>${i}</i><span>${t}<small>${s}</small></span></button>`).join(''));
-const hubEl = el('div', { id:'dmHub' });
-const mirEl = el('div', { id:'dmHubM', 'aria-hidden':'true' }, '<i>Smart Hub</i>');
+const hubEl = el('div', { id:'dmHub' }, '<i aria-hidden="true">Smart Hub</i>');
 const voiceEl = el('div', { id:'dmVoice', class:'glass off' }, `<div class="av">${IC.head}</div><div><small>Vivint monitoring · through the Smart Hub</small><b></b></div><div class="vb"><i></i><i></i><i></i><i></i><i></i></div>`);
 const callEl = el('div', { id:'dmCall', class:'off', 'aria-hidden':'true' }, `<div class="ph"><div class="lg">V</div><small>Your phone</small><b>Vivint Monitoring</b><em>incoming call…</em></div><div class="bt"><span class="no">${IC.call}</span><span class="ok">${IC.call}</span></div>`);
 const alarmB = el('button', { id:'dmAlarmB', class:'glass', hidden:'' }, IC.siren + '<span>Trigger alarm</span>');
@@ -632,44 +626,28 @@ function dockStep(){ if(!EMU.docked) return; const m = dockMatrix(), hub = P('hu
   if(off){ if(hubEl.classList.contains('vis')) cut(hubEl); return; }
   if(!hubEl.classList.contains('vis')) hubEl.classList.add('vis');
   if(MODE.kind !== 'panel' && !MODE.run){ const r = hubEl.getBoundingClientRect(), b = P('hub').model.localToWorld(V(0, -.085, .02)).project(camera), by = (1 - b.y)/2*innerHeight; tryEl.style.transform = `translate3d(${(r.left + r.right)/2 - tryEl.offsetWidth/2}px,${by + 10}px,0)`; } }
-function showDock(on){ if(on){ emu(); clearTimeout(hubEl._pt); EMU.fade = 0; EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; OCH.ok = 0; OCH.last = null; PRE.add(dockStep); kick(); }
+function showDock(on){ if(MIR.on && on) MIR.show(false); if(MIR.out){ MIR.dockAfter = !!on; if(on) return; }   // still fading out of the corner: it goes back on the glass when that is done
+  if(on){ emu(); clearTimeout(hubEl._pt); EMU.fade = 0; EMU.docked = true; hubEl.classList.remove('pip'); hubEl.style.transition = ''; OCH.ok = 0; OCH.last = null; PRE.add(dockStep); kick(); }
   else { hubEl.classList.remove('vis', 'live'); tryEl.classList.remove('vis'); if(EMU.docked && PRE.has(dockStep)) EMU.fade = performance.now() + 480; else PRE.delete(dockStep); } }
 /* to the corner: the screen never slides off its device. It stays on the glass while the camera leaves, and once the camera lands
    on the device that acts it fades out there and fades back in as the corner picture-in-picture (pipLand, called by fly). */
-/* the hub's screen never leaves the hub: it stays on the 3D glass (live) and the corner shows a DUPLICATE of it (MIR), a second frame
-   holding a copy of the live screen's DOM, refreshed whenever the live screen changes */
-const MIR = { f:null, doc:null, mo:null, want:false, t:0, raf:0,
-  build(){ if(this.doc) return true; if(!EMU.doc || !EMU.doc.body) return false;
-    const f = document.createElement('iframe'); f.tabIndex = -1; f.title = ''; mirEl.insertBefore(f, mirEl.firstChild); this.f = f;
-    const root = EMU.doc.documentElement.cloneNode(true); root.querySelectorAll('script,iframe').forEach(n => n.remove());
-    const d = f.contentDocument; d.open(); d.write('<!doctype html>' + root.outerHTML.replace(/<head([^>]*)>/i, `<head$1><base href="${EMU.doc.URL}">`)); d.close(); this.doc = d; return true; },
-  /* (Dec 17: "press Scenes, the screen goes white, the app closes", iPhone and iPad) the copy used to throw its whole page away and
-     build a new one on every change of the live screen, up to five times a second for a whole automation: Safari kept every dropped
-     page's pictures and layers and ran out of memory (about 500 MB in 40 s at iPad size). Now the copy is brought up to date in place:
-     only what differs from the live screen is touched, and a part is rebuilt only where its structure really changed. */
-  kids(n){ const o = []; for(let c = n.firstChild; c; c = c.nextSibling) if(!(c.nodeType === 1 && (c.nodeName === 'SCRIPT' || c.nodeName === 'IFRAME'))) o.push(c); return o; },
-  fresh(n){ const c = this.doc.importNode(n, true); if(c.nodeType === 1) c.querySelectorAll('script,iframe').forEach(x => x.remove()); return c; },
-  sync(s, d){ this.n++;
-    if(s.nodeType !== 1){ if(d.data !== s.data) d.data = s.data; return; }
-    const sa = s.attributes, da = d.attributes;
-    for(let i = da.length - 1; i >= 0; i--) if(!s.hasAttribute(da[i].name)) d.removeAttribute(da[i].name);
-    for(let i = 0; i < sa.length; i++) if(d.getAttribute(sa[i].name) !== sa[i].value) d.setAttribute(sa[i].name, sa[i].value);
-    const sk = this.kids(s), dk = this.kids(d); let same = sk.length === dk.length;
-    for(let i = 0; same && i < sk.length; i++) same = sk[i].nodeType === dk[i].nodeType && sk[i].nodeName === dk[i].nodeName;
-    if(same){ for(let i = 0; i < sk.length; i++) this.sync(sk[i], dk[i]); return; }
-    this.made++; d.replaceChildren(...sk.map(c => this.fresh(c))); },
-  n:0, made:0, s:1,
-  fit(){ const s = +pipScale().toFixed(4); if(s === this.s) return; this.s = s; mirEl.style.setProperty('--ms', s); if(this.doc && this.doc.documentElement) this.doc.documentElement.style.zoom = s; },
-  copy(){ this.raf = 0; const d = this.doc, src = EMU.doc; if(!d || !src || !d.documentElement) return; this.t = performance.now();
-    try { const sc = []; src.body.querySelectorAll('[id]').forEach(e => { if(e.scrollLeft || e.scrollTop) sc.push([e.id, e.scrollLeft, e.scrollTop]); });
-      d.documentElement.className = src.documentElement.className; const st = (src.documentElement.getAttribute('style') || '') + ';zoom:' + this.s; if(d.documentElement.getAttribute('style') !== st) d.documentElement.setAttribute('style', st);
-      if(d.body) this.sync(src.body, d.body); else d.documentElement.appendChild(this.fresh(src.body));
-      for(const [id, l, t] of sc){ const e = d.getElementById(id); if(e){ e.scrollLeft = l; e.scrollTop = t; } } } catch(e){ console.warn('hub copy', e); } },
-  sched(){ if(this.raf || !this.want) return; const dt = performance.now() - this.t; this.raf = dt > 200 ? requestAnimationFrame(() => this.copy()) : setTimeout(() => { this.raf = 0; this.sched(); }, 200 - dt); },
-  show(on){ this.want = !!on;
-    if(on){ if(!this.build()) return; this.fit(); this.copy(); mirEl.style.transform = pipMatrix(); mirEl.classList.add('vis');
-      if(!this.mo){ this.mo = new MutationObserver(() => this.sched()); this.mo.observe(EMU.doc.documentElement, { subtree:true, childList:true, attributes:true, characterData:true }); } }
-    else { mirEl.classList.remove('vis'); if(this.mo){ this.mo.disconnect(); this.mo = null; } } } };
+/* (Dec 17, Ethan: "press Scenes, the screen goes white, the app closes", iPhone and iPad; he chose one hub screen over a copy.) The
+   corner used to show a DUPLICATE of the hub's screen: a second frame holding a copy of the live screen's page. Two pages of the
+   Smart Hub on top of the house was more memory than iPhones and iPads had. Now there is ONE hub screen. While an automation plays
+   away from the hub it is this same frame that sits in the corner (MIR.show(true)); the hub on the wall then shows its drawn screen
+   (the 3D glass, see the hub's own texture above). MIR.show(false) fades it out of the corner and puts it back on the glass. */
+const MIR = { on:false, out:false, dockAfter:true, t:0,
+  vis(v){ hubEl.classList.toggle('vis', !!v); },
+  show(on){
+    if(on){ if(!EMU.doc) return; clearTimeout(this.t); this.t = 0; this.out = false;
+      if(this.on){ hubEl.style.transform = pipMatrix(); return; }
+      this.on = true; EMU.fade = 0; EMU.docked = false; PRE.delete(dockStep); EMU.mx = ''; tryEl.classList.remove('vis'); hubEl.classList.remove('live');
+      cut(hubEl); snapPip(hubEl, pipMatrix(), v => this.vis(v)); kick(); return; }
+    if(!this.on) return; this.on = false; this.dockAfter = true;
+    if(SKIP.on || !hubEl.classList.contains('vis')) return this.done();
+    this.vis(false); this.out = true; clearTimeout(this.t); this.t = setTimeout(() => this.done(), 460); },   // fades out in the corner first, so it never slides across the screen
+  done(){ clearTimeout(this.t); this.t = 0; this.out = false; cut(hubEl); const tr = hubEl.style.transition; hubEl.style.transition = 'none'; hubEl.classList.remove('pip'); hubEl.style.transform = ''; void hubEl.offsetWidth; hubEl.style.transition = tr;
+    EMU.mx = ''; EMU.docked = true; if(this.dockAfter) showDock(true); } };
 async function toPip(){ hubEl.classList.remove('live'); if(MODE.viaApp) return; MIR.show(true); }
 function snapPip(el, mx, vis){ clearTimeout(el._pt); el.style.transition = 'none'; el.style.transform = mx; el.classList.add('pip'); void el.offsetWidth; el.style.transition = ''; vis(true); }
 function fadePip(el, mx, stop, vis){ stop(); clearTimeout(el._pt);
@@ -684,7 +662,7 @@ function pipCancel(el, S){ clearTimeout(el._pt); if(S.pipWant){ S.pipWant = fals
 function finale(){ const b = MODE.back; if(b && (b.kind || b.focus)) return wait(.4); MIR.show(false);   // the run is over: the corner copy goes, the hub keeps its own screen
   return fly(SH.home()); }
 /* to the hub: the live screen is on its glass, so the corner copy steps aside while we look at the real thing */
-async function atHub(pose){ if(EMU.S) showDock(true); const f = fly(pose || SH.hub()); await wait(.5); MIR.show(false); await f; if(!SKIP.on) await wait(.2); }
+async function atHub(pose){ MIR.show(false); if(EMU.S) showDock(true); const f = fly(pose || SH.hub()); await f; if(!SKIP.on) await wait(.2); }
 async function offHub(){ if(MODE.viaApp){ if(!SKIP.on) await wait(.3); return; }   // the app is already the floating screen
   if(EMU.S) MIR.show(true); }
 async function toDock(){ MIR.show(false); showDock(true); kick(); }
@@ -938,7 +916,7 @@ function sequence(name, body, { withHub = true } = {}){ queue = queue.then(async
 function failed(){ if(M.alarm || redEl.classList.contains('on')){ SMOKE.off(); M.alarm = false; M.arm = 'dis'; try { HUBDO.clearAlarm(); } catch(e){} } M.door = 0;
   if(DT.auto){ DT.auto = false; setDeter(DCAM, false); } }
 function bail(){ SKIP.on = false; $('#dmFast').classList.remove('on'); setSpeed(1); MODE.run = null; MODE.viaApp = false; MODE.lockCam = false; MODE.kind = null; capEl.classList.add('off'); runShield.hidden = true; padEl.hidden = true; doneB.hidden = true;
-  hubEl.classList.remove('live'); appEl.classList.remove('live'); controls.enabled = true; document.body.classList.remove('dmMode'); hudOn(); try { T.overview(); } catch(e){} }
+  MIR.show(false); hubEl.classList.remove('live'); appEl.classList.remove('live'); controls.enabled = true; document.body.classList.remove('dmMode'); hudOn(); try { T.overview(); } catch(e){} }
 /* make every device match the model in one go (after a skip) */
 function settle(){ GAR.place(M.garage = M.garageOpen ? 1 : 0); GAR.leds(0); const t = parts('lock').turn; if(t) t.rotation.z = M.locked ? 0 : -Math.PI/2;
   LAMP.apply(M.lamp ? 1 : 0);
@@ -1381,7 +1359,7 @@ function hudOn(){ alarmB.hidden = MODE.kind !== 'panel'; $('#dmHubB').classList.
 addEventListener('keydown', e => { if(e.key === 'Escape'){ if(MODE.run) skip(); else if(MODE.kind) leaveMode(); } });
 addEventListener('resize', () => { if((MODE.kind === 'panel' || MODE.kind === 'app') && !MODE.run){ const p = MODE.kind === 'app' ? appPose() : panelPose(); camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); kick(); }
   if(appEl.classList.contains('pip')) appEl.style.transform = appPip();
-  if(mirEl.classList.contains('vis')){ MIR.fit(); mirEl.style.transform = pipMatrix(); } });
+  if(MIR.on) hubEl.style.transform = pipMatrix(); });
 
 /* ------------------------------------------------------------------ boot */
 DOOR.init(); GAR.init(); TH.paint(); paintArm(); syncAct();

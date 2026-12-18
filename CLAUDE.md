@@ -108,7 +108,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   `recruit/src/index.src.html` (with `recruit/src/STATE.md`, `crash-log.md`, `bake.py`): edit that, never `recruit/index.html`, then run
   `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
-  The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
+  The old ethvz/Fast-Recruit repo is retired (moved here 2026-12-02); nothing here reads from it any more.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
   the left edge. Top: hide/show (the side-panel icon, fixed in the bar's top spot `.shpn-rsp`), back (only when there is somewhere to go back to: the exact last place, see
   below), then the download ring (one ring for the whole app, the same in every app: both apps' offline copies; `SHPDl` in shpnav.js is the one
@@ -273,7 +273,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
   `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).
 
-The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies.
+The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies. Keep those
+repos (archived is fine) so old bookmarks and Home Screen icons still land here; nothing in this repo reads from them (link previews use
+this site's own og.jpg).
 
 ## Testing
 

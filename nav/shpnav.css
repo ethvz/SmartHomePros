@@ -256,6 +256,57 @@ html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; fle
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: var(--m-tilep); }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: calc(16 * var(--mu)); height: calc(16 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- the Dashboard menu (Ethan 2026-12-18): each kind of button has its own look ----------
+   search = a field at the top; apps = app icons in their colour; Tools = tiles with an icon chip (above); other places = plain rows;
+   Settings = a quiet chip on the bottom line beside the version, no title. Never a fill and a border together. */
+.shpn-mbody { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0; }
+.shpn-sb { flex: none; display: flex; align-items: center; gap: calc(10 * var(--mu)); height: calc(46 * var(--mu)); margin: 0 0 calc(4 * var(--mu)); padding: 0 calc(16 * var(--mu)) 0 calc(14 * var(--mu));
+  border: 0; border-radius: calc(23 * var(--mu)); background: var(--m-tile); color: var(--m-tx3); cursor: text; text-align: left; -webkit-tap-highlight-color: transparent;
+  font: 500 calc(16 * var(--mu))/1 var(--m-f); letter-spacing: -.01em; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+.shpn-sb svg { flex: none; width: calc(19 * var(--mu)); height: calc(19 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.shpn-sb:active, .shpn-sb.pressed { transform: scale(.98); background: var(--m-tilep); }
+/* apps: an icon tile over its name, like a Home Screen app */
+.shpn-ag { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8 * var(--mu)); }
+.shpn-ap { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(7 * var(--mu)); min-width: 0; padding: calc(4 * var(--mu)) 0; margin: 0; border: 0; background: none;
+  color: var(--m-tx); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out; }
+.shpn-ap i { display: grid; place-items: center; width: calc(58 * var(--mu)); height: calc(58 * var(--mu)); border-radius: calc(17 * var(--mu)); background: rgba(var(--ac), .14); color: rgb(var(--ac)); }
+.shpn-ap i svg { width: calc(26 * var(--mu)); height: calc(26 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-ap i svg .f { fill: currentColor; stroke: none; }
+.shpn-ap span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 calc(12.5 * var(--mu))/1.1 var(--m-f); color: var(--m-tx2); }
+.shpn-ap .shpn-ext { position: absolute; top: calc(6 * var(--mu)); right: calc(50% - 27 * var(--mu)); width: calc(9 * var(--mu)); height: calc(9 * var(--mu)); fill: none; stroke: rgb(var(--ac)); stroke-width: 2.4; opacity: .7; }
+.shpn-ap:active, .shpn-ap.pressed { transform: scale(.94); }
+.shpn-ap.busy i svg { animation: shpnPulse .7s ease-in-out infinite alternate; }
+html.lt .shpn-ap i { background: rgba(var(--ac), .2); }
+/* other places: plain rows, two across (like Fast Pitch's More) */
+.shpn-sg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--mu)) calc(8 * var(--mu)); }
+.shpn-s { min-width: 0; min-height: calc(42 * var(--mu)); display: flex; align-items: center; gap: calc(11 * var(--mu)); padding: 0 calc(10 * var(--mu)); margin: 0; border: 0; border-radius: calc(12 * var(--mu));
+  background: transparent; color: var(--m-tx2); text-align: left; cursor: pointer; font: 500 calc(14.5 * var(--mu))/1.15 var(--m-f); letter-spacing: -.005em; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease; }
+.shpn-s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.shpn-s svg { flex: none; width: calc(18 * var(--mu)); height: calc(18 * var(--mu)); fill: none; stroke: var(--m-tx3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-s:active, .shpn-s.pressed { transform: scale(.98); background: var(--m-tile); }
+/* the bottom line: Settings and the version */
+.shpn-ft { flex: none; display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--mu)); margin-top: auto; padding-top: calc(16 * var(--mu)); }
+.shpn-set { display: inline-flex; align-items: center; gap: calc(8 * var(--mu)); height: calc(38 * var(--mu)); padding: 0 calc(15 * var(--mu)) 0 calc(11 * var(--mu)); margin: 0; border: 0; border-radius: calc(19 * var(--mu));
+  background: var(--m-tile); color: var(--m-tx2); cursor: pointer; font: 500 calc(13.5 * var(--mu))/1 var(--m-f); -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+.shpn-set svg { width: calc(17 * var(--mu)); height: calc(17 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.shpn-set:active, .shpn-set.pressed { transform: scale(.95); background: var(--m-tilep); }
+.shpn-ft .shpn-ver { margin: 0; }
+/* phones held sideways (no labels): everything a little smaller, each group on one line, so the whole menu shows at once */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shpn-mbody { gap: calc(8 * var(--mu)); }
+  .shpn-sb { height: calc(40 * var(--mu)); margin: 0; }
+  .shpn-ap { flex-direction: row; justify-content: flex-start; gap: calc(9 * var(--mu)); padding: 0; }
+  .shpn-ap i { width: calc(38 * var(--mu)); height: calc(38 * var(--mu)); border-radius: calc(12 * var(--mu)); }
+  .shpn-ap i svg { width: calc(20 * var(--mu)); height: calc(20 * var(--mu)); }
+  .shpn-ap span { font-size: calc(14 * var(--mu)); color: var(--m-tx); }
+  .shpn-ap .shpn-ext { top: calc(2 * var(--mu)); left: calc(30 * var(--mu)); right: auto; }
+  .shpn-mbody .shpn-g, .shpn-sg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shpn-s { min-height: calc(36 * var(--mu)); }
+  .shpn-ft { padding-top: calc(4 * var(--mu)); }
+}
+
 /* ---------- the app version (nav/ver.js): one small quiet line at the very bottom of every menu, under everything else ---------- */
 .shpn-ver { flex: none; display: block; margin: calc(10 * var(--mu, 1px)) 0 0; padding: 0 2px; font: 500 calc(11 * var(--mu, 1px))/1.2 var(--m-f, 'Vivint Sans', Helvetica, Arial, sans-serif);
   letter-spacing: .02em; color: var(--m-tx3, rgba(235, 235, 245, .46)); opacity: .8; -webkit-user-select: none; user-select: none; }
@@ -983,6 +1034,18 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.in { opacity: 1; scale: 1; }
 .shpn-dpill.mo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 28, 30, .9); }   /* (while it morphs out of the open counter: no blur to redraw each frame) */
 .shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
+/* switching apps: the tile (or its edge tab) is the same thing on both pages, so the blend between them keeps it exactly in place (nav/shpnav.js
+   pillCache, the pages' shpdp head script); over the app's black first frame while it assembles, never under it (Ethan, Dec 17 2026) */
+.shpn-dpill.in:not(.off) { view-transition-name: shpn-dp; }
+::view-transition-group(shpn-dp) { animation-duration: .24s; }
+.shpn-dpill.shpn-dpre { pointer-events: none; }
+html.shpn-asm0 .shpn-dpill, body:has(> .shpn-asmc) > .shpn-dpill { z-index: 99990; }
+/* ... and the full counter (nav/shpnav.js dcLeave / dcArrive): its picture holds over the next page until that page's own card has settled
+   (at most 2.4 s), on the same dim backdrop, drawn by the page itself meanwhile (.shpn-dcdim, under the counter's frame) */
+::view-transition-group(shpn-dc) { animation-duration: 2.4s; }
+::view-transition-old(shpn-dc) { animation: shpnDcHold 2.4s linear both; }
+@keyframes shpnDcHold { from, to { opacity: 1; } }
+.shpn-dcdim { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx, 0px); z-index: 99988; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); pointer-events: none; }
 .shpn-dpill.drag { scale: 1.04; box-shadow: 0 1.375em 2.75em rgba(0, 0, 0, .55); }
 .shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the top row: the handle (top left, six dots on their side), then open the full counter, − (tuck into the right edge) and X (right) */

@@ -439,8 +439,24 @@
           if (!again && r.status === 401 && /jwt expired/i.test(t)) { var s = get('sb', null); return s && s.at !== sent ? SB.rest(path, opt, 2) : SB.rest(path, opt, true); }
           throw err(SB.msg(j, r.status));
         }
+        if (opt.count) { var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return { body: j, n: m ? +m[1] : -1 }; }
         return j; }); });
     },
+    /* a list kept on this device that downloads only what changed (Supabase download limits, Dec 18 2026: the list of everyone was
+       downloaded whole on every page and Tool card, about 3,900 times a day). Each open asks for the rows changed since the newest
+       one kept (updated_at, stamped by the server) and how many rows there are now; a removed row (the count is off) or a first open
+       downloads the whole list again. Nothing changed = an empty answer of a few bytes. sig: who asked (another account or role
+       gets its own list). Rows without updated_at (the database not updated yet) are downloaded whole every time, as before. */
+    sync: function (name, sig, base, ord, idf, sort) {
+      var K = 'sync_' + name, c = get(K, null), hiOf = function (l) { var h = ''; l.forEach(function (x) { if (x && x.updated_at && x.updated_at > h) h = x.updated_at; }); return h; };
+      var whole = function () { return SB.rest(base + ord).then(function (r) { r = r || []; var h = hiOf(r); put(K, h ? { s: sig, hi: h, r: r } : null); return r; }); };
+      if (!c || c.s !== sig || !c.hi || !Array.isArray(c.r)) return whole();
+      return SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi), { count: 1 }).then(function (x) { var ch = (x && x.body) || [];
+        if (!ch.length && x.n === c.r.length) return c.r;
+        var at = {}, l = c.r.slice(); l.forEach(function (r, i) { at[idf(r)] = i; });
+        ch.forEach(function (r) { var k = idf(r); if (k in at) l[at[k]] = r; else { at[k] = l.length; l.push(r); } });
+        if (l.length !== x.n) return whole();
+        if (sort) l.sort(sort); put(K, { s: sig, hi: hiOf(l), r: l }); return l; }); },
     me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
       return SB.lite('profiles?select=' + SB.PCOLS + '&id=eq.' + s.uid, 'profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0];
         if (r && !('avatar' in r)) { var c = get('mecache', null); if (c && c.id === r.id && c.avatar_v === r.avatar_v) r.avatar = c.avatar || ''; }
@@ -466,14 +482,18 @@
       }
       return SB.me();
     },
-    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); put('sync_people', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
     verify: function (email, code) {
       var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
       return b('email').catch(function (e) { if (/wrong or expired/.test(e.message)) return b('signup'); throw e; }).then(function (j) { SB.keep(j); return SB.me(); });
     },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
-    rows: function () { return (me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')).then(SB.photos); },
+    rows: function () { var full = !!(me && caps(me.role).usage && ROLES[me.role].lv >= 2), byName = function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); };
+      var old = function () { return (full ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')); };
+      var l = SB.noUpd || (full && SB.noV) ? old() : SB.sync('people', (me ? me.id : '') + (full ? '|p' : '|v'), full ? 'profiles?select=' + SB.PCOLS + ',updated_at' : 'people?select=*', '&order=name', function (r) { return r.id; }, byName)
+        .then(null, function (e) { if (/updated_at|avatar_v|rank/.test(e.message)) { SB.noUpd = 1; return old(); } throw e; });
+      return l.then(SB.photos); },
     /* profile photos (Supabase download limits, Dec 2026): a row carries avatar_v, a short fingerprint of its photo (supabase.sql), never the
        photo itself. A photo is downloaded (people_avatars) only when its fingerprint is new to this device, then kept here (localStorage,
        then Cache Storage when that is full). Rows that still carry avatar (the database not updated yet, or another backend) are used as they come. */
@@ -525,7 +545,8 @@
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     /* Resources page (resources): everyone reads the sections switched on for them, resedit (admins and owners) adds, edits, removes.
        null = no table yet or no connection (the page keeps this device's last copy) */
-    resList: function () { return SB.rest('resources?select=id,sec,kind,data,ord,updated_at&order=sec.asc,ord.asc,id.asc&limit=1000').then(function (r) { return r || []; }, function () { return null; }); },
+    resList: function () { return SB.sync('res', '1', 'resources?select=id,sec,kind,data,ord,updated_at', '&order=sec.asc,ord.asc,id.asc&limit=1000', function (r) { return r.id; },
+      function (a, b) { return a.sec < b.sec ? -1 : a.sec > b.sec ? 1 : (+a.ord || 0) - (+b.ord || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }).then(function (r) { return r || []; }, function () { return null; }); },
     resSave: function (a) { var miss = function (e) { if (/resources|relation|404|PGRST205/i.test(e.message)) throw err('Resources need the latest database update (supabase.sql).'); if (/row-level|42501|permission/i.test(e.message)) throw err('Only admins can edit Resources'); throw e; };
       if (a.id) return SB.rest('resources?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', body: { data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Only admins can edit Resources'); return r[0]; }, miss);
       return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
@@ -544,7 +565,7 @@
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
        null = the table is not there yet (keep what this device has) */
-    perms: function () { return SB.rest('perm_rules?select=feature,scope,allowed,updated_at,updated_by').then(function (r) { return r || []; }, function () { return null; }); },
+    perms: function () { return SB.sync('perms', '1', 'perm_rules?select=feature,scope,allowed,updated_at,updated_by', '', function (r) { return r.feature + '|' + r.scope; }).then(function (r) { return r || []; }, function () { return null; }); },
     permSet: function (f, sc, on) {
       var q = SB.rest(on == null ? 'perm_rules?feature=eq.' + encodeURIComponent(f) + '&scope=eq.' + encodeURIComponent(sc) : 'perm_rules?on_conflict=feature,scope',
         on == null ? { method: 'DELETE' } : { method: 'POST', body: { feature: f, scope: sc, allowed: !!on, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=representation' });
@@ -657,7 +678,7 @@
     if (on != null && !/^user:/.test(sc) && on === permDef(get('perms', null) || {}, f, sc)) on = null;   /* (the default: no rule kept; a person's own setting is always kept) */
     return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
       put('perms', R); put('permwho', w); applyPerms(me); gate(); }); }
-  function rows() { return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
+  function rows(fresh) { if (fresh && !ROWSP) ROWS = null; return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
   function under(list, id) {
@@ -1036,7 +1057,7 @@
     /* usage insights for the last `days` days, with each person's row joined in; people with no record yet are listed with zeros */
     insights: function (days) {
       try { if (window.SHPTrack) SHPTrack.flush(); } catch (e) {}
-      return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(), B().insights(days)]); }).then(function (r) {
+      return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(true), B().insights(days)]); }).then(function (r) {
         var lv = ROLES[me.role].lv, ps = lv >= 2 ? r[0].filter(function (p) { return !p.disabled; }) : scope(r[0]).concat([me]), x = r[1] || {};
         var by = {}; (x.users || []).forEach(function (u) { by[u.u] = u; });
         /* "last" is the later of the last day with logged time and the last sign-on (last_seen): time is only logged since Dec 2 and
@@ -1057,7 +1078,7 @@
     doorStats: function (days) { var b = B(); return b.doorStats ? b.doorStats(days).then(null, function () { return null; }) : Promise.resolve(null); },
     usage: function (everyone) {
       flush();
-      return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
+      return Promise.all([rows(true), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
     },
     /* ---------- forum: questions and answers for everyone, Reddit style. Posts have a topic, a score (up minus down votes) and comments
        (one level of replies). Everyone posts, votes and reports; managers and up delete anything, authors their own; reports go to the
