@@ -1,8 +1,8 @@
 -- ---------- Edit mode (Ethan, 2026-12-15) ----------
 -- Admins and owners turn on Edit mode (the small pencil pill, nav/editmode.js), tap any part of the app and type what should change.
 -- Each request is one row here: the words, the part tapped (a CSS selector, its text, its box), where it was (app, page, address),
--- the device (size, orientation, model, app version) and an optional picture. A scheduled Claude task reads new rows every hour and
--- works them; "Send now" asks the edge function shp-edit to start that task at once.
+-- the device (size, orientation, model, app version) and an optional picture. A Claude task works new rows; it starts only when one arrives
+-- (supabase/edit-auto-start.sql: the database asks the edge function shp-edit to start it; no hourly run).
 -- Only admins and owners send or read requests (and only while Admin > Permissions > Edit mode is on for them; owners always).
 -- Nothing here changes any existing table. Safe to run more than once.
 create table if not exists public.edit_requests (
