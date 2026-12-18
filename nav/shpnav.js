@@ -3070,3 +3070,75 @@
     addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } if (el.__shps) { el.__shps.classList.remove('shp-sh', 'shp-sht'); el.__shps.style.removeProperty('--shp-shc'); el.__shps = null; } }); on = []; });
   } catch (e) {}
 })();
+
+/* Clear button (Ethan 2026-12-18: "a little x on the right end of every text box to clear the written text; where there is placeholder
+   text, clearing goes back to it"). One small round x for the whole page, iOS style: it sits inside the right end of the text box you are
+   typing in, only while it has text. A tap empties it (the box's placeholder shows again), keeps the keyboard up and tells the page with an
+   input event, so searches and counters update as if the text was deleted by hand. Text, search, email, phone and web-address boxes and
+   text areas; never number, date, time or code-only boxes. Left out: read-only boxes, boxes narrower than 70px, data-noclear on the box
+   or a parent, and boxes that already have their own Clear button next to them (Search, Contacts search, Bird's-eye address). */
+(function () {
+  try {
+    if (window.__shpClr) return; window.__shpClr = 1;
+    var TYPES = /^(text|search|email|tel|url)$/, cur = null, pad = null, b = null, raf = 0;
+    function ok(el) {
+      if (!el || el.disabled || el.readOnly) return false;
+      if (el.tagName === 'INPUT') { if (!TYPES.test((el.getAttribute('type') || 'text').toLowerCase())) return false; }
+      else if (el.tagName !== 'TEXTAREA') return false;
+      if (el.closest('[data-noclear]') || el.offsetWidth < 70) return false;
+      var p = el.parentElement; if (p && p.querySelector(':scope > button[aria-label^="Clear"]')) return false;
+      return true;
+    }
+    function btn() {
+      if (b) return b;
+      var st = document.createElement('style');
+      st.textContent = 'input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}' +
+        '.shpx{position:fixed;z-index:2147483646;width:36px;height:36px;margin:-18px 0 0 -18px;padding:0;border:0;outline:0;background:none;display:none;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
+        '.shpx.on{display:grid}' +
+        '.shpx i{width:20px;height:20px;border-radius:50%;background:rgba(142,142,147,.62);display:grid;place-items:center;transition:background .15s}' +
+        '.shpx svg{width:9px;height:9px;display:block}' +
+        '@media (hover:hover) and (pointer:fine){.shpx:hover i{background:rgba(174,174,178,.8)}}' +
+        '.shpx:active i{background:rgba(174,174,178,.85)}';
+      (document.head || document.documentElement).appendChild(st);
+      b = document.createElement('button'); b.type = 'button'; b.className = 'shpx'; b.tabIndex = -1; b.setAttribute('aria-label', 'Clear text'); b.setAttribute('data-nohover', '');
+      b.innerHTML = '<i><svg viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.9" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></i>';
+      // keep the box focused (and the keyboard up) through the tap
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { b.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); if (t === 'touchstart') clear(); }, { passive: false }); });
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); clear(); });
+      document.body.appendChild(b);
+      return b;
+    }
+    var last = 0;
+    function clear() {
+      var el = cur, now = Date.now(); if (!el || now - last < 350) return; last = now;
+      var set = Object.getOwnPropertyDescriptor(el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set;
+      set.call(el, '');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (el.type === 'search') el.dispatchEvent(new Event('search', { bubbles: true }));
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      place();
+    }
+    function unpad() { if (pad) { pad.el.style.paddingRight = pad.v; pad = null; } }
+    function hide() { if (b) b.classList.remove('on'); unpad(); }
+    function place() {
+      raf = 0;
+      var el = cur;
+      if (!el || document.activeElement !== el || !el.value || !ok(el)) return hide();
+      var r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+      if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return hide();
+      var cs = getComputedStyle(el);
+      if (!pad || pad.el !== el) { unpad(); if (cs.boxSizing === 'border-box' && parseFloat(cs.paddingRight) < 30) { pad = { el: el, v: el.style.paddingRight }; el.style.setProperty('padding-right', (parseFloat(cs.paddingRight) + 26) + 'px', 'important'); } }
+      var x = r.right - parseFloat(cs.borderRightWidth) - 18, y = el.tagName === 'TEXTAREA' ? r.top + Math.min(r.height / 2, 20) : r.top + r.height / 2;
+      var k = btn(); k.style.left = x + 'px'; k.style.top = y + 'px'; k.classList.add('on');
+    }
+    function soon() { if (!raf) raf = requestAnimationFrame(place); }
+    document.addEventListener('focusin', function (e) { if (cur !== e.target) unpad(); cur = ok(e.target) ? e.target : null; soon(); }, true);
+    document.addEventListener('focusout', function () { setTimeout(function () { if (document.activeElement !== cur) { cur = null; hide(); } }, 0); }, true);
+    document.addEventListener('input', function (e) { if (e.target === cur) soon(); }, true);
+    addEventListener('scroll', function () { if (cur) soon(); }, { capture: true, passive: true });
+    addEventListener('resize', function () { if (cur) soon(); });
+    ['transitionend', 'animationend'].forEach(function (t) { document.addEventListener(t, function () { if (cur) soon(); }, true); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (cur) soon(); });
+    addEventListener('pagehide', function () { cur = null; hide(); });
+  } catch (e) {}
+})();
