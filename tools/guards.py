@@ -3019,6 +3019,24 @@ def feedback_only_for_allowed_people_and_taps_never_reach_the_app(page):
     if not any('shp_comment_apply' in u for u, d in sent) or not any('functions/v1/shp-edit' in u for u, d in sent): return 'Apply did not send the request to Claude'
     return None
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def nrg_photos_blend_with_no_hard_seam(page):
+    """2026-12-18 (nightly design sweep): Fast Pitch > NRG's background is two photos (a plant and Reliant stadium). They are see-through
+    (opacity .6), so the edge of the one underneath showed through as a hard straight line (x 705 at 1180x820). Photos never end in a
+    hard crop line: each photo must fade out (mask gradient) across the part where the two overlap, sideways or stacked."""
+    pitch(page, 'nrg', 3000)
+    r = page.evaluate("""() => { const q = s => document.querySelector('#p-nrg ' + s); const a = q('.ng-p1'), b = q('.ng-p2'); if (!a || !b) return null;
+      const m = e => { const c = getComputedStyle(e); return c.maskImage || c.webkitMaskImage || 'none'; };
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return { side: rb.left > ra.left + 10, m1: m(a), m2: m(b) }; }""")
+    if not r: return 'no NRG photos'
+    for k, n in (('m1', 'plant'), ('m2', 'stadium')):
+        v = r[k]
+        if 'linear-gradient' not in v: return f'the {n} photo has no fade at the join (mask {v[:60]})'
+        if r['side'] and '90deg' not in v: return f'the photos sit side by side but the {n} photo does not fade sideways ({v[:60]})'
+        if not r['side'] and 'deg' in v and '180deg' not in v: return f'the photos are stacked but the {n} photo does not fade top to bottom ({v[:60]})'
+    return None
+
 
 
 def main():
