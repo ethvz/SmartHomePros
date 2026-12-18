@@ -1683,6 +1683,30 @@ def pinch_to_the_dashboard_never_blinks_black(page):
 
 
 @guard('ipad ipad-portrait')
+def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
+    """Ethan, Dec 17 2026: "when you open Fast Pitch and Fast Recruit from Dashboard, the master nav bar fades away and comes back. I
+    want it to stay stationary on the screen". A tap on a Dashboard app tile faded the whole page out, side bar included, before the
+    app loaded. Only the page under the bar may fade: the bar stays solid, with the app's button lit, until the app takes over."""
+    for app in ('pitch', 'recruit'):
+        page.goto(sweep.BASE + 'index.html?pick&art', wait_until='load'); page.wait_for_timeout(3000)
+        if not page.evaluate("() => !!document.querySelector('body > .shpn-rail')"): return 'the Dashboard has no side bar on this iPad'
+        held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
+        page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app); page.wait_for_timeout(700)
+        r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
+          const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
+          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? o('main.app') : -1, !!(b && b.classList.contains('shpn-ron'))]; }""", app)
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the app itself is not what this checks)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute(pat)
+        if not held: return 'a tap on the %s tile did not open the app' % app
+        if r[0] != 1 or r[1] != 1 or r[2] != 1: return 'opening %s from the Dashboard fades the side bar (bar %s, hide button %s, menu button %s): it must stay solid' % (app, r[0], r[1], r[2])
+        if r[3] > .05: return 'opening %s from the Dashboard no longer fades the page under the side bar (%s)' % (app, r[3])
+        if not r[4]: return "opening %s from the Dashboard does not light the app's side bar button before it loads" % app
+    return None
+
+
+@guard('ipad ipad-portrait')
 def ipad_app_sizes_from_the_settled_window(page):
     """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
     old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home

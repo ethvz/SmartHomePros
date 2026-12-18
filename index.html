@@ -2460,9 +2460,15 @@ html.lt body .hstrip .hscene::before { background: linear-gradient(180deg, #f2f4
       if (busy) return; busy = true;
       var app = card.dataset.app; try { localStorage.setItem('shpc_last', app); sessionStorage.setItem('shp_asm', String(Date.now())); } catch (e) {}   // the app assembles its first screen on arrival (nav/shpnav.js)
       /* no zoom into the card: the SHP page just fades out and the app assembles its first screen (nav/shpnav.js) */
-      document.body.style.transition = 'opacity .16s ease-out'; document.body.style.opacity = '0';
+      /* (the side bar is the same bar in the app: it stays solid and still while the page under it fades, and already looks like the app's,
+         its button lit, like after a tap on the bar. Ethan, Dec 17 2026: "the master nav bar fades away and comes back. I want it to stay stationary") */
+      var BAR = /(^|\s)shpn-(rail|rtg|rmn|rlg)(\s|$)/, fade = [].filter.call(document.body.children, function (c) { return !BAR.test(c.className || '') && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName); });
+      fade.forEach(function (c) { c.style.transition = 'opacity .16s ease-out'; c.style.opacity = '0'; });
+      var rl = document.querySelector('body > .shpn-rail'), rb = rl && rl.querySelector('[data-ra="' + app + '"]'), lit = rl ? [].slice.call(rl.querySelectorAll('.shpn-ron')) : [];
+      if (rb) { lit.forEach(function (x) { x.classList.remove('shpn-ron'); }); rb.classList.add('shpn-ron'); }
       setTimeout(function () { location.href = app + '/index.html' + (app === 'recruit' ? '#recruiting-home' : ''); }, 170);   /* (an app always opens on its home page) */
-      addEventListener('pageshow', function (e) { if (e.persisted) { document.body.style.opacity = ''; busy = false; } }, { once: true });   // back from the app: visible again
+      addEventListener('pageshow', function (e) { if (e.persisted) { fade.forEach(function (c) { c.style.transition = c.style.opacity = ''; });
+        if (rb) { rb.classList.remove('shpn-ron'); lit.forEach(function (x) { x.classList.add('shpn-ron'); }); } busy = false; } }, { once: true });   // back from the app: visible again
     });
   });
   /* settings sheet */
