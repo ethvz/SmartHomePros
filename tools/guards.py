@@ -1182,6 +1182,43 @@ def keyboard_arrows_switch_products_and_escape_pinches_back(page):
     return None
 
 
+@guard('desktop')
+def control_b_hides_and_shows_the_side_bar(page):
+    """Ethan, Dec 18 2026: on a computer, Control+B hides or shows the side bar in every app, like its hide/show button. An open
+    menu closes first (a menu is never open without the bar beside it), a text field keeps Control+B, and a Tool's card (its own
+    frame) hands the key to the app around it. The side bar's hide/show button names the key when the mouse rests on it."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    ON = "() => document.documentElement.classList.contains('shpn-railon')"
+    for app in ('pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art'):
+        page.goto(sweep.BASE + app); page.wait_for_timeout(4500)
+        if not page.evaluate(ON): return '%s: the side bar is not open to start with' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+        if page.evaluate(ON): return '%s: Control+B did not hide the side bar' % app
+        if page.evaluate("() => localStorage.getItem('shpc_rail')") != 'off': return '%s: Control+B did not save the bar as hidden' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+        if not page.evaluate(ON): return '%s: a second Control+B did not show the side bar again' % app
+    # an open menu closes with the bar
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(4500)
+    page.evaluate("() => document.querySelector('.shpn-rail .shpn-rmenu:not(.shpn-rmt), .shpn-rmn').click()"); page.wait_for_timeout(900)
+    if not page.evaluate("() => document.body.classList.contains('menu')"): return 'the Fast Pitch menu did not open from the side bar'
+    page.keyboard.press('Control+b'); page.wait_for_timeout(900)
+    if page.evaluate(ON): return 'Control+B with the menu open did not hide the side bar'
+    if page.evaluate("() => document.body.classList.contains('menu')"): return 'Control+B hid the side bar but left the menu open without it'
+    page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+    # a text field keeps its Control+B
+    page.evaluate("() => { const i = document.createElement('input'); i.id = 'kbq'; i.style.cssText = 'position:fixed;left:300px;top:300px;z-index:9999999'; document.body.appendChild(i); i.focus(); }")
+    page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+    if not page.evaluate(ON): return 'Control+B in a text field hid the side bar'
+    page.evaluate("() => document.getElementById('kbq').remove()")
+    # the hover hint on the hide/show button
+    r = page.evaluate("() => { const b = document.querySelector('.shpn-rtg:not(.shpn-rbk)').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }")
+    page.mouse.move(r[0], r[1], steps=3); page.wait_for_timeout(400)
+    tip = page.evaluate("() => { const t = document.querySelector('.shpn-ktip'); return t && getComputedStyle(t).opacity === '1' ? t.textContent : ''; }")
+    if 'Hide side bar' not in tip or '\u2303B' not in tip: return 'the hide/show button does not name Control+B on hover (%r)' % tip
+    return None
+
+
 @guard('ipad ipad-portrait duo')
 def recruit_menu_jump_lands_on_the_section(page):
     """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
