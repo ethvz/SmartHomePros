@@ -2501,7 +2501,7 @@
     setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
-      else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
+      else if (!leaving) { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */   /* (not while leaving for the Dashboard: it is what shows behind the shrinking app until the real one takes over. Dec 17: it was dropped here a moment after letting go, so the screen blinked black) */
     }, 300);
     addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };

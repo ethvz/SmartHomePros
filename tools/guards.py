@@ -1643,6 +1643,38 @@ def pinch_shows_the_real_dashboard_behind_soon(page):
 
 
 @guard('ipad ipad-portrait')
+def pinch_to_the_dashboard_never_blinks_black(page):
+    """Ethan, Dec 17 2026: "when I pinch to close out of Fast Pitch or Fast Recruit, the Dashboard blinks and stutters". The Dashboard
+    showing behind the shrinking app was thrown away a moment after letting go (the home-screen timer saw the app leaving), so the
+    screen went black until the real Dashboard loaded; and its top banner had moved on to a later announcement, so the picture
+    jumped back to the first on landing. After letting go, the Dashboard behind must stay on screen until the real one takes over,
+    and it must wait on the first banner."""
+    for app, ready in (('pitch', "document.documentElement.classList.contains('booted')"), ('recruit', "document.documentElement.getAttribute('data-fr-boot') === 'ready'")):
+        page.goto(sweep.BASE + app + '/index.html?art' + ('#recruiting-home' if app == 'recruit' else ''), wait_until='commit', timeout=90000)
+        page.wait_for_function(ready, timeout=90000)
+        try: page.wait_for_function("() => { const p = document.querySelector('iframe.shpn-peek.ok'); return !!(p && p.contentDocument && p.contentDocument.querySelector('.hfeat .fs')); }", timeout=40000)
+        except Exception: return "%s: the Dashboard never loaded behind the home screen" % app
+        page.wait_for_timeout(600)
+        b = page.evaluate("""() => { const d = document.querySelector('iframe.shpn-peek').contentDocument, f = d.querySelector('.hfeat'), on = d.querySelector('.hfeat .fs.on');
+          return [f.classList.contains('paused'), on ? on.dataset.j : null]; }""")
+        if not b[0] or b[1] != '0': return "%s: the Dashboard behind the app does not wait on its first banner (paused %s, banner %s), so the picture changes on landing" % (app, b[0], b[1])
+        held = []; page.route('**/index.html?pick*', lambda r: held.append(r))   # (the real Dashboard takes its time, like on a slow connection)
+        page.evaluate("""() => { const W = innerWidth, H = innerHeight, t = document.getElementById('stage') || document.body;
+          const ev = (n, d) => { const e = new Event(n, { bubbles: true, cancelable: true }); e.touches = d ? [{ clientX: W / 2 - d, clientY: H / 2 }, { clientX: W / 2 + d, clientY: H / 2 }] : []; t.dispatchEvent(e); };
+          ev('touchstart', 200); for (let d = 190; d >= 90; d -= 20) ev('touchmove', d); ev('touchend', 0); }""")
+        if not page.evaluate("() => document.documentElement.classList.contains('shpn-going')"): page.unroute('**/index.html?pick*'); return "%s: a pinch in on the home screen did not start the way back to the Dashboard" % app
+        page.wait_for_timeout(1100)
+        r = page.evaluate("() => { const p = document.querySelector('iframe.shpn-peek'); return p ? getComputedStyle(p).visibility + '/' + p.classList.contains('ok') : 'gone'; }")
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the real Dashboard without ?art would sign this test out)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute('**/index.html?pick*')
+        if r != 'visible/true': return "%s: after letting go of the pinch the Dashboard behind the app is %s while the real one loads: the screen blinks black" % (app, r)
+    return None
+
+
+
+@guard('ipad ipad-portrait')
 def ipad_app_sizes_from_the_settled_window(page):
     """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
     old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home
