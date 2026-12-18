@@ -1223,7 +1223,10 @@ def control_b_hides_and_shows_the_side_bar(page):
 def delete_key_works_like_escape(page):
     """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
     so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
-    back to Fast Pitch's home screen. Delete inside a text field still deletes text."""
+    back to Fast Pitch's home screen, then shrinks the app into the Dashboard. Delete inside a text field still deletes text.
+    Dec 18: on the home screen it did nothing on a Mac: Safari has no TouchEvent and the pinch code returned before defining the
+    shrink it uses, so this runs as a Mac does (no TouchEvent)."""
+    page.add_init_script("try { delete window.TouchEvent; window.TouchEvent = undefined; } catch (e) {}")
     page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
     W = "() => window.__fpWhere ? window.__fpWhere() : ''"
     if page.evaluate(W) == 'Home': return 'Fast Pitch did not open Doorbell Camera Pro'
@@ -1243,6 +1246,10 @@ def delete_key_works_like_escape(page):
     try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
     except Exception: pass
     if page.evaluate(W) != 'Home': return 'Delete on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Backspace')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Delete on Fast Pitch home did not go on to the Dashboard'
     return None
 
 
