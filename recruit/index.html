@@ -664,6 +664,11 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* iPhone upright, Hourly comparison: larger type and pills */
   /* iPhone upright, Environment: the words set narrower so they come out larger */
   html.pph #sec-environment [data-name="Environment intro"] { width: 500px !important; }
+  /* iPhone upright: WebKit's text-wrap: pretty set these blocks in a column about half their width, so the copy ran out
+     of its card (Growth, Preseason's Knock at home, Keys 5's title over the card top) and the Environment paragraph ran
+     into its pills: plain wrapping here, and the pills sit a little lower under the paragraph */
+  html.pph :is(#sec-environment, #sec-growth, #sec-preseason-projections, #sec-matts-big-3) * { text-wrap: wrap !important; }
+  html.pph #sec-environment [data-name="Environment tags"] { top: 506px !important; }
   /* Summer job comparison: green bars everywhere; thicker on iPhones upright */
   #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { background: linear-gradient(90deg, rgba(5,229,175,.4), #05E5AF) !important; box-shadow: 0 0 14px rgba(5,229,175,.25), inset 0 1px 0 rgba(255,255,255,.35) !important; }
   html.pph #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { height: 22px !important; border-radius: 4px 10px 10px 4px !important; }
@@ -1591,8 +1596,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=4aee9e1f">
-<script src="../nav/shpnav.js?v=4aee9e1f" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=fa06eba6">
+<script src="../nav/shpnav.js?v=fa06eba6" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
