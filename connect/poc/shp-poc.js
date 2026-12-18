@@ -2138,6 +2138,20 @@
   function wnPushRow() {
     return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
+  /* Settings > Feedback (Ethan 2026-12-18): the push when someone sends the Feedback form or leaves a page comment. Shown only to
+     admins and owners with Admin > Permissions "Feedback push" on (owners only to start); on unless turned off here (shpc_fbpush '0',
+     follows the account). It reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js).
+     Sent by supabase/functions/shp-push from supabase/feedback-push.sql. Painted on every Settings open, so a switch change shows. */
+  function fbpPaint() {
+    var w = $('#stFbW'), box = $('#stFbp'); if (!w || !box) return;
+    var ok = !!ME && lv() >= 2 && D.can('fbpush'); w.hidden = !ok; if (!ok) { box.innerHTML = ''; return; }
+    box.innerHTML = '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_fbpush') !== '0') + '" data-fbpush><span class="ot"><b>Push when someone leaves feedback</b><span class="st">Ideas, problems and page comments, on your lock screen</span></span><span class="tg" aria-hidden="true"></span></button>';
+    if (box._wired) return; box._wired = 1;
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-fbpush]'); if (!b) return; var on = b.getAttribute('aria-checked') !== 'true';
+      ls('shpc_fbpush', on ? null : '0'); b.setAttribute('aria-checked', String(on)); D.track('fbpush:' + (on ? 'on' : 'off')); });
+    addEventListener('storage', function (e) { if (e.key === 'shpc_fbpush') { var b = box.querySelector('[data-fbpush]'); if (b) b.setAttribute('aria-checked', String(ls('shpc_fbpush') !== '0')); } });   /* (the account's copy arriving) */
+  }
+  window.__fbpPaint = fbpPaint;
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
   /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
   function wnGo(g) {
@@ -2146,6 +2160,9 @@
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
+    if (p === 'cm') {   /* Notifications > Feedback, from the owner's feedback push: its pill shows once nav/comments.js has loaded (a few seconds on a cold start) */
+      var t0 = Date.now(), tryCm = function () { var b = $('.annx .seg [data-t="cm"]'); if ((!b || b.hidden) && Date.now() - t0 < 8000) return setTimeout(tryCm, 250); if (window.shpcNotif) shpcNotif(b && !b.hidden ? 'cm' : 'ann'); };
+      tryCm(); return; }
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
     if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
@@ -2308,7 +2325,7 @@
     /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
     D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
     try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
-    wnSetup();
+    wnSetup(); fbpPaint();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
