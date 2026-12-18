@@ -2342,8 +2342,10 @@ def profile_photos_download_only_once(page):
     log = []
     def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123', 'updated_at': '2026-12-18T02:00:00+00:00'}
     def fake(r):
-        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
-        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), content_type='application/json', body='[]')
+        u = r.request.url; log.append(u if r.request.method != 'HEAD' else 'HEAD ' + u.replace('/rest/v1/', '/')); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
+        # (like PostgREST: a count covers only the rows a filter keeps; a HEAD with no filter gives the whole count)
+        if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), body='')
+        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/0'}), content_type='application/json', body='[]')
         if '/rest/v1/perm_rules' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'feature': 'x', 'scope': 'role:rep', 'allowed': True, 'updated_at': '2026-12-18T02:00:00+00:00', 'updated_by': None}]))
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
         if '/rest/v1/profiles' in u:
