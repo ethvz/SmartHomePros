@@ -1219,6 +1219,33 @@ def control_b_hides_and_shows_the_side_bar(page):
     return None
 
 
+@guard('desktop')
+def delete_key_works_like_escape(page):
+    """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
+    so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
+    back to Fast Pitch's home screen. Delete inside a text field still deletes text."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    if page.evaluate(W) == 'Home': return 'Fast Pitch did not open Doorbell Camera Pro'
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    if not page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'All Products did not open'
+    page.keyboard.press('Backspace'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Delete did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Delete with All Products open left the product page too'
+    page.evaluate("""() => { const i = document.createElement('input'); i.id = 'shpDelT'; i.value = 'abc';
+      i.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.appendChild(i); i.focus(); }""")
+    page.keyboard.press('Backspace'); page.wait_for_timeout(500)
+    v = page.evaluate("() => document.getElementById('shpDelT').value")
+    page.evaluate("() => { const i = document.getElementById('shpDelT'); i.blur(); i.remove(); }")
+    if v != 'ab': return 'Delete in a text field did not delete a letter (it reads %r)' % v
+    if page.evaluate(W) == 'Home': return 'Delete in a text field left the product page'
+    page.keyboard.press('Backspace')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Delete on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    return None
+
+
 @guard('ipad ipad-portrait duo')
 def recruit_menu_jump_lands_on_the_section(page):
     """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
@@ -1906,6 +1933,31 @@ def every_menu_ends_with_the_app_version(page):
           return null; }""", want)
         if st: return name + ': ' + st
     return None
+
+
+@guard('ipad ipad-portrait iphone')
+def dashboard_menu_lists_only_what_the_bar_lacks(page):
+    """2026-12-18 (Ethan): the Dashboard menu repeated the apps the side bar already shows. Wherever the bar shows with the menu (iPads,
+    the upright iPhone) the menu lists only the apps and Tools that are off the bar; search is a field at the top; Settings sits on the
+    bottom line with no title over it. The menu button with the bar hidden brings the bar out with the menu (nav/shpnav.js shpFill)."""
+    page.goto(sweep.BASE + 'index.html?pick&art', wait_until='domcontentloaded'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: ['book', 'cal'] })); localStorage.setItem('shpc_rail', 'off'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art&m=1', wait_until='domcontentloaded'); page.wait_for_timeout(6000)
+    page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); SHPNav.open(); }"); page.wait_for_timeout(1300)
+    st = page.evaluate("""() => { const c = document.querySelector('.shpn-dw.on .shpn-card'); if (!c) return 'the menu did not open';
+      const H = document.documentElement, bar = H.classList.contains('shpn-hasrail') || matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches;
+      if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
+      const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
+      const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
+      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
+      if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
+      if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
+      const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
+      const lb = [...c.querySelectorAll('.shpn-lb')].map(e => e.textContent); if (lb.some(t => /settings/i.test(t))) return 'Settings still has a title';
+      if ([...c.querySelectorAll('.shpn-t, .shpn-s')].some(e => /Search|Settings/.test(e.textContent))) return 'Search or Settings is still a tile';
+      return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_order')")
+    return st
 
 
 @guard('ipad iphone')
