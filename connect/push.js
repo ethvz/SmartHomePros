@@ -95,8 +95,9 @@
   function go(post, kind, to) {
     var t0 = Date.now(), tick = function () {
       if (Date.now() - t0 > 9000) return;
-      if ((kind === 'wn' ? !window.shpcGo : !window.shpcForum) || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
-      try { if (kind === 'wn') shpcGo(/^(pitch|recruit|shp):[\w\/-]*$/.test(to || '') ? to : 'shp:wn'); else if (kind === 'report' && window.shpcGo) shpcGo('shp:reports'); else shpcForum.open(post || undefined); } catch (e) {}
+      var g = kind === 'wn' || kind === 'fb';   /* (fb: new feedback, owners: its go is shp:feedback or shp:cm) */
+      if ((g ? !window.shpcGo : !window.shpcForum) || !document.body.classList.contains('pz-in-ok')) return setTimeout(tick, 150);
+      try { if (g) shpcGo(/^(pitch|recruit|shp):[\w\/-]*$/.test(to || '') ? to : 'shp:wn'); else if (kind === 'report' && window.shpcGo) shpcGo('shp:reports'); else shpcForum.open(post || undefined); } catch (e) {}
     };
     tick();
   }

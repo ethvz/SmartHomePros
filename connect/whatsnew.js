@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-18', lv: 3, f: 'fbpush', t: 'Feedback on your lock screen', s: 'Owners: a notification the moment someone sends feedback or leaves a page comment. Tap it to read it. Turn it off in Settings > Feedback.', go: 'shp:settings' },
   { d: '2026-12-17', lv: 3, t: 'Permissions that stay in step', s: 'Owners: a person’s Apps and Tools switches now always match their Permissions list. All coming-soon sections and each section’s own switch follow each other. Feedback is three switches: General feedback, Page comments and Send to Claude.', go: 'shp:admin' },
   { d: '2026-12-16', t: 'Keyboard shortcuts', s: 'On a computer: Control+P opens Fast Pitch, Control+R Fast Recruit and Control+D the Dashboard, from anywhere in the app.' },
   { d: '2026-12-16', lv: 1, t: 'Recently deleted', s: 'Deleted something by mistake? Removed announcements, calendar events and corporate contacts now wait 30 days in Recently deleted, where you can restore them. Find it in Notifications > Announcements, the open Calendar and Contacts > Edit.', go: 'shp:ann' },

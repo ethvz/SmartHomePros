@@ -72,6 +72,10 @@
     { g: 'Feedback', k: 'fb', n: 'General feedback', d: 'The Feedback form: ideas and problems about the app as a whole' },
     { g: 'Feedback', k: 'comments', n: 'Page comments', d: 'Tap any spot and leave a comment on it. Managers and up to start', off: ['role:rep'] },
     { g: 'Feedback', k: 'editmode', need: 'comments', n: 'Send to Claude', d: 'Turn a comment into a change Claude makes. Needs Page comments. Owners only to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
+    /* Feedback push (Ethan 2026-12-18): a lock-screen notification when someone sends the form or leaves a page comment. Owners only to
+       start; the server only ever sends it to admins and owners (the people who may read feedback) and keeps the same off list
+       (shp_feat_off in supabase/feedback-push.sql). Each of them can turn it off in Settings > Feedback (shpc_fbpush '0') */
+    { g: 'Feedback', k: 'fbpush', n: 'Feedback push', d: 'A notification on your lock screen when someone leaves feedback. Admins and owners only; owners to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
        description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:

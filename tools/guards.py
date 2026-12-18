@@ -88,6 +88,22 @@ def protection_more_card_fits_the_screen(page):
     page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
     return r
 
+@guard('ipad')
+def hdr_photos_never_dim_the_app_in_safari(page):
+    """2026-12-17: on Ethan's iPad the Dashboard looked muted in Safari (greyish blacks, dimmer whites) but right in the Home Screen
+    app. Safari 26 shows HDR photos (iPhone shots in announcements) brighter than white and dims everything else beside them.
+    Every app page's appLock block must keep html{dynamic-range-limit:standard} so HDR pictures show like normal ones."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass   # (a page that moves on by itself as it opens)
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => /html\\{dynamic-range-limit:standard\\}/.test(s.textContent))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
@@ -1065,6 +1081,11 @@ def desktop_hover_only_turns_lighter_grey(page):
         for j, (u, v) in enumerate(zip(a, c)):
             if u != v and not (i == 2 and j == len(a) - 1): return 'hovering a page on Fast Recruit home moved %s of row %d (%s -> %s)' % ('its name' if j == len(a) - 1 else 'the dot', i + 1, u, v)
     if s0[2][-1] == s1[2][-1]: return 'hovering a page on Fast Recruit home did not change its name at all'
+    # (Ethan's recording, Dec 17 2026: in Safari on a Mac a scaled or faded name gets a layer of its own, which shifted the whole list a
+    # pixel and cut off the name's last letter: the hovered name grows by its font size, and nothing in the menu animates scale,
+    # transform, translate or opacity)
+    lay = page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-name="Landing menu"]') && a.effect.getKeyframes().some(k => k.scale || k.transform || k.translate || k.opacity !== undefined)).map(a => a.effect.target.tagName + ' ' + Object.keys(a.effect.getKeyframes()[0]).join(','))""")
+    if lay: return 'hovering a page on Fast Recruit home animates %s, which makes Safari redraw the menu (it jumps a pixel, the last letter is cut off)' % lay[0]
     # Fast Recruit section menu: a click grows the dot in place; header titles only tint
     page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
     D = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span'), q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width]; })"""
@@ -1156,6 +1177,30 @@ def recruit_menu_jump_lands_on_the_section(page):
               return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
             if isinstance(r, str): return r
             if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
+
+
+@guard('ipad duo')
+def side_bar_list_shows_half_of_the_next_button(page):
+    """2026-12-18: with more page buttons on the side bar than fit, the scrolling list showed only whole buttons, so the next one sat
+    hidden below it and the fade at its end had nothing to fade: nothing said there was more. Ethan asked for the next button to show
+    half way out of the list, fading out, above More. With every page on the bar, the list must be on and the first button below
+    its visible end must show 35-65% of itself; at the end of the list the last button shows whole and nothing peeks below."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
+      if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
+      const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
+        const n = it.find(e => e.getBoundingClientRect().bottom > b + 1); if (!n) return null; const q = n.getBoundingClientRect();
+        return { k: n.getAttribute('data-ra'), f: (b - q.top) / q.height }; };
+      sc.scrollTop = 0; const a = peek(); sc.scrollTop = sc.scrollHeight; const z = peek(); sc.scrollTop = 0; return [a, z]; }""")
+    if r == 'skip': return 'every page on the bar did not turn on the scrolling list (the check could not run)'
+    a, z = r
+    if not a: return 'the side bar list shows no button peeking out below it, though more are below'
+    if not (0.35 <= a['f'] <= 0.65): return 'the button below the side bar list (%s) shows %d%% of itself, not about half' % (a['k'], round(a['f'] * 100))
+    if z: return 'at the end of the side bar list a button (%s) is still cut off below it' % z['k']
     return None
 
 
