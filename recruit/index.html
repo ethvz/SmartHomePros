@@ -1591,8 +1591,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=f5ab54d3">
-<script src="../nav/shpnav.js?v=f5ab54d3" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=1cf7600e">
+<script src="../nav/shpnav.js?v=1cf7600e" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -5095,15 +5095,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // ---------------- section peek: a mouse resting on a section in a page's side menu shows that section's picture ----------------
   // Desktop only (mouse). The picture is that section's frame of the page's preview strip (pv_<page>.webp, the same small file the
   // menus use: nothing new is downloaded, nothing live is loaded). Moving down the menu slides the picture to the next section.
-  { let pk = null, pkT = 0, pkA = null;
+  // One row at a time (pkA): the row under the mouse, shown or waiting its first moment (pkT), or the section you are on (no
+  // picture). The mouse crossing a row's own name or dot must never cancel that wait (Ethan 2026-12-18: the pictures came only
+  // some of the time). Mouse moves (not only entering a row) bring a picture back after a click, a scroll or a resize hid it.
+  { let pk = null, pkT = 0, pkH = 0, pkA = null;
     const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const hide = () => { clearTimeout(pkT); pkA = null; if (pk) pk.classList.remove('on'); };
+    const hide = () => { clearTimeout(pkT); clearTimeout(pkH); pkT = pkH = 0; pkA = null; if (pk) pk.classList.remove('on'); };
     const sidOf = a => (a.getAttribute('href') || '').replace(/^#sec-/, '');
     const dotW = x => { let w = 0; x.querySelectorAll('*').forEach(y => { const q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; };
     const hereRow = a => { const w = dotW(a), o = [...a.parentElement.children].filter(y => y !== a && y.tagName === a.tagName && y.getBoundingClientRect().width > 0).map(dotW).filter(Boolean); return !!w && o.length > 0 && w > Math.min(...o) * 1.25; };   // (the section you are on has the big dot)
     const show = (a, layer) => {
       const fn = layer._fn, B = P && P.boards[fn], secs = B && B.sections || [], ni = secs.findIndex(s => s.sid === sidOf(a)), n = secs.length;
-      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn) || hereRow(a)) return hide();   // (no picture of the section you are already on; Ethan 2026-12-17)
+      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn) || hereRow(a)) { if (pk) pk.classList.remove('on'); return; }   // (no picture of the section you are already on; Ethan 2026-12-17. pkA stays on this row, so moving inside it asks nothing more)
       if (!pk) { pk = document.createElement('div'); pk.className = 'spk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="spk-im"></div><div class="spk-cap"><b></b><span></span></div>'; document.body.appendChild(pk); }
       const im = pk.querySelector('.spk-im'), url = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")', was = pk.classList.contains('on') && pk.__fn === fn;
       pk.classList.toggle('snap', !was); pk.__fn = fn;
@@ -5117,12 +5120,17 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       pk.style.left = Math.round(x) + 'px'; pk.style.top = Math.round(y) + 'px';
       if (!was) { void pk.offsetWidth; pk.classList.remove('snap'); }
       requestAnimationFrame(() => pk && pkA === a && pk.classList.add('on')); };
-    addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !fine()) return;
+    const over = e => { if (e.pointerType !== 'mouse' || !fine()) return;
       const a = e.target.closest && e.target.closest('.board nav a[href^="#sec-"]'), layer = a && a.closest('.layer');
-      if (!a || !layer || layer !== (current && current.layer) || uiBlocks() || layer.__scrubbing) { if (pkA && !(a && a === pkA)) { clearTimeout(pkT); pkT = setTimeout(hide, 120); } return; }
-      clearTimeout(pkT); if (a === pkA) return; pkA = a;
+      if (!a || !layer || layer !== (current && current.layer) || uiBlocks() || layer.__scrubbing) { if (pkA && !pkH) pkH = setTimeout(hide, 120); return; }
+      clearTimeout(pkH); pkH = 0;
+      if (a === pkA) {   // (still on the same row: its picture is up, or on its way; a click that made it the section you are on takes it down)
+        if (pk && pk.classList.contains('on') && e.timeStamp - (pk.__ck || 0) > 150) { pk.__ck = e.timeStamp; if (hereRow(a)) pk.classList.remove('on'); }
+        return; }
+      clearTimeout(pkT); pkT = 0; pkA = a;
       // the first picture waits a moment (a mouse passing over the menu doesn't flash it); moving along the menu answers at once
-      if (pk && pk.classList.contains('on')) show(a, layer); else pkT = setTimeout(() => { if (pkA === a && a.matches(':hover')) show(a, layer); }, 180); }, true);
+      if (pk && pk.classList.contains('on')) show(a, layer); else pkT = setTimeout(() => { pkT = 0; if (pkA === a && a.matches(':hover')) show(a, layer); else if (pkA === a) pkA = null; }, 180); };
+    addEventListener('pointerover', over, true); addEventListener('pointermove', over, { passive: true, capture: true });
     ['pointerdown', 'wheel', 'blur', 'resize', 'hashchange'].forEach(ev => addEventListener(ev, hide, { passive: true, capture: true }));
     addEventListener('fr:state', e => { if (e.detail && (e.detail.machine === 'nav' || e.detail.machine === 'ui')) hide(); });
     document.addEventListener('mouseleave', hide); }
