@@ -458,7 +458,9 @@
       var K = 'sync_' + name, c = get(K, null), hiOf = function (l) { var h = ''; l.forEach(function (x) { if (x && x.updated_at && x.updated_at > h) h = x.updated_at; }); return h; };
       var whole = function () { return SB.rest(base + ord).then(function (r) { r = r || []; var h = hiOf(r); put(K, h ? { s: sig, hi: h, r: r } : null); return r; }); };
       if (!c || c.s !== sig || !c.hi || !Array.isArray(c.r)) return whole();
-      return SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi), { count: 1 }).then(function (x) { var ch = (x && x.body) || [];
+      /* (the count comes from a separate HEAD request: PostgREST counts only the rows a filter keeps, so the changed-rows answer can't
+         tell how many rows there are in all; a HEAD carries the count with no rows) */
+      return Promise.all([SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi)), SB.rest(base, { method: 'HEAD', count: 1 })]).then(function (a) { var ch = a[0] || [], x = a[1];
         if (!ch.length && x.n === c.r.length) return c.r;
         var at = {}, l = c.r.slice(); l.forEach(function (r, i) { at[idf(r)] = i; });
         ch.forEach(function (r) { var k = idf(r); if (k in at) l[at[k]] = r; else { at[k] = l.length; l.push(r); } });

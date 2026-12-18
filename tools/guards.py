@@ -1259,7 +1259,10 @@ def recruit_section_previews_show_on_every_other_row(page):
 def delete_key_works_like_escape(page):
     """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
     so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
-    back to Fast Pitch's home screen. Delete inside a text field still deletes text."""
+    back to Fast Pitch's home screen, then shrinks the app into the Dashboard. Delete inside a text field still deletes text.
+    Dec 18: on the home screen it did nothing on a Mac: Safari has no TouchEvent and the pinch code returned before defining the
+    shrink it uses, so this runs as a Mac does (no TouchEvent)."""
+    page.add_init_script("try { delete window.TouchEvent; window.TouchEvent = undefined; } catch (e) {}")
     page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
     W = "() => window.__fpWhere ? window.__fpWhere() : ''"
     if page.evaluate(W) == 'Home': return 'Fast Pitch did not open Doorbell Camera Pro'
@@ -1279,6 +1282,10 @@ def delete_key_works_like_escape(page):
     try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
     except Exception: pass
     if page.evaluate(W) != 'Home': return 'Delete on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Backspace')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Delete on Fast Pitch home did not go on to the Dashboard'
     return None
 
 
@@ -2371,8 +2378,10 @@ def profile_photos_download_only_once(page):
     log = []
     def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123', 'updated_at': '2026-12-18T02:00:00+00:00'}
     def fake(r):
-        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
-        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), content_type='application/json', body='[]')
+        u = r.request.url; log.append(u if r.request.method != 'HEAD' else 'HEAD ' + u.replace('/rest/v1/', '/')); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
+        # (like PostgREST: a count covers only the rows a filter keeps; a HEAD with no filter gives the whole count)
+        if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), body='')
+        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/0'}), content_type='application/json', body='[]')
         if '/rest/v1/perm_rules' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'feature': 'x', 'scope': 'role:rep', 'allowed': True, 'updated_at': '2026-12-18T02:00:00+00:00', 'updated_by': None}]))
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
         if '/rest/v1/profiles' in u:

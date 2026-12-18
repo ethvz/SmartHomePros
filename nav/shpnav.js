@@ -2599,15 +2599,17 @@
           noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
       return true;
     };
-    if (!window.TouchEvent) return;   /* (no touch screen: the rest is the pinch itself) */
-    setInterval(function () {
+    /* no touch screen (a Mac's Safari, Firefox): no pinch, no Dashboard frame behind, but Escape / Delete above still shrinks the app
+       with put() below (Dec 18 2026: an early return here left put undefined, so on a Mac the key did nothing on the home screen) */
+    var touch = !!window.TouchEvent;
+    if (touch) setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
       else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
     }, 300);
-    addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
+    if (touch) addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
-    ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
+    if (touch) ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
     var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
@@ -2630,6 +2632,7 @@
     var clear = function () { var el = box(); if (el) { el.style.transition = el.style.scale = el.style.translate = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.zIndex = ''; }
       if (dim) { dim.remove(); dim = null; } if (pf) { pf.style.transition = pf.style.scale = ''; }
       chrome().forEach(function (x) { x.style.transition = x.style.opacity = ''; }); H.classList.remove('shpn-pinch'); };
+    if (!touch) return;   /* (the rest is the pinch itself) */
     addEventListener('touchstart', function (e) {
       if (g || e.touches.length !== 2 || !atHome()) return;
       var el = box(); if (!el) return;
