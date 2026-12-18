@@ -4,7 +4,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
 html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */
-html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announcement) show as normal photos: Safari 26 lit them brighter than white and dimmed the rest of the app beside them; the Home Screen app never did (Ethan, Dec 17 2026) */</style>
+html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announcement) show as normal photos: Safari 26 lit them brighter than white and dimmed the rest of the app beside them; the Home Screen app never did (Ethan, Dec 17 2026) */
+@media (prefers-color-scheme:dark){html{color-scheme:dark only}}   /* the app is already dark: says so the way dark-mode extensions (Noir) look for, so they leave it alone (Ethan, Dec 17 2026) */</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);

@@ -104,6 +104,22 @@ def hdr_photos_never_dim_the_app_in_safari(page):
     if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
 
 
+@guard('ipad')
+def dark_mode_extensions_leave_the_app_alone(page):
+    """2026-12-17: in iPad Safari the whole app looked muted (black turned blue-grey) because the Noir dark-mode extension recoloured it;
+    the Home Screen app runs no extensions. Every app page must say it is already dark the way such extensions look for it:
+    an @media (prefers-color-scheme: dark) rule in its appLock block."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => s.textContent.includes('@media (prefers-color-scheme:dark){html{color-scheme:dark only}}'))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'dark-mode extensions (Noir) can recolour the app on ' + ', '.join(bad)
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
