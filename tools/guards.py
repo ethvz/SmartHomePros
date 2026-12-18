@@ -2512,6 +2512,10 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     page.fill(F + ' [name=code]', '123456'); page.wait_for_timeout(3500)
     if not any(a == 'verify' and '123456' in b and '"email"' in b for a, b in seen): return 'the 6-digit code was not checked with the server'
     if page.evaluate(mode): return 'a good code does not sign you in (still on the %s screen)' % page.evaluate(mode)
+    # crash #126 (Dec 18 2026): the code screen handed the Dashboard the server's raw profile row instead of the signed-in person, so
+    # the Dashboard stopped on 'ME.access.apps' right after a good code. Signed in means the Dashboard finished starting (it notes who you are)
+    if (page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpc_me')).id; } catch (e) { return null; } }") != me):
+        return 'after a good code the Dashboard did not finish starting (crash #126: ME.access.apps)'
     # signed in: Account settings has no password and no email change
     page.evaluate("() => { const b = document.querySelector('.pz-sh .x, .a2-x'); }")
     page.goto(sweep.BASE + 'index.html?pick#account'); page.wait_for_timeout(5000)
