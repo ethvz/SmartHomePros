@@ -234,7 +234,7 @@ html.shpn-turn .cards { height: clamp(250px, calc(var(--shpn-vh) * .44), 400px);
 .card .kb { position: absolute; z-index: 2; top: clamp(14px, 2.2vmin, 22px); left: clamp(14px, 2.2vmin, 22px); height: 26px; padding: 0 9px; border-radius: 8px; display: none; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.92); background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .card .kb { display: inline-flex; } }
 /* with a mouse the whole tile grows a little as one piece (nav/shpnav.js hover, Ethan 2026-12-16), with a soft shadow; nothing inside moves on its own */
-@media (hover: hover) and (pointer: fine) { .card { --shp-hover: grow; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
+@media (hover: hover) and (pointer: fine) { .card { --shp-hover: piece; } .card:hover { box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); } }
 .card:active { transform: scale(.975); transition-duration: .12s; }
 .card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* Pulse + Conveyour: drawn art instead of photos */
