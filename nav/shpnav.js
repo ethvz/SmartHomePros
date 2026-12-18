@@ -883,7 +883,7 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
-    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>',   /* (the Dashboard header's gear) */
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
     ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
@@ -898,46 +898,73 @@
     var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
   }
   function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
+  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; apps are app
+     icons; Tools (cards over the page) are tiles with an icon chip; the other places are plain rows; Settings sits at the very bottom,
+     beside the version, with no title. Wherever the side bar shows with the menu (iPads, the upright iPhone), the menu lists only the
+     apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
+     there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
+  var APC = { pitch: '5, 229, 175', recruit: '223, 255, 26', pulse: '255, 102, 204', book: '255, 135, 54' };   /* (the Dashboard tiles' colours) */
+  var MTOOLS = [{ rk: 'cal', k: 'cal', n: 'Calendar' }, { rk: 'con', k: 'calls', n: 'Contacts' }, { rk: 'forum', k: 'forum', n: 'Forum' }, { rk: 'doors', k: 'doors', n: 'Door counter' }];
+  function menuBar() { return H.classList.contains('shpn-hasrail') || !!(window.matchMedia && matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches); }
+  function shpGo(p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; }
   function shpBuild() {
     dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
-      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
+      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div><div class="shpn-mbody"></div></nav>';
     var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
-    var la = document.createElement('div'); la.className = 'shpn-lb shpn-lba'; la.textContent = 'Apps'; card.appendChild(la);
-    card.appendChild(selector());
-    /* "Tools" (Calendar, Contacts, Forum, Door counter: cards over the page) above the rest, under the apps (Ethan's names, 2026-12-11) */
-    var grp = function (t) { var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = t; card.appendChild(lb);
-      var gg = document.createElement('div'); gg.className = 'shpn-g'; card.appendChild(gg); return gg; };
-    var g = grp('Tools');
-    var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
-    var items = [
-      { k: 'cal', n: 'Calendar', go: go('cal') },
-      { k: 'calls', n: 'Contacts', go: go('calls') },
-      { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'doors', n: 'Door counter', go: go('doors') },
-      { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
-      { k: 'res', n: 'Resources', go: go('res') },
-      { k: 'vid', n: 'Video library', go: go('videos') },
-      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
-      { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
-      { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
-    ];
-    items.forEach(function (it) {
-      if (it.more) g = grp('More');
-      if (toolOff(it.k)) return;   /* (turned off for this person in Admin > People > Tools) */
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
-      press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
-    });
-    [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
-    var ve = verEl(); if (ve) card.appendChild(ve);
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
   }
+  function shpFill() {
+    var body = dw.querySelector('.shpn-mbody'); body.innerHTML = '';
+    var bar = menuBar(), off = railOff();
+    var onBar = function (rk) { return bar && off.indexOf(rk) < 0; };
+    var add = function (el, cls, html) { var e = document.createElement(el); if (cls) e.className = cls; if (html != null) e.innerHTML = html; body.appendChild(e); return e; };
+    var label = function (t) { add('div', 'shpn-lb', null).textContent = t; };
+    var btn = function (parent, cls, html, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; press(b);
+      b.addEventListener('click', fn); parent.appendChild(b); return b; };
+    var later = function (fn) { return function () { shpClose(); setTimeout(fn, 220); }; };
+    /* search: a field, not a button to a page. The search opens inside the tap, so iOS raises the keyboard at once */
+    if (window.shpcSearch) btn(body, 'shpn-sb', SEC_IC.srch + '<span>Search or ask</span>', function () { lastFocus = null; try { shpcSearch.open(); } catch (e) {} shpClose(); }).setAttribute('aria-label', 'Search or ask');
+    /* apps not on the bar: app icons in their own colour */
+    var apps = appOrder().filter(function (a) { return !onBar(a.k) && !toolOff(a.k); });
+    if (apps.length) {
+      label('Apps'); var ag = add('div', 'shpn-ag', null);
+      apps.forEach(function (a) {
+        var el = a.ext ? document.createElement('a') : document.createElement('button');
+        if (a.ext) { el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; } else el.type = 'button';
+        var nm = (APPS.filter(function (x) { return x.k === a.k; })[0] || a).n;   /* (the full name: the bar's labels are short) */
+        el.className = 'shpn-ap'; el.style.setProperty('--ac', APC[a.k] || '5, 229, 175'); el.setAttribute('aria-label', nm + (a.ext ? ' (opens in Safari)' : ''));
+        el.innerHTML = '<i>' + (IC[a.k] || '') + '</i><span>' + nm + '</span>' + (a.ext ? IC.ext : ''); press(el);
+        el.addEventListener('click', function (e) { e.stopPropagation(); if (a.ext) { setTimeout(shpClose, 250); return; } e.preventDefault();
+          if (a.k === 'pitch' || a.k === 'recruit') try { localStorage.setItem('shpc_last', a.k); } catch (x) {}
+          leave(landing(a), el); });
+        ag.appendChild(el);
+      });
+    }
+    /* Tools not on the bar: tiles with an icon chip (they open as a card over the page) */
+    var tools = MTOOLS.filter(function (t) { return !onBar(t.rk) && !toolOff(t.rk); });
+    if (tools.length) { label('Tools'); var tg = add('div', 'shpn-g', null);
+      tools.forEach(function (t) { btn(tg, 'shpn-t', SEC_IC[t.k] + '<span>' + t.n + '</span>', later(shpGo(t.k))); }); }
+    /* the other places: plain rows */
+    var more = [
+      { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'res', n: 'Resources', go: shpGo('res') },
+      { k: 'vid', n: 'Video library', go: shpGo('videos') },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } }
+    ].filter(function (it) { return !toolOff(it.k); });
+    if (more.length) { label('More'); var sg = add('div', 'shpn-sg', null);
+      more.forEach(function (it) { btn(sg, 'shpn-s', SEC_IC[it.k] + '<span>' + it.n + '</span>', later(it.go)); }); }
+    /* the bottom line: Settings (no title over it) and the version */
+    var ft = add('div', 'shpn-ft', null);
+    btn(ft, 'shpn-set', SEC_IC.set + '<span>Settings</span>', later(function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } }));
+    var ve = verEl(); if (ve) ft.appendChild(ve);
+  }
   function shpOpen() {
     if (!dw) shpBuild();
     if (dw.classList.contains('on')) return shpClose();
-    /* only the sections that are on the page now (widgets can be turned off or are for admins only) */
+    shpFill();
     lastFocus = document.activeElement;
     var card = dw.querySelector('.shpn-card');
     dw.style.visibility = 'visible'; fromBurger(card); dw.style.visibility = '';
@@ -2800,7 +2827,7 @@
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
-    open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
+    open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
      owner (as seen now: viewing as a rep hides the admin parts); ai: may send to Claude (Edit mode switch; shp_gate.ed keeps it while

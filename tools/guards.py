@@ -1898,6 +1898,31 @@ def every_menu_ends_with_the_app_version(page):
     return None
 
 
+@guard('ipad ipad-portrait iphone')
+def dashboard_menu_lists_only_what_the_bar_lacks(page):
+    """2026-12-18 (Ethan): the Dashboard menu repeated the apps the side bar already shows. Wherever the bar shows with the menu (iPads,
+    the upright iPhone) the menu lists only the apps and Tools that are off the bar; search is a field at the top; Settings sits on the
+    bottom line with no title over it. The menu button with the bar hidden brings the bar out with the menu (nav/shpnav.js shpFill)."""
+    page.goto(sweep.BASE + 'index.html?pick&art', wait_until='domcontentloaded'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: ['book', 'cal'] })); localStorage.setItem('shpc_rail', 'off'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art&m=1', wait_until='domcontentloaded'); page.wait_for_timeout(6000)
+    page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); SHPNav.open(); }"); page.wait_for_timeout(1300)
+    st = page.evaluate("""() => { const c = document.querySelector('.shpn-dw.on .shpn-card'); if (!c) return 'the menu did not open';
+      const H = document.documentElement, bar = H.classList.contains('shpn-hasrail') || matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches;
+      if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
+      const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
+      const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
+      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
+      if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
+      if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
+      const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
+      const lb = [...c.querySelectorAll('.shpn-lb')].map(e => e.textContent); if (lb.some(t => /settings/i.test(t))) return 'Settings still has a title';
+      if ([...c.querySelectorAll('.shpn-t, .shpn-s')].some(e => /Search|Settings/.test(e.textContent))) return 'Search or Settings is still a tile';
+      return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_order')")
+    return st
+
+
 @guard('ipad iphone')
 def coming_back_loads_the_new_version(page):
     """2026-12-12: Ethan had to swipe the Home Screen app closed to get a new version: iOS keeps the page alive, so coming back kept
