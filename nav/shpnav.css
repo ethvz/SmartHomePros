@@ -282,7 +282,7 @@ html.lt .shpn-ap i { background: rgba(var(--ac), .2); }
 .shpn-s { min-width: 0; min-height: calc(42 * var(--mu)); display: flex; align-items: center; gap: calc(11 * var(--mu)); padding: 0 calc(10 * var(--mu)); margin: 0; border: 0; border-radius: calc(12 * var(--mu));
   background: transparent; color: var(--m-tx2); text-align: left; cursor: pointer; font: 500 calc(14.5 * var(--mu))/1.15 var(--m-f); letter-spacing: -.005em; -webkit-tap-highlight-color: transparent;
   transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease; }
-.shpn-s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.shpn-s span { overflow: hidden; min-width: 0; padding: calc(4 * var(--mu)) 0; overflow-wrap: break-word; text-wrap: balance; }   /* (a name too long for its column takes a second line, never cut: "Shareable content" on phones) */
 .shpn-s svg { flex: none; width: calc(18 * var(--mu)); height: calc(18 * var(--mu)); fill: none; stroke: var(--m-tx3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .shpn-s:active, .shpn-s.pressed { transform: scale(.98); background: var(--m-tile); }
 /* the bottom line: Settings and the version */
