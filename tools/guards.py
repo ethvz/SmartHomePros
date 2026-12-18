@@ -104,6 +104,22 @@ def hdr_photos_never_dim_the_app_in_safari(page):
     if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
 
 
+@guard('ipad')
+def dark_mode_extensions_leave_the_app_alone(page):
+    """2026-12-17: in iPad Safari the whole app looked muted (black turned blue-grey) because the Noir dark-mode extension recoloured it;
+    the Home Screen app runs no extensions. Every app page must say it is already dark the way such extensions look for it:
+    an @media (prefers-color-scheme: dark) rule in its appLock block."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => s.textContent.includes('@media (prefers-color-scheme:dark){html{color-scheme:dark only}}'))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'dark-mode extensions (Noir) can recolour the app on ' + ', '.join(bad)
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
@@ -2220,15 +2236,19 @@ def calendar_event_chips_fade_where_they_have_more(page):
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
     announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
-    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos."""
+    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos.
+    Dec 18 2026: still over, now from the list itself (every page and Tool card downloaded all 491 people, ~3,900 times a day). The list
+    and the permission rules are kept on the device (SB.sync) and the next page load asks only for rows changed since (updated_at=gt.)."""
     import json
     sw = (sweep.ROOT / 'sw.js').read_text()
     if 'ann-files' not in sw or 'annPhoto' not in sw: return 'sw.js no longer keeps announcement photos (ann-files) on the device'
     me, ot, ph = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'data:image/jpeg;base64,' + 'A' * 4000
     log = []
-    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123'}
+    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123', 'updated_at': '2026-12-18T02:00:00+00:00'}
     def fake(r):
-        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
+        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), content_type='application/json', body='[]')
+        if '/rest/v1/perm_rules' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'feature': 'x', 'scope': 'role:rep', 'allowed': True, 'updated_at': '2026-12-18T02:00:00+00:00', 'updated_by': None}]))
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
         if '/rest/v1/profiles' in u:
             if 'select=*' in u: return r.fulfill(status=400, headers=hd, content_type='application/json', body='{"message":"the list asked for every column (photos too)"}')
@@ -2248,6 +2268,8 @@ def profile_photos_download_only_once(page):
         if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
         if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
         if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
+        whole = [u for u in log if ('/rest/v1/people?' in u or '/rest/v1/perm_rules?' in u) and 'updated_at=gt.' not in u]
+        if i == 2 and whole: return 'the next page load downloaded a whole list again instead of only what changed: %s' % whole[0].split('/rest/v1/')[1][:60]
     return None
 
 
