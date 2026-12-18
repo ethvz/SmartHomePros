@@ -1219,6 +1219,11 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .xw-pick button.on{background:#3a3a3c;color:#fff}
 .xw-pick button:active{transform:scale(.96)}
 .xw-pick img{width:46px;height:46px;object-fit:contain;border-radius:50%;background:#2c2c2e;padding:6px;box-sizing:border-box}
+/* Works With pairings on an upright iPhone: the row scrolls sideways, so it fades softly at an end where more chips continue,
+   never a hard cut mid-pill at the screen edge (design sweep 2026-12-18, like the Reviews row). --xwL/--xwR are set below (xwFade). */
+@property --xwL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --xwR{syntax:'<length>';inherits:false;initial-value:0px}
+html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%)}
 .xs[data-vis="1"] .xw-p.b:not(.on),.xw-p.b:not(.on){opacity:0!important;transform:translateX(40px) scale(.97)!important;pointer-events:none}
 .xw-why:not(.on){display:none}
 .xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
@@ -4557,6 +4562,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if
   sec.querySelectorAll('[data-xw]').forEach(x=>x.classList.toggle('on',x===b));
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
   const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
+/* the pairings row fades only at an end with more chips to scroll (upright iPhone, html.pp .xw-pick above) */
+{ const xwFade=t=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';
+    if(t.style.getPropertyValue('--xwL')!==l) t.style.setProperty('--xwL',l); if(t.style.getPropertyValue('--xwR')!==r) t.style.setProperty('--xwR',r); };
+  document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('xw-pick')) xwFade(t); },{capture:true,passive:true});
+  new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target.dataset.vis==='1'&&m.target.querySelector(':scope>.xw-pick'); if(t) xwFade(t); })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-vis']});
+  addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.xw-pick').forEach(xwFade))); }
 function xsHTML(k,t){
   if(t==='act'){ const L=XACT[k]||[];
     return `<div class="xeb">Smart Actions</div><h2 class="xh">Set it once.<br><span>It just happens.</span></h2>

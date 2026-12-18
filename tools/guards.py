@@ -3001,6 +3001,30 @@ def feedback_only_for_allowed_people_and_taps_never_reach_the_app(page):
 
 
 
+@guard('iphone')
+def works_with_pairings_row_fades_where_it_has_more(page):
+    """2026-12-18 (design sweep): on an upright iPhone the Works With ("Better together") pairings row on Doorbell Camera Pro and
+    Outdoor Camera Pro (Smart Lock / Outdoor Camera / Indoor Camera...) was cut hard mid-pill at the right screen edge. A row that
+    scrolls on must fade softly at an end with more chips (right at first, left at the end); a row that fits (Smart Hub) does not fade."""
+    q = """() => { const t = [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth); if (!t) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--xwL')) || 0, parseFloat(c.getPropertyValue('--xwR')) || 0, /gradient/.test(m)]; }"""
+    for where in ('dbcp/with', 'ocp/with', 'hub/with'):
+        pitch(page, where, 4000); r = page.evaluate(q)
+        if not r: return '%s: no pairings row on screen' % where
+        if r[0] <= 2:
+            if r[1] > 0 or r[2] > 0: return '%s: the pairings row fits but still fades (left %s px, right %s px)' % (where, r[1], r[2])
+            if where != 'hub/with': return '%s: the pairings row fits on an iPhone (nothing to check: fewer pairings?)' % where
+            continue
+        if not r[3] or r[2] <= 0: return '%s: the pairings row runs past the screen edge with no soft fade on the right' % where
+        if r[1] > 0: return '%s: at the start the row should fade on the right only (left %s px)' % (where, r[1])
+        page.evaluate("() => { [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth).scrollLeft = 9999; }"); page.wait_for_timeout(600)
+        r = page.evaluate(q)
+        if r[1] <= 0 or r[2] > 0: return '%s: scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (where, r[1], r[2])
+    return None
+
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
