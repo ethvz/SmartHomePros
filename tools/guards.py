@@ -2146,6 +2146,79 @@ def calendar_event_chips_fade_where_they_have_more(page):
     return None
 
 
+@guard('ipad iphone duo-up')
+def sign_in_is_vivint_email_and_a_code_no_passwords(page):
+    """Ethan, Dec 17 2026: people typed any made-up @vivint.com address with a password and got in, and the reset link "just signed
+    me in". His rule: no passwords at all. Signing in and creating an account are the Vivint email plus a 6-digit code sent to that
+    inbox (Supabase /otp, then /verify); sign-in never makes an account; nothing asks for, changes or resets a password; the
+    sign-in email cannot be changed in Account settings (a code to that inbox is the whole sign-in)."""
+    import json, base64
+    me = '11111111-1111-4111-8111-111111111111'
+    jwt = 'x.' + base64.urlsafe_b64encode(json.dumps({'sub': me}).encode()).decode().rstrip('=') + '.y'
+    seen = []
+    def fake(r):
+        u = r.request.url; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        body = r.request.post_data or ''
+        if '/auth/v1/' in u: seen.append((u.split('/auth/v1/')[1].split('?')[0], body))
+        if '/auth/v1/otp' in u and 'nobody@' in body:
+            return r.fulfill(status=422, headers=hd, content_type='application/json', body='{"code":422,"error_code":"otp_disabled","msg":"Signups not allowed for otp"}')
+        if '/auth/v1/token' in u and renew[0] != 200:
+            return r.fulfill(status=renew[0], headers=hd, content_type='application/json', body='{"code":%d,"error_code":"refresh_token_not_found","msg":"Invalid Refresh Token: Refresh Token Not Found"}' % renew[0])
+        if '/auth/v1/verify' in u or '/auth/v1/token' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps({'access_token': jwt, 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': me}}))
+        if '/auth/v1/' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body='{}')
+        if '/rest/v1/profiles' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': me, 'name': 'Test Rep', 'email': 't@vivint.com', 'division': 'evolution', 'role': 'rep', 'badge': 'A12345',
+                'disabled': False, 'apps': {}, 'watch': [], 'avatar_v': None, 'phone': '8015550123'}]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    renew = [200]
+    F = 'form.pz-f[data-mode]'
+    mode = "() => { const f = document.querySelector('.pz-in.on form.pz-f[data-mode]'); return f && f.offsetWidth ? f.dataset.mode : null; }"
+    pw = "() => [...document.querySelectorAll('input[type=password], [data-v=forgot], [data-r=pw]')].filter(e => e.offsetWidth).length"
+    page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(500)
+    page.evaluate("() => localStorage.clear()")
+    page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(3500)
+    if page.evaluate(mode) != 'in': return 'no sign-in screen when signed out'
+    if page.evaluate(pw): return 'the sign-in screen still asks for a password or offers Forgot password'
+    # an email with no account: on to Create an account, never a new account by itself
+    page.fill(F + ' [name=email]', 'nobody@vivint.com'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    if not any(a == 'otp' and '"create_user":false' in b.replace(' ', '') for a, b in seen): return 'sign-in did not ask the server for a code with create_user false'
+    if page.evaluate(mode) != 'up': return 'an email with no account does not lead to Create an account (it shows %s)' % page.evaluate(mode)
+    if page.evaluate(pw): return 'Create an account still asks for a password'
+    # create an account: the form, then the code
+    del seen[:]
+    page.fill(F + ' [name=first]', 'Test'); page.fill(F + ' [name=last]', 'Rep'); page.fill(F + ' [name=email]', 't@vivint.com'); page.fill(F + ' [name=phone]', '8015550123')
+    page.fill(F + ' [name=badge]', 'A12345'); page.click(F + ' [data-div]'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    up = [b.replace(' ', '') for a, b in seen if a == 'otp']
+    if not up or '"create_user":true' not in up[0] or 'TestRep' not in up[0] or 'password' in up[0]: return 'Create an account did not ask for a code for a new account with the profile fields (%s)' % (up[:1] or page.evaluate("() => (document.querySelector('.pz-err.on') || {}).textContent"))
+    if page.evaluate(mode) != 'code': return 'Create an account does not go on to the code screen'
+    # sign in: the email, then the code signs you in
+    page.click(F + ' [data-v=in]'); page.wait_for_timeout(400); del seen[:]
+    page.fill(F + ' [name=email]', 't@vivint.com'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    if page.evaluate(mode) != 'code': return 'the email does not lead to the code screen (it shows %s)' % page.evaluate(mode)
+    if any(a in ('token', 'signup', 'recover') for a, b in seen): return 'signing in still uses a password call: %s' % [a for a, b in seen]
+    box = page.evaluate("() => { const i = document.querySelector('.pz-in.on [name=code]').getBoundingClientRect(); return [i.left, i.right, i.top, i.bottom, innerWidth, innerHeight]; }")
+    if box[0] < 0 or box[1] > box[4] + 1 or box[2] < 0 or box[3] > box[5]: return 'the code box is off the screen: %s' % box
+    page.fill(F + ' [name=code]', '123456'); page.wait_for_timeout(3500)
+    if not any(a == 'verify' and '123456' in b and '"email"' in b for a, b in seen): return 'the 6-digit code was not checked with the server'
+    if page.evaluate(mode): return 'a good code does not sign you in (still on the %s screen)' % page.evaluate(mode)
+    # signed in: Account settings has no password and no email change
+    page.evaluate("() => { const b = document.querySelector('.pz-sh .x, .a2-x'); }")
+    page.goto(sweep.BASE + 'index.html?pick#account'); page.wait_for_timeout(5000)
+    rows = page.evaluate("() => [...document.querySelectorAll('.pz-acct .pz-arow')].map(r => r.dataset.r)")
+    if not rows: return 'Account settings did not open'
+    if 'pw' in rows or page.evaluate("() => document.querySelectorAll('.pz-acct input[type=password], .pz-acct [name=email]').length"): return 'Account settings still has a password or an email change (%s)' % rows
+    # the sign-in runs out (supabase/session-rules.sql): only the server ending it signs the device out, never a server having a bad minute
+    old = "() => { const s = JSON.parse(localStorage.getItem('shpd_sb')); s.exp = Date.now() - 1000; localStorage.setItem('shpd_sb', JSON.stringify(s)); }"
+    renew[0] = 503; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
+    if page.evaluate(mode) or not page.evaluate("() => !!localStorage.getItem('shpd_sb')"): return 'a server error while renewing the sign-in signed the person out (they would need a new emailed code)'
+    renew[0] = 400; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
+    if page.evaluate(mode) != 'in': return 'a sign-in the server ended still opens the app (it shows %s)' % (page.evaluate(mode) or 'the Dashboard')
+    return None
+
+
 @guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the

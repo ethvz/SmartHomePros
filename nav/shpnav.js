@@ -233,7 +233,10 @@
       var c = ls('cfg'), s = ls('sb'); if (!c || !s || !s.at) return Promise.resolve(null);
       if (s.exp - Date.now() > 60e3) return Promise.resolve({ c: c, t: s.at, u: s.uid });
       return fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
+        /* the server says this sign-in is over (supabase/session-rules.sql: not used for 3 days, or 30 days old; never lost signal, a busy
+           server, or another page having renewed it first): signed out here too, so the next page load goes to the sign-in screen */
+        .then(function (r) { if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 429) { var n0 = ls('sb'); if (n0 && n0.rt === s.rt) try { localStorage.removeItem('shpd_sb'); localStorage.removeItem('shp_gate'); } catch (e) {} }
+          return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
           var n = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || s.uid };
           try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
     }

@@ -244,7 +244,6 @@
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
     if (!DIVS[f.division]) return 'Pick your sales division';
     if (!BADGE.test(String(f.badge || '').trim())) return 'Enter your Vivint badge ID';
-    if (String(f.password || '').length < 8) return 'Password needs at least 8 characters';
     return '';
   }
 
@@ -252,11 +251,6 @@
      BACKEND 1: this device (until the server is set)
      ===================================================================================================================== */
   function hex(buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-  function pbkdf2(pw, salt) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
-      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 120000, hash: 'SHA-256' }, k, 256);
-    }).then(hex);
-  }
   var LOCAL = {
     users: function () { return get('users', {}); },
     save: function (u) { put('users', u); },
@@ -264,19 +258,20 @@
     signUp: function (f) {
       var u = LOCAL.users(), email = cleanEmail(f.email);
       if (Object.keys(u).some(function (k) { return u[k].email === email; })) return Promise.reject(err('That email already has an account. Sign in instead.'));
-      var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
-        var h = x[0]; u = LOCAL.users();
+      var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      return ownerEmail(email).then(function (own) {
+        var x = [null, own]; u = LOCAL.users();
         u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division, role: x[1] ? 'owner' : 'rep',
           apps: f.division === 'corporate' && !x[1] ? { home: false, pitch: true, recruit: false, pulse: false, book: false } : Object.assign({}, ALL_APPS),   /* (Corporate: Fast Pitch only to start, as supabase.sql) */
-          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
+          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
     },
-    signIn: function (email, pw) {
+    /* no server, nothing to email a code from: the email alone opens the account kept on this device */
+    signIn: function (email) {
       var u = LOCAL.users(), e = cleanEmail(email), id = Object.keys(u).filter(function (k) { return u[k].email === e; })[0];
       if (!id) { var x = err('No account with this email on this device yet. Create one below.'); x.noacct = 1; return Promise.reject(x); }
-      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong password for this account'); put('sess', id); return LOCAL.fix(id); });
+      put('sess', id); return LOCAL.fix(id).then(function (r) { return { me: r }; });
     },
     restore: function () { var id = get('sess', null) || (ART ? LOCAL.artMe() : null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
     artMe: function () {
@@ -295,13 +290,7 @@
       });
     },
     signOut: function () { put('sess', null); return Promise.resolve(); },
-    reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
-    newPassword: function () { return Promise.reject(err('Not available yet')); },
     verify: function () { return Promise.reject(err('Not available yet')); },
-    resend: function () { return Promise.reject(err('Not available yet')); },
-    checkPw: function (id, pw) { var u = LOCAL.users()[id]; if (!u) return Promise.reject(err('Signed out')); return pbkdf2(pw, u.salt).then(function (h) { if (h !== u.pw) throw err('Your current password is wrong'); }); },
-    setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
-    setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
     setApps: function (id, apps) { return LOCAL.update(id, { apps: apps }).then(function (r) { return r.apps; }); },
     update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); if (!u[id].rank && ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; Object.assign(u[id], patch); if (ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
@@ -399,7 +388,7 @@
   var SB = {
     h: function (tok, extra) { var h = { apikey: config.supabase.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok; return Object.assign(h, extra || {}); },
     msg: function (j, status) {
-      var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status);
+      var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status); SB.raw = m;
       var wk = j && j.weak_password && j.weak_password.reasons || [];
       if (wk.indexOf('pwned') >= 0) return 'That password has shown up in a data leak. Pick a different one.';
       if (wk.indexOf('characters') >= 0) return 'Use a capital letter, a small letter, a number and a symbol (like ! or #).';
@@ -419,7 +408,7 @@
     },
     auth: function (path, body, method, tok) {
       return fetch(config.supabase.url + '/auth/v1/' + path, { method: method || 'POST', headers: SB.h(tok), body: body ? JSON.stringify(body) : undefined })
-        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); },
+        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) { var x = err(SB.msg(j, r.status)); x.st = r.status; x.raw = SB.raw; throw x; } return j; }); },
           function () { throw err('No connection. Check your signal and try again.'); });
     },
     keep: function (j) { if (!j || !j.access_token) return null; var s = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id }; put('sb', s); return s; },
@@ -431,7 +420,11 @@
       if (!force && s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
       if (SB._rf && SB._rf.rt === s.rt) return SB._rf.p;
       var p = SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
-        function (e) { if (/connection/i.test(e.message)) return s.at; put('sb', null); return null; });
+        /* only the server saying this sign-in is over ends it (supabase/session-rules.sql: not used for 3 days, or 30 days old): no signal or a
+           server having a bad minute (5xx) keeps you in, since getting back in now takes an emailed code */
+        function (e) { if (/connection/i.test(e.message) || e.st >= 500 || e.st === 429) return s.at;
+          var n = get('sb', null); if (n && n.rt !== s.rt) return n.at;   /* (another page renewed it first: still signed in) */
+          put('sb', null); return null; });
       SB._rf = { rt: s.rt, p: p }; p.then(function () { if (SB._rf && SB._rf.p === p) SB._rf = null; });
       return p;
     },
@@ -453,21 +446,22 @@
         if (r && !('avatar' in r)) { var c = get('mecache', null); if (c && c.id === r.id && c.avatar_v === r.avatar_v) r.avatar = c.avatar || ''; }
         return r ? SB.photos([r]).then(function (x) { put('mecache', x[0]); return x[0]; }) : null; },
         function (e) { if (/Signed out/.test(e.message)) return null; return get('mecache', null); }); },
+    /* No passwords (Ethan, Dec 17 2026): the Vivint email plus a 6-digit code sent to that inbox, at sign-up and at every sign-in.
+       /otp emails the code: a new account is made from the form (create_user, the profile fields ride along as before), sign-in
+       never makes one. The code is checked by verify() below. */
     signUp: function (f) {
-      return SB.auth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(f.email), password: f.password,
-        data: { name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division } }).then(function (j) {
-        if (j && j.access_token) { SB.keep(j); return SB.me().then(function (r) { return { me: r }; }); }
-        if (j && j.user && j.user.identities && !j.user.identities.length) throw err('That email already has an account. Sign in instead.');
-        return { confirm: true };
-      });
+      return SB.auth('otp', { email: cleanEmail(f.email), create_user: true,
+        data: { name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division } }).then(function () { return { confirm: true }; });
     },
-    signIn: function (email, pw) { return SB.auth('token?grant_type=password', { email: cleanEmail(email), password: pw }).then(function (j) { SB.keep(j); return SB.me(); }); },
+    signIn: function (email) {
+      return SB.auth('otp', { email: cleanEmail(email), create_user: false }).then(function () { return { confirm: true }; },
+        function (e) { if (/signups? not allowed|user not found/i.test(e.raw || '')) { var x = err('No account with that email yet. Create one below.'); x.noacct = 1; throw x; } throw e; });
+    },
     restore: function () {
-      /* coming back from an email link: confirm sign-up, or set a new password */
+      /* coming back from an email link (older emails carried one): signed in */
       var h = new URLSearchParams(location.hash.slice(1));
       if (h.get('access_token')) {
         SB.keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600, user: { id: JSON.parse(atob(h.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub } });
-        if (h.get('type') === 'recovery') D.recovering = true;
         history.replaceState(null, '', location.pathname + location.search);
       }
       return SB.me();
@@ -478,12 +472,6 @@
       var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
       return b('email').catch(function (e) { if (/wrong or expired/.test(e.message)) return b('signup'); throw e; }).then(function (j) { SB.keep(j); return SB.me(); });
     },
-    resend: function (email) { return SB.auth('resend?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { type: 'signup', email: cleanEmail(email) }); },
-    reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
-    checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
-    setEmail: function (id, email, pw) { return SB.rest('rpc/shp_change_email', { method: 'POST', body: { new_email: email, current_password: pw } }).then(function () { return SB.me(); }); },
-    setPassword: function (id, pw, old) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw, current_password: old }, 'PUT', t); }); },
-    newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
     rows: function () { return (me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')).then(SB.photos); },
     /* profile photos (Supabase download limits, Dec 2026): a row carries avatar_v, a short fingerprint of its photo (supabase.sql), never the
@@ -627,9 +615,9 @@
   /* View as a person (Admin > People, Ethan 2026-12-15): while an admin or owner looks at the app as someone else, it is look only.
      Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
      nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
-  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
+  var RO = { setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
     calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
-    fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, newPassword: 1, verify: 1, resend: 1, reset: 1, events: 2, socShare: 2 };
+    fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, verify: 1, events: 2, socShare: 2 };
   function viewing() { return !!(me && me.viewUser); }
   function viewMsg() { return 'View only: you’re seeing ' + (me && me.viewUser ? me.viewUser.n.split(' ')[0] + '’s' : 'their') + ' view. Nothing is saved.'; }
   function roOf(b) { if (b.__ro) return b.__ro; var o = Object.create(b);
@@ -782,7 +770,7 @@
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
-    server: SERVER, art: ART, recovering: false,
+    server: SERVER, art: ART,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
@@ -862,15 +850,17 @@
     viewDiv: function (k) { if (!me || !me.canDiv) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? { u: me.id, d: k } : null); if (RAW) setMe(RAW); },
     /* accounts */
     check: checkUp, nameParts: nameParts, joinName: joinName, nameCheck: nameCheck, nameGuess: nameGuess,
-    signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
+    signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: r.me ? me : null, confirm: !!r.confirm }; }); },
     /* the badge ID is asked when the account is made (or once, for accounts from before badge IDs), not at sign-in */
-    signIn: function (email, pw) {
-      if (!cleanEmail(email) || !pw) return Promise.reject(err('Enter your email and password'));
-      return B().signIn(email, pw).then(function (r) {
-        if (!r) throw err('Your account is not set up yet. Try again in a minute.');
-        if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
-        return r;
-      }).then(function (r) { setMe(r); D.track('signin'); return me; });
+    /* step 1 of signing in: the email. With the server a code is emailed ({ confirm }), then verifyEmail() finishes; on this device
+       alone the account opens straight away ({ me }). */
+    signIn: function (email) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter your Vivint email'));
+      return B().signIn(email).then(function (r) {
+        if (!r || !r.me) return { confirm: true };
+        if (r.me.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
+        setMe(r.me); D.track('signin'); return { me: me };
+      });
     },
     /* someone signed in before badge IDs: they add theirs once */
     /* Account settings: the name you go by and your phone (people may change their own; supabase.sql shp_guard) */
@@ -878,10 +868,12 @@
       if (k === 'name') { var np = nameParts(v), nm = nameCheck(np.f, np.l); if (nm) return Promise.reject(err(nm === 'Enter your last name' ? 'Enter your first and last name' : nm)); return D.updateMe({ name: v.slice(0, 60) }); }
       if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
-    resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
-    verifyEmail: function (email, code) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email')); return B().verify(email, code).then(function (r) { if (r) { setMe(r); D.track('signup'); } return r; }); },
-    resendCode: function (email) { return B().resend(email); },
-    newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
+    /* step 2: the 6-digit code from the email (how: 'signup' for a new account, else a sign-in) */
+    verifyEmail: function (email, code, how) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email'));
+      return B().verify(email, code).then(function (r) {
+        if (!r) throw err('Your account is not set up yet. Try again in a minute.');
+        if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
+        setMe(r); D.track(how === 'signup' ? 'signup' : 'signin'); return me; }); },
     session: function () {
       return B().restore().then(function (r) {
         if (r && r.disabled) { B().signOut(); D.removed = true; r = null; }
@@ -893,21 +885,8 @@
       flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
     workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
-    /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
+    /* account settings: the person's own photo (the sign-in email is fixed: a code to that inbox is the whole sign-in) */
     setPhoto: function (dataUrl) { if (dataUrl && dataUrl.length >= 150000) return Promise.reject(err('That photo is too big')); return D.updateMe({ avatar: dataUrl || '' }); },
-    changeEmail: function (email, pw) {
-      var e = cleanEmail(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(err('Enter a valid email'));
-      if (!workEmail(e)) return Promise.reject(err(WORK_MSG));
-      if (e === me.email) return Promise.reject(err('That’s already your email'));
-      if (!pw) return Promise.reject(err('Enter your current password'));
-      return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e, pw); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });
-    },
-    changePassword: function (oldPw, pw) {
-      if (!oldPw) return Promise.reject(err('Enter your current password'));
-      if (String(pw || '').length < 8) return Promise.reject(err('New password needs at least 8 characters'));
-      if (pw === oldPw) return Promise.reject(err('Pick a new password, not the same one'));
-      return B().checkPw(me.id, oldPw).then(function () { return B().setPassword(me.id, pw, oldPw); }).then(function () { D.track('password'); });
-    },
     updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },
     /* numbers (samples until Pulse is connected) */
     stats: function (uid) { return Promise.resolve(statsFor(uid || me.id)); },
