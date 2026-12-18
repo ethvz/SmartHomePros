@@ -174,22 +174,18 @@
     el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p class="pz-tag"></p><form class="pz-f" novalidate></form>' +
       (D.server() ? '' : '<p class="pz-loc">' + ic('lock') + '<span>Preview: accounts are saved on this device until the team server is connected.</span></p>') + '</div>';
     body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
-    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '', BADGEF = field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"');
+    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '', again = null, how = 'signin', BADGEF = field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"');
     var V = {
-      in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>Not your Vivint Okta login.</b> This is a separate Smart Home Pros account. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
+      /* No passwords (Ethan, Dec 17 2026): the Vivint email, then a 6-digit code sent to that inbox */
+      in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>No password.</b> Enter your Vivint email and we email you a 6-digit code. This is not your Vivint Okta login. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Vivint email', 'email', 'username', ' inputmode="email" placeholder="you@vivint.com"') +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Email me a code</button>' +
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
       up: ['Create your account. It takes a minute.', nameFields() + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
-        field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
-      forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       code: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><label class="pz-fl"><span>Code from the email</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" class="pz-code"></label>' +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Confirm email</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
-      sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
-      badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>'],
-      newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>']
     };
     function show(v, note) {
       mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
@@ -199,13 +195,13 @@
     }
     function fail(m) { var e = $('.pz-err', f); if (e) { e.textContent = m; e.classList.add('on'); e.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); } }
     function busy(on, label) { var b = $('.pz-go2', f); if (!b) return; if (on) { b._t = b.textContent; b.textContent = label; b.setAttribute('aria-busy', 'true'); } else { b.textContent = b._t || b.textContent; b.removeAttribute('aria-busy'); } }
-    show(mode || (D.recovering ? 'newpw' : 'in'), D.removed ? 'Your access has been removed. Talk to your manager.' : '');
+    show(mode || 'in', D.removed ? 'Your access has been removed. Talk to your manager.' : '');
     return new Promise(function (done) {
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-pub]')) { publicSite(); return; }
         var rs = e.target.closest('[data-resend]'); if (rs) { if (rs.disabled) return; rs.disabled = true; rs.textContent = 'Sending…';
-          D.resendCode(email).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
+          (again ? again() : Promise.reject(new Error('Go back and enter your email again'))).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
             function (x) { rs.disabled = false; rs.textContent = 'Send a new code'; fail(x.message); }); return; }
         var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
@@ -216,17 +212,18 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else if (/Confirm your email first/.test(x.message)) { email = val('email'); show('code', 'Your email isn’t confirmed yet. Enter the code we sent to ' + email.trim() + ', or send a new one.'); } else fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Sending…'); email = val('email'); how = 'signin'; again = function () { return D.signIn(email); };
+          again().then(function (r) { if (r.me) finish(r.me); else show('code', 'We sent a 6-digit code to ' + email.trim() + '. Enter it here to sign in. It can take a few minutes to arrive.'); },
+            function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
-          var form = { first: val('first'), last: val('last'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
+          var form = { first: val('first'), last: val('last'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
-          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish.'); } }, function (x) { busy(false); fail(x.message); });
+          how = 'signup'; again = function () { return D.signUp(form); };
+          again().then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish. It can take a few minutes to arrive.'); } }, function (x) { busy(false); fail(x.message); });
         }
-        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code')).then(function (me) { toast('Email confirmed'); finish(me); }, function (x) { busy(false); fail(x.message); }); }
+        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code'), how).then(function (me) { finish(me); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'badge') { busy(true, 'Saving…'); D.setBadge(val('badge')).then(finish, function (x) { busy(false); fail(x.message); }); }
-        else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
-        else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }
       });
     });
   }
@@ -1585,9 +1582,8 @@
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
       row('name', 'users', 'Name', '', nameFields() + '<button type="submit" class="pz-go2">Save name</button>') +
       row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
-      (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
+      (D.sso ? '' : row('email', 'mail', 'Email', '', '<p class="pz-anote">You sign in with a code sent to this email, so it can’t be changed here. Ask an admin if your Vivint email changes.</p>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
-      (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
       '</div>' + (ME.canDiv ? '<div class="pz-vas">' + (ME.canView ? '<div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
         '</div><div class="pz-lb pz-vdl">In the division</div>' : '<div class="pz-lb">View the app in the division</div>') + '<div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
@@ -1626,13 +1622,10 @@
       var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
       var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = x.message; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
       b._t = b.textContent; b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
-      if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
-        if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
-        ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      if (r === 'email') { b.textContent = b._t; b.removeAttribute('aria-busy'); }
       else if (r === 'name' && D.nameCheck(v('first'), v('last'))) fail({ message: D.nameCheck(v('first'), v('last')) });
       else if (r === 'name' || r === 'phone') D.setNamePhone(r, r === 'name' ? D.joinName(v('first'), v('last')) : v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
       else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
-      else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });
   }
 
@@ -2359,24 +2352,9 @@
      else (no close button, scrim or Escape; Fast Pitch and Fast Recruit send it back here through shp_gate.bad) */
   function mustWorkEmail() {
     if ($('.pz-sh.pz-must')) return;
-    var s = sheet('Switch to your Vivint email', '<p class="pz-must-p">' + ic('mail') + '<span>Smart Home Pros accounts now use a Vivint email. Move <b>' + esc(ME.email) + '</b> to your <b>@vivint.com</b> or <b>@smarthomepros.com</b> email to keep going.</span></p>' +
-      '<form class="pz-f pz-mustf" novalidate>' + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('password', 'Current password', 'password', 'current-password') +
-      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go">Switch email</button><button type="button" class="pz-mustout">Sign out</button></form>', 'pz-must');
-    var f = $('form', s), b = $('.pz-go', f), er = $('.pz-err', f);
-    f.addEventListener('input', function () { er.classList.remove('on'); });
-    f.addEventListener('click', function (e) { var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; } });
-    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Switching…';
-      D.changeEmail(f.elements.email.value, f.elements.password.value).then(function (x) {
-        b.removeAttribute('aria-busy'); b.textContent = 'Switch email';
-        if (x.confirm) { er.textContent = 'Check ' + f.elements.email.value.trim() + ' for a link to confirm the change.'; er.classList.add('on'); return; }
-        ME = x.me; cacheMe(); s.classList.remove('pz-must'); closeSheet(s); toast('Email switched. Sign in with ' + ME.email + ' from now on.');
-      }, function (x) {
-        b.removeAttribute('aria-busy'); b.textContent = 'Switch email'; er.textContent = x.message; er.classList.add('on');
-        er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 });
-      });
-    });
+    var s = sheet('Use your Vivint email', '<p class="pz-must-p">' + ic('mail') + '<span>Smart Home Pros accounts now use a Vivint email, and signing in is a code sent to that inbox. <b>' + esc(ME.email) + '</b> can’t be used any more. Sign out and create an account with your <b>@vivint.com</b> or <b>@smarthomepros.com</b> email.</span></p>' +
+      '<form class="pz-f pz-mustf" novalidate><button type="button" class="pz-go" data-mustout>Sign out</button></form>', 'pz-must');
+    $('[data-mustout]', s).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
   }
   /* signed out: the public smarthomepros.com site covers everything; its Log in button lifts it off the sign-in form below */
   var PUBLIC_SITE = true;
@@ -2391,8 +2369,8 @@
     addEventListener('message', bye);
   }
   D.session().then(function (me) {
-    if (me && !D.recovering) { boot(me); return; }
+    if (me) { boot(me); return; }
     if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=2', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
-    signInScreen(me ? 'newpw' : null).then(boot);
+    signInScreen(null).then(boot);
   });
 })();

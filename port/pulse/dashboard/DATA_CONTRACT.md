@@ -106,8 +106,8 @@ owner and is never disabled.
 - Only the keys `home pitch recruit pulse book cal calls forum doors rec` with `true`/`false` values change; merge them into
   the saved `apps` and ignore anything else. Nothing else on the row changes. Role, Reports to and Remove access stay owner-only.
 
-**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
-`setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
+**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify` (the beta's sign-in: email + emailed code, no passwords). Older
+templates also carry `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`, `setPassword`: the page no longer calls them. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
 `sso: true` hides email, password and sign-out in the page.
 
 ## 2. Announcements: table `announcements`
