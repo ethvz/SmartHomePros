@@ -1220,7 +1220,8 @@
   function rInfo(k) { if (k === 'con') return { n: 'Contacts', full: 'Who to call', ic: RI.con }; if (k === 'cal') return { n: 'Calendar', full: 'Calendar', ic: RI.cal };
     if (k === 'forum') return { n: 'Forum', full: 'Forum', ic: RI.forum }; if (k === 'doors') return { n: 'Counter', full: 'Counter', ic: RI.doors }; return RAPPS.filter(function (a) { return a.k === k; })[0]; }
   /* iPads; on the Dashboard only once signed in (signed out, the public site and the sign-in form cover it) */
-  function railWanted() { return Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
+  var FRPOP = /[?&]frpop\b/.test(location.search);   /* a Fast Pitch product inside Fast Recruit's Products pop-up: no bar of its own */
+  function railWanted() { return !FRPOP && Math.min(innerWidth, innerHeight) >= 600 && scrMin() >= 600 &&(APP !== 'home' || !!(document.body && document.body.classList.contains('pz-in-ok')) || homeSoon()); }
   /* the Dashboard: while the sign-in is still being checked, someone signed in on this device keeps the bar (no blink off and on
      arriving from an app); after 6 s without the sign-in confirmed it goes */
   var T0 = Date.now();
