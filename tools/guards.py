@@ -1220,6 +1220,42 @@ def control_b_hides_and_shows_the_side_bar(page):
 
 
 @guard('desktop')
+def recruit_section_previews_show_on_every_other_row(page):
+    """Ethan, Dec 18 2026: on a computer the screen previews beside Fast Recruit's section menu came only some of the time. The mouse
+    crossing a row's own name or dot (each a new pointerover) cancelled the picture's first short wait and nothing started it again,
+    so after a click (or on any first hover) many rows showed nothing. Every row but the section you are on shows its picture,
+    after a click and after a scroll too, and a scroll that hid it brings it back on the next mouse move."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint')
+    try: page.wait_for_function("() => { const s = window.FR && FR.snapshot(); return s && s.boot === 'ready' && s.nav === 'idle' && s.page && s.page !== 'Home'; }", timeout=30000)
+    except Exception: return 'Fast Recruit did not open Why Vivint'
+    page.wait_for_timeout(1200)
+    ROWS = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width).map(a => a.getAttribute('href'))"""
+    AT = """h => { const a = [...document.querySelectorAll('.board nav a')].find(a => a.getAttribute('href') === h && a.getBoundingClientRect().width); const r = a.getBoundingClientRect(); return [r.left + 18, r.top + r.height / 2]; }"""
+    ON = "() => { const p = document.querySelector('.spk'); return !!p && p.classList.contains('on'); }"
+    rows = page.evaluate(ROWS)
+    if len(rows) < 6: return 'Why Vivint has %d section rows' % len(rows)
+    def sweep_rows(skip):
+        miss = []
+        for h in rows:
+            x, y = page.evaluate(AT, h); page.mouse.move(x, y, steps=6); page.wait_for_timeout(450)
+            if page.evaluate(ON) == (h == skip): miss.append(h[5:])
+        return miss
+    page.mouse.move(700, 450); page.wait_for_timeout(400)
+    for k in (2, 5):
+        x, y = page.evaluate(AT, rows[k]); page.mouse.move(x, y, steps=4); page.wait_for_timeout(300); page.mouse.click(x, y); page.wait_for_timeout(2500)
+        miss = sweep_rows(rows[k])
+        if miss: return 'after clicking %s the preview was wrong on: %s (only the section you are on gets none)' % (rows[k][5:], ', '.join(miss))
+    x, y = page.evaluate(AT, rows[3]); page.mouse.move(x, y, steps=4); page.wait_for_timeout(500)
+    page.mouse.wheel(0, 300); page.wait_for_timeout(1800)
+    x, y = page.evaluate(AT, rows[3]); page.mouse.move(x + 2, y + 1, steps=2); page.wait_for_timeout(450)
+    here = page.evaluate("""h => { const a = document.querySelector('.board nav a[href="' + h + '"]:hover'); if (!a) return null;
+      const dw = x => Math.max(0, ...[...x.querySelectorAll('*')].map(y => y.getBoundingClientRect()).filter(q => q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3).map(q => q.width));
+      return dw(a) > Math.min(...[...a.parentElement.children].filter(y => y !== a && y.tagName === 'A' && y.getBoundingClientRect().width).map(dw)) * 1.25; }""", rows[3])
+    if here is False and not page.evaluate(ON): return 'a scroll hid the preview and a mouse move on the row did not bring it back'
+    return None
+
+
+@guard('desktop')
 def delete_key_works_like_escape(page):
     """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
     so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
