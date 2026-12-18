@@ -841,7 +841,8 @@ html.shpn-rlist .shpn-rscr { height: var(--shpn-rsh, auto); display: flex; flex-
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
   --fu: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); }
 /* the fade only at an end with more to scroll to (shpn-rsu: more above, shpn-rsd: more below) */
-html.shpn-rlist .shpn-rscr.shpn-rsu { --fu: 26px; } html.shpn-rlist .shpn-rscr.shpn-rsd { --fd: 26px; }
+/* (as long as the half button that peeks out, --shpn-rpk from duoList, so the whole peeking half fades: the hint that there is more) */
+html.shpn-rlist .shpn-rscr.shpn-rsu { --fu: var(--shpn-rpk, 28px); } html.shpn-rlist .shpn-rscr.shpn-rsd { --fd: var(--shpn-rpk, 28px); }
 html.shpn-rlist .shpn-rscr::-webkit-scrollbar { display: none; }
 html.shpn-rlist .shpn-rscr > * { flex: none; }
 /* a thin line under the Dashboard, on every bar (column or scrolling list) */
@@ -851,7 +852,7 @@ html.shpn-rlist .shpn-rscr > * { flex: none; }
 .shpn-rapps:not(:has(> .shpn-rhome))::after { display: none; }
 /* More: always last, under the list (never moves, never comes off) */
 .shpn-rapps > .shpn-rmore { order: 3; }
-html.shpn-rlist .shpn-rapps > .shpn-rmore { margin-top: -4px; }
+html.shpn-rlist .shpn-rapps > .shpn-rmore { margin-top: 4px; }   /* (a little air between the half button peeking out of the list and More) */
 /* edit mode (hold an icon 2 s): the icons wiggle, each with a - in its top left corner */
 html.shpn-redit .shpn-rscr .shpn-ra:not(.shpn-rlift):not(.shpn-rgone) { animation: shpnjig .25s ease-in-out infinite alternate; animation-delay: var(--jd, 0s); }
 html.shpn-redit .shpn-rscr .shpn-ra:nth-child(2n) { --jd: -.13s; } html.shpn-redit .shpn-rscr .shpn-ra:nth-child(3n) { --jd: -.07s; } html.shpn-redit .shpn-rscr .shpn-ra:nth-child(4n) { --jd: -.19s; }
@@ -982,6 +983,18 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.in { opacity: 1; scale: 1; }
 .shpn-dpill.mo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 28, 30, .9); }   /* (while it morphs out of the open counter: no blur to redraw each frame) */
 .shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
+/* switching apps: the tile (or its edge tab) is the same thing on both pages, so the blend between them keeps it exactly in place (nav/shpnav.js
+   pillCache, the pages' shpdp head script); over the app's black first frame while it assembles, never under it (Ethan, Dec 17 2026) */
+.shpn-dpill.in:not(.off) { view-transition-name: shpn-dp; }
+::view-transition-group(shpn-dp) { animation-duration: .24s; }
+.shpn-dpill.shpn-dpre { pointer-events: none; }
+html.shpn-asm0 .shpn-dpill, body:has(> .shpn-asmc) > .shpn-dpill { z-index: 99990; }
+/* ... and the full counter (nav/shpnav.js dcLeave / dcArrive): its picture holds over the next page until that page's own card has settled
+   (at most 2.4 s), on the same dim backdrop, drawn by the page itself meanwhile (.shpn-dcdim, under the counter's frame) */
+::view-transition-group(shpn-dc) { animation-duration: 2.4s; }
+::view-transition-old(shpn-dc) { animation: shpnDcHold 2.4s linear both; }
+@keyframes shpnDcHold { from, to { opacity: 1; } }
+.shpn-dcdim { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx, 0px); z-index: 99988; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); pointer-events: none; }
 .shpn-dpill.drag { scale: 1.04; box-shadow: 0 1.375em 2.75em rgba(0, 0, 0, .55); }
 .shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the top row: the handle (top left, six dots on their side), then open the full counter, − (tuck into the right edge) and X (right) */

@@ -317,7 +317,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush), the owners' feedback push (shpc_fbpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -332,7 +332,7 @@
   /* the owner's role or division preview (Account settings > View the app as): the same banner, Ethan 2026-12-15. vp = 'Rep · Puma' */
   function viewP() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vp && !g.vu && (localStorage.getItem('shpd_viewas') || localStorage.getItem('shpd_viewdiv')) ? String(g.vp) : ''; } catch (e) { return ''; } }
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush|fbpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -789,7 +789,8 @@
     if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
-    if (VTX) { location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
+    try { if (pill) pillCache(); } catch (e) {}   /* (now, not at pagehide: the next page's head can read before this one hides) */
+    if (VTX) { if (Date.now() < dcKeepT) dcLeave(); location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
@@ -1263,7 +1264,12 @@
     if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
     /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    /* k whole buttons and half of the next one peeking out of the fade (Ethan 2026-12-18: a hint that there is more to scroll to;
+       showing exactly k left the next button hidden in the padding, so the fade had nothing to fade). The half button's spot is
+       counted in the fit, so the bar still fits */
+    var ih = it[0].offsetHeight, pk = Math.round(ih / 2), hh = ih * k + g * k + pk + pd + 'px';
+    if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    var pv = pk + 'px'; if (H.style.getPropertyValue('--shpn-rpk') !== pv) H.style.setProperty('--shpn-rpk', pv);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
     rEnds(sc);
   }
@@ -1325,7 +1331,7 @@
     try { emb.src = 'about:blank'; } catch (e) {} emb.remove(); emb = null; embReady = false; embQ = null;
   }
   function embClose(quiet) {
-    if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
+    if (!embOn() || (Date.now() < dcKeepT && embK === 'doors')) return;   /* (switching apps with the Door counter open: it stays, dcMark) */ emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
     if (!quiet && embReady) emb.contentWindow.postMessage({ shp: 'embed-hide' }, location.origin);
     backSync();
   }
@@ -1729,6 +1735,8 @@
       '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>' +
       '<span class="shpn-dpz" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M20 4.5A15.5 15.5 0 0 1 4.5 20"/></svg></span>';
     pillZoom(); document.body.appendChild(pill); pillPaint();
+    var pre = document.querySelectorAll('.shpn-dpre');   /* (the copy the page's head drew from the first frame, shpdp: the live tile takes its place, no fade) */
+    if (pre.length) { at = { place: 1 }; [].forEach.call(pre, function (x) { x.remove(); }); }
     if (at && at.place) { pillPlace(false); pill.classList.add('in'); }
     else if (at) { pill.classList.add('in', 'drag', 'grab'); pillAt(at.x, at.y); }
     else { pillPlace(false); requestAnimationFrame(function () { if (pill) pill.classList.add('in'); }); }
@@ -1903,6 +1911,15 @@
     var r = emb.getBoundingClientRect(), x = r.left + (+e.data.x || 0), y = r.top + (+e.data.y || 0);
     if (e.data.ph === 'grab') pillGrab(x, y); else if (e.data.ph === 'move') { if (pillDrag && pillDrag.ext) pillMove(x, y); } else if (e.data.ph === 'drop') pillDrop();
   });
+  /* switching apps (Ethan, Dec 17 2026: the tile faded away and came back with every app switch): leaving, the page notes the tile as
+     it is (place, tucked or not, numbers); the next page's head draws that copy from its first frame (the shpdp script), and the blend
+     between the pages (view-transition-name shpn-dp, shpnav.css) keeps it in place, so it never moves or blinks */
+  function pillCache() {
+    try { if (!pill || pill.classList.contains('off') || !pill.classList.contains('in') || pillDrag) { sessionStorage.removeItem('shpc_dpillc'); return; }
+      var c = pill.className.split(' ').filter(function (k) { return k && k !== 'drag' && k !== 'grab' && k !== 'mo' && k !== 'rsz'; }).join(' ');
+      sessionStorage.setItem('shpc_dpillc', JSON.stringify({ w: innerWidth, h: innerHeight, t: Date.now(), c: c, s: 'transform:' + pill.style.transform + ';transition:none', x: pill.innerHTML })); } catch (e) {}
+  }
+  addEventListener('pagehide', function () { if (!EMBED && pill) pillCache(); });   /* (no tile yet: a page let go of while loading keeps the note for the next) */
   function pillOff(save) {
     if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
     clearInterval(pillT); if (!pill) return; var p = pill; pill = null; pillLit(); p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
@@ -1937,6 +1954,49 @@
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
+  /* Switching apps with the full Door counter open (Ethan, Dec 17 2026: it should stay on the screen, unchanged). A tap on the side
+     bar that goes to another app (dcMark) keeps the counter open; leaving, the page names the card (or the frame that holds it)
+     shpn-dc for the blend between the pages and swaps the card's dim backdrop for the same one drawn by this page (.shpn-dcdim), so
+     only the card is in that picture. The next page draws the dim from its first frame (the shpdp head script), opens the counter
+     under the picture (shpnav.css holds the picture up to 2.4 s) and lets go of it once its own card has settled (dcArrive). */
+  var dcKeepT = 0;
+  function dcOpenNow() {
+    if (EMBED || window.top !== window) return null;
+    if (APP === 'home') return document.querySelector('.wov.on[data-k="doors"] .wp');
+    if (!emb || !embOn() || embK !== 'doors' || emb.classList.contains('shpn-embld')) return null;
+    try { return emb.contentDocument.querySelector('.wov.on[data-k="doors"]') ? emb : null; } catch (e) { return null; }
+  }
+  function dcMark(k) {
+    if (!VTX || !k || k === APP || !(k === 'home' || k === 'pitch' || k === 'recruit')) return;
+    if (k === 'home' && (NODASH || !atAppHome())) return;   /* (the Dashboard button inside an app goes to the app's home first) */
+    var G = railGate(); if (k !== 'home' && G && G.apps && G.apps[k] === false) return;
+    if (dcOpenNow()) dcKeepT = Date.now() + 1500;
+  }
+  function dcDim() { var d = document.querySelector('.shpn-dcdim'); if (!d) { d = document.createElement('div'); d.className = 'shpn-dcdim'; H.appendChild(d); } return d; }
+  function dcLeave() {
+    var el = dcOpenNow(); if (!el) return;
+    try { sessionStorage.setItem('shpn_dcopen', String(Date.now())); } catch (e) {}
+    el.style.viewTransitionName = 'shpn-dc';
+    if (el === emb) { dcDim(); try { var sc = emb.contentDocument.querySelector('.wov .scrim'); if (sc) { sc.style.transition = 'none'; sc.style.opacity = '0'; } } catch (e) {} }
+  }
+  function dcRelease() {
+    [].forEach.call(document.querySelectorAll('.shpn-dcdim'), function (d) { d.remove(); });
+    try { document.getAnimations().forEach(function (a) { var pe = a.effect && a.effect.pseudoElement; if (pe && pe.indexOf('shpn-dc') >= 0) a.finish(); }); } catch (e) {}
+  }
+  function dcArrive() {
+    var t = 0; try { t = +sessionStorage.getItem('shpn_dcopen') || 0; sessionStorage.removeItem('shpn_dcopen'); } catch (e) {}
+    if (!t || Date.now() - t > 6000 || toolOff('doors')) { dcRelease(); return; }
+    var t0 = Date.now(), doc = function () { if (APP === 'home') return document; return emb && !emb.classList.contains('shpn-embld') ? emb.contentDocument : null; };
+    var tick = function () {
+      var d = null; try { d = doc(); } catch (e) {}
+      var w = d && d.querySelector('.wov.on[data-k="doors"]'), busy = true;
+      if (w) try { busy = w.getAnimations({ subtree: true }).some(function (a) { return a.playState === 'running' && isFinite(a.effect.getComputedTiming().endTime); }); } catch (e) { busy = false; }
+      if (!busy || Date.now() - t0 > 2300) { requestAnimationFrame(function () { requestAnimationFrame(dcRelease); }); return; }
+      setTimeout(tick, 40);
+    };
+    if (APP === 'home') { var n = 0, op = function () { if (window.shpcPage && window.shpcDoors) { shpcPage.open('doors'); tick(); } else if (++n < 60) setTimeout(op, 50); else dcRelease(); }; op(); }
+    else { embOpen('doors'); tick(); }
+  }
   /* the Recorder Tool was taken out at Legal's request (Dec 13 2026). Its recordings and transcripts only ever lived on the device,
      so each device wipes what is left once: the 'shp-rec' IndexedDB, its shprec_* keys and the downloaded transcript model. */
   if (!EMBED) setTimeout(function () {
@@ -2051,6 +2111,7 @@
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
       if (H.classList.contains('shpn-redit')) { e.preventDefault(); return; }   /* (editing: the icons don't open) */
+      dcMark(t.classList.contains('shpn-rhome') ? 'home' : t.dataset.ra);   /* (to another app: the open Door counter comes along) */
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
@@ -2392,7 +2453,9 @@
     if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
-    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) setTimeout(pillMake, 300); } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    try { dcArrive(); } catch (e) { dcRelease(); }
+    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) { if (document.querySelector('.shpn-dpre')) pillMake({ place: 1 }); else setTimeout(pillMake, 300); } } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    [].forEach.call(document.querySelectorAll('.shpn-dpre'), function (x) { x.remove(); });   /* (a copy left over: the counter is off or not for this person) */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
@@ -2728,7 +2791,8 @@
     if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
   })();
 
-  window.SHPNav = { fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  window.SHPNav = { keepPill: function () { try { if (pill) pillCache(); } catch (e) {} },   /* (the Dashboard's app tiles, on a tap: the minimized Door counter's note for the next page, as leave() does) */
+    fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
@@ -2904,11 +2968,12 @@
       if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
         // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")
         var tx = null; el.querySelectorAll('*').forEach(function (x) { if (!x.children.length && (x.textContent || '').trim().length > 1 && (!tx || x.getBoundingClientRect().width > tx.getBoundingClientRect().width)) tx = x; });
-        if (!tx) return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }] };
-        var tr2 = tx.getBoundingClientRect(), kt = tx.offsetWidth / (tr2.width || 1) || 1, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tr2.height))), TC = getComputedStyle(tx), TS = baseS(TC), TT = baseT(TC);
-        var O2 = (TC.transformOrigin || '').split(' '), ox2 = parseFloat(O2[0]); if (isNaN(ox2)) ox2 = tx.offsetWidth / 2;
-        var dx2 = (TS[0] * (st2 - 1) * ox2).toFixed(2);
-        return { d: 180, f: [{ opacity: 1 }, { opacity: 1 }], sub: [[tx, [{ scale: TS[0] + ' ' + TS[1], translate: 'calc(' + TT[0] + ' + 0px) ' + TT[1] }, { scale: (TS[0] * st2).toFixed(4) + ' ' + (TS[1] * st2).toFixed(4), translate: 'calc(' + TT[0] + ' + ' + dx2 + 'px) ' + TT[1] }]]] }; }
+        if (!tx) return { d: 180, f: [{ outlineOffset: C.outlineOffset }, { outlineOffset: C.outlineOffset }] };
+        // (its font size grows, not a scale: in Safari on a Mac a scaled name got a layer of its own, which moved the whole list by a pixel
+        // and cut off its last letter (Ethan's recording, Dec 17 2026). The name sits on its own (absolute or a flex row), so a bigger
+        // font moves nothing else; nothing here makes a layer, so nothing else is redrawn)
+        var fs0 = parseFloat(getComputedStyle(tx).fontSize) || 16, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tx.getBoundingClientRect().height))), OC = C.outlineOffset;
+        return { d: 180, f: [{ outlineOffset: OC }, { outlineOffset: OC }], sub: [[tx, [{ fontSize: fs0 + 'px' }, { fontSize: (fs0 * st2).toFixed(2) + 'px' }]]] }; }
       if (k === 'dot') {   // (a row on a progress line (Fast Recruit's menus): it grows around its own dot, so the dot stays on the line; Ethan 2026-12-16)
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;

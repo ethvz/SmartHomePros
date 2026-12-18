@@ -88,6 +88,22 @@ def protection_more_card_fits_the_screen(page):
     page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
     return r
 
+@guard('ipad')
+def hdr_photos_never_dim_the_app_in_safari(page):
+    """2026-12-17: on Ethan's iPad the Dashboard looked muted in Safari (greyish blacks, dimmer whites) but right in the Home Screen
+    app. Safari 26 shows HDR photos (iPhone shots in announcements) brighter than white and dims everything else beside them.
+    Every app page's appLock block must keep html{dynamic-range-limit:standard} so HDR pictures show like normal ones."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass   # (a page that moves on by itself as it opens)
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => /html\\{dynamic-range-limit:standard\\}/.test(s.textContent))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
+
+
 @guard()
 def smart_hub_modes_is_the_3d_hub_with_demo_pill(page):
     """2026-12-10: Modes showed a flat video panel with sound tiles instead of the interactive 3D Hub on its foam background,
@@ -465,6 +481,65 @@ def door_counter_button_lit_while_small(page):
           return /\\b229\\b/.test(getComputedStyle(document.querySelector('.shpn-rdoor')).color) ? 'the Counter button stayed lit after closing' : null; }""")
         if r: return r + where
     return None
+
+
+@guard('ipad ipad-portrait iphone')
+def door_counter_stays_put_switching_apps(page):
+    """2026-12-17 (Ethan): "if I have door counter open and switch from one microapp to another, it fades away and reopens when the new
+    app opens. I want it to stay on the screen unchanged in all sizes including when it's an edge tab." Leaving, the page notes the
+    tile as it is (nav/shpnav.js pillCache); the next page's head draws that copy from its very first frame (shpdp), above the app's
+    black cover, named shpn-dp for the blend, and the live tile takes its place in the same spot with no fade-in. On iPads the full
+    counter comes along too: its frame is named shpn-dc for the blend and the next app opens it again under the held picture."""
+    page.add_init_script("""if (/\\/recruit\\//.test(location.pathname)) { window.__dpre = null; window.__dcdim = false;
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (d) { if (d.nodeType !== 1 || !d.classList) return;
+        if (d.classList.contains('shpn-dpre') && !window.__dpre) window.__dpre = { t: d.style.transform, c: d.className, body: !!document.body };
+        if (d.classList.contains('shpn-dcdim')) window.__dcdim = !document.body; }); }); }).observe(document, { childList: true, subtree: true }); }""")
+    # (the switch lands on recruit/index.html without ?art, so the Dashboard frames it makes would sign the test out: keep them on ?art)
+    page.route('**/index.html?pick&peek*', lambda r: r.abort())
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")
+    for dock in ('', 'r'):
+        page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)
+        if dock: page.click('.shpn-dpm'); page.wait_for_timeout(1000)
+        was = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); return p && { t: p.style.transform, c: p.className, n: getComputedStyle(p).viewTransitionName }; }""")
+        if not was: return 'no small tile in Fast Pitch'
+        if 'view' in page.evaluate("() => typeof CSS !== 'undefined' && CSS.supports('view-transition-name: a') ? 'view' : ''") and was['n'] != 'shpn-dp':
+            return 'the tile is not named for the blend between the apps (' + str(was['n']) + ')'
+        with page.expect_navigation(timeout=90000):
+            page.evaluate("(g) => { localStorage.setItem('shp_gate', g); window.__shpKeyGo('recruit'); }", gate)
+        page.wait_for_timeout(4000)
+        r = page.evaluate("""(was) => { const what = was.c.indexOf('dk') >= 0 ? 'the edge tab' : 'the tile';
+          if (!window.__dpre) return what + ' was not drawn from the first frame of Fast Recruit';
+          if (window.__dpre.body) return what + ' was drawn only once the page had started, not from its first frame';
+          if (window.__dpre.t !== was.t) return what + ' was drawn somewhere else in Fast Recruit (' + window.__dpre.t + ' vs ' + was.t + ')';
+          if (document.querySelector('.shpn-dpre')) return 'the first-frame copy of ' + what + ' was left behind';
+          const p = document.querySelector('.shpn-dpill'); if (!p || !p.classList.contains('in')) return what + ' is gone after the switch';
+          if (p.style.transform !== was.t) return what + ' moved after the switch (' + p.style.transform + ' vs ' + was.t + ')';
+          if ((p.className.indexOf('dk') >= 0) !== (was.c.indexOf('dk') >= 0)) return what + ' changed between tile and tab';
+          return null; }""", was)
+        if r: return r
+    # the full counter (iPads: the side bar's Counter button)
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    page.evaluate("(g) => localStorage.setItem('shp_gate', g)", gate)
+    if not page.is_visible('.shpn-rail .shpn-rdoor'): return None   # (phones: no side bar, so no full counter over the apps)
+    if page.query_selector('.shpn-dpill'): page.click('.shpn-rdoor'); page.wait_for_timeout(800)   # (the tile from above: this tap puts it away)
+    page.click('.shpn-rdoor'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => { const f = document.querySelector('.shpn-emb.on'); return !!(f && f.contentDocument.querySelector('.wov.on[data-k=\"doors\"]')); }"): return 'the full counter did not open over Fast Pitch'
+    page.add_init_script("addEventListener('pageswap', () => { try { const f = document.querySelector('.shpn-emb'); sessionStorage.setItem('dcg', JSON.stringify({ on: !!(f && f.classList.contains('on')), n: f && f.style.viewTransitionName, dim: !!document.querySelector('.shpn-dcdim') })); } catch (e) {} });")
+    with page.expect_navigation(timeout=90000):
+        page.click('.shpn-rail [data-ra="recruit"]')
+    page.wait_for_timeout(1500)
+    g = page.evaluate("() => JSON.parse(sessionStorage.getItem('dcg') || 'null')")
+    if g and (not g['on'] or g['n'] != 'shpn-dc' or not g['dim']): return 'leaving with the full counter open, it was closed or not named for the blend ' + str(g)
+    if not page.evaluate("() => +sessionStorage.getItem('shpn_dcopen') > 0 || !!document.querySelector('.shpn-emb.on')"): return 'leaving, the open full counter was not passed on to Fast Recruit'
+    # (arriving: here on ?art, so the counter's Dashboard frame stays signed in in this test)
+    page.evaluate("(g) => { sessionStorage.setItem('shpn_dcopen', String(Date.now())); localStorage.setItem('shp_gate', g); }", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(9000)
+    return page.evaluate("""() => { const g = JSON.parse(sessionStorage.getItem('dcg') || 'null');
+      if (!window.__dcdim) return 'Fast Recruit did not draw the counter backdrop from its first frame';
+      const f = document.querySelector('.shpn-emb.on'); if (!f || !f.contentDocument.querySelector('.wov.on[data-k="doors"]')) return 'the full counter did not come along to Fast Recruit';
+      if (document.querySelector('.shpn-dcdim')) return 'the stand-in backdrop stayed after the counter opened';
+      return null; }""")
 
 
 @guard()
@@ -1006,6 +1081,11 @@ def desktop_hover_only_turns_lighter_grey(page):
         for j, (u, v) in enumerate(zip(a, c)):
             if u != v and not (i == 2 and j == len(a) - 1): return 'hovering a page on Fast Recruit home moved %s of row %d (%s -> %s)' % ('its name' if j == len(a) - 1 else 'the dot', i + 1, u, v)
     if s0[2][-1] == s1[2][-1]: return 'hovering a page on Fast Recruit home did not change its name at all'
+    # (Ethan's recording, Dec 17 2026: in Safari on a Mac a scaled or faded name gets a layer of its own, which shifted the whole list a
+    # pixel and cut off the name's last letter: the hovered name grows by its font size, and nothing in the menu animates scale,
+    # transform, translate or opacity)
+    lay = page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-name="Landing menu"]') && a.effect.getKeyframes().some(k => k.scale || k.transform || k.translate || k.opacity !== undefined)).map(a => a.effect.target.tagName + ' ' + Object.keys(a.effect.getKeyframes()[0]).join(','))""")
+    if lay: return 'hovering a page on Fast Recruit home animates %s, which makes Safari redraw the menu (it jumps a pixel, the last letter is cut off)' % lay[0]
     # Fast Recruit section menu: a click grows the dot in place; header titles only tint
     page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
     D = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span'), q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width]; })"""
@@ -1097,6 +1177,30 @@ def recruit_menu_jump_lands_on_the_section(page):
               return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
             if isinstance(r, str): return r
             if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
+
+
+@guard('ipad duo')
+def side_bar_list_shows_half_of_the_next_button(page):
+    """2026-12-18: with more page buttons on the side bar than fit, the scrolling list showed only whole buttons, so the next one sat
+    hidden below it and the fade at its end had nothing to fade: nothing said there was more. Ethan asked for the next button to show
+    half way out of the list, fading out, above More. With every page on the bar, the list must be on and the first button below
+    its visible end must show 35-65% of itself; at the end of the list the last button shows whole and nothing peeks below."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
+      if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
+      const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
+        const n = it.find(e => e.getBoundingClientRect().bottom > b + 1); if (!n) return null; const q = n.getBoundingClientRect();
+        return { k: n.getAttribute('data-ra'), f: (b - q.top) / q.height }; };
+      sc.scrollTop = 0; const a = peek(); sc.scrollTop = sc.scrollHeight; const z = peek(); sc.scrollTop = 0; return [a, z]; }""")
+    if r == 'skip': return 'every page on the bar did not turn on the scrolling list (the check could not run)'
+    a, z = r
+    if not a: return 'the side bar list shows no button peeking out below it, though more are below'
+    if not (0.35 <= a['f'] <= 0.65): return 'the button below the side bar list (%s) shows %d%% of itself, not about half' % (a['k'], round(a['f'] * 100))
+    if z: return 'at the end of the side bar list a button (%s) is still cut off below it' % z['k']
     return None
 
 
@@ -1686,15 +1790,20 @@ def pinch_to_the_dashboard_never_blinks_black(page):
 def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
     """Ethan, Dec 17 2026: "when you open Fast Pitch and Fast Recruit from Dashboard, the master nav bar fades away and comes back. I
     want it to stay stationary on the screen". A tap on a Dashboard app tile faded the whole page out, side bar included, before the
-    app loaded. Only the page under the bar may fade: the bar stays solid, with the app's button lit, until the app takes over."""
+    app loaded. Only the page under the bar may fade: the bar stays solid, with the app's button lit, until the app takes over.
+    The same evening: "the counter stays on page when I go from fast pitch or fast recruit to dashboard, but fades and reappears when
+    I go from dashboard to one of the apps": the small Door counter stays solid too, and its note for the app's first frame is written."""
     for app in ('pitch', 'recruit'):
         page.goto(sweep.BASE + 'index.html?pick&art', wait_until='load'); page.wait_for_timeout(3000)
         if not page.evaluate("() => !!document.querySelector('body > .shpn-rail')"): return 'the Dashboard has no side bar on this iPad'
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); sessionStorage.removeItem('shpc_dpillc'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)   # (the small Door counter tile is out)
+        if not page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return !!(p && p.classList.contains('in')); }"): return 'no small Door counter tile on the Dashboard'
         held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
         page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app); page.wait_for_timeout(700)
         r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
           const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
-          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? o('main.app') : -1, !!(b && b.classList.contains('shpn-ron'))]; }""", app)
+          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? o('main.app') : -1, !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
+        page.evaluate("() => localStorage.removeItem('shpc_dpill')")
         for h in held:
             try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the app itself is not what this checks)
             except Exception: pass
@@ -1703,6 +1812,8 @@ def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
         if r[0] != 1 or r[1] != 1 or r[2] != 1: return 'opening %s from the Dashboard fades the side bar (bar %s, hide button %s, menu button %s): it must stay solid' % (app, r[0], r[1], r[2])
         if r[3] > .05: return 'opening %s from the Dashboard no longer fades the page under the side bar (%s)' % (app, r[3])
         if not r[4]: return "opening %s from the Dashboard does not light the app's side bar button before it loads" % app
+        if r[5] != 1: return 'opening %s from the Dashboard fades the small Door counter (%s): it must stay on screen like the side bar' % (app, r[5])
+        if not r[6]: return 'opening %s from the Dashboard leaves no note of the small Door counter for the app to draw from its first frame' % app
     return None
 
 
