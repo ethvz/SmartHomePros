@@ -174,22 +174,18 @@
     el.innerHTML = '<div class="pz-ic"><img src="connect/shp-mark.png?v=3" alt="" draggable="false"><h1>Smart Home Pros</h1><p class="pz-tag"></p><form class="pz-f" novalidate></form>' +
       (D.server() ? '' : '<p class="pz-loc">' + ic('lock') + '<span>Preview: accounts are saved on this device until the team server is connected.</span></p>') + '</div>';
     body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
-    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '', BADGEF = field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"');
+    var f = $('.pz-f', el), tag = $('.pz-tag', el), email = '', again = null, how = 'signin', BADGEF = field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"');
     var V = {
-      in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>Not your Vivint Okta login.</b> This is a separate Smart Home Pros account. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Email', 'email', 'username', ' inputmode="email"') + field('password', 'Password', 'password', 'current-password') +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Sign in</button><button type="button" class="pz-lnk" data-v="forgot">Forgot password?</button>' +
+      /* No passwords (Ethan, Dec 17 2026): the Vivint email, then a 6-digit code sent to that inbox */
+      in: ['Sign in to your tools, numbers and messages.', '<div class="pz-okta">' + ic('lock') + '<p><b>No password.</b> Enter your Vivint email and we email you a 6-digit code. This is not your Vivint Okta login. No account yet? <button type="button" data-v="up">Create one</button></p></div>' + field('email', 'Vivint email', 'email', 'username', ' inputmode="email" placeholder="you@vivint.com"') +
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Email me a code</button>' +
         '<div class="pz-or"><span>New here?</span></div><button type="button" class="pz-alt" data-v="up">Create an account</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
       up: ['Create your account. It takes a minute.', nameFields() + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('phone', 'Phone', 'tel', 'tel', ' inputmode="tel" placeholder="(801) 555-0123"') + BADGEF +
         '<div class="pz-fl"><span>Sales division</span><div class="pz-div" role="radiogroup" aria-label="Sales division">' + D.TEAMS.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-div="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' +
-        field('password', 'Create a password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
-      forgot: ['Enter your email and we will send you a link to set a new password.', field('email', 'Email', 'email', 'username', ' inputmode="email"') +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Send link</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
       code: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><label class="pz-fl"><span>Code from the email</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" class="pz-code"></label>' +
-        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Confirm email</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
-      sent: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><button type="button" class="pz-alt" data-v="in">Back to sign in</button>'],
-      badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>'],
-      newpw: ['Pick a new password.', field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Save password</button>']
+        '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>']
     };
     function show(v, note) {
       mode = v; tag.textContent = V[v][0]; f.innerHTML = V[v][1]; f.dataset.mode = v;
@@ -199,13 +195,13 @@
     }
     function fail(m) { var e = $('.pz-err', f); if (e) { e.textContent = m; e.classList.add('on'); e.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); } }
     function busy(on, label) { var b = $('.pz-go2', f); if (!b) return; if (on) { b._t = b.textContent; b.textContent = label; b.setAttribute('aria-busy', 'true'); } else { b.textContent = b._t || b.textContent; b.removeAttribute('aria-busy'); } }
-    show(mode || (D.recovering ? 'newpw' : 'in'), D.removed ? 'Your access has been removed. Talk to your manager.' : '');
+    show(mode || 'in', D.removed ? 'Your access has been removed. Talk to your manager.' : '');
     return new Promise(function (done) {
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-pub]')) { publicSite(); return; }
         var rs = e.target.closest('[data-resend]'); if (rs) { if (rs.disabled) return; rs.disabled = true; rs.textContent = 'Sending…';
-          D.resendCode(email).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
+          (again ? again() : Promise.reject(new Error('Go back and enter your email again'))).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
             function (x) { rs.disabled = false; rs.textContent = 'Send a new code'; fail(x.message); }); return; }
         var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
@@ -216,17 +212,18 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if ($('.pz-go2[aria-busy]', f)) return;
         var val = function (n) { var i = f.elements[n]; return i ? i.value : ''; }; email = val('email') || email;
-        if (mode === 'in') { busy(true, 'Signing in…'); D.signIn(val('email'), val('password')).then(function (me) { finish(me); }, function (x) { busy(false); if (x.noacct) show('up', x.message); else if (/Confirm your email first/.test(x.message)) { email = val('email'); show('code', 'Your email isn’t confirmed yet. Enter the code we sent to ' + email.trim() + ', or send a new one.'); } else fail(x.message); }); }
+        if (mode === 'in') { busy(true, 'Sending…'); email = val('email'); how = 'signin'; again = function () { return D.signIn(email); };
+          again().then(function (r) { if (r.me) finish(r.me); else show('code', 'We sent a 6-digit code to ' + email.trim() + '. Enter it here to sign in. It can take a few minutes to arrive.'); },
+            function (x) { busy(false); if (x.noacct) show('up', x.message); else fail(x.message); }); }
         else if (mode === 'up') {
           var div = ($('[data-div][aria-checked="true"]', f) || { dataset: {} }).dataset.div;
-          var form = { first: val('first'), last: val('last'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div, password: val('password') }, m = D.check(form); if (m) { fail(m); return; }
+          var form = { first: val('first'), last: val('last'), email: val('email'), phone: val('phone'), badge: val('badge'), division: div }, m = D.check(form); if (m) { fail(m); return; }
           busy(true, 'Creating account…');
-          D.signUp(form).then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish.'); } }, function (x) { busy(false); fail(x.message); });
+          how = 'signup'; again = function () { return D.signUp(form); };
+          again().then(function (r) { if (r.me) finish(r.me); else { email = form.email; show('code', 'We sent a 6-digit code to ' + form.email.trim() + '. Enter it here to finish. It can take a few minutes to arrive.'); } }, function (x) { busy(false); fail(x.message); });
         }
-        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code')).then(function (me) { toast('Email confirmed'); finish(me); }, function (x) { busy(false); fail(x.message); }); }
+        else if (mode === 'code') { busy(true, 'Checking…'); D.verifyEmail(email, val('code'), how).then(function (me) { finish(me); }, function (x) { busy(false); fail(x.message); }); }
         else if (mode === 'badge') { busy(true, 'Saving…'); D.setBadge(val('badge')).then(finish, function (x) { busy(false); fail(x.message); }); }
-        else if (mode === 'forgot') { busy(true, 'Sending…'); D.resetPassword(val('email')).then(function () { show('sent', 'If ' + val('email').trim() + ' has an account, a link to set a new password is on its way.'); }, function (x) { busy(false); fail(x.message); }); }
-        else if (mode === 'newpw') { busy(true, 'Saving…'); D.newPassword(val('password')).then(function () { toast('Password saved'); return D.session(); }).then(function (me) { if (me) finish(me); else show('in'); }, function (x) { busy(false); fail(x.message); }); }
       });
     });
   }
@@ -676,6 +673,8 @@
     var r = ev.filter(function (e) { return e.day >= from; });
     function agg(kind, byApp) { var m = {}; r.forEach(function (e) { if (e.kind !== kind) return; var key = (byApp ? e.app : '') + '\u0001' + e.k, o = m[key] || (m[key] = { a: e.app, k: e.k, ms: 0, n: 0, _u: {} }); o.ms += +e.ms || 0; o.n += +e.n || 0; o._u[e.u] = 1; });
       return Object.keys(m).map(function (key) { var o = m[key]; o.users = Object.keys(o._u).length; delete o._u; return o; }); }
+    var dm = {}; r.forEach(function (e) { if (e.kind !== 'scr') return; var k = e.u + '\u0001' + String(e.k).replace(/ [LP]$/, ''), o = dm[k] || (dm[k] = { u: e.u, k: String(e.k).replace(/ [LP]$/, ''), ms: 0, n: 0 }); o.ms += +e.ms || 0; o.n += +e.n || 0; });
+    x.dmix = Object.keys(dm).map(function (k) { return dm[k]; });
     x.scr = agg('scr'); x.ver = agg('ver', 1); x.crash = agg('crash', 1); x.cscr = agg('cscr'); x.cver = agg('cver', 1);
     var fl = window.SHPFeedback ? SHPFeedback.local().filter(function (f) { return f.kind === 'crash' && String(f.last_at || f.created_at || '').slice(0, 10) >= from; }) : [], c = {}, sc = {};
     fl.forEach(function (f) { var k = f.app + '\u0001' + (f.place || ''), o = c[k] || (c[k] = { a: f.app, k: f.place || '', n: 0, users: 1 }); o.n += +f.n || 1;
@@ -694,10 +693,45 @@
     var pga = /^(pitch|recruit|home)$/.test(ls('shpc_pga') || '') ? ls('shpc_pga') : 'pitch', pgb = /^(n|ms|avg|u)$/.test(ls('shpc_pgb') || '') ? ls('shpc_pgb') : 'n', pgl = ls('shpc_pgl') === 'sec' ? 'sec' : 'pg';
     var IO = {}; try { IO = JSON.parse(ls('shpc_iord') || '{}') || {}; } catch (e) {}
     var ALLX = {}, SOP = {}, DS = null, dcb = /^(doors|inst|upg)$/.test(ls('shpc_idcb') || '') ? ls('shpc_idcb') : 'doors';
+    var dmv = ls('shpc_idmv') === 'size' ? 'size' : 'type';
     if (!R.some(function (r) { return +r[0] === days; })) days = 7;
     box.innerHTML = '<div class="pz-itb"><div class="pz-seg" role="radiogroup" aria-label="Time range">' + R.map(function (r) { return '<button type="button" role="radio" data-rng="' + r[0] + '" aria-checked="' + (+r[0] === days) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div><div class="pz-ibody"><div class="pz-load"></div></div>';
+      '<button type="button" class="pz-chip pz-icsv" data-csv>' + ic('doc') + '<span>Export</span></button></div>' +
+      '<nav class="pz-inav" aria-label="Jump to" hidden><div class="pz-inv"></div></nav><div class="pz-ibody"><div class="pz-load"></div></div>';
     var body = $('.pz-ibody', box);
+    /* Jump to (Ethan, Dec 17 2026: "so much content that it's hard to navigate"): a row of pills that stays at the top while the page
+       scrolls, one per card (from the cards' own titles, so a new card joins it by itself); a tap scrolls to that card, and the pill of
+       the card you are looking at lights up as you scroll. */
+    var nav = $('.pz-inav', box), nvl = $('.pz-inv', box), scl = null, NV = [], nvOn = -1;
+    function nvSc() { return scl || (scl = box.closest('.bd') || box.parentNode); }
+    function navFill() {
+      NV = []; var parts = [].slice.call(body.children).filter(function (el) { return el.classList.contains('pz-its') || el.classList.contains('pz-icd'); });
+      parts.forEach(function (el, i) { var t = el.classList.contains('pz-its') ? 'Overview' : (($('.pz-ih > span:last-child', el) || {}).textContent || '').split(' · ')[0].trim();
+        if (!t) return; el.setAttribute('data-ij', NV.length); NV.push({ el: el, t: t }); });
+      nav.hidden = NV.length < 3; nvOn = -1;
+      nvl.innerHTML = NV.map(function (n, i) { return '<button type="button" data-ij="' + i + '">' + esc(n.t) + '</button>'; }).join('');
+      nvSpy();
+    }
+    function nvTop() { return nav.hidden ? 0 : nav.getBoundingClientRect().height; }
+    function nvGo(i) { var n = NV[i], sc = nvSc(); if (!n) return;
+      var y = n.el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - nvTop() - 10;
+      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { sc.scrollTo({ top: Math.max(0, y), behavior: rm ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = Math.max(0, y); }
+      nvMark(i); }
+    function nvMark(i) { if (i === nvOn) return; nvOn = i;
+      $$('button', nvl).forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      var b = nvl.children[i]; if (!b) return;   /* keep the lit pill in view, sideways only */
+      var l = b.offsetLeft - 24, r = b.offsetLeft + b.offsetWidth + 24;
+      if (l < nvl.scrollLeft) nvl.scrollTo({ left: l, behavior: 'smooth' }); else if (r > nvl.scrollLeft + nvl.clientWidth) nvl.scrollTo({ left: r - nvl.clientWidth, behavior: 'smooth' }); }
+    var nvLock = 0;
+    function nvSpy() { if (!NV.length || box.hidden || Date.now() < nvLock) return; var sc = nvSc(), lim = sc.getBoundingClientRect().top + nvTop() + 40, on = 0;
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) { var vis = NV.filter(function (n) { return n.el.getBoundingClientRect().top < sc.getBoundingClientRect().bottom; }); on = NV.indexOf(vis[vis.length - 1]); }
+      else NV.forEach(function (n, i) { if (n.el.getBoundingClientRect().top <= lim) on = i; });
+      nvMark(Math.max(0, on)); }
+    var nvRaf = 0; nvSc().addEventListener('scroll', function () { if (!nvRaf) nvRaf = requestAnimationFrame(function () { nvRaf = 0; nvSpy(); }); }, { passive: true });
+    /* a mouse wheel over the pills moves them sideways (on a computer there is no swipe) */
+    nvl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nvl.scrollWidth > nvl.clientWidth) { nvl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    nvl.addEventListener('click', function (e) { var b = e.target.closest('[data-ij]'); if (!b) return; e.stopPropagation(); var i = +b.dataset.ij; nvGo(i); nvLock = Date.now() + 700; });
     function load() { body.innerHTML = '<div class="pz-load"></div>';
       Promise.all([D.insights(days), frKnown(), D.socialStats(days).then(null, function () { return []; }), D.doorStats ? D.doorStats(days).then(null, function () { return null; }) : null]).then(function (r) { X = localExtra(r[0] || {}, dayStr(days)); KN = r[1]; S = Array.isArray(r[2]) ? r[2] : []; DS = Array.isArray(r[3]) ? r[3] : null; fresh = true; draw(); },
         function (e) { body.innerHTML = '<div class="pz-empty big">' + ic('chart') + '<span>' + esc(e.message) + '</span></div>'; }); }
@@ -763,6 +797,64 @@
         (LS.length > 10 ? '<button type="button" class="pz-imore" data-iall="dc">' + (ALLX.dc ? 'Show fewer' : 'Show all ' + LS.length) + ic(ALLX.dc ? 'up' : 'down') + '</button>' : '') : none('Nobody has logged doors in this range');
       return card('Door counter', tiles + '<div class="pz-isub"><span class="pz-isum">' + use + '</span></div>' + list, 'wide', 'door');
     }
+    /* Device mix (Ethan, Dec 17 2026): what share of people use the apps on a computer, an iPhone, the iPhone Duo or an iPad, and on
+       which screen sizes. Each person counts once, on the device they used most in the range (then, inside it, the size they used
+       most), so the shares add up to 100%. From shp_insights 'dmix' (time per person and screen); before that database update it
+       estimates from the screen totals ('scr'), where someone on two sizes counts twice. Keys come from nav/shpnav.js SHPTrack scrK. */
+    var DMT = [['desk', 'Computer'], ['iphone', 'iPhone'], ['duo', 'iPhone Duo'], ['ipad', 'iPad'], ['android', 'Android'], ['other', 'Other']];
+    function dmKind(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return { t: 'other', s: 'Unknown' };
+      var t = m[1], a = +m[2], b = +m[3], F = window.SHPFeedback, nm = function () { return (F && F.sizeName ? F.sizeName(m[1] + ' ' + m[2] + 'x' + m[3]) : '') || ''; };
+      if (t === 'Duo') return { t: 'duo', s: a >= 600 ? 'Open' : 'Closed', d: b + '×' + a };
+      if (t === 'iPhone' && b < 1.7 * a) return { t: 'duo', s: 'Open or closed (before Dec 17)', d: b + '×' + a };
+      if (t === 'iPad' && b > 1.8 * a) return { t: 'iphone', s: 'iPhone (desktop site)', d: b + '×' + a };
+      if (t === 'iPad') return { t: 'ipad', s: nm() || 'iPad', d: b + '×' + a };
+      if (t === 'iPhone') return { t: 'iphone', s: nm() || 'iPhone', d: b + '×' + a };
+      if (t === 'Computer') return { t: 'desk', s: b + '×' + a + ' screen', d: '' };
+      if (t === 'Android') return { t: 'android', s: b + '×' + a + ' screen', d: '' };
+      return { t: 'other', s: t, d: b + '×' + a }; }
+    function devMix(x) {
+      var est = !x.dmix, T = {}, Z = {}, n = 0, multi = 0;
+      DMT.forEach(function (d) { T[d[0]] = { k: d[0], lab: d[1], u: 0, ms: 0 }; Z[d[0]] = {}; });
+      if (!est) {
+        var per = {}; x.dmix.forEach(function (r) { var p = per[r.u] || (per[r.u] = {}), c = dmKind(r.k), q = p[c.t] || (p[c.t] = { ms: 0, n: 0, z: {} }), z = q.z[c.s] || (q.z[c.s] = { ms: 0, n: 0, d: c.d });
+          q.ms += +r.ms || 0; q.n += +r.n || 0; z.ms += +r.ms || 0; z.n += +r.n || 0; });
+        var top = function (o) { return Object.keys(o).sort(function (a, b) { return o[b].ms - o[a].ms || o[b].n - o[a].n; })[0]; };
+        Object.keys(per).forEach(function (u) { var p = per[u], t = top(p); if (!t) return; n++; if (Object.keys(p).length > 1) multi++;
+          Object.keys(p).forEach(function (k) { T[k].ms += p[k].ms; }); T[t].u++;   /* (time: everyone's time on that device) */
+          var sz = top(p[t].z), o = Z[t][sz] || (Z[t][sz] = { k: sz, d: p[t].z[sz].d, u: 0 }); o.u++; });
+      } else {
+        var bk = {}; (x.scr || []).forEach(function (r) { var k = String(r.k || '').replace(/ [LP]$/, ''), o = bk[k] || (bk[k] = { u: 0, ms: 0 }); o.u = Math.max(o.u, +r.users || 0); o.ms += +r.ms || 0; });
+        Object.keys(bk).forEach(function (k) { var c = dmKind(k), o = bk[k]; n += o.u; T[c.t].u += o.u; T[c.t].ms += o.ms; var z = Z[c.t][c.s] || (Z[c.t][c.s] = { k: c.s, d: c.d, u: 0 }); z.u += o.u; });
+      }
+      return { n: n, multi: multi, est: est, T: T, Z: Z };
+    }
+    function pct(v, n) { if (!n || !v) return '0%'; var p = 100 * v / n; return (p < 1 ? '<1' : Math.round(p)) + '%'; }
+    function mixCard(x) {
+      var M = devMix(x), n = M.n, CL = { desk: 'g', iphone: 'y', duo: 'w', ipad: 'g2', android: 'w2', other: 'w2' };
+      var TL = DMT.map(function (d) { return M.T[d[0]]; }).filter(function (t) { return /^(desk|iphone|duo|ipad)$/.test(t.k) || t.u; });
+      var head = '<div class="pz-isub">' + seg('dmv', [['type', 'Devices'], ['size', 'Screen sizes']], dmv, 'Show') + '</div>';
+      if (!n) return card('Device mix', head + none(D.server() && !D.art && !('scr' in x) ? 'Starts once the latest database update is in (supabase.sql)' : 'No device data yet for this range'), 'wide', 'phone');
+      var stack = '<div class="pz-dmx" role="img" aria-label="' + esc(TL.map(function (t) { return t.lab + ' ' + pct(t.u, n); }).join(', ')) + '">' +
+        TL.filter(function (t) { return t.u; }).map(function (t) { return '<i class="' + CL[t.k] + '" style="--v:' + (t.u / n).toFixed(4) + '"></i>'; }).join('') + '</div>';
+      var html;
+      if (dmv === 'type') {
+        html = stack + '<div class="pz-dml">' + TL.map(function (t) { return '<div class="' + (t.u ? '' : 'zero') + '"><i class="' + CL[t.k] + '"></i><span>' + t.lab + '</span><b>' + pct(t.u, n) + '</b><small>' + pl(t.u, 'person', 'people') + (t.ms ? ' · ' + dur(t.ms) : '') + '</small></div>'; }).join('') + '</div>';
+      } else {
+        var mx = 0; TL.forEach(function (t) { Object.keys(M.Z[t.k]).forEach(function (s) { mx = Math.max(mx, M.Z[t.k][s].u); }); });
+        html = TL.filter(function (t) { return t.u; }).sort(function (a, b) { return b.u - a.u; }).map(function (t) {
+          var L = Object.keys(M.Z[t.k]).map(function (s) { return M.Z[t.k][s]; }).sort(function (a, b) { return b.u - a.u || a.k.localeCompare(b.k); });
+          var cut = !ALLX['dm' + t.k] && L.length > 6, show = cut ? L.slice(0, 5) : L;
+          return '<div class="pz-dmg"><small class="pz-ivl"><i class="' + CL[t.k] + '"></i>' + t.lab + ' · ' + pct(t.u, n) + '</small>' +
+            ibars(show, function (r) { return r.u; }, function (r) { return r.k + (r.d && r.k.indexOf(r.d) < 0 ? ' · ' + r.d : ''); }, function (r) { return '<b>' + pct(r.u, n) + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'dm ' + CL[t.k], null, mx || 1) +
+            (L.length > 6 ? '<button type="button" class="pz-imore" data-iall="dm' + t.k + '">' + (cut ? 'Show all ' + L.length : 'Show fewer') + ic(cut ? 'down' : 'up') + '</button>' : '') + '</div>'; }).join('');
+      }
+      var foot = M.est ? 'An estimate until the latest database update is in: someone on two screens counts twice.'
+        : 'Of ' + pl(n, 'person', 'people') + ', each counted once on the device they used most' + (M.multi ? ' (' + M.multi + ' also used another)' : '') + '.';
+      return card('Device mix', head + html + '<p class="pz-itip2">' + foot + '</p>', 'wide', 'phone');
+    }
+    /* sessions by how the app was opened: the Home Screen app or a browser tab ('iPad · Home Screen' -> 'Home Screen') */
+    function hsRows(L) { var m = {}; L.forEach(function (r) { var k = /Home Screen/.test(r.k) ? 'Home Screen app' : 'Browser'; m[k] = (m[k] || 0) + (+r.n || 0); });
+      return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (a, b) { return b.n - a.n; }); }
     function rngName() { return R.filter(function (r) { return +r[0] === days; })[0][1].toLowerCase(); }
     function draw() {
       CI = 0;
@@ -845,11 +937,13 @@
           '<div class="pz-isub"><span class="pz-isum">Taps on the Dashboard</span>' + ordBtn('ft') + '</div>' + rlist('ft', FT, function (r) { return r.n; }, tlab, function (r) { return '<b>' + pl(r.n, 'tap', 'taps') + '</b><small>' + pl(r.u, 'person', 'people') + '</small>'; }, 'tapped'), '', 'bolt') +
         card('When people use it', '<div class="pz-ihr" role="img" aria-label="Time in the apps by hour of day">' + hrs.map(function (v, h) { return '<button type="button" style="--d:' + h + '" data-tip="' + ((h % 12) || 12) + (h < 12 ? ' am' : ' pm') + ' · ' + dur(v) + '"><i style="--v:' + (v / hm).toFixed(3) + '"></i></button>'; }).join('') +
           '</div><div class="pz-idx"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11 pm</span></div><p class="pz-itip2">Each person’s own time of day</p>', '', 'clock') +
-        card('Devices', devT ? (x.devs || []).sort(function (a, b) { return b.n - a.n; }).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') : none(), '', 'phone') +
+        mixCard(x) +
+        card('Home Screen app or browser', devT ? hsRows(x.devs || []).map(function (r) { var pc = Math.round(100 * r.n / devT); return '<div class="pz-idv"><span>' + esc(r.k) + '</span><b>' + pc + '%</b><i style="--v:' + (pc / 100).toFixed(3) + '"></i></div>'; }).join('') + '<p class="pz-itip2">Share of sessions</p>' : none(), '', 'fit') +
         card('Not active this week' + (quiet.length ? ' · ' + quiet.length : ''), quiet.length ? '<div class="pz-iq">' + quiet.slice(0, 24).map(function (r) { return '<span>' + av(r.p) + '<b>' + esc(r.p.n) + '</b><small>' + (r.last ? 'Last ' + md(r.last) : 'Never') + '</small></span>'; }).join('') + (quiet.length > 24 ? '<span class="more">+' + (quiet.length - 24) + '</span>' : '') + '</div>' : none('Everyone has used the apps this week'), 'wide', 'alert') +
         works(x, tot, ss) +
         ((x.errs || []).length ? card('App errors', '<p class="pz-itip2">Problems the apps ran into on people’s devices. Send this to whoever fixes the app.</p>' + (x.errs || []).slice(0, 10).map(function (r) { return '<div class="pz-ier"><span>' + esc((APPN[r.a] || r.a) + ' · ' + r.k) + '</span><b>' + r.n + '×</b></div>'; }).join(''), 'wide', 'bug') : '') +
         (D.server() ? '' : '<p class="pz-note">Preview: these numbers come from this device only. Once the team server is connected they cover everyone.</p>');
+      navFill();
       if (fresh) { fresh = false; body.classList.remove('anim'); void body.offsetWidth; body.classList.add('anim'); countUp(body); clearTimeout(body._at); body._at = setTimeout(function () { body.classList.remove('anim'); }, 1600); }
     }
     /* numbers count up from 0 when the dashboard opens or the range changes (not with reduced motion) */
@@ -905,6 +999,7 @@
       b = e.target.closest('[data-pga]'); if (b) { pga = b.dataset.pga; ls('shpc_pga', pga); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgl]'); if (b) { pgl = b.dataset.pgl; ls('shpc_pgl', pgl); ALLX.pg = false; draw(); return; }
       b = e.target.closest('[data-pgb]'); if (b) { pgb = b.dataset.pgb; ls('shpc_pgb', pgb); draw(); return; }
+      b = e.target.closest('[data-dmv]'); if (b) { dmv = b.dataset.dmv; ls('shpc_idmv', dmv); draw(); return; }
       b = e.target.closest('[data-dcb]'); if (b) { dcb = b.dataset.dcb; ls('shpc_idcb', dcb); draw(); return; }
       b = e.target.closest('[data-iord]'); if (b) { var k = b.dataset.iord; IO[k] = ord(k) === 'asc' ? 'desc' : 'asc'; ls('shpc_iord', JSON.stringify(IO)); draw(); return; }
       b = e.target.closest('[data-iall]'); if (b) { ALLX[b.dataset.iall] = !ALLX[b.dataset.iall]; draw(); return; }
@@ -1091,11 +1186,15 @@
     function row(f, C, R, cls, lead) {
       var ew = [f.d, elsewhere(f.k, R)].filter(Boolean).join(' · ');
       return '<div class="pz-pf' + (cls ? ' ' + cls : '') + '">' + (lead || '') + '<b>' + esc(f.n) + (f.soon ? '<em class="pz-psoon">Soon</em>' : '') + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b>' + (ew ? '<small>' + esc(ew) + '</small>' : '') + '</div>' + C.map(function (c) {
-        var on = D.permOn(R, f.k, c.s);
-        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + on + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (on ? 'on' : 'off')) + '"' + (OWN ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
+        /* "All coming-soon sections": on when every coming-soon section is on for that column, a dash when only some are. Inside
+           something that is off for that column (Fast Pitch off for Reps -> its pages): dimmed, the parent comes first */
+        var sa = f.k === 'frsoon' ? D.soonAll(c.s) : null, on = sa === null ? D.permOn(R, f.k, c.s) : sa === true, par = D.permParent(f.k), gone = !!par && !pOn(R, par, c.s);
+        return '<div class="pz-pcw' + (c.pw ? ' pz-ppw' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="pz-pc' + (on ? ' on' : '') + (sa === 'some' ? ' some' : '') + (gone ? ' gone' : '') + (busy[f.k + '|' + c.s] ? ' busy' : '') + '" data-pf="' + f.k + '" data-ps="' + c.s + '" aria-pressed="' + (sa === 'some' ? 'mixed' : on) + '" aria-label="' + esc(f.n + ', ' + c.n + ': ' + (gone ? 'off, ' + featName(par) + ' is off' : sa === 'some' ? 'some on' : on ? 'on' : 'off')) + '"' + (OWN && !gone ? '' : ' disabled') + '>' + ic('check') + '</button></div>';
       }).join('');
     }
     function sub(t) { return '<div class="pz-psg">' + esc(t) + '</div>'; }
+    /* is it on for that column, counting what it sits inside (two levels: a section inside Fast Recruit) */
+    function pOn(R, k, s) { var p = D.permParent(k); return (k === 'frsoon' ? D.soonAll(s) === true : D.permOn(R, k, s)) && (!p || pOn(R, p, s)); }
     function featName(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
     function draw() {
       var R = D.permRules(), C = cols(), h = '';
@@ -1111,7 +1210,7 @@
           if (!ex) return;
           kids.forEach(function (y) { h += row(y, C, R, 'pz-psub'); });
           if (f.k === 'pitch') { h += sub('Pages'); D.FP_PAGES.forEach(function (p) { h += row({ k: D.pageKey('pitch', p[0]), n: p[1] }, C, R, 'pz-psub'); }); }
-          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row(x, C, R, 'pz-psub'); }); }); }
+          else if (f.k === 'recruit') { if (!FR) h += sub('Loading pages…'); else FR.forEach(function (b) { h += sub(b.n); b.l.forEach(function (x) { h += row({ k: x.k, n: x.n, soon: x.soon || D.isSoon(x.k) }, C, R, 'pz-psub'); }); }); }
         });
       });
       grid.innerHTML = h;
@@ -1126,7 +1225,7 @@
       var N = names(), mine = D.FEATS.filter(function (f) { return f.for; }), offs = {}, ks = Object.keys(N), SC = RK.map(function (k) { return 'role:' + k; }).concat(D.TEAMS.map(function (t) { return 'div:' + t.id; }));
       Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (ks.indexOf(f) < 0) ks.push(f); });
       /* every switch that is off for a rank or a division (a person's own settings show on their card in People) */
-      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
+      ks.forEach(function (k) { if (Object.keys(D.INH).some(function (x) { return D.INH[x] === k; })) return; if (k === 'frsoon') return;   /* (its sections are listed one by one) */ SC.forEach(function (s) { if (!D.permOn(R, k, s)) (offs[k] = offs[k] || []).push(s); }); });
       var scName = function (s) { var p = s.split(':'); return p[0] === 'div' ? D.DIVS[p[1]] || p[1] : rankName(p[1]); };
       reg.innerHTML = '<div class="pz-lb">Made for a division or role</div><div class="pz-pmade">' + mine.map(function (f) {
           return '<div class="pz-pmi"><b>' + esc(f.n) + (f.wip ? '<em class="pz-psoon">Being built</em>' : '') + '</b><span>' + esc(D.APPS[f.app] || '') + ' · made for ' + esc(f.for) + '</span><small>Now: ' + esc(onFor(f.k, R)) + '</small></div>'; }).join('') + '</div>' +
@@ -1138,7 +1237,7 @@
       var x = e.target.closest('[data-pex]'); if (x) { open[x.dataset.pex] = !open[x.dataset.pex]; ls('shpc_pex', JSON.stringify(open)); draw(); return; }
       var c = e.target.closest('button.pz-pc'); if (!c || c.disabled || !OWN) return;
       var f = c.dataset.pf, sc = c.dataset.ps, k = f + '|' + sc, on = !c.classList.contains('on'); if (busy[k]) return;
-      busy[k] = 1; c.classList.toggle('on', on); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
+      busy[k] = 1; c.classList.toggle('on', on); c.classList.remove('some'); c.classList.add('busy'); c.setAttribute('aria-pressed', String(on));
       D.setPerm(f, sc, on).then(function () { delete busy[k]; draw(); locks(); menu(); },
         function (x) { delete busy[k]; draw(); toast(x.message || 'Couldn’t save. Try again.'); });
     });
@@ -1193,7 +1292,7 @@
     /* can I turn this person's apps and Tools on or off? (owners use OWN; leaders: their organization; admins: anyone below admin) */
     function CAN(p) { return !OWN && D.canApps(p, st.rows.map(function (x) { return x.p; })); }
     function row(r) {
-      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return p.access.apps[a]; }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return p.access.apps[a] !== false; }).length;
+      var p = r.p, k = status(r), apps = Object.keys(D.APPS).filter(function (a) { return D.permEff(p, a); }).length, tls = Object.keys(D.TOOLS).filter(function (a) { return D.permEff(p, a); }).length;   /* (what they really get: rank, division and their own settings too) */
       return '<div class="pz-ac' + (p.disabled ? ' off' : '') + '" data-u="' + p.id + '"><button type="button" class="pz-ah">' + av(p) + '<span class="nm"><b>' + esc(p.n) + (p.id === ME.id ? ' <i class="pz-you">You</i>' : '') + (ALL && PU[p.id] ? '<i class="pz-pov" title="Has their own permissions" aria-label="Has their own permissions">' + ic('key') + '</i>' : '') + '</b><small>' + (r.loc ? esc(locName(r.loc)) + ' · ' : '') + esc(p.email || p.phone || p.roleName + (p.teamName ? ' · ' + p.teamName : '')) + '</small><small class="pz-lo s-' + k[0] + '">' + esc(k[1]) + '</small></span>' +
         '<span class="pz-adv">' + esc(p.teamName || '–') + '</span>' + (st.noTime ? '' : '<span class="pz-atm"><b>' + (r.tm ? dur(r.tm.week) : '0m') + '</b><small>this week</small></span>') + spark(r.spark).replace('pz-sp', 'pz-sp pz-asp') + '<span class="pz-arl r-' + p.role + '">' + esc(D.ROLES[p.role].s || p.roleName) + '</span><span class="pz-ast s-' + k[0] + '"><i></i>' + esc(k[1]) + '</span>' + ((OWN || CAN(p)) && apps < Object.keys(D.APPS).length && !p.disabled ? '<span class="pz-apn">' + apps + '/' + Object.keys(D.APPS).length + ' apps</span>' : (OWN || CAN(p)) && tls < Object.keys(D.TOOLS).length && !p.disabled ? '<span class="pz-apn">' + tls + '/' + Object.keys(D.TOOLS).length + ' tools</span>' : '<span class="pz-apn"></span>') + ic('down') + '</button><div class="pz-ab"></div></div>';
     }
@@ -1208,9 +1307,13 @@
       if (!o) return h;
       if (p.role === 'owner') return h + '<p class="pz-note pz-rn">Owners always see everything.</p>';
       var line = function (k, nm, cls) {
-        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = (u !== undefined ? u : b) && own !== false;
-        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled ? '' : ' disabled') + '><span>' + esc(nm) +
-          (u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+        var b = D.permBase(p, k), u = D.permUser(p.id, k), own = p.access.apps[k], on = D.permEff(p, k), par = D.permParent(k), gone = par && !D.permEff(p, par);
+        /* "All coming-soon sections" is every coming-soon section at once: on when they all are, set for this person when one of them is */
+        if (k === 'frsoon') { b = D.SOON.every(function (x) { return D.permBase(p, x); }); u = D.SOON.some(function (x) { return D.permUser(p.id, x) !== undefined; }) ? on : undefined; }
+        /* inside something that is off for them (Fast Pitch off -> its pages): off, dimmed, and it says what to turn on first */
+        return '<button type="button" role="switch" class="pz-sw pz-psw' + (cls ? ' ' + cls : '') + (u !== undefined && !gone ? ' pz-pmine' : '') + '" aria-checked="' + on + '" data-pk="' + k + '"' + (OWN && !p.disabled && !gone ? '' : ' disabled') + '><span>' + esc(nm) +
+          (gone ? '<small>' + esc(pname(par)) + ' is off</small>' : u !== undefined ? '<small>Set for ' + esc(first(p.n)) + ' · ' + (b ? 'on' : 'off') + ' for their rank and division</small>' : own === false ? '<small>Turned off in Apps and Tools above</small>' : '') + '</span><i></i></button>'; };
+      function pname(k) { var x = D.FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.n : k; }
       var G = []; D.FEATS.forEach(function (f) { if (f.g && f.g !== 'Made for a division or role' && G.indexOf(f.g) < 0) G.push(f.g); });
       var body = G.map(function (g) { return '<div class="pz-lb">' + esc(g) + '</div><div class="pz-sws pz-psws">' + D.FEATS.filter(function (f) { return f.g === g; }).map(function (f) {
           var t = line(f.k, f.n); D.FEATS.filter(function (y) { return y.in === f.k; }).forEach(function (y) { t += line(y.k, y.n, 'pz-pss'); });
@@ -1233,14 +1336,23 @@
     /* View as this rep (Ethan 2026-12-15): admins and owners see the whole app as this person sees it (their rank, division, apps and
        permissions), look only; a frosted "Revert to admin view" pill at the top brings them back (nav/shpnav.js) */
     function vuBtn(p) { return D.canViewAs && D.canViewAs(p) ? '<button type="button" class="pz-vu" data-vu>' + ic('eye') + '<span>View as this rep</span></button>' : ''; }
+    /* a person's phone number: a tap opens Call and Text beside it (Ethan, 2026-12-17) */
+    function phoneAct(ph) {
+      var n = esc(ph.replace(/[^\d+]/g, ''));
+      return '<span class="pz-tel"><button type="button" data-ph aria-expanded="false">' + ic('phone') + esc(fmtPhone(ph)) + '</button><span class="pz-telc"><a href="tel:' + n + '">' + ic('phone') + 'Call</a><a href="sms:' + n + '">' + ic('chat') + 'Text</a></span></span>';
+    }
     function detail0(r) {
       var p = r.p, a = p.access, own = p.founder || p.id === ME.id;
-      var sw = function (k, n, on) { return '<button type="button" role="switch" class="pz-sw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled ? ' disabled' : '') + '><span>' + esc(n) + '</span><i></i></button>'; };
+      /* Apps and Tools show what the person really gets, the same answer as the Permissions list below (Ethan 2026-12-17: the two did
+         not agree). Off because of their rank, division or an owner's setting: an owner's tap turns it on for them alone; a leader
+         cannot change it, so it is dimmed and says why */
+      var sw = function (k, n) { var on = D.permEff(p, k), rule = !on && a.apps[k] !== false, u = D.permUser(p.id, k);
+        return '<button type="button" role="switch" class="pz-sw pz-psw" aria-checked="' + on + '" data-app="' + k + '"' + (p.disabled || (rule && !OWN) ? ' disabled' : '') + '><span>' + esc(n) + (rule ? '<small>' + (u === false ? 'Turned off for ' + esc(first(p.n)) : 'Off for their rank or division') + '</small>' : '') + '</span><i></i></button>'; };
       var rankSeg = '<div class="pz-lb">Rank</div><div class="pz-seg pz-seg5 pz-seg6 pz-seg7" role="radiogroup" aria-label="Rank">' + D.ROLE_ORDER.filter(function (k) { return D.ROLES[k].lv < 2; }).map(function (k) { return '<button type="button" role="radio" data-rank="' + k + '" aria-checked="' + (k === p.rank) + '"' + (p.disabled ? ' disabled' : '') + '>' + D.ROLES[k].n + '</button>'; }).join('') + '</div>';
-      var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k], a.apps[k]); }).join('') + '</div>' +
+      var swAT = '<div class="pz-lb">Apps</div><div class="pz-sws">' + Object.keys(D.APPS).map(function (k) { return sw(k, D.APPS[k]); }).join('') + '</div>' +
         /* Tools: turned off, it leaves this person's side bar, menus, Dashboard widgets, search and notifications */
-        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k], a.apps[k] !== false); }).join('') + '</div>';
-      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + ic('phone') + esc(fmtPhone(p.phone)) + '</a>' : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
+        '<div class="pz-lb">Tools</div><div class="pz-sws">' + Object.keys(D.TOOLS).map(function (k) { return sw(k, D.TOOLS[k]); }).join('') + '</div>';
+      return '<div class="pz-al2"><div class="pz-ainfo">' + (p.badge ? '<span>' + ic('lock') + 'Badge ' + esc(p.badge) + '</span>' : '') + (p.phone ? phoneAct(p.phone) : '') + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic('mail') + esc(p.email) + '</a>' : '') +
         /* general location: the nearest city to where the rep's app last was, shared from its Location permission (nav/shpnav.js SHPWhere) */
         (r.loc ? '<span class="pz-aloc">' + ic('pin') + 'Near ' + esc(locName(r.loc)) + (r.loc.at ? '<small>' + esc(when(r.loc.at)) + '</small>' : '') + '</span>' : '') +
         (r.tm || !st.noTime ? '<div class="pz-a3t">' + [['Today', r.tm ? r.tm.today : 0], ['This week', r.tm ? r.tm.week : 0], ['Since Dec 2', r.tm ? r.tm.total : 0]].map(function (t) { return '<span><b>' + dur(t[1]) + '</b><small>' + t[0] + '</small></span>'; }).join('') +
@@ -1294,6 +1406,7 @@
       var dv = e.target.closest('[data-dv]'); if (dv) { st.div = dv.dataset.dv; $$('[data-dv]', s).forEach(function (x) { x.setAttribute('aria-checked', String(x === dv)); }); draw(); if (mv) mv.draw(); return; }
       var c = e.target.closest('.pz-ac'); if (!c) return; var uid = c.dataset.u, p = (st.rows.filter(function (x) { return x.p.id === uid; })[0] || {}).p; if (!p) return;
       if (e.target.closest('.pz-ah')) { st.open = st.open === uid ? null : uid; draw(); return; }
+      var ph = e.target.closest('[data-ph]'); if (ph) { var po = ph.getAttribute('aria-expanded') !== 'true'; ph.setAttribute('aria-expanded', String(po)); ph.parentNode.classList.toggle('on', po); return; }
       if (e.target.closest('[data-ppd]')) { st.pp = st.pp === uid ? null : uid; frPages(); draw(); return; }
       if (e.target.closest('[data-vu]')) { if (!D.viewUser(p)) { toast('You can’t view the app as ' + first(p.n)); return; }
         var vb = e.target.closest('[data-vu]'); vb.disabled = true; vb.querySelector('span').textContent = 'Opening ' + first(p.n) + '’s view…';
@@ -1301,13 +1414,22 @@
       var pgb = e.target.closest('[data-ppg]'); if (pgb) { st.ppg = st.ppg === pgb.dataset.ppg ? null : pgb.dataset.ppg; draw(); return; }
       var pk = e.target.closest('[data-pk]');
       if (pk) { if (!OWN || pk.disabled) return;
-        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !((u0 !== undefined ? u0 : b0) && own0 !== false);
+        var k = pk.dataset.pk, b0 = D.permBase(p, k), u0 = D.permUser(uid, k), own0 = p.access.apps[k], nv = !D.permEff(p, k);
         pk.setAttribute('aria-checked', String(nv));
+        /* the coming-soon switches follow each other: "All coming-soon sections" sets every section, a section only itself */
+        if (k === 'frsoon' || D.isSoon(k)) { D.setSoonUser(p, nv, k === 'frsoon' ? null : k).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }
         if (nv && own0 === false) { var ap2 = Object.assign({}, p.access.apps); ap2[k] = true; change(uid, { apps: ap2 }); }   /* (it was off in Apps and Tools: that switch comes back on) */
         D.setPerm(k, 'user:' + uid, nv === b0 ? null : nv).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); });
         return; }
       if (!OWN && !CAN(p)) return;
-      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var apps = Object.assign({}, p.access.apps); apps[ap.dataset.app] = apps[ap.dataset.app] === false; change(uid, { apps: apps }); return; }
+      var ap = e.target.closest('[data-app]'); if (ap && !ap.disabled) { var ak = ap.dataset.app, aon = D.permEff(p, ak), apps = Object.assign({}, p.access.apps), ab = D.permBase(p, ak);
+        /* off -> on: whatever holds it off lets go (their own switch, and for an owner a setting for this person alone when their rank
+           or division has it off); on -> off: their own switch, as before (or the setting that held it on for them alone) */
+        if (aon && OWN && !ab && D.permUser(uid, ak) === true) { D.setPerm(ak, 'user:' + uid, null).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); return; }   /* (it was on for them alone: that setting goes, and they follow their rank and division again) */
+        if (aon) { apps[ak] = false; change(uid, { apps: apps }); return; }
+        if (apps[ak] === false) { apps[ak] = true; change(uid, { apps: apps }); }
+        if (!D.permEff(p, ak)) { if (!OWN) { draw(); return; } D.setPerm(ak, 'user:' + uid, ab ? null : true).then(function () { draw(); }, function (er) { draw(); toast('Could not save: ' + er.message); }); }
+        return; }
       if (!OWN) return;
       /* a rank change moves the role too unless they hold an app power; App power None puts the role back to their rank */
       var rk = e.target.closest('[data-rank]'); if (rk && !rk.disabled && rk.dataset.rank !== p.rank) { var k = rk.dataset.rank; change(uid, p.power ? { rank: k } : { role: k, rank: k }, first(p.n) + ' is now ' + (k === 'director' ? 'an ' : 'a ') + D.ROLES[k].n); return; }
@@ -1335,6 +1457,7 @@
   var FBK = [['idea', 'Idea', 'bulb'], ['bug', 'Problem', 'bug'], ['content', 'Wrong info', 'doc'], ['other', 'Other', 'chat']];
   var FBST = { 'new': 'New', working: 'Claude is on it', ready: 'Ready for your OK', approved: 'Approved, going live', fixed: 'Fixed', done: 'Done', declined: 'Declined' };
   function feedbackSheet() {
+    if (ME && !D.can('fb')) return;   /* (General feedback switched off for this person: Admin > Permissions) */
     var F = window.SHPFeedback; if (!F) return;
     var c = F.ctx(), meta = [['Where', c.appName + (c.place && c.place !== c.appName ? ' › ' + c.place : '')], ['Device', c.model], ['Screen', c.screen.split(' (')[0] + ' · ' + c.orientation]];
     var s = sheet('Feedback', '<form class="pz-nf pz-fbf" novalidate><p class="pz-fbl">Ideas, problems, wrong info, anything. It goes straight to the team.</p>' +
@@ -1355,7 +1478,7 @@
     });
   }
   /* (Dec 15 2026) Feedback is now tap-a-spot comments (nav/editmode.js) for everyone allowed it; the form stays for anyone else */
-  window.shpcFeedback = function () { if (!ME) return; var o = !EMB && window.__shpeOk && window.__shpeOk(); if (o && o.cm && window.SHPNav && SHPNav.comment) return SHPNav.comment(); feedbackSheet(); };
+  window.shpcFeedback = function () { if (!ME) return; if (!D.can('fb') && !D.can('comments')) return; var o = !EMB && window.__shpeOk && window.__shpeOk(); if (o && o.cm && window.SHPNav && SHPNav.comment) return SHPNav.comment(); feedbackSheet(); };
 
   function fbApi(path, opt) { return SHPPrefs._tok().then(function (a) { if (!a) throw new Error('Sign in again to see feedback'); return SHPPrefs._req(a, path, opt); }); }
   function fbLoad() {
@@ -1459,9 +1582,8 @@
       '<input type="file" accept="image/*" hidden></div><div class="pz-arows">' +
       row('name', 'users', 'Name', '', nameFields() + '<button type="submit" class="pz-go2">Save name</button>') +
       row('phone', 'phone', 'Phone', '', field('phone', 'Phone number', 'tel', 'tel', ' maxlength="20" inputmode="tel"') + '<button type="submit" class="pz-go2">Save phone</button>') +
-      (D.sso ? '' : row('email', 'mail', 'Email', '', field('email', 'New email', 'email', 'email') + field('password', 'Current password', 'password', 'current-password') + '<button type="submit" class="pz-go2">Save email</button>')) +
+      (D.sso ? '' : row('email', 'mail', 'Email', '', '<p class="pz-anote">You sign in with a code sent to this email, so it can’t be changed here. Ask an admin if your Vivint email changes.</p>')) +
       row('badge', 'users', 'Vivint badge ID', '', field('badge', 'Badge ID', 'text', 'off', ' maxlength="20" placeholder="Your Vivint badge ID"') + '<button type="submit" class="pz-go2">Save badge ID</button>') +
-      (D.sso ? '' : row('pw', 'lock', 'Password', '••••••••', field('old', 'Current password', 'password', 'current-password') + field('password', 'New password', 'password', 'new-password', ' placeholder="8+ with A, a, 1 and !"') + '<button type="submit" class="pz-go2">Save password</button>')) +
       '</div>' + (ME.canDiv ? '<div class="pz-vas">' + (ME.canView ? '<div class="pz-lb">View the app as</div><div class="pz-seg" role="radiogroup" aria-label="View the app as">' +
         D.ROLE_ORDER.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (ME.role === k) + '" data-va="' + k + '">' + D.ROLES[k].n + '</button>'; }).join('') +
         '</div><div class="pz-lb pz-vdl">In the division</div>' : '<div class="pz-lb">View the app in the division</div>') + '<div class="pz-seg" role="radiogroup" aria-label="View the app in the division">' +
@@ -1500,13 +1622,10 @@
       var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
       var fail = function (x) { b.textContent = b._t; b.removeAttribute('aria-busy'); var er = $('.pz-err', f); er.textContent = x.message; er.classList.add('on'); er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); };
       b._t = b.textContent; b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving…';
-      if (r === 'email') D.changeEmail(v('email'), v('password')).then(function (x) { b.textContent = b._t; b.removeAttribute('aria-busy');
-        if (x.confirm) { toggle(null); toast('Check ' + v('email').trim() + ' for a link to confirm the change'); return; }
-        ME = x.me; paint(); toggle(null); toast('Email changed. Sign in with ' + ME.email + ' from now on.'); }, fail);
+      if (r === 'email') { b.textContent = b._t; b.removeAttribute('aria-busy'); }
       else if (r === 'name' && D.nameCheck(v('first'), v('last'))) fail({ message: D.nameCheck(v('first'), v('last')) });
       else if (r === 'name' || r === 'phone') D.setNamePhone(r, r === 'name' ? D.joinName(v('first'), v('last')) : v(r)).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; paint(); toggle(null); toast(r === 'name' ? 'Name saved' : 'Phone saved'); }, fail);
       else if (r === 'badge') D.setBadge(v('badge')).then(function (m) { b.textContent = b._t; b.removeAttribute('aria-busy'); if (m && m.id) ME = m; else ME.badge = v('badge').trim().toUpperCase(); paint(); toggle(null); toast('Badge ID saved'); }, fail);
-      else D.changePassword(v('old'), v('password')).then(function () { b.textContent = b._t; b.removeAttribute('aria-busy'); toggle(null); toast('Password changed'); }, fail);
     });
   }
 
@@ -2012,6 +2131,20 @@
   function wnPushRow() {
     return '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_wnpush') !== '0') + '" data-wnpush><span class="ot"><b>Morning summary</b><span class="st">A notification at 7 AM when there’s something new</span></span><span class="tg" aria-hidden="true"></span></button>';
   }
+  /* Settings > Feedback (Ethan 2026-12-18): the push when someone sends the Feedback form or leaves a page comment. Shown only to
+     admins and owners with Admin > Permissions "Feedback push" on (owners only to start); on unless turned off here (shpc_fbpush '0',
+     follows the account). It reaches the devices where Push notifications are on (Settings > Forum notifications, connect/push.js).
+     Sent by supabase/functions/shp-push from supabase/feedback-push.sql. Painted on every Settings open, so a switch change shows. */
+  function fbpPaint() {
+    var w = $('#stFbW'), box = $('#stFbp'); if (!w || !box) return;
+    var ok = !!ME && lv() >= 2 && D.can('fbpush'); w.hidden = !ok; if (!ok) { box.innerHTML = ''; return; }
+    box.innerHTML = '<button type="button" class="dlrow dlauto fm-sw" role="switch" aria-checked="' + (ls('shpc_fbpush') !== '0') + '" data-fbpush><span class="ot"><b>Push when someone leaves feedback</b><span class="st">Ideas, problems and page comments, on your lock screen</span></span><span class="tg" aria-hidden="true"></span></button>';
+    if (box._wired) return; box._wired = 1;
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-fbpush]'); if (!b) return; var on = b.getAttribute('aria-checked') !== 'true';
+      ls('shpc_fbpush', on ? null : '0'); b.setAttribute('aria-checked', String(on)); D.track('fbpush:' + (on ? 'on' : 'off')); });
+    addEventListener('storage', function (e) { if (e.key === 'shpc_fbpush') { var b = box.querySelector('[data-fbpush]'); if (b) b.setAttribute('aria-checked', String(ls('shpc_fbpush') !== '0')); } });   /* (the account's copy arriving) */
+  }
+  window.__fbpPaint = fbpPaint;
   function closeSettings() { var x = $('.sheet.on .x'); if (x) x.click(); }
   /* go: 'pitch:<page>[/<tab>]' | 'recruit:<section>' | 'shp:<place>' (see connect/whatsnew.js) */
   function wnGo(g) {
@@ -2020,6 +2153,9 @@
     if (m[1] !== 'shp') { var u = m[1] === 'pitch' ? 'pitch/index.html#go=' + m[2] : 'recruit/index.html#' + m[2]; if (EMB) post(u); else location.href = u; return; }
     var p = m[2], inPlace = { social: 1, account: 1, admin: 1, insights: 1, map: 1, newann: 1, settings: 1, cal: 1, calls: 1, forum: 1, doors: 1 };   /* (the Tools open right over the app too) */
     if (p === 'ann' || p === 'wn') { if (window.shpcNotif) shpcNotif(p); return; }   /* (already in Notifications: just the pill. wn: the What's new pill, from the morning push) */
+    if (p === 'cm') {   /* Notifications > Feedback, from the owner's feedback push: its pill shows once nav/comments.js has loaded (a few seconds on a cold start) */
+      var t0 = Date.now(), tryCm = function () { var b = $('.annx .seg [data-t="cm"]'); if ((!b || b.hidden) && Date.now() - t0 < 8000) return setTimeout(tryCm, 250); if (window.shpcNotif) shpcNotif(b && !b.hidden ? 'cm' : 'ann'); };
+      tryCm(); return; }
     if (EMB && !inPlace[p]) { post('index.html?pick#shp=' + p); return; }
     var axx = $('.annx.on .x');
     if (EMB) { shpGo(p); if (axx) axx.click(); return; }   /* inside an app: open it first, or the frame closes once nothing is open */
@@ -2182,7 +2318,7 @@
     /* Admin > Permissions: fetch the latest rules; if they changed, tiles, menus and the side bar follow (shp-data.js applyPerms) */
     D.refreshPerms().then(function (ch) { if (!ch) return; locks(); menu(); try { var f1 = $('.annx .seg [data-t="fm"]'); if (f1) f1.hidden = !D.toolOn('forum'); } catch (e) {} });
     try { var fmp = $('.annx .seg [data-t="fm"]'); if (fmp) fmp.hidden = !D.toolOn('forum'); } catch (e) {}   /* (Forum off for this person: no Forum pill in Notifications) */
-    wnSetup();
+    wnSetup(); fbpPaint();
     /* opened from inside an app (Calendar, Notifications through the side bar): the same posting rights, posted announcements
        and calendar events as the Dashboard (this copy used to show only its saved announcements, no + and no added events) */
     if (EMB) { annPlus(); calSetup(); D.announcements().then(function (a) { S.ann = a || []; if (window.__annDb) window.__annDb(S.ann, lv() >= 2); annTrashLoad(); }, function () {}); embed(); return; }
@@ -2216,24 +2352,9 @@
      else (no close button, scrim or Escape; Fast Pitch and Fast Recruit send it back here through shp_gate.bad) */
   function mustWorkEmail() {
     if ($('.pz-sh.pz-must')) return;
-    var s = sheet('Switch to your Vivint email', '<p class="pz-must-p">' + ic('mail') + '<span>Smart Home Pros accounts now use a Vivint email. Move <b>' + esc(ME.email) + '</b> to your <b>@vivint.com</b> or <b>@smarthomepros.com</b> email to keep going.</span></p>' +
-      '<form class="pz-f pz-mustf" novalidate>' + field('email', 'Vivint email', 'email', 'email', ' inputmode="email" placeholder="you@vivint.com"') + field('password', 'Current password', 'password', 'current-password') +
-      '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go">Switch email</button><button type="button" class="pz-mustout">Sign out</button></form>', 'pz-must');
-    var f = $('form', s), b = $('.pz-go', f), er = $('.pz-err', f);
-    f.addEventListener('input', function () { er.classList.remove('on'); });
-    f.addEventListener('click', function (e) { var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; } });
-    $('.pz-mustout', f).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', 'true'); b.textContent = 'Switching…';
-      D.changeEmail(f.elements.email.value, f.elements.password.value).then(function (x) {
-        b.removeAttribute('aria-busy'); b.textContent = 'Switch email';
-        if (x.confirm) { er.textContent = 'Check ' + f.elements.email.value.trim() + ' for a link to confirm the change.'; er.classList.add('on'); return; }
-        ME = x.me; cacheMe(); s.classList.remove('pz-must'); closeSheet(s); toast('Email switched. Sign in with ' + ME.email + ' from now on.');
-      }, function (x) {
-        b.removeAttribute('aria-busy'); b.textContent = 'Switch email'; er.textContent = x.message; er.classList.add('on');
-        er.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 });
-      });
-    });
+    var s = sheet('Use your Vivint email', '<p class="pz-must-p">' + ic('mail') + '<span>Smart Home Pros accounts now use a Vivint email, and signing in is a code sent to that inbox. <b>' + esc(ME.email) + '</b> can’t be used any more. Sign out and create an account with your <b>@vivint.com</b> or <b>@smarthomepros.com</b> email.</span></p>' +
+      '<form class="pz-f pz-mustf" novalidate><button type="button" class="pz-go" data-mustout>Sign out</button></form>', 'pz-must');
+    $('[data-mustout]', s).addEventListener('click', function () { ls('shpc_me', null); ls('shpc_meb', null); D.signOut().then(function () { location.reload(); }); });
   }
   /* signed out: the public smarthomepros.com site covers everything; its Log in button lifts it off the sign-in form below */
   var PUBLIC_SITE = true;
@@ -2248,8 +2369,8 @@
     addEventListener('message', bye);
   }
   D.session().then(function (me) {
-    if (me && !D.recovering) { boot(me); return; }
+    if (me) { boot(me); return; }
     if (PUBLIC_SITE && !me && !D.removed && !/[?&]signin\b/.test(location.search)) fetch('connect/site/index.html?v=2', { method: 'HEAD' }).then(function (r) { if (r.ok && !ME) publicSite(); }, function () {});
-    signInScreen(me ? 'newpw' : null).then(boot);
+    signInScreen(null).then(boot);
   });
 })();

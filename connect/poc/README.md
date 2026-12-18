@@ -4,12 +4,13 @@ Everything on the SHP page goes through `window.SHPData` (`shp-data.js`). The sc
 
 ## Accounts
 
-- Everyone signs in with email and password. **Create an account** asks for full name, email, phone, sales division
-  (Evolution, Puma, Coalition, Triumph) and a password (8+ characters). Forgot password sends a reset link (server only).
+- No passwords (Ethan, Dec 17 2026). Everyone signs in with their Vivint email and a 6-digit code sent to that inbox.
+  **Create an account** asks for first and last name, email, phone, badge ID and sales division (Evolution, Puma, Coalition,
+  Triumph), then the code. Without the server (this device only) the email alone opens the account.
 - Ethan's email is the **founding owner** (recognised by a SHA-256 fingerprint of the email in `shp-data.js` and
   `supabase.sql`; the repo is public, so the email itself is not in the code). Every other new account is a **Rep**.
 - Tap your name at the top of the gear menu for **Account settings**: profile photo (cropped square, about 30 KB, saved on
-  the profile), email and password (both ask for the current password).
+  the profile), name, phone, badge ID. The sign-in email is shown but not changed there.
 - Managers, admins and owners see **Admin** in the gear menu: everyone (managers: their division), who is active and how
   they use the apps. Only owners change roles, apps and access, including making other owners.
   Nobody changes their own access, and the founding owner can't be demoted or removed.
@@ -36,7 +37,7 @@ The server is connected (Supabase project `clnfoxrdymusstlmiepi`), so accounts w
 
 | | Until the server is set | With the server (Supabase) |
 |---|---|---|
-| Accounts | Saved in this browser only (passwords hashed with PBKDF2) | Real accounts, any device |
+| Accounts | Saved in this browser only | Real accounts, any device |
 | Admin page | Accounts made on this device | Everyone |
 | Announcements, usage | This device | Everyone, by division |
 
@@ -44,9 +45,10 @@ The server is connected (Supabase project `clnfoxrdymusstlmiepi`), so accounts w
 
 1. Create a free project at supabase.com (pick a strong database password; you will not need it here).
 2. In the project: **SQL Editor > New query**, paste all of `connect/poc/supabase.sql`, press **Run**.
-3. **Authentication > Sign In / Providers > Email**: keep Email on. For a sales team, turning **Confirm email** off
-   lets people in right away (with it on, they must tap a link first; Supabase's built-in mailer only sends a few
-   emails an hour, so add your own SMTP under Authentication > Emails if you keep it on).
+3. **Authentication > Sign In / Providers > Email**: keep Email on, **Confirm email** on, **Email OTP length 6** (the app
+   sends the code off at six digits). **Authentication > Emails**: custom SMTP (the built-in mailer cannot reach reps; the beta
+   sends from a Gmail account made for the app, about 500 emails a day), and the **Confirm sign up** and **Magic link**
+   templates show `{{ .Token }}` (the code) with no link. **Rate Limits**: raise emails per hour above the default 30.
 4. **Authentication > URL Configuration**: Site URL `https://ethvz.github.io/SmartHomePros/` (or the smarthomepros.com
    address later), and add the same under Redirect URLs.
 5. **Project Settings > API**: copy the **Project URL** and the **anon / publishable** key into `config.supabase` at

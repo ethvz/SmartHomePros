@@ -106,8 +106,8 @@ owner and is never disabled.
 - Only the keys `home pitch recruit pulse book cal calls forum doors rec` with `true`/`false` values change; merge them into
   the saved `apps` and ignore anything else. Nothing else on the row changes. Role, Reports to and Remove access stay owner-only.
 
-**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify`, `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`,
-`setPassword`. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
+**Not used in SmartHome Pros:** `signUp`, `signIn`, `verify` (the beta's sign-in: email + emailed code, no passwords). Older
+templates also carry `resend`, `reset`, `newPassword`, `checkPw`, `setEmail`, `setPassword`: the page no longer calls them. Keep them exactly as in the template: they reject with a sentence. `signOut` resolves and does nothing.
 `sso: true` hides email, password and sign-out in the page.
 
 ## 2. Announcements: table `announcements`
@@ -233,6 +233,8 @@ takes it as `?k=` and then also lists the `org` events of every leader above tha
   - `errs`: `[{ a, k, n, users }]`, at most 30; admins and owners only, else `[]`
   - `sess`: a number
   - `scr`, `crash`, `cscr`: `[{ k, ms?, n, users }]`
+  - `dmix`: `[{ u, k, ms, n }]`, `kind='scr'` per person and screen with the orientation dropped (`'iPad 820x1180'`,
+    `'Duo 669x867'`), at most 5000
   - `ver`, `cver`: `[{ a, k, ms?, n, users }]`
   - `fbc`, `fbs`: crash feedback summaries for admins and owners (may be `[]` at first)
   - `today`: `'YYYY-MM-DD'`
@@ -351,6 +353,11 @@ Sending (server side, after each row is saved; once per event, only while it is 
   `shpc_fmn` (JSON, `{"up":0}` = upvotes off; new posts are opt-in, `{"post":1}` = on) inside user_prefs `settings`.
 - Message: `{ title, body, post, kind, tag }`. The page's service worker shows it and a tap opens
   `index.html?pick&fpost=<post>` (reports: `&fgo=reports`).
+- New feedback (2026-12-18, `supabase/feedback-push.sql`): a Feedback form row (idea / bug / content / other, never `crash` or an
+  automatic Return check with `info.returnCheck`) or a new page comment: kind `fb` to admins and owners whose `fbpush` permission
+  is on (it starts off for every rank and the Admins column: owners only) and who haven't set settings key `shpc_fbpush` to `'0'`;
+  never to the person who wrote it. `go` is `shp:feedback` (the form list) or `shp:cm` (Notifications > Feedback); a tap opens
+  `index.html?pick&wngo=<go>`.
 - **Pulse plan:** keep these four methods on the new host; send with the same rules from a Snowflake task or an SPCS job.
   Web Push needs the page's own domain and service worker (the Dashboard's `sw.js` is registered on github.io only today:
   register it on the new domain too). The native app replaces Web Push with APNs behind the same `pushSave` call.
@@ -401,7 +408,7 @@ Without `whereSet` the page sends nothing. In Pulse, the rep's office or market 
 ## 9. Permissions (Admin > Permissions): table `perm_rules`
 
 What each role and each division sees, switched by owners in the app so nobody needs a code change. One row per switch an
-owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `pitch recruit pulse book`, the Tool
+owner moved off its default: `feature` (a key from `FEATS` in shp-data.js: the app keys `home pitch recruit pulse book`, the Feedback keys `fb` (the form) `comments` (page comments) `editmode` (Send to Claude; off for every rank and the Admins column to start), the Tool
 keys `cal calls forum doors rec`, `ann` (announcements), feature keys inside them (`fp3d` 3D Home, `fppv` PreView, `fpbe` Bird's-eye
 view, `fpsoc` / `frsoc` each app's Shareable content, `frsoon` Fast Recruit's coming-soon sections, `caladd` Add to calendar, `annpost`
 post announcements, `fmpost` post and comment, `fmdel` delete other people's posts and comments, `rcalc`; the old `fpx` still counts for

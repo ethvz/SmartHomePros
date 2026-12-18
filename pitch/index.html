@@ -5,7 +5,7 @@
    (A gate from before the split has only fpx, which was PreView and Bird's-eye view together.) */
 try{var fg=JSON.parse(localStorage.getItem('shp_gate')||'null'),fx=(fg&&fg.apps)||{},fh=document.documentElement,fon=function(k,o){return fx[k]!==false&&!(o&&!(k in fx)&&fx[o]===false)};if(fon('fppv','fpx'))fh.classList.add('fpadm');if(fon('fpbe','fpx'))fh.classList.add('fpbe');if(fon('fp3d'))fh.classList.add('fp3d')}catch(e){document.documentElement.classList.add('fpadm','fpbe','fp3d')}
 /* pages Admin > Permissions turned off for this person (fp_<page> false): their buttons and tiles leave, and go() refuses them */
-window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=804c46a2"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
+window.__fpOff={};try{var fa=(fg&&fg.apps)||{},fo=[];for(var fk in fa)if(/^fp_/.test(fk)&&fa[fk]===false){window.__fpOff[fk.slice(3)]=1;fo.push('[data-go="'+fk.slice(3)+'"]')}if(fo.length){var fs=document.createElement('style');fs.id='fpOff';fs.textContent=fo.join(',')+'{display:none!important}';document.head.appendChild(fs)}}catch(e){}</script><script id="shpgate">/* Smart Home Pros: signed out or removed, back to the SHP page (sign in). Apps turned off: nav/shpnav.js */try{var g=JSON.parse(localStorage.getItem('shp_gate')||'null');if(!g||!g.u||g.off){document.documentElement.style.visibility='hidden';location.replace('../index.html?pick')}}catch(e){}</script><script id="shprail">/* iPad / iPhone Duo: the side bar from the first frame (a copy of the last one, laid out as it was at this width; nav/shpnav.js swaps in the live bar) */try{(function(){var h=document.documentElement,p=location.pathname,a=/\/pitch\//.test(p)?'pitch':/\/recruit\//.test(p)?'recruit':'';var u=/iPhone/.test(navigator.userAgent);if(!a||Math.min(innerWidth,innerHeight)<600||(!u&&Math.min(screen.width,screen.height)<600))return;if(u)h.classList.add('shp-duo','shp-duo-in');var bk=0;try{var s=sessionStorage,t=JSON.parse(s.getItem('shpn_trail')||'[]'),L=JSON.parse(s.getItem('shpn_last')||'null');bk=(t&&t.length)||(!s.getItem('shpn_viaback')&&L&&L.u&&L.a!==a&&Date.now()-(L.t||0)<12e4)}catch(e){}h.classList.add('shpn-'+a,'shpn-hasrail');if(!bk)h.classList.add('shpn-noback');var z=null;try{var m=JSON.parse(localStorage.getItem('shpc_railz')||'{}')||{},bd=121;for(var k in m){var dd=Math.abs(k-innerWidth);if(dd<bd){bd=dd;z=m[k]}}}catch(e){}var lm=z?!!z.l:u&&innerWidth>innerHeight;if(lm)h.classList.add('shpn-rlist');try{var rh=(JSON.parse(localStorage.getItem('shpc_railh')||'{}')||{})[innerWidth];if(rh&&Math.abs(rh-innerHeight)<=64)h.style.setProperty('--shpn-rh',rh+'px')}catch(e){}if(z){if(z.rz)h.style.setProperty('--shpn-rz',z.rz);if(z.dz)h.style.setProperty('--shpn-dz',z.dz);if(z.sh)h.style.setProperty('--shpn-rsh',z.sh)}if(localStorage.getItem('shpc_rail')!=='off'){h.classList.add('shpn-railon');h.style.setProperty('--shpn-rx',u?'84px':'76px')}var c=localStorage.getItem('shpc_railc');if(!c)return;var d=document.createElement('div');d.innerHTML=c;[].forEach.call(d.querySelectorAll('.shpn-ron'),function(x){x.classList.remove('shpn-ron')});var o=d.querySelector('[data-ra="'+a+'"]');if(o)o.classList.add('shpn-ron');while(d.firstChild){var e=d.firstChild;if(e.nodeType===1)e.classList.add('shpn-pre');h.appendChild(e)}h.classList.add('shpn-rpre');if(lm){var n=0,f=function(){var sc=h.querySelector('.shpn-pre .shpn-rscr');if(!sc)return;var cs=getComputedStyle(sc);if(cs.display!=='flex'){if(++n<60)requestAnimationFrame(f);return}if(z&&z.sh)sc.style.height=z.sh;var q=sc.querySelector('.shpn-ron');if(q)sc.scrollTop=Math.max(0,q.offsetTop-(sc.clientHeight-q.offsetHeight)/2)};requestAnimationFrame(f)}})()}catch(e){}</script><script id="shpasm">/* switching apps: black from the first frame until nav/shpnav.js assembles the screen */try{var t=+sessionStorage.getItem('shp_asm')||0;if(t&&Date.now()-t<6000&&!/[?&]embed=/.test(location.search)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('shpn-asm0')}catch(e){}</script><style id="shpasms">html.shpn-asm0::before{content:"";position:fixed;top:0;right:0;bottom:0;left:var(--shpn-rx,0px);z-index:99989;background:#000;pointer-events:none}</style><style id="shpvt">@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-out}</style><script id="shpvtj">/* app switches (Ethan, Dec 13 2026: "the whole app stutters"): the old screen stays on until this one is drawn, then blends across (cross-document view transitions, Safari 18.2+) */try{addEventListener('pagereveal',function(e){if(e.viewTransition){var h=document.documentElement;h.classList.add('shpn-vt')}})}catch(e){}</script><script id="shpdp">/* switching apps: the Door counter dim backdrop (full counter open) and the minimized counter (tile or edge tab) from the first frame, a copy of the last page's (sessionStorage shpc_dpillc), so it stays put through the blend; nav/shpnav.js swaps in the live one */try{(function(){if(window.top!==window||/[?&](embed|peek)\b/.test(location.search))return;var t=+sessionStorage.getItem('shpn_dcopen')||0;if(t&&Date.now()-t<6e3){var m=document.createElement('div');m.className='shpn-dcdim';document.documentElement.appendChild(m)}var o=JSON.parse(localStorage.getItem('shpc_dpill')||'null'),c=JSON.parse(sessionStorage.getItem('shpc_dpillc')||'null');if(!o||!o.on||!c||c.w!==innerWidth||c.h!==innerHeight||Date.now()-c.t>6e4)return;var d=document.createElement('div');d.className=c.c+' shpn-dpre';d.setAttribute('aria-hidden','true');d.style.cssText=c.s;d.innerHTML=c.x;document.documentElement.appendChild(d)})()}catch(e){}</script><link id="shpnavc" rel="stylesheet" href="../nav/shpnav.css?v=9d7ac157"><!-- the side bar's styles before the first frame, so its early copy (shprail) never draws unstyled -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="appLock">/* app, not a website: no text selection, callouts, image dragging, browser zoom or rubber banding */
@@ -13,7 +13,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas,a{-webkit-user-drag:none;user-drag:none}
-html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */</style>
+html,body,*{overscroll-behavior:none!important}   /* no rubber band anywhere: the app stays put, only its own scroll areas scroll, and they stop dead at their ends */
+html{dynamic-range-limit:standard}   /* HDR photos (an iPhone shot in an announcement) show as normal photos: Safari 26 lit them brighter than white and dimmed the rest of the app beside them; the Home Screen app never did (Ethan, Dec 17 2026) */
+@media (prefers-color-scheme:dark){html{color-scheme:dark only}}   /* the app is already dark: says so the way dark-mode extensions (Noir) look for, so they leave it alone (Ethan, Dec 17 2026) */</style>
 <script id="appLockJs">(function(){var no=function(e){e.preventDefault()},ed=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
 document.addEventListener('dragstart',function(e){if(!(e.target.closest&&e.target.closest('[draggable="true"]')))e.preventDefault()},true);
@@ -46,13 +48,13 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fast Pitch 2027">
 <meta property="og:description" content="Vivint Smart Home: one system, every corner of your home.">
-<meta property="og:url" content="https://ethvz.github.io/Fast-Pitch/">
-<meta property="og:image" content="https://ethvz.github.io/Fast-Pitch/assets/og.jpg">
+<meta property="og:url" content="https://ethvz.github.io/SmartHomePros/pitch/">
+<meta property="og:image" content="https://ethvz.github.io/SmartHomePros/pitch/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fast Pitch 2027">
-<meta name="twitter:image" content="https://ethvz.github.io/Fast-Pitch/assets/og.jpg">
+<meta name="twitter:image" content="https://ethvz.github.io/SmartHomePros/pitch/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/appemu/appemu.css?v=1">
@@ -1217,6 +1219,11 @@ body,button,input{font-family:"Vivint Sans",'Vivint Sans',Helvetica,Arial,sans-s
 .xw-pick button.on{background:#3a3a3c;color:#fff}
 .xw-pick button:active{transform:scale(.96)}
 .xw-pick img{width:46px;height:46px;object-fit:contain;border-radius:50%;background:#2c2c2e;padding:6px;box-sizing:border-box}
+/* Works With pairings on an upright iPhone: the row scrolls sideways, so it fades softly at an end where more chips continue,
+   never a hard cut mid-pill at the screen edge (design sweep 2026-12-18, like the Reviews row). --xwL/--xwR are set below (xwFade). */
+@property --xwL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --xwR{syntax:'<length>';inherits:false;initial-value:0px}
+html.pp .xw-pick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--xwL),#000 calc(100% - var(--xwR)),transparent 100%)}
 .xs[data-vis="1"] .xw-p.b:not(.on),.xw-p.b:not(.on){opacity:0!important;transform:translateX(40px) scale(.97)!important;pointer-events:none}
 .xw-why:not(.on){display:none}
 .xw-why.sw div{animation:fadeUp .5s var(--ease) backwards;animation-delay:calc(var(--j)*.07s)}
@@ -1872,6 +1879,13 @@ body.pkon #bar{z-index:61!important}
 .rv2-sc .rc h4{font-size:21px!important;font-weight:500!important;margin:30px 0 10px!important;color:#fff;letter-spacing:-.3px}
 .rv2-sc .rc p{font-size:16px!important;line-height:1.5!important;color:#c7c7cc!important}
 .rv2-sc::after{content:"";flex:none;width:8px}
+/* Reviews and Patents rows: a soft fade at an edge where more cards continue, never a hard cut mid-word at the screen edge (design sweep
+   2026-12-17, the same fade as the chip/tab rows). Reviews fades only at an end with more to scroll (--rvL/--rvR, set on scroll below);
+   the Patents rows run on both sides all the time, so #prows (the page's whole box) fades both edges. */
+@property --rvL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --rvR{syntax:'<length>';inherits:false;initial-value:0px}
+.rv2-sc{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--rvL),#000 calc(100% - var(--rvR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--rvL),#000 calc(100% - var(--rvR)),transparent 100%);transition:--rvL .25s ease,--rvR .25s ease}
+#p-patents #prows{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
 
 /* ===== Built-in pinch zoom: page content zooms, controls stay pinned ===== */
 #screen .page.zm{transform-origin:0 0}
@@ -1961,6 +1975,8 @@ html #stage #screen>#p-home:is(.pbg,.pbg-go){transition:opacity .32s ease!import
 /* side nav rail: dims to 50% after 2s without scrolling */
 #bar:not(.home) #barRight.pnav{transition:opacity .6s ease}
 #bar:not(.home) #barRight.pnav.idle{opacity:.5}
+#hmode button,#barRight.pnav .bbtn{--shp-hover:shade}   /* (Tiles | 3D Home | PreView: a lighter grey oval on a mouse hover, nothing grows; Ethan 2026-12-17) */
+@media (hover:hover) and (pointer:fine){#bar:not(.home) #barRight.pnav.idle:hover,#fpTools.idle:hover,body:has(#bar:not(.home) #barRight.pnav.idle:hover) #fpTools.idle{opacity:1;transition-duration:.2s}}   /* (a mouse over the dimmed section pill brings it back to full colour; Ethan 2026-12-17) */
 
 /* Smart Home page: hub tile zoomed so the screen fills the tile */
 .hcat .ht[data-k=shp2] img[src*="scr.webp"]{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:50% 100%!important;transform:none!important}   /* whole hub width; its cut lower edge sits on the tile edge */
@@ -2120,8 +2136,12 @@ html.booted #stage{animation:bootIn .35s ease both}
 #p-nrg{background:#000;overflow:visible!important}
 #p-nrg .ng-bg{position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W,1376px);overflow:hidden}
 #p-nrg .ng-bg img{position:absolute;top:0;height:100%;object-fit:cover;opacity:.6}
-#p-nrg .ng-p1{left:0;width:57%;object-position:60% 40%}
-#p-nrg .ng-p2{right:0;width:52%;object-position:45% 50%}
+#p-nrg .ng-p1{left:0;width:57%;object-position:60% 40%;-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}
+#p-nrg .ng-p2{right:0;width:52%;object-position:45% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}  /* the two photos cross-fade over 48-57%: no hard edge */
+html.ipp #p-nrg .ng-p1{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}  /* upright iPad: stacked, cross-fade over 46-56% */
+html.ipp #p-nrg .ng-p2{-webkit-mask-image:linear-gradient(180deg,transparent,#000 19%);mask-image:linear-gradient(180deg,transparent,#000 19%)}
+html.pp #p-nrg .ng-p1{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent)}  /* upright iPhone: stacked, cross-fade over 44-52% */
+html.pp #p-nrg .ng-p2{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)}
 #p-nrg .ng-seam{position:absolute;top:0;bottom:0;left:41%;width:20%;background:linear-gradient(90deg,transparent,#000 50%,transparent)}
 #p-nrg .ng-sc{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.26) 30%,rgba(0,0,0,.08)),linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.5))}
 #p-nrg .ng-h{position:absolute;left:96px;top:120px}
@@ -3228,6 +3248,9 @@ $('#cmpT').style.setProperty('--cmpN',CR.length+1); $('#cmpT').innerHTML=`<colgr
 const RV=[['Beverly','Mar 20, 2024','It was thorough and informative','They were prompt and everything went smoothly.'],['Ronald Perry','Mar 20, 2024','Great service and responsive','Great service and responsive'],['John Gardner','Mar 19, 2024','Great Customer Service','The agent was great and understanding of what happened..I forgot to update file after the old one was compromised.'],['Barbara P','Mar 18, 2024','Peace of mind with Vivint','Great customer service and with three properties we have peace of mind'],['Mrs Gilda','Mar 17, 2024','Extremely satisfied','Extremely satisfied with our initial installation service and additional requirements for our home. Thanks!!'],['James Cox','Mar 14, 2024','the representative explained every step...','the representative explained every step and took time in resolving my problem.'],['James Cox','Mar 16, 2024','Our system has always worked correctly','Our system has always worked correctly. If we have a problem with equipment, it is fixed quickly or a replacement is sent.']];
 const rc=RV.map(r=>`<div class="rc"><div class="top"><div><b>${r[0]}</b><div class="d">${r[1]}</div></div><div class="st">★★★★★</div></div><h4>${r[2]}</h4><p>${r[3]}</p></div>`).join('');
 $('#rtrack').innerHTML=rc;
+{ const t=$('#rtrack'), upd=()=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';   /* fade only where more cards continue */
+    if(t.style.getPropertyValue('--rvL')!==l) t.style.setProperty('--rvL',l); if(t.style.getPropertyValue('--rvR')!==r) t.style.setProperty('--rvR',r); };
+  t.addEventListener('scroll',upd,{passive:true}); try{ new ResizeObserver(upd).observe(t); }catch(e){} addEventListener('resize',upd); upd(); }
 
 /* ---------- AI technologies ---------- */
 const AI={
@@ -4543,6 +4566,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-xw]'); if
   sec.querySelectorAll('[data-xw]').forEach(x=>x.classList.toggle('on',x===b));
   sec.querySelectorAll('.xw-p.b,.xw-why,.xw-go').forEach(x=>x.classList.toggle('on',x.dataset.i===i));
   const w=sec.querySelector('.xw-why.on'); if(w){ w.classList.remove('sw'); void w.offsetWidth; w.classList.add('sw'); } });
+/* the pairings row fades only at an end with more chips to scroll (upright iPhone, html.pp .xw-pick above) */
+{ const xwFade=t=>{ const m=t.scrollWidth-t.clientWidth, l=t.scrollLeft>2?'56px':'0px', r=t.scrollLeft<m-2?'56px':'0px';
+    if(t.style.getPropertyValue('--xwL')!==l) t.style.setProperty('--xwL',l); if(t.style.getPropertyValue('--xwR')!==r) t.style.setProperty('--xwR',r); };
+  document.addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('xw-pick')) xwFade(t); },{capture:true,passive:true});
+  new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target.dataset.vis==='1'&&m.target.querySelector(':scope>.xw-pick'); if(t) xwFade(t); })).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-vis']});
+  addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.xw-pick').forEach(xwFade))); }
 function xsHTML(k,t){
   if(t==='act'){ const L=XACT[k]||[];
     return `<div class="xeb">Smart Actions</div><h2 class="xh">Set it once.<br><span>It just happens.</span></h2>
@@ -5043,6 +5072,23 @@ $('#back').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-
     const dy=Math.abs(e.clientY-G.y0);
     if(e.type==='pointerup'&&dy<m*.6&&(m>=G.W*.24||(v>.6&&m>48))) commit(G.side); else back(G.el); };
   addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
+  /* Left / Right arrow keys (a keyboard: desktop, or an iPad's): previous / next product, in the All Products order, with the
+     same slide as the edge swipe (the coming product's card flies in from that side). Nothing happens while typing, with a menu,
+     card, sheet, Tool or the layout editor open, or off the product pages (the 3D Home keeps its own arrows). Dec 17 2026. */
+  document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.repeat||e.defaultPrevented) return;
+    const t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return;
+    const H=document.documentElement.classList, B=document.body.classList;
+    if(!ok()||g||B.contains('ly-on')||B.contains('hd3')||H.contains('shpn-embon')||H.contains('shpn-open')) return;
+    const side=e.key==='ArrowRight'?'r':'l', k=nb(side==='r'?1:-1); if(!k||!pageEl()) return;
+    e.preventDefault(); if(!RM.matches){ peekSet(k,side,SR()); peekAt(1,side); void pk.offsetWidth; } commit(side); });
+  /* keys pressed inside a frame of the page (the Smart Hub emulator, Bird's-eye view...) still reach these: Escape always, the arrows
+     too unless the frame is a map. The 3D Home keeps its own keys. */
+  { const fwd=f=>{ let w; try{ w=f.contentWindow; if(!w||w.__fpKf||!w.document) return; }catch(x){ return; } w.__fpKf=1;
+      w.addEventListener('keydown',e=>{ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey) return; const t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return;
+        if(e.key!=='Escape'&&(f.closest('.fpf')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))) return;
+        e.preventDefault(); document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true,cancelable:true})); }); };
+    let q=0; const scan=()=>{ q=0; $$('iframe').forEach(f=>{ if(f.closest('#tour3d')) return; if(!f.__fpKl){ f.__fpKl=1; f.addEventListener('load',()=>fwd(f)); } fwd(f); }); };
+    scan(); new MutationObserver(()=>{ if(!q) q=requestAnimationFrame(scan); }).observe(document.body,{childList:true,subtree:true}); }
   /* a swipe that moved never counts as a tap on what was under the finger */
   addEventListener('click',e=>{ if(busy&&!inNav){ e.stopPropagation(); e.preventDefault(); } },true); }
 
@@ -5148,7 +5194,9 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
     if(on){ box.style.display='block'; card.style.opacity=0;
       /* the card takes the tab's exact height and grows leftward from the tab's right edge to the page's left margin */
       const T=rel(box,tab), H2=rel(box,$('#p-protection h2')), l=parseFloat(H2.left)-12, r=parseFloat(T.left)+parseFloat(T.width);
-      Object.assign(card.style,{left:l+'px',top:T.top,width:(r-l)+'px',height:T.height,transform:'none'}); }
+      /* (iPhone sideways, #stage.lps: the tab is shorter than the screen there, lp/lp.css; the open card keeps the iPad height for its table) */
+      const lps=$('#stage').classList.contains('lps'), Hc=lps?Math.max(parseFloat(T.height),848)+'px':T.height;
+      Object.assign(card.style,{left:l+'px',top:T.top,width:(r-l)+'px',height:Hc,transform:'none'}); }
     const A=rel(box,tab), B=rel(box,card); busy=1;
     const m=document.createElement('div'); m.className='cvMorph'; m.innerHTML=tab.innerHTML; box.appendChild(m);
     tab.style.visibility='hidden';
@@ -5340,7 +5388,11 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
       if(!g.col){ g.col=1; pg.classList.add('pcol'); pg.style.transformOrigin=`${g.mx}px ${g.my}px`; }
       pg.style.transform=`scale(${c})`; pg.style.opacity=String(Math.min(1,.35+c)); pg.style.clipPath=pg.style.webkitClipPath=`inset(0 round ${Math.round(Math.min(1,(1-c)*6)*44/c)}px)`;
       const hm=$('#p-home'); if(hm&&!hm.classList.contains('pbg')){ hm.classList.add('pbg'); document.body.classList.add('pcoll'); } if(hm) hm.style.opacity=String(Math.min(1,(1-c)*2.2)); },
-    end(){ if(g&&g.col) collapseEnd(g); g=null; } };
+    end(){ if(g&&g.col) collapseEnd(g); g=null; },
+    /* Escape on a keyboard: the same collapse as a quick pinch, no fingers (the page shrinks toward the lower middle, home comes forward) */
+    esc(){ if(NOZ()||g||!$('#p-'+cur)) return false; if(Z>1.001) reset(false); const r=scr.getBoundingClientRect(); this.start(r.left+r.width/2,r.top+r.height*.74); if(!g) return false;
+      const t0=performance.now(), D=170, step=t=>{ if(!g) return; const q=Math.min(1,(t-t0)/D), e=1-Math.pow(1-q,3); this.move(1-.3*e); if(q<1) requestAnimationFrame(step); else this.end(); };
+      requestAnimationFrame(step); return true; } };
   scr.addEventListener('touchend',e=>{ if(e.touches.length<2){ if(g&&g.col) collapseEnd(g); g=null; } if(!e.touches.length){ if(Z<1.05&&Z!==1) reset(true);
       /* double-tap: zoom in to 2x there, or back out */
       pan=null; } },{passive:true});
@@ -5601,7 +5653,10 @@ $$('.lpage').forEach(box=>{ let t=0, touching=false, lastY=box.scrollTop, dir=1,
       pts.push(top); prevTop=top; if(h>H+40){ pts.push(top+h-H); free.push([top,top+h-H]); } });
     pts.push(Math.max(0,box.scrollHeight-H)); const P=[...new Set(pts.map(Math.round))].sort((a,b)=>a-b); return {H,P,free}; };
   const inFree=(L,y)=>L.free.some(([a,b])=>y>a+2&&y<b-2);
-  const settle=()=>{ if(touching||raf||box.__jt||box.closest('.zm,.pcol')) return; const L=layout(); if(!L) return; const y=box.scrollTop; if(inFree(L,y)) return;
+  let wY0=null, wT=0;   /* a mouse wheel / trackpad scroll (desktop): where it started, so a few notches page like a flick instead of springing back */
+  const settle=()=>{ if(touching||raf||box.__jt||box.closest('.zm,.pcol')) return; const L=layout(); if(!L) return; const y=box.scrollTop, y0=wY0; wY0=null; if(inFree(L,y)) return;
+    if(y0!=null&&Math.abs(y-y0)>30){ const d=y>y0?1:-1, tgt=d>0?L.P.find(v=>v>y0+2):[...L.P].reverse().find(v=>v<y0-2);
+      if(tgt!=null&&(d>0?y<=tgt:y>=tgt)&&!L.free.some(([a,b])=>tgt>a+2&&tgt<b-2)){ if(Math.abs(tgt-y)>1) spring(tgt); return; } }
     let best=L.P[0], bd=1e9; L.P.forEach(v=>{ let d=Math.abs(v-y); if((v-y)*dir<0) d*=1.35; if(d<bd){ bd=d; best=v; } });
     if(Math.abs(best-y)>1) spring(best); };
   box.addEventListener('scroll',()=>{ const y=box.scrollTop; if(Math.abs(y-lastY)>1) dir=y>lastY?1:-1; lastY=y; if(raf) return; clearTimeout(t); t=setTimeout(settle,140); },{passive:true});
@@ -5619,7 +5674,8 @@ $$('.lpage').forEach(box=>{ let t=0, touching=false, lastY=box.scrollTop, dir=1,
           if(tgt!=null&&!touchesFree){ spring(tgt, -v*1000*.6); return; } } } }
     t=setTimeout(settle,200); };
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,end,{passive:true}));
-  box.addEventListener('wheel',()=>stopAnim(),{passive:true});
+  box.addEventListener('wheel',e=>{ stopAnim(); if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; const now=performance.now(); if(wY0==null||now-wT>600) wY0=box.scrollTop; wT=now; },{passive:true});
+  box.addEventListener('touchstart',()=>{ wY0=null; },{passive:true});
 });
 
 /* tap anywhere on a product section that has a list of tabs (features, app screens, modes, actions…) to go to the next tab; wraps to the first */
@@ -5785,6 +5841,17 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
     if($('.modal.on')||(cur==='protection'&&$('#covTbl')&&$('#covTbl').style.display!=='none')){ back(); return; }
     if(stack.length>1){ back(); return; }
     if(cur==='home'&&document.body.classList.contains('hd3')&&window.HOMEVIEW){ h3=false; HOMEVIEW('grid'); } };
+  /* Escape on a keyboard (nav/shpnav.js asks this first): what a pinch in does on the iPad, after closing what is open. The All Products
+     card, a 3D close-up, a Why We Win proof or a brand's compare, a pop-up or the menu close first; 3D Home goes back to the
+     tiles; any other page shrinks back to the home screen. On the home screen it says false: the app shrinks into the Dashboard. */
+  window.__shpEsc=()=>{ const B=document.body.classList;
+    if(B.contains('ly-on')) return true;   /* (the layout editor's own Escape) */
+    const vp=$('#vlp'); if(vp&&vp.classList.contains('on')) return true;   /* (the video player's own Escape closes it) */
+    if(B.contains('menu')){ closeMenu(); return true; }
+    if($('#psheet.on')||tourUp()||proof()||brandBack()||$('.modal.on')){ fpBack(); return true; }
+    if(cur==='home'){ if(B.contains('hd3')&&window.HOMEVIEW){ h3=false; HOMEVIEW('grid'); return true; } return false; }
+    if(window.fpPinch) fpPinch.esc();
+    return true; };
   window.fpHere=()=>{ if(cur==='home') return document.body.classList.contains('hd3')?'3d':'home';
     const k=cur==='ocp'?(OC.spot?'ocspot':'ocp'):cur==='hub'?'shp2':cur==='prod'?PR.id:cur, on=document.querySelector('#barRight button.on'), tk=tabKey(on);
     return k+(tk?'/'+on.dataset[tk]:''); };
@@ -6335,7 +6402,7 @@ window.DBCH=(()=>{ const D={"secs": [["Standard chimes", 5], ["April Fools’", 
     /* storage caption: keep its spot, but never under the phone or the side nav; shrink to fit when space is tight */
     { const c=$('#dbmCap'); if(c){ c.style.transform=''; c.style.left=''; const pr=ph.getBoundingClientRect(), rl=$('#barRight.pnav'), rr0=rl&&rl.getBoundingClientRect(), rr=rr0&&rr0.height>rr0.width&&rr0.left>innerWidth/2?rr0:null;
         const minL=pr.right+18*k, maxR=(rr&&rr.width?rr.left:br.right)-14*k; const cr=c.getBoundingClientRect(); let L=Math.max(cr.left,minL);
-        const sc=Math.min(1,(maxR-L)/cr.width); c.style.left=(910+(L-cr.left)/k)+'px'; c.style.transformOrigin='0 0'; c.style.setProperty('transform',sc<.97?`scale(${sc.toFixed(3)})`:'none','important'); } }
+        const sc=Math.min(1,(maxR-L)/cr.width); c.style.left=((sec.closest('#stage.phl')?c.offsetLeft:910)+(L-cr.left)/k)+'px';   /* (iPhone on its side: lp/lp.css anchors it from the right, not at 910, so it moves from where it is: it used to land on the phone, design sweep 2026-12-18) */ c.style.transformOrigin='0 0'; c.style.setProperty('transform',sc<.97?`scale(${sc.toFixed(3)})`:'none','important'); } }
     return; const l=L.getBoundingClientRect().left; const rgt=sr.left+(868+372)*k; /* phone's resting right edge */
     const dx=((br.right-rgt)-(l-br.left))/2/k; sec.style.setProperty('--dbx',dx.toFixed(1)+'px'); fitKey=key; };
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) balance(); },{threshold:[0]}).observe(sec);
@@ -7416,6 +7483,10 @@ html:not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page>img.full{top:0!i
 /* (and with the side bar hidden too: the every-page photo rule above for that case outranked it, so the grid ran 56 px lower, under the
    Vivint wordmark and All Products; nightly design sweep 2026-12-16) */
 html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-compat.page:not(#p--)>img.full{top:0!important;height:964px!important;object-fit:fill}
+/* Vivint Gives Back, iPad landscape with the side bar hidden: its picture is the whole page too (cream panel + white "at a glance" card),
+   so it keeps its 1376x964 shape and ends above the footer row, softly fading into black below the card; stretched to the bottom edge it
+   put the white Vivint wordmark on the cream panel against the card's bottom edge (nightly design sweep 2026-12-17) */
+html.shpn-hasrail:not(.shpn-railon):not(.pp):not(.ipp) #stage:not(.phl) #screen>#p-gives.page:not(#p--)>img.full{top:0!important;height:964px!important;object-fit:fill;clip-path:none;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent)}
 /* Purchase & Service Agreement, iPad landscape: the document scroller fades out above the footer row (like Awards and the Video library),
    so its pages never sit under All Products (the last signature line did; nightly design sweep 2026-12-16) */
 html:not(.pp):not(.ipp) #stage:not(.phl) #p-psa .psa-doc{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px));mask-image:linear-gradient(180deg,#000 calc(100% - 104px),transparent calc(100% - 68px))}
@@ -7458,6 +7529,8 @@ html:not(.pp) #stage:not(.phl) #screen>#p-home.page.d3{translate:none!important;
 #bar.home #barRight.pnav .bbtn span{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #bar.home #barRight.pnav .bbtn span::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:#05E5AF;box-shadow:0 0 6px #05E5AF,0 0 14px rgba(5,229,175,.75);opacity:0;transform:scaleX(.3);transition:opacity .22s ease,transform .22s ease}
 #bar.home #barRight.pnav .bbtn.on span::after{opacity:1;transform:none}
+#bar.home #barRight.pnav .bbtn{--shp-hover:none}   /* (the category menu: a mouse hover only greys the name and draws the green line under it, nothing grows; Ethan 2026-12-17) */
+@media (hover:hover) and (pointer:fine){html body #bar.home #barRight.pnav .bbtn:not(.on):hover{color:#b4b4b9!important}#bar.home #barRight.pnav .bbtn:not(.on):hover span::after{opacity:1;transform:none}#bar.home #barRight.pnav .bbtn{transition:color .2s ease}}
 </style>
 <style id="cmxwhy">
 /* Why We Win in place: Full comparison above the list, the chosen row lit, its explanation under the list, proofs in the boxes */
@@ -7641,7 +7714,7 @@ html:not(.pp):not(.ipp) #p-install .lh-txt.pv.d1,html:not(.pp):not(.ipp) #p-veri
 html:not(.pp):not(.ipp) #vrBg img{transform:scale(1.05);transform-origin:0 20%}
 </style>
 <!-- shared navigation (app selector in the menu): same in all three apps -->
-<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=804c46a2"><script src="../nav/shpnav.js?v=804c46a2" defer></script>
+<script src="../nav/ver.js" defer></script><link rel="stylesheet" href="../nav/shpnav.css?v=9d7ac157"><script src="../nav/shpnav.js?v=9d7ac157" defer></script>
 <style id="fpAlign">
 /* alignment pass: things close to centred are centred, edges that nearly line up are lined up. Landscape-only rules carry html:not(.pp):not(.ipp). */
 /* Compatibility, AI wheel, Military, Gives: a screen-recording progress bar sits in the images' last 2 source rows */
@@ -8167,9 +8240,9 @@ function hlFade(){ document.querySelectorAll(FADE).forEach(function(im){ if(im.c
   if(fph&&fph.offsetWidth&&!P.closest('.solo')){ var r2=im.getBoundingClientRect(), k2=r2.height/h||1; y1=Math.min(y1,(fph.getBoundingClientRect().bottom-r2.top)/k2-4); }   /* other screens: photos end behind the phone (hlFolJs) */
   /* iPad landscape: the tilted microSD camera fills the top right corner, so it fades in below the Tiles | 3D Home | PreView row too
      (white under the labels made them unreadable, nightly sweep 2026-12-15) */
-  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; y0=Math.max(y0,Math.min(y1-40,(hr.bottom-r3.top)/k3)); } }   /* and fade in below the Tiles | 3D Home row */
+  if(fph||(!fol&&im.matches('#ocmCard>img[data-im="ocm/sd2"]'))){ var hm=document.getElementById('hmode'), hr=hm&&hm.getBoundingClientRect(); if(hr&&hr.height){ var r3=im.getBoundingClientRect(), k3=r3.height/h||1; var yh=(hr.bottom-r3.top)/k3; y0=Math.max(y0,Math.min(y1-40,yh)); if(fph&&yh>y1-40) y0=y1; } }   /* and fade in below the Tiles | 3D Home row */   /* (iPhone on its side: that row is at the bottom, below the phone, so nothing is left to show: no 40px strip of photo with a hard edge, design sweep 2026-12-18) */
   else if(P&&getComputedStyle(P).getPropertyValue('--hlfl').trim()==='1'){ var r=im.getBoundingClientRect(), k=r.height/h||1; y1=Math.min(y1,(P.getBoundingClientRect().bottom-r.top)/k); }   /* fade out at the card's bottom */
-  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':Math.max(18,(y1-y0)*.07).toFixed(0)+'px'};
+  var v={'--fa':x0.toFixed(0)+'px','--fb':x1.toFixed(0)+'px','--fc':y0.toFixed(0)+'px','--fd':y1.toFixed(0)+'px','--fw':Math.max(18,(x1-x0)*.07).toFixed(0)+'px','--fh':(y1>y0?Math.max(18,(y1-y0)*.07):0).toFixed(0)+'px'};
   for(var k in v) if(im.style.getPropertyValue(k)!==v[k]) im.style.setProperty(k,v[k]); }); }
 var fro=window.ResizeObserver&&new ResizeObserver(function(){ hlFade(); });
 function watch(){ if(!fro) return; document.querySelectorAll(FADE).forEach(function(im){ if(!im.__hlf){ im.__hlf=1; fro.observe(im); im.addEventListener(im.tagName==='VIDEO'?'loadedmetadata':'load',hlFade); } }); }
@@ -8354,4 +8427,4 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 })();
 </script>
 <!-- iPhone landscape layout (#stage.phl), last so it wins -->
-<link rel="stylesheet" href="lp/lp.css?v=9">
+<link rel="stylesheet" href="lp/lp.css?v=11">

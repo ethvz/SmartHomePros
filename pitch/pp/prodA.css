@@ -272,6 +272,8 @@ html.pp #p-hub #hbOut .hbfoot{left:24px!important;right:24px;top:auto!important;
 /* Competitive: six rivals do not fit 600 wide, so the table slides sideways with the feature names pinned */
 html.pp #p-hub #hbScroll #hbCmp .hbt{grid-template-columns:150px repeat(6,124px)!important;right:0!important;padding-right:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;top:168px!important}
 html.pp #p-hub #hbCmp .hbt::-webkit-scrollbar{display:none}
+/* soft right-edge fade says there is more to slide to; the wider end padding lets the last column clear the fade at the end */
+html.pp #p-hub #hbScroll #hbCmp .hbt{padding-right:56px!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 html.pp #p-hub #hbCmp .hbt>:nth-child(7n+1){position:sticky;left:0;z-index:2;background:#000;box-shadow:8px 0 12px -6px #000}
 html.pp #p-hub #hbScroll #hbCmp .hbt .c{min-height:70px!important;font-size:16px!important}
 html.pp #p-hub #hbScroll #hbCmp .hbt .rl{font-size:17px!important}

@@ -8,7 +8,12 @@ use graphics. It must behave like an app, not a website: no text selection, imag
 (the shared `appLock` block in every page). Vivint Sans font, Vivint green rgb(5,229,175), lime rgb(223,255,26).
 Vivint no longer sells solar: never show solar panels or solar products.
 Never a fill and a border together: a filled shape (button, pill, tile, card, label, menu) has no outline or thin ring; outline-only
-shapes are fine. Soft glow halos are fine. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
+shapes are fine. Soft glow halos are fine.
+Mouse hover (desktop, Ethan 2026-12-17): text never grows or moves on a hover, except the names in Fast Recruit's home menu and section
+menu (`--shp-hover: title`; the section you are on gets none). Everywhere else a hover recolours: the tile behind the words turns lighter
+(lists, menus, pills, FAQ blades: `shade`), or the words / icon change colour when nothing is behind them (`tint`); outline-only buttons
+only tint. Two big tiles Ethan kept growing as one piece (whole tile, nothing inside alone): Fast Pitch's product tiles (`tile`) and the
+Dashboard's app tiles (`piece`). Shared block at the end of nav/shpnav.js; guard `desktop_hover_only_turns_lighter_grey`. Deliberate keeps: story rings, drawn phone bezels, table divider lines, rail dots whose dark fill only masks the line behind them.
 
 ## Dev branch (concept work)
 
@@ -75,7 +80,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   on its own when the camera looks down from above (no switch). The house is mid-century modern (stone wainscot, olive kitchen open to the great
   room, oak planks, wall art, drapes and roman shades on the windows, floating shelves with plants, black garage); the cul-de-sac and the soft neighbour homes are drawn by the page, not baked. The Smart Hub and Keypad
   throw a downcast light bar wash on the wall in the arm-state colour (`downBar` in `demo.js`). In a product
-  close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. See `tools/house/README.md`.
+  close-up the benefits are a still list beside the product and, in landscape, the product carousel stands down the left edge. In the Smart Hub / Vivint App
+  emulator close-ups a pinch in goes back to the whole home (`pinchWatch` in demo.js, also inside each emulator frame); while an
+  automation plays, holding the 2× pill in its caption doubles the speed (`CLK` / `setSpeed`: tweens, waits and flights) and a pinch in ends it like Skip. See `tools/house/README.md`.
   PreView and Bird's-eye view (they replace the old links to the separate "Vivint AR App") are for everyone since Dec 10 2026: the
   `fpadm` script at the top of pitch/index.html now always sets `html.fpadm` (it used to check shp_gate.role for admin|owner), which shows anything with class `fpadmo`; put the role check back to hide a future concept.
   PreView is the 3D Home's third format (Tiles | 3D Home | PreView, `data-hm="pv"`; `assets/tour/preview.js`, loaded the first time
@@ -101,7 +108,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   `recruit/src/index.src.html` (with `recruit/src/STATE.md`, `crash-log.md`, `bake.py`): edit that, never `recruit/index.html`, then run
   `python3 tools/build.py`, which writes `recruit/index.html` from it (and the menu's section lists in `proto.json`, the `recruit/sw.js`
   version) and applies the Smart Home Pros patches. Its pictures, videos and `boards_*.json` pages sit in `recruit/` itself.
-  The old ethvz/Fast-Recruit repo (`connect-source`) is retired (moved here 2026-12-02); `build.py --from-fr` can still re-import from it.
+  The old ethvz/Fast-Recruit repo is retired (moved here 2026-12-02); nothing here reads from it any more.
 - `nav/shpnav.js` + `.css` - shared navigation. iPads (shortest side 600+), in Fast Pitch, Fast Recruit and the Dashboard (once signed in): a black side bar down
   the left edge. Top: hide/show (the side-panel icon, fixed in the bar's top spot `.shpn-rsp`), back (only when there is somewhere to go back to: the exact last place, see
   below), then the download ring (one ring for the whole app, the same in every app: both apps' offline copies; `SHPDl` in shpnav.js is the one
@@ -146,18 +153,22 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   editable prompt and Send to Claude (FEATS `editmode`, admins/owners): rpc `shp_comment_apply` -> `edit_requests`
   (`supabase/edit-mode.sql`), then edge function `shp-edit` fires the "Edit mode requests" scheduled task (hourly, secrets
   `EDIT_FIRE_URL` / `EDIT_FIRE_TOKEN`, never in the app). Crash reports still go to `feedback` (SHPFeedback) as before.
+  Feedback push (Ethan 2026-12-18, `supabase/feedback-push.sql`): each new Feedback form row (not crashes or automatic Return checks) and
+  page comment calls shp-push (`t` 'f' / 'm', rpc `shp_push_fb`) and pushes to admins/owners with FEATS `fbpush` on (off for every rank
+  and the Admins column: owners only) unless Settings > Feedback is off (`shpc_fbpush` '0', synced); a tap opens Settings > Feedback
+  (`shp:feedback`) or Notifications > Feedback (`shp:cm`).
 - `dock.js` - shared editor pill (Edit layout + Screens), draggable, shown to editors.
 - `screens.html` - device-size simulator for the dock's Screens button (gitignored; artifact-only, so Screens
   404s on GitHub Pages - un-ignore it if wanted there).
 - `sw.js` - offline cache for the SHP page only (bump `CACHE` when its FILES change). Each app has its own worker.
 - `connect/` - SHP page assets.
-- `connect/poc/` - accounts on the SHP page (on for everyone): email + password sign-up (name, phone, division Evolution /
+- `connect/poc/` - accounts on the SHP page (on for everyone): no passwords (Ethan 2026-12-17): sign-up and every sign-in are the Vivint email + a 6-digit code emailed to that inbox (Supabase /otp then /verify, `SB.signUp` / `SB.signIn` / `verify`; guard `sign_in_is_vivint_email_and_a_code_no_passwords`; sender = a Gmail made for the app, ~500 emails a day; a sign-in ends when its device has not been online for 3 days or it is 30 days old: pg_cron `shp-session-rules`, `supabase/session-rules.sql`; only the server ending it signs a device out, never lost signal or a 5xx; sign-up asks name, phone, division Evolution /
   Puma / Coalition / Triumph), roles rep (every new account) / manager / admin / owner (Ethan's email, matched by SHA-256 fingerprint, is the founding owner;
   your name in the gear menu opens Account settings: photo, email, password; managers and up get the gear menu's Admin page: people with photos and last sign-on, sortable, who is active, app usage (managers their division); its Map tab (`mapView` in shp-poc.js) puts a dot at each person's shared city (rep_locations, placed at the city's centre from connect/cities.json, Leaflet from pitch/assets/cover over Esri's dark gray canvas, online only), dots near each other merge with a count, zoom from the country to about a state, filters Active now (last 10 min) / Today / This week / This month / All time; only owners change roles incl. owner, apps, remove access; its Permissions tab (`permView`, admins and up see it, only owners change it) is a grid of features (`FEATS` in shp-data.js: apps, Tools, `fpx` = PreView + Bird's-eye view) by role or by division, rules in Supabase `perm_rules` (no row = on); someone sees a feature only when their role AND division allow it AND their own People switch is on, owners always see everything; `applyPerms` folds it into `access.apps` / `shp_gate.apps`, so every existing app/Tool check follows; to make a new feature switchable add a FEATS line and hide it where `shp_gate.apps[key] === false`; Admin and Owner are app powers: owners see everything, admins follow the Admins column, everyone else needs rank AND division; Fast Pitch and Fast Recruit rows drop down to their pages: `fp_<page>` (`FP_PAGES`, pitch `__fpOff` hides `[data-go]` and `go()` refuses) and `fr_<section>` (from recruit/proto.json; recruit/src hides them like coming-soon sections, `OFFS`/`STD`); inside an app or Tool are FEATS with `in:` (rows at the top of its drop-down): Fast Pitch `fp3d` 3D Home, `fppv` PreView,
   `fpbe` Bird's-eye view (pitch head script classes `fp3d` / `fpadm` / `fpbe`, elements `.fp3do` / `.fpadmo` / `.fpbeo`; `fpx` = the old
   combined switch, still read through `INH`), `fpsoc` / `frsoc` each app's Shareable content (Selling / Recruiting library), Calendar
   `caladd`, Announcements (`ann`) `annpost`, Forum `fmpost` and `fmdel` (delete others'; server-checked by `shp_perm` in supabase.sql,
-  like `ann` / `annpost`); **anything switched off is not there at all for that person** (Ethan 2026-12-12: no lock, grey, gap or hint;
+  like `ann` / `annpost`); **the switches follow each other (Ethan 2026-12-17)**: one answer per person and feature, `SHPData.permEff(person, key)`: the People card's Apps / Tools switches, its Permissions list and the closed card's count all show it, and a tap on either writes what is needed (their own switch, or a `user:` rule when rank or division has it off); a switch inside something that is off (`permParent`: FEATS `in:` / `need:`, `fp_` -> pitch, `fr_` -> recruit) is off too (`applyPerms`), dimmed on the grid (`.gone`) and on the card ("Fast Pitch is off"); Fast Recruit's coming-soon sections (`SOON` in shp-data.js = recruit/proto.json `ph`, keep in step: guard `permission_switches_sync_and_work`) each carry their own answer and follow `frsoon` for a rank / division until they have a rule; `frsoon` shows on only when all are on (a dash for some, `soonAll`), a tap on it sets them all, and for one person `setSoonUser` writes each section; Feedback is three switches in their own group: `fb` General feedback (the form; off and no Page comments = no Feedback link anywhere, `html.shp-nofb`, shpnav.js `fbSync`), `comments` Page comments, `editmode` Send to Claude (`need: 'comments'`; off for every rank and the Admins column to start, so owners only); `home` (Dashboard) is on the grid too; **anything switched off is not there at all for that person** (Ethan 2026-12-12: no lock, grey, gap or hint;
   Dashboard app tiles close up, Fast Pitch home tiles close up via `tileClose`, What's New / search drop links to it via `SHPData.goOff`,
   What's New `f:`); Admin > People: each open card ends with a Permissions drop-down (`permBox`) of the same switches for that person,
   filled from rank and division; a change that differs is a `user:<id>` rule (that person alone) and their closed card shows a key;
@@ -168,7 +179,7 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   (build.py adds it to Fast Recruit), and `nav/shpnav.js` also handles turned-off apps.
   Names: First name + Last name are both required (sign-up, Account settings; saved as one `profiles.name` "First Last", `nameCheck` in shp-data.js);
   an account with only a first name is blocked by an "Add your last name" card on the Dashboard that cannot be closed (`maybeName`, filled from the email by `nameGuess`, Sign out the only other way; Fast Pitch / Fast Recruit send them back through `shp_gate.nm`).
-  Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + password, never a badge
+  Creating an account asks for the Vivint badge ID (`profiles.badge`); signing in is just email + emailed code, never a badge
   screen (older accounts without one can add it in Account settings). The sign-in form says these are not Vivint Okta credentials. Every page is `color-scheme: dark only`: iOS light/dark mode must not change anything.
   First sign-in on a device offers Add to Home Screen (steps per platform, `shpc_a2hs`; also in the gear menu).
   Managers (to their division) and admins and up (anyone) post announcements (title, description, photos/files) from the + in Notifications > Announcements. Posted ones join the
@@ -262,7 +273,9 @@ Ethan runs several sessions at once, and changes used to break each other. Every
   instead of Supabase; `SHPData.sso` hides email / password / sign-out). Its data contract mirrors `SB` in shp-data.js and supabase.sql: change
   `port/pulse/dashboard/DATA_CONTRACT.md` with them. `python3 tools/pulse_kit.py --check` builds `port/pulse/dist/` (zip, MANIFEST, screenshots).
 
-The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies.
+The old standalone sites (ethvz/Fast-Pitch, ethvz/Fast-Recruit Pages) now redirect here and retire their offline copies. Keep those
+repos (archived is fine) so old bookmarks and Home Screen icons still land here; nothing in this repo reads from them (link previews use
+this site's own og.jpg).
 
 ## Testing
 

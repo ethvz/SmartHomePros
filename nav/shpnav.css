@@ -256,6 +256,57 @@ html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt { margin-left: auto; fle
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt:active { transform: scale(.95); background: var(--m-tilep); }
 html.shpn-recruit body .dw.shpn-dwc .shpn-dwb .shpn-pvt svg { width: calc(16 * var(--mu)); height: calc(16 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- the Dashboard menu (Ethan 2026-12-18): each kind of button has its own look ----------
+   search = a field at the top; apps = app icons in their colour; Tools = tiles with an icon chip (above); other places = plain rows;
+   Settings = a quiet chip on the bottom line beside the version, no title. Never a fill and a border together. */
+.shpn-mbody { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0; }
+.shpn-sb { flex: none; display: flex; align-items: center; gap: calc(10 * var(--mu)); height: calc(46 * var(--mu)); margin: 0 0 calc(4 * var(--mu)); padding: 0 calc(16 * var(--mu)) 0 calc(14 * var(--mu));
+  border: 0; border-radius: calc(23 * var(--mu)); background: var(--m-tile); color: var(--m-tx3); cursor: text; text-align: left; -webkit-tap-highlight-color: transparent;
+  font: 500 calc(16 * var(--mu))/1 var(--m-f); letter-spacing: -.01em; transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+.shpn-sb svg { flex: none; width: calc(19 * var(--mu)); height: calc(19 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.shpn-sb:active, .shpn-sb.pressed { transform: scale(.98); background: var(--m-tilep); }
+/* apps: an icon tile over its name, like a Home Screen app */
+.shpn-ag { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8 * var(--mu)); }
+.shpn-ap { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(7 * var(--mu)); min-width: 0; padding: calc(4 * var(--mu)) 0; margin: 0; border: 0; background: none;
+  color: var(--m-tx); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--shpn-press) ease-out; }
+.shpn-ap i { display: grid; place-items: center; width: calc(58 * var(--mu)); height: calc(58 * var(--mu)); border-radius: calc(17 * var(--mu)); background: rgba(var(--ac), .14); color: rgb(var(--ac)); }
+.shpn-ap i svg { width: calc(26 * var(--mu)); height: calc(26 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-ap i svg .f { fill: currentColor; stroke: none; }
+.shpn-ap span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 calc(12.5 * var(--mu))/1.1 var(--m-f); color: var(--m-tx2); }
+.shpn-ap .shpn-ext { position: absolute; top: calc(6 * var(--mu)); right: calc(50% - 27 * var(--mu)); width: calc(9 * var(--mu)); height: calc(9 * var(--mu)); fill: none; stroke: rgb(var(--ac)); stroke-width: 2.4; opacity: .7; }
+.shpn-ap:active, .shpn-ap.pressed { transform: scale(.94); }
+.shpn-ap.busy i svg { animation: shpnPulse .7s ease-in-out infinite alternate; }
+html.lt .shpn-ap i { background: rgba(var(--ac), .2); }
+/* other places: plain rows, two across (like Fast Pitch's More) */
+.shpn-sg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--mu)) calc(8 * var(--mu)); }
+.shpn-s { min-width: 0; min-height: calc(42 * var(--mu)); display: flex; align-items: center; gap: calc(11 * var(--mu)); padding: 0 calc(10 * var(--mu)); margin: 0; border: 0; border-radius: calc(12 * var(--mu));
+  background: transparent; color: var(--m-tx2); text-align: left; cursor: pointer; font: 500 calc(14.5 * var(--mu))/1.15 var(--m-f); letter-spacing: -.005em; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease, color .15s ease; }
+.shpn-s span { overflow: hidden; min-width: 0; padding: calc(4 * var(--mu)) 0; overflow-wrap: break-word; text-wrap: balance; }   /* (a name too long for its column takes a second line, never cut: "Shareable content" on phones) */
+.shpn-s svg { flex: none; width: calc(18 * var(--mu)); height: calc(18 * var(--mu)); fill: none; stroke: var(--m-tx3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shpn-s:active, .shpn-s.pressed { transform: scale(.98); background: var(--m-tile); }
+/* the bottom line: Settings and the version */
+.shpn-ft { flex: none; display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--mu)); margin-top: auto; padding-top: calc(16 * var(--mu)); }
+.shpn-set { display: inline-flex; align-items: center; gap: calc(8 * var(--mu)); height: calc(38 * var(--mu)); padding: 0 calc(15 * var(--mu)) 0 calc(11 * var(--mu)); margin: 0; border: 0; border-radius: calc(19 * var(--mu));
+  background: var(--m-tile); color: var(--m-tx2); cursor: pointer; font: 500 calc(13.5 * var(--mu))/1 var(--m-f); -webkit-tap-highlight-color: transparent;
+  transition: transform var(--shpn-press) ease-out, background-color .15s ease; }
+.shpn-set svg { width: calc(17 * var(--mu)); height: calc(17 * var(--mu)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.shpn-set:active, .shpn-set.pressed { transform: scale(.95); background: var(--m-tilep); }
+.shpn-ft .shpn-ver { margin: 0; }
+/* phones held sideways (no labels): everything a little smaller, each group on one line, so the whole menu shows at once */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shpn-mbody { gap: calc(8 * var(--mu)); }
+  .shpn-sb { height: calc(40 * var(--mu)); margin: 0; }
+  .shpn-ap { flex-direction: row; justify-content: flex-start; gap: calc(9 * var(--mu)); padding: 0; }
+  .shpn-ap i { width: calc(38 * var(--mu)); height: calc(38 * var(--mu)); border-radius: calc(12 * var(--mu)); }
+  .shpn-ap i svg { width: calc(20 * var(--mu)); height: calc(20 * var(--mu)); }
+  .shpn-ap span { font-size: calc(14 * var(--mu)); color: var(--m-tx); }
+  .shpn-ap .shpn-ext { top: calc(2 * var(--mu)); left: calc(30 * var(--mu)); right: auto; }
+  .shpn-mbody .shpn-g, .shpn-sg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shpn-s { min-height: calc(36 * var(--mu)); }
+  .shpn-ft { padding-top: calc(4 * var(--mu)); }
+}
+
 /* ---------- the app version (nav/ver.js): one small quiet line at the very bottom of every menu, under everything else ---------- */
 .shpn-ver { flex: none; display: block; margin: calc(10 * var(--mu, 1px)) 0 0; padding: 0 2px; font: 500 calc(11 * var(--mu, 1px))/1.2 var(--m-f, 'Vivint Sans', Helvetica, Arial, sans-serif);
   letter-spacing: .02em; color: var(--m-tx3, rgba(235, 235, 245, .46)); opacity: .8; -webkit-user-select: none; user-select: none; }
@@ -525,7 +576,7 @@ html.shpn-hasrail .shpn-rail { bottom: auto; height: max(100%, var(--shpn-rh, 0p
 .shpn-ra.shpn-roff { opacity: .4; }
 .shpn-ra.shpn-rhome { margin-bottom: 8px; }
 html.shpn-embon[data-shpn-emb="cal"] .shpn-rcal, html.shpn-embon[data-shpn-emb="calls"] .shpn-rcon, html.shpn-embon[data-shpn-emb="forum"] .shpn-rfm, .shpn-ra.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }   /* (lit while open) */
-html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
+html.shpn-embon[data-shpn-emb="doors"] .shpn-rdoor, html.shpn-dpon .shpn-rdoor, html.shpn-embon[data-shpn-emb="ann"] .shpn-rann, .shpn-rann.shpn-rlit { color: rgb(var(--shpn-g)); background: rgba(var(--shpn-g), .14); }
 /* announcements: the bell right above Settings, with the count of new ones */
 .shpn-rann { position: relative; }
 .shpn-rann .shpn-rbdg { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgb(var(--shpn-g)); color: #04241e;
@@ -584,6 +635,10 @@ html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
 html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="doors"], [data-shpn-emb="ann"]) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble, Back and the corner menu button would sit on the Tool card's corners; its X and a tap outside close it) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):not(.shpn-rmlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
+/* a mouse on a side bar button: one effect for the whole button (its tile turns grey and its icon and name turn white together); the shared
+   hover in shpnav.js leaves the bar to this rule, so nothing inside a button moves or grows on its own (Ethan 2026-12-17) */
+.shpn-rail .shpn-ra, .shpn-rail .shpn-ra *, .shpn-rail .shpn-rb, .shpn-rail .shpn-rb *, .shpn-rail .shpn-rtg, .shpn-rtg, .shpn-rmn, .shpn-rmn * { --shp-hover: none; }
+@media (hover: hover) and (pointer: fine) { .shpn-rtg:hover, .shpn-rmn:hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
 html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
@@ -599,7 +654,7 @@ html.shpn-hasrail.shpn-pitch #bar :is(#burger, #back, #barlogo) { visibility: hi
 html.shpn-home.shpn-railon :is(.app, .pz-sh, .shpn-dw) { left: var(--shpn-rx) !important; }
 html.shpn-home.shpn-railon body > :is(.annx, .story, .mc, .evp, .wov) { left: var(--shpn-rx) !important; }   /* (its full pages, Tools and enlarged widgets open beside the bar, as in the apps) */
 html.shpn-home:not(.shpn-railon):has(body > :is(.annx, .story, .vlib).on) .shpn-rtg { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble would sit on the page's title) */
-html.shpn-home:not(.shpn-railon):has(body > :is(.mc, .fm, .wov.tool, .wov[data-k="doors"]).on) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn) { opacity: 0 !important; pointer-events: none !important; }
+html.shpn-home:not(.shpn-railon):has(body > :is(.mc, .fm, .wov.tool, .wov[data-k="doors"], .sheet, .annx).on) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn) { opacity: 0 !important; pointer-events: none !important; }   /* (Settings and Notifications too: Back and the corner menu button sat on the card's corners; its X closes it) */
 html.shpn-home.shpn-float.shpn-railon .hero .brand { left: var(--shpn-rx); padding-left: 66px !important; }   /* (the title starts right of the hide / show button) */
 html.shpn-home.shpn-railon .hero .brand :is(.hbm, .gear, .meb) { display: none !important; }   /* (menu and your photo = Settings are in the bar; Notifications keep the header's bell, the Dashboard only) */
 html.shpn-home.shpn-hasrail .hero .brand .hbm { display: none !important; }   /* (the menu opens from the bar only: with the bar hidden the header has no menu button; phones, which have no bar, keep theirs) */
@@ -837,7 +892,8 @@ html.shpn-rlist .shpn-rscr { height: var(--shpn-rsh, auto); display: flex; flex-
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
   --fu: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); }
 /* the fade only at an end with more to scroll to (shpn-rsu: more above, shpn-rsd: more below) */
-html.shpn-rlist .shpn-rscr.shpn-rsu { --fu: 26px; } html.shpn-rlist .shpn-rscr.shpn-rsd { --fd: 26px; }
+/* (as long as the half button that peeks out, --shpn-rpk from duoList, so the whole peeking half fades: the hint that there is more) */
+html.shpn-rlist .shpn-rscr.shpn-rsu { --fu: var(--shpn-rpk, 28px); } html.shpn-rlist .shpn-rscr.shpn-rsd { --fd: var(--shpn-rpk, 28px); }
 html.shpn-rlist .shpn-rscr::-webkit-scrollbar { display: none; }
 html.shpn-rlist .shpn-rscr > * { flex: none; }
 /* a thin line under the Dashboard, on every bar (column or scrolling list) */
@@ -847,7 +903,7 @@ html.shpn-rlist .shpn-rscr > * { flex: none; }
 .shpn-rapps:not(:has(> .shpn-rhome))::after { display: none; }
 /* More: always last, under the list (never moves, never comes off) */
 .shpn-rapps > .shpn-rmore { order: 3; }
-html.shpn-rlist .shpn-rapps > .shpn-rmore { margin-top: -4px; }
+html.shpn-rlist .shpn-rapps > .shpn-rmore { margin-top: 4px; }   /* (a little air between the half button peeking out of the list and More) */
 /* edit mode (hold an icon 2 s): the icons wiggle, each with a - in its top left corner */
 html.shpn-redit .shpn-rscr .shpn-ra:not(.shpn-rlift):not(.shpn-rgone) { animation: shpnjig .25s ease-in-out infinite alternate; animation-delay: var(--jd, 0s); }
 html.shpn-redit .shpn-rscr .shpn-ra:nth-child(2n) { --jd: -.13s; } html.shpn-redit .shpn-rscr .shpn-ra:nth-child(3n) { --jd: -.07s; } html.shpn-redit .shpn-rscr .shpn-ra:nth-child(4n) { --jd: -.19s; }
@@ -978,6 +1034,18 @@ html.shpn-hasrail.shpn-pitch #stage #bar { translate: 0 var(--fpBarY, 0px); }
 .shpn-dpill.in { opacity: 1; scale: 1; }
 .shpn-dpill.mo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 28, 30, .9); }   /* (while it morphs out of the open counter: no blur to redraw each frame) */
 .shpn-dpill.off { opacity: 0 !important; pointer-events: none; }
+/* switching apps: the tile (or its edge tab) is the same thing on both pages, so the blend between them keeps it exactly in place (nav/shpnav.js
+   pillCache, the pages' shpdp head script); over the app's black first frame while it assembles, never under it (Ethan, Dec 17 2026) */
+.shpn-dpill.in:not(.off) { view-transition-name: shpn-dp; }
+::view-transition-group(shpn-dp) { animation-duration: .24s; }
+.shpn-dpill.shpn-dpre { pointer-events: none; }
+html.shpn-asm0 .shpn-dpill, body:has(> .shpn-asmc) > .shpn-dpill { z-index: 99990; }
+/* ... and the full counter (nav/shpnav.js dcLeave / dcArrive): its picture holds over the next page until that page's own card has settled
+   (at most 2.4 s), on the same dim backdrop, drawn by the page itself meanwhile (.shpn-dcdim, under the counter's frame) */
+::view-transition-group(shpn-dc) { animation-duration: 2.4s; }
+::view-transition-old(shpn-dc) { animation: shpnDcHold 2.4s linear both; }
+@keyframes shpnDcHold { from, to { opacity: 1; } }
+.shpn-dcdim { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shpn-rx, 0px); z-index: 99988; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); pointer-events: none; }
 .shpn-dpill.drag { scale: 1.04; box-shadow: 0 1.375em 2.75em rgba(0, 0, 0, .55); }
 .shpn-dpill button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the top row: the handle (top left, six dots on their side), then open the full counter, − (tuck into the right edge) and X (right) */
@@ -1075,6 +1143,10 @@ html.shpn-turn body { transform: scale(var(--shpn-ts)); transform-origin: 0 0; w
 
 /* Admin > Permissions: an app's Shareable content link is not there when its library is switched off (toolOff / gOff in shpnav.js) */
 html.shpn-nofpsoc #drawer [data-shp-social], html.shpn-nofrsoc .dw .dw-social { display: none !important; }
+/* General feedback and Page comments both off for this person (Dec 17 2026): no Feedback link anywhere (Fast Pitch's menu links,
+   Fast Recruit's menu, the Dashboard's bar and the beta card's link); General feedback alone off: the comment bar has no General */
+html.shp-nofb #drawer [data-fb], html.shp-nofb .dfoot [data-fb], html.shp-nofb .dw .dw-fb, html.shp-nofb.shpn-home .fbar, html.shp-nofb .betaw [data-bt="fb"] { display: none !important; }
+html.shp-nofbg .shpe-bar [data-a="gen"] { display: none !important; }
 
 /* Comments (nav/editmode.js, Dec 15 2026): the speech bubble above your photo starts comment mode; admins see how many comments
    they haven't opened yet (nav/comments.js). Lit while comment mode is on. Gone for anyone an owner switched Comments off for. */

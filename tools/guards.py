@@ -19,7 +19,8 @@ from playwright.sync_api import sync_playwright
 
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
-         'duo-up': (604, 859, True)}   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
+         'duo-up': (604, 859, True),
+         'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
 
@@ -50,6 +51,89 @@ def about_nrg_tile_opens_the_nrg_page(page):
     if not page.evaluate("() => { const p = document.getElementById('p-nrg'); return !!(p && p.classList.contains('on')); }"):
         return 'tapping the NRG tile on About did not open the NRG page'
     return None
+
+
+@guard('iphone')
+def smart_hub_compare_table_fades_at_the_right_edge(page):
+    """2026-12-17: Fast Pitch Smart Hub > Compare on an upright iPhone: the six-rival table slides sideways, but it was hard-cut
+    at the right screen edge (the 4th column cut in half, no fade, no hint there was more). A table wider than its box must fade
+    softly at the right edge, and when slid to the end the last column must sit clear of that fade."""
+    pitch(page, 'hub/cmp', 4000)
+    return page.evaluate("""() => { const t = document.querySelector('#hbCmp .hbt'); if (!t) return 'no Compare table';
+      if (t.scrollWidth <= t.clientWidth + 1) return null;
+      const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || '';
+      if (!/gradient/.test(m) || !/transparent|rgba\\(0, 0, 0, 0\\)/.test(m)) return 'Compare table runs past the screen with no right-edge fade (mask: ' + m + ')';
+      t.scrollLeft = 1e5; const b = t.getBoundingClientRect(), l = t.lastElementChild.getBoundingClientRect(), k = b.width / t.offsetWidth;
+      const pad = parseFloat(cs.paddingRight) * k; t.scrollLeft = 0;
+      if (l.right > b.right - pad + 1) return 'last Compare column ends under the fade (' + Math.round(b.right - l.right) + 'px from the edge, fade ' + Math.round(pad) + 'px)';
+      if (pad < 20 * k) return 'right-edge fade too thin to read as a fade'; return null; }""")
+
+
+@guard('iphone iphone-landscape ipad ipad-portrait')
+def dashboard_menu_more_names_are_never_cut(page):
+    """2026-12-18 (nightly design sweep): the Dashboard's new menu cut "Shareable content" in its More rows to "Shareable c..." on an
+    upright iPhone and "Shareable conte..." sideways. Every More row's name must show whole (a second line is fine), inside its row
+    and inside the menu."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("""() => { const b = [...document.querySelectorAll('.shpn-rmn, .hbm')].find(e => e.offsetParent || getComputedStyle(e).position === 'fixed'); b && b.click(); }""")
+    page.wait_for_timeout(1200)
+    return page.evaluate("""() => { const rows = [...document.querySelectorAll('.shpn-sg .shpn-s')].filter(e => e.getBoundingClientRect().width > 0);
+      if (!rows.length) return 'the Dashboard menu showed no More rows';
+      const bad = rows.filter(r => { const s = r.querySelector('span'), b = s.getBoundingClientRect(), o = r.getBoundingClientRect();
+        return s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1 || b.right > o.right + 1 || b.bottom > o.bottom + 1 || o.right > innerWidth; })
+        .map(r => r.textContent.trim());
+      return bad.length ? 'Dashboard menu names cut or outside their row: ' + bad.join(', ') : null; }""")
+
+
+@guard('iphone-landscape ipad')
+def protection_more_card_fits_the_screen(page):
+    """2026-12-17: Fast Pitch > Protection on an iPhone held sideways: the "Prefer more protection?" card was taller than the screen,
+    so its sideways label was cut mid-word and its + sat below the bottom edge. The card, its label and its + must all be on screen,
+    the label clear of the +, and the opened coverage card still tall enough for its table."""
+    pitch(page, 'protection', 3500)
+    r = page.evaluate("""() => { const t = document.querySelector('#p-protection > .ptab'); if (!t) return 'no card';
+      const B = e => e.getBoundingClientRect(), c = B(t), l = B(t.querySelector('.lbl')), s = t.querySelectorAll('svg'), p = B(s[s.length - 1]);
+      if (c.top < 0 || c.bottom > innerHeight - 40) return 'card runs off the screen (' + Math.round(c.top) + '..' + Math.round(c.bottom) + ' of ' + innerHeight + ')';
+      if (l.bottom > p.top) return 'label runs into the + button';
+      if (p.bottom > c.bottom) return '+ button outside the card';
+      return null; }""")
+    if r: return r
+    page.evaluate("() => cov(1)"); page.wait_for_timeout(1500)
+    r = page.evaluate("""() => { const c = document.querySelector('#covTbl .cv-card'), t = document.querySelector('#covT');
+      if (!c || !t) return null; return t.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 2 ? 'coverage table runs out of the open card' : null; }""")
+    page.evaluate("() => cov(0)"); page.wait_for_timeout(800)
+    return r
+
+@guard('ipad')
+def hdr_photos_never_dim_the_app_in_safari(page):
+    """2026-12-17: on Ethan's iPad the Dashboard looked muted in Safari (greyish blacks, dimmer whites) but right in the Home Screen
+    app. Safari 26 shows HDR photos (iPhone shots in announcements) brighter than white and dims everything else beside them.
+    Every app page's appLock block must keep html{dynamic-range-limit:standard} so HDR pictures show like normal ones."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass   # (a page that moves on by itself as it opens)
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => /html\\{dynamic-range-limit:standard\\}/.test(s.textContent))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'HDR photos can dim the app in Safari (no dynamic-range-limit:standard) on ' + ', '.join(bad)
+
+
+@guard('ipad')
+def dark_mode_extensions_leave_the_app_alone(page):
+    """2026-12-17: in iPad Safari the whole app looked muted (black turned blue-grey) because the Noir dark-mode extension recoloured it;
+    the Home Screen app runs no extensions. Every app page must say it is already dark the way such extensions look for it:
+    an @media (prefers-color-scheme: dark) rule in its appLock block."""
+    bad = []
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art', 'recruit/social.html?art', 'connect/site/index.html?art',
+              'pitch/assets/tour/index.html?art', 'pitch/assets/emu/index.html?art', 'pitch/assets/appemu/index.html?art', 'pitch/assets/cover/index.html?art'):
+        try: page.goto(sweep.BASE + u, wait_until='domcontentloaded')
+        except Exception: pass
+        page.wait_for_timeout(1200)
+        ok = page.evaluate("""() => [...document.querySelectorAll('style')].some(s => s.textContent.includes('@media (prefers-color-scheme:dark){html{color-scheme:dark only}}'))""")
+        if not ok or u.split('?')[0] not in page.url: bad.append(u.split('?')[0])
+    if bad: return 'dark-mode extensions (Noir) can recolour the app on ' + ', '.join(bad)
 
 
 @guard()
@@ -142,6 +226,18 @@ def opportunity_never_flashes_old_photos(page):
       if (!on) return 'no background showing after the swipe'; if (!on.querySelector('video.bgv')) return 'the landed section has no looping clip'; return null; }""")
 
 
+@guard('iphone-landscape')
+def recruit_half_photos_fade_in_on_sideways_iphones(page):
+    """2026-12-17: Fast Recruit > Environment on an iPhone held sideways: the team photo on the right half began in a hard straight
+    line against the black left half. The phone rule that turns off photo shades also turned off the half photo's fade-in from
+    the left. Photos never end in a hard line: the right-half photo must keep its soft fade."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    return page.evaluate("""() => { const ph = document.querySelector('#sec-environment .lbg-half'); if (!ph) return 'the Environment photo is not a right-half photo';
+      const r = ph.getBoundingClientRect(); if (r.width < 2) return 'the Environment photo is not showing';
+      const a = getComputedStyle(ph, '::after'); if (a.display === 'none' || a.content === 'none' || !/gradient/.test(a.backgroundImage))
+        return 'the Environment photo starts in a hard line (no fade in from the left)'; return null; }""")
+
+
 @guard('ipad iphone')
 def one_3d_scene_at_a_time(page):
     """2026-12-10 (crash report #33): iOS closed Fast Pitch with the 3D Home still loaded under the Smart Hub's 3D on iPads (only
@@ -189,6 +285,52 @@ def the_3d_home_uses_compressed_textures(page):
 
 
 @guard('ipad iphone')
+def scenes_show_one_hub_screen_in_the_corner_never_a_copy(page):
+    """2026-12-17 (Ethan: a rep presses Scenes in the 3D Home, the screen goes white and the app closes, on iPhone and iPad). An
+    automation showed a copy of the Smart Hub screen in the corner: a second frame holding a copy of the live hub page, on top of
+    the live one and the house. A lighter copy (PR 324) was not enough (another iPad crash the same evening), so Ethan chose one hub
+    screen: while an automation plays away from the hub, the one real hub frame sits in the corner, and no second hub page exists."""
+    pitch(page, '3d', 7000)
+    warm = False
+    for _ in range(60):
+        warm = page.evaluate("() => { const f = document.querySelector('#tour3d>iframe'); try { return !!(f && f.contentWindow.__warm && f.contentWindow.__demo); } catch(e) { return false; } }")
+        if warm: break
+        page.wait_for_timeout(1500)
+    if not warm: return 'the 3D Home did not finish loading'
+    q = """() => { const w = document.querySelector('#tour3d>iframe').contentWindow, d = w.document, h = d.querySelector('#dmHub'), r = h.getBoundingClientRect();
+      const fr = [...d.querySelectorAll('iframe')], hubs = fr.filter(f => { try { return !!f.contentDocument.getElementById('gB'); } catch(e) { return false; } });
+      return { run: !!w.__demo.MODE.run, hubs: hubs.length, frames: fr.length, inHub: hubs.length === 1 && hubs[0].parentElement === h, pip: h.classList.contains('pip'), vis: h.classList.contains('vis'),
+        op: +getComputedStyle(h).opacity, x: r.left, y: r.top, w: r.width, r: r.right, W: w.innerWidth, H: w.innerHeight, copy: !!d.querySelector('#dmHubM') }; }"""
+    start = "() => { document.querySelector('#tour3d>iframe').contentWindow.__demo.automation('stay'); }"
+    skip = "() => { const b = document.querySelector('#tour3d>iframe').contentWindow.document.querySelector('#dmSkip'); if (b) b.click(); }"
+    r = None
+    for attempt in range(3):   # a run whose hub page took over 3 s to load plays without it (by design): the next run has it loaded
+        page.evaluate(start); shown = False
+        for _ in range(40):
+            r = page.evaluate(q)
+            if r['hubs'] and r['pip'] and r['vis'] and r['op'] > .9: shown = True; break
+            page.wait_for_timeout(700)
+        if shown or r['copy'] or r['hubs'] > 1: break
+        page.evaluate(skip)
+        for _ in range(40):
+            if not page.evaluate(q)['run']: break
+            page.wait_for_timeout(700)
+    if not r['hubs']: return 'an automation did not load the Smart Hub screen'
+    if r['hubs'] != 1 or r['copy']: return f"an automation holds a second Smart Hub page ({r['hubs']} live, copy frame {r['copy']}): there must be exactly one hub screen and no copy"
+    if not r['inHub']: return 'the one Smart Hub page is not the live hub frame'
+    if not (r['pip'] and r['vis'] and r['op'] > .9): return 'the hub screen never showed in the corner while the automation played'
+    if not (r['w'] > 150 and r['x'] > r['W'] * .3 and r['r'] <= r['W'] + 1 and 0 <= r['y'] < r['H'] * .3): return f"the corner hub screen is not in the top right corner ({round(r['x'])},{round(r['y'])} width {round(r['w'])} on {r['W']}x{r['H']})"
+    page.evaluate(skip)
+    for _ in range(40):
+        r = page.evaluate(q)
+        if not r['run'] and not r['pip']: break
+        page.wait_for_timeout(700)
+    if r['run']: return 'the automation did not end after Skip'
+    if r['pip']: return 'the hub screen stayed in the corner after the automation ended'
+    return None
+
+
+@guard('ipad iphone')
 def phones_skip_the_3d_home_room_reflections(page):
     """2026-12-12 (crash report #37, still on v450): iPhones ran out of memory in the 3D Home. Phones and the older 2-3 GB iPads skip
     the room reflection probes, which doubled the shader programs; newer iPads keep them."""
@@ -227,6 +369,29 @@ def the_3d_home_shares_repeated_shapes(page):
       return { mb: Math.round(n / 1048576), shared: (w.__slim || {}).shared || 0 }; }""")
     if r['shared'] < 300: return f"only {r['shared']} repeated shapes were shared in the 3D Home (expected hundreds)"
     if r['mb'] > 45: return f"the 3D Home keeps {r['mb']} MB of shapes (should stay under 45 MB)"
+    return None
+
+
+@guard('ipad')
+def the_3d_home_survives_a_failed_plan_read(page):
+    """2026-12-17 (crash report #104): on an iPad the 3D Home's floor plan (mdl/ranch.json, read from the downloaded bundle) failed to
+    read once and the tour died with "null is not an object (evaluating 'RJ.FL')". A failed read must be tried again and, if it still
+    fails, show the loader's failure card with Try again, never a script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.add_init_script("""(() => { const f = window.fetch; window.fetch = function(u){ const s = String(u && u.url || u);
+      if (/assets\\/tour\\//.test(location.pathname) && s.startsWith('blob:')) return Promise.reject(new TypeError('Load failed'));
+      return f.apply(this, arguments); }; })()""")
+    pitch(page, '3d', 9000)
+    st = None
+    for _ in range(10):
+        st = page.evaluate("""() => { const f = document.querySelector('#tour3d>iframe'); try { const d = f.contentDocument;
+          return { fail: !!d.querySelector('#loading.fail'), retry: !!d.getElementById('ldRetry') }; } catch(e) { return null; } }""")
+        if st and st['fail']: break
+        page.wait_for_timeout(1000)
+    bad = [e for e in errs if 'RJ' in e or 'ranch' in e]
+    if bad: return '3D Home script error when the plan could not be read: ' + bad[0][:150]
+    if not st: return 'the 3D Home frame did not open'
+    if not st['fail'] or not st['retry']: return 'the 3D Home did not show its failure card with Try again when the plan could not be read'
     return None
 
 
@@ -336,6 +501,88 @@ def door_counter_minimize_pill(page):
     if r: return r
     page.click('.shpn-dpx'); page.wait_for_timeout(500)
     return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
+
+
+@guard('ipad ipad-portrait')
+def door_counter_button_lit_while_small(page):
+    """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
+    full counter is open, and a tap on it then puts the tile away (it does not open the full counter), in an app and on the Dashboard."""
+    for url in ('pitch/index.html?art', 'index.html?pick&art'):
+        where = ' in ' + url.split('?')[0]
+        page.goto(sweep.BASE + url); page.wait_for_timeout(3500)
+        page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+        if not page.query_selector('.shpn-rdoor'): return 'no Counter button on the side bar' + where
+        page.evaluate("() => SHPNav.doorsMin()"); page.wait_for_timeout(1600)
+        r = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill.in'); if (!p || p.classList.contains('off')) return 'no small tile after shrinking';
+          const b = document.querySelector('.shpn-rdoor'), c = getComputedStyle(b).color, h = getComputedStyle(document.querySelector('.shpn-rcal') || b.parentNode).color;
+          return /\\b229\\b/.test(c) && c !== h ? null : 'the Counter button is not lit while the small tile is out (' + c + ')'; }""")
+        if r: return r + where
+        page.click('.shpn-rdoor'); page.wait_for_timeout(1200)
+        r = page.evaluate("""() => { if (document.querySelector('.shpn-dpill')) return 'a tap on the lit Counter button did not put the small tile away';
+          if (document.documentElement.classList.contains('shpn-embon') || document.querySelector('.wov.on[data-k="doors"]')) return 'a tap on the lit Counter button opened the full counter instead of closing it';
+          if (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on) return 'the tile was not saved as closed';
+          return /\\b229\\b/.test(getComputedStyle(document.querySelector('.shpn-rdoor')).color) ? 'the Counter button stayed lit after closing' : null; }""")
+        if r: return r + where
+    return None
+
+
+@guard('ipad ipad-portrait iphone')
+def door_counter_stays_put_switching_apps(page):
+    """2026-12-17 (Ethan): "if I have door counter open and switch from one microapp to another, it fades away and reopens when the new
+    app opens. I want it to stay on the screen unchanged in all sizes including when it's an edge tab." Leaving, the page notes the
+    tile as it is (nav/shpnav.js pillCache); the next page's head draws that copy from its very first frame (shpdp), above the app's
+    black cover, named shpn-dp for the blend, and the live tile takes its place in the same spot with no fade-in. On iPads the full
+    counter comes along too: its frame is named shpn-dc for the blend and the next app opens it again under the held picture."""
+    page.add_init_script("""if (/\\/recruit\\//.test(location.pathname)) { window.__dpre = null; window.__dcdim = false;
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (d) { if (d.nodeType !== 1 || !d.classList) return;
+        if (d.classList.contains('shpn-dpre') && !window.__dpre) window.__dpre = { t: d.style.transform, c: d.className, body: !!document.body };
+        if (d.classList.contains('shpn-dcdim')) window.__dcdim = !document.body; }); }); }).observe(document, { childList: true, subtree: true }); }""")
+    # (the switch lands on recruit/index.html without ?art, so the Dashboard frames it makes would sign the test out: keep them on ?art)
+    page.route('**/index.html?pick&peek*', lambda r: r.abort())
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")
+    for dock in ('', 'r'):
+        page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)
+        if dock: page.click('.shpn-dpm'); page.wait_for_timeout(1000)
+        was = page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); return p && { t: p.style.transform, c: p.className, n: getComputedStyle(p).viewTransitionName }; }""")
+        if not was: return 'no small tile in Fast Pitch'
+        if 'view' in page.evaluate("() => typeof CSS !== 'undefined' && CSS.supports('view-transition-name: a') ? 'view' : ''") and was['n'] != 'shpn-dp':
+            return 'the tile is not named for the blend between the apps (' + str(was['n']) + ')'
+        with page.expect_navigation(timeout=90000):
+            page.evaluate("(g) => { localStorage.setItem('shp_gate', g); window.__shpKeyGo('recruit'); }", gate)
+        page.wait_for_timeout(4000)
+        r = page.evaluate("""(was) => { const what = was.c.indexOf('dk') >= 0 ? 'the edge tab' : 'the tile';
+          if (!window.__dpre) return what + ' was not drawn from the first frame of Fast Recruit';
+          if (window.__dpre.body) return what + ' was drawn only once the page had started, not from its first frame';
+          if (window.__dpre.t !== was.t) return what + ' was drawn somewhere else in Fast Recruit (' + window.__dpre.t + ' vs ' + was.t + ')';
+          if (document.querySelector('.shpn-dpre')) return 'the first-frame copy of ' + what + ' was left behind';
+          const p = document.querySelector('.shpn-dpill'); if (!p || !p.classList.contains('in')) return what + ' is gone after the switch';
+          if (p.style.transform !== was.t) return what + ' moved after the switch (' + p.style.transform + ' vs ' + was.t + ')';
+          if ((p.className.indexOf('dk') >= 0) !== (was.c.indexOf('dk') >= 0)) return what + ' changed between tile and tab';
+          return null; }""", was)
+        if r: return r
+    # the full counter (iPads: the side bar's Counter button)
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    page.evaluate("(g) => localStorage.setItem('shp_gate', g)", gate)
+    if not page.is_visible('.shpn-rail .shpn-rdoor'): return None   # (phones: no side bar, so no full counter over the apps)
+    if page.query_selector('.shpn-dpill'): page.click('.shpn-rdoor'); page.wait_for_timeout(800)   # (the tile from above: this tap puts it away)
+    page.click('.shpn-rdoor'); page.wait_for_timeout(5000)
+    if not page.evaluate("() => { const f = document.querySelector('.shpn-emb.on'); return !!(f && f.contentDocument.querySelector('.wov.on[data-k=\"doors\"]')); }"): return 'the full counter did not open over Fast Pitch'
+    page.add_init_script("addEventListener('pageswap', () => { try { const f = document.querySelector('.shpn-emb'); sessionStorage.setItem('dcg', JSON.stringify({ on: !!(f && f.classList.contains('on')), n: f && f.style.viewTransitionName, dim: !!document.querySelector('.shpn-dcdim') })); } catch (e) {} });")
+    with page.expect_navigation(timeout=90000):
+        page.click('.shpn-rail [data-ra="recruit"]')
+    page.wait_for_timeout(1500)
+    g = page.evaluate("() => JSON.parse(sessionStorage.getItem('dcg') || 'null')")
+    if g and (not g['on'] or g['n'] != 'shpn-dc' or not g['dim']): return 'leaving with the full counter open, it was closed or not named for the blend ' + str(g)
+    if not page.evaluate("() => +sessionStorage.getItem('shpn_dcopen') > 0 || !!document.querySelector('.shpn-emb.on')"): return 'leaving, the open full counter was not passed on to Fast Recruit'
+    # (arriving: here on ?art, so the counter's Dashboard frame stays signed in in this test)
+    page.evaluate("(g) => { sessionStorage.setItem('shpn_dcopen', String(Date.now())); localStorage.setItem('shp_gate', g); }", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(9000)
+    return page.evaluate("""() => { const g = JSON.parse(sessionStorage.getItem('dcg') || 'null');
+      if (!window.__dcdim) return 'Fast Recruit did not draw the counter backdrop from its first frame';
+      const f = document.querySelector('.shpn-emb.on'); if (!f || !f.contentDocument.querySelector('.wov.on[data-k="doors"]')) return 'the full counter did not come along to Fast Recruit';
+      if (document.querySelector('.shpn-dcdim')) return 'the stand-in backdrop stayed after the counter opened';
+      return null; }""")
 
 
 @guard()
@@ -736,6 +983,328 @@ def insights_tiles_keep_their_height(page):
       return null; }""")
 
 
+@guard('desktop')
+def desktop_wheel_scrolls_wherever_the_mouse_is(page):
+    """2026-12-17: on a computer the mouse wheel did nothing most of the time unless the pointer was along the edge. Every element
+    has overscroll-behavior: none (no rubber band), so a card, photo, widget or page panel that clips its insides stopped the wheel
+    from reaching the page around it; Fast Recruit's section menu is not inside the page at all; and Fast Pitch sprang back to the
+    same section unless the wheel moved it almost half a screen. Over each of those spots a few wheel notches must move the page,
+    and stay moved once it settles."""
+    def roll(sel, x, y, notches=3):
+        page.mouse.move(x - 4, y); page.mouse.move(x, y)
+        y0 = page.evaluate("s => document.querySelector(s).scrollTop", sel)
+        for _ in range(notches): page.mouse.wheel(0, 100); page.wait_for_timeout(60)
+        page.wait_for_timeout(1500)
+        return page.evaluate("s => document.querySelector(s).scrollTop", sel) - y0
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(5000)
+    for x, y, what in ((560, 420, 'an app tile'), (700, 150, 'the header photo')):
+        if roll('main.app', x, y) < 50: return 'Dashboard: the wheel over %s did not scroll the page' % what
+    pitch(page, 'monitoring', 5000)
+    if roll('#monScroll', 760, 300) < 300: return 'Fast Pitch Monitoring: a few wheel notches over the photo did not move to the next section'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    sc = "[...document.querySelectorAll('.board .fx-full')].find(e => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight + 100 && e.getBoundingClientRect().width > 0)"
+    page.evaluate("() => { window.__wsc = " + sc + "; if (window.__wsc) window.__wsc.id = window.__wsc.id || 'wsc'; }")
+    if not page.evaluate("() => !!window.__wsc"): return 'Fast Recruit Why Vivint has no scrolling page'
+    sid = '#' + page.evaluate("() => __wsc.id")
+    nav = page.evaluate("() => { const n = document.querySelector('.board nav'); if (!n) return null; const r = n.getBoundingClientRect(); return r.width ? [r.left + 10, r.top + r.height / 2] : null; }")
+    if nav and roll(sid, nav[0], nav[1]) < 50: return 'Fast Recruit: the wheel over the section menu did not scroll the page'
+    return None
+
+
+@guard('desktop desktop-big')
+def recruit_hover_keeps_menu_dots_on_the_line_and_titles_boxless(page):
+    """2026-12-17: on a Mac with a mouse, hovering a Fast Recruit section menu row moved its dot off the line: the row grew around
+    its dot through an inline transform-origin, and Fast Recruit redraws the rows' style attribute while the pointer moves, which
+    wiped it mid-hover (the row then grew from its middle). And on a large screen the header page titles (Why Vivint, FAQs) are big
+    enough to get the lift look, which drew an empty box with a shadow behind the words: they must only grow.
+    Each hovered row's dot must stay put (shortly after and once settled), and a header title's hover must carry no shadow."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    S = '.board nav a[href^="#sec-"]'
+    M = """(S) => [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span');
+      if (!d) return null; const q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })"""
+    b0 = page.evaluate(M, S)
+    if len(b0) < 5 or None in b0: return 'Why Vivint has no section menu with dots (%d rows)' % len(b0)
+    for i in (2, 3, 4, 3, 1):
+        bx = page.evaluate("([S, i]) => { const r = [...document.querySelectorAll(S)].filter(a => a.getBoundingClientRect().width > 0)[i].getBoundingClientRect(); return [r.left + r.width * 0.6, r.top + r.height / 2]; }", [S, i])
+        page.mouse.move(bx[0], bx[1], steps=4)
+        for t in (120, 450):
+            page.wait_for_timeout(120 if t == 120 else 330)
+            d = page.evaluate(M, S)[i]; off = max(abs(d[0] - b0[i][0]), abs(d[1] - b0[i][1]))
+            if off > 0.8: return 'hovering section row %d moved its dot %.1fpx off the line (%dms)' % (i + 1, off, t)
+    for nm in ('FAQs', 'Experience'):
+        bx = page.evaluate("nm => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith(nm) && e.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", nm)
+        if not bx: return 'no header title ' + nm
+        page.mouse.move(bx[0], bx[1], steps=4); page.wait_for_timeout(400)
+        sh = page.evaluate("() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('p.hot') && a.effect.getKeyframes().some(k => k.boxShadow))")
+        if sh: return 'hovering the header title %s draws a box with a shadow behind it' % nm
+    return None
+
+
+@guard('desktop')
+def desktop_hover_only_turns_lighter_grey(page):
+    """2026-12-17: on a Mac with a mouse, hovering the Admin dashboard's people, Fast Pitch's menu, its product section pill and its
+    FAQ blades made the names grow and shift; the section pill stayed dimmed; Fast Recruit's home menu and section menus grew the
+    whole row (dot, line and the rows around it stuttered), a click slid the dot off the line, and the header titles grew.
+    Ethan wants: lists, menus, pills and FAQ blades only turn a lighter grey (nothing grows or moves), the dimmed pill comes back to
+    full colour under the mouse, on Fast Recruit's dotted menus only the hovered name changes, a click grows the dot in place, and
+    the header titles only tint."""
+    MOVE2 = """() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && !a.effect.target.matches('.ht, .cards > .card') && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    MOVE = """(sel) => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.getKeyframes().some(k => (k.scale && k.scale !== '1' && k.scale !== '1 1') || (k.translate && /calc\\(.*[1-9]/.test(k.translate)))).map(a => a.effect.target.tagName + '.' + a.effect.target.className)"""
+    BG = "(sel) => { const e = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 0)[0]; return e ? getComputedStyle(e).backgroundColor : null; }"
+    def at(sel, i=0):
+        return page.evaluate("([s, i]) => { const e = [...document.querySelectorAll(s)].filter(e => e.getBoundingClientRect().width > 0)[i]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 80), r.top + r.height / 2]; }", [sel, i])
+    # Admin dashboard > People
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => window.shpcGo && shpcGo('shp:admin')"); page.wait_for_timeout(3000)
+    page.evaluate("() => { const a = document.querySelector('.pz-ac'); if (a) for (let i = 0; i < 3; i++) a.parentNode.appendChild(a.cloneNode(true)); document.querySelectorAll('.pz-ac')[1].classList.add('gq'); }")
+    b0 = page.evaluate(BG, '.pz-ac.gq'); xy = at('.pz-ac.gq .pz-ah')
+    if not xy: return 'Admin > People has no person rows'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+    m = page.evaluate(MOVE, '.pz-ac.gq')
+    if m: return 'hovering a person on Admin > People still moves or grows ' + m[0]
+    if page.evaluate(BG, '.pz-ac.gq') == b0: return 'hovering a person on Admin > People did not turn the row a lighter grey'
+    # Fast Pitch: FAQ blade, then the product section pill
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/faq'); page.wait_for_timeout(5000)
+    page.evaluate("() => { const q = [...document.querySelectorAll('.xf')].filter(e => e.getBoundingClientRect().width > 0)[1]; if (q) q.classList.add('gq'); }")
+    b0 = page.evaluate(BG, '.xf.gq'); xy = at('.xf.gq .xf-q')
+    if not xy: return 'Doorbell Camera Pro > FAQs has no blades'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+    m = page.evaluate(MOVE, '.xf.gq')
+    if m: return 'hovering an FAQ blade still moves or grows ' + m[0]
+    if page.evaluate(BG, '.xf.gq') == b0: return 'hovering an FAQ blade did not turn it a lighter grey'
+    page.mouse.move(700, 450, steps=3); page.wait_for_timeout(5500)
+    if not page.evaluate("() => document.querySelector('#barRight.pnav.idle')"): return 'the product section pill did not dim while idle (test setup)'
+    xy = at('#barRight.pnav .bbtn:not(.on)', 1); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    if float(page.evaluate("() => getComputedStyle(document.querySelector('#barRight')).opacity")) < 0.99: return 'the dimmed product section pill stays dimmed under the mouse'
+    m = page.evaluate(MOVE, '#barRight')
+    if m: return 'hovering a section of the product pill still grows it: ' + m[0]
+    if page.evaluate("() => { const b = [...document.querySelectorAll('#barRight.pnav .bbtn:not(.on)')].filter(e => e.getBoundingClientRect().width > 0)[1]; return getComputedStyle(b).backgroundColor; }") in ('rgba(0, 0, 0, 0)', 'transparent'):
+        return 'hovering a section of the product pill shows no lighter grey oval'
+    # Fast Pitch home: the category menu only greys the name and draws the green line under it
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(5000)
+    xy = page.evaluate("() => { const e = [...document.querySelectorAll('#bar.home #barRight .bbtn:not(.on)')].find(e => e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
+    if not xy: return 'Fast Pitch home has no category menu'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    m = page.evaluate(MOVE, '#barRight')
+    if m: return 'hovering a category on Fast Pitch home still grows it: ' + m[0]
+    c = page.evaluate("() => { const e = document.querySelector('.bbtn.gq'); return [getComputedStyle(e).color, getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('span'), '::after').opacity]; }")
+    if c[0] == xy[2] or c[1] not in ('rgba(0, 0, 0, 0)', 'transparent') or float(c[2]) < 0.9: return 'a hovered category should turn a lighter grey with the green line under it and no fill (%s)' % c
+    # the side bar: one effect per button (its tile and icon together), nothing inside it grows
+    for sel in ('.shpn-rail .shpn-ra:not(.shpn-ron)', '.shpn-rail .shpn-ra:not(.shpn-ron) .shpn-ri'):
+        xy = at(sel); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(450)
+        m = page.evaluate(MOVE, '.shpn-rail')
+        if m: return 'hovering a side bar button starts its own effect on ' + m[0]
+        page.mouse.move(700, 450, steps=2); page.wait_for_timeout(300)
+    # app-wide (Ethan 2026-12-17): no hover grows or moves anything outside Fast Recruit's home menu and section menu
+    for u in ('index.html?pick&art', 'pitch/index.html?art'):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        pts = page.evaluate("""() => [...document.querySelectorAll('button,a[href],[role=button],[data-go],[onclick],.ht')].filter(e => { const r = e.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (e.contains(h) || h.contains(e)); }).slice(0, 45).map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })""")
+        for x, y in pts:
+            page.mouse.move(x, y); page.wait_for_timeout(200)
+            m = [x for x in page.evaluate(MOVE2) if x]
+            if m: return 'on %s a hover still grows or moves %s' % (u.split('?')[0], m[0])
+    # the two Ethan kept (Dec 17 2026): the Dashboard's app tiles and Fast Pitch's product tiles grow as one piece
+    for u, sel in (('index.html?pick&art', '.cards > .card'), ('pitch/index.html?art', '#homeTrack .ht')):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(4500)
+        b = page.evaluate("(s) => { const e = [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+        if not b: return 'no %s to hover on %s' % (sel, u.split('?')[0])
+        page.mouse.move(b[0], b[1], steps=3); page.wait_for_timeout(400)
+        g = page.evaluate("(s) => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches(s) && a.effect.getKeyframes().some(k => k.scale && k.scale !== '1' && k.scale !== '1 1'))", sel)
+        if not g: return 'on %s the %s tile no longer grows as one piece' % (u.split('?')[0], sel)
+        page.mouse.move(5, 5); page.wait_for_timeout(300)
+    # Fast Recruit home menu: only the hovered name changes
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(5000)
+    SN = """() => [...document.querySelectorAll('.board [data-name="Landing menu"] .hot')].filter(e => e.getBoundingClientRect().width > 0).map(e => [...e.children].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))"""
+    s0 = page.evaluate(SN)
+    if len(s0) < 3: return 'Fast Recruit home has no page menu'
+    xy = at('.board [data-name="Landing menu"] .hot', 2)
+    for k in range(6): page.mouse.move(xy[0] + k * 9, xy[1] + (k % 2) * 5); page.wait_for_timeout(70)
+    page.wait_for_timeout(400); s1 = page.evaluate(SN)
+    for i, (a, c) in enumerate(zip(s0, s1)):
+        for j, (u, v) in enumerate(zip(a, c)):
+            if u != v and not (i == 2 and j == len(a) - 1): return 'hovering a page on Fast Recruit home moved %s of row %d (%s -> %s)' % ('its name' if j == len(a) - 1 else 'the dot', i + 1, u, v)
+    if s0[2][-1] == s1[2][-1]: return 'hovering a page on Fast Recruit home did not change its name at all'
+    # (Ethan's recording, Dec 17 2026: in Safari on a Mac a scaled or faded name gets a layer of its own, which shifted the whole list a
+    # pixel and cut off the name's last letter: the hovered name grows by its font size, and nothing in the menu animates scale,
+    # transform, translate or opacity)
+    lay = page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-name="Landing menu"]') && a.effect.getKeyframes().some(k => k.scale || k.transform || k.translate || k.opacity !== undefined)).map(a => a.effect.target.tagName + ' ' + Object.keys(a.effect.getKeyframes()[0]).join(','))""")
+    if lay: return 'hovering a page on Fast Recruit home animates %s, which makes Safari redraw the menu (it jumps a pixel, the last letter is cut off)' % lay[0]
+    # Fast Recruit section menu: a click grows the dot in place; header titles only tint
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    D = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width > 0).map(a => { const d = a.querySelector('span > span'), q = d.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width]; })"""
+    d0 = page.evaluate(D); xy = at('.board nav a[href^="#sec-"]', 3)
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(300); page.mouse.down(); page.wait_for_timeout(120)
+    d1 = page.evaluate(D); page.mouse.up()
+    off = max(abs(d1[3][0] - d0[3][0]), abs(d1[3][1] - d0[3][1]))
+    if off > 0.8: return 'pressing a section in the menu moved its dot %.1fpx off the line' % off
+    if d1[3][2] < d0[3][2] * 1.2: return 'pressing a section in the menu did not grow its dot'
+    page.wait_for_timeout(3500); page.mouse.move(700, 450, steps=2); page.wait_for_timeout(400)
+    ws = [d[2] for d in page.evaluate(D)]; cur = ws.index(max(ws))
+    xy = at('.board nav a[href^="#sec-"]', cur); page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    if page.evaluate("i => { const a = [...document.querySelectorAll('.board nav a[href^=\"#sec-\"]')].filter(a => a.getBoundingClientRect().width > 0)[i]; return document.getAnimations().some(x => x.effect && x.effect.target && a.contains(x.effect.target) && x.effect.getKeyframes().some(k => k.scale && k.scale !== '1')); }", cur):
+        return 'hovering the section you are already on still animates it'
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint'); page.wait_for_timeout(5000)
+    xy = page.evaluate("() => { const e = [...document.querySelectorAll('p.hot')].find(e => e.textContent.trim().startsWith('Experience') && e.getBoundingClientRect().width > 0); if (!e) return null; e.classList.add('gq'); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).color]; }")
+    if not xy: return 'no Experience header title'
+    page.mouse.move(xy[0], xy[1], steps=3); page.wait_for_timeout(500)
+    m = page.evaluate(MOVE, 'p.hot.gq')
+    if m: return 'hovering a header title still grows it'
+    if page.evaluate("() => getComputedStyle(document.querySelector('p.hot.gq')).color") == xy[2]: return 'hovering a header title does not tint it'
+    return None
+
+
+@guard('desktop')
+def keyboard_arrows_switch_products_and_escape_pinches_back(page):
+    """Ethan, Dec 17 2026: on a computer, Fast Pitch's Left / Right arrow keys go to the previous / next product in the All Products
+    card's order, and Escape does what a pinch in does on the iPad: it closes what is open first (All Products), then a product page
+    shrinks back to the app's home screen, and on the home screen the app shrinks into the Dashboard. Fast Recruit's Escape does the
+    same from a section to its Home, then to the Dashboard."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    gate = page.evaluate("() => localStorage.getItem('shp_gate')")   # (the Dashboard, signed out here, clears it: put it back for Fast Recruit)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    order = page.evaluate("() => [...document.querySelectorAll('#psheet .pi')].map(b => b.dataset.pk)")
+    if 'dbcp' not in order: return 'All Products has no Doorbell Camera Pro'
+    page.keyboard.press('ArrowRight'); page.wait_for_timeout(2200)
+    nxt = order[(order.index('dbcp') + 1) % len(order)]
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != nxt: return 'Right arrow on Doorbell Camera Pro did not open %s (on %s)' % (nxt, page.evaluate(W))
+    page.keyboard.press('ArrowLeft'); page.wait_for_timeout(2200)
+    if page.evaluate("() => window.fpHere && fpHere().split('/')[0]") != 'dbcp': return 'Left arrow did not go back to Doorbell Camera Pro (on %s)' % page.evaluate(W)
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    page.keyboard.press('Escape'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Escape did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Escape with All Products open left the product page too'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Escape on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Pitch home did not go on to the Dashboard'
+    page.evaluate("g => g && localStorage.setItem('shp_gate', g)", gate)
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint')
+    R = "() => { const s = window.FR && FR.snapshot(); return s ? s.page : ''; }"
+    try: page.wait_for_function("() => { const s = window.FR && FR.snapshot(); return s && s.boot === 'ready' && s.nav === 'idle' && s.page && s.page !== 'Home'; }", timeout=30000)
+    except Exception: pass
+    page.wait_for_timeout(800)
+    if page.evaluate(R) in ('Home', ''): return 'Fast Recruit did not open Why Vivint'
+    page.keyboard.press('Escape')
+    try: page.wait_for_function("() => window.FR && FR.snapshot().page === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(R) != 'Home': return 'Escape on a Fast Recruit section did not go back to its Home (on %s)' % page.evaluate(R)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Escape')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Escape on Fast Recruit Home did not go on to the Dashboard'
+    return None
+
+
+@guard('desktop')
+def control_b_hides_and_shows_the_side_bar(page):
+    """Ethan, Dec 18 2026: on a computer, Control+B hides or shows the side bar in every app, like its hide/show button. An open
+    menu closes first (a menu is never open without the bar beside it), a text field keeps Control+B, and a Tool's card (its own
+    frame) hands the key to the app around it. The side bar's hide/show button names the key when the mouse rests on it."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    ON = "() => document.documentElement.classList.contains('shpn-railon')"
+    for app in ('pitch/index.html?art', 'recruit/index.html?art', 'index.html?pick&art'):
+        page.goto(sweep.BASE + app); page.wait_for_timeout(4500)
+        if not page.evaluate(ON): return '%s: the side bar is not open to start with' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+        if page.evaluate(ON): return '%s: Control+B did not hide the side bar' % app
+        if page.evaluate("() => localStorage.getItem('shpc_rail')") != 'off': return '%s: Control+B did not save the bar as hidden' % app
+        page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+        if not page.evaluate(ON): return '%s: a second Control+B did not show the side bar again' % app
+    # an open menu closes with the bar
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(4500)
+    page.evaluate("() => document.querySelector('.shpn-rail .shpn-rmenu:not(.shpn-rmt), .shpn-rmn').click()"); page.wait_for_timeout(900)
+    if not page.evaluate("() => document.body.classList.contains('menu')"): return 'the Fast Pitch menu did not open from the side bar'
+    page.keyboard.press('Control+b'); page.wait_for_timeout(900)
+    if page.evaluate(ON): return 'Control+B with the menu open did not hide the side bar'
+    if page.evaluate("() => document.body.classList.contains('menu')"): return 'Control+B hid the side bar but left the menu open without it'
+    page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+    # a text field keeps its Control+B
+    page.evaluate("() => { const i = document.createElement('input'); i.id = 'kbq'; i.style.cssText = 'position:fixed;left:300px;top:300px;z-index:9999999'; document.body.appendChild(i); i.focus(); }")
+    page.keyboard.press('Control+b'); page.wait_for_timeout(600)
+    if not page.evaluate(ON): return 'Control+B in a text field hid the side bar'
+    page.evaluate("() => document.getElementById('kbq').remove()")
+    # the hover hint on the hide/show button
+    r = page.evaluate("() => { const b = document.querySelector('.shpn-rtg:not(.shpn-rbk)').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }")
+    page.mouse.move(r[0], r[1], steps=3); page.wait_for_timeout(400)
+    tip = page.evaluate("() => { const t = document.querySelector('.shpn-ktip'); return t && getComputedStyle(t).opacity === '1' ? t.textContent : ''; }")
+    if 'Hide side bar' not in tip or '\u2303B' not in tip: return 'the hide/show button does not name Control+B on hover (%r)' % tip
+    return None
+
+
+@guard('desktop')
+def recruit_section_previews_show_on_every_other_row(page):
+    """Ethan, Dec 18 2026: on a computer the screen previews beside Fast Recruit's section menu came only some of the time. The mouse
+    crossing a row's own name or dot (each a new pointerover) cancelled the picture's first short wait and nothing started it again,
+    so after a click (or on any first hover) many rows showed nothing. Every row but the section you are on shows its picture,
+    after a click and after a scroll too, and a scroll that hid it brings it back on the next mouse move."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#why-vivint')
+    try: page.wait_for_function("() => { const s = window.FR && FR.snapshot(); return s && s.boot === 'ready' && s.nav === 'idle' && s.page && s.page !== 'Home'; }", timeout=30000)
+    except Exception: return 'Fast Recruit did not open Why Vivint'
+    page.wait_for_timeout(1200)
+    ROWS = """() => [...document.querySelectorAll('.board nav a[href^="#sec-"]')].filter(a => a.getBoundingClientRect().width).map(a => a.getAttribute('href'))"""
+    AT = """h => { const a = [...document.querySelectorAll('.board nav a')].find(a => a.getAttribute('href') === h && a.getBoundingClientRect().width); const r = a.getBoundingClientRect(); return [r.left + 18, r.top + r.height / 2]; }"""
+    ON = "() => { const p = document.querySelector('.spk'); return !!p && p.classList.contains('on'); }"
+    rows = page.evaluate(ROWS)
+    if len(rows) < 6: return 'Why Vivint has %d section rows' % len(rows)
+    def sweep_rows(skip):
+        miss = []
+        for h in rows:
+            x, y = page.evaluate(AT, h); page.mouse.move(x, y, steps=6); page.wait_for_timeout(450)
+            if page.evaluate(ON) == (h == skip): miss.append(h[5:])
+        return miss
+    page.mouse.move(700, 450); page.wait_for_timeout(400)
+    for k in (2, 5):
+        x, y = page.evaluate(AT, rows[k]); page.mouse.move(x, y, steps=4); page.wait_for_timeout(300); page.mouse.click(x, y); page.wait_for_timeout(2500)
+        miss = sweep_rows(rows[k])
+        if miss: return 'after clicking %s the preview was wrong on: %s (only the section you are on gets none)' % (rows[k][5:], ', '.join(miss))
+    x, y = page.evaluate(AT, rows[3]); page.mouse.move(x, y, steps=4); page.wait_for_timeout(500)
+    page.mouse.wheel(0, 300); page.wait_for_timeout(1800)
+    x, y = page.evaluate(AT, rows[3]); page.mouse.move(x + 2, y + 1, steps=2); page.wait_for_timeout(450)
+    here = page.evaluate("""h => { const a = document.querySelector('.board nav a[href="' + h + '"]:hover'); if (!a) return null;
+      const dw = x => Math.max(0, ...[...x.querySelectorAll('*')].map(y => y.getBoundingClientRect()).filter(q => q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3).map(q => q.width));
+      return dw(a) > Math.min(...[...a.parentElement.children].filter(y => y !== a && y.tagName === 'A' && y.getBoundingClientRect().width).map(dw)) * 1.25; }""", rows[3])
+    if here is False and not page.evaluate(ON): return 'a scroll hid the preview and a mouse move on the row did not bring it back'
+    return None
+
+
+@guard('desktop')
+def delete_key_works_like_escape(page):
+    """Ethan, Dec 18 2026: in full screen on a Mac, Safari and Chrome take Escape to leave full screen and the page never hears it,
+    so pressing Escape "just shrinks the window". Delete is a second Escape: it closes All Products, then shrinks a product page
+    back to Fast Pitch's home screen, then shrinks the app into the Dashboard. Delete inside a text field still deletes text.
+    Dec 18: on the home screen it did nothing on a Mac: Safari has no TouchEvent and the pinch code returned before defining the
+    shrink it uses, so this runs as a Mac does (no TouchEvent)."""
+    page.add_init_script("try { delete window.TouchEvent; window.TouchEvent = undefined; } catch (e) {}")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp'); page.wait_for_timeout(5000)
+    W = "() => window.__fpWhere ? window.__fpWhere() : ''"
+    if page.evaluate(W) == 'Home': return 'Fast Pitch did not open Doorbell Camera Pro'
+    page.evaluate("() => document.getElementById('prodBtn').click()"); page.wait_for_timeout(700)
+    if not page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'All Products did not open'
+    page.keyboard.press('Backspace'); page.wait_for_timeout(700)
+    if page.evaluate("() => !!document.querySelector('#psheet.on')"): return 'Delete did not close the All Products card'
+    if page.evaluate(W) == 'Home': return 'Delete with All Products open left the product page too'
+    page.evaluate("""() => { const i = document.createElement('input'); i.id = 'shpDelT'; i.value = 'abc';
+      i.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.appendChild(i); i.focus(); }""")
+    page.keyboard.press('Backspace'); page.wait_for_timeout(500)
+    v = page.evaluate("() => document.getElementById('shpDelT').value")
+    page.evaluate("() => { const i = document.getElementById('shpDelT'); i.blur(); i.remove(); }")
+    if v != 'ab': return 'Delete in a text field did not delete a letter (it reads %r)' % v
+    if page.evaluate(W) == 'Home': return 'Delete in a text field left the product page'
+    page.keyboard.press('Backspace')
+    try: page.wait_for_function("() => window.__fpWhere && __fpWhere() === 'Home'", timeout=8000)
+    except Exception: pass
+    if page.evaluate(W) != 'Home': return 'Delete on a product page did not go back to the home screen (on %s)' % page.evaluate(W)
+    page.wait_for_timeout(1500)
+    page.keyboard.press('Backspace')
+    try: page.wait_for_url('**/index.html?pick*', timeout=15000)
+    except Exception: return 'Delete on Fast Pitch home did not go on to the Dashboard'
+    return None
+
+
 @guard('ipad ipad-portrait duo')
 def recruit_menu_jump_lands_on_the_section(page):
     """2026-12-12: with the side bar hidden, picking an Opportunity section from Fast Recruit's menu landed part-way into the
@@ -758,6 +1327,30 @@ def recruit_menu_jump_lands_on_the_section(page):
               return Math.round((s.getBoundingClientRect().top - e.getBoundingClientRect().top) / k); }""", sid)
             if isinstance(r, str): return r
             if abs(r) > 12: return '%s landed %dpx off its top (side bar %s)' % (name, r, 'shown' if rail == 'on' else 'hidden')
+    return None
+
+
+@guard('ipad duo')
+def side_bar_list_shows_half_of_the_next_button(page):
+    """2026-12-18: with more page buttons on the side bar than fit, the scrolling list showed only whole buttons, so the next one sat
+    hidden below it and the fade at its end had nothing to fade: nothing said there was more. Ethan asked for the next button to show
+    half way out of the list, fading out, above More. With every page on the bar, the list must be on and the first button below
+    its visible end must show 35-65% of itself; at the end of the list the last button shows whole and nothing peeks below."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(800)
+    page.evaluate("""() => { localStorage.setItem('shpc_rail', 'on');
+      localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: [] })); }""")
+    page.goto(sweep.BASE + 'pitch/index.html?art'); page.wait_for_timeout(3500)
+    r = page.evaluate("""() => { const sc = document.querySelector('.shpn-rail .shpn-rscr');
+      if (!sc || !document.documentElement.classList.contains('shpn-rlist')) return 'skip';
+      const peek = () => { const b = sc.getBoundingClientRect().bottom, it = [...sc.children].filter(e => e.getBoundingClientRect().height > 0);
+        const n = it.find(e => e.getBoundingClientRect().bottom > b + 1); if (!n) return null; const q = n.getBoundingClientRect();
+        return { k: n.getAttribute('data-ra'), f: (b - q.top) / q.height }; };
+      sc.scrollTop = 0; const a = peek(); sc.scrollTop = sc.scrollHeight; const z = peek(); sc.scrollTop = 0; return [a, z]; }""")
+    if r == 'skip': return 'every page on the bar did not turn on the scrolling list (the check could not run)'
+    a, z = r
+    if not a: return 'the side bar list shows no button peeking out below it, though more are below'
+    if not (0.35 <= a['f'] <= 0.65): return 'the button below the side bar list (%s) shows %d%% of itself, not about half' % (a['k'], round(a['f'] * 100))
+    if z: return 'at the end of the side bar list a button (%s) is still cut off below it' % z['k']
     return None
 
 
@@ -1134,6 +1727,26 @@ def full_screen_video_shows_only_its_x(page):
     return None
 
 
+@guard('ipad ipad-portrait')
+def dashboard_settings_and_notifications_hide_corner_buttons(page):
+    """2026-12-17: on the Dashboard with the side bar hidden, Settings left the show button and Back on its card's top-left corner
+    and the menu button on its bottom-left edge; Notifications left the menu button over its bottom-left tile. Like the Tools,
+    they must hide while Settings or Notifications is open (bar hidden only) and come back when it closes."""
+    NAV = """() => [...document.querySelectorAll('body > .shpn-rtg, body > .shpn-rmn')].filter(e => { const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05 && e.getBoundingClientRect().width > 0; }).map(e => e.className.split(' ').slice(0, 2).join('.'))"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    before = page.evaluate(NAV)
+    if not before: return 'no show / menu buttons on the Dashboard with the side bar hidden'
+    for name, go, close in (('Settings', 'shp:settings', '.sheet.on .x'), ('Notifications', 'shp:ann', '.annx.on .x')):
+        page.evaluate("g => shpcGo(g)", go); page.wait_for_timeout(1200)
+        left = page.evaluate(NAV)
+        if left: return name + ' (side bar hidden): ' + ', '.join(left) + ' still show on its corners'
+        page.evaluate("c => { const x = document.querySelector(c); if (x) x.click(); }", close); page.wait_for_timeout(900)
+        if sorted(page.evaluate(NAV)) != sorted(before): return 'the show / menu buttons did not come back after ' + name + ' closed'
+    return None
+
+
 @guard('ipad')
 def short_window_is_not_healed_on_every_return(page):
     """Ethan, Dec 11 2026 (after the first fix): Fast Pitch still jumped and resized on every return. iOS 26+ Home Screen apps on
@@ -1284,6 +1897,80 @@ def pinch_shows_the_real_dashboard_behind_soon(page):
 
 
 @guard('ipad ipad-portrait')
+def pinch_to_the_dashboard_never_blinks_black(page):
+    """Ethan, Dec 17 2026: "when I pinch to close out of Fast Pitch or Fast Recruit, the Dashboard blinks and stutters". The Dashboard
+    showing behind the shrinking app was thrown away a moment after letting go (the home-screen timer saw the app leaving), so the
+    screen went black until the real Dashboard loaded; and its top banner had moved on to a later announcement, so the picture
+    jumped back to the first on landing. After letting go, the Dashboard behind must stay on screen until the real one takes over,
+    and it must wait on the first banner. His screen recording the same evening: "there's 2 master nav bars and it makes it blink. I
+    want the master nav bar to stay stationary across all apps": the app's side bar faded out over the Dashboard copy's own (shrunk,
+    so offset) bar. The app's bar must stay solid through the pinch and the copy must draw none."""
+    for app, ready in (('pitch', "document.documentElement.classList.contains('booted')"), ('recruit', "document.documentElement.getAttribute('data-fr-boot') === 'ready'")):
+        page.goto(sweep.BASE + app + '/index.html?art' + ('#recruiting-home' if app == 'recruit' else ''), wait_until='commit', timeout=90000)
+        page.wait_for_function(ready, timeout=90000)
+        try: page.wait_for_function("() => { const p = document.querySelector('iframe.shpn-peek.ok'); return !!(p && p.contentDocument && p.contentDocument.querySelector('.hfeat .fs')); }", timeout=40000)
+        except Exception: return "%s: the Dashboard never loaded behind the home screen" % app
+        page.wait_for_timeout(600)
+        b = page.evaluate("""() => { const d = document.querySelector('iframe.shpn-peek').contentDocument, f = d.querySelector('.hfeat'), on = d.querySelector('.hfeat .fs.on');
+          return [f.classList.contains('paused'), on ? on.dataset.j : null]; }""")
+        if not b[0] or b[1] != '0': return "%s: the Dashboard behind the app does not wait on its first banner (paused %s, banner %s), so the picture changes on landing" % (app, b[0], b[1])
+        held = []; page.route('**/index.html?pick*', lambda r: held.append(r))   # (the real Dashboard takes its time, like on a slow connection)
+        page.evaluate("""() => { const W = innerWidth, H = innerHeight, t = document.getElementById('stage') || document.body;
+          const ev = (n, d) => { const e = new Event(n, { bubbles: true, cancelable: true }); e.touches = d ? [{ clientX: W / 2 - d, clientY: H / 2 }, { clientX: W / 2 + d, clientY: H / 2 }] : []; t.dispatchEvent(e); };
+          window.__gEnd = () => ev('touchend', 0); ev('touchstart', 200); for (let d = 190; d >= 90; d -= 20) ev('touchmove', d); }""")
+        page.wait_for_timeout(250)
+        bars = page.evaluate("""() => { const o = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).opacity : '1'; }, d = document.querySelector('iframe.shpn-peek').contentDocument;
+          return [o('.shpn-rail'), o('.shpn-rtg'), [...d.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-rmn')].filter(e => getComputedStyle(e).visibility !== 'hidden').length]; }""")
+        page.evaluate("() => __gEnd()")
+        if bars[0] != '1' or bars[1] != '1': page.unroute('**/index.html?pick*'); return "%s: the side bar fades during the pinch (opacity %s / %s): it must stay solid and still" % (app, bars[0], bars[1])
+        if bars[2]: page.unroute('**/index.html?pick*'); return "%s: the Dashboard behind the app draws its own side bar (%d pieces): two bars show through each other" % (app, bars[2])
+        if not page.evaluate("() => document.documentElement.classList.contains('shpn-going')"): page.unroute('**/index.html?pick*'); return "%s: a pinch in on the home screen did not start the way back to the Dashboard" % app
+        page.wait_for_timeout(1100)
+        r = page.evaluate("() => { const p = document.querySelector('iframe.shpn-peek'); return p ? getComputedStyle(p).visibility + '/' + p.classList.contains('ok') : 'gone'; }")
+        card = page.evaluate("() => { const s = document.getElementById('stage'); return s ? +getComputedStyle(s).opacity : 0; }")
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the real Dashboard without ?art would sign this test out)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute('**/index.html?pick*')
+        if r != 'visible/true': return "%s: after letting go of the pinch the Dashboard behind the app is %s while the real one loads: the screen blinks black" % (app, r)
+        if card > .05: return "%s: after letting go of the pinch the shrunken app card stays on the Dashboard (opacity %s) and then vanishes at once: it must fade away into it" % (app, card)
+    return None
+
+
+
+@guard('ipad ipad-portrait')
+def side_bar_stays_solid_when_an_app_opens_from_the_dashboard(page):
+    """Ethan, Dec 17 2026: "when you open Fast Pitch and Fast Recruit from Dashboard, the master nav bar fades away and comes back. I
+    want it to stay stationary on the screen". A tap on a Dashboard app tile faded the whole page out, side bar included, before the
+    app loaded. Only the page under the bar may fade: the bar stays solid, with the app's button lit, until the app takes over.
+    The same evening: "the counter stays on page when I go from fast pitch or fast recruit to dashboard, but fades and reappears when
+    I go from dashboard to one of the apps": the small Door counter stays solid too, and its note for the app's first frame is written."""
+    for app in ('pitch', 'recruit'):
+        page.goto(sweep.BASE + 'index.html?pick&art', wait_until='load'); page.wait_for_timeout(3000)
+        if not page.evaluate("() => !!document.querySelector('body > .shpn-rail')"): return 'the Dashboard has no side bar on this iPad'
+        page.evaluate("() => { localStorage.removeItem('shpc_dpill'); sessionStorage.removeItem('shpc_dpillc'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1500)   # (the small Door counter tile is out)
+        if not page.evaluate("() => { const p = document.querySelector('.shpn-dpill'); return !!(p && p.classList.contains('in')); }"): return 'no small Door counter tile on the Dashboard'
+        held = []; pat = '**/' + app + '/index.html*'; page.route(pat, lambda r: held.append(r))
+        page.evaluate("a => document.querySelector('.card[data-app=\"' + a + '\"]').click()", app)
+        page.wait_for_timeout(900)
+        r = page.evaluate("""a => { const o = s => { let e = document.querySelector(s), v = 1; for (; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); v *= +c.opacity; if (c.visibility === 'hidden') v = 0; } return +v.toFixed(2); };
+          const m = document.querySelector('main.app'), b = document.querySelector('.shpn-rail [data-ra="' + a + '"]');
+          return [o('body > .shpn-rail'), o('body > .shpn-rtg'), o('body > .shpn-rmn'), m ? (m.style.opacity === '0' || document.body.style.opacity === '0' ? 0 : 1) : -1,   /* (asked to fade: a slow machine can freeze the page mid-fade once the app starts loading) */ !!(b && b.classList.contains('shpn-ron')), o('.shpn-dpill'), !!sessionStorage.getItem('shpc_dpillc')]; }""", app)
+        page.evaluate("() => localStorage.removeItem('shpc_dpill')")
+        for h in held:
+            try: h.fulfill(status=200, content_type='text/html', body='<!doctype html><title>.</title>')   # (the app itself is not what this checks)
+            except Exception: pass
+        page.wait_for_timeout(400); page.unroute(pat)
+        if not held: return 'a tap on the %s tile did not open the app' % app
+        if r[0] != 1 or r[1] != 1 or r[2] != 1: return 'opening %s from the Dashboard fades the side bar (bar %s, hide button %s, menu button %s): it must stay solid' % (app, r[0], r[1], r[2])
+        if r[3] > .05: return 'opening %s from the Dashboard no longer fades the page under the side bar (%s)' % (app, r[3])
+        if not r[4]: return "opening %s from the Dashboard does not light the app's side bar button before it loads" % app
+        if r[5] != 1: return 'opening %s from the Dashboard fades the small Door counter (%s): it must stay on screen like the side bar' % (app, r[5])
+        if not r[6]: return 'opening %s from the Dashboard leaves no note of the small Door counter for the app to draw from its first frame' % app
+    return None
+
+
+@guard('ipad ipad-portrait')
 def ipad_app_sizes_from_the_settled_window(page):
     """Ethan, Dec 13 2026: "how can we get this fixed permanently?" Safari's own screen units (100vh / 100dvh / 100svh) can hold an
     old size for a moment after a return or iPadOS's snapshot turn (PR 180: the upright 1344 on a sideways screen). On an iPad Home
@@ -1379,6 +2066,31 @@ def every_menu_ends_with_the_app_version(page):
           return null; }""", want)
         if st: return name + ': ' + st
     return None
+
+
+@guard('ipad ipad-portrait iphone')
+def dashboard_menu_lists_only_what_the_bar_lacks(page):
+    """2026-12-18 (Ethan): the Dashboard menu repeated the apps the side bar already shows. Wherever the bar shows with the menu (iPads,
+    the upright iPhone) the menu lists only the apps and Tools that are off the bar; search is a field at the top; Settings sits on the
+    bottom line with no title over it. The menu button with the bar hidden brings the bar out with the menu (nav/shpnav.js shpFill)."""
+    page.goto(sweep.BASE + 'index.html?pick&art', wait_until='domcontentloaded'); page.wait_for_timeout(2500)
+    page.evaluate("() => { localStorage.setItem('shpc_order', JSON.stringify({ rail: ['pitch', 'recruit', 'pulse', 'book', 'con', 'cal', 'forum', 'doors'], railoff: ['book', 'cal'] })); localStorage.setItem('shpc_rail', 'off'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art&m=1', wait_until='domcontentloaded'); page.wait_for_timeout(6000)
+    page.evaluate("() => { document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); SHPNav.open(); }"); page.wait_for_timeout(1300)
+    st = page.evaluate("""() => { const c = document.querySelector('.shpn-dw.on .shpn-card'); if (!c) return 'the menu did not open';
+      const H = document.documentElement, bar = H.classList.contains('shpn-hasrail') || matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches;
+      if (H.classList.contains('shpn-hasrail') && !H.classList.contains('shpn-railon')) return 'the menu opened without the side bar';
+      const first = c.querySelector('.shpn-mbody > *'); if (!first || !first.classList.contains('shpn-sb')) return 'search is not the field at the top of the menu';
+      const apps = [...c.querySelectorAll('.shpn-ap span')].map(e => e.textContent), tools = [...c.querySelectorAll('.shpn-g .shpn-t span')].map(e => e.textContent);
+      const wa = bar ? ['Conveyour'] : ['Fast Pitch', 'Fast Recruit', 'Pulse', 'Conveyour'], wt = bar ? ['Calendar'] : ['Calendar', 'Contacts', 'Forum', 'Door counter'];
+      if (apps.join() !== wa.join()) return 'menu apps ' + apps.join(', ') + ', wanted ' + wa.join(', ');
+      if (tools.join() !== wt.join()) return 'menu Tools ' + tools.join(', ') + ', wanted ' + wt.join(', ');
+      const set = c.querySelector('.shpn-ft .shpn-set'); if (!set) return 'Settings is not on the bottom line';
+      const lb = [...c.querySelectorAll('.shpn-lb')].map(e => e.textContent); if (lb.some(t => /settings/i.test(t))) return 'Settings still has a title';
+      if ([...c.querySelectorAll('.shpn-t, .shpn-s')].some(e => /Search|Settings/.test(e.textContent))) return 'Search or Settings is still a tile';
+      return null; }""")
+    page.evaluate("() => localStorage.removeItem('shpc_order')")
+    return st
 
 
 @guard('ipad iphone')
@@ -1573,6 +2285,23 @@ def _compat_check(page):
         return null; }""")
 
 
+@guard('ipad')
+def gives_back_picture_ends_above_the_vivint_wordmark(page):
+    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back on a landscape iPad with the side bar hidden stretched its picture
+    (cream panel + white "at a glance" card) to the bottom edge, so the white Vivint wordmark sat on the cream panel against the card's
+    bottom edge, nearly invisible. The picture must keep its 1376x964 shape and end above the wordmark (side bar hidden)."""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
+    _pitch_via_home(page, 'gives')
+    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+    return page.evaluate(r"""() => { const pg = document.getElementById('p-gives'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Gives Back picture';
+        const r = im.getBoundingClientRect();
+        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Gives Back picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
+        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
+        if (!lr || !lr.width) return 'no Vivint wordmark beside the menu button';
+        if (lr.right > r.left && lr.left < r.right && lr.top < r.bottom - 1) return 'the Vivint wordmark sits on the Gives Back picture (wordmark top ' + Math.round(lr.top) + ', picture bottom ' + Math.round(r.bottom) + ')';
+        return null; }""")
+
+
 @guard('ipad ipad-portrait')
 def comparison_and_agreement_end_above_the_footer_row(page):
     """2026-12-16 (design sweep): with the side bar hidden, Fast Pitch > Comparison on an upright iPad ran its last row (App rating)
@@ -1619,6 +2348,22 @@ def phone_sideways_footer_has_a_soft_floor(page):
             return null; }""")
         if r: return where + ': ' + r
     return None
+
+
+@guard('iphone-landscape')
+def phone_sideways_buyouts_fit_above_the_footer(page):
+    """2026-12-17 (design sweep): on an iPhone held sideways, Fast Pitch > Buyouts' step 3 ("Receive a Visa gift card...") sat
+    under the menu + logo pill and the $1,000 gift card ran into the footer with the $ pill on it. All three steps and the card
+    must end above the top of every footer button (lp/lp.css)."""
+    pitch(page, 'buyouts', 5000)
+    return page.evaluate("""() => { if (!document.querySelector('#stage.lps')) return 'not the phone-landscape sales layout';
+        const R = e => e.getBoundingClientRect(), bar = document.getElementById('bar');
+        const btns = [...bar.querySelectorAll('button')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0);
+        const pill = getComputedStyle(bar, '::before'), k = R(bar).height / bar.offsetHeight;
+        let hi = Math.min(...btns.map(e => R(e).top)); if (pill.content !== 'none') hi = Math.min(hi, R(bar).bottom - (6 + parseFloat(pill.height)) * k);
+        for (const [s, n] of [['#p-buyouts .step:nth-child(3) p', 'step 3'], ['#p-buyouts .gcard', 'the gift card']]) { const e = document.querySelector(s); if (!e) return 'no ' + n;
+          if (R(e).bottom > hi - 2) return n + ' ends at ' + Math.round(R(e).bottom) + ' px, under the footer row (' + Math.round(hi) + ' px)'; }
+        return null; }""")
 
 
 @guard('iphone')
@@ -1709,19 +2454,102 @@ def calendar_event_chips_fade_where_they_have_more(page):
     return None
 
 
+@guard('ipad iphone duo-up')
+def sign_in_is_vivint_email_and_a_code_no_passwords(page):
+    """Ethan, Dec 17 2026: people typed any made-up @vivint.com address with a password and got in, and the reset link "just signed
+    me in". His rule: no passwords at all. Signing in and creating an account are the Vivint email plus a 6-digit code sent to that
+    inbox (Supabase /otp, then /verify); sign-in never makes an account; nothing asks for, changes or resets a password; the
+    sign-in email cannot be changed in Account settings (a code to that inbox is the whole sign-in)."""
+    import json, base64
+    me = '11111111-1111-4111-8111-111111111111'
+    jwt = 'x.' + base64.urlsafe_b64encode(json.dumps({'sub': me}).encode()).decode().rstrip('=') + '.y'
+    seen = []
+    def fake(r):
+        u = r.request.url; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        body = r.request.post_data or ''
+        if '/auth/v1/' in u: seen.append((u.split('/auth/v1/')[1].split('?')[0], body))
+        if '/auth/v1/otp' in u and 'nobody@' in body:
+            return r.fulfill(status=422, headers=hd, content_type='application/json', body='{"code":422,"error_code":"otp_disabled","msg":"Signups not allowed for otp"}')
+        if '/auth/v1/token' in u and renew[0] != 200:
+            return r.fulfill(status=renew[0], headers=hd, content_type='application/json', body='{"code":%d,"error_code":"refresh_token_not_found","msg":"Invalid Refresh Token: Refresh Token Not Found"}' % renew[0])
+        if '/auth/v1/verify' in u or '/auth/v1/token' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps({'access_token': jwt, 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': me}}))
+        if '/auth/v1/' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body='{}')
+        if '/rest/v1/profiles' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': me, 'name': 'Test Rep', 'email': 't@vivint.com', 'division': 'evolution', 'role': 'rep', 'badge': 'A12345',
+                'disabled': False, 'apps': {}, 'watch': [], 'avatar_v': None, 'phone': '8015550123'}]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    renew = [200]
+    F = 'form.pz-f[data-mode]'
+    mode = "() => { const f = document.querySelector('.pz-in.on form.pz-f[data-mode]'); return f && f.offsetWidth ? f.dataset.mode : null; }"
+    pw = "() => [...document.querySelectorAll('input[type=password], [data-v=forgot], [data-r=pw]')].filter(e => e.offsetWidth).length"
+    page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(500)
+    page.evaluate("() => localStorage.clear()")
+    page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(3500)
+    if page.evaluate(mode) != 'in': return 'no sign-in screen when signed out'
+    if page.evaluate(pw): return 'the sign-in screen still asks for a password or offers Forgot password'
+    # an email with no account: on to Create an account, never a new account by itself
+    page.fill(F + ' [name=email]', 'nobody@vivint.com'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    if not any(a == 'otp' and '"create_user":false' in b.replace(' ', '') for a, b in seen): return 'sign-in did not ask the server for a code with create_user false'
+    if page.evaluate(mode) != 'up': return 'an email with no account does not lead to Create an account (it shows %s)' % page.evaluate(mode)
+    if page.evaluate(pw): return 'Create an account still asks for a password'
+    # create an account: the form, then the code
+    del seen[:]
+    page.fill(F + ' [name=first]', 'Test'); page.fill(F + ' [name=last]', 'Rep'); page.fill(F + ' [name=email]', 't@vivint.com'); page.fill(F + ' [name=phone]', '8015550123')
+    page.fill(F + ' [name=badge]', 'A12345'); page.click(F + ' [data-div]'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    up = [b.replace(' ', '') for a, b in seen if a == 'otp']
+    if not up or '"create_user":true' not in up[0] or 'TestRep' not in up[0] or 'password' in up[0]: return 'Create an account did not ask for a code for a new account with the profile fields (%s)' % (up[:1] or page.evaluate("() => (document.querySelector('.pz-err.on') || {}).textContent"))
+    if page.evaluate(mode) != 'code': return 'Create an account does not go on to the code screen'
+    # sign in: the email, then the code signs you in
+    page.click(F + ' [data-v=in]'); page.wait_for_timeout(400); del seen[:]
+    page.fill(F + ' [name=email]', 't@vivint.com'); page.click(F + ' .pz-go2'); page.wait_for_timeout(1500)
+    if page.evaluate(mode) != 'code': return 'the email does not lead to the code screen (it shows %s)' % page.evaluate(mode)
+    if any(a in ('token', 'signup', 'recover') for a, b in seen): return 'signing in still uses a password call: %s' % [a for a, b in seen]
+    box = page.evaluate("() => { const i = document.querySelector('.pz-in.on [name=code]').getBoundingClientRect(); return [i.left, i.right, i.top, i.bottom, innerWidth, innerHeight]; }")
+    if box[0] < 0 or box[1] > box[4] + 1 or box[2] < 0 or box[3] > box[5]: return 'the code box is off the screen: %s' % box
+    page.fill(F + ' [name=code]', '123456'); page.wait_for_timeout(3500)
+    if not any(a == 'verify' and '123456' in b and '"email"' in b for a, b in seen): return 'the 6-digit code was not checked with the server'
+    if page.evaluate(mode): return 'a good code does not sign you in (still on the %s screen)' % page.evaluate(mode)
+    # crash #126 (Dec 18 2026): the code screen handed the Dashboard the server's raw profile row instead of the signed-in person, so
+    # the Dashboard stopped on 'ME.access.apps' right after a good code. Signed in means the Dashboard finished starting (it notes who you are)
+    if (page.evaluate("() => { try { return JSON.parse(localStorage.getItem('shpc_me')).id; } catch (e) { return null; } }") != me):
+        return 'after a good code the Dashboard did not finish starting (crash #126: ME.access.apps)'
+    # signed in: Account settings has no password and no email change
+    page.evaluate("() => { const b = document.querySelector('.pz-sh .x, .a2-x'); }")
+    page.goto(sweep.BASE + 'index.html?pick#account'); page.wait_for_timeout(5000)
+    rows = page.evaluate("() => [...document.querySelectorAll('.pz-acct .pz-arow')].map(r => r.dataset.r)")
+    if not rows: return 'Account settings did not open'
+    if 'pw' in rows or page.evaluate("() => document.querySelectorAll('.pz-acct input[type=password], .pz-acct [name=email]').length"): return 'Account settings still has a password or an email change (%s)' % rows
+    # the sign-in runs out (supabase/session-rules.sql): only the server ending it signs the device out, never a server having a bad minute
+    old = "() => { const s = JSON.parse(localStorage.getItem('shpd_sb')); s.exp = Date.now() - 1000; localStorage.setItem('shpd_sb', JSON.stringify(s)); }"
+    renew[0] = 503; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
+    if page.evaluate(mode) or not page.evaluate("() => !!localStorage.getItem('shpd_sb')"): return 'a server error while renewing the sign-in signed the person out (they would need a new emailed code)'
+    renew[0] = 400; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
+    if page.evaluate(mode) != 'in': return 'a sign-in the server ended still opens the app (it shows %s)' % (page.evaluate(mode) or 'the Dashboard')
+    return None
+
+
 @guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
     announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
-    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos."""
+    stay on the device, the list is asked for once per page load, and sw.js keeps ann-files photos.
+    Dec 18 2026: still over, now from the list itself (every page and Tool card downloaded all 491 people, ~3,900 times a day). The list
+    and the permission rules are kept on the device (SB.sync) and the next page load asks only for rows changed since (updated_at=gt.)."""
     import json
     sw = (sweep.ROOT / 'sw.js').read_text()
     if 'ann-files' not in sw or 'annPhoto' not in sw: return 'sw.js no longer keeps announcement photos (ann-files) on the device'
     me, ot, ph = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'data:image/jpeg;base64,' + 'A' * 4000
     log = []
-    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123'}
+    def row(i, n): return {'id': i, 'name': n, 'division': 'evolution', 'role': 'rep', 'disabled': False, 'last_seen': None, 'created_at': None, 'reports_to': None, 'avatar_v': 'abc123abc123', 'updated_at': '2026-12-18T02:00:00+00:00'}
     def fake(r):
-        u = r.request.url; log.append(u); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        u = r.request.url; log.append(u if r.request.method != 'HEAD' else 'HEAD ' + u.replace('/rest/v1/', '/')); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
+        # (like PostgREST: a count covers only the rows a filter keeps; a HEAD with no filter gives the whole count)
+        if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), body='')
+        if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/0'}), content_type='application/json', body='[]')
+        if '/rest/v1/perm_rules' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'feature': 'x', 'scope': 'role:rep', 'allowed': True, 'updated_at': '2026-12-18T02:00:00+00:00', 'updated_by': None}]))
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
         if '/rest/v1/profiles' in u:
             if 'select=*' in u: return r.fulfill(status=400, headers=hd, content_type='application/json', body='{"message":"the list asked for every column (photos too)"}')
@@ -1741,6 +2569,8 @@ def profile_photos_download_only_once(page):
         if not av or min(av) < 4000: return 'profile photos missing after load %d (%s)' % (i, av)
         if lists > 1: return 'the people list was downloaded %d times in one page load' % lists
         if i == 2 and photos: return 'profile photos were downloaded again although they had not changed'
+        whole = [u for u in log if ('/rest/v1/people?' in u or '/rest/v1/perm_rules?' in u) and 'updated_at=gt.' not in u]
+        if i == 2 and whole: return 'the next page load downloaded a whole list again instead of only what changed: %s' % whole[0].split('/rest/v1/')[1][:60]
     return None
 
 
@@ -1842,6 +2672,103 @@ def tools_follow_permissions(page):
     return None
 
 
+@guard('ipad iphone')
+def people_apps_switches_match_their_permissions(page):
+    """2026-12-17, Ethan: "the new permissions under people dont sync up with the general app permissions for that person". An open
+    card in Admin > People has Apps / Tools switches and, below, a Permissions list with the same apps and Tools. The top ones showed
+    only the person's own switch, so an app that was off for their rank, or turned off for them in Permissions, still showed on. Both
+    must show what the person really gets (SHPData.permEff) after every tap on either one, and so must the closed card's count."""
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpd_users', JSON.stringify({ t1: { id: 't1', email: 'pat@example.com', name: 'Pat Sample', phone: '', badge: '', division: 'puma', role: 'rep',"
+                  " apps: { home: true, pitch: true, recruit: true, pulse: true, book: true, cal: true, calls: true, forum: true, doors: true }, disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null } }));"
+                  " localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    page.evaluate("async () => { await SHPData.setPerm('pulse', 'role:rep', false); document.querySelectorAll('.pz-sh.on').forEach(e => e.remove()); shpcGo('shp:admin'); }"); page.wait_for_timeout(1800)
+    C = '.pz-ac[data-u="t1"] '
+    if not page.locator(C + '.pz-ah').count(): return 'the sample rep is not on Admin > People'
+    page.evaluate("(C) => document.querySelector(C + '.pz-ah').click()", C); page.wait_for_timeout(400)
+    page.evaluate("(C) => document.querySelector(C + '[data-ppd]').click()", C); page.wait_for_timeout(500)
+    read = ("async (C) => { const c = document.querySelector(C), on = s => { const e = c.querySelector(s); return e ? e.getAttribute('aria-checked') === 'true' : null; },"
+            " p = (await SHPData.allPeople()).find(x => x.id === 't1'), n = c.querySelector('.pz-apn').textContent;"
+            " return { pulse: [on('[data-app=\"pulse\"]'), on('[data-pk=\"pulse\"]'), SHPData.permEff(p, 'pulse')], forum: [on('[data-app=\"forum\"]'), on('[data-pk=\"forum\"]'), SHPData.permEff(p, 'forum')], n: n }; }")
+    def check(step, pulse, forum):
+        page.wait_for_timeout(900); r = page.evaluate(read, C)
+        for k, want in (('pulse', pulse), ('forum', forum)):
+            if r[k] != [want, want, want]: return '%s: %s shows Apps/Tools %s, Permissions %s, and the person gets %s (all three should be %s)' % (step, k, r[k][0], r[k][1], r[k][2], want)
+        return None
+    tap = lambda sel: page.evaluate("(s) => document.querySelector(s).click()", C + sel)
+    try:
+        e = check('Pulse off for Reps', False, True)
+        if e: return e
+        if '4/5' not in page.evaluate(read, C)['n']: return 'the closed card does not count Pulse as off for a Rep whose rank has it off'
+        for step, sel, pulse, forum in (('Apps switch turned Pulse on', '[data-app="pulse"]', True, True), ('Permissions turned Pulse off', '[data-pk="pulse"]', False, True),
+                                        ('Permissions turned Pulse on', '[data-pk="pulse"]', True, True), ('Apps switch turned Pulse off', '[data-app="pulse"]', False, True),
+                                        ('Permissions turned Forum off', '[data-pk="forum"]', False, False), ('Tools switch turned Forum on', '[data-app="forum"]', False, True),
+                                        ('Tools switch turned Forum off', '[data-app="forum"]', False, False), ('Permissions turned Forum on', '[data-pk="forum"]', False, True)):
+            tap(sel); e = check(step, pulse, forum)
+            if e: return e
+    finally:
+        page.evaluate("async () => { for (const k of ['pulse', 'forum']) { await SHPData.setPerm(k, 'role:rep', null); await SHPData.setPerm(k, 'user:t1', null); } }")
+    return None
+
+
+@guard('ipad')
+def permission_switches_sync_and_work(page):
+    """2026-12-17, Ethan: "turning on 'all coming soon sections' also doesn't turn on the individual coming soon sections and vice versa.
+    scan through all permissions and make sure they're all there, they all sync with the other relevant permissions, and test that
+    they all work", plus three Feedback switches (General feedback / Page comments / Send to Claude, the last owners only to start).
+    - the coming-soon list in shp-data.js (SOON) is recruit/proto.json's `ph` sections, and every one is on the Permissions grid;
+    - All coming-soon sections sets every section for a rank, a section alone shows a dash on it, and all sections the same moves it;
+    - every switch (features, Fast Pitch pages, Fast Recruit sections) turned off for Reps is off for a Rep, and on again after;
+      everything inside a switched-off app or Tool is off with it;
+    - General feedback off for Reps: the Dashboard's Feedback bar is gone and the form does not open."""
+    page.goto(sweep.BASE + 'recruit/proto.json')
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('shpc_pushask', '1'); localStorage.setItem('shpc_a2hs', '1'); localStorage.setItem('shpc_betaok', 'art-owner'); }")
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+    r = page.evaluate("""async () => {
+      const D = SHPData, P = await (await fetch('recruit/proto.json')).json(), bad = [], ph = [], pages = [];
+      if (!D.SOON || !D.soonAll || !D.permParent) return ['the coming-soon switches do not follow each other (no SHPData.SOON)'];
+      Object.values(P.boards).forEach(b => { const S = (b.sections || []).filter(x => x.sid); S.forEach(x => { if (x.ph) ph.push(D.pageKey('recruit', x.sid)); }); if (S.length > 1) S.slice(1).forEach(x => pages.push(D.pageKey('recruit', x.sid))); });
+      if (JSON.stringify(ph.slice().sort()) !== JSON.stringify(D.SOON.slice().sort())) bad.push('SOON in shp-data.js is not the coming-soon sections in recruit/proto.json: ' + ph.join(' '));
+      ph.forEach(k => { if (pages.indexOf(k) < 0) bad.push(k + ' is coming soon but has no row on the Permissions grid'); });
+      ['fb', 'comments', 'editmode', 'home'].forEach(k => { if (!D.FEATS.some(f => f.k === k)) bad.push('no ' + k + ' switch'); });
+      if (D.permOn({}, 'editmode', 'role:admin')) bad.push('Send to Claude starts on for the Admins column (owners only to start)');
+      if (!D.permOn({}, 'fb', 'role:rep')) bad.push('General feedback starts off for Reps');
+      const kids = sc => D.SOON.map(k => +D.permOn(D.permRules(), k, sc)).join(''), sc = 'role:manager', all = n => String(n).repeat(D.SOON.length);
+      const want = (step, a, k) => { if (D.soonAll(sc) !== a || kids(sc) !== k) bad.push(step + ': All coming-soon sections is ' + D.soonAll(sc) + ' and the sections are ' + kids(sc) + ' (should be ' + a + ' and ' + k + ')'); };
+      want('to start', false, all(0));
+      await D.setPerm('frsoon', sc, true); want('All coming-soon sections turned on', true, all(1));
+      await D.setPerm(D.SOON[0], sc, false); want('one section turned off', 'some', '0' + all(1).slice(1));
+      await D.setPerm('frsoon', sc, true); want('All turned on again', true, all(1));
+      for (const k of D.SOON) await D.setPerm(k, sc, false); want('every section turned off one by one', false, all(0));
+      if (Object.keys(D.permRules()).length) bad.push('rules left behind after the sections went back to where they started: ' + Object.keys(D.permRules()).join(' '));
+      const gate = () => { D.viewAs('rep'); const g = JSON.parse(localStorage.shp_gate).apps; D.viewAs('owner'); return g; };
+      await D.setPerm(D.SOON[1], 'role:rep', true); let g = gate();
+      if (g[D.SOON[1]] !== true || g[D.SOON[0]] !== false || g.frsoon !== false) bad.push('one coming-soon section on for Reps: a Rep gets ' + JSON.stringify([g[D.SOON[1]], g[D.SOON[0]], g.frsoon]) + ' (should be true, false, false)');
+      await D.setPerm(D.SOON[1], 'role:rep', null);
+      const keys = D.FEATS.map(f => f.k).concat(D.FP_PAGES.map(x => D.pageKey('pitch', x[0])), pages), inside = k => D.FEATS.map(f => f.k).concat(D.SOON).filter(x => D.permParent(x) === k);
+      for (const k of keys) {
+        await D.setPerm(k, 'role:rep', false); g = gate(); if (g[k] !== false) bad.push(k + ' off for Reps is still on for a Rep');
+        inside(k).forEach(c => { if (g[c] !== false) bad.push(c + ' is still on for a Rep with ' + k + ' off'); });
+        await D.setPerm(k, 'role:rep', true); g = gate(); const p = D.permParent(k);
+        if (g[k] === false && !(p && g[p] === false)) bad.push(k + ' on for Reps is still off for a Rep');
+        await D.setPerm(k, 'role:rep', null); if (k === 'frsoon') for (const c of D.SOON) await D.setPerm(c, 'role:rep', null);
+      }
+      if (Object.keys(D.permRules()).length) bad.push('rules left behind: ' + Object.keys(D.permRules()).join(' '));
+      return bad; }""")
+    if r: return '; '.join(r[:4])
+    try:
+        page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', false); SHPData.viewAs('rep'); }")
+        page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(4500)
+        left = page.evaluate("async () => { const v = s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length); const bar = v('.fbar'); if (window.shpcFeedback) shpcFeedback(); await new Promise(r => setTimeout(r, 800)); return [bar, v('.pz-fbf')]; }")
+    finally:
+        page.evaluate("async () => { SHPData.viewAs('owner'); }"); page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(2500)
+        page.evaluate("async () => { await SHPData.setPerm('fb', 'role:rep', null); }")
+    if left[0]: return 'General feedback is off for Reps but the Dashboard still shows the Feedback bar to a Rep'
+    if left[1]: return 'General feedback is off for Reps but the Feedback form still opened for a Rep'
+    return None
+
+
 @guard('ipad ipad-portrait')
 def dashboard_button_closes_resources(page):
     """2026-12-12: with Resources open on the Dashboard, the side bar's Dashboard button did nothing; Ethan wants it to take him back to
@@ -1898,6 +2825,28 @@ def awards_list_fades_out_above_all_products(page):
       const fromBottom = (b.bottom - (p.top + p.height / 2)) / k;
       return fromBottom > 50 ? 'the fade does not reach the pill: its centre sits ' + Math.round(fromBottom) + 'px above the list foot, past the clear part (50px)' : null; }""")
     return r
+
+
+@guard('ipad iphone')
+def reviews_and_patents_rows_fade_at_the_edge(page):
+    """2026-12-17 design sweep: Fast Pitch's Reviews card row ended in a hard cut at the screen's right edge (the last card's words cut
+    mid-word, "B…", "P…") and the Patents card rows were hard-cut at both edges (worst on iPhone). Both now fade softly where more cards
+    continue: Reviews only at an end with more to scroll (--rvL/--rvR), Patents (#prows) on both sides (pitch/index.html)."""
+    pitch(page, 'reviews', 3000)
+    r = page.evaluate("""() => { const t = document.getElementById('rtrack'); if (!t || !t.offsetWidth) return 'no Reviews row';
+      const cs = getComputedStyle(t), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Reviews row has no edge fade: the last card is hard-cut at the screen edge';
+      if (t.scrollWidth - t.clientWidth > 4 && !(parseFloat(t.style.getPropertyValue('--rvR')) > 0)) return 'the Reviews row does not fade on the right while more cards continue';
+      if (t.scrollLeft < 2 && parseFloat(t.style.getPropertyValue('--rvL')) > 0) return 'the Reviews row fades its first card before it is scrolled';
+      return null; }""")
+    if r: return r
+    pitch(page, 'patents', 3000)
+    return page.evaluate("""() => { const p = document.getElementById('prows'), s = document.getElementById('p-patents'); if (!p || !s) return 'no Patents rows';
+      const cs = getComputedStyle(p), m = cs.webkitMaskImage || cs.maskImage || 'none';
+      if (m === 'none') return 'the Patents rows have no edge fade: cards are hard-cut at both screen edges';
+      const a = p.getBoundingClientRect(), b = s.getBoundingClientRect();
+      if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2 || a.height < 100) return 'the Patents fade box (#prows) does not span the page, so the fade misses the screen edges';
+      return null; }""")
 
 
 @guard('ipad-portrait')
@@ -2070,6 +3019,101 @@ def feedback_only_for_allowed_people_and_taps_never_reach_the_app(page):
     if not any('shp_comment_apply' in u for u, d in sent) or not any('functions/v1/shp-edit' in u for u, d in sent): return 'Apply did not send the request to Claude'
     return None
 
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def nrg_photos_blend_with_no_hard_seam(page):
+    """2026-12-18 (nightly design sweep): Fast Pitch > NRG's background is two photos (a plant and Reliant stadium). They are see-through
+    (opacity .6), so the edge of the one underneath showed through as a hard straight line (x 705 at 1180x820). Photos never end in a
+    hard crop line: each photo must fade out (mask gradient) across the part where the two overlap, sideways or stacked."""
+    pitch(page, 'nrg', 3000)
+    r = page.evaluate("""() => { const q = s => document.querySelector('#p-nrg ' + s); const a = q('.ng-p1'), b = q('.ng-p2'); if (!a || !b) return null;
+      const m = e => { const c = getComputedStyle(e); return c.maskImage || c.webkitMaskImage || 'none'; };
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return { side: rb.left > ra.left + 10, m1: m(a), m2: m(b) }; }""")
+    if not r: return 'no NRG photos'
+    for k, n in (('m1', 'plant'), ('m2', 'stadium')):
+        v = r[k]
+        if 'linear-gradient' not in v: return f'the {n} photo has no fade at the join (mask {v[:60]})'
+        if r['side'] and '90deg' not in v: return f'the photos sit side by side but the {n} photo does not fade sideways ({v[:60]})'
+        if not r['side'] and 'deg' in v and '180deg' not in v: return f'the photos are stacked but the {n} photo does not fade top to bottom ({v[:60]})'
+    return None
+
+
+
+@guard('iphone')
+def works_with_pairings_row_fades_where_it_has_more(page):
+    """2026-12-18 (design sweep): on an upright iPhone the Works With ("Better together") pairings row on Doorbell Camera Pro and
+    Outdoor Camera Pro (Smart Lock / Outdoor Camera / Indoor Camera...) was cut hard mid-pill at the right screen edge. A row that
+    scrolls on must fade softly at an end with more chips (right at first, left at the end); a row that fits (Smart Hub) does not fade."""
+    q = """() => { const t = [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth); if (!t) return null;
+        const c = getComputedStyle(t), m = c.webkitMaskImage || c.maskImage || '';
+        return [t.scrollWidth - t.clientWidth, parseFloat(c.getPropertyValue('--xwL')) || 0, parseFloat(c.getPropertyValue('--xwR')) || 0, /gradient/.test(m)]; }"""
+    for where in ('dbcp/with', 'ocp/with', 'hub/with'):
+        pitch(page, where, 4000); r = page.evaluate(q)
+        if not r: return '%s: no pairings row on screen' % where
+        if r[0] <= 2:
+            if r[1] > 0 or r[2] > 0: return '%s: the pairings row fits but still fades (left %s px, right %s px)' % (where, r[1], r[2])
+            if where != 'hub/with': return '%s: the pairings row fits on an iPhone (nothing to check: fewer pairings?)' % where
+            continue
+        if not r[3] or r[2] <= 0: return '%s: the pairings row runs past the screen edge with no soft fade on the right' % where
+        if r[1] > 0: return '%s: at the start the row should fade on the right only (left %s px)' % (where, r[1])
+        page.evaluate("() => { [...document.querySelectorAll('.page.on .xw-pick')].find(x => x.offsetWidth).scrollLeft = 9999; }"); page.wait_for_timeout(600)
+        r = page.evaluate(q)
+        if r[1] <= 0 or r[2] > 0: return '%s: scrolled to the end the row should fade on the left only (left %s px, right %s px)' % (where, r[1], r[2])
+    return None
+
+
+
+@guard('iphone')
+def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
+    """2026-12-18 (nightly design sweep): Fast Recruit on an upright iPhone: WebKit's text-wrap: pretty set card copy in a column
+    about half its width, so Growth's card text ran out of the bottom of its cards, Preseason's "Knock at home" text ran toward the
+    tab bar, Keys to success card 5's title poked above the card, and Environment's paragraph ran into its three pills. Card copy
+    must wrap across its card's width and stay inside the card, and Environment's pills must sit below the paragraph."""
+    CHK = """([sel, card]) => { const out = []; document.querySelectorAll(sel).forEach(c => { const cb = c.getBoundingClientRect(); if (cb.width < 20) return;
+      c.querySelectorAll('div').forEach(e => { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 30)) return;
+        const g = document.createRange(); g.selectNodeContents(e); const ls = [...g.getClientRects()].filter(r => r.width > 1), eb = e.getBoundingClientRect();
+        if (!ls.length) return; const top = Math.min(...ls.map(r => r.top)), bot = Math.max(...ls.map(r => r.bottom)), wide = Math.max(...ls.map(r => r.width));
+        const name = (e.textContent || '').trim().slice(0, 24);
+        if (top < cb.top - 1 || bot > cb.bottom + 1) out.push(card + ' "' + name + '" runs out of its card');
+        const rows = new Set(ls.map(r => Math.round(r.top))).size;
+        if (rows >= 3 && wide < eb.width * 0.62) out.push(card + ' "' + name + '" wraps in a column ' + Math.round(100 * wide / eb.width) + '% of its width'); }); });
+      return out; }"""
+    bad = []
+    for hsh, sel, card in [('growth', '#sec-growth [data-name="Skill tile"]', 'Growth card'),
+                           ('preseason-projections', '#sec-preseason-projections :is([data-name="Home market card"], [data-name="Blitz card"])', 'Preseason card'),
+                           ('keys-to-success', '#sec-matts-big-3 [data-name="Rule card"]', 'Keys card')]:
+        page.goto(sweep.BASE + 'recruit/index.html?art#' + hsh); page.wait_for_timeout(6000)
+        n = page.evaluate("s => document.querySelectorAll(s).length", sel)
+        if not n: return 'no cards found for ' + card
+        bad += page.evaluate(CHK, [sel, card])
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment'); page.wait_for_timeout(6000)
+    env = page.evaluate("""() => { const p = document.querySelector('#sec-environment [data-name="Environment intro"]'), t = document.querySelector('#sec-environment [data-name="Environment tags"]');
+      if (!p || !t) return 'no Environment paragraph or pills'; const g = document.createRange(); g.selectNodeContents(p);
+      const bot = Math.max(...[...g.getClientRects()].map(r => r.bottom)), top = Math.min(...[...t.children].map(c => c.getBoundingClientRect().top));
+      return top < bot + 2 ? 'Environment pills overlap the paragraph (' + Math.round(bot - top) + 'px)' : null; }""")
+    if env: bad.append(env)
+    return '; '.join(bad[:4]) or None
+
+
+@guard('iphone-landscape')
+def doorbell_storage_caption_clear_of_the_phone_sideways_iphone(page):
+    """2026-12-18 (design sweep): on Doorbell Camera Pro > Highlights (24/7 Continuous Playback) on an iPhone on its side, the
+    "10 days / 30 days*" figures and captions were drawn over the phone's video and the *45 days footnote sat on the phone's bottom
+    edge, with a 40px strip of the X-ray photo showing through. The caption block must sit right of the phone, inside the screen,
+    clear of the round Bird's-eye button, and no strip of photo may show beside it."""
+    pitch(page, 'dbcp/feat', 5000)
+    r = page.evaluate("""() => { const c = document.querySelector('#dbmCap.on'), ph = document.getElementById('dbmPhone'); if (!c || !c.offsetWidth || !ph) return 'no storage caption';
+      const p = ph.getBoundingClientRect(); let L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+      for (const n of c.querySelectorAll('b,span,em')) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (!q.width) continue;
+        if (q.left < p.right && q.right > p.left && q.top < p.bottom && q.bottom > p.top) return '"' + n.textContent.slice(0, 24) + '" is drawn on the phone';
+        L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
+      if (L < 0 || T < 0 || R > innerWidth || B > innerHeight) return 'the caption runs off the screen';
+      for (const b of document.querySelectorAll('#fpTools, #fpTools *')) { const q = b.getBoundingClientRect(); if (q.width && q.left < R && q.right > L && q.top < B && q.bottom > T) return 'the caption runs under the round Bird-eye view button'; }
+      for (const im of document.querySelectorAll('#dbmCard>img')) { if (getComputedStyle(im).opacity < .5) continue; const fc = parseFloat(im.style.getPropertyValue('--fc')), fd = parseFloat(im.style.getPropertyValue('--fd'));
+        if (fd - fc > 0 && fd - fc < 60) return 'a ' + Math.round(fd - fc) + 'px strip of the photo shows beside the phone'; }
+      return null; }""")
+    return r
+
 
 
 def main():
@@ -2086,7 +3130,8 @@ def main():
                 # a fresh browser every 40 checks; every check still runs exactly as before
                 if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
                 w, h, phone = SIZES[s]
-                ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+                else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
                 page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
                 try: msg = f(page)
                 except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]
@@ -2101,3 +3146,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

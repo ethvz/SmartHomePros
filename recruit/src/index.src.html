@@ -14,12 +14,12 @@
 <meta property="og:title" content="Vivint Recruiting">
 <meta property="og:description" content="Why Vivint, the experience, the culture, and the opportunity — in one interactive guide.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ethvz.github.io/Fast-Recruit/">
-<meta property="og:image" content="https://ethvz.github.io/Fast-Recruit/og.jpg">
+<meta property="og:url" content="https://ethvz.github.io/SmartHomePros/recruit/">
+<meta property="og:image" content="https://ethvz.github.io/SmartHomePros/recruit/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="838">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ethvz.github.io/Fast-Recruit/og.jpg">
+<meta name="twitter:image" content="https://ethvz.github.io/SmartHomePros/recruit/og.jpg">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="a_c3ee80b47f4cefa711e4ae8388f7d600.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_18cbdd108bdf9f60674f40f456e7f375.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_dd647bf93d36575ec782f453f0193f8e.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="a_3bbe4390dbec137628c1521f6b657ab5.otf" as="font" type="font/otf" crossorigin>
@@ -445,6 +445,8 @@
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pb] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html.pland .board section[id^="sec-"] [data-pb] > img { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 50% !important; }
   html.pland .board section[id^="sec-"] [data-pb]::after { display: none !important; }
+  /* (except an upright photo on the right half, e.g. Environment: it keeps its soft fade in from the black left half, never a hard line) */
+  html.pland:not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-half[data-pb]::after { display: block !important; }
   html.pland .board section[id^="sec-"] [data-pb]::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 76%, rgba(0,0,0,.32) 90%, rgba(0,0,0,.55) 100%); }
   html.pland .board section[id^="sec-"] [data-name^="Background"] > [data-pf="g"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: linear-gradient(180deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,.16) 74%, rgba(0,0,0,.34) 100%) !important; }
   html.pland .board section[id^="sec-"] [data-name^="Background"] [data-pf="g"]:not([data-name^="Background"] > *) { background: none !important; }
@@ -637,6 +639,11 @@
   /* iPhone upright, Hourly comparison: larger type and pills */
   /* iPhone upright, Environment: the words set narrower so they come out larger */
   html.pph #sec-environment [data-name="Environment intro"] { width: 500px !important; }
+  /* iPhone upright: WebKit's text-wrap: pretty set these blocks in a column about half their width, so the copy ran out
+     of its card (Growth, Preseason's Knock at home, Keys 5's title over the card top) and the Environment paragraph ran
+     into its pills: plain wrapping here, and the pills sit a little lower under the paragraph */
+  html.pph :is(#sec-environment, #sec-growth, #sec-preseason-projections, #sec-matts-big-3) * { text-wrap: wrap !important; }
+  html.pph #sec-environment [data-name="Environment tags"] { top: 506px !important; }
   /* Summer job comparison: green bars everywhere; thicker on iPhones upright */
   #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { background: linear-gradient(90deg, rgba(5,229,175,.4), #05E5AF) !important; box-shadow: 0 0 14px rgba(5,229,175,.25), inset 0 1px 0 rgba(255,255,255,.35) !important; }
   html.pph #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { height: 22px !important; border-radius: 4px 10px 10px 4px !important; }
@@ -862,9 +869,13 @@
     .board p.hot[data-name^="("]:has(.hchev) { text-decoration: underline 2px; text-decoration-color: rgba(var(--acr),0); text-underline-offset: 14px; transition: text-decoration-color .25s ease, text-underline-offset .3s cubic-bezier(.2,.8,.2,1); }
     .board p.hot[data-name^="("]:has(.hchev):hover, .board p.hot.pm-open { text-decoration-color: rgb(var(--acr)); text-underline-offset: 8px; }
     .board p.hot[data-name^="("]:hover .hchev { opacity: 1; }
+    /* (and the name only tints a little: it never grows; Ethan 2026-12-17) */
+    .board p.hot[data-name^="("] { --shp-hover: none; transition: color .2s ease, text-decoration-color .25s ease, text-underline-offset .3s cubic-bezier(.2,.8,.2,1); }
+    .board p.hot[data-name^="("]:hover, .board p.hot[data-name^="("]:hover * { color: color-mix(in srgb, rgb(var(--acr)) 45%, #fff) !important; }
   }
-  /* desktop hover (nav/shpnav.js): rows on a progress line grow around their own dot, so the dot stays on the line (Ethan 2026-12-16) */
-  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"], .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: dot; }
+  /* desktop hover (nav/shpnav.js): rows on a progress line: only the hovered name grows; the dot and line stay (Ethan 2026-12-17; a click grows the dot in place, Press feedback) */
+  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"] { --shp-hover: title; }
+  .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: tint; }   /* (the other dotted menus: the name only changes colour; text grows only on the home menu and the section menu, Ethan 2026-12-17) */   /* (only the hovered page's name changes: the dot, the line and the other names stay still; Ethan 2026-12-17) */
   /* mouse only: pointing at a section in a page's side menu shows a small picture of that section beside it (secPeek) */
   .spk { position: fixed; z-index: 405; left: 0; top: 0; width: 248px; border-radius: 16px; overflow: hidden; background: #0b0f0e; box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 0 transparent;
     pointer-events: none; opacity: 0; transform: translateX(-10px) scale(.96); transform-origin: 0 50%; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.8,.2,1), top .26s cubic-bezier(.2,.8,.2,1); }
@@ -1940,7 +1951,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const html = pr.html.replace(/<img\b([^>]*?)\ssrc="(?![^"]*\{\{)/g, '<img$1 data-vsrc="');
     const host = document.createElement('div'); host.className = 'board';
     host.innerHTML = html;
-    host.querySelectorAll('section[id^="sec-"]').forEach(x => { if (offSid(x.id.slice(4)) || (PHKEEP && (x.dataset.placeholder || x.querySelector('[data-name="Placeholder"]')))) { x.dataset.ph = '1'; phAdd(x.id.slice(4)); } });
+    host.querySelectorAll('section[id^="sec-"]').forEach(x => { if (offSid(x.id.slice(4)) || (PHKEEP && !soonOn(x.id.slice(4)) && (x.dataset.placeholder || x.querySelector('[data-name="Placeholder"]')))) { x.dataset.ph = '1'; phAdd(x.id.slice(4)); } });
     const binds = bind(host, loops);
     let raf = 0;
     const render = () => { raf = 0; if (owner.__dead) return; withOwner(owner, () => apply(binds, inst.renderVals ? inst.renderVals() : {})); if (host.__onrender) host.__onrender(); };
@@ -1968,6 +1979,9 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const offSid = sid => OFFS.has(frKey(sid));
   const SOONOFF = 'frsoon' in GA ? GA.frsoon === false : !!(GATE && GATE.role && GATE.role !== 'admin' && GATE.role !== 'owner');
   const STD = SOONOFF || OFFS.size > 0;
+  // (Dec 17 2026) each coming-soon section carries its own answer (fr_<section> true / false, Dashboard applyPerms): one switched on for
+  // someone who doesn't get them all shows as a normal section; frsoon is false as soon as one of them is off.
+  const soonOn = sid => SOONOFF && GA[frKey(sid)] === true;
   const PHKEEP = SOONOFF || !OFFS.size;   // (someone who may see coming-soon sections but has a section turned off: those show as normal sections)
   if (STD) document.documentElement.classList.add('std');
   // Recruiter override (2027 Evolution pay scale, Opportunity > Override Calculator and 3 Year Plan): the Dashboard's Admin > Permissions
@@ -1983,7 +1997,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     phSt.textContent = nv + ', ' + nm + ' { opacity: .45 !important; }\n'
       + [...PHS].map(x => '.board nav a[href="#sec-' + x + '"] > span:last-child::before').join(', ') + " { content: 'Coming soon'; display: block; font-size: 9px; line-height: 11px; font-weight: 600; letter-spacing: .2em; color: #05E5AF; }\n"
       + [...PHS].map(x => '.nm-sec[data-sid="' + x + '"]::after').join(', ') + " { content: 'Soon'; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #05E5AF; border: 1px solid rgba(5,229,175,.5); }"; }
-  const phFromProto = () => { if (P) Object.values(P.boards).forEach(b => (b.sections || []).forEach(x => { if ((x.ph && PHKEEP) || offSid(x.sid)) { x.ph = 1; phAdd(x.sid); } else if (x.ph) delete x.ph; })); };
+  const phFromProto = () => { if (P) Object.values(P.boards).forEach(b => (b.sections || []).forEach(x => { if ((x.ph && PHKEEP && !soonOn(x.sid)) || offSid(x.sid)) { x.ph = 1; phAdd(x.sid); } else if (x.ph) delete x.ph; })); };
   function syncSecs(fn, d) {
     const B = P && P.boards[fn], m = d && d.script && /this\.sections = (\[.*?\]);/.exec(d.script); if (!B || !B.sections || !m) return;
     const S = JSON.parse(m[1]), by = {}; B.sections.forEach(x => { by[x.sid] = x; });
@@ -5058,13 +5072,18 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   // ---------------- section peek: a mouse resting on a section in a page's side menu shows that section's picture ----------------
   // Desktop only (mouse). The picture is that section's frame of the page's preview strip (pv_<page>.webp, the same small file the
   // menus use: nothing new is downloaded, nothing live is loaded). Moving down the menu slides the picture to the next section.
-  { let pk = null, pkT = 0, pkA = null;
+  // One row at a time (pkA): the row under the mouse, shown or waiting its first moment (pkT), or the section you are on (no
+  // picture). The mouse crossing a row's own name or dot must never cancel that wait (Ethan 2026-12-18: the pictures came only
+  // some of the time). Mouse moves (not only entering a row) bring a picture back after a click, a scroll or a resize hid it.
+  { let pk = null, pkT = 0, pkH = 0, pkA = null;
     const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const hide = () => { clearTimeout(pkT); pkA = null; if (pk) pk.classList.remove('on'); };
+    const hide = () => { clearTimeout(pkT); clearTimeout(pkH); pkT = pkH = 0; pkA = null; if (pk) pk.classList.remove('on'); };
     const sidOf = a => (a.getAttribute('href') || '').replace(/^#sec-/, '');
+    const dotW = x => { let w = 0; x.querySelectorAll('*').forEach(y => { const q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; };
+    const hereRow = a => { const w = dotW(a), o = [...a.parentElement.children].filter(y => y !== a && y.tagName === a.tagName && y.getBoundingClientRect().width > 0).map(dotW).filter(Boolean); return !!w && o.length > 0 && w > Math.min(...o) * 1.25; };   // (the section you are on has the big dot)
     const show = (a, layer) => {
       const fn = layer._fn, B = P && P.boards[fn], secs = B && B.sections || [], ni = secs.findIndex(s => s.sid === sidOf(a)), n = secs.length;
-      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn)) return hide();
+      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn) || hereRow(a)) { if (pk) pk.classList.remove('on'); return; }   // (no picture of the section you are already on; Ethan 2026-12-17. pkA stays on this row, so moving inside it asks nothing more)
       if (!pk) { pk = document.createElement('div'); pk.className = 'spk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="spk-im"></div><div class="spk-cap"><b></b><span></span></div>'; document.body.appendChild(pk); }
       const im = pk.querySelector('.spk-im'), url = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")', was = pk.classList.contains('on') && pk.__fn === fn;
       pk.classList.toggle('snap', !was); pk.__fn = fn;
@@ -5078,12 +5097,17 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       pk.style.left = Math.round(x) + 'px'; pk.style.top = Math.round(y) + 'px';
       if (!was) { void pk.offsetWidth; pk.classList.remove('snap'); }
       requestAnimationFrame(() => pk && pkA === a && pk.classList.add('on')); };
-    addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !fine()) return;
+    const over = e => { if (e.pointerType !== 'mouse' || !fine()) return;
       const a = e.target.closest && e.target.closest('.board nav a[href^="#sec-"]'), layer = a && a.closest('.layer');
-      if (!a || !layer || layer !== (current && current.layer) || uiBlocks() || layer.__scrubbing) { if (pkA && !(a && a === pkA)) { clearTimeout(pkT); pkT = setTimeout(hide, 120); } return; }
-      clearTimeout(pkT); if (a === pkA) return; pkA = a;
+      if (!a || !layer || layer !== (current && current.layer) || uiBlocks() || layer.__scrubbing) { if (pkA && !pkH) pkH = setTimeout(hide, 120); return; }
+      clearTimeout(pkH); pkH = 0;
+      if (a === pkA) {   // (still on the same row: its picture is up, or on its way; a click that made it the section you are on takes it down)
+        if (pk && pk.classList.contains('on') && e.timeStamp - (pk.__ck || 0) > 150) { pk.__ck = e.timeStamp; if (hereRow(a)) pk.classList.remove('on'); }
+        return; }
+      clearTimeout(pkT); pkT = 0; pkA = a;
       // the first picture waits a moment (a mouse passing over the menu doesn't flash it); moving along the menu answers at once
-      if (pk && pk.classList.contains('on')) show(a, layer); else pkT = setTimeout(() => { if (pkA === a && a.matches(':hover')) show(a, layer); }, 180); }, true);
+      if (pk && pk.classList.contains('on')) show(a, layer); else pkT = setTimeout(() => { pkT = 0; if (pkA === a && a.matches(':hover')) show(a, layer); else if (pkA === a) pkA = null; }, 180); };
+    addEventListener('pointerover', over, true); addEventListener('pointermove', over, { passive: true, capture: true });
     ['pointerdown', 'wheel', 'blur', 'resize', 'hashchange'].forEach(ev => addEventListener(ev, hide, { passive: true, capture: true }));
     addEventListener('fr:state', e => { if (e.detail && (e.detail.machine === 'nav' || e.detail.machine === 'ui')) hide(); });
     document.addEventListener('mouseleave', hide); }
@@ -5602,7 +5626,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const tol = () => Math.max(1, 2.5 / (scale || 1));
     const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
-    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let lastZ = null, relT = 0;
+    let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0, wheelDir = 1; let lastZ = null, relT = 0;
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
       stopSpring(); springing = true;
@@ -5632,8 +5656,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
-      if (dir > 0) return y - a > 0.25 * L ? b : a;
-      return b - y > 0.25 * L ? a : b;
+      // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen, and the wheel's own direction counts:
+      // the page's last pixel of settling can run the other way and read as a move back)
+      const wh = performance.now() - wheelT < 1500, q = wh ? 0.06 : 0.25, d = wh ? wheelDir : dir;
+      if (d > 0) return y - a > q * L ? b : a;
+      return b - y > q * L ? a : b;
     };
     sc.addEventListener('scroll', () => {
       const now = performance.now(), y = sc.scrollTop, dt = now - last.t;
@@ -5684,7 +5711,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
-    sc.addEventListener('wheel', () => { phHold = false; if (springing) stopSpring(); }, { passive: true });
+    sc.addEventListener('wheel', e => { phHold = false; if (springing) stopSpring(); if (!e.ctrlKey && e.deltaY && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { wheelT = performance.now(); wheelDir = Math.sign(e.deltaY); } }, { passive: true });
     sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
@@ -6217,11 +6244,21 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   }, { passive: true, capture: true });
   addEventListener('keydown', e => { if (overlay || busy || uiBlocks() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if (e.key === 'ArrowRight') swipeTo(1); else if (e.key === 'ArrowLeft') swipeTo(-1); });
 
-  // Escape closes whatever is on top; only with nothing open does it go back a page
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; const u = uiTop();
-    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); }
-    else if (u === 'sheet') closeSheet(); else if (u === 'quickmenu') closeQnav(); else if (u === 'menu') closeMenu();
-    else if (u === 'overlay') closeOverlay(); else back(); });
+  // Escape (Ethan, Dec 17 2026: what a pinch in does on the iPad) closes whatever is on top first; with nothing open, a page shrinks
+  // back to Fast Recruit's Home (the pinch's own animation, pbStart / pbEnd), and on Home it says false so nav/shpnav.js shrinks the
+  // app into the Dashboard. nav/shpnav.js asks this (window.__shpEsc) after its own menu and Tool cards; without it, the key listener below.
+  function escKey() { const u = uiTop();
+    if (u === 'popup') { const x = document.querySelector('#a2hs:not(.closing) .a2-x'); if (x) x.click(); return true; }
+    if (u === 'sheet') { closeSheet(); return true; }
+    if (u === 'quickmenu') { closeQnav(); return true; } if (u === 'menu') { closeMenu(); return true; }
+    if (u === 'overlay') { closeOverlay(); return true; }
+    if (busy || pinch) return true;
+    if (!pbCan()) return false;   // (Home: on to the Dashboard)
+    const p = { c0: [innerWidth / 2, innerHeight * .74], t0: -1e9 }; pbStart(p); void p.layer.offsetWidth;
+    requestAnimationFrame(() => { pbPut(p, .72, true); setTimeout(() => pbEnd(p), 200); });
+    return true; }
+  window.__shpEsc = escKey;
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || window.SHPNav) return; escKey(); });
   let fitRaf = 0; addEventListener('resize', () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); });
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   addEventListener('pageshow', () => setTimeout(fit, 50));
@@ -6301,7 +6338,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let cur = null, wait = 0, sx = 0, sy = 0;
   const mine = new WeakMap();   // element -> its press / release animation (a second tap starts from where the first one is, never stacks)
   const num = (v, d) => { const n = parseFloat(v); return isNaN(n) ? d : n; };
+  // a page on a dotted line (the section menus): its dot grows where it is; the row itself stays still, so the dot never leaves the line (Ethan 2026-12-17)
+  const DOTROW = '.board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"], .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a';
+  const dotOf = el => { let d = null; try { if (!el.matches(DOTROW)) return null; } catch (e) { return null; }
+    el.querySelectorAll('*').forEach(x => { const q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!d || q.left < d.getBoundingClientRect().left - 1)) d = x; }); return d; };
   const down = (el, r) => {
+    const dt = dotOf(el);
+    if (dt) { const old = mine.get(dt); if (old) { try { old.cancel(); } catch (e) {} }
+      const b = num(getComputedStyle(dt).scale, 1), to = { scale: (b * 1.5).toFixed(3) }; let a = null;
+      try { a = dt.animate([{ scale: b }, to], { duration: 120, easing: EASE, fill: 'forwards' }); mine.set(dt, a); } catch (e) {}
+      cur = a ? { el: dt, a, to, t: performance.now() } : null; return; }
     const dim = RM.matches || !!el.closest('[data-name="Header"]'), d = Math.max(r.width, r.height), key = dim ? 'opacity' : 'scale';   // (the header's links dim instead: their size is set by the header row and must not move)
     const now = num(getComputedStyle(el)[key], 1), old = mine.get(el); if (old) { try { old.cancel(); } catch (e) {} }
     const base = num(getComputedStyle(el)[key], 1);

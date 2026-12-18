@@ -47,7 +47,9 @@
      shp_gate.apps[key] === false (see fpx in pitch/index.html). */
   var RANKS = ['rep', 'manager', 'director', 'srmanager', 'regional', 'srregional', 'partner'];   /* sales ranks; admin and owner are app powers */
   var FEATS = [
-    { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
+    /* (Dashboard: on People's Apps switches from the start; on this list too since Dec 17 2026, so the two show the same apps. Off: the
+       person goes straight to their app) */
+    { g: 'Apps', k: 'home', n: 'Dashboard' }, { g: 'Apps', k: 'pitch', n: 'Fast Pitch' }, { g: 'Apps', k: 'recruit', n: 'Fast Recruit' }, { g: 'Apps', k: 'pulse', n: 'Pulse' }, { g: 'Apps', k: 'book', n: 'Conveyour' },
     { g: 'Tools', k: 'cal', n: 'Calendar' }, { g: 'Tools', k: 'calls', n: 'Contacts' }, { g: 'Tools', k: 'forum', n: 'Forum' }, { g: 'Tools', k: 'doors', n: 'Door counter' },
     { g: 'Dashboard', k: 'ann', n: 'Announcements' },
     { g: 'Dashboard', k: 'res', n: 'Resources' },
@@ -63,8 +65,17 @@
        rank columns stay off; owners can turn it off for the Admins column or for one admin */
     /* Feedback (nav/editmode.js, Ethan 2026-12-15): tap a spot and leave a specific comment; managers and up to start, owners switch it
        on for single reps in their People card (server: shp_perm('comments', ['role:rep']) in supabase/comments.sql) */
-    { g: 'Dashboard', k: 'comments', n: 'Feedback', d: 'Tap any spot and leave a comment. Managers and up to start', off: ['role:rep'] },
-    { g: 'Dashboard', k: 'editmode', n: 'Send to Claude', d: 'Turn feedback into a change Claude makes. Admins and owners only', off: RANKS.map(function (r) { return 'role:' + r; }) },
+    /* three switches (Ethan 2026-12-17): `fb` General feedback = the first Feedback, a form about the app as a whole (everyone to start;
+       off and without Page comments, every Feedback link is gone: nav/shpnav.js fbSync, html.shp-nofb); `comments` Page comments = tap a
+       spot and comment on it (with `fb` its top bar also offers General); `editmode` Send to Claude = owners only to start: off for every
+       rank and for the Admins column, an owner switches it on for the Admins column or for one admin (the server refuses the ranks) */
+    { g: 'Feedback', k: 'fb', n: 'General feedback', d: 'The Feedback form: ideas and problems about the app as a whole' },
+    { g: 'Feedback', k: 'comments', n: 'Page comments', d: 'Tap any spot and leave a comment on it. Managers and up to start', off: ['role:rep'] },
+    { g: 'Feedback', k: 'editmode', need: 'comments', n: 'Send to Claude', d: 'Turn a comment into a change Claude makes. Needs Page comments. Owners only to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
+    /* Feedback push (Ethan 2026-12-18): a lock-screen notification when someone sends the form or leaves a page comment. Owners only to
+       start; the server only ever sends it to admins and owners (the people who may read feedback) and keeps the same off list
+       (shp_feat_off in supabase/feedback-push.sql). Each of them can turn it off in Settings > Feedback (shpc_fbpush '0') */
+    { g: 'Feedback', k: 'fbpush', n: 'Feedback push', d: 'A notification on your lock screen when someone leaves feedback. Admins and owners only; owners to start', off: RANKS.concat(['admin']).map(function (r) { return 'role:' + r; }) },
     { in: 'cal', k: 'caladd', n: 'Add to calendar' },
     /* Contacts > Corporate (connect/contacts.js, Ethan 2026-12-16): edit a team's name, numbers (call only / text only), emails, keys to press,
        description and website, add or remove teams, and drag them into the order everyone sees. Admins and owners to start (server:
@@ -89,7 +100,16 @@
   function pageKey(app, id) { return ((app === 'pitch' ? 'fp_' : 'fr_') + String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_')).slice(0, 24); }
   function featDef(f, s) { var x = FEATS.filter(function (y) { return y.k === f; })[0]; return !(x && x.off && x.off.indexOf(s) >= 0); }
   var INH = { fppv: 'fpx', fpbe: 'fpx' };   /* (a split switch: its old one's rules until it has its own) */
-  function permDef(R, f, s) { var v = INH[f] && R && R[INH[f] + '|' + s]; return typeof v === 'boolean' ? v : featDef(f, s); }
+  /* Fast Recruit's coming-soon sections (recruit/proto.json `ph`; guard permission_switches_sync_and_work keeps this list in step). Each
+     has its own switch; "All coming-soon sections" (frsoon) is all of them at once (Ethan 2026-12-17: the two did not follow each
+     other). For a rank or a division a section follows frsoon until it has a rule of its own; frsoon shows on only when every one is
+     on; a tap on frsoon sets them all (setPerm). A coming-soon section added later starts wherever frsoon is. */
+  var SOON = ['vs-pest-control', 'vs-solar', 'vs-life-insurance', 'swag', 'competitions', 'actual-earnings', 'pro-highlights'].map(function (x) { return pageKey('recruit', x); });
+  function isSoon(k) { return SOON.indexOf(k) >= 0; }
+  /* the switch this one sits inside: turned off, everything inside it is off too (an app's pages, a Tool's own switches) */
+  function parentOf(k) { var x = FEATS.filter(function (y) { return y.k === k; })[0]; return x ? x.in || x.need || null : /^fp_/.test(k) ? 'pitch' : /^fr_/.test(k) ? 'recruit' : null; }
+  function permDef(R, f, s) { var v = INH[f] && R && R[INH[f] + '|' + s]; if (typeof v === 'boolean') return v;
+    if (isSoon(f) && !/^user:/.test(s)) { v = R && R['frsoon|' + s]; return typeof v === 'boolean' ? v : featDef('frsoon', s); } return featDef(f, s); }
   function permOn(R, f, s) { var v = R && R[f + '|' + s]; return typeof v === 'boolean' ? v : permDef(R, f, s); }
   /* what a person gets from their rank (or the Admins column) and division alone, before their own settings */
   function permBase(R, m, k) {
@@ -106,14 +126,21 @@
     if (!m) return m; if (!m.access.own) m.access.own = Object.assign({}, m.access.apps);
     var R = get('perms', null) || {}, a = Object.assign({}, m.access.own), blk = {}, pw = powerOf(m), rk = rankOf(m);
     /* every catalogued feature, plus any page that has a rule (pages are on unless a rule says otherwise) */
-    var keys = FEATS.map(function (x) { return x.k; }); Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (keys.indexOf(f) < 0) keys.push(f); });
+    var keys = FEATS.map(function (x) { return x.k; }).concat(SOON); Object.keys(R).forEach(function (k) { var f = k.split('|')[0]; if (keys.indexOf(f) < 0) keys.push(f); });
     if (pw !== 'owner') keys.forEach(function (k) {
       var r, d = false, u = R[k + '|user:' + m.id];   /* (the owner's setting for this one person wins over rank and division) */
+      if (typeof u !== 'boolean' && isSoon(k)) u = R['frsoon|user:' + m.id];   /* (set for them before the sections had their own answer) */
       if (typeof u === 'boolean') { r = !u; if (r) { a[k] = false; blk[k] = 'user'; } else if (a[k] !== false) a[k] = true; return; }
       if (pw === 'admin') r = !permOn(R, k, 'role:admin');
       else { r = !!rk && !permOn(R, k, 'role:' + rk); d = !!m.team && !permOn(R, k, 'div:' + m.team); }
       if (r || d) { a[k] = false; blk[k] = r && d ? 'both' : r ? 'role' : 'div'; }
       else if (a[k] !== false) a[k] = true;   /* (said out loud, so the apps don't fall back to their old role checks: frsoon) */ });
+    if (pw !== 'owner') {
+      /* "All coming-soon sections" is on only when every coming-soon section is (each one carries its own answer) */
+      a.frsoon = SOON.every(function (k) { return a[k] !== false; }); if (!a.frsoon && !blk.frsoon) blk.frsoon = 'role';
+      /* inside something that is off: off too (Fast Pitch off -> its pages, 3D Home...; Forum off -> Post and comment; twice for two levels) */
+      for (var n = 0; n < 2; n++) keys.forEach(function (k) { var p = parentOf(k); if (p && a[p] === false && a[k] !== false) { a[k] = false; blk[k] = blk[k] || 'in'; } });
+    }
     m.access.apps = a; m.access.ruled = blk; return m;
   }
   /* what a role can do (apps are set per person by the owner) */
@@ -217,7 +244,6 @@
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
     if (!DIVS[f.division]) return 'Pick your sales division';
     if (!BADGE.test(String(f.badge || '').trim())) return 'Enter your Vivint badge ID';
-    if (String(f.password || '').length < 8) return 'Password needs at least 8 characters';
     return '';
   }
 
@@ -225,11 +251,6 @@
      BACKEND 1: this device (until the server is set)
      ===================================================================================================================== */
   function hex(buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-  function pbkdf2(pw, salt) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
-      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 120000, hash: 'SHA-256' }, k, 256);
-    }).then(hex);
-  }
   var LOCAL = {
     users: function () { return get('users', {}); },
     save: function (u) { put('users', u); },
@@ -237,19 +258,20 @@
     signUp: function (f) {
       var u = LOCAL.users(), email = cleanEmail(f.email);
       if (Object.keys(u).some(function (k) { return u[k].email === email; })) return Promise.reject(err('That email already has an account. Sign in instead.'));
-      var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      return Promise.all([pbkdf2(f.password, salt), ownerEmail(email)]).then(function (x) {
-        var h = x[0]; u = LOCAL.users();
+      var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      return ownerEmail(email).then(function (own) {
+        var x = [null, own]; u = LOCAL.users();
         u[id] = { id: id, email: email, name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division, role: x[1] ? 'owner' : 'rep',
           apps: f.division === 'corporate' && !x[1] ? { home: false, pitch: true, recruit: false, pulse: false, book: false } : Object.assign({}, ALL_APPS),   /* (Corporate: Fast Pitch only to start, as supabase.sql) */
-          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null, salt: salt, pw: h };
+          disabled: false, watch: [], created_at: new Date().toISOString(), last_seen: null };
         LOCAL.save(u); put('sess', id); return { me: LOCAL.row(id) };
       });
     },
-    signIn: function (email, pw) {
+    /* no server, nothing to email a code from: the email alone opens the account kept on this device */
+    signIn: function (email) {
       var u = LOCAL.users(), e = cleanEmail(email), id = Object.keys(u).filter(function (k) { return u[k].email === e; })[0];
       if (!id) { var x = err('No account with this email on this device yet. Create one below.'); x.noacct = 1; return Promise.reject(x); }
-      return pbkdf2(pw, u[id].salt).then(function (h) { if (h !== u[id].pw) throw err('Wrong password for this account'); put('sess', id); return LOCAL.fix(id); });
+      put('sess', id); return LOCAL.fix(id).then(function (r) { return { me: r }; });
     },
     restore: function () { var id = get('sess', null) || (ART ? LOCAL.artMe() : null); return id ? LOCAL.fix(id) : Promise.resolve(null); },
     artMe: function () {
@@ -268,13 +290,7 @@
       });
     },
     signOut: function () { put('sess', null); return Promise.resolve(); },
-    reset: function () { return Promise.reject(err('Password reset by email works once the server is connected. Ask the owner for help.')); },
-    newPassword: function () { return Promise.reject(err('Not available yet')); },
     verify: function () { return Promise.reject(err('Not available yet')); },
-    resend: function () { return Promise.reject(err('Not available yet')); },
-    checkPw: function (id, pw) { var u = LOCAL.users()[id]; if (!u) return Promise.reject(err('Signed out')); return pbkdf2(pw, u.salt).then(function (h) { if (h !== u.pw) throw err('Your current password is wrong'); }); },
-    setEmail: function (id, email) { var u = LOCAL.users(); if (Object.keys(u).some(function (k) { return k !== id && u[k].email === email; })) return Promise.reject(err('That email already has an account')); u[id].email = email; LOCAL.save(u); return LOCAL.fix(id); },
-    setPassword: function (id, pw) { var salt = hex(crypto.getRandomValues(new Uint8Array(16))); return pbkdf2(pw, salt).then(function (h) { var u = LOCAL.users(); u[id].salt = salt; u[id].pw = h; LOCAL.save(u); }); },
     rows: function () { var u = LOCAL.users(); return Promise.resolve(Object.keys(u).map(LOCAL.row)); },
     setApps: function (id, apps) { return LOCAL.update(id, { apps: apps }).then(function (r) { return r.apps; }); },
     update: function (id, patch) { var u = LOCAL.users(); if (!u[id]) return Promise.reject(err('Not found')); if (!u[id].rank && ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; Object.assign(u[id], patch); if (ROLES[u[id].role] && ROLES[u[id].role].lv < 2) u[id].rank = u[id].role; if ('role' in patch) u[id].promoted = patch.role === 'owner'; LOCAL.save(u); return Promise.resolve(LOCAL.row(id)); },
@@ -372,7 +388,7 @@
   var SB = {
     h: function (tok, extra) { var h = { apikey: config.supabase.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok; return Object.assign(h, extra || {}); },
     msg: function (j, status) {
-      var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status);
+      var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Error ' + status); SB.raw = m;
       var wk = j && j.weak_password && j.weak_password.reasons || [];
       if (wk.indexOf('pwned') >= 0) return 'That password has shown up in a data leak. Pick a different one.';
       if (wk.indexOf('characters') >= 0) return 'Use a capital letter, a small letter, a number and a symbol (like ! or #).';
@@ -392,7 +408,7 @@
     },
     auth: function (path, body, method, tok) {
       return fetch(config.supabase.url + '/auth/v1/' + path, { method: method || 'POST', headers: SB.h(tok), body: body ? JSON.stringify(body) : undefined })
-        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw err(SB.msg(j, r.status)); return j; }); },
+        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) { var x = err(SB.msg(j, r.status)); x.st = r.status; x.raw = SB.raw; throw x; } return j; }); },
           function () { throw err('No connection. Check your signal and try again.'); });
     },
     keep: function (j) { if (!j || !j.access_token) return null; var s = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id }; put('sb', s); return s; },
@@ -404,7 +420,11 @@
       if (!force && s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
       if (SB._rf && SB._rf.rt === s.rt) return SB._rf.p;
       var p = SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
-        function (e) { if (/connection/i.test(e.message)) return s.at; put('sb', null); return null; });
+        /* only the server saying this sign-in is over ends it (supabase/session-rules.sql: not used for 3 days, or 30 days old): no signal or a
+           server having a bad minute (5xx) keeps you in, since getting back in now takes an emailed code */
+        function (e) { if (/connection/i.test(e.message) || e.st >= 500 || e.st === 429) return s.at;
+          var n = get('sb', null); if (n && n.rt !== s.rt) return n.at;   /* (another page renewed it first: still signed in) */
+          put('sb', null); return null; });
       SB._rf = { rt: s.rt, p: p }; p.then(function () { if (SB._rf && SB._rf.p === p) SB._rf = null; });
       return p;
     },
@@ -419,46 +439,63 @@
           if (!again && r.status === 401 && /jwt expired/i.test(t)) { var s = get('sb', null); return s && s.at !== sent ? SB.rest(path, opt, 2) : SB.rest(path, opt, true); }
           throw err(SB.msg(j, r.status));
         }
+        if (opt.count) { var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return { body: j, n: m ? +m[1] : -1 }; }
         return j; }); });
     },
+    /* a list kept on this device that downloads only what changed (Supabase download limits, Dec 18 2026: the list of everyone was
+       downloaded whole on every page and Tool card, about 3,900 times a day). Each open asks for the rows changed since the newest
+       one kept (updated_at, stamped by the server) and how many rows there are now; a removed row (the count is off) or a first open
+       downloads the whole list again. Nothing changed = an empty answer of a few bytes. sig: who asked (another account or role
+       gets its own list). Rows without updated_at (the database not updated yet) are downloaded whole every time, as before. */
+    sync: function (name, sig, base, ord, idf, sort) {
+      var K = 'sync_' + name, c = get(K, null), hiOf = function (l) { var h = ''; l.forEach(function (x) { if (x && x.updated_at && x.updated_at > h) h = x.updated_at; }); return h; };
+      var whole = function () { return SB.rest(base + ord).then(function (r) { r = r || []; var h = hiOf(r); put(K, h ? { s: sig, hi: h, r: r } : null); return r; }); };
+      if (!c || c.s !== sig || !c.hi || !Array.isArray(c.r)) return whole();
+      /* (the count comes from a separate HEAD request: PostgREST counts only the rows a filter keeps, so the changed-rows answer can't
+         tell how many rows there are in all; a HEAD carries the count with no rows) */
+      return Promise.all([SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi)), SB.rest(base, { method: 'HEAD', count: 1 })]).then(function (a) { var ch = a[0] || [], x = a[1];
+        if (!ch.length && x.n === c.r.length) return c.r;
+        var at = {}, l = c.r.slice(); l.forEach(function (r, i) { at[idf(r)] = i; });
+        ch.forEach(function (r) { var k = idf(r); if (k in at) l[at[k]] = r; else { at[k] = l.length; l.push(r); } });
+        if (l.length !== x.n) return whole();
+        if (sort) l.sort(sort); put(K, { s: sig, hi: hiOf(l), r: l }); return l; }); },
     me: function () { var s = get('sb', null); if (!s) return Promise.resolve(null);
       return SB.lite('profiles?select=' + SB.PCOLS + '&id=eq.' + s.uid, 'profiles?select=*&id=eq.' + s.uid).then(function (a) { var r = a && a[0];
         if (r && !('avatar' in r)) { var c = get('mecache', null); if (c && c.id === r.id && c.avatar_v === r.avatar_v) r.avatar = c.avatar || ''; }
         return r ? SB.photos([r]).then(function (x) { put('mecache', x[0]); return x[0]; }) : null; },
         function (e) { if (/Signed out/.test(e.message)) return null; return get('mecache', null); }); },
+    /* No passwords (Ethan, Dec 17 2026): the Vivint email plus a 6-digit code sent to that inbox, at sign-up and at every sign-in.
+       /otp emails the code: a new account is made from the form (create_user, the profile fields ride along as before), sign-in
+       never makes one. The code is checked by verify() below. */
     signUp: function (f) {
-      return SB.auth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(f.email), password: f.password,
-        data: { name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division } }).then(function (j) {
-        if (j && j.access_token) { SB.keep(j); return SB.me().then(function (r) { return { me: r }; }); }
-        if (j && j.user && j.user.identities && !j.user.identities.length) throw err('That email already has an account. Sign in instead.');
-        return { confirm: true };
-      });
+      return SB.auth('otp', { email: cleanEmail(f.email), create_user: true,
+        data: { name: f.name.trim(), phone: f.phone.trim(), badge: String(f.badge || '').trim().toUpperCase(), division: f.division } }).then(function () { return { confirm: true }; });
     },
-    signIn: function (email, pw) { return SB.auth('token?grant_type=password', { email: cleanEmail(email), password: pw }).then(function (j) { SB.keep(j); return SB.me(); }); },
+    signIn: function (email) {
+      return SB.auth('otp', { email: cleanEmail(email), create_user: false }).then(function () { return { confirm: true }; },
+        function (e) { if (/signups? not allowed|user not found/i.test(e.raw || '')) { var x = err('No account with that email yet. Create one below.'); x.noacct = 1; throw x; } throw e; });
+    },
     restore: function () {
-      /* coming back from an email link: confirm sign-up, or set a new password */
+      /* coming back from an email link (older emails carried one): signed in */
       var h = new URLSearchParams(location.hash.slice(1));
       if (h.get('access_token')) {
         SB.keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600, user: { id: JSON.parse(atob(h.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub } });
-        if (h.get('type') === 'recovery') D.recovering = true;
         history.replaceState(null, '', location.pathname + location.search);
       }
       return SB.me();
     },
-    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
+    signOut: function () { var s = get('sb', null); put('sb', null); put('mecache', null); put('av', null); put('sync_people', null); if (s) SB.auth('logout', null, 'POST', s.at).catch(function () {}); return Promise.resolve(); },
     /* email check at sign-up: the 6-digit code from the email (works in the Home Screen app, where a link would open Safari) */
     verify: function (email, code) {
       var b = function (t) { return SB.auth('verify', { type: t, email: cleanEmail(email), token: String(code || '').replace(/\D/g, '') }); };
       return b('email').catch(function (e) { if (/wrong or expired/.test(e.message)) return b('signup'); throw e; }).then(function (j) { SB.keep(j); return SB.me(); });
     },
-    resend: function (email) { return SB.auth('resend?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { type: 'signup', email: cleanEmail(email) }); },
-    reset: function (email) { return SB.auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: cleanEmail(email) }); },
-    checkPw: function (id, pw) { return SB.auth('token?grant_type=password', { email: me.email, password: pw }).then(function (j) { SB.keep(j); }, function (e) { if (/wrong email or password/i.test(e.message)) throw err('Your current password is wrong'); throw e; }); },
-    setEmail: function (id, email, pw) { return SB.rest('rpc/shp_change_email', { method: 'POST', body: { new_email: email, current_password: pw } }).then(function () { return SB.me(); }); },
-    setPassword: function (id, pw, old) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw, current_password: old }, 'PUT', t); }); },
-    newPassword: function (pw) { return SB.tok().then(function (t) { return SB.auth('user', { password: pw }, 'PUT', t); }).then(function () { D.recovering = false; }); },
     /* admins and the owner read every profile; everyone else reads the public list (name, division, role) */
-    rows: function () { return (me && caps(me.role).usage && ROLES[me.role].lv >= 2 ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')).then(SB.photos); },
+    rows: function () { var full = !!(me && caps(me.role).usage && ROLES[me.role].lv >= 2), byName = function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); };
+      var old = function () { return (full ? SB.lite('profiles?select=' + SB.PCOLS + '&order=name', 'profiles?select=*&order=name') : SB.rest('people?select=*&order=name')); };
+      var l = SB.noUpd || (full && SB.noV) ? old() : SB.sync('people', (me ? me.id : '') + (full ? '|p' : '|v'), full ? 'profiles?select=' + SB.PCOLS + ',updated_at' : 'people?select=*', '&order=name', function (r) { return r.id; }, byName)
+        .then(null, function (e) { if (/updated_at|avatar_v|rank/.test(e.message)) { SB.noUpd = 1; return old(); } throw e; });
+      return l.then(SB.photos); },
     /* profile photos (Supabase download limits, Dec 2026): a row carries avatar_v, a short fingerprint of its photo (supabase.sql), never the
        photo itself. A photo is downloaded (people_avatars) only when its fingerprint is new to this device, then kept here (localStorage,
        then Cache Storage when that is full). Rows that still carry avatar (the database not updated yet, or another backend) are used as they come. */
@@ -510,7 +547,8 @@
     socDel: function (id) { return SB.rest('social_posts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
     /* Resources page (resources): everyone reads the sections switched on for them, resedit (admins and owners) adds, edits, removes.
        null = no table yet or no connection (the page keeps this device's last copy) */
-    resList: function () { return SB.rest('resources?select=id,sec,kind,data,ord,updated_at&order=sec.asc,ord.asc,id.asc&limit=1000').then(function (r) { return r || []; }, function () { return null; }); },
+    resList: function () { return SB.sync('res', '1', 'resources?select=id,sec,kind,data,ord,updated_at', '&order=sec.asc,ord.asc,id.asc&limit=1000', function (r) { return r.id; },
+      function (a, b) { return a.sec < b.sec ? -1 : a.sec > b.sec ? 1 : (+a.ord || 0) - (+b.ord || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }).then(function (r) { return r || []; }, function () { return null; }); },
     resSave: function (a) { var miss = function (e) { if (/resources|relation|404|PGRST205/i.test(e.message)) throw err('Resources need the latest database update (supabase.sql).'); if (/row-level|42501|permission/i.test(e.message)) throw err('Only admins can edit Resources'); throw e; };
       if (a.id) return SB.rest('resources?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', body: { data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { if (!r || !r[0]) throw err('Only admins can edit Resources'); return r[0]; }, miss);
       return SB.rest('resources', { method: 'POST', body: { sec: a.sec, kind: a.kind, data: a.data, ord: a.ord }, prefer: 'return=representation' }).then(function (r) { return r && r[0]; }, miss); },
@@ -529,7 +567,7 @@
     cals: function () { return SB.rest('cal_events?select=*&order=created_at.asc&limit=1000').then(null, function () { return []; }); },
     /* permissions: every signed-in person reads the rules (perm_rules), only owners change them (row security in supabase.sql).
        null = the table is not there yet (keep what this device has) */
-    perms: function () { return SB.rest('perm_rules?select=feature,scope,allowed,updated_at,updated_by').then(function (r) { return r || []; }, function () { return null; }); },
+    perms: function () { return SB.sync('perms', '1', 'perm_rules?select=feature,scope,allowed,updated_at,updated_by', '', function (r) { return r.feature + '|' + r.scope; }).then(function (r) { return r || []; }, function () { return null; }); },
     permSet: function (f, sc, on) {
       var q = SB.rest(on == null ? 'perm_rules?feature=eq.' + encodeURIComponent(f) + '&scope=eq.' + encodeURIComponent(sc) : 'perm_rules?on_conflict=feature,scope',
         on == null ? { method: 'DELETE' } : { method: 'POST', body: { feature: f, scope: sc, allowed: !!on, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=representation' });
@@ -600,9 +638,9 @@
   /* View as a person (Admin > People, Ethan 2026-12-15): while an admin or owner looks at the app as someone else, it is look only.
      Every write to the server fails with a plain message (RO 1) or is quietly skipped (RO 2: usage counts and share counts), so
      nothing is saved as that person or as the admin. The sign-in underneath stays the admin's own. */
-  var RO = { setEmail: 1, setPassword: 1, setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
+  var RO = { setApps: 1, update: 1, post: 1, annEdit: 1, annDel: 1, trash: 1, socPost: 1, socDel: 1, resSave: 1, resDel: 1, ccSave: 1, permSet: 1,
     calPost: 1, calDel: 1, calKey: 1, socLaySave: 1, wnHide: 1, wnUnhide: 1, pushSave: 1, pushDrop: 1, pushTest: 1, pcPush: 1, fmPost: 1, fmComment: 1, fmVote: 1,
-    fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, newPassword: 1, verify: 1, resend: 1, reset: 1, events: 2, socShare: 2 };
+    fmDel: 1, fmReport: 1, fmReportSet: 1, upload: 1, verify: 1, events: 2, socShare: 2 };
   function viewing() { return !!(me && me.viewUser); }
   function viewMsg() { return 'View only: you’re seeing ' + (me && me.viewUser ? me.viewUser.n.split(' ')[0] + '’s' : 'their') + ' view. Nothing is saved.'; }
   function roOf(b) { if (b.__ro) return b.__ro; var o = Object.create(b);
@@ -636,7 +674,13 @@
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
   function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
   var ROWSP = null;   /* (one download for the screens that ask at the same moment) */
-  function rows() { return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
+  /* one rule: on true / false, or null = back to the default. Owners only (the server checks too) */
+  function set1(f, sc, on) {
+    if (!me || me.realRole !== 'owner') return Promise.reject(err('Only owners can change permissions'));
+    if (on != null && !/^user:/.test(sc) && on === permDef(get('perms', null) || {}, f, sc)) on = null;   /* (the default: no rule kept; a person's own setting is always kept) */
+    return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
+      put('perms', R); put('permwho', w); applyPerms(me); gate(); }); }
+  function rows(fresh) { if (fresh && !ROWSP) ROWS = null; return ROWS ? Promise.resolve(ROWS) : ROWSP || (ROWSP = B().rows().then(function (r) { ROWSP = null; ROWS = (r || []).map(norm); setTimeout(function () { ROWS = null; }, 20e3); return ROWS; }, function (e) { ROWSP = null; throw e; })); }
   function byId(list, id) { return list.filter(function (p) { return p.id === id; })[0] || null; }
   /* everyone under a person in the reporting tree (reports_to), at every level; a loop in the data stops at the first repeat */
   function under(list, id) {
@@ -749,7 +793,7 @@
   /* ---------- public API ---------- */
   var D = window.SHPData = {
     config: config, ROLES: ROLES, ROLE_ORDER: ROLE_ORDER, downline: under, canApps: canApps, APPS: APPS, TOOLS: TOOLS, CAPS: { post: 'Send announcements', usage: 'See app usage', perms: 'Admin page' }, AUD: AUD, DIVS: DIVS, TEAMS: TEAMS, TODAY: TODAY, fromDay: fromDay,
-    server: SERVER, art: ART, recovering: false,
+    server: SERVER, art: ART,
     sso: !!(EXT && EXT.sso),                               /* the host signs people in (Pulse): no email, password or sign-out controls here */
     isDemo: function () { return true; },                  /* FP+ numbers are samples until Pulse is connected */
     isOwner: function () { return !!me && me.role === 'owner'; },
@@ -771,7 +815,21 @@
     FEATS: FEATS, FP_PAGES: FP_PAGES, pageKey: pageKey, RANKS: RANKS, permOn: permOn, featDef: featDef, INH: INH,
     permBase: function (m, k) { return permBase(get('perms', null) || {}, m, k); },
     /* one person's own setting for a feature: true / false, or undefined (follows rank and division) */
-    permUser: function (id, k) { var v = (get('perms', null) || {})[k + '|user:' + id]; return typeof v === 'boolean' ? v : undefined; },
+    /* what one person really gets for an app, Tool or feature: their own setting, else their rank and division, and their Apps and
+       Tools switch on. The People card's Apps / Tools switches and its Permissions list both show this, so they always agree (Ethan 2026-12-17) */
+    permEff: function (m, k) { var o = (m.access.own || m.access.apps)[k], u, p = parentOf(k); if (powerOf(m) === 'owner') return o !== false;
+      if (k === 'frsoon') return SOON.every(function (x) { return D.permEff(m, x); });
+      if (p && !D.permEff(m, p)) return false;   /* (inside something that is off for them) */
+      u = D.permUser(m.id, k); return !!(u !== undefined ? u : D.permBase(m, k)) && o !== false; },
+    SOON: SOON, isSoon: isSoon, permParent: parentOf,
+    /* a rank's or division's answer for "All coming-soon sections": true (every section on), false (none) or 'some' */
+    soonAll: function (sc) { var R = get('perms', null) || {}, n = SOON.filter(function (k) { return permOn(R, k, sc); }).length; return n === SOON.length ? true : n ? 'some' : false; },
+    /* one person's coming-soon sections, all at once (People card): each section gets the answer, kept only where it differs from their rank and division */
+    setSoonUser: function (m, on, one) { var sc = 'user:' + m.id, R = get('perms', null) || {}, W = {};   /* (one: only that section changes; the rest keep what they have now) */
+      SOON.forEach(function (k) { var u = D.permUser(m.id, k), b = D.permBase(m, k), now = u !== undefined ? u : b, to = !one || one === k ? !!on : now; W[k] = to === b ? null : to; });
+      var q = typeof R['frsoon|' + sc] === 'boolean' ? set1('frsoon', sc, null) : Promise.resolve();
+      SOON.forEach(function (k) { q = q.then(function () { var u = (get('perms', null) || {})[k + '|' + sc]; if ((typeof u === 'boolean' ? u : null) !== W[k]) return set1(k, sc, W[k]); }); }); return q; },
+    permUser: function (id, k) { var R = get('perms', null) || {}, v = R[k + '|user:' + id]; if (typeof v !== 'boolean' && isSoon(k)) v = R['frsoon|user:' + id]; return typeof v === 'boolean' ? v : undefined; },
     /* everyone with a setting of their own: { id: count } */
     permUsers: function () { var o = {}; Object.keys(get('perms', null) || {}).forEach(function (k) { var m = /\|user:(.+)$/.exec(k); if (m) o[m[1]] = (o[m[1]] || 0) + 1; }); return o; },
     permRules: function () { return get('perms', null) || {}; },
@@ -787,9 +845,14 @@
     /* on: true / false, or null = back to the default. Owners only (the server checks too) */
     setPerm: function (f, sc, on) {
       if (!me || me.realRole !== 'owner') return Promise.reject(err('Only owners can change permissions'));
-      if (on != null && !/^user:/.test(sc) && on === permDef(get('perms', null) || {}, f, sc)) on = null;   /* (the default: no rule kept; a person's own setting is always kept) */
-      return B().permSet(f, sc, on).then(function () { var R = get('perms', null) || {}, w = get('permwho', null) || {}; if (on == null) { delete R[f + '|' + sc]; delete w[f + '|' + sc]; } else { R[f + '|' + sc] = on; w[f + '|' + sc] = { at: new Date().toISOString(), by: me.id }; }
-        put('perms', R); put('permwho', w); applyPerms(me); gate(); }); },
+      var usr = /^user:/.test(sc), R0 = function () { return get('perms', null) || {}; };
+      /* the coming-soon switches follow each other for a rank or a division: frsoon sets every section (their own rules go); a section
+         that makes them all the same again moves frsoon there, so a section added later starts with the rest */
+      var clear = function () { var q = Promise.resolve(); SOON.forEach(function (k) { q = q.then(function () { if (typeof R0()[k + '|' + sc] === 'boolean') return set1(k, sc, null); }); }); return q; };
+      if (!usr && f === 'frsoon' && on != null) return set1(f, sc, !!on).then(clear);
+      if (!usr && isSoon(f)) return set1(f, sc, on).then(function () { var v = SOON.map(function (k) { return permOn(R0(), k, sc); }), same = v.every(function (x) { return x === v[0]; });
+        if (same && permOn(R0(), 'frsoon', sc) !== v[0]) return set1('frsoon', sc, v[0]).then(clear); });
+      return set1(f, sc, on); },
     /* the founding owner's role preview: role key below owner, or 'owner' for their own view again (the page reloads) */
     viewAs: function (role) { if (!me || !me.canView) return; put('viewas', role && role !== 'owner' && ROLES[role] ? role : null); if (RAW) setMe(RAW); },
     /* ...and their division preview: a division key, or their own division (or null) for their own view again (the page reloads) */
@@ -810,15 +873,17 @@
     viewDiv: function (k) { if (!me || !me.canDiv) return; put('viewdiv', k && DIVS[k] && k !== me.realTeam ? { u: me.id, d: k } : null); if (RAW) setMe(RAW); },
     /* accounts */
     check: checkUp, nameParts: nameParts, joinName: joinName, nameCheck: nameCheck, nameGuess: nameGuess,
-    signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: me, confirm: !!r.confirm }; }); },
+    signUp: function (f) { var m = checkUp(f); if (m) return Promise.reject(err(m)); return B().signUp(f).then(function (r) { if (r.me) { setMe(r.me); D.track('signup'); } return { me: r.me ? me : null, confirm: !!r.confirm }; }); },
     /* the badge ID is asked when the account is made (or once, for accounts from before badge IDs), not at sign-in */
-    signIn: function (email, pw) {
-      if (!cleanEmail(email) || !pw) return Promise.reject(err('Enter your email and password'));
-      return B().signIn(email, pw).then(function (r) {
-        if (!r) throw err('Your account is not set up yet. Try again in a minute.');
-        if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
-        return r;
-      }).then(function (r) { setMe(r); D.track('signin'); return me; });
+    /* step 1 of signing in: the email. With the server a code is emailed ({ confirm }), then verifyEmail() finishes; on this device
+       alone the account opens straight away ({ me }). */
+    signIn: function (email) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter your Vivint email'));
+      return B().signIn(email).then(function (r) {
+        if (!r || !r.me) return { confirm: true };
+        if (r.me.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
+        setMe(r.me); D.track('signin'); return { me: me };
+      });
     },
     /* someone signed in before badge IDs: they add theirs once */
     /* Account settings: the name you go by and your phone (people may change their own; supabase.sql shp_guard) */
@@ -826,10 +891,12 @@
       if (k === 'name') { var np = nameParts(v), nm = nameCheck(np.f, np.l); if (nm) return Promise.reject(err(nm === 'Enter your last name' ? 'Enter your first and last name' : nm)); return D.updateMe({ name: v.slice(0, 60) }); }
       if (v.replace(/\D/g, '').length < 10) return Promise.reject(err('Enter a 10 digit phone number')); return D.updateMe({ phone: v.slice(0, 20) }); },
     setBadge: function (badge) { badge = String(badge || '').trim().toUpperCase(); if (!BADGE.test(badge)) return Promise.reject(err('Enter your Vivint badge ID')); return D.updateMe({ badge: badge }); },
-    resetPassword: function (email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(email))) return Promise.reject(err('Enter the email you signed up with')); return B().reset(email); },
-    verifyEmail: function (email, code) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email')); return B().verify(email, code).then(function (r) { if (r) { setMe(r); D.track('signup'); } return r; }); },
-    resendCode: function (email) { return B().resend(email); },
-    newPassword: function (pw) { if (String(pw || '').length < 8) return Promise.reject(err('Password needs at least 8 characters')); return B().newPassword(pw); },
+    /* step 2: the 6-digit code from the email (how: 'signup' for a new account, else a sign-in) */
+    verifyEmail: function (email, code, how) { if (!/^\d{6,10}$/.test(String(code || '').replace(/\s/g, ''))) return Promise.reject(err('Enter the code from the email'));
+      return B().verify(email, code).then(function (r) {
+        if (!r) throw err('Your account is not set up yet. Try again in a minute.');
+        if (r.disabled) { B().signOut(); throw err('Your access has been removed. Talk to your manager.'); }
+        setMe(r); D.track(how === 'signup' ? 'signup' : 'signin'); return me; }); },
     session: function () {
       return B().restore().then(function (r) {
         if (r && r.disabled) { B().signOut(); D.removed = true; r = null; }
@@ -841,21 +908,8 @@
       flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
     workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
-    /* account settings: the person's own photo, sign-in email and password (both checked against the current password) */
+    /* account settings: the person's own photo (the sign-in email is fixed: a code to that inbox is the whole sign-in) */
     setPhoto: function (dataUrl) { if (dataUrl && dataUrl.length >= 150000) return Promise.reject(err('That photo is too big')); return D.updateMe({ avatar: dataUrl || '' }); },
-    changeEmail: function (email, pw) {
-      var e = cleanEmail(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(err('Enter a valid email'));
-      if (!workEmail(e)) return Promise.reject(err(WORK_MSG));
-      if (e === me.email) return Promise.reject(err('That’s already your email'));
-      if (!pw) return Promise.reject(err('Enter your current password'));
-      return B().checkPw(me.id, pw).then(function () { return B().setEmail(me.id, e, pw); }).then(function (r) { if (r && r.confirm) return { confirm: true }; if (r) setMe(r); D.track('email'); return { me: me }; });
-    },
-    changePassword: function (oldPw, pw) {
-      if (!oldPw) return Promise.reject(err('Enter your current password'));
-      if (String(pw || '').length < 8) return Promise.reject(err('New password needs at least 8 characters'));
-      if (pw === oldPw) return Promise.reject(err('Pick a new password, not the same one'));
-      return B().checkPw(me.id, oldPw).then(function () { return B().setPassword(me.id, pw, oldPw); }).then(function () { D.track('password'); });
-    },
     updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },
     /* numbers (samples until Pulse is connected) */
     stats: function (uid) { return Promise.resolve(statsFor(uid || me.id)); },
@@ -1005,7 +1059,7 @@
     /* usage insights for the last `days` days, with each person's row joined in; people with no record yet are listed with zeros */
     insights: function (days) {
       try { if (window.SHPTrack) SHPTrack.flush(); } catch (e) {}
-      return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(), B().insights(days)]); }).then(function (r) {
+      return new Promise(function (res) { setTimeout(res, 400); }).then(function () { return Promise.all([rows(true), B().insights(days)]); }).then(function (r) {
         var lv = ROLES[me.role].lv, ps = lv >= 2 ? r[0].filter(function (p) { return !p.disabled; }) : scope(r[0]).concat([me]), x = r[1] || {};
         var by = {}; (x.users || []).forEach(function (u) { by[u.u] = u; });
         /* "last" is the later of the last day with logged time and the last sign-on (last_seen): time is only logged since Dec 2 and
@@ -1026,7 +1080,7 @@
     doorStats: function (days) { var b = B(); return b.doorStats ? b.doorStats(days).then(null, function () { return null; }) : Promise.resolve(null); },
     usage: function (everyone) {
       flush();
-      return Promise.all([rows(), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
+      return Promise.all([rows(true), B().usageRows()]).then(function (r) { var ps = everyone ? r[0] : scope(r[0]).concat([me]); return summarize(ps, r[1]); });
     },
     /* ---------- forum: questions and answers for everyone, Reddit style. Posts have a topic, a score (up minus down votes) and comments
        (one level of replies). Everyone posts, votes and reports; managers and up delete anything, authors their own; reports go to the

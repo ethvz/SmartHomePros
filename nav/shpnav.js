@@ -6,6 +6,68 @@
    - SHP page: its own menu card (selector + the page's sections + Settings).
    - Fast Pitch: the selector goes under its menu header. Fast Recruit: into its menu (created on each open), revealed from the corner.
    window.SHPNav: { app, selector(), open(), close(), toast(msg) }. */
+/* Desktop scroll wheel (Ethan, Dec 17 2026: "on desktop my mouse scroll wheel doesn't scroll a lot of the time unless I have the mouse
+   along the edge. I want the scroll wheel to always work"). Mouse / trackpad computers only (no touch screen): touch never sends wheel
+   events and iPads, iPhones and the Duo are left out on purpose, so their no-rubber-band feel is unchanged.
+   Why it stopped: every page says overscroll-behavior: none on every element (no rubber band). A box that clips its insides (a card,
+   a photo panel, a widget, Fast Pitch's page panels, Fast Recruit's History wheel) counts as a scroll area of its own to the browser,
+   and that rule then stops the wheel from passing on to the page around it, so only the gaps between boxes (like the edge) scrolled.
+   1. Under the pointer, every such box that cannot really scroll up and down itself is marked .shpwh, which lets the wheel pass
+      through it (overscroll-behavior-y: auto). Real lists keep stopping dead at their ends, and the page itself never bounces.
+   2. Over something that sits on top of the page but outside it (Fast Recruit's section menu), the wheel scrolls the page beneath. */
+(function () {
+  try {
+    if (window.__shpWheel) return; window.__shpWheel = 1;
+    if (navigator.maxTouchPoints > 0 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var st = document.createElement('style'); st.textContent = 'html .shpwh{overscroll-behavior-y:auto!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var R = document.documentElement;
+    function clips(c) { var o = c.overflowY; return o !== 'visible' && o !== 'clip'; }
+    function real(n, c) { var o = c.overflowY; return (o === 'auto' || o === 'scroll') && n.scrollHeight - n.clientHeight > 1; }
+    function el(t) { return t && t.nodeType === 1 ? t : t && t.parentElement; }
+    /* 1: before the wheel turns (the pointer is already there), so the browser's own smooth scrolling and snapping do the rest */
+    function mark(t) {
+      for (var n = el(t); n && n !== R && n !== document.body; n = n.parentElement) {
+        var c = getComputedStyle(n);
+        if (!clips(c)) continue;
+        if (real(n, c)) { if (n.classList.contains('shpwh')) n.classList.remove('shpwh'); }
+        else if (!n.classList.contains('shpwh') && c.overscrollBehaviorY !== 'auto') n.classList.add('shpwh');
+      }
+    }
+    addEventListener('mouseover', function (e) { mark(e.target); }, { capture: true, passive: true });
+    /* 2 */
+    function fixedOf(n) { for (; n && n !== R; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; }
+    function canGo(n, dy) { return dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0; }
+    var anim = null;
+    function glide(n, dy) {
+      try { n.dispatchEvent(new WheelEvent('wheel', { deltaY: dy })); } catch (e) {}   // (tells the page's own section snapping that a wheel moved it; a made-up event never scrolls)
+      if (getComputedStyle(n).scrollSnapType.indexOf('none') < 0) { n.scrollBy({ top: dy, behavior: 'smooth' }); return; }
+      if (anim && anim.n === n) { anim.left += dy; return; }
+      anim = { n: n, left: dy };
+      (function step() {
+        var a = anim; if (!a) return;
+        var d = Math.abs(a.left) < 1.5 ? a.left : a.left * 0.3; a.n.scrollTop += d; a.left -= d;
+        if (Math.abs(a.left) < 0.5) { anim = null; return; } requestAnimationFrame(step);
+      })();
+    }
+    addEventListener('wheel', function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+      var dy = e.deltaY; if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+      if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= innerHeight;
+      var t = el(e.target); if (!t) return;
+      mark(t);
+      for (var n = t; n && n !== R; n = n.parentElement) { var c = getComputedStyle(n); if (clips(c) && real(n, c)) return; }   // the browser scrolls (or a list stops at its end)
+      var f = fixedOf(t), all = document.elementsFromPoint(e.clientX, e.clientY);
+      for (var i = 0; i < all.length; i++) {
+        var s = all[i]; if (s === R || s === document.body || s.contains(t)) continue;
+        var cs = getComputedStyle(s); if (!clips(cs) || !real(s, cs) || !canGo(s, dy)) continue;
+        if (f && !f.contains(s) && fixedOf(s) !== f) return;   // a pop-up's own blank space never scrolls the page behind it
+        e.preventDefault(); glide(s, dy); return;
+      }
+    }, { passive: false });
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
   if (window.SHPNav) return;
@@ -171,7 +233,10 @@
       var c = ls('cfg'), s = ls('sb'); if (!c || !s || !s.at) return Promise.resolve(null);
       if (s.exp - Date.now() > 60e3) return Promise.resolve({ c: c, t: s.at, u: s.uid });
       return fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
+        /* the server says this sign-in is over (supabase/session-rules.sql: not used for 3 days, or 30 days old; never lost signal, a busy
+           server, or another page having renewed it first): signed out here too, so the next page load goes to the sign-in screen */
+        .then(function (r) { if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 429) { var n0 = ls('sb'); if (n0 && n0.rt === s.rt) try { localStorage.removeItem('shpd_sb'); localStorage.removeItem('shp_gate'); } catch (e) {} }
+          return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return null;
           var n = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || s.uid };
           try { localStorage.setItem('shpd_sb', JSON.stringify(n)); } catch (e) {} return { c: c, t: n.at, u: n.uid }; }, function () { return null; });
     }
@@ -255,7 +320,7 @@
      { v: { key: value }, kt: { key: changed at }, t: last change }).
      Synced: Dashboard look (shpc_theme), open on launch, tile and widget order and sizes, the side bar's order and the pages taken
      off it (shpc_order), hidden widgets, the side bar shown or hidden, Fast Recruit's menu previews, calendar view and hidden events,
-     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
+     Admin sorting and filters, the Beta welcome seen (shpc_betaok), the 7 AM What's new push (shpc_wnpush), the owners' feedback push (shpc_fbpush). NOT synced: automatic downloads (shpc_autodl, per device on purpose) and what a device remembers for
      itself (last app, photo cache, pop-ups seen).
      Each setting keeps its own time and the newer one wins, setting by setting (Dec 7 2026: before, the whole copy of whichever device
      changed anything last won, so opening Notifications on one iPad could undo the side bar order set on another). A write that
@@ -270,7 +335,7 @@
   /* the owner's role or division preview (Account settings > View the app as): the same banner, Ethan 2026-12-15. vp = 'Rep · Puma' */
   function viewP() { try { var g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); return g && g.vp && !g.vu && (localStorage.getItem('shpd_viewas') || localStorage.getItem('shpd_viewdiv')) ? String(g.vp) : ''; } catch (e) { return ''; } }
   window.SHPSync = (function () {
-    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
+    var KEYS = /^shpc_(theme|launch|order|wsz|whide2(_.*)?|rail|dwpv|calv|calhide|asort|atab|iapp|iby|irng|fbf|fmn|fmseen|locoff|betaok|wnpush|fbpush)$/, P = Storage.prototype, oSet = P.setItem, oDel = P.removeItem, oGet = P.getItem, busy = 0, t = 0, pullAt = 0, going = 0, again = 0;
     var ST = function () { try { return window.localStorage; } catch (e) { return null; } }(), noop = { pull: function () {}, push: function () {} };
     if (!ST || /[?&]peek\b/.test(location.search)) return noop;
     function uid() { try { var s = JSON.parse(oGet.call(ST, 'shpd_sb') || 'null'); return s && s.uid; } catch (e) { return null; } }
@@ -364,6 +429,10 @@
     function scrK() {
       var u = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0);
       var d = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computer';
+      /* the iPhone Duo: its screen.* always reports the outer screen, so its window says open (short side 600+) or closed
+         ("Duo 669x867 L"; before Dec 17 2026 it was counted as "iPhone 466x678") */
+      if (DUO) { d = 'Duo'; a = Math.round(Math.min(innerWidth, duoH())); b = Math.round(Math.max(innerWidth, duoH())); }
+      else if (d === 'iPad' && b > 1.8 * a) d = 'iPhone';   /* (an iPhone asking for the desktop site says it's a Mac with touch) */
       return d + ' ' + a + 'x' + b + ' ' + (innerWidth > innerHeight ? 'L' : 'P');
     }
     /* this app's version: Fast Pitch's FPV, else the app's offline cache name (Fast Recruit 'fast-recruit-<hash>', Dashboard 'shpc-<n>') */
@@ -488,6 +557,7 @@
     function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function model() {
       var ua = navigator.userAgent || '', s = window.screen || {}, a = Math.min(s.width || 0, s.height || 0), b = Math.max(s.width || 0, s.height || 0), k = a + 'x' + b;
+      if (DUO) return 'iPhone Duo';
       if (/iPhone|iPod/.test(ua)) return IPH[k] || 'iPhone (' + k + ')';
       if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return IPAD[k] || 'iPad (' + k + ')';
       if (/Android/.test(ua)) return ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android').replace(/ Build.*/, '');
@@ -623,7 +693,10 @@
       addEventListener('online', flush); setTimeout(flush, 5000);
     }
     /* 'iPad 820x1180 P' (SHPTrack's screen key) -> 'iPad 10th / 11th gen / iPad Air 10.9"' */
-    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3]; return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
+    function sizeName(k) { var m = /^(\w+) (\d+)x(\d+)/.exec(k || ''); if (!m) return ''; var d = m[2] + 'x' + m[3];
+      if (m[1] === 'Duo') return +m[2] >= 600 ? 'iPhone Duo open' : 'iPhone Duo closed';
+      if (m[1] === 'iPhone' && +m[3] < 1.7 * +m[2]) return 'iPhone Duo';   /* (older rows: the Duo's outer screen, open or closed) */
+      return m[1] === 'iPad' ? IPAD[d] || 'iPad' : m[1] === 'iPhone' ? IPH[d] || 'iPhone' : m[1]; }
     return { ctx: ctx, send: send, crash: crash, place: place, model: model, device: device, flush: flush, sizeName: sizeName,
       local: function () { return lsg('shpf_local') || []; }, setLocal: function (l) { lss('shpf_local', l); } };
   })();
@@ -719,7 +792,8 @@
     if (leaving) return; try { noteHere(); } catch (e) {} leaving = true; H.classList.add('shpn-going');
     if (url.indexOf(PICK) === 0) try { sessionStorage.setItem('shp_arrive', 'leave:' + Date.now()); } catch (e) {}   /* the Dashboard's arrival (index.html head) */
     if (el) el.classList.add('busy');
-    if (VTX) { location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
+    try { if (pill) pillCache(); } catch (e) {}   /* (now, not at pagehide: the next page's head can read before this one hides) */
+    if (VTX) { if (Date.now() < dcKeepT) dcLeave(); location.href = url; return; }   /* the browser holds this screen until the next is drawn, then blends: no fade to black */
     var f = document.createElement('div'); f.className = 'shpn-leave'; document.body.appendChild(f);
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('on'); }); });
     setTimeout(function () { location.href = url; }, 190);
@@ -812,7 +886,7 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     forum: '<svg viewBox="0 0 24 24"><path d="M20.5 11.2a7.4 7.4 0 0 1-10.7 6.6L4.2 19.2l1.5-4.6a7.4 7.4 0 1 1 14.8-3.4z"/><path d="M9 10h7M9 13.2h4.4"/></svg>',
     fb: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>',
-    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+    set: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>',   /* (the Dashboard header's gear) */
     soc: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9"/></svg>',
     ann: '<svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.8 6.3 2.6 7H3.4c.8-.7 2.6-2.4 2.6-7z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     vid: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>',
@@ -827,46 +901,73 @@
     var e = document.createElement('div'); e.className = 'shpn-ver'; e.setAttribute('aria-label', 'Version ' + v); e.textContent = 'v' + v; return e;
   }
   function verAdd(after) { if (!after || !after.parentNode || after.parentNode.querySelector(':scope > .shpn-ver')) return; var e = verEl(); if (e) after.after(e); }
+  /* The Dashboard menu (Ethan 2026-12-18): every button looks like what it does. Search is a search field at the top; apps are app
+     icons; Tools (cards over the page) are tiles with an icon chip; the other places are plain rows; Settings sits at the very bottom,
+     beside the version, with no title. Wherever the side bar shows with the menu (iPads, the upright iPhone), the menu lists only the
+     apps and Tools that are NOT on the bar (shpc_order.railoff): the bar already has the rest. Phones held sideways have no bar, so
+     there it lists them all. Filled fresh on every open, so a change to the bar shows at once. */
+  var APC = { pitch: '5, 229, 175', recruit: '223, 255, 26', pulse: '255, 102, 204', book: '255, 135, 54' };   /* (the Dashboard tiles' colours) */
+  var MTOOLS = [{ rk: 'cal', k: 'cal', n: 'Calendar' }, { rk: 'con', k: 'calls', n: 'Contacts' }, { rk: 'forum', k: 'forum', n: 'Forum' }, { rk: 'doors', k: 'doors', n: 'Door counter' }];
+  function menuBar() { return H.classList.contains('shpn-hasrail') || !!(window.matchMedia && matchMedia('(max-aspect-ratio: 999/1000) and (max-width: 599px)').matches); }
+  function shpGo(p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; }
   function shpBuild() {
     dw = document.createElement('div'); dw.className = 'shpn-dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Menu');
     dw.innerHTML = '<div class="shpn-scrim"></div><nav class="shpn-card"><div class="shpn-h">' + SHPW + '<span class="sub">Smart Home Pros</span>'
-      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div></nav>';
+      + '<button type="button" class="shpn-x" aria-label="Close menu">' + IC.x + '</button></div><div class="shpn-mbody"></div></nav>';
     var card = dw.querySelector('.shpn-card'); card.tabIndex = -1;
-    var la = document.createElement('div'); la.className = 'shpn-lb shpn-lba'; la.textContent = 'Apps'; card.appendChild(la);
-    card.appendChild(selector());
-    /* "Tools" (Calendar, Contacts, Forum, Door counter: cards over the page) above the rest, under the apps (Ethan's names, 2026-12-11) */
-    var grp = function (t) { var lb = document.createElement('div'); lb.className = 'shpn-lb'; lb.textContent = t; card.appendChild(lb);
-      var gg = document.createElement('div'); gg.className = 'shpn-g'; card.appendChild(gg); return gg; };
-    var g = grp('Tools');
-    var go = function (p) { return function () { if (window.shpcGo) window.shpcGo('shp:' + p); }; };
-    var items = [
-      { k: 'cal', n: 'Calendar', go: go('cal') },
-      { k: 'calls', n: 'Contacts', go: go('calls') },
-      { k: 'forum', n: 'Forum', go: go('forum') },
-      { k: 'doors', n: 'Door counter', go: go('doors') },
-      { k: 'ann', n: 'Notifications', more: 1, go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
-      { k: 'res', n: 'Resources', go: go('res') },
-      { k: 'vid', n: 'Video library', go: go('videos') },
-      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } },
-      { k: 'srch', n: 'Search or ask', go: function () { if (window.shpcSearch) window.shpcSearch.open(); } },
-      { k: 'set', n: 'Settings', go: function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } } }
-    ];
-    items.forEach(function (it) {
-      if (it.more) g = grp('More');
-      if (toolOff(it.k)) return;   /* (turned off for this person in Admin > People > Tools) */
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'shpn-t'; b.innerHTML = (SEC_IC[it.k] || SEC_IC.top) + '<span>' + it.n + '</span>';
-      press(b); b.addEventListener('click', function () { shpClose(); setTimeout(it.go, 220); }); g.appendChild(b);
-    });
-    [].forEach.call(card.querySelectorAll('.shpn-g'), function (gg) { if (gg.children.length) return; var lb = gg.previousElementSibling; if (lb && lb.classList.contains('shpn-lb')) lb.remove(); gg.remove(); });   /* (every Tool off: no empty Tools label) */
-    var ve = verEl(); if (ve) card.appendChild(ve);
     dw.querySelector('.shpn-scrim').addEventListener('click', shpClose);
     var x = dw.querySelector('.shpn-x'); press(x); x.addEventListener('click', shpClose);
     document.body.appendChild(dw);
   }
+  function shpFill() {
+    var body = dw.querySelector('.shpn-mbody'); body.innerHTML = '';
+    var bar = menuBar(), off = railOff();
+    var onBar = function (rk) { return bar && off.indexOf(rk) < 0; };
+    var add = function (el, cls, html) { var e = document.createElement(el); if (cls) e.className = cls; if (html != null) e.innerHTML = html; body.appendChild(e); return e; };
+    var label = function (t) { add('div', 'shpn-lb', null).textContent = t; };
+    var btn = function (parent, cls, html, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; press(b);
+      b.addEventListener('click', fn); parent.appendChild(b); return b; };
+    var later = function (fn) { return function () { shpClose(); setTimeout(fn, 220); }; };
+    /* search: a field, not a button to a page. The search opens inside the tap, so iOS raises the keyboard at once */
+    if (window.shpcSearch) btn(body, 'shpn-sb', SEC_IC.srch + '<span>Search or ask</span>', function () { lastFocus = null; try { shpcSearch.open(); } catch (e) {} shpClose(); }).setAttribute('aria-label', 'Search or ask');
+    /* apps not on the bar: app icons in their own colour */
+    var apps = appOrder().filter(function (a) { return !onBar(a.k) && !toolOff(a.k); });
+    if (apps.length) {
+      label('Apps'); var ag = add('div', 'shpn-ag', null);
+      apps.forEach(function (a) {
+        var el = a.ext ? document.createElement('a') : document.createElement('button');
+        if (a.ext) { el.href = a.url; el.target = '_blank'; el.rel = 'noopener'; } else el.type = 'button';
+        var nm = (APPS.filter(function (x) { return x.k === a.k; })[0] || a).n;   /* (the full name: the bar's labels are short) */
+        el.className = 'shpn-ap'; el.style.setProperty('--ac', APC[a.k] || '5, 229, 175'); el.setAttribute('aria-label', nm + (a.ext ? ' (opens in Safari)' : ''));
+        el.innerHTML = '<i>' + (IC[a.k] || '') + '</i><span>' + nm + '</span>' + (a.ext ? IC.ext : ''); press(el);
+        el.addEventListener('click', function (e) { e.stopPropagation(); if (a.ext) { setTimeout(shpClose, 250); return; } e.preventDefault();
+          if (a.k === 'pitch' || a.k === 'recruit') try { localStorage.setItem('shpc_last', a.k); } catch (x) {}
+          leave(landing(a), el); });
+        ag.appendChild(el);
+      });
+    }
+    /* Tools not on the bar: tiles with an icon chip (they open as a card over the page) */
+    var tools = MTOOLS.filter(function (t) { return !onBar(t.rk) && !toolOff(t.rk); });
+    if (tools.length) { label('Tools'); var tg = add('div', 'shpn-g', null);
+      tools.forEach(function (t) { btn(tg, 'shpn-t', SEC_IC[t.k] + '<span>' + t.n + '</span>', later(shpGo(t.k))); }); }
+    /* the other places: plain rows */
+    var more = [
+      { k: 'ann', n: 'Notifications', go: function () { var b = document.querySelector('.brand .annb'); if (b) b.click(); } },
+      { k: 'res', n: 'Resources', go: shpGo('res') },
+      { k: 'vid', n: 'Video library', go: shpGo('videos') },
+      { k: 'soc', n: 'Shareable content', go: function () { if (window.shpcSocial) window.shpcSocial('recruit'); } }
+    ].filter(function (it) { return !toolOff(it.k); });
+    if (more.length) { label('More'); var sg = add('div', 'shpn-sg', null);
+      more.forEach(function (it) { btn(sg, 'shpn-s', SEC_IC[it.k] + '<span>' + it.n + '</span>', later(it.go)); }); }
+    /* the bottom line: Settings (no title over it) and the version */
+    var ft = add('div', 'shpn-ft', null);
+    btn(ft, 'shpn-set', SEC_IC.set + '<span>Settings</span>', later(function () { if (window.shpcSettings) window.shpcSettings(); else { var gb = document.querySelector('.gear'); if (gb) gb.click(); } }));
+    var ve = verEl(); if (ve) ft.appendChild(ve);
+  }
   function shpOpen() {
     if (!dw) shpBuild();
     if (dw.classList.contains('on')) return shpClose();
-    /* only the sections that are on the page now (widgets can be turned off or are for admins only) */
+    shpFill();
     lastFocus = document.activeElement;
     var card = dw.querySelector('.shpn-card');
     dw.style.visibility = 'visible'; fromBurger(card); dw.style.visibility = '';
@@ -1193,7 +1294,12 @@
     if (!lm) { if (H.style.getPropertyValue('--shpn-rsh')) H.style.removeProperty('--shpn-rsh'); sc.__dl = 0; return; }
     /* (the height is the page's, --shpn-rsh, so a bar built a moment later, or the next page's first-frame copy, has it from the start) */
     var g = parseFloat(getComputedStyle(sc).rowGap) || 0, pd = parseFloat(getComputedStyle(sc).paddingTop) || 0;
-    var hh = it[0].offsetHeight * k + g * (k - 1) + pd * 2 + 'px'; if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    /* k whole buttons and half of the next one peeking out of the fade (Ethan 2026-12-18: a hint that there is more to scroll to;
+       showing exactly k left the next button hidden in the padding, so the fade had nothing to fade). The half button's spot is
+       counted in the fit, so the bar still fits */
+    var ih = it[0].offsetHeight, pk = Math.round(ih / 2), hh = ih * k + g * k + pk + pd + 'px';
+    if (H.style.getPropertyValue('--shpn-rsh') !== hh) H.style.setProperty('--shpn-rsh', hh);
+    var pv = pk + 'px'; if (H.style.getPropertyValue('--shpn-rpk') !== pv) H.style.setProperty('--shpn-rpk', pv);
     if (!sc.__dl) { sc.__dl = 1; var on = sc.querySelector('.shpn-ron, .shpn-rlit'); if (on) sc.scrollTop = Math.max(0, on.offsetTop - (sc.clientHeight - on.offsetHeight) / 2); }
     rEnds(sc);
   }
@@ -1255,7 +1361,7 @@
     try { emb.src = 'about:blank'; } catch (e) {} emb.remove(); emb = null; embReady = false; embQ = null;
   }
   function embClose(quiet) {
-    if (!embOn()) return; emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
+    if (!embOn() || (Date.now() < dcKeepT && embK === 'doors')) return;   /* (switching apps with the Door counter open: it stays, dcMark) */ emb.classList.remove('on'); emb.setAttribute('aria-hidden', 'true'); H.classList.remove('shpn-embon');
     if (!quiet && embReady) emb.contentWindow.postMessage({ shp: 'embed-hide' }, location.origin);
     backSync();
   }
@@ -1283,6 +1389,7 @@
   function feedback(plain) {
     try { if (window.SHPFeedback) SHPFeedback.ctx(); } catch (e) {}
     /* (Dec 15 2026) every menu's Feedback starts comments: tap the spot you mean; the bar at the top has General feedback for the form */
+    if (fbSync() === 0) return;   /* (General feedback and Page comments both off for this person: there is no Feedback) */
     if (!plain && !EMBED && cmOk() && cmOk().cm) { if (APP === 'home') shpClose(); close(); setTimeout(function () { cmLoad(function () { SHPEdit.set(true); }); }, 200); return; }
     if (APP === 'home' && !EMBED) { shpClose(); setTimeout(function () { if (window.shpcFeedback) window.shpcFeedback(); }, 200); return; }
     close(); setTimeout(function () { embOpen('feedback'); }, 120);
@@ -1437,6 +1544,14 @@
     if (APP === 'home') { if (homeNow()) homePg(homeNow()); else { shpClose(); if (window.shpcRes) shpcRes.close(); toTop(); } return; }   /* (on one of its pages: the Dashboard itself) */
     embClose(true); close();
     if (!atAppHome()) { appHome(); return; }
+    if (NODASH) return;
+    noteHere(); leave(PICK);
+  }
+  /* the side bar's Dashboard button (Ethan, Dec 17 2026): always straight to the Dashboard, from any page of any app (an app's own
+     button on the bar already takes you to that app's home page). The Vivint logo with the bar hidden keeps railHome above. */
+  function railDash() {
+    if (APP === 'home') { railHome(); return; }
+    embClose(true); close();
     if (NODASH) return;
     noteHere(); leave(PICK);
   }
@@ -1632,7 +1747,9 @@
     if (menuOn() || embOn()) return true;
     return !!document.querySelector('.shpn-rmp, .wov.on, .sheet.on, .annx.on, .gmenu.on, .pz-sh.on, .story.on, .evp.on, #drawer.open, .dw.on');
   }
-  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd);
+  /* the side bar's Counter button stays lit while the small tile is out and showing (Ethan, Dec 17 2026), as it does for the full counter */
+  function pillLit() { var on = !!pill && !pill.classList.contains('off'); if (H.classList.contains('shpn-dpon') !== on) H.classList.toggle('shpn-dpon', on); }
+  function pillTick() { if (!pill) return; var hd = pillHidden(); if (pill.classList.contains('off') !== hd) pill.classList.toggle('off', hd); pillLit();
     var t = pillDay(); if (pill.dataset.d !== t) { pill.dataset.d = t; pillPaint(); } }
   function pillMake(at) {
     if (pill || EMBED || toolOff('doors')) return;
@@ -1648,6 +1765,8 @@
       '<button type="button" class="shpn-dpt" aria-label="Bring the counter back"><i></i></button>' +
       '<span class="shpn-dpz" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M20 4.5A15.5 15.5 0 0 1 4.5 20"/></svg></span>';
     pillZoom(); document.body.appendChild(pill); pillPaint();
+    var pre = document.querySelectorAll('.shpn-dpre');   /* (the copy the page's head drew from the first frame, shpdp: the live tile takes its place, no fade) */
+    if (pre.length) { at = { place: 1 }; [].forEach.call(pre, function (x) { x.remove(); }); }
     if (at && at.place) { pillPlace(false); pill.classList.add('in'); }
     else if (at) { pill.classList.add('in', 'drag', 'grab'); pillAt(at.x, at.y); }
     else { pillPlace(false); requestAnimationFrame(function () { if (pill) pill.classList.add('in'); }); }
@@ -1800,7 +1919,7 @@
      moving and it bounces back to the full counter (connect/doors.js lift). In an app the counter's frame passes the finger on. */
   var pillWas = null;
   function pillGrab(x, y) {
-    pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); }
+    pillWas = pillGet(); if (pill) { var old = pill; pill = null; clearInterval(pillT); old.remove(); pillLit(); }
     var o = pillGet(); o.on = 1; o.dock = ''; pillSet(o);
     pillDrag = { ext: 1, dx: 18, dy: 28, x0: x, y0: y, moved: false }; pillMake({ x: x, y: y });
     if (pill) { pillDrag.dx = pill.offsetWidth / 2; pillDrag.dy = 18; }
@@ -1822,9 +1941,18 @@
     var r = emb.getBoundingClientRect(), x = r.left + (+e.data.x || 0), y = r.top + (+e.data.y || 0);
     if (e.data.ph === 'grab') pillGrab(x, y); else if (e.data.ph === 'move') { if (pillDrag && pillDrag.ext) pillMove(x, y); } else if (e.data.ph === 'drop') pillDrop();
   });
+  /* switching apps (Ethan, Dec 17 2026: the tile faded away and came back with every app switch): leaving, the page notes the tile as
+     it is (place, tucked or not, numbers); the next page's head draws that copy from its first frame (the shpdp script), and the blend
+     between the pages (view-transition-name shpn-dp, shpnav.css) keeps it in place, so it never moves or blinks */
+  function pillCache() {
+    try { if (!pill || pill.classList.contains('off') || !pill.classList.contains('in') || pillDrag) { sessionStorage.removeItem('shpc_dpillc'); return; }
+      var c = pill.className.split(' ').filter(function (k) { return k && k !== 'drag' && k !== 'grab' && k !== 'mo' && k !== 'rsz'; }).join(' ');
+      sessionStorage.setItem('shpc_dpillc', JSON.stringify({ w: innerWidth, h: innerHeight, t: Date.now(), c: c, s: 'transform:' + pill.style.transform + ';transition:none', x: pill.innerHTML })); } catch (e) {}
+  }
+  addEventListener('pagehide', function () { if (!EMBED && pill) pillCache(); });   /* (no tile yet: a page let go of while loading keeps the note for the next) */
   function pillOff(save) {
     if (save) { var o = pillGet(); o.on = 0; o.dock = ''; pillSet(o); }
-    clearInterval(pillT); if (!pill) return; var p = pill; pill = null; p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
+    clearInterval(pillT); if (!pill) return; var p = pill; pill = null; pillLit(); p.classList.remove('in'); setTimeout(function () { p.remove(); }, 260);
   }
   function pillOn(quiet) { var o = pillGet(); o.on = 1; o.dock = ''; o.full = 0; pillSet(o); pillMake(quiet ? { place: 1 } : null); }
   /* the counter's minimize button (connect/doors.js): in an app the counter sits in the Dashboard's frame, which asks this window */
@@ -1856,6 +1984,49 @@
     return { left: b.left, top: b.top, width: b.width, height: b.height };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.shp === 'doors-min' && !EMBED) { embClose(true); doorsMin(); } });
+  /* Switching apps with the full Door counter open (Ethan, Dec 17 2026: it should stay on the screen, unchanged). A tap on the side
+     bar that goes to another app (dcMark) keeps the counter open; leaving, the page names the card (or the frame that holds it)
+     shpn-dc for the blend between the pages and swaps the card's dim backdrop for the same one drawn by this page (.shpn-dcdim), so
+     only the card is in that picture. The next page draws the dim from its first frame (the shpdp head script), opens the counter
+     under the picture (shpnav.css holds the picture up to 2.4 s) and lets go of it once its own card has settled (dcArrive). */
+  var dcKeepT = 0;
+  function dcOpenNow() {
+    if (EMBED || window.top !== window) return null;
+    if (APP === 'home') return document.querySelector('.wov.on[data-k="doors"] .wp');
+    if (!emb || !embOn() || embK !== 'doors' || emb.classList.contains('shpn-embld')) return null;
+    try { return emb.contentDocument.querySelector('.wov.on[data-k="doors"]') ? emb : null; } catch (e) { return null; }
+  }
+  function dcMark(k) {
+    if (!VTX || !k || k === APP || !(k === 'home' || k === 'pitch' || k === 'recruit')) return;
+    if (k === 'home' && (NODASH || !atAppHome())) return;   /* (the Dashboard button inside an app goes to the app's home first) */
+    var G = railGate(); if (k !== 'home' && G && G.apps && G.apps[k] === false) return;
+    if (dcOpenNow()) dcKeepT = Date.now() + 1500;
+  }
+  function dcDim() { var d = document.querySelector('.shpn-dcdim'); if (!d) { d = document.createElement('div'); d.className = 'shpn-dcdim'; H.appendChild(d); } return d; }
+  function dcLeave() {
+    var el = dcOpenNow(); if (!el) return;
+    try { sessionStorage.setItem('shpn_dcopen', String(Date.now())); } catch (e) {}
+    el.style.viewTransitionName = 'shpn-dc';
+    if (el === emb) { dcDim(); try { var sc = emb.contentDocument.querySelector('.wov .scrim'); if (sc) { sc.style.transition = 'none'; sc.style.opacity = '0'; } } catch (e) {} }
+  }
+  function dcRelease() {
+    [].forEach.call(document.querySelectorAll('.shpn-dcdim'), function (d) { d.remove(); });
+    try { document.getAnimations().forEach(function (a) { var pe = a.effect && a.effect.pseudoElement; if (pe && pe.indexOf('shpn-dc') >= 0) a.finish(); }); } catch (e) {}
+  }
+  function dcArrive() {
+    var t = 0; try { t = +sessionStorage.getItem('shpn_dcopen') || 0; sessionStorage.removeItem('shpn_dcopen'); } catch (e) {}
+    if (!t || Date.now() - t > 6000 || toolOff('doors')) { dcRelease(); return; }
+    var t0 = Date.now(), doc = function () { if (APP === 'home') return document; return emb && !emb.classList.contains('shpn-embld') ? emb.contentDocument : null; };
+    var tick = function () {
+      var d = null; try { d = doc(); } catch (e) {}
+      var w = d && d.querySelector('.wov.on[data-k="doors"]'), busy = true;
+      if (w) try { busy = w.getAnimations({ subtree: true }).some(function (a) { return a.playState === 'running' && isFinite(a.effect.getComputedTiming().endTime); }); } catch (e) { busy = false; }
+      if (!busy || Date.now() - t0 > 2300) { requestAnimationFrame(function () { requestAnimationFrame(dcRelease); }); return; }
+      setTimeout(tick, 40);
+    };
+    if (APP === 'home') { var n = 0, op = function () { if (window.shpcPage && window.shpcDoors) { shpcPage.open('doors'); tick(); } else if (++n < 60) setTimeout(op, 50); else dcRelease(); }; op(); }
+    else { embOpen('doors'); tick(); }
+  }
   /* the Recorder Tool was taken out at Legal's request (Dec 13 2026). Its recordings and transcripts only ever lived on the device,
      so each device wipes what is left once: the 'shp-rec' IndexedDB, its shprec_* keys and the downloaded transcript model. */
   if (!EMBED) setTimeout(function () {
@@ -1867,7 +2038,8 @@
   }, 1500);
   function railGo(k, t) {
     if (toolOff(k)) { toast(rInfo(k).full + ' is off for you. Ask your manager.'); return; }
-    if (k === 'doors') { doorsGo(); return; }
+    /* a tap on the lit Counter while the small tile is out puts it away, as a tap does for the full counter (Ethan, Dec 17 2026) */
+    if (k === 'doors') { if (pill && !pill.classList.contains('off')) { pillOff(true); return; } doorsGo(); return; }
     /* Contacts / Calendar / Forum: Tools, a card over whatever is open (in the apps through the Dashboard's see-through frame, like the
        Door counter); tap the button again, the card's X or anywhere outside it to close it */
     if (RDK[k]) { if (APP === 'home') { homePg(RDK[k]); return; } close(); embOpen(RDK[k]); return; }
@@ -1883,8 +2055,11 @@
      Recruit (Control, not Command: Command+P / D / R print, bookmark and reload in the browser). The Dashboard's app tiles show the key
      in their top left corner on desktop. The keys live in SHPKEYS only, so they are easy to change. A text field keeps its own keys
      (Control+D deletes forward on a Mac); a Tool's card (its own frame) hands the key to the page around it. */
-  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit' };
+  /* Control+B (Ethan, Dec 18 2026) hides or shows the side bar, like its hide/show button: an open menu closes first, so a menu is never
+     left open without the bar beside it. Only where the bar is (iPad-sized screens and up). */
+  var SHPKEYS = { p: 'pitch', d: 'home', r: 'recruit', b: 'bar' };
   window.__shpKeyGo = function (k) {
+    if (k === 'bar') { if (rail && railTg && railWanted() && !H.classList.contains('shpn-redit')) { close(); railToggle(); } return; }
     if (k === 'home') { if (NODASH) return; if (APP === 'home') { embClose(true); railHome(); return; } embClose(true); close(); noteHere(); leave(PICK); return; }
     if (rail) { railGo(k, rail.querySelector('[data-ra="' + k + '"]')); return; }
     var a = rInfo(k); if (!a) return; if (k === APP) { appHome(); return; }
@@ -1897,14 +2072,14 @@
     function hide() { if (tip) tip.style.opacity = '0'; }
     addEventListener('pointerover', function (e) {
       if (e.pointerType !== 'mouse' || !fine.matches) return;
-      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra') : null, k = b && (b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
+      var b = e.target && e.target.closest ? e.target.closest('.shpn-rail .shpn-ra, .shpn-rtg:not(.shpn-rbk)') : null, k = b && (b.classList.contains('shpn-rtg') ? 'bar' : b.dataset.ra || (b.classList.contains('shpn-rhome') ? 'home' : ''));
       if (!k || !KN[k]) { hide(); return; }
       if (!tip) { tip = document.createElement('div'); tip.className = 'shpn-ktip'; tip.setAttribute('aria-hidden', 'true');
         tip.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:8px;font:600 13px/1 inherit;font-family:inherit;color:#fff;background:rgba(40,40,40,.96);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap';
         document.body.appendChild(tip); }
-      var n = k === 'home' ? 'Dashboard' : (rInfo(k) || {}).full || '';
+      var n = k === 'home' ? 'Dashboard' : k === 'bar' ? (railOpen() ? 'Hide side bar' : 'Show side bar') : (rInfo(k) || {}).full || '';
       tip.innerHTML = '<span>' + n + '</span><b style="font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.04em">\u2303' + KN[k] + '</b>';
-      var r = b.getBoundingClientRect(), rr = rail ? rail.getBoundingClientRect() : r;
+      var r = b.getBoundingClientRect(), rr = rail && (k !== 'bar' || railOpen()) ? rail.getBoundingClientRect() : r;   /* (bar hidden: beside the show button) */
       tip.style.left = Math.round(Math.max(r.right, rr.right) + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2 - 15) + 'px'; tip.style.opacity = '1';
     }, { capture: true, passive: true });
     addEventListener('pointerdown', hide, true); document.addEventListener('mouseleave', hide); addEventListener('blur', hide);
@@ -1917,6 +2092,28 @@
     try { if (window.top !== window && window.top.__shpKeyGo) { window.top.__shpKeyGo(k); return; } } catch (x) {}
     window.__shpKeyGo(k);
   }, true);
+  /* Delete (Backspace) is a second Escape (Ethan, Dec 18 2026): in full screen, Safari and Chrome on a Mac take Escape for themselves
+     (they leave full screen and the page never hears the key), so Delete does everything Escape does in every page and pop-up.
+     A text field keeps its Delete. Each Escape handler reads e.key, so the key is passed on as an Escape on the same spot. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    (t && t.dispatchEvent ? t : document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true, composed: true }));
+  }, true);
+  /* Escape on a keyboard (Ethan, Dec 17 2026): what a pinch in does on the iPad. First it closes what is open (the menu, a Tool's card,
+     then the app's own pop-ups: each app's window.__shpEsc closes them, or shrinks a page back to the app's home screen, and says
+     true); on the app's home screen it shrinks the app into the Dashboard (__shpEscHome, the pinch's own animation). A text field
+     keeps its Escape. */
+  addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || APP === 'home' || EMBED || leaving) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (H.classList.contains('shpn-redit') || more) return;   /* (the side bar's edit mode / More list: their own Escape closes them) */
+    if (H.classList.contains('shpn-open')) { close(); return; }
+    if (embOn()) { embClose(); return; }
+    try { if (window.__shpEsc && window.__shpEsc()) return; } catch (x) {}
+    if (!NODASH && window.__shpEscHome) window.__shpEscHome();
+  });
   function makeRail() {
     /* upright iPhone: dragging Fast Recruit's menu shut (or open from the edge) moves the bar with it, so the two stay one sheet */
     if (APP === 'recruit' && !window.__shpnTx) { window.__shpnTx = 1; var txQ = 0; var txSync = function () { txQ = 0; if (!rail) return;
@@ -1956,6 +2153,7 @@
       var t = e.target.closest('button, a'); if (!t) return; e.stopPropagation();
       if (e.target.closest('.shpn-rdel')) { e.preventDefault(); railHide(t.dataset.ra, t); return; }
       if (H.classList.contains('shpn-redit')) { e.preventDefault(); return; }   /* (editing: the icons don't open) */
+      dcMark(t.classList.contains('shpn-rhome') ? 'home' : t.dataset.ra);   /* (to another app: the open Door counter comes along) */
       if (t.classList.contains('shpn-rmore')) { e.preventDefault(); moreOpen(t); return; }
       if (!t.classList.contains('shpn-rmenu')) close();   /* a tap anywhere outside the menu folds it away */
       var k = t.dataset.ra;
@@ -1965,7 +2163,7 @@
       if (!t.classList.contains('shpn-rme') && !t.classList.contains('shpn-rback')) embClose();
       if (t.classList.contains('shpn-rme')) return railGear();
       if (t.classList.contains('shpn-rback')) return railBack();
-      if (t.classList.contains('shpn-rhome')) return railHome();
+      if (t.classList.contains('shpn-rhome')) return railDash();
       if (t.classList.contains('shpn-rmenu')) return railMenu();
       if (!k) return;
       if (rInfo(k).ext) { close(); return; }   /* the link opens it outside the app */
@@ -2297,7 +2495,9 @@
     if (EMBED) return;
     try { init(); } catch (e) { try { console.error(e); } catch (x) {} }
     railInit();
-    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) setTimeout(pillMake, 300); } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    try { dcArrive(); } catch (e) { dcRelease(); }
+    try { var G = railGate(); if (window.top === window && pillGet().on && G && G.u) { if (document.querySelector('.shpn-dpre')) pillMake({ place: 1 }); else setTimeout(pillMake, 300); } } catch (e) {}   /* (the minimized Door counter stays out across apps) */
+    [].forEach.call(document.querySelectorAll('.shpn-dpre'), function (x) { x.remove(); });   /* (a copy left over: the counter is off or not for this person) */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
@@ -2366,7 +2566,7 @@
      pinch) opens the Dashboard, otherwise it springs back. The app's own outer box (#stage) moves with `scale` + `translate`,
      so its own fit (`transform`) is untouched. */
   (function pinchHome() {
-    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH || !window.TouchEvent) return;
+    if ((APP !== 'pitch' && APP !== 'recruit') || EMBED || NODASH) return;
     var box = function () { return document.getElementById('stage'); };   /* both apps: the whole screen box (Recruit's #viewport inside it paints its black) */
     var atHome = function () {
       if (leaving || H.classList.contains('shpn-open') || H.classList.contains('shpn-embon')) return false;
@@ -2384,17 +2584,45 @@
       pf.src = ROOT + 'index.html?pick&peek' + (/[?&]art\b/.test(location.search) ? '&art' : ''); document.body.insertBefore(pf, document.body.firstChild);
     };
     var peekDrop = function () { if (pf) { pf.src = 'about:blank'; pf.remove(); pf = null; } };
-    setInterval(function () {
+    /* Escape on a keyboard, on the home screen (desktop): the same shrink into the Dashboard as a quick pinch, no fingers.
+       The app shrinks toward the lower middle of the screen; the Dashboard (or its sign, when not loaded yet) comes forward. */
+    window.__shpEscHome = function () {
+      if (g || !atHome()) return false; var el = box(); if (!el) return false;
+      var cs = getComputedStyle(el), o = cs.transformOrigin.split(' '), pr = el.parentElement.getBoundingClientRect(), live = !!(pf && pf.classList.contains('ok'));
+      g = { el: el, t0: Date.now(), c: 1, P: [innerWidth / 2, innerHeight * .74], live: live, key: true,
+        O: [pr.left + el.offsetLeft + parseFloat(o[0] || 0), pr.top + el.offsetTop + parseFloat(o[1] || 0)], ids: [] };
+      if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
+        if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }
+        if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
+      var gg = g; void el.offsetWidth;
+      requestAnimationFrame(function () { put(.72, true);
+        setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
+          try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
+          noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
+      return true;
+    };
+    /* no touch screen (a Mac's Safari, Firefox): no pinch, no Dashboard frame behind, but Escape / Delete above still shrinks the app
+       with put() below (Dec 18 2026: an early return here left put undefined, so on a Mac the key did nothing on the home screen) */
+    var touch = !!window.TouchEvent;
+    if (touch) setInterval(function () {
       if (g) return; if (document.hidden) { since = 0; peekDrop(); return; }
       if (atHome()) { since = since || Date.now(); if (!pf && Date.now() - since > 250 && document.readyState === 'complete') peekMake(); }   /* (after the app's own load: a frame made before it holds the app's load back) */   /* (Dec 13: was 1.5 s, so a quick pinch found only the green sign) */
-      else { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */
+      else if (!leaving) { since = 0; peekDrop(); }   /* gone the moment you leave home: the app's other pages get all the memory */   /* (not while leaving for the Dashboard: it is what shows behind the shrinking app until the real one takes over. Dec 17: it was dropped here a moment after letting go, so the screen blinked black) */
     }, 300);
-    addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
+    if (touch) addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr[e.pointerId] = e.target; }, true);
     var forget = function (e) { if (g && g.ids.indexOf(e.pointerId) >= 0) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') g.ids.splice(g.ids.indexOf(e.pointerId), 1); } if (e.type !== 'pointermove') delete ptr[e.pointerId]; };
-    ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
+    if (touch) ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, forget, true); });
     var mid = function (t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]; };
     var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
-    var chrome = function () { return [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };   /* the Dashboard has no side bar */
+    /* iPads: the side bar is the same bar in every app, so it stays exactly where it is, solid, all through the pinch (Ethan, Dec 17 2026:
+       "two master nav bars and it makes it blink": it used to fade away over the Dashboard copy's own bar). Phones: the corner goes, the Dashboard has none. */
+    var chrome = function () { return H.classList.contains('shpn-hasrail') ? [] : [].slice.call(document.querySelectorAll('.shpn-rail, .shpn-rtg, .shpn-corner')); };
+    /* Fast Pitch's start-up fade (bootIn, kept at its end forever) outranks an opacity set here, so its card never dimmed under the
+       fingers and sat on the Dashboard at full strength after letting go, then vanished at once (Dec 17 2026). Long finished: let it go. */
+    function noBoot(el) { try { if (getComputedStyle(el).animationName === 'bootIn') el.style.animation = 'none'; } catch (x) {} }
+    function lightHome() { try { var r = document.querySelector('.shpn-rail'), hm = r && r.querySelector('.shpn-rhome'); if (!hm) return;   /* on the way to the Dashboard: its button lights now, as after a tap on it */
+      [].forEach.call(r.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); hm.classList.add('shpn-ron'); H.classList.add('shpn-noback'); } catch (x) {} }
     var put = function (c, anim, v) {
       var el = g.el, ms = anim ? 240 : 0, ez = ms + 'ms cubic-bezier(.22,1,.36,1)';
       var k = g.k || (g.k = el.getBoundingClientRect().width / (el.offsetWidth || 1) / (g.c || 1));   /* the app's own fit scale: measured once, never mid-pinch */
@@ -2414,6 +2642,7 @@
     var clear = function () { var el = box(); if (el) { el.style.transition = el.style.scale = el.style.translate = el.style.clipPath = el.style.webkitClipPath = el.style.opacity = el.style.zIndex = ''; }
       if (dim) { dim.remove(); dim = null; } if (pf) { pf.style.transition = pf.style.scale = ''; }
       chrome().forEach(function (x) { x.style.transition = x.style.opacity = ''; }); H.classList.remove('shpn-pinch'); };
+    if (!touch) return;   /* (the rest is the pinch itself) */
     addEventListener('touchstart', function (e) {
       if (g || e.touches.length !== 2 || !atHome()) return;
       var el = box(); if (!el) return;
@@ -2429,7 +2658,7 @@
       if (!dim) { dim = document.createElement('div'); dim.setAttribute('aria-hidden', 'true');
         if (live) dim.className = 'shpn-pdim'; else { dim.className = 'shpn-pdash'; dim.innerHTML = RI.house + '<span>Dashboard</span>'; }   /* not loaded yet: the Dashboard sign */
         if (pf) pf.after(dim); else document.body.insertBefore(dim, document.body.firstChild); }
-      el.style.zIndex = '1'; H.classList.add('shpn-pinch'); put(1, false);
+      el.style.zIndex = '1'; noBoot(el); H.classList.add('shpn-pinch'); put(1, false);
     }, { capture: true, passive: false });
     addEventListener('touchmove', function (e) {
       if (!g) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -2441,7 +2670,7 @@
       if (!g || e.touches.length >= 2) return; e.stopImmediatePropagation();
       var gg = g, quick = Date.now() - gg.t0 < 300 && gg.c < .93;
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
-        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going');
+        put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
         try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
         setTimeout(function () { location.href = PICK; }, 240);
         g = null; return; }
@@ -2610,11 +2839,12 @@
     if (document.body) make(); else document.addEventListener('DOMContentLoaded', make);
   })();
 
-  window.SHPNav = { fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
+  window.SHPNav = { keepPill: function () { try { if (pill) pillCache(); } catch (e) {} },   /* (the Dashboard's app tiles, on a tap: the minimized Door counter's note for the next page, as leave() does) */
+    fresh: SHPFresh, comment: function () { cmLoad(function () { SHPEdit.set(true); }); }, app: APP, root: ROOT, selector: selector, viewing: viewU, close: close, toast: toast, sheet: sheet, me: railMe, social: social, feedback: feedback,
     /* the signed-in person's division key ('evolution', 'puma', ...; the owner's division preview counts), for division-only features in any app */
     div: function () { try { return (JSON.parse(localStorage.getItem('shp_gate') || 'null') || {}).div || ''; } catch (e) { return ''; } },
     railW: function () { return H.classList.contains('shpn-railon') ? RW : 0; }, doorsMin: doorsMin, doorsHold: doorsHold, doorsDock: doorsDock, doorsGrow: doorsGrow, doors: function () { doorsGo(); }, backSync: function () { backSync(); }, reorder: function () { railReorder(); }, ann: function () { annBadge(); }, dlMsg: function (d) { if (dlMsg) dlMsg(d); },
-    open: function () { if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
+    open: function () { if (!menuOn()) railTmpOn(); if (APP === 'home') shpOpen(); else if (APP === 'recruit') frMenu(); else if (typeof window.openMenu === 'function') window.openMenu(); } };
   /* Feedback on any spot (nav/editmode.js, Dec 15 2026): managers and up, plus reps an owner switches Feedback on for (FEATS 'comments'),
      signed in to the real server (not the artifact, ?art or the Pulse backend: comments have nowhere to go there). cm: may comment; adm: an admin or
      owner (as seen now: viewing as a rep hides the admin parts); ai: may send to Claude (Edit mode switch; shp_gate.ed keeps it while
@@ -2624,7 +2854,8 @@
     if (!g || !g.u || g.off || !c || !c.url || window.SHPBackend) return null;
     if (/[?&]art\b/.test(location.search) || /(^|\.)claudeusercontent\.com$/.test(location.hostname)) return null;
     var adm = g.role === 'admin' || g.role === 'owner';
-    return { cm: adm || !!g.ed || !!(g.apps && g.apps.comments === true), adm: adm, ai: !!g.ed || (adm && !(g.apps && g.apps.editmode === false)) };
+    /* (cm: admins follow the Page comments switch too, Dec 17 2026; gen: the General button on its bar goes with General feedback) */
+    return { cm: (adm && !(g.apps && g.apps.comments === false)) || !!g.ed || !!(g.apps && g.apps.comments === true), gen: !(g.apps && g.apps.fb === false), adm: adm, ai: !!g.ed || (adm && !(g.apps && g.apps.editmode === false)) };
   }
   window.__shpeOk = cmOk;
   function cmVer() { return ((S && S.src.match(/\?v=\w+/)) || [''])[0]; }
@@ -2637,7 +2868,13 @@
   }
   function cmGo() { var o = cmOk(); if (!o || !o.cm) return; cmLoad(function () { SHPEdit.set(!SHPEdit.on()); }); }
   /* (the button's own hidden attribute, so the first-frame copy of the bar in the next app has the same buttons: railcheck) */
-  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } }
+  function cmBar() { var o = cmOk(), off = !(o && o.cm), b = rail && rail.querySelector('.shpn-rcm'); if (b && b.hidden !== off) { b.hidden = off; railCache(); } fbSync(); }
+  /* General feedback (FEATS 'fb', Dec 17 2026): its own switch. Off: the form does not open and the comment bar loses General
+     (html.shp-nofbg); off and no Page comments either: every Feedback link is gone (html.shp-nofb, shpnav.css). 0 = no Feedback at all */
+  function fbSync() { var g = null; try { g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); } catch (e) {}
+    var form = !(g && g.apps && g.apps.fb === false), o = cmOk(), cm = !!(o && o.cm);
+    try { H.classList.toggle('shp-nofbg', !form); H.classList.toggle('shp-nofb', !form && !cm); } catch (e) {}
+    return form ? 2 : cm ? 1 : 0; }
   cmBar(); addEventListener('storage', function (e) { if (e.key === 'shp_gate') cmBar(); }); setInterval(cmBar, 6000);
   /* admins: the comment code and the badges / Notifications > Feedback load at start (the Dashboard's Notifications frame too) */
   if (!/[?&]peek\b/.test(location.search) && (window.top === window || /[?&]embed=ann\b/.test(location.search))) (function () {
@@ -2653,13 +2890,15 @@
    slightly, others show screen previews; subtle but refined"). Mouse only: (hover: hover) and (pointer: fine) and a mouse pointer, so
    iPads, iPhones and the Duo never see it. What can be clicked gets one of three looks, picked from its shape:
    - lift: big tiles and cards (an app tile, a product tile, a card): rise 4px with a deeper soft shadow and catch a little more light; nothing grows over its neighbours
-   - row: long thin rows in lists and menus: slide 3px to the right (they already light up on their own)
+   - shade: rows and items of lists, menus, pill menus and FAQ blades (anything with a name in a list or a group): only a lighter grey
+     fill, nothing moves or grows (Ethan 2026-12-17). A coloured or white (selected) one stays as it is.
+   - row: (no longer picked on its own; data-hover="row" still slides a row 3px right)
    - grow: everything smaller (icon buttons, pills, tabs, the side bar's buttons, arrows, X): grows by the same few pixels on anything
      (a small icon up to 8%, a wider pill less)
    Screen previews are their own pieces (Fast Recruit's page and section menus). 180-220 ms in, a little faster out. It uses the separate
    `scale` / `translate` properties and adds to the element's own shadow with the Web Animations API, so it never touches an element's
    transform, transition or layout. An element already scaled or moved by its own code keeps that and the hover adds to it. Skipped: text fields, whole-page tap areas, reduced
-   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; dot = grow around the row's own dot; tile = the whole tile grows a little as one piece and its .lg turns lighter. */
+   motion. data-nohover on an element (or a parent) leaves it out; data-hover="lift|row|grow|dot|tile" (or CSS --shp-hover) picks the look; title = only the row's name grows (Fast Recruit's dotted menus); dot = grow around the row's own dot; tile = the whole tile grows a little as one piece and its .lg turns lighter. */
 (function () {
   try {
     if (window.__shpHover) return; window.__shpHover = 1;
@@ -2669,15 +2908,86 @@
     var IN = 'cubic-bezier(.2,.8,.2,1)';
     function stacked(el, r) { var p = el.previousElementSibling, n = el.nextElementSibling;
       return [p, n].some(function (x) { if (!x || x.tagName !== el.tagName) return false; var q = x.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 40 && Math.abs(q.top - r.top) >= r.height * 0.8; }); }
+    function paint(x) { var c = getComputedStyle(x), m = (c.backgroundColor || '').match(/[\d.]+/g);
+      return /^(IMG|VIDEO|CANVAS|PICTURE|svg)$/i.test(x.tagName) || (c.backgroundImage && c.backgroundImage !== 'none') || (m && (m.length < 4 || +m[3] > 0)) || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none'; }
+    function surface(el, r) {   // (it draws a card or a picture of its own, or a child does across most of it)
+      if (paint(el)) return true;
+      var q = el.querySelectorAll('*'); for (var i = 0; i < q.length && i < 40; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= r.width * r.height * 0.6 && paint(q[i])) return true; }
+      return false; }
+    // shade: rows and items of lists, menus, pills and FAQ blades only turn a lighter grey: nothing moves or grows, the names stay put
+    // (Ethan 2026-12-17: "I dont want the names to adjust, I just want the tiles to change to a lighter gray when I hover, with no other changes")
+    function rgba(c) { var m = (c || '').match(/[\d.]+/g); return m ? [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1] : [0, 0, 0, 0]; }
+    function cls(x) { return x.tagName + '.' + ((typeof x.className === 'string' ? x.className : '').trim().split(/\s+/)[0] || ''); }
+    function sib(x) { var p = x.parentElement; return !!p && [].some.call(p.children, function (y) { return y !== x && y.tagName === x.tagName && y.getBoundingClientRect().width > 0; }); }   // (one of a group: a list, a menu, a pill of tabs)
+    function media(x) { return /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(x.tagName) || getComputedStyle(x).backgroundImage.indexOf('url(') >= 0; }
+    function tileOf(el, r) {   // what turns grey: the row itself, or the card it is the tap area of (an FAQ blade, an Admin person)
+      if (rgba(getComputedStyle(el).backgroundColor)[3] > 0.02) return el;
+      for (var x = el.parentElement, n = 0; x && n < 2; x = x.parentElement, n++) { var q = x.getBoundingClientRect(); if (Math.abs(q.width - r.width) > 30 || [].filter.call(x.querySelectorAll('*'), function (y) { return cls(y) === cls(el); }).length > 1) break; if (rgba(getComputedStyle(x).backgroundColor)[3] > 0.02) return x; }
+      return el; }
+    function shadeable(el, r) {
+      if (Math.min(r.width, r.height) >= 110 || r.width < 40) return false;
+      if ((el.textContent || '').replace(/\s+/g, '').length < 2) return false;   // (an icon on its own still grows)
+      var a = r.width * r.height, q = el.querySelectorAll('img,video,canvas,picture');
+      for (var i = 0; i < q.length; i++) { var b = q[i].getBoundingClientRect(); if (b.width * b.height >= a * 0.4) return false; }   // (a photo button, a story circle: it keeps its own look)
+      var t = tileOf(el, r);
+      if (rgba(getComputedStyle(t).backgroundColor)[3] <= 0.02) {   // (words over a photo (Fast Recruit's header titles) get no grey box behind them)
+        var u = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        for (var j = 0; j < u.length && j < 14; j++) if (!el.contains(u[j]) && media(u[j])) return false;
+        for (var x = t.parentElement, n = 0; x; x = x.parentElement, n++) { if (n > 7 || x === document.body) return false; if (media(x)) return false; if (rgba(getComputedStyle(x).backgroundColor)[3] > 0.5) { var z = x.getBoundingClientRect(); if (z.width * z.height > innerWidth * innerHeight * 0.6) return false; break; } } }   // (a whole screen behind it is a page, not a panel: often a photo)   // (and it sits on a panel, a menu or a pill)
+      var row = r.width >= 200 && r.width >= 4 * r.height && r.height <= 96;
+      return row || sib(el) || (t !== el && sib(t)); }
+    function mix(b, to, k) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(b[i] + (to - b[i]) * k); }).join(',') + ')'; }
+    function outlined(t) {   // (it, or a piece across most of it, draws only an outline)
+      var r = t.getBoundingClientRect(), q = [t].concat([].slice.call(t.querySelectorAll('*'), 0, 30));
+      return q.some(function (x) { var c = getComputedStyle(x), b = x.getBoundingClientRect(); return b.width * b.height >= r.width * r.height * 0.6 && (parseFloat(c.borderTopWidth) > 0 || /inset|0px 0px 0px [1-9]/.test(c.boxShadow)); }); }
+    function painted(t) { return rgba(getComputedStyle(t).backgroundColor)[3] > 0.02; }
+    function shadeOf(t) {   // the tile's hover colour: a lighter grey; a coloured tile a lighter shade of its colour, a white one a touch darker
+      var b = rgba(getComputedStyle(t).backgroundColor), hi = Math.max(b[0], b[1], b[2]), lo = Math.min(b[0], b[1], b[2]);
+      if (b[3] > 0.5 && hi - lo > 24) return mix(b, 255, 0.14);
+      if (b[3] > 0.1 && hi - lo > 24) return 'rgba(' + b[0] + ',' + b[1] + ',' + b[2] + ',' + Math.min(1, b[3] + 0.1).toFixed(3) + ')';
+      if (b[3] > 0.5 && (b[0] + b[1] + b[2]) / 3 > 150) return mix(b, 0, 0.08);
+      if (b[3] >= 0.9) { var m = function (v) { return Math.round(v + (255 - v) * 0.1); }; return 'rgb(' + m(b[0]) + ',' + m(b[1]) + ',' + m(b[2]) + ')'; }
+      if (b[3] > 0.02 && hi > 127) return 'rgba(255,255,255,' + Math.min(0.24, b[3] + 0.07).toFixed(3) + ')';
+      return 'rgba(255,255,255,.08)'; }
+    var st = document.createElement('style'); st.id = 'shpShade';
+    // (a class, not an animation: some pills set their grey with !important, which an animation cannot change; :not(#_) outranks their id rules)
+    st.textContent = 'html .shp-sht:not(#_):not(#_){transition:background-color .2s ease,color .2s ease!important}html .shp-sh:not(#_):not(#_){background-color:var(--shp-shc,rgba(255,255,255,.08))!important}html .shp-tn:not(#_):not(#_){color:var(--shp-tc)!important}';
+    function tintOf(el) {   // words with no tile behind them: dim text turns white, white text takes a light mint (the header titles' tint)
+      var c = rgba(getComputedStyle(el).color), a = c[3], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 * a;
+      return l < 0.8 ? '#ffffff' : mix([5, 229, 175], 255, 0.55); }
+    (document.head || document.documentElement).appendChild(st);
+    function shadeOn(el, tint) { var t = el.__shps; if (t) { clearTimeout(t.__to); t.classList.add('shp-sht', t.__cls); return; }
+      t = tint ? el : tileOf(el, el.getBoundingClientRect()); el.__shps = t; t.__to = 0; t.__cls = tint ? 'shp-tn' : 'shp-sh';
+      if (tint) t.style.setProperty('--shp-tc', tintOf(t)); else { var c = shadeOf(t); if (!c) return; t.style.setProperty('--shp-shc', c); }
+      t.classList.add('shp-sht'); void t.offsetWidth; t.classList.add(t.__cls); }
+    function shadeOff(el) { var t = el.__shps; if (!t) return; t.classList.remove('shp-sh', 'shp-tn'); clearTimeout(t.__to);
+      t.__to = setTimeout(function () { if (!t.classList.contains('shp-sh') && !t.classList.contains('shp-tn')) { t.classList.remove('shp-sht'); t.style.removeProperty('--shp-shc'); t.style.removeProperty('--shp-tc'); if (el.__shps === t) el.__shps = null; } }, 260); }
+    function dotW(x) { var w = 0; x.querySelectorAll('*').forEach(function (y) { var q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; }   // (the dot itself: the smallest round piece, not the tap ring around it)
+    function here(el) {   // (on a dotted menu the page or section you are on has the big dot)
+      for (var n = 0; n < 4 && el.parentElement && getComputedStyle(el.parentElement).getPropertyValue('--shp-hover').trim() === 'title'; n++) el = el.parentElement;   // (the row that asks for it, not a piece inside it)
+      var w = dotW(el), p = el.parentElement; if (!w || !p) return false;
+      var o = [].filter.call(p.children, function (y) { return y !== el && y.tagName === el.tagName && y.getBoundingClientRect().width > 0; }).map(dotW).filter(Boolean);
+      return o.length > 0 && w > Math.min.apply(null, o) * 1.25; }
     function kind(el, r) {
-      var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim(); if (k) return k;
-      if (Math.min(r.width, r.height) >= 110) return 'lift';
-      if (r.width >= 200 && r.width >= 5 * r.height && r.height <= 64 && stacked(el, r)) return 'row';   // (one of a list: a wide button on its own still grows)
-      return 'grow';
+      var k = el.getAttribute('data-hover') || getComputedStyle(el).getPropertyValue('--shp-hover').trim();
+      if (k === 'title' && here(el)) return 'none';   // (the section you are already on: no hover at all; Ethan 2026-12-17)
+      if (k === 'row' || k === 'grow' || k === 'dot') k = '';   // (older looks that moved or resized words: they follow the rule below now)
+      // (`piece`: a big tile that grows a little as one piece (the Dashboard's app tiles; Fast Pitch's product tiles are `tile`). Ethan kept
+      // these two on Dec 17 2026; everything else follows the recolour rule. Falls through to the plain grow in frames())
+      if (k) return k;
+      // (Ethan 2026-12-17: "I dont want hover animations to resize text anywhere other than fast recruit home menu, and fast recruit section
+      // nav bar. I want the primary hover animation to be recoloring of the text or tile behind the text if there is one.")
+      if (shadeable(el, r)) return 'shade';   // (a row or item of a list or menu: its tile, or a grey one, behind it)
+      var t = tileOf(el, r), q = el.querySelectorAll('img,video,canvas,picture'), pic = getComputedStyle(el).backgroundImage.indexOf('url(') >= 0;
+      for (var i = 0; i < q.length && !pic; i++) { var qb = q[i].getBoundingClientRect(); if (qb.width * qb.height >= r.width * r.height * 0.4) pic = true; }
+      if (pic) return 'lift';   // (a photo or video card: it catches a little more light, nothing moves or grows)
+      if (painted(t)) return 'shade';   // (a button or card with a tile of its own: the tile turns lighter)
+      if (Math.min(r.width, r.height) >= 110 && surface(el, r)) return 'lift';   // (a picture card: it catches a little more light, nothing moves)
+      return 'tint';   // (words or an icon with nothing behind them: their colour changes)
     }
     function ok(el) {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-nohover]')) return false;
-      if (el.__shph) return true;
+      if (el.__shph || el.__shps) return true;
       var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
       if (r.width > innerWidth * 0.7 || r.width * r.height > innerWidth * innerHeight * 0.35) return false;   // (a whole-page tap area or a backdrop)
       var cs = getComputedStyle(el);
@@ -2693,35 +3003,51 @@
       var tr = function (dx, dy) { return 'calc(' + T[0] + ' + ' + dx + 'px) calc(' + T[1] + ' + ' + dy + 'px)'; };
       if (k === 'lift') {   // (on these dark screens a shadow alone hardly shows: the tile also catches a little more light, as a raised surface does)
         var cs = getComputedStyle(el), sh = cs.boxShadow, add = '0 22px 40px -14px rgba(0,0,0,.9), 0 6px 14px rgba(0,0,0,.45)', z = '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgba(0,0,0,0)';
-        var a0 = { translate: tr(0, 0), boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { translate: tr(0, -4), boxShadow: sh === 'none' ? add : sh + ', ' + add };
+        var a0 = { boxShadow: sh === 'none' ? z : sh + ', ' + z }, a1 = { boxShadow: sh === 'none' ? add : sh + ', ' + add };   // (it no longer rises: nothing moves on a hover, Ethan 2026-12-17)
         if (cs.filter === 'none') { a0.filter = 'brightness(1)'; a1.filter = 'brightness(1.09)'; }
         return { d: 220, f: [a0, a1] }; }
       if (k === 'tile') {   // (Fast Pitch's product tiles, Ethan 2026-12-16: the tile and its product grow as one piece, and the tile turns a lighter grey)
         var sub = [], bg = el.querySelector('.lg');
         // (the tile's grey is set with !important, which an animation cannot change: brightness lifts it from #1c1c1c to about #3d3d3d)
         if (bg && getComputedStyle(bg).filter === 'none') sub.push([bg, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)' }]]);
+        // (Ethan 2026-12-17 kept this one: the whole tile grows a little as one piece; nothing inside it grows on its own)
         return { d: 220, sub: sub, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * 1.03).toFixed(4) + ' ' + (S[1] * 1.03).toFixed(4) }] }; }
       if (k === 'row') return { d: 180, f: [{ translate: tr(0, 0) }, { translate: tr(3, 0) }] };
+      if (k === 'title') {   // (a page on a dotted line (Fast Recruit's menus): only its name grows a little, from its left end; the dot, the line and the other
+        // names stay exactly where they are; Ethan 2026-12-17: "the only thing I want changing when I hover is the page title that im hovering on")
+        var tx = null; el.querySelectorAll('*').forEach(function (x) { if (!x.children.length && (x.textContent || '').trim().length > 1 && (!tx || x.getBoundingClientRect().width > tx.getBoundingClientRect().width)) tx = x; });
+        if (!tx) return { d: 180, f: [{ outlineOffset: C.outlineOffset }, { outlineOffset: C.outlineOffset }] };
+        // (its font size grows, not a scale: in Safari on a Mac a scaled name got a layer of its own, which moved the whole list by a pixel
+        // and cut off its last letter (Ethan's recording, Dec 17 2026). The name sits on its own (absolute or a flex row), so a bigger
+        // font moves nothing else; nothing here makes a layer, so nothing else is redrawn)
+        var fs0 = parseFloat(getComputedStyle(tx).fontSize) || 16, st2 = Math.min(1.06, Math.max(1.03, 1 + 6 / Math.max(10, tx.getBoundingClientRect().height))), OC = C.outlineOffset;
+        return { d: 180, f: [{ outlineOffset: OC }, { outlineOffset: OC }], sub: [[tx, [{ fontSize: fs0 + 'px' }, { fontSize: (fs0 * st2).toFixed(2) + 'px' }]]] }; }
       if (k === 'dot') {   // (a row on a progress line (Fast Recruit's menus): it grows around its own dot, so the dot stays on the line; Ethan 2026-12-16)
         var dot = null; el.querySelectorAll('*').forEach(function (x) { var q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!dot || q.left < dot.left - 1)) dot = q; });
         var kx = el.offsetWidth / (r.width || 1) || 1, ox = dot ? (dot.left + dot.width / 2 - r.left) * kx : 0, oy = dot ? (dot.top + dot.height / 2 - r.top) * kx : el.offsetHeight / 2;
         var sd = Math.min(1.08, Math.max(1.04, 1 + 5 / r.height));
-        return { d: 180, o: ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px', f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4) }] }; }
+        // (it grows from its own centre and a matching shift keeps the dot still. Not transform-origin: Fast Recruit redraws its menu rows'
+        // style attribute while the pointer moves, which wiped an inline origin mid-hover and the dot slid off the line; Ethan 2026-12-17)
+        var O = (C.transformOrigin || '').split(' '), cx = parseFloat(O[0]), cy = parseFloat(O[1]); if (isNaN(cx)) cx = el.offsetWidth / 2; if (isNaN(cy)) cy = el.offsetHeight / 2;
+        var dx = S[0] * (1 - sd) * (ox - cx), dy = S[1] * (1 - sd) * (oy - cy);
+        return { d: 180, f: [{ scale: S[0] + ' ' + S[1], translate: tr(0, 0) }, { scale: (S[0] * sd).toFixed(4) + ' ' + (S[1] * sd).toFixed(4), translate: tr(dx.toFixed(2), dy.toFixed(2)) }] }; }
       var s = Math.min(1.08, Math.max(1.025, 1 + 7 / Math.max(r.width, r.height)));
       return { d: 180, f: [{ scale: S[0] + ' ' + S[1] }, { scale: (S[0] * s).toFixed(4) + ' ' + (S[1] * s).toFixed(4) }] };
     }
     function grow(el) {
+      var kk = el.__shps ? '' : el.__shph ? 'x' : kind(el, el.getBoundingClientRect());
+      if (kk === 'shade') { var tt = tileOf(el, el.getBoundingClientRect()); if (outlined(tt)) kk = 'tint'; }   // (an outline-only button never gets a fill: no fill and border together)
+      if (el.__shps || kk === 'shade' || kk === 'tint') { shadeOn(el, kk === 'tint' || (el.__shps && el.__shps.__cls === 'shp-tn')); return; }
       var a = el.__shph; if (a && a.__up) return;
       if (a) { a.__up = true; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1); x.reverse(); }); return; }   // (it was settling back: turn round from where it is)
-      var F = frames(el), o0 = null;
-      if (F.o) { o0 = el.style.transformOrigin; el.style.transformOrigin = F.o; }
-      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { if (F.o) el.style.transformOrigin = o0; return; }
+      var F = frames(el);
+      try { a = el.animate(F.f, { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return; }
       a.__up = true; el.__shph = a;
       a.__sub = (F.sub || []).map(function (p) { try { return p[0].animate(p[1], { duration: F.d, easing: IN, fill: 'forwards' }); } catch (e) { return null; } }).filter(Boolean);
-      a.oncancel = function () { if (F.o) el.style.transformOrigin = o0; a.__sub.forEach(function (x) { x.cancel(); }); };
+      a.oncancel = function () { a.__sub.forEach(function (x) { x.cancel(); }); };
       a.onfinish = function () { if (!a.__up && el.__shph === a) { a.cancel(); el.__shph = null; } };
     }
-    function settle(el) { var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)
+    function settle(el) { if (el.__shps) { shadeOff(el); return; } var a = el.__shph; if (!a || !a.__up) return; a.__up = false; [a].concat(a.__sub || []).forEach(function (x) { x.updatePlaybackRate(1.25); x.reverse(); }); }   // (out a little faster than in)
     function chain(t) {   // the clickable thing under the pointer, and the one it sits in (a button inside a tile: both stay up)
       var out = [], el = t && t.closest ? t.closest(SEL) : null;
       // (tiles that are tapped through their parent's listener carry no button markup (Fast Pitch's product tiles, Dec 16 2026: only
@@ -2741,7 +3067,7 @@
     addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && !e.relatedTarget) set([]); }, { capture: true, passive: true });
     document.addEventListener('mouseleave', function () { set([]); });
     addEventListener('blur', function () { set([]); });
-    addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } }); on = []; });
+    addEventListener('pagehide', function () { on.forEach(function (el) { if (el.__shph) { el.__shph.cancel(); el.__shph = null; } if (el.__shps) { el.__shps.classList.remove('shp-sh', 'shp-sht'); el.__shps.style.removeProperty('--shp-shc'); el.__shps = null; } }); on = []; });
   } catch (e) {}
 })();
 

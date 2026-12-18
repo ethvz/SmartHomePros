@@ -17,7 +17,7 @@ await new Promise((r) => svc.listen(0, r));
 const EP = 'http://127.0.0.1:' + svc.address().port;
 const sub = (p) => ({ endpoint: EP + p, p256dh: Buffer.from(dev.getPublicKey()).toString('base64url'), auth: auth.toString('base64url') });
 
-let stored = null, handler = null, wnList = null;
+let stored = null, handler = null, wnList = null; const fbArgs = [];
 const realFetch = fetch;
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
@@ -27,6 +27,7 @@ globalThis.fetch = async (url, o = {}) => {
     let out = null;
     if (name === 'shp_push_keys') { if (b.p_pub && !stored) stored = { pub: b.p_pub, jwk: b.p_jwk }; out = stored ? [stored] : []; }
     if (name === 'shp_wn_digest') { wnList = b.p_list; out = [{ ...sub('/wn'), msg: { title: '2 new things in Smart Home Pros', body: 'A · B', go: 'shp:wn', kind: 'wn', tag: 'wn-1213' } }]; }
+    if (name === 'shp_push_fb') { fbArgs.push(b); out = b.p_id === 5 ? [{ ...sub('/fb'), msg: { title: 'Idea from Rex', body: 'Bird\'s-eye view: a dark map', kind: 'fb', go: 'shp:feedback', tag: 'fb-f5' } }] : []; }
     if (name === 'shp_push_event') out = b.p_t === 'c' ? [{ ...sub('/ok'), msg: { title: 'Jane replied to you', body: 'Ask for the sale', post: 7, kind: 'reply', tag: 'fm-c9' } }, { ...sub('/gone'), msg: { title: 'x', body: '', kind: 'reply', tag: 't' } }] : [];
     return new Response(JSON.stringify(out), { status: 200 });
   }
@@ -57,5 +58,13 @@ assert.equal(wnList.length, win.SHP_WN.length);
 wnList.forEach((w, i) => { const o = win.SHP_WN[i]; assert.equal(w.d + ' ' + w.t, o.d + ' ' + o.t); assert.equal(w.lv || 0, o.lv || 0); assert.equal(w.div || '', o.div || ''); });
 const wn = got.find((g) => g.path === '/wn');
 assert.equal(wn.msg.kind, 'wn'); assert.equal(wn.msg.go, 'shp:wn'); assert.equal(wn.h.ttl, '21600'); assert.equal(wn.h.topic, 'wn-1213');
-console.log('ok  sender: event -> encrypted push the device can read; gone device removed; bad events and strangers refused; What\'s new list read as data with its role and division rules');
+/* new feedback (the owner's push): 'f' form and 'm' page comment go to rpc shp_push_fb, which picks who hears */
+r = await handler(new Request('https://f/shp-push', { method: 'POST', body: JSON.stringify({ t: 'f', id: 5 }) }));
+assert.deepEqual(await r.json(), { sent: 1, gone: 0, failed: 0 });
+const fb = got.find((g) => g.path === '/fb'); assert.equal(fb.msg.kind, 'fb'); assert.equal(fb.msg.go, 'shp:feedback'); assert.equal(fb.h.ttl, '86400');
+r = await handler(new Request('https://f/shp-push', { method: 'POST', body: JSON.stringify({ t: 'm', id: 6 }) }));
+assert.deepEqual(await r.json(), { sent: 0 });
+assert.deepEqual(fbArgs, [{ p_t: 'f', p_id: 5 }, { p_t: 'm', p_id: 6 }]);
+r = await handler(new Request('https://f/shp-push', { method: 'POST', body: JSON.stringify({ t: 'f', id: 0 }) })); assert.equal(r.status, 400);
+console.log('ok  sender: event -> encrypted push the device can read; gone device removed; bad events and strangers refused; new feedback handed to shp_push_fb; What\'s new list read as data with its role and division rules');
 svc.close();
