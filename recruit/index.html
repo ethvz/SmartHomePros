@@ -887,9 +887,13 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     .board p.hot[data-name^="("]:has(.hchev) { text-decoration: underline 2px; text-decoration-color: rgba(var(--acr),0); text-underline-offset: 14px; transition: text-decoration-color .25s ease, text-underline-offset .3s cubic-bezier(.2,.8,.2,1); }
     .board p.hot[data-name^="("]:has(.hchev):hover, .board p.hot.pm-open { text-decoration-color: rgb(var(--acr)); text-underline-offset: 8px; }
     .board p.hot[data-name^="("]:hover .hchev { opacity: 1; }
+    /* (and the name only tints a little: it never grows; Ethan 2026-12-17) */
+    .board p.hot[data-name^="("] { --shp-hover: none; transition: color .2s ease, text-decoration-color .25s ease, text-underline-offset .3s cubic-bezier(.2,.8,.2,1); }
+    .board p.hot[data-name^="("]:hover, .board p.hot[data-name^="("]:hover * { color: color-mix(in srgb, rgb(var(--acr)) 45%, #fff) !important; }
   }
-  /* desktop hover (nav/shpnav.js): rows on a progress line grow around their own dot, so the dot stays on the line (Ethan 2026-12-16) */
-  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"], .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: dot; }
+  /* desktop hover (nav/shpnav.js): rows on a progress line: only the hovered name grows; the dot and line stay (Ethan 2026-12-17; a click grows the dot in place, Press feedback) */
+  .board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"] { --shp-hover: title; }
+  .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a { --shp-hover: tint; }   /* (the other dotted menus: the name only changes colour; text grows only on the home menu and the section menu, Ethan 2026-12-17) */   /* (only the hovered page's name changes: the dot, the line and the other names stay still; Ethan 2026-12-17) */
   /* mouse only: pointing at a section in a page's side menu shows a small picture of that section beside it (secPeek) */
   .spk { position: fixed; z-index: 405; left: 0; top: 0; width: 248px; border-radius: 16px; overflow: hidden; background: #0b0f0e; box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 0 transparent;
     pointer-events: none; opacity: 0; transform: translateX(-10px) scale(.96); transform-origin: 0 50%; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.8,.2,1), top .26s cubic-bezier(.2,.8,.2,1); }
@@ -1585,8 +1589,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim === 'phone' : /iPhone/.test(navigator.userAgent) ? Math.min(innerWidth, innerHeight) < 500 : Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('lite'); } catch (e) {}
 </script>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=80f3cec0">
-<script src="../nav/shpnav.js?v=80f3cec0" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=1adc2e98">
+<script src="../nav/shpnav.js?v=1adc2e98" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -5093,9 +5097,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
     const hide = () => { clearTimeout(pkT); pkA = null; if (pk) pk.classList.remove('on'); };
     const sidOf = a => (a.getAttribute('href') || '').replace(/^#sec-/, '');
+    const dotW = x => { let w = 0; x.querySelectorAll('*').forEach(y => { const q = y.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!w || q.width < w)) w = q.width; }); return w; };
+    const hereRow = a => { const w = dotW(a), o = [...a.parentElement.children].filter(y => y !== a && y.tagName === a.tagName && y.getBoundingClientRect().width > 0).map(dotW).filter(Boolean); return !!w && o.length > 0 && w > Math.min(...o) * 1.25; };   // (the section you are on has the big dot)
     const show = (a, layer) => {
       const fn = layer._fn, B = P && P.boards[fn], secs = B && B.sections || [], ni = secs.findIndex(s => s.sid === sidOf(a)), n = secs.length;
-      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn)) return hide();
+      if (ni < 0 || n < 2 || !/^(Why-Vivint|Experience|Opportunity)\.dc\.html$/.test(fn) || hereRow(a)) return hide();   // (no picture of the section you are already on; Ethan 2026-12-17)
       if (!pk) { pk = document.createElement('div'); pk.className = 'spk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="spk-im"></div><div class="spk-cap"><b></b><span></span></div>'; document.body.appendChild(pk); }
       const im = pk.querySelector('.spk-im'), url = 'url("pv_' + fn.replace('.dc.html', '') + '.webp")', was = pk.classList.contains('on') && pk.__fn === fn;
       pk.classList.toggle('snap', !was); pk.__fn = fn;
@@ -6345,7 +6351,16 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   let cur = null, wait = 0, sx = 0, sy = 0;
   const mine = new WeakMap();   // element -> its press / release animation (a second tap starts from where the first one is, never stacks)
   const num = (v, d) => { const n = parseFloat(v); return isNaN(n) ? d : n; };
+  // a page on a dotted line (the section menus): its dot grows where it is; the row itself stays still, so the dot never leaves the line (Ethan 2026-12-17)
+  const DOTROW = '.board [data-name="Landing menu"] .hot, .board nav a[href^="#sec-"], .dw .dw-s, .pmenu .pm-rail > button, .pguide .pg-rail a';
+  const dotOf = el => { let d = null; try { if (!el.matches(DOTROW)) return null; } catch (e) { return null; }
+    el.querySelectorAll('*').forEach(x => { const q = x.getBoundingClientRect(); if (q.width >= 5 && q.width <= 34 && Math.abs(q.width - q.height) <= 3 && (!d || q.left < d.getBoundingClientRect().left - 1)) d = x; }); return d; };
   const down = (el, r) => {
+    const dt = dotOf(el);
+    if (dt) { const old = mine.get(dt); if (old) { try { old.cancel(); } catch (e) {} }
+      const b = num(getComputedStyle(dt).scale, 1), to = { scale: (b * 1.5).toFixed(3) }; let a = null;
+      try { a = dt.animate([{ scale: b }, to], { duration: 120, easing: EASE, fill: 'forwards' }); mine.set(dt, a); } catch (e) {}
+      cur = a ? { el: dt, a, to, t: performance.now() } : null; return; }
     const dim = RM.matches || !!el.closest('[data-name="Header"]'), d = Math.max(r.width, r.height), key = dim ? 'opacity' : 'scale';   // (the header's links dim instead: their size is set by the header row and must not move)
     const now = num(getComputedStyle(el)[key], 1), old = mine.get(el); if (old) { try { old.cancel(); } catch (e) {} }
     const base = num(getComputedStyle(el)[key], 1);

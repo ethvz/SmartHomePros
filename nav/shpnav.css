@@ -584,6 +584,10 @@ html.shpn-hasrail .shpn-rme { width: 40px; height: 40px; margin: 2px 0; }
 @media (prefers-reduced-motion: reduce) { .shpn-dlm .shpn-dlbusy .shpn-rda { animation: none; } }
 html.shpn-embon:not(.shpn-railon):is([data-shpn-emb="cal"], [data-shpn-emb="calls"], [data-shpn-emb="forum"], [data-shpn-emb="doors"], [data-shpn-emb="ann"]) :is(.shpn-rtg, .shpn-rbk, .shpn-rmn, .shpn-rlg) { opacity: 0 !important; pointer-events: none !important; }   /* (the hide / show bubble, Back and the corner menu button would sit on the Tool card's corners; its X and a tap outside close it) */
 @media (hover: hover) { .shpn-rb:hover, .shpn-ra:not(.shpn-ron):not(.shpn-rmlit):hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
+/* a mouse on a side bar button: one effect for the whole button (its tile turns grey and its icon and name turn white together); the shared
+   hover in shpnav.js leaves the bar to this rule, so nothing inside a button moves or grows on its own (Ethan 2026-12-17) */
+.shpn-rail .shpn-ra, .shpn-rail .shpn-ra *, .shpn-rail .shpn-rb, .shpn-rail .shpn-rb *, .shpn-rail .shpn-rtg, .shpn-rtg, .shpn-rmn, .shpn-rmn * { --shp-hover: none; }
+@media (hover: hover) and (pointer: fine) { .shpn-rtg:hover, .shpn-rmn:hover { background-color: rgba(255, 255, 255, .07); color: #fff; } }
 .shpn-rb:focus-visible, .shpn-ra:focus-visible, .shpn-rme:focus-visible, .shpn-rtg:focus-visible { outline: 2px solid rgb(var(--shpn-g)); outline-offset: 2px; }
 /* hide / show: same spot either way; over the page (hidden bar) it gets its own dark glass */
 html.shpn-hasrail .shpn-rtg { display: grid; place-items: center; position: fixed; z-index: 99991; top: var(--shpn-rt); left: calc(16px + env(safe-area-inset-left, 0px)); width: 44px; height: 44px; border-radius: 14px;
