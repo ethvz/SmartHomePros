@@ -7214,6 +7214,20 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
 (function () {
   let box = null, data = null, key = null;
   const load = () => data ? Promise.resolve(data) : fetch('frprod.json').then(r => r.json()).then(d => (data = d));
+  /* the artifact copy keeps Pitch's pictures in packs (tools/art.py): find each one there */
+  let pmap = null; const packs = {};
+  async function packed(u) {
+    if (!window.PK_MAP || !u || u.indexOf('../pitch/') !== 0) return u;
+    pmap = pmap || await fetch('../pitch/packs/index.json').then(r => r.json()).catch(() => ({}));
+    const k = u.slice(9).split('?')[0], p = pmap[k]; if (!p) return u;
+    packs[p] = packs[p] || fetch('../pitch/packs/' + p + '.json').then(r => r.json());
+    const f = (await packs[p]).files[k]; if (!f) return u;
+    const bin = atob(f[1]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([a], { type: f[0] }));
+  }
+  function fix(root) { if (!window.PK_MAP) return;
+    root.querySelectorAll('[src^="../pitch/"],[poster^="../pitch/"]').forEach(el => ['src', 'poster'].forEach(at => { const u = el.getAttribute(at);
+      if (u && u.indexOf('../pitch/') === 0 && !/\.mp4/.test(u)) packed(u).then(v => { if (el.getAttribute(at) === u) el.setAttribute(at, v); }); })); }
   const X = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
   const DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${data.icons[k] || ''}</svg>`;
@@ -7229,7 +7243,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       const pics = [...new Set(h.f.map(f => f[4]))];
       return `<section class="hl in-hl"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
         h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
-        `<div class="hl-r">${pics.map(u => `<img class="hl-pic" src="${u}" alt="" loading="lazy">`).join('')}<div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
+        `<div class="hl-r">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}<div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
     }
     if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
       h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
@@ -7244,9 +7258,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     sec.querySelectorAll('.hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
     const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
     if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
-    sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.getAttribute('src') === f[4]));
+    sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.dataset.u === f[4]));
     const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video');
-    if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.poster = f[5][1]; v.src = f[5][0]; } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
+    if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
   }
   function close() {
@@ -7264,7 +7278,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     load().then(() => {
       if (box !== b) return; const p = data.items[k]; if (!p) { close(); return; }
       const inn = b.querySelector('.fd-in'); inn.innerHTML = overview(p) + (p.hl ? highlights(p.hl) : '');
-      b.setAttribute('aria-label', esc(p.n));
+      b.setAttribute('aria-label', esc(p.n)); fix(inn);
       inn.addEventListener('click', e => {
         const f = e.target.closest('[data-fdf],[data-fds]'); if (f) { pick(+(f.dataset.fdf ?? f.dataset.fds)); return; }
         if (e.target.closest('.fd-dn')) { const s = inn.querySelector('.hl'); if (s) inn.scrollTo({ top: s.offsetTop, behavior: 'smooth' }); }

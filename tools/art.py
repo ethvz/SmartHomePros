@@ -76,6 +76,8 @@ def app(name, prefix_js, prefix_re, groups, first, strip=()):
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     open(os.path.join(OUT, name, 'index.html'), 'w', encoding='utf-8').write(html)
     write_packs(base, packs, os.path.join(OUT, name, 'packs'))
+    if name == 'pitch':   # (Fast Recruit's Products pop-up shows Pitch's pictures: it finds them in Pitch's packs through this list)
+        json.dump(pmap, open(os.path.join(OUT, name, 'packs', 'index.json'), 'w'), separators=(',', ':'))
     for f in files_under(base):
         rel = name + '/' + f
         if f == 'index.html' or f.startswith('src/') or f.rsplit('.', 1)[-1].lower() not in SERVED:   # recruit/src: Fast Recruit's source, not served in the artifact
