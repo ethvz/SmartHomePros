@@ -3,6 +3,7 @@
 Vivint sales tools in one installable web app, served by GitHub Pages at https://ethvz.github.io/SmartHomePros/
 Owner: Ethan (Vivint sales manager). Used mostly on iPads (landscape + portrait), also iPhone.
 
+Design system: `DESIGN.md` (colours, type, spacing, corners, shadows, the reusable pieces and the rules below); new screens follow it.
 Design rules: simple, foolproof navigation with no training needed; premium feel with intuitive animations; few words,
 use graphics. It must behave like an app, not a website: no text selection, image dragging, callouts, browser zoom or rubber banding (overscroll-behavior none on everything)
 (the shared `appLock` block in every page). Vivint Sans font, Vivint green rgb(5,229,175), lime rgb(223,255,26).
