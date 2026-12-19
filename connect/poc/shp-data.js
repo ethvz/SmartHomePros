@@ -439,7 +439,9 @@
           if (!again && r.status === 401 && /jwt expired/i.test(t)) { var s = get('sb', null); return s && s.at !== sent ? SB.rest(path, opt, 2) : SB.rest(path, opt, true); }
           throw err(SB.msg(j, r.status));
         }
-        if (opt.count) { var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return { body: j, n: m ? +m[1] : -1 }; }
+        /* (count: the total from Content-Range, "0-497/498"; without the count=exact preference it reads "0-497/*", whose range still
+           gives the total for a request with no limit) */
+        if (opt.count) { var cr = r.headers.get('content-range') || '', m = /\/(\d+)$/.exec(cr), q = /^(\d+)-(\d+)\//.exec(cr); return { body: j, n: m ? +m[1] : q ? +q[2] + 1 : /^\*\//.test(cr) ? 0 : -1 }; }
         return j; }); });
     },
     /* a list kept on this device that downloads only what changed (Supabase download limits, Dec 18 2026: the list of everyone was
@@ -453,7 +455,7 @@
       if (!c || c.s !== sig || !c.hi || !Array.isArray(c.r)) return whole();
       /* (the count comes from a separate HEAD request: PostgREST counts only the rows a filter keeps, so the changed-rows answer can't
          tell how many rows there are in all; a HEAD carries the count with no rows) */
-      return Promise.all([SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi)), SB.rest(base, { method: 'HEAD', count: 1 })]).then(function (a) { var ch = a[0] || [], x = a[1];
+      return Promise.all([SB.rest(base + '&updated_at=gt.' + encodeURIComponent(c.hi)), SB.rest(base, { method: 'HEAD', count: 1, prefer: 'count=exact' })]).then(function (a) { var ch = a[0] || [], x = a[1];
         if (!ch.length && x.n === c.r.length) return c.r;
         var at = {}, l = c.r.slice(); l.forEach(function (r, i) { at[idf(r)] = i; });
         ch.forEach(function (r) { var k = idf(r); if (k in at) l[at[k]] = r; else { at[k] = l.length; l.push(r); } });
