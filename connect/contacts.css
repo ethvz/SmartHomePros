@@ -41,7 +41,7 @@
 
 .mc-bar { margin-top: 14px; }
 .mc-q { position: relative; display: flex; align-items: center; height: 46px; border-radius: 14px; background: rgba(255,255,255,.08); box-shadow: none; transition: box-shadow .2s, background .2s; }
-.mc-q:focus-within { background: rgba(255,255,255,.11); box-shadow: inset 0 0 0 1.5px rgba(var(--g), .7); }
+.mc-q:focus-within { background: rgba(255,255,255,.15); box-shadow: none; }   /* (focus = a lighter fill, never a fill plus a ring) */
 .mc-q > svg { position: absolute; left: 13px; width: 19px; height: 19px; fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
 .mc-q input { flex: 1; min-width: 0; height: 100%; padding: 0 44px 0 42px; border: 0; outline: 0; background: none; color: #fff; font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
 .mc-q input::placeholder { color: rgba(255,255,255,.4); }
