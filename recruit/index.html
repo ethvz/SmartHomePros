@@ -1615,8 +1615,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   @container (max-aspect-ratio: 3/4) { .frpt[data-pk="ocspot"]{left:51.06%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="ocp"]{left:0%;top:0%;width:48.94%;height:28.97%}.frpt[data-pk="dbcp"]{left:0%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="icp"]{left:25.53%;top:30.04%;width:23.42%;height:28.97%}.frpt[data-pk="shp2"]{left:51.06%;top:30.04%;width:48.94%;height:28.97%}.frpt[data-pk="motion"]{left:20.42%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="glass"]{left:40.85%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="window"]{left:61.27%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="lock"]{left:40.85%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="garage"]{left:61.27%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="water"]{left:81.69%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="smokeco"]{left:0%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fire"]{left:20.42%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="keypad"]{left:0%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="app"]{left:20.42%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="therm"]{left:81.69%;top:60.09%;width:18.31%;height:12.59%}.frpt[data-pk="plug"]{left:0%;top:73.75%;width:18.31%;height:12.59%}.frpt[data-pk="pendant"]{left:40.85%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="fob"]{left:61.27%;top:87.41%;width:18.31%;height:12.59%}.frpt[data-pk="chime"]{left:81.69%;top:87.41%;width:18.31%;height:12.59%} .frpt[data-pk="keypad"] img.pk, .frpt[data-pk="app"] img.pk { display: none; } .frpt .ph { display: block; } .frpt { border-radius: 16px; } }
 </style>
 <script src="../nav/ver.js" defer></script>
-<link rel="stylesheet" href="../nav/shpnav.css?v=5d8a0e07">
-<script src="../nav/shpnav.js?v=5d8a0e07" defer></script>
+<link rel="stylesheet" href="../nav/shpnav.css?v=9d7ac157">
+<script src="../nav/shpnav.js?v=9d7ac157" defer></script>
 </head>
 <body>
 <div id="stage"><div id="viewport"><div id="frame"></div></div></div>
@@ -7118,22 +7118,92 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
      Overview and Highlights (pitch/index.html ?frpop). The frame is made on open and dropped on close, so it holds no memory
      while the pop-up is shut. -->
 <style id="frpdCss">
+  /* Products pop-up (Ethan 2026-12-18): Fast Pitch's Overview + Highlights, rebuilt here from recruit/frprod.json (tools/frprod.mjs) */
   #frpd { position: fixed; inset: 0; left: var(--shpn-rx, 0px); z-index: 2147483000; display: flex; align-items: center; justify-content: center;
     opacity: 0; transition: opacity 0.3s ease; }
   #frpd.on { opacity: 1; }
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
-  #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000;
+  #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #frpd.on .fd-cd { transform: none; }
-  #frpd iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity 0.35s ease; background: #000; }
-  #frpd.ready iframe { opacity: 1; }
-  #frpd .fd-sp { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
-    border: 3px solid rgba(255,255,255,0.14); border-top-color: #05E5AF; animation: fdspin 0.8s linear infinite; }
-  #frpd.ready .fd-sp { display: none; }
-  @keyframes fdspin { to { transform: rotate(360deg); } }
-  #frpd .fd-x { position: absolute; right: 16px; top: 16px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  #frpd .fd-x { position: absolute; right: 16px; top: 16px; z-index: 3; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
     background: rgba(40,40,40,0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; cursor: pointer; --shp-hover: shade; }
   #frpd .fd-x svg { width: 16px; height: 16px; display: block; }
+  #frpd .fd-in { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #frpd .fd-in::-webkit-scrollbar { display: none; }
+  #frpd .fd-in > section { position: relative; height: 100cqh; scroll-snap-align: start; overflow: hidden; }
+  #frpd img, #frpd video { -webkit-user-drag: none; pointer-events: none; }
+  #frpd .eb { font-size: max(11px, 1.05cqw); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #05E5AF; margin-bottom: 1.2cqh; }
+  /* Overview: the photo (or video) full bleed with the words bottom left; camera / app: the product on a dark stage */
+  #frpd .ov-m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #frpd .ov-sc { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.35) 34%, rgba(0,0,0,0) 60%),
+    linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 55%); }
+  #frpd .ov-t { position: absolute; left: 6cqw; bottom: 9cqh; width: min(56cqw, 640px); }
+  #frpd .ov-t h1 { margin: 0; font-size: clamp(30px, 5.6cqw, 66px); line-height: 1.03; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+  #frpd .ov-t p { margin: 1.6cqh 0 0; font-size: clamp(14px, 1.5cqw, 19px); line-height: 1.4; color: rgba(255,255,255,0.78); max-width: 460px; }
+  #frpd .ov.pr { background: radial-gradient(48% 62% at 72% 50%, rgba(5,229,175,0.22), rgba(5,229,175,0) 70%), #000; }
+  #frpd .ov.pr .ov-t { bottom: auto; top: 50%; transform: translateY(-50%); width: 46cqw; }
+  #frpd .ov-p { position: absolute; right: 4cqw; top: 8cqh; height: 84cqh; width: 46cqw; object-fit: contain; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.5)); }
+  #frpd .fd-dn { position: absolute; left: 50%; bottom: 2.4cqh; width: 40px; height: 40px; margin-left: -20px; padding: 0; border: 0; background: none; color: rgba(255,255,255,0.75);
+    cursor: pointer; --shp-hover: tint; animation: fdbob 2.4s ease-in-out infinite; }
+  #frpd .fd-dn svg { width: 26px; height: 26px; }
+  @keyframes fdbob { 50% { transform: translateY(5px); } }
+  /* Highlights, list: headline + feature buttons on the left, the product picture with the app clip in a phone on the right */
+  #frpd .hl { background: radial-gradient(55% 60% at 74% 46%, rgba(5,229,175,0.12), rgba(5,229,175,0) 70%), #000; }
+  #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 40cqw; display: flex; flex-direction: column; }
+  #frpd .hl-h { margin: 0; font-size: clamp(24px, 3.4cqw, 42px); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; color: #fff; transition: opacity 0.18s ease; }
+  #frpd .hl-p { margin: 1.4cqh 0 0; font-size: clamp(13px, 1.3cqw, 17px); line-height: 1.4; color: rgba(255,255,255,0.68); min-height: 2.8em; transition: opacity 0.18s ease; }
+  #frpd .hl.sw .hl-h, #frpd .hl.sw .hl-p { opacity: 0; }
+  #frpd .hl-b { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #frpd .hl-b button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 78px; padding: 10px 6px; border: 0; border-radius: 14px;
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.72); font: 600 12px/1.2 'Vivint Sans', Helvetica, Arial, sans-serif; text-align: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, color 0.2s; --shp-hover: shade; }
+  #frpd .hl-b button svg { width: 24px; height: 24px; flex: none; }
+  #frpd .hl-b button.on { background: rgba(5,229,175,0.18); color: #05E5AF; }
+  #frpd .hl-r { position: absolute; left: 47cqw; right: 2cqw; top: 6cqh; bottom: 6cqh; }
+  #frpd .hl-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 70% 50%; opacity: 0; transition: opacity 0.35s ease; }
+  #frpd .hl-pic.on { opacity: 1; }
+  #frpd .hl-ph { position: absolute; left: 0; bottom: 0; height: 74%; aspect-ratio: 9 / 19.2; border-radius: 9% / 4.3%; overflow: hidden; background: #000;
+    box-shadow: 0 0 0 5px #1f1f21, 0 24px 60px rgba(0,0,0,0.6); opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }   /* (a drawn phone bezel: a deliberate keep) */
+  #frpd .hl-ph.on { opacity: 1; transform: none; }
+  #frpd .hl-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Highlights, stage: Fast Pitch's own section picture, its feature buttons at the same spots */
+  #frpd .st-w { position: absolute; left: 50%; top: 50%; width: min(100cqw, 142.74cqh); aspect-ratio: 1376 / 964; transform: translate(-50%, -50%); }
+  #frpd .st-w img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s ease; }
+  #frpd .st-w img.on { opacity: 1; }
+  #frpd .st-w button { position: absolute; padding: 0; border: 0; background: none; border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* Highlights, grid (Smart Hub): the What's New pictures */
+  #frpd .gd-h { position: absolute; left: 5cqw; top: 9cqh; margin: 0; font-size: clamp(26px, 3.8cqw, 48px); font-weight: 600; letter-spacing: -0.015em; color: #fff; }
+  #frpd .gd { position: absolute; left: 5cqw; right: 5cqw; top: 24cqh; bottom: 6cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4cqw; }
+  #frpd .gd-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqh 2cqw; align-content: start; }
+  #frpd .gd-pics div { font-size: clamp(12px, 1.3cqw, 16px); font-weight: 600; line-height: 1.25; color: #fff; }
+  #frpd .gd-pics img { display: block; width: 100%; border-radius: 12px; margin-bottom: 8px; }
+  #frpd .gd-pts { display: flex; flex-direction: column; gap: 2.4cqh; }
+  #frpd .gd-pts div { display: flex; gap: 14px; align-items: flex-start; }
+  #frpd .gd-pts img { width: 30px; height: 30px; flex: none; }
+  #frpd .gd-pts b { display: block; font-size: clamp(13px, 1.4cqw, 18px); font-weight: 600; color: #fff; margin-bottom: 3px; }
+  #frpd .gd-pts span { font-size: clamp(11px, 1.05cqw, 14px); color: rgba(255,255,255,0.6); }
+  /* upright card (iPad upright, phones): everything stacks */
+  @container (max-aspect-ratio: 1 / 1) {
+    #frpd .ov-t { width: auto; right: 6cqw; }
+    #frpd .ov.pr .ov-t { top: 8cqh; transform: none; }
+    #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
+    #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
+    #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
+    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 25cqh; bottom: auto; height: 36cqh; }
+    #frpd .hl-pic { object-position: 100% 50%; }
+    #frpd .hl-ph { height: 100%; }
+    #frpd .hl.gdw { height: auto; min-height: 100cqh; padding: 9cqh 5cqw 6cqh; box-sizing: border-box; }   /* (taller than the card: it scrolls) */
+    #frpd .gdw .gd-h, #frpd .gdw .gd { position: static; }
+    #frpd .gdw .gd { grid-template-columns: 1fr; gap: 4cqh; margin-top: 3cqh; }
+  }
+  @container (max-aspect-ratio: 3 / 4) {
+    #frpd .hl-b { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #frpd .hl-b button { min-height: 58px; font-size: 10.5px; padding: 6px 4px; border-radius: 12px; }
+    #frpd .hl-b button svg { width: 20px; height: 20px; }
+    #frpd .hl-r { top: 22cqh; height: 30cqh; }
+    #frpd .in-hl { height: auto; min-height: 100cqh; }
+  }
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 22px; }
@@ -7142,36 +7212,76 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
 </style>
 <script>
 (function () {
-  let box = null, fr = null, key = null, t0 = 0;
-  function close() {
-    if (!box) return; const b = box; box = null; fr = null; key = null;
-    b.classList.remove('on'); setTimeout(() => { try { const f = b.querySelector('iframe'); if (f) f.src = 'about:blank'; b.remove(); } catch (e) {} }, 320);
+  let box = null, data = null, key = null;
+  const load = () => data ? Promise.resolve(data) : fetch('frprod.json').then(r => r.json()).then(d => (data = d));
+  const X = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+  const DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${data.icons[k] || ''}</svg>`;
+  const esc = s => String(s).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
+  function overview(p) {
+    const pr = !!p.prod, m = p.vid ? `<video class="ov-m" src="${p.vid}" poster="${p.img}" muted playsinline loop autoplay preload="auto"></video>`
+      : p.img ? `<img class="ov-m" src="${p.img}" alt=""${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : '';
+    return `<section class="ov${pr ? ' pr' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
+      `<div class="ov-t"><div class="eb">${p.n}</div><h1>${p.h}</h1>${p.p ? `<p>${p.p}</p>` : ''}</div>${p.hl ? `<button type="button" class="fd-dn" aria-label="Highlights">${DN}</button>` : ''}</section>`;
   }
-  const GO = { shp2: 'hub' };   // (Fast Pitch's own name for the Smart Hub page)
+  function highlights(h) {
+    if (h.t === 'list') {
+      const pics = [...new Set(h.f.map(f => f[4]))];
+      return `<section class="hl in-hl"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
+        h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
+        `<div class="hl-r">${pics.map(u => `<img class="hl-pic" src="${u}" alt="" loading="lazy">`).join('')}<div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
+    }
+    if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
+      h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
+    return `<section class="hl gdw"><h2 class="gd-h">${h.h}</h2><div class="gd"><div class="gd-pics">${h.pics.map(([u, t]) => `<div><img src="${u}" alt="" loading="lazy">${t}</div>`).join('')}</div>` +
+      `<div class="gd-pts">${h.pts.map(([u, t, d]) => `<div><img src="${u}" alt=""><span><b>${t}</b>${d}</span></div>`).join('')}</div></div></section>`;
+  }
+  /* a feature button: its headline, its picture, its app clip */
+  function pick(i, first) {
+    const p = data.items[key], h = p.hl; if (!box) return;
+    if (h.t === 'stage') { box.querySelectorAll('.st-w img').forEach((im, j) => im.classList.toggle('on', j === i)); return; }
+    if (h.t !== 'list') return; const f = h.f[i], sec = box.querySelector('.hl'); if (!f || !sec) return;
+    sec.querySelectorAll('.hl-b button').forEach((b, j) => b.classList.toggle('on', j === i));
+    const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
+    if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
+    sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.getAttribute('src') === f[4]));
+    const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video');
+    if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.poster = f[5][1]; v.src = f[5][0]; } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
+    else { ph.classList.remove('on'); v.pause(); }
+  }
+  function close() {
+    if (!box) return; const b = box; box = null; key = null;
+    b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
+  }
   function open(k) {
-    if (!k) return; k = GO[k] || k;
-    if (box && fr) { if (k !== key) { key = k; try { fr.contentWindow.postMessage({ frgo: k }, '*'); } catch (e) {} } return; }
-    key = k; t0 = Date.now();
+    if (!k || box) return; key = k;
     box = document.createElement('div'); box.id = 'frpd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="fd-sc"></div><div class="fd-cd"><div class="fd-sp"></div><iframe title="Product" allow="autoplay; fullscreen"></iframe>' +
-      '<button type="button" class="fd-x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>';
-    fr = box.querySelector('iframe');
-    fr.src = '../pitch/index.html?frpop' + (/[?&]art\b/.test(location.search) ? '&art' : '') + '#go=' + encodeURIComponent(k);
+    box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);
     box.querySelector('.fd-x').addEventListener('click', close);
     document.body.appendChild(box); void box.offsetWidth; box.classList.add('on');
-    const b = box; setTimeout(() => { if (box === b) b.classList.add('ready'); }, 6000);   // (never stuck on the spinner)
+    const b = box;
+    load().then(() => {
+      if (box !== b) return; const p = data.items[k]; if (!p) { close(); return; }
+      const inn = b.querySelector('.fd-in'); inn.innerHTML = overview(p) + (p.hl ? highlights(p.hl) : '');
+      b.setAttribute('aria-label', esc(p.n));
+      inn.addEventListener('click', e => {
+        const f = e.target.closest('[data-fdf],[data-fds]'); if (f) { pick(+(f.dataset.fdf ?? f.dataset.fds)); return; }
+        if (e.target.closest('.fd-dn')) { const s = inn.querySelector('.hl'); if (s) inn.scrollTo({ top: s.offsetTop, behavior: 'smooth' }); }
+      });
+      /* videos play only while their part is on screen */
+      const io = new IntersectionObserver(es => es.forEach(en => { en.target.__vis = en.isIntersecting;
+        en.target.querySelectorAll('video').forEach(v => { if (en.isIntersecting && v.getAttribute('src') && (!v.closest('.hl-ph') || v.closest('.hl-ph.on'))) v.play().catch(() => {}); else v.pause(); }); }), { root: inn, threshold: 0.35 });
+      inn.querySelectorAll('section').forEach(s => io.observe(s)); b.__io = io;
+      if (p.hl) pick(0, true);
+    }).catch(e => { console.error('products pop-up', e); close(); });
   }
-  addEventListener('message', e => {
-    if (!box || !fr || e.source !== fr.contentWindow || !e.data || !e.data.frpop) return;
-    if (e.data.close) close(); else if (e.data.ready) setTimeout(() => box && box.classList.add('ready'), 120);
-  });
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('.frpt[data-pk]'); if (!t) return;
     e.preventDefault(); open(t.dataset.pk);
   });
   // Escape and the side bar's Back close the pop-up first
-  const esc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return esc ? esc.apply(this, arguments) : false; };
+  const prevEsc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return prevEsc ? prevEsc.apply(this, arguments) : false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && !window.SHPNav) close(); });
   const nv = window.FRNAV; if (nv) window.FRNAV = { can: () => !!box || nv.can(), back: () => { if (box) { close(); return; } nv.back(); } };
   window.FRPD = { open, close, isOpen: () => !!box };
