@@ -3066,6 +3066,27 @@ def works_with_pairings_row_fades_where_it_has_more(page):
 
 
 
+@guard('ipad iphone')
+def recruit_product_phones_wear_one_drawn_iphone(page):
+    """2026-12-19 (Ethan: "The iPhone border is all messed up"): Fast Recruit > Products pop-up, Outdoor Camera Highlights showed the
+    clip inside a phone of its own drawing plus a second border. Every Highlights phone clip must wear Fast Pitch's drawn iPhone
+    (.iph with its band and island), with no outline or ring of its own, and the Smart Hub clip shows without a phone."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(6000)
+    bad = []
+    for k, i in [('ocp', 0), ('icp', 0), ('dbcp', 0), ('dbcp', 10)]:
+        r = page.evaluate("""async ([k, i]) => { if (!window.FRPD) return 'no FRPD'; FRPD.close(); await new Promise(r => setTimeout(r, 400)); FRPD.open(k);
+          for (let t = 0; t < 40 && !document.querySelector('#frpd [data-fdf]'); t++) await new Promise(r => setTimeout(r, 100));
+          const b = document.querySelectorAll('#frpd [data-fdf]')[i]; if (!b) return k + ': no feature buttons'; b.click(); await new Promise(r => setTimeout(r, 500));
+          const ph = document.querySelector('#frpd .hl-ph'); if (!ph || !ph.classList.contains('on')) return k + ': no phone shown';
+          const cs = getComputedStyle(ph), hub = ph.classList.contains('hub');
+          if (cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth)) return k + ': the phone box draws its own ring';
+          if (hub) return getComputedStyle(ph.querySelector('.iph-f')).display === 'none' ? null : k + ': Smart Hub clip is in a phone';
+          if (!ph.classList.contains('iph') || !ph.querySelector('.iph-f') || !ph.querySelector('.iph-di')) return k + ': clip lacks the drawn iPhone';
+          return null; }""", [k, i])
+        if r: bad.append(r)
+    return '; '.join(bad) or None
+
+
 @guard('iphone')
 def recruit_phone_card_copy_wraps_full_width_inside_its_card(page):
     """2026-12-18 (nightly design sweep): Fast Recruit on an upright iPhone: WebKit's text-wrap: pretty set card copy in a column
