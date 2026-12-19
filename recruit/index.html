@@ -1590,7 +1590,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   /* Products (Why Vivint): Fast Pitch's All products tiles, in the same three layouts as Fast Pitch (iPad sideways, iPad upright,
      phone), each tile placed as a share of the grid's box; the layout follows the box's shape (container queries) */
   .frpg { container-type: size; }
-  .frpt { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 22px; background: #1c1c1c; overflow: hidden; cursor: pointer;
+  .frpt { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 22px; overflow: hidden; cursor: pointer;
+    /* Fast Recruit frosted glass (the Opportunity cards' look), no outline: Ethan 2026-12-19 */
+    background: linear-gradient(145deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.06) 38%, rgba(255,255,255,0.03) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); box-shadow: 0 18px 50px rgba(0,0,0,0.35);
     -webkit-tap-highlight-color: transparent; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s; --shp-hover: tile; }
   .frpt:active { transform: scale(0.975); }
   .frpt img { position: absolute; pointer-events: none; -webkit-user-drag: none; }

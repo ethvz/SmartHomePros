@@ -8431,6 +8431,9 @@ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var v=ms[i].tar
 html.frpop #hmode,html.frpop #prodBtn,html.frpop #tourBack,html.frpop #fpTools,html.frpop #homeX,html.frpop #xBtn,html.frpop #shpnFoot,html.frpop #zoomOut,html.frpop #bkPill,html.frpop #gTitle,html.frpop #barlogo,html.frpop #burger,
 html.frpop .lpage [data-go],html.frpop .lpage .nxa,html.frpop #barRight.frone,html.frpop .lpage .dbai,html.frpop .frx,html.frpop #barRight .bbtn.frx{display:none!important}
 html.frpop body{background:#000}
+/* no tab menu in the pop-up (Ethan 2026-12-19: you scroll Overview then Highlights); Smart Hub: no live emulator, its Highlights are the What's New pictures */
+html.frpop #barRight,html.frpop #emuLayer,html.frpop #hb3,html.frpop #hbHist,html.frpop #hbOut{display:none!important}
+html.frpop #hbX{transform:none!important;transition:none!important}
 </style>
 <script>
 (function(){ if(!document.documentElement.classList.contains('frpop')) return;
@@ -8439,7 +8442,7 @@ html.frpop body{background:#000}
   /* the tabs and sections that are not Overview or Highlights leave (Smart Hub's own "feat" is its Specs, so it goes) */
   function trim(){ if(!PAGES.includes(cur)) return; const keep=new Set();
     document.querySelectorAll('#barRight .bbtn').forEach(b=>{ const d=b.dataset, k=d.octab||d.prtab||d.dbtab||d.hbtab||d.thtab||'', lab=(b.textContent||'').trim(),
-      ok=KEEP.includes(lab); b.classList.toggle('frx',!ok); if(ok&&k) keep.add(k==='play'?'videos':k); });
+      ok=KEEP.includes(lab); b.classList.toggle('frx',!ok); if(ok&&k) keep.add(k==='play'?'videos':k); }); if(cur==='hub') keep.add('hist');
     const r=document.getElementById('barRight'); if(r) r.classList.toggle('frone',keep.size<2);   /* (Overview alone: no one-button menu) */
     const pg=document.querySelector('#screen>.page.on'); if(!pg) return;
     const secs=[...pg.querySelectorAll('.lpage>[data-t]')]; secs.forEach(x=>x.classList.toggle('frx',!keep.has(x.dataset.t)));
