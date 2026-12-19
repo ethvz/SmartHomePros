@@ -2547,7 +2547,10 @@ def profile_photos_download_only_once(page):
     def fake(r):
         u = r.request.url; log.append(u if r.request.method != 'HEAD' else 'HEAD ' + u.replace('/rest/v1/', '/')); hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Content-Range'}
         # (like PostgREST: a count covers only the rows a filter keeps; a HEAD with no filter gives the whole count)
-        if r.request.method == 'HEAD': return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/' + ('1' if 'perm_rules' in u else '2')}), body='')
+        # (and like Supabase: the total after the slash only when the request asks for count=exact, else "0-1/*")
+        if r.request.method == 'HEAD':
+            n = 1 if 'perm_rules' in u else 2
+            return r.fulfill(status=200, headers=dict(hd, **{'content-range': ('0-%d/%d' % (n - 1, n)) if 'count=exact' in (r.request.headers.get('prefer') or '') else '0-%d/*' % (n - 1)}), body='')
         if 'updated_at=gt.' in u: return r.fulfill(status=200, headers=dict(hd, **{'content-range': '*/0'}), content_type='application/json', body='[]')
         if '/rest/v1/perm_rules' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'feature': 'x', 'scope': 'role:rep', 'allowed': True, 'updated_at': '2026-12-18T02:00:00+00:00', 'updated_by': None}]))
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
