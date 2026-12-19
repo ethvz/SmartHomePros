@@ -185,6 +185,12 @@
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Create account</button><button type="button" class="pz-lnk" data-v="in">I already have an account</button>'],
       code: ['', '<div class="pz-msg2">' + ic('send') + '<b>Check your email</b><span></span></div><label class="pz-fl"><span>Code from the email</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" class="pz-code"></label>' +
         '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button><button type="button" class="pz-lnk" data-resend>Send a new code</button><button type="button" class="pz-lnk" data-v="in">Back to sign in</button>'],
+      /* iPhone / iPad in Safari (Ethan, Dec 18 2026: "people are being logged out repeatedly to verify"): iOS keeps the Home Screen
+         app's saved sign-in apart from Safari's, so signing in here and then adding the app meant a second emailed code. The Home
+         Screen steps come first; signing in here stays one tap away. */
+      hs: ['Add the app to your Home Screen first.', '<div class="pz-okta">' + ic('lock') + '<p><b>Sign in once, in the app.</b> The Home Screen app keeps its own sign-in, so add it first and sign in there.</p></div>' +
+        '<ol class="pz-a2s pz-hs">' + a2Steps(platform()).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+        '<button type="button" class="pz-alt" data-v="in">Sign in here in ' + (/CriOS/.test(navigator.userAgent) ? 'Chrome' : 'Safari') + ' instead</button>' + (PUBLIC_SITE ? '<button type="button" class="pz-lnk" data-pub>Back to smarthomepros.com</button>' : '')],
       badge: ['Add your Vivint badge ID to finish your account.', BADGEF + '<p class="pz-err" role="alert"></p><button type="submit" class="pz-go2">Continue</button>']
     };
     function show(v, note) {
@@ -195,7 +201,8 @@
     }
     function fail(m) { var e = $('.pz-err', f); if (e) { e.textContent = m; e.classList.add('on'); e.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 240 }); } }
     function busy(on, label) { var b = $('.pz-go2', f); if (!b) return; if (on) { b._t = b.textContent; b.textContent = label; b.setAttribute('aria-busy', 'true'); } else { b.textContent = b._t || b.textContent; b.removeAttribute('aria-busy'); } }
-    show(mode || 'in', D.removed ? 'Your access has been removed. Talk to your manager.' : '');
+    var HSF = !mode && D.server() && !INSTALLED && !D.removed && !ls('shpc_hsweb') && /^(iphone|ipad)$/.test(platform());   /* (shpc_hsweb: this browser chose to sign in here, so it is not asked again) */
+    show(mode || (HSF ? 'hs' : 'in'), D.removed ? 'Your access has been removed. Talk to your manager.' : '');
     return new Promise(function (done) {
       function finish(me) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 450); done(me); }
       el.addEventListener('click', function (e) {
@@ -203,7 +210,7 @@
         var rs = e.target.closest('[data-resend]'); if (rs) { if (rs.disabled) return; rs.disabled = true; rs.textContent = 'Sending…';
           (again ? again() : Promise.reject(new Error('Go back and enter your email again'))).then(function () { var n = 60, t = setInterval(function () { if (!rs.isConnected || --n <= 0) { clearInterval(t); rs.disabled = false; rs.textContent = 'Send a new code'; } else rs.textContent = 'New code sent · again in ' + n + 's'; }, 1000); rs.textContent = 'New code sent'; var s = $('.pz-msg2 span', f); if (s) s.textContent = 'A new code is on its way to ' + email.trim() + '.'; },
             function (x) { rs.disabled = false; rs.textContent = 'Send a new code'; fail(x.message); }); return; }
-        var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; show(v.dataset.v); return; }
+        var v = e.target.closest('[data-v]'); if (v) { var em = $('[name=email]', f); if (em) email = em.value; if (mode === 'hs') { ls('shpc_hsweb', '1'); D.track('a2hs:web'); } show(v.dataset.v); return; }
         var d = e.target.closest('[data-div]'); if (d) { $$('[data-div]', f).forEach(function (x) { x.setAttribute('aria-checked', String(x === d)); }); return; }
         var eye = e.target.closest('.pz-eye'); if (eye) { var i = eye.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }
       });
@@ -1651,12 +1658,16 @@
     up: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>'
   };
   function hi(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + HI[k] + '</svg>'; }
-  function homeScreen() {
-    var pf = platform(), chip = function (k, t) { return '<span class="pz-a2k">' + hi(k) + t + '</span>'; }, steps;
+  function a2Steps(pf) {
+    var chip = function (k, t) { return '<span class="pz-a2k">' + hi(k) + t + '</span>'; }, steps;
     if (pf === 'iphone' || pf === 'ipad') steps = ['Tap ' + chip('share', 'Share') + (pf === 'ipad' ? ' at the top right' : ' at the bottom of the screen') + ' (in Chrome it’s in the address bar)', 'Scroll down and tap ' + chip('add', 'Add to Home Screen'), 'Tap <b>Add</b>, then open Smart Home Pros from your Home Screen'];
     else if (pf === 'android') steps = ['Tap ' + chip('dots', 'Menu') + ' at the top right', 'Tap <b>Add to Home screen</b> or <b>Install app</b>', 'Tap <b>Install</b>, then open it from your Home screen'];
     else if (pf === 'mac') steps = ['In the menu bar, click <b>File</b>', 'Click <b>Add to Dock</b>', 'Click <b>Add</b>, then open it from your Dock'];
     else steps = ['Click ' + chip('inst', 'Install') + ' at the right end of the address bar', 'Or open the browser menu and choose <b>Install Smart Home Pros</b>', 'Open it from your desktop or taskbar'];
+    return steps;
+  }
+  function homeScreen() {
+    var pf = platform(), steps = a2Steps(pf);
     var ben = [['full', 'Full screen', 'No address bar or tabs. It looks and feels like a real app.'], ['off', 'Works with no signal', 'Download Fast Pitch and Fast Recruit once, then present anywhere.'], ['tap', 'One tap away', 'Opens right from its icon, ready to go.']];
     var s = sheet('Add to your Home Screen', '<div class="pz-a2"><div class="pz-a2i"><img src="icon-192.png" alt="" draggable="false"></div>' +
       '<div class="pz-a2b">' + ben.map(function (b) { return '<div><span class="gi">' + hi(b[0]) + '</span><span><b>' + b[1] + '</b><small>' + b[2] + '</small></span></div>'; }).join('') + '</div>' +
