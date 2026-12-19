@@ -7170,9 +7170,42 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
   #frpd .hl-pic.on { opacity: 1; }
-  #frpd .hl-ph { position: absolute; z-index: 1; left: 3%; bottom: 0; height: 80%; aspect-ratio: 9 / 19.2; border-radius: 9% / 4.3%; overflow: hidden; background: #000;
-    box-shadow: 0 0 0 5px #1f1f21, 0 24px 60px rgba(0,0,0,0.6); opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }   /* (a drawn phone bezel: a deliberate keep) */
-  #frpd .hl-ph.ls { height: auto; width: 94%; left: 0; bottom: 4%; aspect-ratio: 19.2 / 9; border-radius: 4.3% / 9%; }   /* sideways clip, sideways phone (as in Pitch) */
+  #frpd .hl-ph { position: absolute; z-index: 1; left: 3%; bottom: 0; height: 80%; aspect-ratio: 0.482; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.6));
+    opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  #frpd .hl-ph.ls { height: auto; width: 94%; left: 0; bottom: 4%; aspect-ratio: 2.09; }   /* sideways clip, sideways phone (as in Pitch) */
+  #frpd .hl-ph.hub { aspect-ratio: 1010 / 710; width: 78%; }   /* the Smart Hub clip shows as the hub's screen, not in a phone (as in Pitch) */
+  #frpd .hl-ph.hub > i { display: none; }
+  #frpd .hl-ph.hub > video { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 0 !important; }
+  /* Fast Pitch's drawn iPhone (#iphCss in pitch/index.html, copied): the clips are cut to the phone's screen, so this is their only frame */
+  #frpd .iph{container-type:size;--iS:2.9cqmin;--iR:12.4cqmin}
+  #frpd .iph>.iph-f,#frpd .iph>.iph-di,#frpd .iph>.iph-b{position:absolute;pointer-events:none;display:block}
+  #frpd .iph>.iph-f{inset:0;z-index:5;border-radius:14.6cqmin}
+  #frpd .iph>.iph-f::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.05cqmin;
+  background:linear-gradient(135deg,#dcdee1 0%,#8e9196 18%,#5c5f64 40%,#abaeb3 62%,#6b6e73 80%,#cbcdd1 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  #frpd .iph>.iph-f::after{content:"";position:absolute;inset:1.05cqmin;border-radius:13.5cqmin;box-shadow:inset 0 0 0 1.95cqmin #050505,inset 0 0 0 2.15cqmin rgba(255,255,255,.05)}
+  #frpd .iph>.iph-di{z-index:6;background:#000;border-radius:99px}
+  #frpd .iph>.iph-di::after{content:"";position:absolute;width:2.3cqmin;height:2.3cqmin;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2c3652,#0a0d16 62%)}
+  #frpd .iph>.iph-b{z-index:0;background:linear-gradient(90deg,#5f6267,#a3a6ab 50%,#5f6267);border-radius:.6cqmin}
+  #frpd .iph>video,#frpd .iph>.iph-st{position:absolute!important;left:var(--iS)!important;top:var(--iS)!important;width:calc(100% - 2*var(--iS))!important;height:calc(100% - 2*var(--iS))!important;
+  border-radius:var(--iR)!important;object-fit:cover!important;clip-path:none!important;-webkit-clip-path:none!important;margin:0!important;max-width:none!important}
+  #frpd .iph>.iph-st{z-index:0;display:block}
+  @container (orientation:landscape){
+  #frpd .iph>video,#frpd .iph>.iph-st{object-position:0 50%!important}
+  #frpd .iph>.iph-di{left:5.44cqmin;top:50%;width:9.42cqmin;height:28.3cqmin;transform:translateY(-50%)}
+  #frpd .iph>.iph-di::after{left:50%;top:12%;transform:translateX(-50%)}
+  #frpd .iph>.iph-b{height:.8cqmin}
+  #frpd .iph>.b1,#frpd .iph>.b2{top:-.55cqmin}#frpd .iph>.b1{left:27%;width:13%}#frpd .iph>.b2{left:58%;width:8%}
+  #frpd .iph>.b3,#frpd .iph>.b4,#frpd .iph>.b5{bottom:-.55cqmin}#frpd .iph>.b3{left:18.5%;width:4%}#frpd .iph>.b4{left:26.5%;width:7%}#frpd .iph>.b5{left:35.5%;width:7%}
+  }
+  @container (max-aspect-ratio:999/1000){
+  #frpd .iph>video,#frpd .iph>.iph-st{object-position:50% 0!important}
+  #frpd .iph>.iph-di{top:5.44cqmin;left:50%;height:9.42cqmin;width:28.3cqmin;transform:translateX(-50%)}
+  #frpd .iph>.iph-di::after{top:50%;right:12%;transform:translateY(-50%)}
+  #frpd .iph>.iph-b{width:.8cqmin}
+  #frpd .iph>.b1,#frpd .iph>.b2{right:-.55cqmin}#frpd .iph>.b1{top:27%;height:13%}#frpd .iph>.b2{top:58%;height:8%}
+  #frpd .iph>.b3,#frpd .iph>.b4,#frpd .iph>.b5{left:-.55cqmin}#frpd .iph>.b3{top:18.5%;height:4%}#frpd .iph>.b4{top:26.5%;height:7%}#frpd .iph>.b5{top:35.5%;height:7%}
+  }
   #frpd .hl-ph.on { opacity: 1; transform: none; }
   #frpd .hl-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* Highlights, stage: Fast Pitch's own section picture, its feature buttons at the same spots */
@@ -7255,7 +7288,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       const pics = [...new Set(h.f.map(f => f[4]))];
       return `<section class="hl in-hl"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
         h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
-        `<div class="hl-r"><div class="hl-pa">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}</div><div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
+        `<div class="hl-r"><div class="hl-pa">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}</div><div class="hl-ph iph"><video muted playsinline loop preload="none"></video><i class="iph-b b1"></i><i class="iph-b b2"></i><i class="iph-b b3"></i><i class="iph-b b4"></i><i class="iph-b b5"></i><i class="iph-f"></i><i class="iph-di"></i></div></div></section>`;
     }
     if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
       h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
@@ -7272,7 +7305,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
     sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.dataset.u === f[4]));
     const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video'), r = sec.querySelector('.hl-r');
-    r.classList.toggle('ph-p', !!f[5] && !f[5][2]); r.classList.toggle('ph-l', !!f[5] && !!f[5][2]); ph.classList.toggle('ls', !!f[5] && !!f[5][2]);
+    const o = f[5] && f[5][2]; r.classList.toggle('ph-p', !!f[5] && !o); r.classList.toggle('ph-l', !!o); ph.classList.toggle('ls', !!o); ph.classList.toggle('hub', o === 'h');
     if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
   }
