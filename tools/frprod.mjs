@@ -32,7 +32,7 @@ hero('ocp', { h: 'Our most advanced<br>outdoor camera yet.', p: '4K clarity. Sma
 hero('ocspot', { h: 'Our most advanced<br>outdoor camera yet.', p: 'With Spotlight Pro: lights up and follows anyone who shouldn’t be there.', prod: `${P}och/s0.webp?v=87` });
 hero('dbcp', { h: 'Rain or shine.<br>Day or night.', p: 'Built for every season, so your porch is protected in any weather, any time.', vid: `${P}db/seasons.mp4?v=62`, img: `${P}db/seasons.jpg?v=62` });
 hero('icp', { h: 'Be home.<br>From anywhere.', p: 'Check in, talk to the kids, and see what’s happening, all from your phone.', vid: `${P}p/ic_hero.mp4?v=63`, img: `${P}p/ic_hero_v.jpg?v=63` });
-hero('shp2', { h: 'Your home’s<br>command center.', p: 'Security, cameras, locks and climate. One always-on screen.', vid: `${P}hb/hero.mp4?v=73`, img: `${P}hb/hero_v.jpg?v=73` });
+hero('shp2', { h: 'Your home’s<br>command center.', p: 'Security, cameras, locks and climate. One always-on screen.', vid: `${P}hb/hero.mp4?v=73`, img: `${P}hb/hero_v.jpg?v=73`, fit: 'w' });   /* (a wide clip: upright cards show it whole, as Pitch does) */
 hero('window', { h: 'Every door<br>and window<br>protected.', p: 'Surface mount or recessed, so it disappears into the frame.', img: `${P}ph/dws_surf.webp?v=1` });
 hero('therm', { h: 'Smart &amp;<br>comfortable.', p: 'The thermostat that works with your whole system to keep you comfortable and save you money.', img: `${P}ph/therm2.webp?v=209`, pos: '50% 40%' });
 hero('app', { h: 'One smart system.<br>One smart app.', p: 'Rated 4.6 on the App Store and 4.3 on Google Play, with over 1 million downloads.', prod: `${P}p/apphv_day.webp?v=1` });
