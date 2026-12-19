@@ -9,7 +9,7 @@
 
 Writes tools/sweep/last/shots/<WxH>[-railoff]/<app>-<screen>.png (WebKit, touch, 2x like a real iPhone/iPad).
 """
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import sweep
@@ -27,7 +27,8 @@ def main():
     dom = (Path(__file__).parent / 'domcheck.js').read_text() if a.dom else None
     apps = [a.only] if a.only else ['dash', 'pitch', 'recruit']
     srv = sweep.serve(); B = sweep.BASE; n = 0
-    want = lambda s: a.match.lower() in s.lower()
+    skip = [x for x in os.environ.get('SHOTS_SKIP', '').split(',') if x]
+    want = lambda s: a.match.lower() in s.lower() and s not in skip
     def snap(page, name):
         nonlocal n
         if a.settle: page.wait_for_timeout(int(a.settle * 1000))
@@ -35,7 +36,9 @@ def main():
         if dom:
             try: (out / (f + '.json')).write_text(json.dumps(page.evaluate(dom), indent=1))
             except Exception as e: (out / (f + '.json')).write_text(json.dumps([{'k': 'error', 'msg': str(e)[:200]}]))
-        page.screenshot(path=str(out / (re.sub(r'[^\w.-]+', '_', name) + '.png')), scale='css' if a.scale < 2 else 'device'); n += 1
+        for i in range(2):
+            try: page.screenshot(path=str(out / (f + '.png')), scale='css' if a.scale < 2 else 'device', timeout=25000); n += 1; break
+            except Exception as e: print('shot failed', name, str(e)[:80], flush=True)
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=2, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
@@ -45,6 +48,9 @@ def main():
             if want('dash-top') or want('dashboard'):
                 page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000); snap(page, 'dash-top')
                 page.evaluate("() => scrollTo(0, innerHeight)"); page.wait_for_timeout(800); snap(page, 'dash-scrolled')
+            if want('dash-menu'):
+                page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000)
+                page.evaluate("() => { const b = [...document.querySelectorAll('.shpn-rmn, .hbm')].find(e => e.offsetWidth); if (b) b.click(); }"); page.wait_for_timeout(1500); snap(page, 'dash-menu')
             # the Tools and the Dashboard's own pages, each from a fresh load
             for k in ['cal', 'calls', 'forum', 'doors', 'settings', 'ann', 'account']:
                 if not want(f'dash-{k}'): continue
@@ -74,6 +80,14 @@ def main():
                 try: page.evaluate("() => Promise.race([FR.whenIdle ? FR.whenIdle() : null, new Promise(r => setTimeout(r, 8000))])")
                 except Exception: pass
                 page.wait_for_timeout(2500); snap(page, f'recruit-{x}')   # (the previous section is still fading out before this)
+                if x == 'products':
+                    for k in ['dbcp', 'shp2', 'lock', 'app']:
+                        if not want(f'recruit-prod-{k}'): continue
+                        try:
+                            page.evaluate("k => FRPD.open(k)", k); page.wait_for_timeout(2500); snap(page, f'recruit-prod-{k}')
+                            page.evaluate("() => { const i = document.querySelector('#frpd .fd-in'); if (i) i.scrollTop = i.clientHeight; }"); page.wait_for_timeout(1800); snap(page, f'recruit-prod-{k}-hl')
+                            page.evaluate("() => FRPD.close()"); page.wait_for_timeout(800)
+                        except Exception as e: print('frpd', k, str(e)[:80])
         b.close()
     srv.shutdown(); print(f'{n} screenshots in {out}')
 
