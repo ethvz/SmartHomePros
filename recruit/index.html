@@ -7198,10 +7198,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
-    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 22cqh; bottom: auto; height: 42cqh; }
+    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 21cqh; bottom: auto; height: 46cqh; }
     #frpd .hl-ph { height: 100%; left: 2%; }
-    #frpd .hl-ph.ls { width: 60%; bottom: 0; }
-    #frpd .hl-r.ph-l .hl-pa { left: 54%; bottom: 0; }
+    #frpd .hl-ph.ls { width: 86%; bottom: 0; left: 0; }
+    #frpd .hl-r.ph-l .hl-pa { left: 8%; bottom: calc(36.3cqw + 10px); }   /* (right above the sideways phone: 86% of 90cqw wide, 9:19.2) */
     #frpd .hl-r.ph-p .hl-pa { left: 30%; }
     #frpd .hl.gdw { height: auto; min-height: 100cqh; padding: 9cqh 5cqw 6cqh; box-sizing: border-box; }   /* (taller than the card: it scrolls) */
     #frpd .gdw .gd-h, #frpd .gdw .gd { position: static; }
@@ -7211,9 +7211,11 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .hl-b { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     #frpd .hl-b button { min-height: 58px; font-size: 10.5px; padding: 6px 4px; border-radius: 12px; }
     #frpd .hl-b button svg { width: 20px; height: 20px; }
-    #frpd .hl-r { top: 22cqh; height: 30cqh; }
+    #frpd .hl-r { top: 21cqh; height: 42cqh; }
     #frpd .in-hl { height: auto; min-height: 100cqh; }
   }
+  @container (max-aspect-ratio: 3 / 4) and (max-height: 780px) { #frpd .hl-r { height: 33cqh; } }   /* (smaller upright cards, e.g. the opened iPhone Duo: clear of the buttons) */
+  @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
     #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 22px; }
