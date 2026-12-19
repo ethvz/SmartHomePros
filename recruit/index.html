@@ -7149,7 +7149,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .fd-dn svg { width: 26px; height: 26px; }
   @keyframes fdbob { 50% { transform: translateY(5px); } }
   /* Highlights, list: headline + feature buttons on the left, the product picture with the app clip in a phone on the right */
-  #frpd .hl { background: radial-gradient(55% 60% at 74% 46%, rgba(5,229,175,0.12), rgba(5,229,175,0) 70%), #000; }
+  #frpd .hl { background: #000; }   /* (plain black, like Pitch: the product renders' own black backgrounds disappear into it) */
   #frpd .hl-l { position: absolute; left: 5cqw; top: 9cqh; bottom: 6cqh; width: 40cqw; display: flex; flex-direction: column; }
   #frpd .hl-h { margin: 0; font-size: clamp(24px, 3.4cqw, 42px); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; color: #fff; transition: opacity 0.18s ease; }
   #frpd .hl-p { margin: 1.4cqh 0 0; font-size: clamp(13px, 1.3cqw, 17px); line-height: 1.4; color: rgba(255,255,255,0.68); min-height: 2.8em; transition: opacity 0.18s ease; }
@@ -7161,10 +7161,18 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd .hl-b button svg { width: 24px; height: 24px; flex: none; }
   #frpd .hl-b button.on { background: rgba(5,229,175,0.18); color: #05E5AF; }
   #frpd .hl-r { position: absolute; left: 47cqw; right: 2cqw; top: 6cqh; bottom: 6cqh; }
-  #frpd .hl-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 70% 50%; opacity: 0; transition: opacity 0.35s ease; }
+  /* the product picture sits in the space the phone leaves (beside an upright phone, above a sideways one); the picture's box is the
+     picture itself, so its edges fade out softly (no hard crop lines, no visible box) */
+  #frpd .hl-pa { position: absolute; inset: 0; transition: left 0.35s ease, bottom 0.35s ease; }
+  #frpd .hl-r.ph-p .hl-pa { left: 34%; }
+  #frpd .hl-r.ph-l .hl-pa { left: 16%; bottom: 42%; }
+  #frpd .hl-pic { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; opacity: 0; transition: opacity 0.35s ease;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(0deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
   #frpd .hl-pic.on { opacity: 1; }
-  #frpd .hl-ph { position: absolute; left: 0; bottom: 0; height: 74%; aspect-ratio: 9 / 19.2; border-radius: 9% / 4.3%; overflow: hidden; background: #000;
+  #frpd .hl-ph { position: absolute; z-index: 1; left: 3%; bottom: 0; height: 80%; aspect-ratio: 9 / 19.2; border-radius: 9% / 4.3%; overflow: hidden; background: #000;
     box-shadow: 0 0 0 5px #1f1f21, 0 24px 60px rgba(0,0,0,0.6); opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }   /* (a drawn phone bezel: a deliberate keep) */
+  #frpd .hl-ph.ls { height: auto; width: 94%; left: 0; bottom: 4%; aspect-ratio: 19.2 / 9; border-radius: 4.3% / 9%; }   /* sideways clip, sideways phone (as in Pitch) */
   #frpd .hl-ph.on { opacity: 1; transform: none; }
   #frpd .hl-ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* Highlights, stage: Fast Pitch's own section picture, its feature buttons at the same spots */
@@ -7190,9 +7198,11 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
-    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 25cqh; bottom: auto; height: 36cqh; }
-    #frpd .hl-pic { object-position: 100% 50%; }
-    #frpd .hl-ph { height: 100%; }
+    #frpd .hl-r { left: 5cqw; right: 5cqw; top: 22cqh; bottom: auto; height: 42cqh; }
+    #frpd .hl-ph { height: 100%; left: 2%; }
+    #frpd .hl-ph.ls { width: 60%; bottom: 0; }
+    #frpd .hl-r.ph-l .hl-pa { left: 54%; bottom: 0; }
+    #frpd .hl-r.ph-p .hl-pa { left: 30%; }
     #frpd .hl.gdw { height: auto; min-height: 100cqh; padding: 9cqh 5cqw 6cqh; box-sizing: border-box; }   /* (taller than the card: it scrolls) */
     #frpd .gdw .gd-h, #frpd .gdw .gd { position: static; }
     #frpd .gdw .gd { grid-template-columns: 1fr; gap: 4cqh; margin-top: 3cqh; }
@@ -7243,7 +7253,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
       const pics = [...new Set(h.f.map(f => f[4]))];
       return `<section class="hl in-hl"><div class="hl-l"><div class="eb">Highlights</div><h2 class="hl-h"></h2><p class="hl-p"></p><div class="hl-b">` +
         h.f.map((f, i) => `<button type="button" data-fdf="${i}">${ico(f[0])}<span>${f[1]}</span></button>`).join('') + `</div></div>` +
-        `<div class="hl-r">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}<div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
+        `<div class="hl-r"><div class="hl-pa">${pics.map(u => `<img class="hl-pic" src="${u}" data-u="${u}" alt="" loading="lazy">`).join('')}</div><div class="hl-ph"><video muted playsinline loop preload="none"></video></div></div></section>`;
     }
     if (h.t === 'stage') return `<section class="hl"><div class="st-w">${h.img.map((u, i) => `<img src="${u}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}` +
       h.hot.map(([x, y, w, ht], i) => `<button type="button" data-fds="${i}" aria-label="${h.lab ? esc(h.lab[i]) : 'Feature ' + (i + 1)}" style="left:${x / 13.76}%;top:${y / 9.64}%;width:${w / 13.76}%;height:${ht / 9.64}%"></button>`).join('') + `</div></section>`;
@@ -7259,7 +7269,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     const txt = () => { sec.querySelector('.hl-h').innerHTML = f[2]; sec.querySelector('.hl-p').innerHTML = f[3]; sec.classList.remove('sw'); };
     if (first) txt(); else { sec.classList.add('sw'); setTimeout(txt, 170); }
     sec.querySelectorAll('.hl-pic').forEach(im => im.classList.toggle('on', im.dataset.u === f[4]));
-    const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video');
+    const ph = sec.querySelector('.hl-ph'), v = ph.querySelector('video'), r = sec.querySelector('.hl-r');
+    r.classList.toggle('ph-p', !!f[5] && !f[5][2]); r.classList.toggle('ph-l', !!f[5] && !!f[5][2]); ph.classList.toggle('ls', !!f[5] && !!f[5][2]);
     if (f[5]) { if (v.getAttribute('src') !== f[5][0]) { v.setAttribute('poster', f[5][1]); v.src = f[5][0]; fix(ph); } ph.classList.add('on'); if (sec.__vis) v.play().catch(() => {}); }
     else { ph.classList.remove('on'); v.pause(); }
   }

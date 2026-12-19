@@ -36,8 +36,18 @@ hero('shp2', { h: 'Your home’s<br>command center.', p: 'Security, cameras, loc
 hero('window', { h: 'Every door<br>and window<br>protected.', p: 'Surface mount or recessed, so it disappears into the frame.', img: `${P}ph/dws_surf.webp?v=1` });
 hero('therm', { h: 'Smart &amp;<br>comfortable.', p: 'The thermostat that works with your whole system to keep you comfortable and save you money.', img: `${P}ph/therm2.webp?v=209`, pos: '50% 40%' });
 hero('app', { h: 'One smart system.<br>One smart app.', p: 'Rated 4.6 on the App Store and 4.3 on Google Play, with over 1 million downloads.', prod: `${P}p/apphv_day.webp?v=1` });
-/* Highlights: [icon, label, headline, line, picture, [app clip, its poster] | null] */
-const cl = (b, v, po) => [`${b}.mp4?v=${v}`, po || `${b}_s.webp?v=${v}`];   /* [clip, its first-frame picture] */
+/* Highlights: [icon, label, headline, line, picture, [app clip, its poster, 'l' = sideways] | null] */
+/* a picture's size from its file header (WebP or JPEG), so a sideways clip gets a sideways phone, as in Pitch */
+function dims(u) {
+  const b = fs.readFileSync(new URL('../recruit/' + u.split('?')[0], import.meta.url));
+  if (b.toString('ascii', 0, 4) === 'RIFF') { const t = b.toString('ascii', 12, 16);
+    if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (t === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; } }
+  for (let i = 2; i < b.length;) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + len; }
+  throw new Error('size? ' + u);
+}
+const cl = (b, v, po) => { const c = [`${b}.mp4?v=${v}`, po || `${b}_s.webp?v=${v}`]; const [w, h] = dims(c[1]); return w > h ? [...c, 'l'] : c; };   /* [clip, its first-frame picture, 'l' when sideways] */
 const clipOc = c => c == null ? null : cl(`${P}oc/ph${c === 1 ? '1u' : c}`, 65);
 items.ocp.hl = { t: 'list', f: OCM.map(([i, t, h, p, im, c]) => [ic(LI, i[0]), t, h, p, `${P}${im}.webp?v=4`, clipOc(c)]) };
 items.ocspot.hl = items.ocp.hl;
