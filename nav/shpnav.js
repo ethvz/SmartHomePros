@@ -2599,7 +2599,7 @@
       requestAnimationFrame(function () { put(.72, true);
         setTimeout(function () { put(.5, true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
           try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}
-          noteHere(); setTimeout(function () { location.href = PICK; }, 240); g = null; }, 200); });
+          noteHere(); goHome(gg.el); g = null; }, 200); });
       return true;
     };
     /* no touch screen (a Mac's Safari, Firefox): no pinch, no Dashboard frame behind, but Escape / Delete above still shrinks the app
@@ -2621,6 +2621,11 @@
     /* Fast Pitch's start-up fade (bootIn, kept at its end forever) outranks an opacity set here, so its card never dimmed under the
        fingers and sat on the Dashboard at full strength after letting go, then vanished at once (Dec 17 2026). Long finished: let it go. */
     function noBoot(el) { try { if (getComputedStyle(el).animationName === 'bootIn') el.style.animation = 'none'; } catch (x) {} }
+    /* off to the Dashboard once the card has faded out all the way (its opacity transition has ended), not on a fixed 240 ms timer: a
+       browser stops painting the old page the moment the move starts, so on a busy iPad a fade that began a few frames late was caught
+       just short of gone and the last trace of the card vanished at once (Dec 18 2026). 420 ms at the latest. */
+    function goHome(el) { var done = false, f = function (e) { if (done || (e && (e.target !== el || e.propertyName !== 'opacity'))) return; done = true; location.href = PICK; };
+      try { el.addEventListener('transitionend', f); } catch (x) {} setTimeout(f, 420); }
     function lightHome() { try { var r = document.querySelector('.shpn-rail'), hm = r && r.querySelector('.shpn-rhome'); if (!hm) return;   /* on the way to the Dashboard: its button lights now, as after a tap on it */
       [].forEach.call(r.querySelectorAll('.shpn-ron'), function (x) { x.classList.remove('shpn-ron'); }); hm.classList.add('shpn-ron'); H.classList.add('shpn-noback'); } catch (x) {} }
     var put = function (c, anim, v) {
@@ -2672,7 +2677,7 @@
       if (gg.c < .8 || quick) {   /* open the Dashboard: the app keeps shrinking away into it */
         put(Math.min(gg.c, .5), true, 1); gg.el.style.opacity = '0'; leaving = true; H.classList.add('shpn-going'); lightHome();
         try { sessionStorage.setItem('shp_arrive', (gg.live ? 'pinch:' : 'leave:') + Date.now()); } catch (x) {}   /* the Dashboard was showing behind: it is just there */
-        setTimeout(function () { location.href = PICK; }, 240);
+        goHome(gg.el);
         g = null; return; }
       put(1, true, 0); setTimeout(function () { if (!g) clear(); }, 260); g = null;
     };
