@@ -4,8 +4,10 @@
   ~/.shp-sweep/bin/python tools/sweep/shots.py 844x390                 iPhone landscape, all apps
   ~/.shp-sweep/bin/python tools/sweep/shots.py 844x390 --only recruit  one app
   ... --match why                                                       only screens whose name contains "why"
+  ... --rail off                                                        iPads with the side bar hidden (on = shown, the default)
+  ... --dom                                                             also write <screen>.json: suspected layout problems (domcheck.js)
 
-Writes tools/sweep/last/shots/<WxH>/<app>-<screen>.png (WebKit, touch, 2x like a real iPhone/iPad).
+Writes tools/sweep/last/shots/<WxH>[-railoff]/<app>-<screen>.png (WebKit, touch, 2x like a real iPhone/iPad).
 """
 import argparse, json, re, sys
 from pathlib import Path
@@ -17,21 +19,38 @@ from playwright.sync_api import sync_playwright
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('size'); ap.add_argument('--only', choices=['dash', 'pitch', 'recruit'])
     ap.add_argument('--match', default=''); ap.add_argument('--scale', type=float, default=1)
-    a = ap.parse_args(); w, h = map(int, a.size.lower().split('x')); phone = min(w, h) < 600
-    out = sweep.OUT / 'shots' / f'{w}x{h}'; out.mkdir(parents=True, exist_ok=True)
+    ap.add_argument('--rail', choices=['on', 'off'], default='on'); ap.add_argument('--dom', action='store_true')
+    ap.add_argument('--phone', action='store_true', help='iPhone user agent at any size (the opened iPhone Duo)')
+    ap.add_argument('--settle', type=float, default=0, help='extra seconds before each picture (to rule out timing noise)')
+    a = ap.parse_args(); w, h = map(int, a.size.lower().split('x')); phone = min(w, h) < 600 or a.phone
+    out = sweep.OUT / 'shots' / (f'{w}x{h}' + ('-phone' if a.phone and min(w, h) >= 600 else '') + ('-railoff' if a.rail == 'off' else '')); out.mkdir(parents=True, exist_ok=True)
+    dom = (Path(__file__).parent / 'domcheck.js').read_text() if a.dom else None
     apps = [a.only] if a.only else ['dash', 'pitch', 'recruit']
     srv = sweep.serve(); B = sweep.BASE; n = 0
     want = lambda s: a.match.lower() in s.lower()
     def snap(page, name):
         nonlocal n
+        if a.settle: page.wait_for_timeout(int(a.settle * 1000))
+        f = re.sub(r'[^\w.-]+', '_', name)
+        if dom:
+            try: (out / (f + '.json')).write_text(json.dumps(page.evaluate(dom), indent=1))
+            except Exception as e: (out / (f + '.json')).write_text(json.dumps([{'k': 'error', 'msg': str(e)[:200]}]))
         page.screenshot(path=str(out / (re.sub(r'[^\w.-]+', '_', name) + '.png')), scale='css' if a.scale < 2 else 'device'); n += 1
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=2, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+        ctx.add_init_script(f"try {{ localStorage.setItem('shpc_rail', '{a.rail}'); }} catch (e) {{}}")
         page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page)
-        if 'dash' in apps and want('dashboard'):
-            page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000); snap(page, 'dash-top')
-            page.evaluate("() => scrollTo(0, innerHeight)"); page.wait_for_timeout(800); snap(page, 'dash-scrolled')
+        if 'dash' in apps:
+            if want('dash-top') or want('dashboard'):
+                page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000); snap(page, 'dash-top')
+                page.evaluate("() => scrollTo(0, innerHeight)"); page.wait_for_timeout(800); snap(page, 'dash-scrolled')
+            # the Tools and the Dashboard's own pages, each from a fresh load
+            for k in ['cal', 'calls', 'forum', 'doors', 'settings', 'ann', 'account']:
+                if not want(f'dash-{k}'): continue
+                page.goto(B + 'index.html?pick&art'); page.wait_for_timeout(3000)
+                try: page.evaluate("k => window.shpcGo && shpcGo('shp:' + k)", k); page.wait_for_timeout(2000); snap(page, f'dash-{k}')
+                except Exception: pass
         if 'pitch' in apps:
             page.goto(B + 'pitch/index.html?art'); page.wait_for_timeout(4000)
             if want('pitch-home'): snap(page, 'pitch-home')
