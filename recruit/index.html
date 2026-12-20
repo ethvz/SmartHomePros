@@ -2395,7 +2395,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       if (o.op === 'fill') { const e = ts[0], q = pos(e);
         rules += sel(e) + '{width:' + (pk.R - 8 - q.x).toFixed(1) + 'px !important;height:' + (pk.B - 4 - q.y).toFixed(1) + 'px !important;background-color:rgba(14,20,18,.78) !important;}\n'
           + sel(e) + ' > div{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}\n' + (o.inner ? sel(e) + ' > div > div{height:auto !important;min-height:100%;width:auto !important;padding-right:30px !important;}\n' : '') + big(e, o.f); return; }
-      if (o.op === 'font') { ts.forEach(e => { rules += big(e, o.f) + (o.bg ? sel(e) + '{height:auto !important;background:rgba(10,14,13,.8);border-style:solid !important;}\n' : ''); }); return; }
+      // (bg: a dark fill behind the copy, and then no outline: never a fill and a ring on one shape. wl: the box also reaches
+      // left to the free room's edge, keeping its right edge, so its lines don't wrap every two or three words)
+      if (o.op === 'font') { ts.forEach(e => { const q = pos(e), l = pk.L + 8 - (q.x - e.offsetLeft), wd = e.offsetLeft + e.offsetWidth - l;
+        rules += big(e, o.f) + (o.bg ? sel(e) + '{height:auto !important;background:rgba(10,14,13,.8);border-color:transparent !important;}\n' : '')
+          + (o.wl && l < e.offsetLeft ? sel(e) + '{left:' + l.toFixed(1) + 'px !important;width:' + wd.toFixed(1) + 'px !important;}\n' : ''); }); return; }
       const par = ts[0].offsetParent, pp = par === w ? { x: 0, y: 0 } : pos(par), P = ts.map(e => ({ e, x: e.offsetLeft, y: e.offsetTop, h: e.offsetHeight }));
       // (the grid takes the whole free width; what stands above it — the heading — moves along to keep its left edge)
       const ox = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), gx = 22, gy = 22, x0 = pk.L + 8 - pp.x, TW = pk.R - pk.L - 16, dx = x0 - ox;
