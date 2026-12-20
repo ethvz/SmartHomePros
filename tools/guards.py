@@ -2519,6 +2519,7 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(500)
     page.evaluate("() => localStorage.clear()")
     page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(3500)
+    if page.evaluate(mode) == 'hs': page.click(F + ' [data-v=in]'); page.wait_for_timeout(500)   # (Safari on an iPhone / iPad: the Home Screen steps come first, see sign_in_asks_for_the_home_screen_app_first)
     if page.evaluate(mode) != 'in': return 'no sign-in screen when signed out'
     if page.evaluate(pw): return 'the sign-in screen still asks for a password or offers Forgot password'
     # an email with no account: on to Create an account, never a new account by itself
@@ -2559,6 +2560,42 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     if page.evaluate(mode) or not page.evaluate("() => !!localStorage.getItem('shpd_sb')"): return 'a server error while renewing the sign-in signed the person out (they would need a new emailed code)'
     renew[0] = 400; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
     if page.evaluate(mode) != 'in': return 'a sign-in the server ended still opens the app (it shows %s)' % (page.evaluate(mode) or 'the Dashboard')
+    return None
+
+
+@guard('ipad iphone desktop')
+def sign_in_asks_for_the_home_screen_app_first(page):
+    """Ethan, Dec 18 2026: "people are being logged out repeatedly to verify". The server was not ending sign-ins: on an iPhone or iPad
+    the Home Screen app keeps its own saved sign-in, apart from Safari's, so a rep who signed in in Safari and then added the app had to
+    get a second emailed code (6 of the 8 repeat sign-ins since codes went live). In Safari on an iPhone / iPad the sign-in screen now
+    starts with the Add to Home Screen steps, with signing in there one tap away; the Home Screen app and computers go straight to
+    the email box."""
+    def fake(r):
+        hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]' if '/rest/v1/' in r.request.url else '{}')
+    page.context.route('https://*.supabase.co/**', fake)
+    mode = "() => { const f = document.querySelector('.pz-in.on form.pz-f[data-mode]'); return f && f.offsetWidth ? f.dataset.mode : null; }"
+    def fresh():
+        page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(500); page.evaluate("() => localStorage.clear()")
+        page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(3500); return page.evaluate(mode)
+    ios = page.evaluate("() => /iPad|iPhone/.test(navigator.userAgent)")
+    m = fresh()
+    if not ios: return None if m == 'in' else 'a computer does not start on the email box (it shows %s)' % m
+    if m != 'hs': return 'Safari on an iPhone / iPad starts on %s, not the Add to Home Screen steps: signing in here and then adding the app costs a second emailed code' % m
+    st = page.evaluate("""() => { const f = document.querySelector('.pz-in.on form.pz-f'), li = [...f.querySelectorAll('.pz-a2s li')], b = f.querySelector('[data-v=in]'), c = document.querySelector('.pz-in.on .pz-ic');
+      if (li.length !== 3 || !/Add to Home Screen/.test(f.textContent)) return 'the Add to Home Screen steps are missing';
+      if (f.querySelector('input')) return 'the Home Screen step already asks for something';
+      if (!b || !b.offsetWidth) return 'no way to sign in in the browser instead';
+      for (const e of [...li, b]) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth + 1 || r.top < 0) return 'part of the Home Screen step is off the screen'; }
+      const r = b.getBoundingClientRect(); if (r.bottom > innerHeight && c.scrollHeight <= c.clientHeight + 1 && document.scrollingElement.scrollHeight <= innerHeight + 1) return 'the button to sign in here is below the screen and nothing scrolls';
+      return null; }""")
+    if st: return st
+    page.click('.pz-in.on form.pz-f [data-v=in]'); page.wait_for_timeout(500)
+    if page.evaluate(mode) != 'in' or not page.evaluate("() => { const i = document.querySelector('.pz-in.on [name=email]'); return !!(i && i.offsetWidth); }"): return 'Sign in here does not open the email box'
+    # the Home Screen app itself: straight to the email box
+    page.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true })")
+    m = fresh()
+    if m != 'in': return 'the Home Screen app does not start on the email box (it shows %s)' % m
     return None
 
 
