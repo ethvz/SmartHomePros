@@ -4027,10 +4027,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   const MENU = [['Main.dc.html', 'Home'], ['Why-Vivint.dc.html', 'Why Vivint'], ['Experience.dc.html', 'Experience'], ['Opportunity.dc.html', 'Opportunity'], ['FAQs.dc.html', 'FAQs']];   // (Lifestyle's sections are part of Experience)
   const GUIDE_AID = 'f982be56-1f57-4211-aed1-03c8ea0a0da7';
   // ---- Feedback, crash reports and What's New (menu buttons) ----
-  // Feedback and crash reports are emailed to Ethan through Web3Forms (web3forms.com). Anything that can't send right away
-  // (no signal, or the address not activated yet) is kept on the phone and sent automatically the next time the app opens.
+  // Feedback and crash reports go to the app's shared Feedback (SHPFeedback, nav/shpnav.js). Without it (the claude.ai copy) they are
+  // kept in that view's own database, or on the phone until one is there. (The old third-party email form is gone: Ethan, Dec 20 2026.)
   const FB = (() => {
-    const TO = 'https://api.web3forms.com/submit', KEY = 'e61bb919-8fc3-4a8c-9fb6-de53c583d517', QK = 'fr_mailq';   // Web3Forms key → ethangladejones@gmail.com
+    const QK = 'fr_mailq';
     const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const lsS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
     const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -4053,13 +4053,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     const here = () => { const w = where(); return w.page ? w.page + (w.section ? ' › ' + w.section : '') : 'Home'; };
     const queue = () => { try { return JSON.parse(lsG(QK) || '[]'); } catch (e) { return []; } };
-    async function post(m) {
-      const body = { access_key: KEY, from_name: 'Fast Recruit', subject: m._subject };
-      Object.keys(m).forEach(k => { if (k[0] !== '_') body[k] = m[k]; });
-      try { const r = await fetch(TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
-        const j = await r.json().catch(() => ({})); lastErr = r.ok && j.success ? '' : 'HTTP ' + r.status + ' ' + String(j.message || j.body && j.body.message || '').slice(0, 160); return !!(r.ok && j.success); }
-      catch (e) { lastErr = 'blocked/offline: ' + String(e && e.message || e).slice(0, 160); return false; }
-    }
+    async function post() { lastErr = 'no email form'; return false; }   /* (no outside email service: reports stay in the app) */
     let lastErr = '';
     // every report is also saved in the app's own database (when this view has one, e.g. opened from claude.ai),
     // so a report still reaches Ethan if email is blocked. A scheduled task reads these and emails anything not yet emailed.
