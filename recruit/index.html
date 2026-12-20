@@ -1581,6 +1581,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   .pmenu .pm-list, .fs-list, .fb-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   /* iPhone portrait awards: a two-line title left no room for a third line of description, which was sliced mid-line */
   html.phone.port #sec-awards a[aria-label] > div[style*="-webkit-line-clamp: 3"] { -webkit-line-clamp: 2 !important; }
+  /* ...and the award names were cut with "…" at two lines: a smaller badge row makes room for the full name on up to three lines */
+  html.phone.port #sec-awards a[aria-label] > div[style*="height: 80px"] { height: 48px !important; }
+  html.phone.port #sec-awards a[aria-label] > div[style*="height: 80px"] > img { height: 48px !important; width: 96px !important; }
+  html.phone.port #sec-awards a[aria-label] > div[style*="-webkit-line-clamp: 2"] { -webkit-line-clamp: 3 !important; }
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
@@ -2763,8 +2767,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         tile.el.querySelectorAll(':scope > div').forEach(d => { d.dataset.vscroll = '1'; d.dataset.vchain = '1'; });   // (the info scrolls inside its tile)
         const xT = PADX + CW * 0.375 + 14, WT = 1466 - PADX - xT, kT = 2.45 * 0.268 / scale; R(tile, xT, y0, kT, 'width:' + (WT / kT).toFixed(1) + 'px !important;height:' + (aH / kT).toFixed(1) + 'px !important;'); } }
     if (S.kitOT) { const kit = Object.values(S.rows).flatMap(r => r.cols.flatMap(c => c.items)).find(i => i.el && i.el.matches('[data-name="Kit copy"]')), pl = kit && PL[kit.id];
-      if (pl) { const y0 = pl.ny + (S.kitOT - 400 + 10) * pl.k, y1 = pl.ny + (S.kitOT - 16) * pl.k, s = (y1 - y0) / 1174 * 1.7;   // (large, and running off the right edge)
-        rules += 'html.pstack #sec-sales-tools [data-name="Sales tools iPads"]{overflow:visible !important;transform-origin:1215px 557px !important;translate:' + (Math.round(1466 * 0.44 + 565 * s) - 1215) + 'px ' + ((y0 + y1) / 2 - 557).toFixed(1) + 'px !important;scale:' + s.toFixed(4) + ' !important;}\n'; } }
+      if (pl) { const y0 = pl.ny + (S.kitOT - 400 + 10) * pl.k, y1 = pl.ny + (S.kitOT - 16) * pl.k, s = PHONE ? (y1 - y0) / 1200 : (y1 - y0) / 1174 * 1.7;   // (iPads: large, and running off the right edge)
+        // (upright iPhones: the whole collage fits between the chips and the app list, its right edge on the page margin; its pictures about 1200 tall, 565 of them right of the origin)
+        const ox = PHONE ? 1466 - PADX - 565 * s : Math.round(1466 * 0.44 + 565 * s);
+        rules += 'html.pstack #sec-sales-tools [data-name="Sales tools iPads"]{overflow:visible !important;transform-origin:1215px 557px !important;translate:' + (ox - 1215).toFixed(1) + 'px ' + ((y0 + y1) / 2 - 557).toFixed(1) + 'px !important;scale:' + s.toFixed(4) + ' !important;}\n'; } }
     if (S.cf) {   // card carousel: the card you land on fills the screen width, centred in the space under the title
       const c = S.cf, top = minTop, bot = hr - BOT, s = Math.min((1466 - PADX) / c.w, (bot - top - 30) / c.h) / 1.09, Yc = PHONE && sec.id === 'sec-guests' ? top + 20 + c.h * s * 1.045 / 2 : (top + bot) / 2, sel = 'html.pstack #' + sec.id + ' ';   // (iPhones, Guests: the carousel sits right under the title)
       rules += sel + '[data-cfst]{transform-origin:' + (c.x - c.fx).toFixed(1) + 'px ' + (c.y - c.fy).toFixed(1) + 'px !important;translate:' + (733 - c.x).toFixed(1) + 'px ' + (Yc - c.y).toFixed(1) + 'px !important;scale:' + s.toFixed(4) + ' !important;-webkit-mask-image:none !important;mask-image:none !important;}\n'; }
@@ -7126,6 +7132,8 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   #frpd { position: fixed; inset: 0; left: var(--shpn-rx, 0px); z-index: 2147483000; display: flex; align-items: center; justify-content: center;
     opacity: 0; transition: opacity 0.3s ease; }
   #frpd.on { opacity: 1; }
+  .pnavw { transition: opacity 0.3s ease; }
+  html.frpd-on .pnavw { opacity: 0; pointer-events: none; }   /* (the section menu steps out while the pop-up is open: the card would cut its names) */
   #frpd .fd-sc { position: absolute; inset: 0; background: rgba(0,0,0,0.38); }   /* (light dim, no blur: the page stays in view around the card) */
   #frpd .fd-cd { position: relative; width: min(86%, 1180px); height: 84%; border-radius: 28px; overflow: hidden; background: #000; container-type: size;
     box-shadow: 0 30px 90px rgba(0,0,0,0.55); transform: translate3d(0, 40px, 0) scale(0.94); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -7314,7 +7322,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     else { ph.classList.remove('on'); v.pause(); }
   }
   function close() {
-    if (!box) return; const b = box; box = null; key = null;
+    if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
     b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
   }
   function open(k) {
@@ -7323,7 +7331,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);
     box.querySelector('.fd-x').addEventListener('click', close);
-    document.body.appendChild(box); void box.offsetWidth; box.classList.add('on');
+    document.body.appendChild(box); void box.offsetWidth; box.classList.add('on'); document.documentElement.classList.add('frpd-on');
     const b = box;
     load().then(() => {
       if (box !== b) return; const p = data.items[k]; if (!p) { close(); return; }
