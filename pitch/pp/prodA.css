@@ -55,8 +55,10 @@ html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-link{left:270px!important;right:2
 html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-plus{top:170px!important}
 html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-why{left:20px!important;right:20px!important;top:736px!important;grid-template-columns:1fr!important;gap:10px!important}
 html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-why div{height:64px;font-size:18px}
-html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-foot{left:36px!important;right:36px!important;top:auto!important;bottom:190px!important;flex-wrap:wrap}
-html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-go{right:20px!important;top:auto!important;bottom:100px!important}
+/* (the button is full width right under the reasons, like the Outdoor / Doorbell Camera's: a small pill at the bottom left a big gap
+   with the One system line floating in it; design sweep 2026-12-20) */
+html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-foot{display:none!important}
+html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-go{right:20px!important;left:20px!important;justify-content:center;top:988px!important;bottom:auto!important;height:68px}
 /* FAQs: the list (already scrolls inside itself) takes the full width under the title */
 html.pp :is(#prScroll,#hbScroll,#thScroll) .xf-src{left:36px!important;top:262px!important}
 html.pp :is(#prScroll,#hbScroll,#thScroll) .xf-list{left:20px!important;right:20px!important;top:310px!important;bottom:100px!important}
@@ -225,6 +227,7 @@ html.pp #prScroll .icm .ocm-cap{display:none!important}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-why{top:668px!important;gap:8px!important}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-why div{height:56px}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-foot{display:none!important}
+  html.pp :is(#prScroll,#hbScroll,#thScroll) .xw-go{top:892px!important}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xa{padding:13px 22px!important;row-gap:6px}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xa-v{font-size:19px}
   html.pp :is(#prScroll,#hbScroll,#thScroll) .xa-k{margin-bottom:4px}
