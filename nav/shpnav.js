@@ -658,7 +658,7 @@
       if (info.trail && info.trail.length) info.trailBefore = info.trail, delete info.trail;
       send('crash', String(msg || 'Crash').slice(0, 300), { sig: sig, info: info, place: pl });
     }
-    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError|__firefox__|__gCrWeb|__edgeTrackingPrevention|(?:update|register) a ServiceWorker/i;   /* (the last four: scripts the Firefox / Chrome / Edge iPhone browsers add to every page, and an offline update check - reports #18-#29) */
+    var NOISE = /ResizeObserver loop|^Script error\.?$|window\.ethereum|ethereum\.|web3|chrome-extension|safari-extension|webkit-masked-url|AbortError|The operation was aborted|NotAllowedError|play\(\) request was interrupted|Load failed|Failed to fetch|NetworkError|__firefox__|__gCrWeb|__edgeTrackingPrevention|(?:update|register) a ServiceWorker|Skipping view transition/i;   /* (the last four: scripts the Firefox / Chrome / Edge iPhone browsers add to every page, and an offline update check - reports #18-#29; Skipping view transition: Safari dropping its own app-switch blend when the iPad turns mid-switch, nothing breaks - report #140) */
     var EXT = /(?:chrome|safari|moz|webkit)-extension:|webkit-masked-url:|MetaMask/i;
     function onErr(e) {
       var m = e && (e.message || (e.error && e.error.message)); if (!m || NOISE.test(m)) return;
@@ -1880,19 +1880,21 @@
   }
   function doorsGrow() { var g = pillGrowR; pillGrowR = null; return g && Date.now() - g.t < 2500 ? g : null; }
   function pillTouch() {
-    var T = null, dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+    /* (crash report #139: a finger landing on the tile while it fades away after X, or after it grew into the full counter, found
+       pill already let go: every handler first checks the tile it belongs to is still the live one) */
+    var T = null, P = pill, dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
     pill.addEventListener('touchstart', function (e) {
-      if (pill.classList.contains('dk')) { T = null; return; }
+      if (pill !== P || pill.classList.contains('dk')) { T = null; return; }
       if (e.touches.length === 2) { T = { n: 2, d0: dist(e.touches), s: 1 }; clearTimeout(pillDrag && pillDrag.t); if (pillDrag && !pillDrag.ext) { pillDrag = null; pill.classList.remove('drag'); } return; }
       if (e.touches.length === 1 && !e.target.closest('.shpn-dpg, .shpn-dpt, .shpn-dpz')) { var t = e.touches[0], cs = e.target.closest('.shpn-dpcs'); T = { n: 1, x: t.clientX, y: t.clientY, t: Date.now(), cs: cs, st: cs ? cs.scrollTop : 0 }; }
       else T = null;
     }, { passive: true });
     pill.addEventListener('touchmove', function (e) {
-      if (!T) return; if (T.n === 2 && e.touches.length === 2) { e.preventDefault(); T.s = Math.max(.6, Math.min(1.5, dist(e.touches) / T.d0)); pill.style.scale = T.s; return; }
+      if (!T || pill !== P) { T = null; return; } if (T.n === 2 && e.touches.length === 2) { e.preventDefault(); T.s = Math.max(.6, Math.min(1.5, dist(e.touches) / T.d0)); pill.style.scale = T.s; return; }
       if (e.touches.length > 1) T = null;
     }, { passive: false });
     pill.addEventListener('touchend', function (e) {
-      var s = T; if (!s || !pill) return;
+      var s = T; if (!s || pill !== P) { T = null; return; }
       if (s.n === 2) { if (e.touches.length) return; T = null; pillNoTap = Date.now() + 400;
         if (s.s > 1.22) { pillExpand(); return; } if (s.s < .82) { pillDock(pillNear()); return; }
         pill.style.transition = 'scale .25s cubic-bezier(.32,.72,0,1), opacity .2s'; pill.style.scale = ''; return; }
@@ -1901,7 +1903,7 @@
       if (s.cs && ay > ax && (s.cs.scrollTop !== s.st || s.cs.scrollHeight > s.cs.clientHeight + 1)) return;   /* (the counters list scrolls up and down) */
       pillNoTap = Date.now() + 400; pillDock(ax > ay ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'b' : 't'));
     });
-    pill.addEventListener('touchcancel', function () { if (T && T.n === 2 && pill) pill.style.scale = ''; T = null; });
+    pill.addEventListener('touchcancel', function () { if (T && T.n === 2 && pill === P) pill.style.scale = ''; T = null; });
   }
   /* the full counter tucked into an edge (its grabber, a swipe: connect/doors.js): the tile, tucked into that side; a tap on the
      tab brings the full counter back (o.full) */
