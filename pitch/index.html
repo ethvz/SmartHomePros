@@ -7835,6 +7835,10 @@ html:not(.pp):not(.ipp) #p-nrg .ng-f{left:656px;width:660px}
 html:not(.pp):not(.ipp) #p-nrg .ng-logo{right:60px}
 html:not(.pp):not(.ipp) #p-reviews .tx{margin-left:-9px}
 html:not(.pp):not(.ipp) #p-reviews .tx h2{margin-left:0!important}
+/* Reviews, landscape: the photo card starts under the green page label (as the Pricing cards do), never with the label on its top edge.
+   (Not iPhones on their side: there the page has no room to spare under the photo) */
+html:not(.pp):not(.ipp):not(.phn) #p-reviews .rv2-hero{top:106px}
+html:not(.pp):not(.ipp):not(.phn) #p-reviews .rv2-sc{top:650px!important}
 html:not(.pp):not(.ipp) #p-protection>.ptab{left:980px}
 html:not(.pp):not(.ipp) .wlist{width:904px}
 html:not(.pp):not(.ipp) .pbx-l{top:428px}   /* Video Plans: centred on the right-hand card */
@@ -7842,6 +7846,11 @@ html:not(.pp):not(.ipp) :is(#p-social>img,#p-social .hot){translate:-16px 0}   /
 html:not(.pp):not(.ipp) .aibox{left:116.5px}   /* the modal layer starts 6.5 left of the screen */
 html:not(.pp):not(.ipp) .aw-grid{grid-auto-rows:1fr}
 html:not(.pp):not(.ipp) #p-pricing .kit{left:60px;width:1256px}
+/* Pricing, landscape: the Best option if panel sits beside the prices (from 980), so the prices are a touch smaller and the
+   Service / Total columns move left, leaving a clear gap before the panel instead of running into it */
+html:not(.pp):not(.ipp) #p-pricing .kc .v{font-size:32px}
+html:not(.pp):not(.ipp) #p-pricing .kit>.kc:nth-child(5){left:576px!important}
+html:not(.pp):not(.ipp) #p-pricing .kit>.kc:nth-child(6){left:758px!important}
 /* Highlights (Outdoor, Indoor, Doorbell, Thermostat): the features are tiles, the icon over its name, in a grid (--hlc columns:
    3 on iPads in landscape and upright iPhones, 4 on upright iPads and iPhones on their side). Tapping a tile works as the list rows did. */
 #stage :is(#ocScroll,#dbScroll,#prScroll,#thScroll) :is(.dbm-list,#thfL){--hlc:3;display:grid!important;grid-template-columns:repeat(var(--hlc),minmax(0,1fr))!important;gap:8px!important;flex-direction:initial}
