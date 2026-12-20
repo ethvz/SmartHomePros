@@ -7260,7 +7260,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
-    #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 22px; }
+    /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
+    #frpd { box-sizing: border-box; padding: calc(16px + env(safe-area-inset-top)) 0 var(--fdB, calc(16px + env(safe-area-inset-bottom))); }
+    #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 16px); border-radius: 22px; }
     #frpd .fd-x { right: 10px; top: 10px; width: 38px; height: 38px; }
   }
 </style>
@@ -7322,13 +7324,20 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
     b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
   }
+  /* phones: how far up from the bottom Fast Recruit's tab bar / footer row reaches (the card stops above it) */
+  function foot() {
+    let t = innerHeight;
+    document.querySelectorAll('#pfoot, .shpn-corner, .pgflow').forEach(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (r.width && r.height && r.top > innerHeight * 0.6 && r.top < innerHeight && cs.visibility !== 'hidden' && +cs.opacity > 0.05) t = Math.min(t, r.top); });
+    if (t < innerHeight) box.style.setProperty('--fdB', Math.round(innerHeight - t + 8) + 'px');
+  }
   function open(k) {
     if (!k || box) return; key = k;
     box = document.createElement('div'); box.id = 'frpd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);
     box.querySelector('.fd-x').addEventListener('click', close);
-    document.body.appendChild(box); void box.offsetWidth; box.classList.add('on'); document.documentElement.classList.add('frpd-on');
+    document.body.appendChild(box); foot(); void box.offsetWidth; box.classList.add('on'); document.documentElement.classList.add('frpd-on');
     const b = box;
     load().then(() => {
       if (box !== b) return; const p = data.items[k]; if (!p) { close(); return; }
@@ -7353,6 +7362,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   const prevEsc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return prevEsc ? prevEsc.apply(this, arguments) : false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && !window.SHPNav) close(); });
   const nv = window.FRNAV; if (nv) window.FRNAV = { can: () => !!box || nv.can(), back: () => { if (box) { close(); return; } nv.back(); } };
+  addEventListener('resize', () => { if (box) foot(); });
   window.FRPD = { open, close, isOpen: () => !!box };
 })();
 </script>
