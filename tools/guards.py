@@ -503,6 +503,37 @@ def door_counter_minimize_pill(page):
     return page.evaluate("() => document.querySelector('.shpn-dpill') ? 'X did not put the pill away' : (JSON.parse(localStorage.getItem('shpc_dpill') || '{}').on ? 'X did not save the pill as closed' : null)")
 
 
+@guard('ipad iphone')
+def door_counter_tile_touch_while_fading_never_crashes(page):
+    """2026-12-20 (crash report #139, a rep on iPhone): a finger landing on the small Door counter tile in the quarter second it fades
+    away after X (or after it grows into the full counter) threw "null is not an object (evaluating 'pill.classList')", because the
+    tile's touch handlers read the live tile, already let go. Touches on a tile that is going away must do nothing."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("() => { localStorage.removeItem('shpc_dpill'); SHPNav.doorsMin(); }"); page.wait_for_timeout(1600)
+    if not page.query_selector('.shpn-dpill.in'): return 'no small tile after shrinking the counter'
+    page.evaluate("""() => { const p = document.querySelector('.shpn-dpill'); p.querySelector('.shpn-dpx').click();
+      for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) p.dispatchEvent(new Event(t, { bubbles: true, cancelable: true })); }""")
+    page.wait_for_timeout(500)
+    bad = [e for e in errs if 'pill' in e]
+    return 'a touch on the fading tile threw: ' + bad[0] if bad else None
+
+
+@guard('ipad')
+def view_transition_skips_are_not_crash_reports(page):
+    """2026-12-20 (crash report #140, reps on iPad): Safari drops its own app-switch blend when the iPad turns mid-switch and reports
+    "Skipping view transition because viewport size changed" as an unhandled promise rejection. Nothing breaks, so it must not be
+    sent as a crash; a real unhandled rejection still is."""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3000)
+    page.evaluate("""() => { localStorage.removeItem('shpf_seen');
+      Promise.reject(new DOMException('Skipping view transition because viewport size changed.', 'InvalidStateError'));
+      Promise.reject(new Error('Guard check rejection')); }""")
+    page.wait_for_timeout(800)
+    seen = page.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('shpf_seen') || '{}')).join(' | ')")
+    if 'Guard check rejection' not in seen: return 'a real unhandled rejection was not caught as a crash, so this check cannot tell (seen: ' + seen + ')'
+    return 'a skipped view transition was sent as a crash report' if 'Skipping view transition' in seen else None
+
+
 @guard('ipad ipad-portrait')
 def door_counter_button_lit_while_small(page):
     """2026-12-17 (Ethan): the side bar's Counter button stays lit while the counter is shrunk to its small tile, as it is while the
