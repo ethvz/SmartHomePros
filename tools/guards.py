@@ -3219,6 +3219,24 @@ def recruit_product_popup_ends_above_the_tab_bar_on_phones(page):
       for (const e of document.querySelectorAll('#pfoot, .shpn-corner, .pgflow')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         if (!r.width || r.top > innerHeight || r.top < innerHeight * 0.6 || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
         if (b.bottom > r.top + 1 && b.left < r.right && b.right > r.left) return 'the card runs ' + Math.round(b.bottom - r.top) + 'px over ' + (e.id || e.className.split(' ')[0]); }
+
+
+@guard('iphone ipad-portrait')
+def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
+    """2026-12-19 (nightly design sweep): Fast Recruit > Products, Smart Hub Pro 2 pop-up on an upright iPhone / iPad: the wide hub
+    clip was cropped to fill the tall card, so only the middle of the hub's screen showed (tile names cut to "kyard", "Fro") with hard
+    shelf lines across it. Upright, the clip must show whole across the card (no wider than it), above the headline."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(6000)
+    return page.evaluate("""async () => { if (!window.FRPD) return 'no FRPD'; FRPD.open('shp2');
+      for (let t = 0; t < 40 && !document.querySelector('#frpd .ov .ov-m'); t++) await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 700));
+      const m = document.querySelector('#frpd .ov .ov-m'), c = document.querySelector('#frpd .fd-cd'), h = document.querySelector('#frpd .ov-t');
+      if (!m || !c || !h) return 'no Smart Hub overview';
+      const a = m.getBoundingClientRect(), b = c.getBoundingClientRect(), t = h.getBoundingClientRect();
+      const vw = m.videoWidth || 1376, vh = m.videoHeight || 1032, shown = a.width / a.height;
+      if (getComputedStyle(m).objectFit === 'cover' && Math.abs(shown - vw / vh) > 0.05) return 'the hub clip is cropped to ' + Math.round(100 * shown / (vw / vh)) + '% of its width';
+      if (a.width > b.width + 1) return 'the hub clip is wider than the card';
+      if (a.bottom > t.top + a.height * 0.25) return 'the headline sits over the hub';
       return null; }""")
 
 
