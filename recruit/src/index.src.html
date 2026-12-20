@@ -7212,6 +7212,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @container (max-aspect-ratio: 1 / 1) {
     #frpd .ov-t { width: auto; right: 6cqw; }
     #frpd .ov.pr .ov-t { top: 8cqh; transform: none; }
+    /* a wide clip (Smart Hub): shown whole across the card with soft top and bottom fades, not zoomed into its middle (Pitch's framing) */
+    #frpd .ov.fw .ov-m { top: 12cqh; bottom: auto; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); }
     #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
@@ -7235,7 +7238,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @container (max-aspect-ratio: 1 / 2) { #frpd .hl-r { top: 22cqh; height: 31cqh; } }   /* (phone upright: the feature buttons need the room) */
   /* phones: nearly the whole screen, clear of the notch and the home bar */
   @media (max-width: 599px), (max-height: 499px) {
-    #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 22px; }
+    /* (the card ends above Fast Recruit's tab bar / footer row, measured on open as --fdB, so their words never peek out under its edge) */
+    #frpd { box-sizing: border-box; padding: calc(16px + env(safe-area-inset-top)) 0 var(--fdB, calc(16px + env(safe-area-inset-bottom))); }
+    #frpd .fd-cd { width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - 16px); border-radius: 22px; }
     #frpd .fd-x { right: 10px; top: 10px; width: 38px; height: 38px; }
   }
 </style>
@@ -7264,7 +7269,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   function overview(p) {
     const pr = !!p.prod, m = p.vid ? `<video class="ov-m" src="${p.vid}" poster="${p.img}" muted playsinline loop autoplay preload="auto"></video>`
       : p.img ? `<img class="ov-m" src="${p.img}" alt=""${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : '';
-    return `<section class="ov${pr ? ' pr' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
+    return `<section class="ov${pr ? ' pr' : ''}${p.fit === 'w' ? ' fw' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
       `<div class="ov-t"><div class="eb">${p.n}</div><h1>${p.h}</h1>${p.p ? `<p>${p.p}</p>` : ''}</div>${p.hl ? `<button type="button" class="fd-dn" aria-label="Highlights">${DN}</button>` : ''}</section>`;
   }
   function highlights(h) {
@@ -7297,13 +7302,20 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     if (!box) return; const b = box; box = null; key = null; document.documentElement.classList.remove('frpd-on');
     b.classList.remove('on'); setTimeout(() => { b.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); b.remove(); }, 320);
   }
+  /* phones: how far up from the bottom Fast Recruit's tab bar / footer row reaches (the card stops above it) */
+  function foot() {
+    let t = innerHeight;
+    document.querySelectorAll('#pfoot, .shpn-corner, .pgflow').forEach(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (r.width && r.height && r.top > innerHeight * 0.6 && r.top < innerHeight && cs.visibility !== 'hidden' && +cs.opacity > 0.05) t = Math.min(t, r.top); });
+    if (t < innerHeight) box.style.setProperty('--fdB', Math.round(innerHeight - t + 8) + 'px');
+  }
   function open(k) {
     if (!k || box) return; key = k;
     box = document.createElement('div'); box.id = 'frpd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<div class="fd-sc"></div><div class="fd-cd"><div class="fd-in"></div><button type="button" class="fd-x" aria-label="Close">${X}</button></div>`;
     box.querySelector('.fd-sc').addEventListener('click', close);
     box.querySelector('.fd-x').addEventListener('click', close);
-    document.body.appendChild(box); void box.offsetWidth; box.classList.add('on'); document.documentElement.classList.add('frpd-on');
+    document.body.appendChild(box); foot(); void box.offsetWidth; box.classList.add('on'); document.documentElement.classList.add('frpd-on');
     const b = box;
     load().then(() => {
       if (box !== b) return; const p = data.items[k]; if (!p) { close(); return; }
@@ -7328,6 +7340,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   const prevEsc = window.__shpEsc; window.__shpEsc = function () { if (box) { close(); return true; } return prevEsc ? prevEsc.apply(this, arguments) : false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && !window.SHPNav) close(); });
   const nv = window.FRNAV; if (nv) window.FRNAV = { can: () => !!box || nv.can(), back: () => { if (box) { close(); return; } nv.back(); } };
+  addEventListener('resize', () => { if (box) foot(); });
   window.FRPD = { open, close, isOpen: () => !!box };
 })();
 </script>
