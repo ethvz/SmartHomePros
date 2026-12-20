@@ -7212,6 +7212,9 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   @container (max-aspect-ratio: 1 / 1) {
     #frpd .ov-t { width: auto; right: 6cqw; }
     #frpd .ov.pr .ov-t { top: 8cqh; transform: none; }
+    /* a wide clip (Smart Hub): shown whole across the card with soft top and bottom fades, not zoomed into its middle (Pitch's framing) */
+    #frpd .ov.fw .ov-m { top: 12cqh; bottom: auto; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); }
     #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
@@ -7264,7 +7267,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   function overview(p) {
     const pr = !!p.prod, m = p.vid ? `<video class="ov-m" src="${p.vid}" poster="${p.img}" muted playsinline loop autoplay preload="auto"></video>`
       : p.img ? `<img class="ov-m" src="${p.img}" alt=""${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : '';
-    return `<section class="ov${pr ? ' pr' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
+    return `<section class="ov${pr ? ' pr' : ''}${p.fit === 'w' ? ' fw' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
       `<div class="ov-t"><div class="eb">${p.n}</div><h1>${p.h}</h1>${p.p ? `<p>${p.p}</p>` : ''}</div>${p.hl ? `<button type="button" class="fd-dn" aria-label="Highlights">${DN}</button>` : ''}</section>`;
   }
   function highlights(h) {
