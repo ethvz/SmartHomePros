@@ -3219,6 +3219,7 @@ def recruit_product_popup_ends_above_the_tab_bar_on_phones(page):
       for (const e of document.querySelectorAll('#pfoot, .shpn-corner, .pgflow')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         if (!r.width || r.top > innerHeight || r.top < innerHeight * 0.6 || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
         if (b.bottom > r.top + 1 && b.left < r.right && b.right > r.left) return 'the card runs ' + Math.round(b.bottom - r.top) + 'px over ' + (e.id || e.className.split(' ')[0]); }
+      return null; }""")
 
 
 @guard('iphone ipad-portrait')
