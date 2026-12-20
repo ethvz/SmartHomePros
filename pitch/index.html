@@ -8266,7 +8266,7 @@ window.__hlz={open:function(q){ var el=document.querySelector(q); if(el) open(el
 @property --fpFL{syntax:'<length>';inherits:false;initial-value:0px}
 @property --fpFR{syntax:'<length>';inherits:false;initial-value:0px}
 #stage #bar:not(.home) #barRight.pnav.fpsc{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fpFL),#000 calc(100% - var(--fpFR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fpFL),#000 calc(100% - var(--fpFR)),transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.12) calc(var(--fpFL)*.55),#000 var(--fpFL),#000 calc(100% - var(--fpFR)),rgba(0,0,0,.12) calc(100% - var(--fpFR)*.55),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.12) calc(var(--fpFL)*.55),#000 var(--fpFL),#000 calc(100% - var(--fpFR)),rgba(0,0,0,.12) calc(100% - var(--fpFR)*.55),transparent 100%);
   transition:opacity .6s ease,--fpFL .25s ease,--fpFR .25s ease}
 #stage.phl #bar:not(.home) #barRight.pnav.fpsc{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}
 #stage.phl #bar:not(.home) #barRight.pnav.fpsc::-webkit-scrollbar{display:none}
@@ -8280,7 +8280,13 @@ var bar=document.getElementById('bar'), rail=document.getElementById('barRight')
 var bk=document.createElement('div'); bk.id='pnBack'; bk.setAttribute('aria-hidden','true'); rail.parentNode.insertBefore(bk,rail);   /* (just before the row: painted under it) */
 var R=document.documentElement, st=document.getElementById('stage'), lastOn=null, sP=null, FW=44;
 var safeR=function(){ if(!sP){ sP=document.createElement('div'); sP.style.cssText='position:fixed;right:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right)'; document.body.appendChild(sP); } return sP.offsetWidth||0; };
-function fade(){ var on=rail.classList.contains('fpsc'), max=rail.scrollWidth-rail.clientWidth, l=on&&rail.scrollLeft>2?FW+'px':'0px', r=on&&rail.scrollLeft<max-2?FW+'px':'0px';
+/* a tab cut part-way by an end (the left end sits right beside Tiles | 3D Home | PreView) fades out across all of its visible part,
+   so no half word ("iew" of Overview) shows there in full strength (design sweep 2026-12-20) */
+function cutW(left){ var rr=rail.getBoundingClientRect(), k=rr.width/rail.offsetWidth||1, w=FW, bs=rail.querySelectorAll('.bbtn');
+  for(var i=0;i<bs.length;i++){ var b=bs[i]; if(!b.offsetWidth) continue; var br=b.getBoundingClientRect();
+    if(left?(br.left<rr.left-1&&br.right>rr.left+1):(br.right>rr.right+1&&br.left<rr.right-1)){ w=Math.max(FW,Math.min(150,(left?br.right-rr.left:rr.right-br.left)/k+6)); break; } }
+  return Math.round(w)+'px'; }
+function fade(){ var on=rail.classList.contains('fpsc'), max=rail.scrollWidth-rail.clientWidth, l=on&&rail.scrollLeft>2?cutW(1):'0px', r=on&&rail.scrollLeft<max-2?cutW(0):'0px';
   if(rail.style.getPropertyValue('--fpFL')!==l) rail.style.setProperty('--fpFL',l); if(rail.style.getPropertyValue('--fpFR')!==r) rail.style.setProperty('--fpFR',r); }
 var OV=['left','transform','max-width'];
 function clear(){ if(rail.classList.contains('fpsc')) rail.classList.remove('fpsc'); OV.forEach(function(k){ if(rail.style.getPropertyValue(k)) rail.style.removeProperty(k); }); bk.classList.remove('on'); lastOn=null; fade(); }
