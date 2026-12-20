@@ -519,6 +519,7 @@ body.pz-pub { overflow: hidden; }
 .pz-okta p { margin: 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.78); }
 .pz-okta b { color: #fff; font-weight: 600; }
 .pz-okta button { all: unset; color: rgb(5,229,175); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pz-hs { margin: 0 0 20px; text-align: left; }
 
 /* ---------- iPhone landscape (≈330-430 px tall): thinner frame round the sheets; Account settings side by side ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
