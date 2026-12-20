@@ -2563,6 +2563,39 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
 
 
 @guard('ipad')
+def outside_email_the_owner_allowed_signs_in(page):
+    """Ethan, Dec 20 2026: an outside developer with no Vivint email needs a beta sign-in. An owner allows his email in the database
+    (supabase/outside-emails.sql, table email_allow); the server answers rpc shp_my_email_ok. An allowed outside email must open the
+    apps (no "Use your Vivint email" card, shp_gate.bad false); any other outside email still gets that card and is sent back from the apps."""
+    import json, base64
+    me = '11111111-1111-4111-8111-111111111111'
+    jwt = 'x.' + base64.urlsafe_b64encode(json.dumps({'sub': me}).encode()).decode().rstrip('=') + '.y'
+    ok = [True]
+    def fake(r):
+        u = r.request.url; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers=hd)
+        if '/rest/v1/rpc/shp_my_email_ok' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps(ok[0]))
+        if '/auth/v1/' in u: return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps({'access_token': jwt, 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': me}}))
+        if '/rest/v1/profiles' in u:
+            return r.fulfill(status=200, headers=hd, content_type='application/json', body=json.dumps([{'id': me, 'name': 'Test Dev', 'email': 'dev@example.com', 'division': 'evolution', 'role': 'rep', 'badge': 'A12345',
+                'disabled': False, 'apps': {}, 'watch': [], 'avatar_v': None, 'phone': '8015550123'}]))
+        return r.fulfill(status=200, headers=hd, content_type='application/json', body='[]')
+    page.context.route('https://*.supabase.co/**', fake)
+    sess = "() => { localStorage.clear(); localStorage.setItem('shpd_sb', JSON.stringify({ at: '%s', rt: 'r', exp: Date.now() + 3600e3, uid: '%s' })); }" % (jwt, me)
+    card = "() => { const s = document.querySelector('.pz-sh.pz-must'); return !!(s && s.offsetWidth); }"
+    bad = "() => { try { return !!JSON.parse(localStorage.getItem('shp_gate')).bad; } catch (e) { return null; } }"
+    for allowed in (True, False):
+        ok[0] = allowed
+        page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(300); page.evaluate(sess)
+        page.goto(sweep.BASE + 'index.html?pick'); page.wait_for_timeout(4500)
+        if allowed and page.evaluate(card): return 'an outside email the owner allowed is still told to use a Vivint email'
+        if allowed and page.evaluate(bad) is not False: return 'an allowed outside email is still sent back from Fast Pitch / Fast Recruit (shp_gate.bad)'
+        if not allowed and not page.evaluate(card): return 'an outside email nobody allowed is no longer told to use a Vivint email'
+        if not allowed and page.evaluate(bad) is not True: return 'an outside email nobody allowed can open Fast Pitch / Fast Recruit (shp_gate.bad is not set)'
+    return None
+
+
+@guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
     announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and

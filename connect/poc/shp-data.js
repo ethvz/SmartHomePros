@@ -240,7 +240,7 @@
     if (f.first != null || f.last != null) { var nm = nameCheck(f.first, f.last); if (nm) return nm; f.name = joinName(f.first, f.last); }
     else if (!nameParts(f.name).l) return 'Enter your first and last name';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail(f.email))) return 'Enter a valid email';
-    if (!workEmail(f.email)) return WORK_MSG;
+    if (!workEmail(f.email) && B0() !== SB) return WORK_MSG;   /* (with the server, the database decides: it also lets in the few outside emails an owner allowed, supabase/outside-emails.sql) */
     if (String(f.phone || '').replace(/\D/g, '').length < 10) return 'Enter a 10 digit phone number';
     if (!DIVS[f.division]) return 'Pick your sales division';
     if (!BADGE.test(String(f.badge || '').trim())) return 'Enter your Vivint badge ID';
@@ -674,7 +674,14 @@
   function gate() { try { localStorage.setItem('shp_gate', JSON.stringify(me ? { u: me.id, off: me.disabled, apps: me.access.apps, role: me.role, div: me.team, bad: mustSwitch(), nm: needLast() || undefined, vu: me.viewUser ? me.viewUser.n : undefined, vp: !me.viewUser && (me.viewAs || me.viewDiv) ? [me.viewAs ? me.roleName : '', me.viewDiv ? me.teamName : ''].filter(Boolean).join(' · ') : undefined, ed: edReal() } : { u: null })); } catch (e) {}
     try { if (window.SHPNav && SHPNav.reorder) SHPNav.reorder(); } catch (e) {} }   /* (a Tool turned on or off: the side bar follows at once) */
   /* a server account still on a personal email (made before Vivint emails were required) must switch before anything else */
-  function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email); }
+  function mustSwitch() { return !!me && B0() === SB && !viewing() && !workEmail(me.email) && get('eok', null) !== cleanEmail(me.email); }
+  /* an outside email an owner allowed (an outside developer, Ethan 2026-12-20: table email_allow, supabase/outside-emails.sql): the server
+     says so once, then this device remembers it (eok). Until the SQL is applied the call fails and nothing changes. */
+  function emailOk() {
+    if (!mustSwitch()) return Promise.resolve(true);
+    var e = cleanEmail(me.email);
+    return SB.rest('rpc/shp_my_email_ok', { method: 'POST', body: {} }).then(function (r) { if (r === true && me && cleanEmail(me.email) === e) { put('eok', e); gate(); return true; } return false; }, function () { return false; });
+  }
   var ROWSP = null;   /* (one download for the screens that ask at the same moment) */
   /* one rule: on true / false, or null = back to the default. Owners only (the server checks too) */
   function set1(f, sc, on) {
@@ -909,7 +916,7 @@
     signOut: function () { put('viewuser', null); var ep = get('pushep', null); if (ep && me && B().pushDrop) B().pushDrop(ep).catch(function () {}); put('pushep', null);
       flush(); me = null; gate(); return B().signOut(); },
     me: function () { return me; },
-    workEmail: workEmail, mustSwitch: function () { return mustSwitch(); },
+    workEmail: workEmail, mustSwitch: function () { return mustSwitch(); }, emailOk: function () { return emailOk(); },
     /* account settings: the person's own photo (the sign-in email is fixed: a code to that inbox is the whole sign-in) */
     setPhoto: function (dataUrl) { if (dataUrl && dataUrl.length >= 150000) return Promise.reject(err('That photo is too big')); return D.updateMe({ avatar: dataUrl || '' }); },
     updateMe: function (patch) { return B().update(me.id, patch).then(function (r) { ROWS = null; return setMe(r); }); },

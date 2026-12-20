@@ -2327,7 +2327,7 @@
       if (to0) { document.documentElement.style.visibility = 'hidden'; location.replace(to0 + '/index.html'); return; } }
     annPlus(); calSetup();
     if (/[?&]peek\b/.test(location.search)) { load().then(function () { placeWidgets(); }); return; }   /* behind an app while pinching back (nav/shpnav.js): looks only */
-    if (D.mustSwitch()) setTimeout(mustWorkEmail, 700);
+    if (D.mustSwitch()) D.emailOk().then(function (ok) { if (!ok) setTimeout(mustWorkEmail, 700); else if (needName() && !ME.viewUser) setTimeout(maybeName, 700); });   /* (an outside email an owner allowed passes) */
     else if (needName() && !ME.viewUser) setTimeout(maybeName, 700);   /* (blocked until they add a last name: the card can't be closed) */
     /* back from View as a person (the pill, nav/shpnav.js): Admin > People again, on that person */
     var vub = null; try { vub = sessionStorage.getItem('shp_vuback'); sessionStorage.removeItem('shp_vuback'); } catch (e) {}
