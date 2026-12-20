@@ -3208,6 +3208,20 @@ def doorbell_storage_caption_clear_of_the_phone_sideways_iphone(page):
 
 
 
+@guard('iphone iphone-landscape')
+def recruit_product_popup_ends_above_the_tab_bar_on_phones(page):
+    """2026-12-19 (nightly design sweep): Fast Recruit > Products pop-up on iPhones: the card ran down over Fast Recruit's tab bar
+    (upright) and footer row (sideways), so "Why Vivint / Experience / ..." and the wordmark peeked out half hidden under its edge.
+    On phones the card must end above the tab bar / footer row."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#products'); page.wait_for_timeout(6000)
+    return page.evaluate("""async () => { if (!window.FRPD) return 'no FRPD'; FRPD.open('lock'); await new Promise(r => setTimeout(r, 1200));
+      const c = document.querySelector('#frpd .fd-cd'); if (!c) return 'no pop-up card'; const b = c.getBoundingClientRect();
+      for (const e of document.querySelectorAll('#pfoot, .shpn-corner, .pgflow')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (!r.width || r.top > innerHeight || r.top < innerHeight * 0.6 || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
+        if (b.bottom > r.top + 1 && b.left < r.right && b.right > r.left) return 'the card runs ' + Math.round(b.bottom - r.top) + 'px over ' + (e.id || e.className.split(' ')[0]); }
+      return null; }""")
+
+
 @guard('iphone ipad-portrait')
 def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
     """2026-12-19 (nightly design sweep): Fast Recruit > Products, Smart Hub Pro 2 pop-up on an upright iPhone / iPad: the wide hub
