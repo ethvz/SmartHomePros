@@ -2600,7 +2600,6 @@ def sign_in_asks_for_the_home_screen_app_first(page):
 
 
 @guard('ipad')
-<<<<<<< HEAD
 def outside_email_the_owner_allowed_signs_in(page):
     """Ethan, Dec 20 2026: an outside developer with no Vivint email needs a beta sign-in. An owner allows his email in the database
     (supabase/outside-emails.sql, table email_allow); the server answers rpc shp_my_email_ok. An allowed outside email must open the
@@ -2630,7 +2629,10 @@ def outside_email_the_owner_allowed_signs_in(page):
         if allowed and page.evaluate(bad) is not False: return 'an allowed outside email is still sent back from Fast Pitch / Fast Recruit (shp_gate.bad)'
         if not allowed and not page.evaluate(card): return 'an outside email nobody allowed is no longer told to use a Vivint email'
         if not allowed and page.evaluate(bad) is not True: return 'an outside email nobody allowed can open Fast Pitch / Fast Recruit (shp_gate.bad is not set)'
-=======
+    return None
+
+
+@guard('ipad')
 def no_outside_email_form_in_fast_recruit(page):
     """Ethan, Dec 20 2026: Fast Recruit still carried an old third-party email form (web3forms) whose key emailed Ethan's personal
     inbox, in a public repo that outside developers now work in. Reports go through SHPFeedback only; no such form, key or address
@@ -2639,7 +2641,6 @@ def no_outside_email_form_in_fast_recruit(page):
     for f in ('recruit/src/index.src.html', 'recruit/index.html'):
         t = (sweep.ROOT / f).read_text()
         if re.search(r'web3forms|access_key|@gmail\.com', t, re.I): return f + ' sends reports through an outside email form again'
->>>>>>> origin/main
     return None
 
 
