@@ -420,7 +420,7 @@
       if (!force && s.exp - Date.now() > 60e3) return Promise.resolve(s.at);
       if (SB._rf && SB._rf.rt === s.rt) return SB._rf.p;
       var p = SB.auth('token?grant_type=refresh_token', { refresh_token: s.rt }).then(function (j) { return SB.keep(j).at; },
-        /* only the server saying this sign-in is over ends it (supabase/session-rules.sql: not used for 3 days, or 30 days old): no signal or a
+        /* only the server saying this sign-in is over ends it: no signal or a
            server having a bad minute (5xx) keeps you in, since getting back in now takes an emailed code */
         function (e) { if (/connection/i.test(e.message) || e.st >= 500 || e.st === 429) return s.at;
           var n = get('sb', null); if (n && n.rt !== s.rt) return n.at;   /* (another page renewed it first: still signed in) */
