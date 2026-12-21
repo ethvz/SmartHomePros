@@ -605,6 +605,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      pinned layers are redrawn on every scroll frame, which ran iPhone Safari out of memory here */
   html.pph :is(#sec-swag, #sec-freedom) [data-name="Background (stays put while this section scrolls)"], html.pph #sec-swag [data-name="Stat stage"] > div { position: relative !important; top: 0 !important; isolation: isolate; }   /* (isolate: keep their own stacking like sticky did, so their fades stay under the text) */
   html.pph #sec-swag [style*="mix-blend-mode"] { mix-blend-mode: normal !important; opacity: .7; }
+  /* iPhone upright: the 3 rules box grows with its rules (its fixed board height cut off the last lines of rule 3) */
+  html.pph #sec-freedom [data-name="Three rules"] { height: auto !important; }
   html.pph #sec-marketing [data-name="Partner marquee"] { -webkit-mask-image: none !important; mask-image: none !important; }
   /* iPhones upright, Marketing (still closing the page): every photo and line is drawn flat — no clipping, no 3D/scale
      transforms, no layer promotion — so the section paints like a plain page */
