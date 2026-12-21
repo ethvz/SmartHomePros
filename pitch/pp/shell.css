@@ -244,3 +244,15 @@ html.pp .shpn-corner .shpn-burger,html.pp .shpn-corner .shpn-logo{filter:drop-sh
 html.pp :is(#prScroll,#thScroll,#dbScroll,#ocScroll,#hbScroll,#icScroll) :is(h1,h2,.lh-txt p,.hl p){text-shadow:0 2px 22px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28)}
 html.pp #tourBack.fm.tbTop button,html.pp body #bar #hmode button{text-shadow:0 0 12px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.55)!important}
 html.pp #tourBack.fm.tbTop button svg,html.pp body #bar #hmode button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+/* phone audit (Ethan 2026-12-21, Fast Pitch inside EVO on iPhones): the top row still read faintly over the palest photos (Thermostat's
+   white wall, Verify a Rep's sky): the unpicked Tiles | 3D Home | PreView names are brighter, and the menu button, logo and page name
+   get the same soft dark halo as the switch */
+html.pp body #bar #hmode button:not(.on),html.pp #tourBack.fm.tbTop button:not(.on){color:rgba(255,255,255,.88)!important}
+html.pp #bar :is(#burger,#back,#barlogo),html.pp #gTitle span{filter:drop-shadow(0 1px 5px rgba(0,0,0,.5))}
+/* section tabs with 5 or fewer names (Yard Sign's Sign | In yard, Monitoring) kept the small iPad-size names and icons (about 7 px on
+   screen): the same size as the scrolling tab rows */
+html.pp #stage #bar:not(.home) #barRight.pnav.pph:not(.ico) .bbtn .ic{width:28px!important;height:28px!important}
+html.pp #stage #bar:not(.home) #barRight.pnav.pph:not(.ico) .bbtn span{font-size:15px!important;letter-spacing:0!important;white-space:nowrap}
+/* small labels that came out under 8 px on screen: NRG's Part of NRG / Family of brands, History's Swipe the timeline */
+html.pp #p-nrg .ng-chips i{font-size:14px;letter-spacing:1.6px}
+html.pp [data-name="Swipe hint"] span{font-size:15px!important;white-space:nowrap}
