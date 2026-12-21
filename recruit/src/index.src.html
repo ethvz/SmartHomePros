@@ -579,6 +579,14 @@
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] > span > div { font-size: 13px !important; letter-spacing: .1em !important; line-height: 16px !important; }
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > div:first-child[style*="color: #05E5AF"] { font-size: 16px !important; }   /* (the green label is always the row's first child; a :has() on a style attribute here restyled the whole page on every scroll frame) */
   html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style="margin-top: 6px"] { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  /* iPhones upright (Ethan 2026-12-21, phone audit: the money pages were 4 to 6 px on screen): the calculators keep a readable size and the
+     section runs on past one screen (PGRID grow); at that size the pay tables' numbers and headings are set a little smaller so five
+     columns fit side by side */
+  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 27px"] > span, html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span { font-size: 16.5px !important; }
+  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"]:is([style*="height: 27px"], [style*="height: 30px"], [style*="height: 40px"]) { padding: 0 6px !important; column-gap: 6px; }
+  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] > span > div { font-size: 11px !important; letter-spacing: .04em !important; line-height: 13px !important; }
+  html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span { font-size: 14.5px !important; }   /* (seven columns) */
+  html.pph #sec-pay-scales div[style*="padding: 0 14px"][style*="height: 27px"] > span:first-child:nth-last-child(n+7), html.pph #sec-pay-scales div[style*="padding: 0 14px"][style*="height: 27px"] > span:first-child:nth-last-child(n+7) ~ span { font-size: 14px !important; }   /* (Leader: seven columns) */
   /* iPhones upright: no forced layers or live background blurs inside sections (each costs graphics memory; Marketing alone
      had 22 forced layers and 14 blurred pills, and iPhones closed the page) */
   html.pph .board section[id^="sec-"] * { will-change: auto !important; }
@@ -647,10 +655,20 @@
   /* Summer job comparison: green bars everywhere; thicker on iPhones upright */
   #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { background: linear-gradient(90deg, rgba(5,229,175,.4), #05E5AF) !important; box-shadow: 0 0 14px rgba(5,229,175,.25), inset 0 1px 0 rgba(255,255,255,.35) !important; }
   html.pph #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { height: 22px !important; border-radius: 4px 10px 10px 4px !important; }
+  /* (phone audit 2026-12-21: job names, amounts and the axis were about 5 px on screen; now about 9: names wrap onto two lines in their column) */
+  html.pph #sec-summer-jobs [data-name="Summer chart"] > div[style*="justify-content: flex-end"] { font-size: 23px !important; line-height: 24px !important; white-space: normal !important; text-align: right; left: 6px !important; width: 198px !important; }
+  html.pph #sec-summer-jobs [data-name="Summer chart"] > div[style*="gap: 10px"] > div[style*="font-size: 13.5px"] { font-size: 24px !important; }
+  html.pph #sec-summer-jobs [data-name="Summer chart"] > div[style*="margin-left: -30px"] { font-size: 20px !important; width: 80px !important; margin-left: -40px !important; top: 14px !important; }
   /* iPhone upright, Averages: the bar runs down to the stat at the bottom of its tile; the dollar figure fits the tile */
   html.pph #sec-averages [data-name="Average cards"] > div > div[style*="height: 236px"] { flex: 1 1 0; height: auto !important; margin-bottom: 18px; }
   html.pph #sec-averages [data-name="Average cards"] > div > div[style*="font-size: 44px"] { font-size: 30px !important; line-height: 36px !important; }
   html.pph #sec-averages [data-name="Average cards"] > div { padding-left: 16px !important; padding-right: 16px !important; }
+  /* (phone audit 2026-12-21: the four cards stay side by side so the bars compare, with their words about twice as large: about 8 to 13 px on screen) */
+  html.pph #sec-averages [data-name="Average cards"] > div > div:first-child { font-size: 22px !important; line-height: 26px !important; letter-spacing: .06em !important; white-space: nowrap; }
+  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="font-size: 44px"] { font-size: 34px !important; line-height: 40px !important; }
+  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="margin-top: auto"] { flex-direction: column !important; align-items: flex-start !important; gap: 2px; }
+  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="margin-top: auto"] > span[style*="font-size: 26px"] { font-size: 32px !important; }
+  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="margin-top: auto"] > span[style*="font-size: 13px"] { font-size: 21px !important; line-height: 25px !important; }
   /* upright, calculators: the toggle and "How it's calculated" leave the title and sit on their own line above the tiles */
   html.pph :is(#sec-pay-scales, #sec-override-calculator) :is([data-name="Pay scale toggle"], [data-name="Override toggle"]) { left: 380px !important; top: 366px !important; }
   html.pph :is(#sec-pay-scales, #sec-override-calculator) .pcont button[style*="top: 290px"] { top: 369px !important; left: 732px !important; }
@@ -684,6 +702,11 @@
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] > div { flex: 1 1 0; height: auto !important; min-height: 64px; }
   /* iPhone upright, Career comparison: the rows share out the tile's height */
   html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] { flex: 1 1 0; height: auto !important; min-height: 16px; }
+  /* (phone audit 2026-12-21: majors and amounts were about 6 px on screen; now about 9) */
+  html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] > div[style*="font-size: 13px"] { font-size: 16px !important; overflow: hidden; text-overflow: ellipsis; }
+  html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] > div[style*="font-size: 13px"][style*="font-weight: 600"] { font-size: 14.5px !important; }
+  html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] span[style*="font-size: 12px"] { font-size: 14px !important; left: calc(100% + 5px) !important; }
+  html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="font-size: 11.5px"] { font-size: 15px !important; }
   /* section buttons (Sales rules, star, Custom flow edit/exit) larger upright; on iPhones the size of the sections button */
   html.pstack:not(.pph) .favw { scale: 1.5; }
   html.pph .favw { scale: calc(var(--isc, 1) * 38 / 36) !important; top: calc(var(--isc, 1) * 64px) !important; }
@@ -2566,11 +2589,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'sec-averages': ph => ph ? { ...FILL, sel: '[data-name="Average cards"] > *' } : null,
     'sec-actual-earnings': ph => ph ? { ...FILL, sel: '[data-name="Earnings card"]', cols: 1, k: 0.6 } : null,
     'sec-six-streams': ph => ph ? { ...FILL, gp: 40, sel: '[data-name="Stream detail"], [style*="width: 420px; height: 94px"]', cols: 1, k: 0.62, vs: true, small: { sel: '[style*="width: 420px; height: 94px"]', f: 0.62 } } : null,
-    'sec-pay-scales': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
-    'sec-override-calculator': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
+    'sec-pay-scales': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.75, grow: 1 } : null,
+    'sec-override-calculator': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.75, grow: 1 } : null,
     'sec-three-year-plan': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', kw: 700 } : null,
     'sec-pro-highlights': ph => ({ ...FILL, sel: '[data-name="Rep detail"]', kw: ph ? 560 : 820 }),
-    'sec-wealth-multiplier': ph => ph ? { ...FILL, sel: '[data-name="Retirement table"], [data-name="Retirement calculator"]', cols: 1, k: 0.6 } : null,
+    'sec-wealth-multiplier': ph => ph ? { ...FILL, sel: '[data-name="Retirement table"], [data-name="Retirement calculator"]', cols: 1, k: 0.75, grow: 1 } : null,
   });
   // phones: these stay one screen (the body is fitted, not allowed to run on)
   const PFIT = { 'sec-sales-tools': 1, 'sec-travel': 1 };
@@ -2657,7 +2680,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       let k = RC.cols ? (PHONE ? (RC.k || 0.72) / scale : 0.9 / KS) : CW / (RC.kw || origW);
       const rowH = packed.map(r => Math.max(...r.map(o => o.it.h * (RC.small && o.it.el && o.it.el.matches(RC.small.sel) ? RC.small.f : 1)))), sumH = rowH.reduce((a, b) => a + b, 0), gaps = gp * (packed.length - 1);
       let hs = (avail - gaps) / (sumH * k); const lo = RC.lo || (RC.cols ? 0.92 : 0.5), hi = RC.hi || (RC.cols ? 1.3 : PHONE ? 1.7 : 1.15);
-      if (hs < lo) { k = k * hs / lo; hs = lo; } hs = Math.min(hs, hi);
+      if (hs < lo) { if (!(PHONE && RC.grow)) k = k * hs / lo; hs = lo; } hs = Math.min(hs, hi);   // (RC.grow, iPhones: the text keeps its size and the section runs on past one screen instead of shrinking)
       const out = packed.map((r, ri) => { const n = RC.cols ? RC.cols : r.length, cellW = (CW - gp * (n - 1));
         return { h: rowH[ri] * hs * k, tiles: r.map(o => ({ it: o.it, w: cellW * o.share + gp * o.gaps })) }; });
       const fl = GT.flatMap(r => r.cols.flatMap(c => c.fl || [])).concat(GT.ov || []);
@@ -2746,7 +2769,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         lv.forEach(i => R(i, PADX, y0 + (i.y - ly0) * fy, kL));
         if (lad) R(lad, PADX + (lad.x - 380) * kL, y0 + (lad.y - ly0) * fy, kL, 'height:' + (lad.h * fy / kL).toFixed(1) + 'px !important;');
         tile.el.querySelectorAll(':scope > div').forEach(d => { d.dataset.vscroll = '1'; d.dataset.vchain = '1'; });   // (the info scrolls inside its tile)
-        const xT = PADX + CW * 0.375 + 14, WT = 1466 - PADX - xT, kT = 2.45 * 0.268 / scale; R(tile, xT, y0, kT, 'width:' + (WT / kT).toFixed(1) + 'px !important;height:' + (aH / kT).toFixed(1) + 'px !important;'); } }
+        const xT = PADX + CW * 0.375 + 14, WT = 1466 - PADX - xT, kT = 3.1 * 0.268 / scale; R(tile, xT, y0, kT, 'width:' + (WT / kT).toFixed(1) + 'px !important;height:' + (aH / kT).toFixed(1) + 'px !important;'); } }
     if (S.kitOT) { const kit = Object.values(S.rows).flatMap(r => r.cols.flatMap(c => c.items)).find(i => i.el && i.el.matches('[data-name="Kit copy"]')), pl = kit && PL[kit.id];
       if (pl) { const y0 = pl.ny + (S.kitOT - 400 + 10) * pl.k, y1 = pl.ny + (S.kitOT - 16) * pl.k, s = PHONE ? (y1 - y0) / 1200 : (y1 - y0) / 1174 * 1.7;   // (iPads: large, and running off the right edge)
         // (upright iPhones: the whole collage fits between the chips and the app list, its right edge on the page margin; its pictures about 1200 tall, 565 of them right of the origin)
