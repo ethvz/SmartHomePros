@@ -581,6 +581,13 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div { padding: 18px 32px !important; min-height: 0; }
   html.pph #sec-growth [data-name="Skill detail"] > div > div:nth-child(3) { font-size: 34px !important; line-height: 44px !important; }
   html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] { top: 250px; }
+  /* Commission / Override / Retirement calculators: glass cards, switch track, pills and number boxes keep their fill but lose the light 1px rim
+     (never a fill and a border on one shape): the gradient no longer repeats under the clear border, the inset edge highlights go (outer shadows stay),
+     and the inputs drop WebKit's own text-field bezel */
+  :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*="inset 0 1px 0 rgba(255,255,255"], :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*=" 0px 1px 0px inset"] { background-origin: border-box !important; }
+  :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*="inset 0 1px 0 rgba(255,255,255,0.4)"], :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*="rgba(255, 255, 255, 0.4) 0px 1px 0px inset"] { box-shadow: 0 30px 90px rgba(0,0,0,0.5) !important; }
+  :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*="inset 0 1px 0 rgba(255,255,255,0.45)"], :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) [style*="rgba(255, 255, 255, 0.45) 0px 1px 0px inset"] { box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important; }
+  :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) input[style*="inset 0 1px 0 rgba(255,255,255,0.2)"], :is(#sec-pay-scales, #sec-override-calculator, #sec-wealth-multiplier) input[style*="rgba(255, 255, 255, 0.2) 0px 1px 0px inset"] { box-shadow: none !important; -webkit-appearance: none; appearance: none; }
   /* Pay levels / override tables: columns spread evenly across the tile (FP+ a little narrower) */
   :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span[style*="width:"], :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span[style*="flex: 1"] { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
   :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span:first-child { flex: 0.7 1 0 !important; }
