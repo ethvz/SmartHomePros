@@ -11,7 +11,7 @@
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
   { d: '2026-12-18', t: 'Fast Recruit products, Fast Pitch style', s: 'Fast Recruit > Products is now one screen of product tiles, laid out like Fast Pitch. Tap a product to see its Fast Pitch Overview and Highlights in a pop-up.', go: 'recruit:products' },
-  { d: '2026-12-17', t: 'No more passwords', s: 'Sign in with your Vivint email and a 6-digit code we email you. You stay signed in while you use the app. After 3 days away, or every 30 days, you enter a new code.', go: 'shp:account' },
+  { d: '2026-12-17', t: 'No more passwords', s: 'Sign in with your Vivint email and a 6-digit code we email you. You stay signed in on that device.', go: 'shp:account' },
   { d: '2026-12-18', lv: 3, f: 'fbpush', t: 'Feedback on your lock screen', s: 'Owners: a notification the moment someone sends feedback or leaves a page comment. Tap it to read it. Turn it off in Settings > Feedback.', go: 'shp:settings' },
   { d: '2026-12-17', lv: 3, t: 'Permissions that stay in step', s: 'Owners: a person’s Apps and Tools switches now always match their Permissions list. All coming-soon sections and each section’s own switch follow each other. Feedback is three switches: General feedback, Page comments and Send to Claude.', go: 'shp:admin' },
   { d: '2026-12-16', t: 'Keyboard shortcuts', s: 'On a computer: Control+P opens Fast Pitch, Control+R Fast Recruit and Control+D the Dashboard, from anywhere in the app.' },
