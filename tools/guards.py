@@ -2600,6 +2600,7 @@ def sign_in_asks_for_the_home_screen_app_first(page):
 
 
 @guard('ipad')
+<<<<<<< HEAD
 def outside_email_the_owner_allowed_signs_in(page):
     """Ethan, Dec 20 2026: an outside developer with no Vivint email needs a beta sign-in. An owner allows his email in the database
     (supabase/outside-emails.sql, table email_allow); the server answers rpc shp_my_email_ok. An allowed outside email must open the
@@ -2629,6 +2630,16 @@ def outside_email_the_owner_allowed_signs_in(page):
         if allowed and page.evaluate(bad) is not False: return 'an allowed outside email is still sent back from Fast Pitch / Fast Recruit (shp_gate.bad)'
         if not allowed and not page.evaluate(card): return 'an outside email nobody allowed is no longer told to use a Vivint email'
         if not allowed and page.evaluate(bad) is not True: return 'an outside email nobody allowed can open Fast Pitch / Fast Recruit (shp_gate.bad is not set)'
+=======
+def no_outside_email_form_in_fast_recruit(page):
+    """Ethan, Dec 20 2026: Fast Recruit still carried an old third-party email form (web3forms) whose key emailed Ethan's personal
+    inbox, in a public repo that outside developers now work in. Reports go through SHPFeedback only; no such form, key or address
+    may come back in Fast Recruit's source or built page."""
+    import re
+    for f in ('recruit/src/index.src.html', 'recruit/index.html'):
+        t = (sweep.ROOT / f).read_text()
+        if re.search(r'web3forms|access_key|@gmail\.com', t, re.I): return f + ' sends reports through an outside email form again'
+>>>>>>> origin/main
     return None
 
 
@@ -3239,6 +3250,27 @@ def doorbell_storage_caption_clear_of_the_phone_sideways_iphone(page):
       return null; }""")
     return r
 
+
+
+@guard('ipad')
+def focused_text_boxes_lighten_with_no_ring(page):
+    """2026-12-19 (nightly design sweep): typing in Contacts' search drew a green ring around the filled search box (a fill and a
+    border together). Forum's boxes, the announcement / Shareable content composer and Admin's search did the same. A focused text
+    box only turns lighter. (Sign-in and Account settings fields, .pz-fl, are left as they are.)"""
+    page.goto(sweep.BASE + 'index.html?pick&art'); page.wait_for_timeout(3500)
+    bad = page.evaluate("""() => { const out = [];
+      for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+        const walk = list => { for (const r of list) { if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; } const sel = r.selectorText || '';
+          if (!/:focus(?!-visible)/.test(sel) || /pz-fl/.test(sel)) continue; const bs = r.style && r.style.boxShadow || '';
+          if (/inset\s+0(px)?\s+0(px)?\s+0(px)?\s+[1-9]/.test(bs)) out.push(sel.slice(0, 60)); } };
+        walk(rs); }
+      return out; }""")
+    if bad: return 'focus rings on filled boxes: ' + '; '.join(bad[:5])
+    page.evaluate("() => shpcGo('shp:calls')"); page.wait_for_timeout(2000)
+    r = page.evaluate("""async () => { const i = document.querySelector('.mc-q input'); if (!i) return 'no Contacts search'; const q = i.closest('.mc-q'), before = getComputedStyle(q).backgroundColor;
+      i.focus(); await new Promise(r => setTimeout(r, 500)); const cs = getComputedStyle(q); if (cs.boxShadow !== 'none') return 'Contacts search draws a ring when focused';
+      return cs.backgroundColor === before ? 'Contacts search shows no change when focused' : null; }""")
+    return r
 
 
 @guard('iphone iphone-landscape')

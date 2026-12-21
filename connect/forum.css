@@ -107,7 +107,8 @@ html.lt .fm-scrim { background: rgba(10,14,18,.35); }
 .fm-cr { display: flex; align-items: flex-end; gap: 8px; }
 .fm-cmp textarea, .fm-in { width: 100%; box-sizing: border-box; border: 0; outline: 0; margin: 0; border-radius: 22px; padding: 11px 16px; background: var(--fc2); color: var(--ft); font: inherit; font-size: 16px; line-height: 1.35; resize: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; transition: box-shadow .2s; }
 .fm-cmp textarea { flex: 1; min-height: 44px; max-height: 132px; }
-.fm-cmp textarea:focus, .fm-in:focus { box-shadow: inset 0 0 0 1.5px var(--up); }
+.fm-cmp textarea:focus, .fm-in:focus { box-shadow: none; background: rgba(255,255,255,.16); }
+html.lt .fm-cmp textarea:focus, html.lt .fm-in:focus { background: rgba(14,18,22,.11); }   /* (focus = a lighter fill, never a fill plus a ring) */
 .fm-cmp textarea::placeholder, .fm-in::placeholder { color: var(--f3); }
 .fm-snd { flex: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 50%; background: rgb(var(--g, 5, 229, 175)); color: #000; display: grid; place-items: center; cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), opacity .2s; }
 .fm-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
