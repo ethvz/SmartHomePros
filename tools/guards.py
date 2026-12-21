@@ -2554,7 +2554,7 @@ def sign_in_is_vivint_email_and_a_code_no_passwords(page):
     rows = page.evaluate("() => [...document.querySelectorAll('.pz-acct .pz-arow')].map(r => r.dataset.r)")
     if not rows: return 'Account settings did not open'
     if 'pw' in rows or page.evaluate("() => document.querySelectorAll('.pz-acct input[type=password], .pz-acct [name=email]').length"): return 'Account settings still has a password or an email change (%s)' % rows
-    # the sign-in runs out (supabase/session-rules.sql): only the server ending it signs the device out, never a server having a bad minute
+    # the sign-in runs out: only the server ending it signs the device out, never a server having a bad minute
     old = "() => { const s = JSON.parse(localStorage.getItem('shpd_sb')); s.exp = Date.now() - 1000; localStorage.setItem('shpd_sb', JSON.stringify(s)); }"
     renew[0] = 503; page.evaluate(old); page.goto(sweep.BASE + 'index.html?pick&signin'); page.wait_for_timeout(4000)
     if page.evaluate(mode) or not page.evaluate("() => !!localStorage.getItem('shpd_sb')"): return 'a server error while renewing the sign-in signed the person out (they would need a new emailed code)'
