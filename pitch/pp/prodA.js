@@ -165,11 +165,15 @@
         let cap=9; P.forEach(i=>{ const im=ims[i]; if(im.naturalWidth) cap=Math.min(cap,im.naturalWidth*1.15/R[i][2]); else if(!im.__ppl){ im.__ppl=1; im.addEventListener('load',later,{once:true}); } });
         const k=Math.min((Q.length?330:520)/gw,(Q.length?.86:1)*free/gh,cap), w=gw*k, h=gh*k, right=pi%2===0;
         /* centred on the screen (the product glide in index.html carries it here from the section before) */
-        const L=(600-w)/2, Y=T+(free-h)/2;
-        P.forEach(i=>{ const r=R[i], im=ims[i]; setI(im,'left',(L+(r[0]-gx)*k).toFixed(1)+'px'); setI(im,'top',(Y+(r[1]-gy)*k).toFixed(1)+'px'); setI(im,'width',(r[2]*k).toFixed(1)+'px'); setI(im,'height',(r[3]*k).toFixed(1)+'px'); setI(im,'z-index','2'); });
-        Q.forEach(i=>{ const r=R[i], im=ims[i], ph=Math.min(free,h*1.1), pw=ph*r[2]/r[3];
-          let x=right?L-pw*.62:L+w-pw*.38; x=right?Math.max(20,x):Math.min(600-20-pw,x);
-          setI(im,'left',x.toFixed(1)+'px'); setI(im,'top',(T+(free-ph)/2).toFixed(1)+'px'); setI(im,'width',pw.toFixed(1)+'px'); setI(im,'height',ph.toFixed(1)+'px'); setI(im,'z-index','1'); });
+        /* with an app phone the two stand side by side with a gap, never one over the other (Dec 21 2026: the
+           thermostat covered most of the phone screen and the phone ran off the left edge), shrunk together to fit 530 (the copy's margins) */
+        const q=Q.length?R[Q[0]]:null, G=28; let f=1, ph=0, pw=0;
+        if(q){ ph=Math.min(free,h*1.1); pw=ph*q[2]/q[3]; f=Math.min(1,530/(w+G+pw)); }
+        const kk=k*f, ww=w*f, hh=h*f, pph=ph*f, ppw=pw*f, tot=q?ww+G+ppw:ww, X0=(600-tot)/2;
+        const L=q&&right?X0+ppw+G:X0, Y=T+(free-hh)/2;
+        P.forEach(i=>{ const r=R[i], im=ims[i]; setI(im,'left',(L+(r[0]-gx)*kk).toFixed(1)+'px'); setI(im,'top',(Y+(r[1]-gy)*kk).toFixed(1)+'px'); setI(im,'width',(r[2]*kk).toFixed(1)+'px'); setI(im,'height',(r[3]*kk).toFixed(1)+'px'); setI(im,'z-index','2'); });
+        Q.forEach(i=>{ const im=ims[i], x=right?X0:X0+ww+G;
+          setI(im,'left',x.toFixed(1)+'px'); setI(im,'top',(T+(free-pph)/2).toFixed(1)+'px'); setI(im,'width',ppw.toFixed(1)+'px'); setI(im,'height',pph.toFixed(1)+'px'); setI(im,'z-index','1'); });
         const want=right?'ppA-br':'ppA-bl'; if(!pn.classList.contains(want)){ pn.classList.remove('ppA-bl','ppA-br'); pn.classList.add(want); } }); }); }
 
   /* ---- "Which one" cards: sharp, large renders that bleed off the card's right edge ---- */
