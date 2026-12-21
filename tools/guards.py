@@ -2600,6 +2600,18 @@ def sign_in_asks_for_the_home_screen_app_first(page):
 
 
 @guard('ipad')
+def no_outside_email_form_in_fast_recruit(page):
+    """Ethan, Dec 20 2026: Fast Recruit still carried an old third-party email form (web3forms) whose key emailed Ethan's personal
+    inbox, in a public repo that outside developers now work in. Reports go through SHPFeedback only; no such form, key or address
+    may come back in Fast Recruit's source or built page."""
+    import re
+    for f in ('recruit/src/index.src.html', 'recruit/index.html'):
+        t = (sweep.ROOT / f).read_text()
+        if re.search(r'web3forms|access_key|@gmail\.com', t, re.I): return f + ' sends reports through an outside email form again'
+    return None
+
+
+@guard('ipad')
 def profile_photos_download_only_once(page):
     """Dec 12 2026: Supabase went over its download limit. Every people list carried every profile photo (8,000 lists a day) and the
     announcement photos were downloaded again on every open. Lists must carry only avatar_v, photos come once from people_avatars and
