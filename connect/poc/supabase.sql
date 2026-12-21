@@ -120,9 +120,14 @@ drop trigger if exists shp_on_signup on auth.users;
 create trigger shp_on_signup after insert on auth.users for each row execute function public.shp_on_signup();
 -- Vivint emails only (2026-12-01): new accounts and email changes must be @vivint.com or @smarthomepros.com. Accounts made
 -- before this keep working until they switch (the app makes them switch first); a change can't move one back to a personal email
-create or replace function public.shp_work_email() returns trigger language plpgsql set search_path = public as $$
+-- a few outside emails an owner allowed (supabase/outside-emails.sql; the list is only ever edited in the SQL Editor, never in the repo)
+create table if not exists public.email_allow (email text primary key check (email = lower(email)), note text not null default '', added_at timestamptz not null default now());
+alter table public.email_allow enable row level security;
+revoke all on public.email_allow from public, anon, authenticated;
+create or replace function public.shp_work_email() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.email is not null and lower(new.email) !~ '^[^@\s]+@(vivint|smarthomepros)\.com$'
+     and not exists (select 1 from public.email_allow a where a.email = lower(trim(new.email)))
      and (tg_op = 'INSERT' or new.email is distinct from old.email) then
     raise exception 'SHP_WORK_EMAIL: Use your Vivint email (@vivint.com or @smarthomepros.com)';
   end if;
