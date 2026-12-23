@@ -8344,12 +8344,13 @@ function run(){ var css=''; if(!on()) R={}; else SEC.forEach(function(q){ var L=
          headline, the subtitle and the 10 days / 30 days caption (and under Tiles | 3D Home | PreView). Too tall for the room under the
          words, it shrinks about its own foot and the middle of its visible part, so it starts just below them, as the Doorbell's does. */
       /* upright iPad, the microSD X-ray only (nightly sweep 2026-12-16): at 820x1180 it ran under the 30 days* caption and its
-         *45 days footnote, so it shrinks the same way to start below them (the other photos keep their iPad spots there) */
-      if(document.documentElement.classList.contains('pp')||(document.documentElement.classList.contains('ipp')&&e[0]==='img[data-im="ocm/sd2"]')){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
+         *45 days footnote, so it shrinks the same way to start below them (the other photos keep their iPad spots there).
+         The Doorbell's (fv sdz, sweep 2026-12-22) stands beside the phone, so it shrinks about its foot like on iPhones. */
+      if(document.documentElement.classList.contains('pp')||(document.documentElement.classList.contains('ipp')&&/^img\[data-(im="ocm\/sd2|fv="sdz)"\]$/.test(e[0]))){ var tb=0, ts=L.closest('.otab'), tx=function(n){ if(!n||!n.offsetWidth) return; var g=document.createRange(); g.selectNodeContents(n); var q=g.getBoundingClientRect(); if(q.height) tb=Math.max(tb,q.bottom); };
         if(ts){ tx(ts.querySelector('.dbm-h')); var cp=ts.querySelector('.dbm-cap.on'); if(cp&&getComputedStyle(cp).display!=='none') tx(cp); }
         var nw=el.naturalWidth||0, nh=el.naturalHeight||0, sc=nw&&nh?Math.min(w/nw,h/nh):0, ch=sc?nh*sc:h, cy=y+(h-ch)/2, lim=tb+10;
         if(tb&&cy<tb-20&&cy+ch>lim+40){   /* (a photo whose faded top edge just touches the words keeps its iPad size) */ var by=cy+ch, f=(by-lim)/ch, sw=document.getElementById('stage').getBoundingClientRect(), ax=(Math.max(x,sw.left)+Math.min(x+w,sw.right))/2;
-          if(!document.documentElement.classList.contains('pp')){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
+          if(!document.documentElement.classList.contains('pp')&&e[0].indexOf('sdz')<0){ f=Math.max(.3,Math.min(f,(pr.top-14-lim)/(.56*ch))); x=ax+(x-ax)*f; y=lim-(cy-y)*f; w*=f; h*=f; }   /* (upright iPad: and the card itself, 56% down the picture, stays clear above the phone) */
           else { x=ax+(x-ax)*f; y=by+(y-by)*f; w*=f; h*=f; } } }
       var L0=(x-orr.left)/k-op.clientLeft, T0=(y-orr.top)/k-op.clientTop, W=w/k, H=h/k;
       var s='html #stage '+q[3]+':not(#hlz0)'+(el.parentElement===C?'>':' ')+e[0];
