@@ -6065,7 +6065,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // iPhones: a panel that opens over the top of a long section (Growth's skills, Path to progression's levels) is brought into view
     sc.addEventListener('click', e => { const w = PHONE && e.target.closest ? e.target.closest('.pf') : null; if (!w) return;
       setTimeout(() => { const p = w.querySelector(':scope > :is([data-name="Skill detail"], [data-name="Position detail"])'); if (!p || !p.offsetWidth || layer.__gone || springing || touching) return;
-        const pr = p.getBoundingClientRect(), vr = sc.getBoundingClientRect(); if (pr.top >= vr.top + 10) return;
+        const pr = p.getBoundingClientRect(), vr = sc.getBoundingClientRect(); if (pr.top >= vr.top + (parseFloat(w.style.getPropertyValue('--pfT')) || 0)) return;   // (--pfT: where the header ends)
         const sec = w.parentElement; if (sec && sec.offsetParent) sc.__springTo(Math.max(0, sec.offsetTop - SP())); }, 80); });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
