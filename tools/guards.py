@@ -3356,6 +3356,43 @@ def pitch_specs_copy_is_whole_on_iphone(page):
         if m: return pg + ': ' + m
 
 
+@guard('ipad iphone-landscape')
+def pitch_social_title_is_real_text(page):
+    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const h = document.querySelector('#p-social>h2'), i = document.querySelector('#p-social>img'); if (!h.offsetHeight) return 'the real title is hidden';
+      const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
+
+
+@guard('ipad ipad-portrait')
+def recruit_bright_photos_keep_their_shade(page):
+    """Fast Recruit Travel / Freedom / Housing: the even shade over their bright photos was hidden, green and grey words washed out (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board [data-name="Blend to black"]')].filter(e => { const p = e.closest('.pbsec'); return p ? /travel|freedom|housing/.test(p.dataset.sid) : e.closest('#sec-travel, #sec-freedom, #sec-housing'); });
+      if (!l.length) return 'no shade found'; const b = l.find(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }); return b ? 'the shade over a bright photo is off' : null; }""")
+
+
+@guard('ipad')
+def recruit_blitz_card_holds_its_words(page):
+    """Fast Recruit Preseason projections: the Preseason blitzes copy ran onto the card's bottom edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#preseason-projections', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const s = document.querySelector('#sec-preseason-projections'), a = s.querySelector('[data-name="Blitz card"]'), b = s.querySelector('[data-name="Home market card"]');
+      for (const c of [a, b]) { const r = c.getBoundingClientRect(), t = c.firstElementChild.lastElementChild.getBoundingClientRect(); if (r.bottom - t.bottom < 10) return c.dataset.name + ': the words end ' + (r.bottom - t.bottom).toFixed(1) + 'px from the edge'; }
+      return b.getBoundingClientRect().top - a.getBoundingClientRect().bottom < 6 ? 'the two cards touch' : null; }""")
+
+
+@guard('ipad-portrait')
+def recruit_upright_pills_have_their_own_spot(page):
+    """Fast Recruit on an upright iPad: the calculators' role switch touched Sales rules, History's swipe hint stood off centre (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator', timeout=60000); page.wait_for_timeout(6000)
+    m = page.evaluate(r"""() => { const t = document.querySelector('[data-name="Pay scale toggle"]').getBoundingClientRect(), f = document.querySelector('#sec-pay-scales > .favpin .ffp').getBoundingClientRect();
+      return t.top - f.bottom < 6 ? 'the role switch is ' + (t.top - f.bottom).toFixed(1) + 'px under Sales rules' : null; }""")
+    if m: return m
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const h = document.querySelector('[data-name="Swipe hint"] > div').getBoundingClientRect(), s = document.querySelector('#sec-history').getBoundingClientRect(), d = (h.left + h.right) / 2 - (s.left + s.right) / 2;
+      return Math.abs(d) > 4 ? 'the swipe hint is ' + d.toFixed(1) + 'px off centre' : null; }""")
+
+
 def duo_out(page, url):
     """The Duo's outer screen: iOS draws its clock, battery and camera in a column down the top right (about x 390-446, y 20-168 of 466x678)
     and reports it as an 84pt right margin. WebKit can't fake env(), so the pages are served with those numbers in place of it."""
