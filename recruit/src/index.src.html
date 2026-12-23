@@ -6412,7 +6412,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (overlay) return 'overlay';
     return 'none';
   }
-  function uiSync() { try { FR.set('ui', uiTop()); } catch (e) {} try { dnRefresh(); } catch (e) {} }
+  function uiSync() { try { FR.set('ui', uiTop()); } catch (e) {} try { if (current && current.layer.__hup && FR.get('ui') !== 'none') hdrUp(current.layer, false); } catch (e) {} try { dnRefresh(); } catch (e) {} }
   FR.ui = uiSync;
   const uiBlocks = () => { const u = uiTop(); return u !== 'none' && u !== 'overlay'; };
   FR.provide('page', () => current ? pageName(current.board) || current.board : '');
