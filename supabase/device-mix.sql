@@ -1,3 +1,4 @@
+-- REPLACED 2026-12-23 by supabase/insights-fast.sql: do not run this file again, its shp_insights is too slow for the team's size.
 -- Device mix in Admin > Insights (Ethan, 2026-12-17). Paste into the Supabase SQL Editor and Run.
 -- What it changes: the Insights function (shp_insights) also returns 'dmix', each person's time and sessions per device and
 -- screen size, so the Admin page can show what share of people use a computer, iPhone, iPhone Duo or iPad, and which sizes.

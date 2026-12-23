@@ -3443,6 +3443,20 @@ def recruit_phone_section_menu_is_whole(page):
         if np.count_nonzero(pink[bot - 1]) > (xs.max() - xs.min()) - 6: return sec + ': the menu has square bottom corners'
 
 
+@guard('ipad')
+def usage_report_counts_everyone_in_one_pass(page):
+    """2026-12-23: Admin showed no usage times for anyone: the database report (shp_insights) reread the whole usage log for each
+    person, passed the server's 8 second limit at 444 people, and Admin then hides every time. Sessions and time per app must be
+    counted once for everyone (the se / ap steps), never looked up person by person, in every SQL file that is safe to run."""
+    bad = []
+    for f in ('connect/poc/supabase.sql', 'supabase/insights-fast.sql'):
+        t = (sweep.ROOT / f).read_text(); i = t.find('function public.shp_insights(')
+        body = re.sub(r'--[^\n]*', '', t[i:t.find('$$;', i)]) if i >= 0 else ''
+        if not body: bad.append(f + ' has no shp_insights'); continue
+        if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
+    return '; '.join(bad) or None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
