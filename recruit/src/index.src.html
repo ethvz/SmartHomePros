@@ -2594,7 +2594,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // tablets: every iPad gets the same arrangement (worked out for the squarest one), only centred on its own screen
     const HL = PHONE ? HP : 2110, KS = PHONE ? scale : 0.56;
     const cw = c => c.x1 - c.x0, ok = w => !PHONE || !!PSPLIT[sec.id] || CW / Math.max(1, w) * scale >= READ;
-    let rules = ''; const PL = {}; const put = (it, nx, ny, k) => { PL[it.id] = { nx, ny, k };
+    let rules = ''; const PL = {}; const put = (it, nx, ny, k) => {
+      // iPads upright: the calculators' role switch stood 1px under the Sales rules pill, and History's swipe hint at the left edge instead
+      // of under its centred dial (nightly design sweep 2026-12-23)
+      if (!PHONE && it.el.matches('[data-name="Pay scale toggle"], [data-name="Override toggle"]')) ny += 24;
+      if (!PHONE && it.el.matches('[data-name="Swipe hint"]')) nx = (1466 - it.w * k) / 2;
+      PL[it.id] = { nx, ny, k };
       if (it.rot) { const cx = nx + it.w * k / 2 - (it.X0 + it.w0 / 2), cy = ny + it.h * k / 2 - (it.Y0 + it.h0 / 2);
         rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:50% 50% !important;translate:' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px !important;rotate:90deg !important;scale:' + k.toFixed(4) + ' !important;}\n'; return; }
       const dx = nx - it.x - it.ox * (1 - k), dy = ny - it.y - it.oy * (1 - k);

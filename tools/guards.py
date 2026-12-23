@@ -3307,6 +3307,17 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('ipad-portrait')
+def recruit_upright_pills_have_their_own_spot(page):
+    """Fast Recruit on an upright iPad: the calculators' role switch touched Sales rules, History's swipe hint stood off centre (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator', timeout=60000); page.wait_for_timeout(6000)
+    m = page.evaluate(r"""() => { const t = document.querySelector('[data-name="Pay scale toggle"]').getBoundingClientRect(), f = document.querySelector('#sec-pay-scales > .favpin .ffp').getBoundingClientRect();
+      return t.top - f.bottom < 6 ? 'the role switch is ' + (t.top - f.bottom).toFixed(1) + 'px under Sales rules' : null; }""")
+    if m: return m
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const h = document.querySelector('[data-name="Swipe hint"] > div').getBoundingClientRect(), s = document.querySelector('#sec-history').getBoundingClientRect(), d = (h.left + h.right) / 2 - (s.left + s.right) / 2;
+      return Math.abs(d) > 4 ? 'the swipe hint is ' + d.toFixed(1) + 'px off centre' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
