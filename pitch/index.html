@@ -8088,6 +8088,10 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
 <style id="duoFix">
 /* opened Duo: the sidebar button sat on the first letters of the page label */
 html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
+/* opened Duo, sideways: the stage ends ~11pt above the screen's bottom edge, but its footer row is lowered onto the side bar's menu button line
+   (--fpBarY), so the stage's edge sliced the bottom off All Products and the page menus. The cut moves down to below that row
+   (nightly design sweep 2026-12-23) */
+html.shp-duo-in.shpn-hasrail:not(.pp):not(.ipp) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -26px 0);clip-path:inset(0 0 -26px 0)}
 /* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
    the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */
 /* ...so with the side bar hidden the product pages (and Monitoring), which are not stepped down, keep their headlines below that row: their

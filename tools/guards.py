@@ -3307,6 +3307,15 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('duo')
+def duo_pitch_footer_pills_are_whole(page):
+    """Fast Pitch on the opened Duo: the stage edge sliced the bottom off All Products and the page menus (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=buyouts', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const st = document.querySelector('#stage'), s = st.getBoundingClientRect(), b = document.querySelector('#prodBtn').getBoundingClientRect(), c = getComputedStyle(st);
+      const k = s.height / st.offsetHeight, m = /inset\(0(?:px)? 0(?:px)? (-?[\d.]+)px/.exec(c.clipPath), cut = c.overflow === 'hidden' ? s.bottom : m ? s.bottom - parseFloat(m[1]) * k : innerHeight;
+      if (!b.height) return 'All Products is missing';
+      return b.bottom > cut + .5 ? 'All Products is cut ' + (b.bottom - cut).toFixed(1) + 'px short' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
