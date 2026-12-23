@@ -436,9 +436,11 @@ html.shpn-recruit.shpn-top #phdr .ph-scroll { padding-left: 150px; }   /* the co
 /* status bar / Dynamic Island: the phone header starts below it */
 html.shpn-recruit #phdr { padding-top: max(var(--sat, 0px), env(safe-area-inset-top, 0px)) !important; height: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 14px + var(--shpn-hit, 44px)) !important; }   /* (row centred on the corner, whose size grows on wider iPhones) */
 /* phone footer (page tabs): beside the corner, level with it, clear of the home indicator */
-html.shpn-recruit #pfoot { left: calc(var(--shpn-l) + 146px) !important; right: max(12px, calc(env(safe-area-inset-right, 0px) + 4px)) !important; }
+/* (right edge: always 12px. The iPhone Duo's outer screen counts its clock and camera column, top right, as a side margin all the way
+   down, which stopped the bar about 84pt short; that column never reaches the bottom, and upright iPhones have no side margin) */
+html.shpn-recruit #pfoot { left: calc(var(--shpn-l) + 146px) !important; right: 12px !important; }
 /* phone: the corner sits level with the page tabs (#pfoot: bottom var(--sab) + 10px, 60px tall) */
-html.shpn-recruit.shpn-top #pfoot { left: max(12px, calc(env(safe-area-inset-left, 0px) + 4px)) !important; }
+html.shpn-recruit.shpn-top #pfoot { left: 12px !important; }
 html.shpn-recruit .shpn-corner .shpn-logo svg { height: 18px; }
 /* the corner at exactly Fast Pitch's size and place (html.shpn-pk, set by shpnav.js pitchFit on iPads and upright iPhones): Pitch's
    stage px x --shpn-k. iPad (both ways): hamburger box 52, glyph 34, logo 110 x 26 starting 22 after the box, box 14 from the left
@@ -880,6 +882,8 @@ html.shpn-hasrail .shpn-rail > :is(.shpn-rtop, .shpn-rapps, .shpn-rbot) { zoom: 
 html.shp-duo-in body > :is(.shpn-rtg, .shpn-rlg) { zoom: var(--shpn-dz, 1); }
 html.shp-duo-out .shpn-corner > .shpn-burger { scale: 1.1; transform-origin: right center; }   /* (grows away from the logo beside it) */
 html.shp-duo-out .hero .brand :is(.hbm, .gear, .annb, .meb) { zoom: 1.1; }
+/* (closed and upright: the clock column takes 84pt off the right of this row, and at 1.1 with the full gaps your photo ran under it) */
+@media (orientation: portrait) { html.shp-duo-out .hero .brand { gap: 6px; } html.shp-duo-out .hero .brand :is(.hbm, .gear, .annb, .meb) { zoom: 1; } }
 html.shp-duo-out.shpn-pitch :is(#burger, #barlogo, #bkPill) { scale: 1.1; }   /* (zoom would lift Fast Pitch's top row off the screen) */
 html.shp-duo-out.shpn-pitch #burger { transform-origin: right center; }
 html.shp-duo-out.shpn-pitch #barlogo { transform-origin: left center; }
