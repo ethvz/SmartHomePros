@@ -403,6 +403,18 @@
     transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; font-family: 'Vivint Sans', Helvetica, Arial, sans-serif; }
   html.pph #phdr.on { display: flex; }
   #phdr.idle { opacity: 0; transform: translateY(-14px); filter: blur(10px); }
+  /* iPhones: scrolling down inside a long section slides the header, dots and round buttons away, so text doesn't run behind them; a
+     scroll up, a section's top, a menu or a panel brings them back (hdrUp, setupSnap). visibility: hidden buttons take no taps */
+  html.pph #phdr { transition: opacity .2s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+  html.pph #phdr.up { opacity: 0; visibility: hidden; transform: translateY(-56px); transition: opacity .2s ease, transform .3s cubic-bezier(.4,0,.8,.4), visibility 0s linear .3s; }
+  html.pph:not(.shpn-open) .shpn-corner.frup { opacity: 0; visibility: hidden; transform: translateY(-56px); transition: opacity .2s ease, transform .3s cubic-bezier(.4,0,.8,.4), visibility 0s linear .3s; }   /* (the menu button and logo: shpnav's own) */
+  /* sideways, the menu button, logo, Sales rules, star and Create Custom Flow are along the bottom: they go down and out */
+  html.pland:not(.shpn-open) .shpn-corner.frup { opacity: 0; visibility: hidden; transform: translateY(40px); transition: opacity .2s ease, transform .3s cubic-bezier(.4,0,.8,.4), visibility 0s linear .3s; }
+  html.pland .layer.hup .board :is(.pgflow, .favw), html.pland .layer.hup > .pgflow { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity .2s ease, visibility 0s linear .2s !important; }
+  html.pland .board [data-name="Header"] { transition: opacity .2s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s !important; }
+  html.pland .layer.hup .board [data-name="Header"], html.pland .layer.hup .board [data-name="Header"] * { visibility: hidden !important; pointer-events: none !important; }
+  html.pland .layer.hup .board [data-name="Header"] { opacity: 0 !important; transform: translateY(-60px) !important; transition: opacity .2s ease, transform .3s cubic-bezier(.4,0,.8,.4), visibility 0s linear .3s !important; }
+  @media (prefers-reduced-motion: reduce) { html.pph #phdr.up, html .shpn-corner.frup, html.pland .layer.hup .board [data-name="Header"] { transform: none !important; } }
   #phdr .ph-fix { flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 6px; height: 100%; }
   #phdr .ph-menu { width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   #phdr .ph-logo:not([src]) { visibility: hidden; }
@@ -4529,6 +4541,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const k = e.dataset.k; if (k) { b.dataset.k = k; starAria(b); b.addEventListener('click', ev => { ev.stopPropagation(); starTap(fnOf(k), k.slice(fnOf(k).length + 1), b); }); box.appendChild(b); return; }
       b.addEventListener('click', ev => { ev.stopPropagation(); e.click(); box.__k = ''; setTimeout(phdrSync, 30); setTimeout(phdrSync, 300); }); box.appendChild(b); });
   }
+  function hdrShow(up) { if (phdr) phdr.classList.toggle('up', up); const c = document.querySelector('.shpn-corner'); if (c && c.classList.contains('frup') !== up) c.classList.toggle('frup', up); }   // (upright: the header row, and the menu button and logo that sit in it)
+  function hdrUp(layer, up) {
+    if (!layer || layer.__hup === up) return; if (up && (!PHONE || FR.get('ui') !== 'none' || layer.classList.contains('pnav-open'))) return;
+    layer.__hup = up; layer.classList.toggle('hup', up); if (current && current.layer === layer) hdrShow(up);
+  }
   function phdrSync() {
     const L = current && current.layer, on = pphOn() && L && L.isConnected && !!L.querySelector('.board [data-name="Header"]');
     if (!phdr) {
@@ -4544,7 +4561,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     }
     if (!pfoot) { pfoot = document.createElement('div'); pfoot.id = 'pfoot'; pfoot.setAttribute('role', 'navigation'); document.body.appendChild(pfoot); }
     let pband = document.getElementById('pband'); if (!pband) { pband = document.createElement('div'); pband.id = 'pband'; pband.setAttribute('aria-hidden', 'true'); document.body.insertBefore(pband, pfoot); }
-    phdr.classList.toggle('on', !!on); pfoot.classList.toggle('on', !!on); pband.classList.toggle('on', !!on); if (!on) return;
+    phdr.classList.toggle('on', !!on); if (L && L.__hup && L.classList.contains('pnav-open')) hdrUp(L, false); hdrShow(!!(L && L.__hup && (on || plandOn()))); pfoot.classList.toggle('on', !!on); pband.classList.toggle('on', !!on); if (!on) return;
     // the header sits below the status bar / Dynamic Island, the footer above the home indicator (the real safe areas)
     { const k = (fit.sab || 0) + '|' + (fit.sat || 0); if (phdr.__sa !== k) { phdr.__sa = k;   // (only when they change: rewriting them on the page root every scroll frame restyled the whole page)
       document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px');
@@ -5920,13 +5937,14 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const sc = scrollerOf(layer); if (!sc) return;
     const secs = [...sc.querySelectorAll('section[id^="sec-"]')];
     if (secs.length < 2) return;
-    let Z = [], zH = 0;
+    let Z = [], zH = 0, tops = [];   // (tops: each section's top and the lowest place inside it, for the header)
     // a snap zone is only where the screen straddles two sections:
     // from "previous section's bottom fills the screen" to "next section's top is at the top"
     let zV = -1;
     let zS = 0;   // (portrait sections can change height as they load: rebuild when the page length changes)
-    const build = () => { if (zH === H + (stk ? 0.5 : 0) && Z.length && zV === (sc.__fpermV || 0) && zS === sc.scrollHeight) return; zH = H + (stk ? 0.5 : 0); zV = sc.__fpermV || 0; zS = sc.scrollHeight; Z = []; const VH = stk ? 1024 : H, maxY = sc.scrollHeight - sc.clientHeight, sp = SP();
+    const build = () => { if (zH === H + (stk ? 0.5 : 0) && Z.length && zV === (sc.__fpermV || 0) && zS === sc.scrollHeight) return; zH = H + (stk ? 0.5 : 0); zV = sc.__fpermV || 0; zS = sc.scrollHeight; Z = []; tops = []; const VH = stk ? 1024 : H, maxY = sc.scrollHeight - sc.clientHeight, sp = SP();
       const ss = secs.filter(el => el.isConnected && el.parentNode === (sc.__in || sc) && !el.dataset.ph).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);   // on-screen order (custom flow); placeholder sections are skipped: the snap goes straight past them
+      ss.forEach(e => { const t = e.offsetTop - sp; tops.push([t, Math.min(maxY, Math.max(t, t + e.offsetHeight - VH))]); });
       for (let i = 0; i < ss.length - 1; i++) {
         const t = ss[i].offsetTop - sp, h = ss[i].offsetHeight, nt = ss[i + 1].offsetTop - sp;
         const a = Math.max(t, t + h - VH), b = Math.min(nt, maxY);
@@ -5943,6 +5961,15 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let from = null;   // where the page was when the finger went down
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
     let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0, wheelDir = 1; let lastZ = null, relT = 0;
+    // iPhones: the header slides away on the way down a long section and comes back on a clear move up or at a section's top. Only numbers
+    // already measured (tops) are used: this runs on every scroll frame
+    let hd = 0;
+    const hdrMove = (y, d) => {
+      if (!PHONE || sc.__scrub || layer.__gone) return; const px = 1 / (scale || 1);   // (one screen pixel, in page units)
+      hd = Math.sign(d) === Math.sign(hd) ? hd + d : d;
+      const s = tops.find(q => y >= q[0] - 8 * px && y <= q[1] + 8 * px); if (s && y <= s[0] + 8 * px) { hdrUp(layer, false); return; }
+      if (hd < -10 * px) hdrUp(layer, false); else if (hd > 10 * px && s && y > s[0] + 24 * px) hdrUp(layer, true);
+    };
     sc.__shift = d => { last.y += d; if (from != null) from += d; if (landed != null) landed += d; };   // (a section above changed height and the page was moved to match: not a finger's move)
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
@@ -5950,6 +5977,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // kill native momentum (iOS) before driving the scroll ourselves
       sc.style.overflowY = 'hidden'; sc.style.scrollBehavior = 'auto';
       let x = sc.scrollTop - to, v = Math.max(-1.1, Math.min(1.1, v0 || 0)) * 1000, t0 = performance.now();   // capped carry-over speed: no big overshoot
+      if (PHONE) { build(); hd = 0; const px = 1 / (scale || 1); if (!tops.some(q => q[1] > q[0] + 24 * px && to > q[0] + 8 * px && to <= q[1] + 8 * px)) hdrUp(layer, false); }   // (off to a section's top: the header is there when it lands; settling at a long section's end leaves it as it is)
       sc.__springTgt = to; sc.__retarget = nt => { to = nt; sc.__springTgt = nt; x = sc.scrollTop - nt; };   // (the page re-sized mid-glide: same section, new pixels)
       const K = 300, C = 32; // stiffness / damping: quick, settles with no visible bounce
       const step = now => {
@@ -5986,7 +6014,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     sc.addEventListener('scroll', () => {
       const now = performance.now(), y = sc.scrollTop, dt = now - last.t;
-      if (!springing && dt > 0) { const nv = (y - last.y) / dt; vel = vel * 0.6 + nv * 0.4; if (Math.abs(y - last.y) > 0.5) dir = Math.sign(y - last.y); }
+      if (!springing && dt > 0) { const nv = (y - last.y) / dt; vel = vel * 0.6 + nv * 0.4; if (Math.abs(y - last.y) > 0.5) { dir = Math.sign(y - last.y); hdrMove(y, y - last.y); } }
       last = { y, t: now };
       if (springing || touching || layer.__gone || sc.__scrub) return;   // (the side-rail scrubber drives the scroll itself)
       // a long section scrolls freely, but momentum that glides into the edge between two sections is caught there:
@@ -6034,10 +6062,10 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
     sc.addEventListener('wheel', e => { phHold = false; from = null; if (springing) stopSpring(); if (!e.ctrlKey && e.deltaY && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { wheelT = performance.now(); wheelDir = Math.sign(e.deltaY); } }, { passive: true });
-    sc.addEventListener('touchstart', () => { phHold = false; landed = null; from = sc.scrollTop; }, { passive: true, capture: true });
+    sc.addEventListener('touchstart', () => { phHold = false; landed = null; from = sc.scrollTop; if (PHONE) build(); }, { passive: true, capture: true });
     // iPhones: a panel that opens over the top of a long section (Growth's skills, Path to progression's levels) is brought into view
     sc.addEventListener('click', e => { const w = PHONE && e.target.closest ? e.target.closest('.pf') : null; if (!w) return;
-      setTimeout(() => { const p = w.querySelector(':scope > :is([data-name="Skill detail"], [data-name="Position detail"])'); if (!p || !p.offsetWidth || layer.__gone || springing || touching) return;
+      setTimeout(() => { const p = w.querySelector(':scope > :is([data-name="Skill detail"], [data-name="Position detail"])'); if (!p || !p.offsetWidth || layer.__gone || springing || touching) return; hdrUp(layer, false);
         const pr = p.getBoundingClientRect(), vr = sc.getBoundingClientRect(); if (pr.top >= vr.top + (parseFloat(w.style.getPropertyValue('--pfT')) || 0)) return;   // (--pfT: where the header ends)
         const sec = w.parentElement; if (sec && sec.offsetParent) sc.__springTo(Math.max(0, sec.offsetTop - SP())); }, 80); });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the

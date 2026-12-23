@@ -3407,6 +3407,28 @@ def recruit_phone_straight_jump_never_lands_on_an_empty_section(page):
     return '; '.join(bad) or None
 
 
+@guard('iphone iphone-landscape')
+def recruit_phone_header_slides_away_while_reading_a_long_section(page):
+    """2026-12-23: with text at a readable size, iPhone sections scroll, and their text ran behind the menu button, logo, dots and round
+    buttons. Scrolling down inside a long section hides them (and they take no taps); a scroll up, and arriving at a section, show them."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    return page.evaluate("""async () => { const s = document.getElementById('sec-pay-scales'); if (!s || Math.abs(s.getBoundingClientRect().top) > 5) return 'did not open on the Commission calculator';
+      let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
+      const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms)), side = innerWidth > innerHeight;
+      if (s.getBoundingClientRect().height < innerHeight + 200) return 'the Commission calculator is no longer a long section: point this guard at another';
+      const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: innerWidth / 2, clientY: y }]; s.dispatchEvent(e); };
+      const drag = async px => { touch('touchstart', 200); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } await wait(150); touch('touchend', 0); await wait(900); };
+      const parts = () => [document.querySelector('.shpn-corner .shpn-burger'), side ? [...document.querySelectorAll('.board [data-name="Header"]')].pop() : document.querySelector('#phdr .ph-sec')];
+      const seen = e => { if (!e) return null; let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return getComputedStyle(e).visibility !== 'hidden' && o > .5; };
+      const all = want => { const v = parts().map(seen); return v.includes(null) ? 'a header part was not found' : v.every(x => x === want) ? null : (want ? 'not back' : 'still showing') + ' (menu button, header: ' + v + ')'; };
+      let m = all(true); if (m) return 'before scrolling, the header is ' + m;
+      await drag(110); if ((m = all(false))) return 'scrolling down a long section, the header is ' + m;
+      await drag(-40); if ((m = all(true))) return 'scrolling up, the header is ' + m;
+      await drag(80); if ((m = all(false))) return 'scrolling down again, the header is ' + m;
+      location.hash = '#career-comparison'; await wait(3500); if ((m = all(true))) return 'arriving at another section, the header is ' + m;
+      return null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
