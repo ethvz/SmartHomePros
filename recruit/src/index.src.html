@@ -268,6 +268,7 @@
   .layer.pinon .board section[id^="sec-"] > .favpin { transition: opacity .2s ease; }
   /* a full-screen player (the commercials) hides the phone header and tab bar while it is open */
   html.frplay #phdr, html.frplay #pfoot { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s ease; }
+  html.pph.pnavon .secdn { opacity: 0; }   /* (nor on top of the open section menu) */
   html.frplay .secdn { opacity: 0 !important; pointer-events: none !important; }   /* (the next-section arrow stays off the open player) */
   html.pph .board button[aria-label^="Watch the commercial"] { position: relative; }
   html.pph .board button[aria-label^="Watch the commercial"]::after { content: ''; position: absolute; left: -14px; right: -14px; top: -34px; bottom: -34px; }
@@ -4286,7 +4287,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     { const k = (fit.sab || 0) + '|' + (fit.sat || 0); if (phdr.__sa !== k) { phdr.__sa = k;   // (only when they change: rewriting them on the page root every scroll frame restyled the whole page)
       document.documentElement.style.setProperty('--sab', (fit.sab || 0) + 'px');
       phdr.style.setProperty('--sat', (fit.sat || 0) + 'px'); document.documentElement.style.setProperty('--sat', (fit.sat || 0) + 'px'); } }
-    phdr.classList.toggle('idle', L.classList.contains('fav-idle')); phdr.classList.toggle('navopen', L.classList.contains('pnav-open')); phdr.querySelector('.ph-sec').hidden = !L.querySelector('.board nav');
+    phdr.classList.toggle('idle', L.classList.contains('fav-idle')); { const o = L.classList.contains('pnav-open'); phdr.classList.toggle('navopen', o); if (document.documentElement.classList.contains('pnavon') !== o) document.documentElement.classList.toggle('pnavon', o); } phdr.querySelector('.ph-sec').hidden = !L.querySelector('.board nav');
     const logo = L.querySelector('.board img[data-name="Vivint Logo"]'); if (logo) { const im = phdr.querySelector('.ph-logo'), src = logo.getAttribute('src') || logo.dataset.vsrc;   // (an unloaded page keeps its picture's address in data-vsrc)
       if (src && im.getAttribute('src') !== src) im.setAttribute('src', src); }
     pfoot.classList.toggle('idle', L.classList.contains('fav-idle'));

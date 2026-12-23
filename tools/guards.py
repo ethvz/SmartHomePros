@@ -3430,9 +3430,10 @@ def recruit_phone_section_menu_is_whole(page):
         page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + sec, timeout=60000); page.wait_for_timeout(5000)
         page.add_style_tag(content='html.pph .layer.pnav-open .board nav::before { background: #f0f !important; } .board nav a { opacity: 0 !important; }')
         page.evaluate("() => document.querySelector('#phdr .ph-sec').click()"); page.wait_for_timeout(1800)
-        r = page.evaluate("""() => { const n = [...document.querySelectorAll('.layer.pnav-open .board nav')].pop(); if (!n) return null; const as = [...n.querySelectorAll(':scope > a')].map(a => a.getBoundingClientRect()).filter(q => q.height);
-          return { last: Math.max(...as.map(q => q.bottom)), foot: document.querySelector('#pfoot').getBoundingClientRect().top }; }""")
+        r = page.evaluate("""() => { const n = [...document.querySelectorAll('.layer.pnav-open .board nav')].pop(); if (!n) return null; const t = n.querySelector('a > span:last-child'), px = parseFloat(getComputedStyle(t).fontSize) * t.getBoundingClientRect().height / t.offsetHeight; const as = [...n.querySelectorAll(':scope > a')].map(a => a.getBoundingClientRect()).filter(q => q.height);
+          return { px, last: Math.max(...as.map(q => q.bottom)), foot: document.querySelector('#pfoot').getBoundingClientRect().top }; }""")
         if not r: return sec + ': the section menu did not open'
+        if r['px'] < 12.5: return f"{sec}: the section names are only {r['px']:.1f}px on screen"
         im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1).astype(int)
         pink = (im[:, :, 2] > 200) & (im[:, :, 1] < 60) & (im[:, :, 0] > 200); ys, xs = np.nonzero(pink)
         if not len(ys): return sec + ': the menu panel is not drawn'
