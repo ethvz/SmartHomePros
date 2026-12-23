@@ -3307,6 +3307,19 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait')
+def pitch_full_photos_reach_every_edge_with_the_bar_hidden(page):
+    """Fast Pitch NRG / Installation: with the side bar hidden the photo sat in a black frame (nightly design sweep 2026-12-23)"""
+    page.add_init_script("try { localStorage.setItem('shpc_rail', 'off'); } catch (e) {}")
+    for pg, sel in (('nrg', '#p-nrg>.ng-bg'), ('install', '#p-install>.lh-media')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg, timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const b = document.querySelector(s), r = b.getBoundingClientRect(), pg = b.parentElement;
+          if (r.left > 1 || r.top > 1 || r.right < innerWidth - 1 || r.bottom < innerHeight - 1) return 'the photo stops at ' + [r.left, r.top, r.right, r.bottom].map(Math.round);
+          if (getComputedStyle(pg).overflow !== 'visible') return 'the page cuts the photo at its own edge';
+          const i = b.matches('.lh-media') && b.querySelector('img').getBoundingClientRect(); if (i && i.bottom < innerHeight - 1) return 'the picture stops at ' + Math.round(i.bottom);
+          return null; }""", sel)
+        if m: return pg + ': ' + m
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')

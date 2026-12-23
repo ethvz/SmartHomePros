@@ -7477,6 +7477,16 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page>img.
 /* side bar hidden with the round Back button showing (under the show button): every page, the tiles too, starts below it */
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-monitoring):not(#p-ai):not(#p-preview):not(#p-birdseye):not(#p--){transform-origin:50% 0;translate:0 var(--tbY2,0px);scale:var(--tbS2,1)}
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p--)>img.full{top:calc(-1 * var(--tbY2,0px) / var(--tbS2,1))!important;height:calc(100% + var(--tbY2,0px) / var(--tbS2,1))!important}
+/* NRG and Professional installation: their photos are drawn inside the page, which steps down and shrinks for the row above, so the photo
+   shrank with it and sat in a black frame (left, right and top). The photo undoes the page's own step: always edge to edge, the words stay put
+   (nightly design sweep 2026-12-23). --bY / --bS = the step the page is taking, --bC = the page's middle */
+html:not(.pp) #stage:not(.phl){--bY:var(--tbY0,0px);--bS:var(--tbS0,1);--bC:688px}
+html.ipp #stage:not(.phl){--bC:calc(var(--W,1032px) / 2)}
+html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl){--bY:var(--tbY1,0px);--bS:var(--tbS1,1)}
+html:not(.pp) #stage:not(.phl):not(#p--) :is(#p-nrg>.ng-bg,#p-install>.lh-media,#p-install>.lh-scrim){left:calc(var(--bC) - var(--W,1376px) / 2 / var(--bS,1))!important;right:auto!important;width:calc(var(--W,1376px) / var(--bS,1))!important;
+  top:calc(-1 * var(--bY,0px) / var(--bS,1))!important;bottom:auto!important;height:calc(var(--H,1032px) / var(--bS,1))!important}
+html:not(.pp) #stage:not(.phl) #p-install .lh-ph{height:100%!important}
+html.ipp #stage #screen>:is(#p-install,#p-nrg){overflow:visible!important}
 /* Compatibility: its picture is the whole page (headline + panel grid with its own side margins) and its tap spots are laid out on it
    at 1376x964, so it keeps that shape and moves with the page; stretched to cover a taller page (1032) it was cropped at both
    sides (Sky Control Panel, Xfinity cut off, no left margin beside the side bar, All Products over the Xfinity keypads) */
