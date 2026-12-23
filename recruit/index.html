@@ -1393,6 +1393,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      even shade from edge to edge: no darker top, bottom or side */
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
+  /* Travel, Freedom, Housing: that even shade was hidden along with the fades (.lbg-ov), so their green and grey words sat on bright sky, road
+     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23) */
+  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
+    display: block !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.45) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board :is(section[id^="sec-"], [data-name^="Background (stays"]) > [data-name="Wheel backdrop"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > div[style*="linear-gradient"]:not([data-name]) { display: none !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > [data-name="Destination backdrop"] { opacity: .7; }   /* (its bright photos sit under the title: a flat dim, not a fade) */

@@ -3363,6 +3363,14 @@ def pitch_social_title_is_real_text(page):
       const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
 
 
+@guard('ipad ipad-portrait')
+def recruit_bright_photos_keep_their_shade(page):
+    """Fast Recruit Travel / Freedom / Housing: the even shade over their bright photos was hidden, green and grey words washed out (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board [data-name="Blend to black"]')].filter(e => { const p = e.closest('.pbsec'); return p ? /travel|freedom|housing/.test(p.dataset.sid) : e.closest('#sec-travel, #sec-freedom, #sec-housing'); });
+      if (!l.length) return 'no shade found'; const b = l.find(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }); return b ? 'the shade over a bright photo is off' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
