@@ -3429,6 +3429,27 @@ def recruit_phone_header_slides_away_while_reading_a_long_section(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait duo-up')
+def side_bar_line_under_dashboard_never_blinks_off(page):
+    """2026-12-23: now and then, switching apps, the thin line under the side bar's Dashboard button vanished for a moment and every
+    button moved 5px (railcheck: Dashboard at 441 instead of 436). The rule that hides it when someone has no Dashboard asked with a
+    :has(), which WebKit sometimes answers wrong while the bar is being swapped in. The line shows in every app that has the button, is
+    gone without it, and no rule for it may use :has()."""
+    LINE = """() => { const r = document.querySelector('body > .shpn-rail'), a = r && r.querySelector('.shpn-rapps'); if (!a) return 'no side bar';
+      const c = getComputedStyle(a, '::after'), on = c.display !== 'none' && c.content !== 'none', h = a.querySelector(':scope > .shpn-rhome');
+      const bad = []; const walk = l => { for (const x of l) { if (x.selectorText && /shpn-rapps[^,]*::after/.test(x.selectorText) && /:has\\(/.test(x.selectorText)) bad.push(x.selectorText); if (x.cssRules) walk(x.cssRules); } };
+      for (const s of document.styleSheets) { try { walk(s.cssRules); } catch (e) {} }
+      if (bad.length) return 'the line under Dashboard hangs on a :has() rule: ' + bad[0];
+      return (h ? 'button' : 'no button') + ', ' + (on ? 'line' : 'no line'); }"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art'):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(3000); m = page.evaluate(LINE)
+        if m != 'button, line': return u.split('?')[0] + ': ' + m
+    page.add_init_script("""try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); if (g && g.u) { g.apps = Object.assign({}, g.apps, { home: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); } } catch (e) {}""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(3000); m = page.evaluate(LINE)
+    return None if m == 'no button, no line' else 'with the Dashboard switched off: ' + m
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
