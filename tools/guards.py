@@ -20,6 +20,7 @@ from playwright.sync_api import sync_playwright
 SIZES = {'ipad': (1180, 820, False), 'ipad-portrait': (820, 1180, False), 'iphone': (390, 844, True), 'iphone-landscape': (844, 390, True),
          'duo': (859, 604, True),
          'duo-up': (604, 859, True),
+         'duo-out': (466, 678, True),   # (the iPhone Duo closed: its outer screen; duo_out() fakes its clock column)
          'desktop': (1440, 900, False), 'desktop-big': (2560, 1440, False)}   # (a Mac with a mouse: no touch, so the desktop hover looks run)   # (the opened iPhone Duo held upright: guards for it fake its tall status bar with duo_up())   # (the opened iPhone Duo held sideways: an iPhone at iPad size, as on Ethan's screenshot of Dec 11 2026)
 GUARDS = []
 
@@ -3353,6 +3354,55 @@ def pitch_specs_copy_is_whole_on_iphone(page):
           const c = p.find(e => e.scrollHeight > e.clientHeight + 2); if (c) return 'cut off: ' + c.textContent.slice(0, 40);
           const im = [...document.querySelectorAll(s + ' [data-t=specs] .fsp-im')].find(e => e.offsetHeight); return im && im.getBoundingClientRect().height < 200 ? 'the camera picture shrank to ' + Math.round(im.getBoundingClientRect().height) : null; }""", sc)
         if m: return pg + ': ' + m
+
+
+def duo_out(page, url):
+    """The Duo's outer screen: iOS draws its clock, battery and camera in a column down the top right (about x 390-446, y 20-168 of 466x678)
+    and reports it as an 84pt right margin. WebKit can't fake env(), so the pages are served with those numbers in place of it."""
+    if not getattr(page, '_duoout', 0):
+        page._duoout = 1; V = {'top': 0, 'right': 84, 'bottom': 34, 'left': 0}
+        def swap(route):
+            r = route.fetch()
+            route.fulfill(response=r, body=re.sub(r'env\(safe-area-inset-(top|right|bottom|left)\s*(,[^()]*(\([^()]*\))?)?\)', lambda m: f'{V[m[1]]}px', r.text()))
+        page.route(re.compile(r'(\.html(\?[^/]*)?|nav/shpnav\.(css|js)(\?.*)?)$'), swap)
+    page.goto('about:blank'); page.goto(sweep.BASE + url, timeout=60000); page.wait_for_timeout(5000)
+
+
+@guard('duo-out')
+def duo_closed_buttons_clear_of_the_clock_and_footer_bar_full_width(page):
+    """2026-12-23 (Ethan's screenshot): on the closed Duo the clock and battery column covered Fast Recruit's GUIDE and star (and the
+    Dashboard's photo), and Fast Recruit's page bar stopped 84pt short of the right edge."""
+    for url in ('index.html?pick&art', 'recruit/index.html?art', 'recruit/index.html?art#averages', 'recruit/index.html?art#awards', 'pitch/index.html?art', 'pitch/index.html?art#go=ocp'):
+        duo_out(page, url)
+        m = page.evaluate("""() => { const hit = new Set();
+          for (let x = 384; x <= 446; x += 4) for (let y = 16; y <= 168; y += 4) { let e = document.elementFromPoint(x, y); e = e && e.closest('button, a, [role=button], .fstar'); if (!e) continue;
+            const r = e.getBoundingClientRect(); if (r.width > 280 || r.height > 220) continue; hit.add((e.getAttribute('aria-label') || e.textContent || e.id).trim().slice(0, 30)); }
+          if (hit.size) return 'under the clock column: ' + [...hit].join(', ');
+          const f = document.querySelector('#pfoot.on'); if (!f) return null; const r = f.getBoundingClientRect();
+          return Math.abs(r.left - (innerWidth - r.right)) > 1 ? 'the page bar is not full width: ' + Math.round(r.left) + 'px left, ' + Math.round(innerWidth - r.right) + 'px right' : null; }""")
+        if m: return url + ': ' + m
+
+
+@guard('iphone duo-out')
+def recruit_phone_section_menu_is_whole(page):
+    """2026-12-23 (Ethan's screenshot): Fast Recruit's section menu on iPhones was cut off flat at the bottom (last sections gone, square
+    corners): the opening animation kept clipping it at a size from before the menu was measured. Read from the drawn pixels, because
+    the computed styles looked right. The panel must be drawn down past the last section, with rounded bottom corners, above the bar."""
+    import cv2, numpy as np
+    for sec in ('opportunity', 'experience', 'why-vivint'):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + sec, timeout=60000); page.wait_for_timeout(5000)
+        page.add_style_tag(content='html.pph .layer.pnav-open .board nav::before { background: #f0f !important; } .board nav a { opacity: 0 !important; }')
+        page.evaluate("() => document.querySelector('#phdr .ph-sec').click()"); page.wait_for_timeout(1800)
+        r = page.evaluate("""() => { const n = [...document.querySelectorAll('.layer.pnav-open .board nav')].pop(); if (!n) return null; const as = [...n.querySelectorAll(':scope > a')].map(a => a.getBoundingClientRect()).filter(q => q.height);
+          return { last: Math.max(...as.map(q => q.bottom)), foot: document.querySelector('#pfoot').getBoundingClientRect().top }; }""")
+        if not r: return sec + ': the section menu did not open'
+        im = cv2.imdecode(np.frombuffer(page.screenshot(), np.uint8), 1).astype(int)
+        pink = (im[:, :, 2] > 200) & (im[:, :, 1] < 60) & (im[:, :, 0] > 200); ys, xs = np.nonzero(pink)
+        if not len(ys): return sec + ': the menu panel is not drawn'
+        bot = int(ys.max())
+        if bot < r['last'] + 2: return f"{sec}: the menu is cut off at {bot}, its last section ends at {round(r['last'])}"
+        if bot > r['foot'] - 4: return f"{sec}: the menu runs into the page bar ({bot}, bar at {round(r['foot'])})"
+        if np.count_nonzero(pink[bot - 1]) > (xs.max() - xs.min()) - 6: return sec + ': the menu has square bottom corners'
 
 
 def main():
