@@ -3307,6 +3307,16 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('iphone')
+def pitch_specs_copy_is_whole_on_iphone(page):
+    """Fast Pitch camera Specs on iPhone: "On-Device AI Processing" was cut off mid-sentence (nightly design sweep 2026-12-23)"""
+    for pg, sc in (('ocp', '#ocScroll'), ('dbcp', '#dbScroll')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg + '/specs', timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const p = [...document.querySelectorAll(s + ' [data-t=specs] .fsp-co p')].filter(e => e.offsetHeight); if (!p.length) return 'no spec copy found';
+          const c = p.find(e => e.scrollHeight > e.clientHeight + 2); if (c) return 'cut off: ' + c.textContent.slice(0, 40);
+          const im = [...document.querySelectorAll(s + ' [data-t=specs] .fsp-im')].find(e => e.offsetHeight); return im && im.getBoundingClientRect().height < 200 ? 'the camera picture shrank to ' + Math.round(im.getBoundingClientRect().height) : null; }""", sc)
+        if m: return pg + ': ' + m
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
