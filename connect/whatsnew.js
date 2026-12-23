@@ -10,6 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
+  { d: '2026-12-22', t: 'Fast Recruit, easier to read on iPhone', s: 'Text in every Fast Recruit section is bigger on iPhone, upright and sideways, so there is no need to zoom in. Longer sections scroll.', go: 'recruit:recruiting-home' },
   { d: '2026-12-18', t: 'Fast Recruit products, Fast Pitch style', s: 'Fast Recruit > Products is now one screen of product tiles, laid out like Fast Pitch. Tap a product to see its Fast Pitch Overview and Highlights in a pop-up.', go: 'recruit:products' },
   { d: '2026-12-17', t: 'No more passwords', s: 'Sign in with your Vivint email and a 6-digit code we email you. You stay signed in on that device.', go: 'shp:account' },
   { d: '2026-12-18', lv: 3, f: 'fbpush', t: 'Feedback on your lock screen', s: 'Owners: a notification the moment someone sends feedback or leaves a page comment. Tap it to read it. Turn it off in Settings > Feedback.', go: 'shp:settings' },
