@@ -7477,6 +7477,16 @@ html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl) #screen>.page>img.
 /* side bar hidden with the round Back button showing (under the show button): every page, the tiles too, starts below it */
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p-ocp):not(#p-dbcp):not(#p-hub):not(#p-therm):not(#p-prod):not(#p-monitoring):not(#p-ai):not(#p-preview):not(#p-birdseye):not(#p--){transform-origin:50% 0;translate:0 var(--tbY2,0px);scale:var(--tbS2,1)}
 html.shpn-hasrail:not(.shpn-railon):not(.shpn-noback):not(.pp) #stage:not(.phl) #screen>.page:not(#p--)>img.full{top:calc(-1 * var(--tbY2,0px) / var(--tbS2,1))!important;height:calc(100% + var(--tbY2,0px) / var(--tbS2,1))!important}
+/* NRG and Professional installation: their photos are drawn inside the page, which steps down and shrinks for the row above, so the photo
+   shrank with it and sat in a black frame (left, right and top). The photo undoes the page's own step: always edge to edge, the words stay put
+   (nightly design sweep 2026-12-23). --bY / --bS = the step the page is taking, --bC = the page's middle */
+html:not(.pp) #stage:not(.phl){--bY:var(--tbY0,0px);--bS:var(--tbS0,1);--bC:688px}
+html.ipp #stage:not(.phl){--bC:calc(var(--W,1032px) / 2)}
+html.shpn-hasrail:not(.shpn-railon):not(.pp) #stage:not(.phl){--bY:var(--tbY1,0px);--bS:var(--tbS1,1)}
+html:not(.pp) #stage:not(.phl):not(#p--) :is(#p-nrg>.ng-bg,#p-install>.lh-media,#p-install>.lh-scrim){left:calc(var(--bC) - var(--W,1376px) / 2 / var(--bS,1))!important;right:auto!important;width:calc(var(--W,1376px) / var(--bS,1))!important;
+  top:calc(-1 * var(--bY,0px) / var(--bS,1))!important;bottom:auto!important;height:calc(var(--H,1032px) / var(--bS,1))!important}
+html:not(.pp) #stage:not(.phl) #p-install .lh-ph{height:100%!important}
+html.ipp #stage #screen>:is(#p-install,#p-nrg){overflow:visible!important}
 /* Compatibility: its picture is the whole page (headline + panel grid with its own side margins) and its tap spots are laid out on it
    at 1376x964, so it keeps that shape and moves with the page; stretched to cover a taller page (1032) it was cropped at both
    sides (Sky Control Panel, Xfinity cut off, no left margin beside the side bar, All Products over the Xfinity keypads) */
@@ -7698,13 +7708,20 @@ html:not(.pp):not(.ipp) #p-whatsnew>h2,
 html:not(.pp):not(.ipp) #p-playback .pbx>h2,
 html:not(.pp):not(.ipp) #p-buyouts>h2,
 html:not(.pp):not(.ipp) #p-moves>h2,
+html:not(.pp):not(.ipp) #p-social>h2,
 html:not(.pp):not(.ipp) #p-comparisons>h2,
 html:not(.pp):not(.ipp) #p-reviews .tx h2,
 html:not(.pp):not(.ipp) #p-history .hy2-h h1,
 html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
 html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
-html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
+html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-social>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
 html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+/* Social: the picture carries its own title in another font, off the other pages' left edge: that part is cut away and the real title shows */
+html:not(.pp):not(.ipp) #p-social>h2{display:block!important;top:84px!important}
+html:not(.pp):not(.ipp) #p-social>img{-webkit-clip-path:inset(100px 0 0 0);clip-path:inset(100px 0 0 0)}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-moves>h2{top:82px!important}   /* the page label sat on these two titles' capitals (nightly design sweep 2026-12-23) */
+html.ipp #stage:not(.phl) #p-moves>h2{top:max(88px,calc(var(--isT) - 8px))!important}
+html:not(.pp) #stage:not(.phl) #p-videos .vl2-h h2{margin-top:24px!important}
 html:not(.pp):not(.ipp) #p-whatsnew>h2{margin-top:8px!important}   /* a little air under the page label */
 html:not(.pp):not(.ipp) #p-videos .vl2-h h2,html:not(.pp):not(.ipp) #p-playback .pbx>h2,html:not(.pp):not(.ipp) #p-psa .psa-side>h2.t2{margin-left:4px!important}
 html:not(.pp):not(.ipp) #p-reviews .tx h2{margin-left:-9px!important}
@@ -8087,7 +8104,11 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
 </style>
 <style id="duoFix">
 /* opened Duo: the sidebar button sat on the first letters of the page label */
-html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
+/* opened Duo, sideways: the stage ends ~11pt above the screen's bottom edge, but its footer row is lowered onto the side bar's menu button line
+   (--fpBarY), so the stage's edge sliced the bottom off All Products and the page menus. The cut moves down to below that row
+   (nightly design sweep 2026-12-23) */
+html.shp-duo-in.shpn-hasrail:not(.pp):not(.ipp) #stage:not(.phl):not(.tallH){overflow:visible;-webkit-clip-path:inset(0 0 -26px 0);clip-path:inset(0 0 -26px 0)}
+html.shp-duo-in.shpn-hasrail:not(.shpn-railon) #stage:not(.phl) #gTitle{left:126px!important}   /* (only with the side bar hidden: with it open the button is on the bar, and the label starts on the headline's left edge; nightly design sweep 2026-12-23) */
 /* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
    the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */
 /* ...so with the side bar hidden the product pages (and Monitoring), which are not stepped down, keep their headlines below that row: their
