@@ -709,6 +709,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] > div { flex: 1 1 0; height: auto !important; min-height: 64px; }
   /* iPhone upright, Career comparison: the rows share out the tile's height */
   html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] { flex: 1 1 0; height: auto !important; min-height: 16px; }
+  /* Preseason projections, sideways: "blitz trips every preseason" takes three lines beside the open side bar, which pushed the card's last
+     line onto its bottom edge. The card is taller and the one under it, which had room to spare, shorter (nightly design sweep 2026-12-23) */
+  html:not(.pph):not(.tport):not(.pland):not(.shp-duo-in) #sec-preseason-projections [data-name="Blitz card"] { height: 262px !important; }
+  html:not(.pph):not(.tport):not(.pland):not(.shp-duo-in) #sec-preseason-projections [data-name="Home market card"] { top: 654px !important; height: 218px !important; }
   /* section buttons (Sales rules, star, Custom flow edit/exit) larger upright; on iPhones the size of the sections button */
   html.pstack:not(.pph) .favw { scale: 1.5; }
   html.pph .favw { scale: calc(var(--isc, 1) * 38 / 36) !important; top: calc(var(--isc, 1) * 64px) !important; }
@@ -1393,6 +1397,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      even shade from edge to edge: no darker top, bottom or side */
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > :is([data-name="Blend to black"], [data-name="Scrim"]) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.5) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board section[id^="sec-"] > [data-name^="Background"] > [data-name="Scrim"] { background: rgba(0,0,0,.42) !important; }
+  /* Travel, Freedom, Housing: that even shade was hidden along with the fades (.lbg-ov), so their green and grey words sat on bright sky, road
+     and palms. It is back, edge to edge, in the section and in its pinned copy (nightly design sweep 2026-12-23) */
+  html:not(.phone) .board :is(#sec-travel, #sec-freedom, #sec-housing, .pbsec:is([data-sid="sec-travel"], [data-sid="sec-freedom"], [data-sid="sec-housing"])):not(#_) > [data-name^="Background"] > [data-name="Blend to black"] {
+    display: block !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: rgba(0,0,0,.45) !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html:not(.phone) .board :is(section[id^="sec-"], [data-name^="Background (stays"]) > [data-name="Wheel backdrop"] { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > div[style*="linear-gradient"]:not([data-name]) { display: none !important; }
   html:not(.phone) #sec-incentive-trips > [data-name^="Background"] > [data-name="Destination backdrop"] { opacity: .7; }   /* (its bright photos sit under the title: a flat dim, not a fade) */
@@ -2622,7 +2630,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // tablets: every iPad gets the same arrangement (worked out for the squarest one), only centred on its own screen
     const HL = PHONE ? HP : 2110, KS = PHONE ? scale : 0.56;
     const cw = c => c.x1 - c.x0, ok = w => !PHONE || !!PSPLIT[sec.id] || CW / Math.max(1, w) * scale >= READ;
-    let rules = ''; const PL = {}; const put = (it, nx, ny, k) => { PL[it.id] = { nx, ny, k };
+    let rules = ''; const PL = {}; const put = (it, nx, ny, k) => {
+      // iPads upright: the calculators' role switch stood 1px under the Sales rules pill, and History's swipe hint at the left edge instead
+      // of under its centred dial (nightly design sweep 2026-12-23)
+      if (!PHONE && it.el.matches('[data-name="Pay scale toggle"], [data-name="Override toggle"]')) ny += 24;
+      if (!PHONE && it.el.matches('[data-name="Swipe hint"]')) nx = (1466 - it.w * k) / 2;
+      PL[it.id] = { nx, ny, k };
       if (it.rot) { const cx = nx + it.w * k / 2 - (it.X0 + it.w0 / 2), cy = ny + it.h * k / 2 - (it.Y0 + it.h0 / 2);
         rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:50% 50% !important;translate:' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px !important;rotate:90deg !important;scale:' + k.toFixed(4) + ' !important;}\n'; return; }
       const dx = nx - it.x - it.ox * (1 - k), dy = ny - it.y - it.oy * (1 - k);

@@ -3307,6 +3307,90 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait duo')
+def pitch_page_label_clear_of_the_title(page):
+    """Fast Pitch Videos / Moving Options: the green page label touched the title, and stood 48px right of it on the Duo (nightly design sweep 2026-12-23)"""
+    for pg, sel in (('videos', '#p-videos .vl2-h h2'), ('moves', '#p-moves>h2')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg, timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const g = document.querySelector('#gTitle span:not(.out)').getBoundingClientRect(), e = document.querySelector(s), r = document.createRange(); r.selectNodeContents(e);
+          const h = r.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().height / e.offsetHeight), cap = h.top + h.height / 2 - fs * .36;
+          if (cap - g.bottom < 5) return 'the page label is ' + (cap - g.bottom).toFixed(1) + 'px above the title capitals';
+          if (Math.abs(g.left - h.left) > 6) return 'the page label starts ' + (g.left - h.left).toFixed(1) + 'px off the title';
+          return null; }""", sel)
+        if m: return pg + ': ' + m
+
+
+@guard('ipad ipad-portrait')
+def pitch_full_photos_reach_every_edge_with_the_bar_hidden(page):
+    """Fast Pitch NRG / Installation: with the side bar hidden the photo sat in a black frame (nightly design sweep 2026-12-23)"""
+    page.add_init_script("try { localStorage.setItem('shpc_rail', 'off'); } catch (e) {}")
+    for pg, sel in (('nrg', '#p-nrg>.ng-bg'), ('install', '#p-install>.lh-media')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg, timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const b = document.querySelector(s), r = b.getBoundingClientRect(), pg = b.parentElement;
+          if (r.left > 1 || r.top > 1 || r.right < innerWidth - 1 || r.bottom < innerHeight - 1) return 'the photo stops at ' + [r.left, r.top, r.right, r.bottom].map(Math.round);
+          if (getComputedStyle(pg).overflow !== 'visible') return 'the page cuts the photo at its own edge';
+          const i = b.matches('.lh-media') && b.querySelector('img').getBoundingClientRect(); if (i && i.bottom < innerHeight - 1) return 'the picture stops at ' + Math.round(i.bottom);
+          return null; }""", sel)
+        if m: return pg + ': ' + m
+
+
+@guard('duo')
+def duo_pitch_footer_pills_are_whole(page):
+    """Fast Pitch on the opened Duo: the stage edge sliced the bottom off All Products and the page menus (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=buyouts', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const st = document.querySelector('#stage'), s = st.getBoundingClientRect(), b = document.querySelector('#prodBtn').getBoundingClientRect(), c = getComputedStyle(st);
+      const k = s.height / st.offsetHeight, m = /inset\(0(?:px)? 0(?:px)? (-?[\d.]+)px/.exec(c.clipPath), cut = c.overflow === 'hidden' ? s.bottom : m ? s.bottom - parseFloat(m[1]) * k : innerHeight;
+      if (!b.height) return 'All Products is missing';
+      return b.bottom > cut + .5 ? 'All Products is cut ' + (b.bottom - cut).toFixed(1) + 'px short' : null; }""")
+
+
+@guard('iphone')
+def pitch_specs_copy_is_whole_on_iphone(page):
+    """Fast Pitch camera Specs on iPhone: "On-Device AI Processing" was cut off mid-sentence (nightly design sweep 2026-12-23)"""
+    for pg, sc in (('ocp', '#ocScroll'), ('dbcp', '#dbScroll')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg + '/specs', timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const p = [...document.querySelectorAll(s + ' [data-t=specs] .fsp-co p')].filter(e => e.offsetHeight); if (!p.length) return 'no spec copy found';
+          const c = p.find(e => e.scrollHeight > e.clientHeight + 2); if (c) return 'cut off: ' + c.textContent.slice(0, 40);
+          const im = [...document.querySelectorAll(s + ' [data-t=specs] .fsp-im')].find(e => e.offsetHeight); return im && im.getBoundingClientRect().height < 200 ? 'the camera picture shrank to ' + Math.round(im.getBoundingClientRect().height) : null; }""", sc)
+        if m: return pg + ': ' + m
+
+
+@guard('ipad iphone-landscape')
+def pitch_social_title_is_real_text(page):
+    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const h = document.querySelector('#p-social>h2'), i = document.querySelector('#p-social>img'); if (!h.offsetHeight) return 'the real title is hidden';
+      const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
+
+
+@guard('ipad ipad-portrait')
+def recruit_bright_photos_keep_their_shade(page):
+    """Fast Recruit Travel / Freedom / Housing: the even shade over their bright photos was hidden, green and grey words washed out (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board [data-name="Blend to black"]')].filter(e => { const p = e.closest('.pbsec'); return p ? /travel|freedom|housing/.test(p.dataset.sid) : e.closest('#sec-travel, #sec-freedom, #sec-housing'); });
+      if (!l.length) return 'no shade found'; const b = l.find(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }); return b ? 'the shade over a bright photo is off' : null; }""")
+
+
+@guard('ipad')
+def recruit_blitz_card_holds_its_words(page):
+    """Fast Recruit Preseason projections: the Preseason blitzes copy ran onto the card's bottom edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#preseason-projections', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const s = document.querySelector('#sec-preseason-projections'), a = s.querySelector('[data-name="Blitz card"]'), b = s.querySelector('[data-name="Home market card"]');
+      for (const c of [a, b]) { const r = c.getBoundingClientRect(), t = c.firstElementChild.lastElementChild.getBoundingClientRect(); if (r.bottom - t.bottom < 10) return c.dataset.name + ': the words end ' + (r.bottom - t.bottom).toFixed(1) + 'px from the edge'; }
+      return b.getBoundingClientRect().top - a.getBoundingClientRect().bottom < 6 ? 'the two cards touch' : null; }""")
+
+
+@guard('ipad-portrait')
+def recruit_upright_pills_have_their_own_spot(page):
+    """Fast Recruit on an upright iPad: the calculators' role switch touched Sales rules, History's swipe hint stood off centre (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator', timeout=60000); page.wait_for_timeout(6000)
+    m = page.evaluate(r"""() => { const t = document.querySelector('[data-name="Pay scale toggle"]').getBoundingClientRect(), f = document.querySelector('#sec-pay-scales > .favpin .ffp').getBoundingClientRect();
+      return t.top - f.bottom < 6 ? 'the role switch is ' + (t.top - f.bottom).toFixed(1) + 'px under Sales rules' : null; }""")
+    if m: return m
+    page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#history', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const h = document.querySelector('[data-name="Swipe hint"] > div').getBoundingClientRect(), s = document.querySelector('#sec-history').getBoundingClientRect(), d = (h.left + h.right) / 2 - (s.left + s.right) / 2;
+      return Math.abs(d) > 4 ? 'the swipe hint is ' + d.toFixed(1) + 'px off centre' : null; }""")
+
 
 @guard('ipad')
 def usage_report_counts_everyone_in_one_pass(page):
