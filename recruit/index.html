@@ -1375,8 +1375,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html:not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-top: var(--cmy, 0px) !important; }
   /* side bar hidden: the Vivint wordmark sits bottom left (nav/shpnav.css), so In loving memory starts right of it */
   html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: 100px !important; }   /* (In loving memory: its centre on the Custom Flow line, alignFlowRow) */
-  /* side bar hidden, iPad sideways and the Duo opened: In loving memory sits in the bottom centre of the screen (alignFlowRow sets --cmx) */
-  html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph):is(:not(.tport), .shp-duo-in) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: calc(100px + var(--cmx, 0px)) !important; text-align: center !important; }
+  /* side bar hidden, iPads and the Duo opened: In loving memory sits in the bottom centre of the screen (alignFlowRow sets --cmx) */
+  html.shpn-recruit.shpn-hasrail:not(.shpn-railon):not(.pph) .layer[data-fn="Main.dc.html"] .board p[data-name="In memory"] { margin-left: calc(100px + var(--cmx, 0px)) !important; text-align: center !important; }
   /* landscape backgrounds (see landSec): full screen with a bottom fade, or upright photos on the right half */
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ov { display: none !important; }
   html:not(.port):not(.lbg-no) .board section[id^="sec-"] .lbg > .lbg-ph { left: 0 !important; top: 0 !important; right: auto !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -5081,7 +5081,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // Home: In loving memory on the same line
       const mem = L._fn === 'Main.dc.html' && L.querySelector('.board p[data-name="In memory"]');
       if (mem && mem.offsetHeight && pf) nudgeVar(L, '--cmy', mem, midY, midY(pf.getBoundingClientRect()));
-      const mid = mem && mem.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && !R.classList.contains('pph') && (!R.classList.contains('tport') || R.classList.contains('shp-duo-in'));
+      const mid = mem && mem.offsetHeight && R.classList.contains('shpn-hasrail') && !R.classList.contains('shpn-railon') && !R.classList.contains('pph');
       if (mid) { const lr2 = L.getBoundingClientRect(); nudgeVar(L, '--cmx', mem, r => r.left + r.width / 2, lr2.left + lr2.width / 2, 900); } else if (mem && L.style.getPropertyValue('--cmx')) L.style.removeProperty('--cmx');
     });
   }
@@ -7542,7 +7542,10 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
     /* a wide clip (Smart Hub): shown whole across the card with soft top and bottom fades, not zoomed into its middle (Pitch's framing) */
     #frpd .ov.fw .ov-m { top: 12cqh; bottom: auto; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
       -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); }
-    #frpd .ov-p { left: 8cqw; right: 8cqw; width: auto; top: auto; bottom: 8cqh; height: 52cqh; }
+    #frpd .ov-p { left: 8cqw; right: auto; width: 84cqw; top: auto; bottom: 8cqh; height: 49cqh; }   /* (a set width: a picture with left + right and width auto stays at the left) */
+    /* Smart Lock: the photo sits higher and fades out below, so the headline is clear of the lock */
+    #frpd .ov.up .ov-m { top: -11cqh; -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 82%, transparent 100%); }
+    #frpd .ov.pr { background: radial-gradient(70% 40% at 50% 66%, rgba(5,229,175,0.22), rgba(5,229,175,0) 70%), #000; }
     #frpd .hl-l { right: 5cqw; width: auto; top: 7cqh; bottom: 4cqh; }
     #frpd .hl-b { grid-template-columns: repeat(4, 1fr); }
     #frpd .hl-r { left: 5cqw; right: 5cqw; top: 21cqh; bottom: auto; height: 46cqh; }
@@ -7596,7 +7599,7 @@ body.ly-on [contenteditable=true]{outline:2px solid #05E5AF!important;cursor:tex
   function overview(p) {
     const pr = !!p.prod, m = p.vid ? `<video class="ov-m" src="${p.vid}" poster="${p.img}" muted playsinline loop autoplay preload="auto"></video>`
       : p.img ? `<img class="ov-m" src="${p.img}" alt=""${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : '';
-    return `<section class="ov${pr ? ' pr' : ''}${p.fit === 'w' ? ' fw' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
+    return `<section class="ov${pr ? ' pr' : ''}${p.fit === 'w' ? ' fw' : ''}${p.up ? ' up' : ''}">${m}${pr ? `<img class="ov-p" src="${p.prod}" alt="">` : '<div class="ov-sc"></div>'}` +
       `<div class="ov-t"><div class="eb">${p.n}</div><h1>${p.h}</h1>${p.p ? `<p>${p.p}</p>` : ''}</div>${p.hl ? `<button type="button" class="fd-dn" aria-label="Highlights">${DN}</button>` : ''}</section>`;
   }
   function highlights(h) {
