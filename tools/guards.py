@@ -3392,6 +3392,20 @@ def recruit_upright_pills_have_their_own_spot(page):
       return Math.abs(d) > 4 ? 'the swipe hint is ' + d.toFixed(1) + 'px off centre' : null; }""")
 
 
+@guard('ipad')
+def usage_report_counts_everyone_in_one_pass(page):
+    """2026-12-23: Admin showed no usage times for anyone: the database report (shp_insights) reread the whole usage log for each
+    person, passed the server's 8 second limit at 444 people, and Admin then hides every time. Sessions and time per app must be
+    counted once for everyone (the se / ap steps), never looked up person by person, in every SQL file that is safe to run."""
+    bad = []
+    for f in ('connect/poc/supabase.sql', 'supabase/insights-fast.sql'):
+        t = (sweep.ROOT / f).read_text(); i = t.find('function public.shp_insights(')
+        body = re.sub(r'--[^\n]*', '', t[i:t.find('$$;', i)]) if i >= 0 else ''
+        if not body: bad.append(f + ' has no shp_insights'); continue
+        if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
+    return '; '.join(bad) or None
+
+
 @guard('iphone iphone-landscape')
 def recruit_phone_text_is_readable_without_zooming(page):
     """2026-12-22: Ethan: Fast Recruit on an iPhone needs "bigger text so its legible without the need to zoom in". Sections were the
