@@ -7698,13 +7698,17 @@ html:not(.pp):not(.ipp) #p-whatsnew>h2,
 html:not(.pp):not(.ipp) #p-playback .pbx>h2,
 html:not(.pp):not(.ipp) #p-buyouts>h2,
 html:not(.pp):not(.ipp) #p-moves>h2,
+html:not(.pp):not(.ipp) #p-social>h2,
 html:not(.pp):not(.ipp) #p-comparisons>h2,
 html:not(.pp):not(.ipp) #p-reviews .tx h2,
 html:not(.pp):not(.ipp) #p-history .hy2-h h1,
 html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
 html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
-html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
+html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-social>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
 html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+/* Social: the picture carries its own title in another font, off the other pages' left edge: that part is cut away and the real title shows */
+html:not(.pp):not(.ipp) #p-social>h2{display:block!important;top:84px!important}
+html:not(.pp):not(.ipp) #p-social>img{-webkit-clip-path:inset(100px 0 0 0);clip-path:inset(100px 0 0 0)}
 html:not(.pp):not(.ipp) #p-whatsnew>h2{margin-top:8px!important}   /* a little air under the page label */
 html:not(.pp):not(.ipp) #p-videos .vl2-h h2,html:not(.pp):not(.ipp) #p-playback .pbx>h2,html:not(.pp):not(.ipp) #p-psa .psa-side>h2.t2{margin-left:4px!important}
 html:not(.pp):not(.ipp) #p-reviews .tx h2{margin-left:-9px!important}
