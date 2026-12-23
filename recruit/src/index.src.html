@@ -478,84 +478,14 @@
   html.pph .board :has(> .pbgw)::after { display: none !important; }   /* (no side fades on iPhones upright) */
   /* iPhone upright: a photo that covered only part of the design (Hourly comparison's right half) spans the whole width */
   html.port:not(.pland) .board section:not(#sec-nrg) [data-name^="Background"] > :is([data-name="Photo"], [data-name="Photo fade"], [data-name$=" photo"]) { left: 0 !important; width: 100% !important; }
-  /* iPhone upright, Package costs: each package is two lines, name and price over the equipment */
-  html.pph #sec-package-costs [data-name="Package rows"] > div { flex-wrap: wrap !important; align-content: center !important; row-gap: 14px; padding: 16px 24px !important; }
-  html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child { order: 3; width: 100% !important; display: flex; justify-content: flex-start; padding-left: 4px; box-sizing: border-box; }
-  html.pph #sec-package-costs [data-name="Package rows"] > div > div:first-child img { width: auto !important; max-width: 100% !important; height: 112px !important; object-fit: contain; }   /* (112 tall from the start, as they come out once loaded: with height auto each row grew when its picture arrived and the rows below jumped down) */
-  html.pph #sec-package-costs [data-name="Package rows"] > div > div:nth-child(2) { padding-left: 4px !important; }
   /* landscape, Sales tools: the tilted iPads are scaled down as one piece (same 3D look) and centred in the free area right of
      the copy, clear of the title, the star / Sales rules buttons and the bottom row; every iPad stays fully on screen */
   html:not(.pstack) #sec-sales-tools [data-name="Sales tools iPads"] { overflow: visible !important; transform-origin: 1116px 515px; scale: .66; translate: -73px 40px; }
-  /* iPhone upright, Sales tools: the copy is set a little wider so it fills the screen at a larger size */
-  html.pph #sec-sales-tools [data-name="Kit copy"] { width: 480px !important; }
-  html.pph #sec-sales-tools [data-name="Section heading"] { width: 700px !important; }
   /* upright, Marketing: the first photo lines up with the eyebrow instead of reaching up into the header */
   html.pstack #sec-marketing [data-name="Opener photo"][style*="top: 132px"] { top: 196px !important; }
-  /* iPhone upright, Travel: laid out like the other sections; the flight-path drawing and the big year are left out */
-  html.pph #sec-travel :is([data-name="Year mark"], [data-name="Plane"]), html.pph #sec-travel .pcont svg:not([data-name] svg):not(button svg) { display: none !important; }
-  /* iPhone upright, Rookie scenarios: the weekly chart spans the tile (same margins as the pace pills) and takes the spare height;
-     below it, average earnings and the hourly equivalent sit side by side */
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 30px 36px"] { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] { flex: 1 1 auto; height: auto !important; min-height: 190px; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(1), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(2) { left: 0% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(3), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(4) { left: 5% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(5), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(6) { left: 10% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(7), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(8) { left: 15% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(9), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(10) { left: 20% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(11), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(12) { left: 25% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(13), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(14) { left: 30% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(15), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(16) { left: 35% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(17), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(18) { left: 40% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(19), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(20) { left: 45% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(21), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(22) { left: 50% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(23), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(24) { left: 55% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(25), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(26) { left: 60% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(27), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(28) { left: 65% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(29), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(30) { left: 70% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(31), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(32) { left: 75% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(33), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(34) { left: 80% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(35), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(36) { left: 85% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(37), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(38) { left: 90% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(39), html.pph #sec-rookie-scenarios div[style*="height: 190px"] > div:nth-child(40) { left: 95% !important; width: 5% !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] { display: grid !important; grid-template-columns: 1.12fr 1fr; grid-auto-flow: row dense; column-gap: 22px; align-content: center; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > :nth-child(-n+3) { grid-column: 1; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > :nth-child(4) { display: none; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > :nth-child(n+5):nth-child(-n+7) { grid-column: 2; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > :nth-child(n+8) { grid-column: 1 / -1; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] [style*="font-size: 52px"] { font-size: 84px !important; line-height: 90px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > :nth-child(6) [style*="font-size: 52px"] { font-size: 70px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > div[style*="font-size: 12.5px"] { font-size: 18px !important; line-height: 24px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > div[style*="height: 56px"] { height: 92px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > div[style*="font-size: 14px"] { font-size: 20px !important; line-height: 28px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > div[style*="font-size: 16px"] { font-size: 26px !important; line-height: 36px !important; margin-top: 28px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] > div[style*="font-size: 13px"] { font-size: 18px !important; }
-  html.pph #sec-rookie-scenarios [data-name="Glass card"] > div[style*="padding: 34px 34px"] button { width: 210px !important; height: 56px !important; font-size: 19px !important; }
-    /* iPhone upright, Preseason projections: the sales rows share out the main tile's height */
-  html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
-  html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] > div[style*="margin-top: 16px"] { flex: 1; display: flex; flex-direction: column; }
-  html.pph #sec-preseason-projections [data-name="Glass card"] > div[style*="padding: 30px 40px"] > div[style*="margin-top: 16px"] > div { flex: 1 1 0; height: auto !important; min-height: 50px; }
   /* 3 Year Plan with the Recruiter override row (html.frrc): one more row, so on iPads every row is 1px shorter and the table starts 4px higher */
   html.frrc:not(.pph) #sec-three-year-plan :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 28px !important; }
   html.frrc:not(.pph) #sec-three-year-plan [data-name="Glass card"] > div:first-child { top: 16px !important; bottom: 16px !important; }
-  /* iPhone upright, 3 Year Plan: the table fills its tile — slim row titles that stay put, three years across with no gap at
-     the right, more years scroll sideways inside the tile; the rows share out the height */
-  html.pph #sec-three-year-plan [data-name="Row labels"] { width: 150px !important; padding-left: 10px !important; display: flex; flex-direction: column; }
-  html.pph #sec-three-year-plan [data-name="Row labels"] > div { flex: 1 1 0; height: auto !important; min-height: 24px; }
-  html.pph #sec-three-year-plan [data-name="Row labels"] > div > div { font-size: 9.5px !important; letter-spacing: .12em !important; line-height: 12px !important; }
-  html.pph #sec-three-year-plan .hsc > div { min-width: 100%; height: 100%; box-sizing: border-box; padding-right: 8px !important; }
-  html.pph #sec-three-year-plan [data-name="Plan year"] { flex: 1 0 156px !important; width: 156px !important; min-width: 0; display: flex; flex-direction: column; }
-  html.pph #sec-three-year-plan [data-name="Plan year"] :is(select, input) { min-width: 0 !important; max-width: 100% !important; }
-  html.pph #sec-three-year-plan [data-name="Plan year"] > div { flex: 1 1 0; height: auto !important; min-height: 24px; }
-  /* iPhone upright, Growth: an open skill covers the tiles fully; its three boxes stack and fill the panel under the title */
-  html.pph #sec-growth [data-name="Skill detail"] { background: linear-gradient(150deg, rgb(20,30,28), rgb(6,10,9)) !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] { top: 210px; bottom: 36px !important; flex-direction: column; gap: 18px !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div { flex: 1 1 0 !important; display: flex; flex-direction: column; justify-content: center; padding: 20px 26px !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div > div:last-child { font-size: 31px !important; line-height: 40px !important; margin-top: 12px !important; letter-spacing: -0.01em; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div span { font-size: 24px !important; line-height: 28px !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div span:first-child { width: 40px !important; height: 40px !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] > div { padding: 18px 32px !important; min-height: 0; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div:nth-child(3) { font-size: 34px !important; line-height: 44px !important; }
-  html.pph #sec-growth [data-name="Skill detail"] > div > div[style*="bottom: 40px"] { top: 250px; }
   /* Commission / Override / Retirement calculators: glass cards, switch track, pills and number boxes keep their fill but lose the light 1px rim
      (never a fill and a border on one shape): the gradient no longer repeats under the clear border, the inset edge highlights go (outer shadows stay),
      and the inputs drop WebKit's own text-field bezel */
@@ -566,19 +496,6 @@
   /* Pay levels / override tables: columns spread evenly across the tile (FP+ a little narrower) */
   :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span[style*="width:"], :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span[style*="flex: 1"] { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
   :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > span:first-child { flex: 0.7 1 0 !important; }
-  /* iPhone upright, pay level tables (commission: rep and leader; override): larger type, taller rows, and the rows scroll
-     inside the tile (about eight at a time) */
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 27px"] { height: 44px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 27px"] > span { font-size: 21px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 27px"] > span > span { font-size: inherit !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] { height: 40px !important; }
-  html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] { height: 54px !important; }
-  html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span { font-size: 21px !important; }
-  html.pph #sec-override-calculator [data-name="Recruiter levels"] div[style*="padding: 0 14px"][style*="height: 40px"] { height: 40px !important; }   /* six recruiter pay levels: shorter rows so the comparison stays inside its tile */
-  html.pph #sec-override-calculator div[style*="padding: 0 14px"][style*="height: 40px"] > span > span { font-size: inherit !important; padding: 3px 6px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"][style*="height: 30px"] > span > div { font-size: 13px !important; letter-spacing: .1em !important; line-height: 16px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style*="padding: 0 14px"] > div:first-child[style*="color: #05E5AF"] { font-size: 16px !important; }   /* (the green label is always the row's first child; a :has() on a style attribute here restyled the whole page on every scroll frame) */
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) div[style="margin-top: 6px"] { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   /* iPhones upright: no forced layers or live background blurs inside sections (each costs graphics memory; Marketing alone
      had 22 forced layers and 14 blurred pills, and iPhones closed the page) */
   html.pph .board section[id^="sec-"] * { will-change: auto !important; }
@@ -587,8 +504,6 @@
      pinned layers are redrawn on every scroll frame, which ran iPhone Safari out of memory here */
   html.pph :is(#sec-swag, #sec-freedom) [data-name="Background (stays put while this section scrolls)"], html.pph #sec-swag [data-name="Stat stage"] > div { position: relative !important; top: 0 !important; isolation: isolate; }   /* (isolate: keep their own stacking like sticky did, so their fades stay under the text) */
   html.pph #sec-swag [style*="mix-blend-mode"] { mix-blend-mode: normal !important; opacity: .7; }
-  /* iPhone upright: the 3 rules box grows with its rules (its fixed board height cut off the last lines of rule 3) */
-  html.pph #sec-freedom [data-name="Three rules"] { height: auto !important; }
   html.pph #sec-marketing [data-name="Partner marquee"] { -webkit-mask-image: none !important; mask-image: none !important; }
   /* iPhones upright, Marketing (still closing the page): every photo and line is drawn flat — no clipping, no 3D/scale
      transforms, no layer promotion — so the section paints like a plain page */
@@ -612,12 +527,6 @@
   .board #sec-incentive-trips [data-name="Destination backdrop"].fx-full, .board #sec-incentive-trips [data-name="Destination backdrop"] { width: calc(var(--FW, 1466px) + 120px) !important; }
   .board #sec-incentive-trips [data-name="Destination backdrop"] > .fx-full, .board #sec-incentive-trips [data-name="Destination backdrop"] img { width: 100% !important; max-width: none !important; }
   html.pph #sec-incentive-trips [data-name="Destination backdrop"] { filter: none !important; transform: none !important; opacity: .35 !important; }
-  /* iPhone upright, Path to progression: the info tile is a single column that fills its height (scrolls if a level runs long) */
-  html.pph #sec-positions [data-name="Position detail"] > div { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: none; padding: 24px 22px 40px !important; }
-  html.pph #sec-positions [data-name="Position detail"] > div > div[style*="display: flex; gap: 8px"] { flex-wrap: wrap; }
-  html.pph #sec-positions [data-name="Position detail"] > div > div[style*="display: flex; gap: 22px"] { flex-direction: column; gap: 0 !important; }
-  html.pph #sec-positions [data-name="Position detail"] > div > div[style*="font-size: 36px"] { font-size: 30px !important; line-height: 34px !important; white-space: normal !important; }
-  html.pph #sec-positions [data-name="Position detail"] > div > div[style*="bottom: 18px"] { position: static !important; margin-top: 10px; }
   /* upright, Pro spotlight: the rep tile runs to the bottom of the screen — name, then the production chart, then the bio */
   html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] { flex-direction: column !important; gap: 0 !important; }
   html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div { display: contents !important; }
@@ -628,41 +537,11 @@
   html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(1) > :nth-child(2) { order: 5; }
   html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(1) > :nth-child(3) { order: 6; flex: 1 1 auto; height: auto !important; min-height: 90px; }
   html.pstack #sec-pro-highlights [data-name="Rep detail"] > div[style*="gap: 40px"] > div:nth-child(2) > :nth-child(n+4) { order: 7; }
-  /* iPhone upright, 5 keys: bigger, bolder titles and body inside the 2-up tiles */
-  html.pph #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] { top: auto !important; bottom: 26px; }
-  html.pph #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] > div:first-child { font-size: 40px !important; line-height: 42px !important; padding-right: 74px; }
-  html.pph #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] > div:last-child { font-size: 21px !important; line-height: 29px !important; }
-  html.pph #sec-matts-big-3 [data-name="Rule card"] > div[style*="font-size: 110px"] { font-size: 96px !important; line-height: 96px !important; }
   /* upright, 5 keys: the words wrap inside their tile, whatever width the tile is re-cut to */
   html.pstack #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] { right: 28px; width: auto !important; }
   html.pstack #sec-matts-big-3 [data-name="Rule card"] > div[style*="left: 28px"] > div { width: auto !important; max-width: 100%; }
-  /* iPhone upright, Hourly comparison: larger type and pills */
-  /* iPhone upright, Environment: the words set narrower so they come out larger */
-  html.pph #sec-environment [data-name="Environment intro"] { width: 500px !important; }
-  /* iPhone upright: WebKit's text-wrap: pretty set these blocks in a column about half their width, so the copy ran out
-     of its card (Growth, Preseason's Knock at home, Keys 5's title over the card top) and the Environment paragraph ran
-     into its pills: plain wrapping here, and the pills sit a little lower under the paragraph */
-  html.pph :is(#sec-environment, #sec-growth, #sec-preseason-projections, #sec-matts-big-3) * { text-wrap: wrap !important; }
-  html.pph #sec-environment [data-name="Environment tags"] { top: 506px !important; }
   /* Summer job comparison: green bars everywhere; thicker on iPhones upright */
   #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { background: linear-gradient(90deg, rgba(5,229,175,.4), #05E5AF) !important; box-shadow: 0 0 14px rgba(5,229,175,.25), inset 0 1px 0 rgba(255,255,255,.35) !important; }
-  html.pph #sec-summer-jobs [data-name="Summer chart"] div[style*="height: 13px; border-radius: 3px 7px 7px 3px"] { height: 22px !important; border-radius: 4px 10px 10px 4px !important; }
-  /* iPhone upright, Averages: the bar runs down to the stat at the bottom of its tile; the dollar figure fits the tile */
-  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="height: 236px"] { flex: 1 1 0; height: auto !important; margin-bottom: 18px; }
-  html.pph #sec-averages [data-name="Average cards"] > div > div[style*="font-size: 44px"] { font-size: 30px !important; line-height: 36px !important; }
-  html.pph #sec-averages [data-name="Average cards"] > div { padding-left: 16px !important; padding-right: 16px !important; }
-  /* upright, calculators: the toggle and "How it's calculated" leave the title and sit on their own line above the tiles */
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) :is([data-name="Pay scale toggle"], [data-name="Override toggle"]) { left: 380px !important; top: 366px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) .pcont button[style*="top: 290px"] { top: 369px !important; left: 732px !important; }
-  html.pph #sec-override-calculator .pcont button[style*="top: 290px"] { left: 812px !important; }
-  html.pph :is(#sec-pay-scales, #sec-override-calculator) [data-name="Glass card"] { top: 450px !important; }
-  html.pph #sec-pay-scales button[style*="top: 888px"], html.pph #sec-override-calculator button[style*="top: 926px"] { top: 1000px !important; }
-  html.pph #sec-wealth-multiplier [data-name="Source"] { top: 986px !important; }
-  html.pph #sec-wealth-multiplier .pcont button[style*="top: 290px"] { left: 380px !important; right: auto !important; width: 200px !important; top: 392px !important; scale: 1.5; transform-origin: 0 0; }
-  html.pph #sec-wealth-multiplier :is([data-name="Retirement table"], [data-name="Retirement calculator"]) { top: 462px !important; }
-  /* iPhone upright, US salaries: the chart on top, the age list underneath it */
-  html.pph #sec-us-annual-salaries [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }   /* (the chart/list divider from the side-by-side layout) */
-  html.pph #sec-us-annual-salaries [data-name="Income list"] { left: 18px !important; top: 560px !important; width: calc(100% - 36px) !important; height: auto !important; bottom: 16px; }
   /* iPhone upright, FAQs: the questions at phone size, full width, spread over the screen between header and footer */
   html.pph #sec-faqs { min-height: calc((100dvh - var(--sat, 0px)) * var(--isc, 1)) !important; display: flex; flex-direction: column; }
   html.pph #sec-faqs > div[style*="width: 1000px"] { zoom: 0.42; zoom: calc(0.42 * var(--isc, 1)); width: calc((1466px - 32px * var(--isc, 1)) / (0.42 * var(--isc, 1))) !important; margin: 0 auto !important;
@@ -678,12 +557,462 @@
      bottom row (menu button, wordmark, Create Custom Flow) instead of its last question running under it (as with the bar open) */
   html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] { margin-top: 40px !important; }
   html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs button[aria-expanded] { padding: 20px 0 !important; }
-  /* iPhone upright, Hourly comparison: the rate rows share out the tile's height */
-  html.pph #sec-hourly-comparison [data-name="Glass card"] > div { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
-  html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] { flex: 1; display: flex; flex-direction: column; }
-  html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] > div { flex: 1 1 0; height: auto !important; min-height: 64px; }
-  /* iPhone upright, Career comparison: the rows share out the tile's height */
-  html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] { flex: 1 1 0; height: auto !important; min-height: 16px; }
+  /* ================ iPhones: sections at real phone size (Ethan, Dec 22 2026: readable without zooming in) ================
+     The design is 1466px wide and drawn at about a quarter of that on an iPhone, so its 13-17px copy came out at 4-7px. On
+     iPhones, upright and sideways, each section in PFLOW (script) is laid out at the phone's own width instead (.pcont.pf: its
+     zoom undoes the page's shrink, so 1px here is 1px on screen), as one column, and the section grows as tall as it needs.
+     Sizes: headline 28, copy 14 or more, labels and table cells 12 or more. iPads and the opened iPhone Duo never get .pf. */
+  .pcont.pf { zoom: var(--isc, 1); left: var(--pfL, 0px) !important; top: 0 !important; margin: 0 !important; width: var(--pfW, 390px) !important; height: auto !important; min-height: var(--pfH, 0px);
+    box-sizing: border-box; padding: var(--pfT, 120px) 16px var(--pfB, 84px); display: flex; flex-direction: column; transform: none !important; translate: none !important; scale: none !important; transition: none !important; }
+  .pf sc-slot { display: contents; }
+  .pf, .pf * { text-wrap: wrap !important; }
+  .pf > *, .pf > :is(sc-slot, [style*="display: contents"]) > * { position: relative; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; width: auto !important; height: auto !important; min-width: 0; margin: 14px 0 0 !important; white-space: normal !important; flex: 0 0 auto; }
+  .pf > :first-child, .pf > :is([data-name="Section eyebrow"], [data-name="Section heading"]) { margin-top: 0 !important; }
+  .pf > * { position: relative !important; }
+  /* small type in the design (10-11.5px) and its wide tracking */
+  .pf :is([style*="font-size: 9px"], [style*="font-size: 10px"], [style*="font-size: 10.5px"], [style*="font-size: 11px"], [style*="font-size: 11.5px"]) { font-size: 12px !important; }
+  .pf :is([style*="letter-spacing: 0.2em"], [style*="letter-spacing: 0.22em"], [style*="letter-spacing: 0.24em"], [style*="letter-spacing: 0.26em"], [style*="letter-spacing: 0.28em"]) { letter-spacing: .12em !important; }
+  /* title block */
+  .pf > [data-name="Section eyebrow"], .pf > [data-name="Section heading"] > div:first-child:not(:last-child) { font-size: 12px !important; line-height: 16px !important; }
+  .pf > [data-name^="Headline"] { overflow: visible !important; margin-top: 0 !important; }
+  .pf > [data-name="Section eyebrow"] + [data-name^="Headline"] { margin-top: 6px !important; }
+  .pf > [data-name^="Headline"] > div, .pf > [data-name="Section heading"] > div:nth-child(2) { font-size: 28px !important; line-height: 32px !important; letter-spacing: -.035em !important; margin-top: 0 !important; white-space: normal !important; }
+  .pf > [data-name="Section heading"] > div:nth-child(2) { margin-top: 6px !important; }
+  .pf > :is([data-name="Lead"], [data-name$=" intro"]) { font-size: 16px !important; line-height: 23px !important; letter-spacing: 0 !important; }
+  .pf > [data-name="Glass card"] { overflow: hidden; }
+  .pf > [data-name="Glass card"] > div { position: relative !important; inset: auto !important; height: auto !important; padding: 18px !important; }
+
+  /* Awards */
+  .pf [data-name="Awards grid"] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pf [data-name="Awards grid"] > a { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; min-width: 0; box-sizing: border-box; padding: 14px !important; }
+  .pf [data-name="Awards grid"] > a > div:first-child { height: 46px !important; }
+  .pf [data-name="Awards grid"] > a > div:first-child img { width: 104px !important; height: 46px !important; }
+  .pf [data-name="Awards grid"] > a > span { top: 12px !important; right: 12px !important; width: 24px !important; height: 24px !important; }
+  .pf [data-name="Awards grid"] > a > div:nth-of-type(2) { margin-top: 10px !important; letter-spacing: .05em !important; line-height: 15px !important; }
+  .pf [data-name="Awards grid"] > a > div:nth-of-type(3) { font-size: 16px !important; line-height: 20px !important; }
+  .pf [data-name="Awards grid"] > a > div:nth-of-type(4) { font-size: 14px !important; line-height: 19px !important; }
+  .pf [data-name="Awards grid"] > a > div { -webkit-line-clamp: none !important; max-height: none !important; }
+  /* NRG */
+  #sec-nrg .pf > [data-name="NRG logo"] { position: absolute !important; right: 16px !important; top: var(--pfT) !important; margin: 0 !important; width: 84px !important; height: 58px !important; }
+  #sec-nrg .pf > [data-name="NRG logo"] + * { margin-top: 0 !important; }
+  .pf > [data-name="NRG stock card"] { padding: 18px !important; }
+  .pf > [data-name="NRG stock card"] > div:nth-child(2) > div:first-child { font-size: 62px !important; line-height: 62px !important; }
+  .pf > [data-name="NRG stock card"] > div:last-child { margin-top: 18px !important; gap: 8px !important; }
+  .pf > [data-name="NRG stock card"] > div:last-child > div { padding: 10px !important; min-width: 0; }
+  .pf > [data-name="NRG stock card"] > div:last-child > div > div:first-child { letter-spacing: .02em !important; }
+  .pf > [data-name="NRG stock card"] > div:last-child > div > div:last-child { font-size: 15px !important; line-height: 19px !important; }
+  .pf > [data-name="NRG fact"] { padding: 16px 18px !important; margin-top: 10px !important; }
+  .pf > [data-name="NRG fact"] > div:last-child { gap: 14px !important; margin-top: 6px !important; }
+  .pf > [data-name="NRG fact"] > div:last-child > div:first-child { font-size: 30px !important; line-height: 34px !important; }
+  .pf > [data-name="NRG fact"] > div:last-child > div:last-child { font-size: 14.5px !important; line-height: 20px !important; min-width: 0; }
+  /* Marketing: one story under the other, drawn flat (no scroll effects) */
+  #sec-marketing .pf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; align-content: start; }
+  #sec-marketing .pf > * { grid-column: 1 / -1; opacity: 1 !important; transform: none !important; clip-path: none !important; -webkit-clip-path: none !important; }
+  #sec-marketing .pf > * * { transform: none !important; }
+  #sec-marketing .pf > div:empty, #sec-marketing .pf > style { display: none !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div { width: auto !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"]:first-of-type { margin-top: 0 !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"]:first-of-type + [data-name] { margin-top: 6px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div:first-child[style*="font-size: 15px"] { font-size: 12px !important; line-height: 16px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div:is([style*="font-size: 19px"], [style*="font-size: 21px"]) { font-size: 15.5px !important; line-height: 22px !important; margin-top: 6px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div:is([style*="font-size: 34px"], [style*="font-size: 40px"], [style*="font-size: 44px"]) { font-size: 22px !important; line-height: 27px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > button { margin-top: 14px !important; height: 44px !important; padding: 0 18px 0 6px !important; gap: 10px !important; font-size: 14.5px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > button > span:first-child { width: 32px !important; height: 32px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"]:has(> div[style*="display: flex"]) { margin-top: 34px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div[style*="display: flex"] { gap: 10px !important; }
+  html #sec-marketing .pcont.pf > [data-name="Opener photo"][style] { top: auto !important; grid-column: auto; height: 118px !important; border-radius: 14px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"]:has(> div[style*="font-size: 58px"]) { grid-column: auto; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div[style*="font-size: 58px"] { font-size: 21px !important; line-height: 26px !important; }
+  #sec-marketing .pf > [data-name="Marketing copy"] > div[style*="font-size: 58px"] + div { font-size: 13px !important; line-height: 17px !important; margin-top: 2px !important; }
+  #sec-marketing .pf > [data-name="Marketing photo"] { height: 210px !important; margin-top: 10px !important; }
+  #sec-marketing .pf > [data-name="Marketing photo"][style*="width: 400px"] { grid-column: auto; }
+  #sec-marketing .pf > [data-name="Marketing photo"][style*="width: 656px"] { grid-column: span 2; }
+  #sec-marketing .pf > [data-name="Partner marquee"] { margin: 30px -16px 0 !important; }
+  #sec-marketing .pf > [data-name="Partner marquee"] > div { font-size: 30px !important; line-height: 40px !important; }
+  /* Pages that keep their designed layout (page titles, History, Guests, Trips): their small labels only, at 12px on screen */
+  html.pph :is(#sec-history, #sec-guests, #sec-incentive-trips) .pcont > [data-name="Section eyebrow"], html.pph :is(#sec-history, #sec-guests, #sec-incentive-trips) .pcont > [data-name="Section heading"] > div:first-child { font-size: 35px !important; letter-spacing: .12em !important; }
+  html.pph #sec-guests div:has(> a[aria-label="Watch the guest highlight video"]) { margin-left: -118px; margin-top: -10px; }
+  html.pph #sec-guests a[aria-label="Watch the guest highlight video"] { width: 366px !important; height: 74px !important; border-radius: 37px !important; white-space: nowrap; }
+  html.pph #sec-guests a[aria-label="Watch the guest highlight video"] > span:last-child { font-size: 36px !important; }
+  html.pph #sec-incentive-trips [data-name="Destination readout"] { display: flex; flex-direction: column; align-items: flex-end; }   /* (its words reach left of its box) */
+  html.pph #sec-incentive-trips [data-name="Destination readout"] > div { position: relative; top: 34px; }
+  html.pph #sec-incentive-trips [data-name="Destination readout"] > div:nth-child(1) { font-size: 36px !important; letter-spacing: .08em !important; white-space: nowrap; }
+  html.pph #sec-incentive-trips [data-name="Destination readout"] > div:nth-child(2) { font-size: 44px !important; line-height: 38px !important; }
+  html.pph #sec-incentive-trips [data-name="Destination readout"] > div:nth-child(3) { height: 4px !important; }
+  html.pph #sec-guests [data-cf] div[style*="font-size: 16px"] { font-size: 18.5px !important; }
+  html.pph .board :is(#sec-why, #sec-experience, #sec-opportunity) [data-name="Eyebrow"] { font-size: 34px !important; letter-spacing: .12em !important; }
+  html.pph .board :is(#sec-why, #sec-experience, #sec-opportunity) [data-name="Tagline"] { font-size: 38px !important; }
+  /* the same small labels sideways */
+  html.pland #sec-history .pcont > [data-name="Section heading"] > div:first-child { font-size: 33px !important; letter-spacing: .12em !important; }
+  html.pland #sec-history [data-name="Swipe hint"], html.pland #sec-history [data-name="Swipe hint"] * { font-size: 32px !important; white-space: nowrap !important; letter-spacing: .06em !important; }
+  html.pland #sec-history .pcont [data-name$=" description"] { font-size: 35px !important; line-height: 42px !important; }
+  html.pland #sec-incentive-trips [data-name="Destination readout"] { display: flex; flex-direction: column; align-items: flex-end; }
+  html.pland #sec-incentive-trips [data-name="Destination readout"] > div:nth-child(1) { font-size: 29px !important; letter-spacing: .08em !important; white-space: nowrap; }
+  html.pland #sec-guests a[aria-label="Watch the guest highlight video"] { width: 330px !important; height: 70px !important; border-radius: 35px !important; white-space: nowrap; }
+  html.pland #sec-guests a[aria-label="Watch the guest highlight video"] > span:last-child { font-size: 33px !important; }
+  html.pland #sec-guests [data-cf] div[style*="font-size: 28px"] { font-size: 37px !important; }
+  html.pland #sec-guests [data-cf] div[style*="font-size: 16px"] { font-size: 30px !important; line-height: 1.15 !important; }
+  html.pland #sec-guests [data-cf] [data-name="Year"] { font-size: 29px !important; line-height: 32px !important; border-radius: 22px !important; letter-spacing: .06em !important; }
+  html.pland :is(#sec-why, #sec-experience, #sec-opportunity) [data-name="Eyebrow"] { font-size: 21px !important; line-height: 24px !important; letter-spacing: .12em !important; }
+  html.pland .board #sec-faqs div:is([style*="font-size: 15px"], [style*="font-size: 18px"]) { font-size: 32px !important; line-height: 40px !important; }
+  html.pland .board #sec-faqs div[style*="font-size: 26px"] { font-size: 33px !important; line-height: 40px !important; }
+  html.pland .board #sec-faqs button[aria-expanded] + div div[style*="font-size: 20px"] { font-size: 37px !important; line-height: 53px !important; }
+  html.pland .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 19px"], [style*="font-size: 18px"], [style*="font-size: 17px"]) { font-size: 34px !important; line-height: 46px !important; }
+  html.pland .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 16px"], [style*="font-size: 15px"]) { font-size: 32px !important; line-height: 42px !important; }
+  html.pland .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 14px"], [style*="font-size: 13px"]) { font-size: 28px !important; line-height: 38px !important; }
+  /* Freedom of money: five bars share the card's width */
+  #sec-freedom .pf div[style*="height: 100%"]:has(> div[style*="width: 92px"]) { min-width: 0; }
+  #sec-freedom .pf div[style*="width: 92px"] { width: 100% !important; }
+  #sec-freedom .pf div:has(> div[style*="height: 100%"] > div[style*="width: 92px"]) { gap: 7px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  #sec-freedom .pf div[style*="height: 100%"] > div[style*="font-size: 16px"]:has(+ div[style*="width: 92px"]) { font-size: 12.5px !important; letter-spacing: -.04em !important; }
+  #sec-freedom .pf div[style*="padding: 0 6px"], #sec-freedom .pf div[style*="padding: 0px 6px"] { gap: 7px !important; padding: 0 !important; }
+  #sec-freedom .pf div:is([style*="padding: 0 6px"], [style*="padding: 0px 6px"]) > div { min-width: 0; font-size: 11.5px !important; line-height: 14px !important; letter-spacing: 0 !important; text-transform: none !important; }
+  /* Products */
+  #sec-products .pf .frpg { height: auto !important; container-type: normal; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 100px; gap: 8px; }
+  #sec-products .pf .frpt { position: relative; left: auto; top: auto; width: auto; height: auto; order: 3; border-radius: 18px; }
+  #sec-products .pf .frpt:is([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"]) { grid-column: span 2; grid-row: span 2; order: 1; }
+  #sec-products .pf .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-row: span 2; order: 2; }
+  #sec-products .pf .frpt[data-pk="shp2"] { order: 2; }
+  #sec-products .pf .frpt .ph { display: block; }
+  #sec-products .pf .frpt:not([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"], [data-pk="dbcp"], [data-pk="icp"]) img.cp { top: 34%; height: 46%; }
+  #sec-products .pf .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); }
+  /* Package costs: name and price over the equipment */
+  .pf [data-name="Package rows"] { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto; }
+  .pf [data-name="Package rows"] > div { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; flex: 1 0 auto; flex-wrap: wrap; align-content: center; padding: 14px 16px !important; row-gap: 10px; }
+  .pf [data-name="Package rows"] > div > div:first-child { order: 3; width: 100% !important; }
+  .pf [data-name="Package rows"] > div > div:first-child img { width: auto !important; max-width: 100% !important; height: 58px !important; object-fit: contain; }
+  .pf [data-name="Package rows"] > div > div:nth-child(2) { padding: 0 !important; min-width: 0; }
+  .pf [data-name="Package rows"] > div > div:nth-child(2) > div:first-child { font-size: 21px !important; line-height: 25px !important; }
+  .pf [data-name="Package rows"] > div > div:nth-child(2) > div:last-child { font-size: 14px !important; margin-top: 2px !important; }
+  .pf [data-name="Package rows"] > div > div:nth-child(3) > div:first-child { font-size: 30px !important; line-height: 32px !important; }
+  .pf [data-name="Package rows"] > div > div:nth-child(3) span { font-size: 16px !important; }
+  #sec-package-costs .pf > div { text-align: left !important; }
+  /* Sales tools: the copy, then the devices two to a row with their names */
+  .pf > [data-name="Kit copy"] { order: 1; }
+  .pf > [data-name="Kit copy"] > p:first-child { font-size: 16px !important; line-height: 23px !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(1) { flex-wrap: wrap; gap: 8px !important; margin-top: 14px !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(1) > span { padding: 7px 13px !important; font-size: 14px !important; }
+  #sec-sales-tools .pcont.pf > [data-name="Kit copy"] > p:nth-of-type(2) { margin-top: 20px !important; font-size: 12.5px !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(2) { margin-top: 4px !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(2) > div { gap: 12px !important; padding: 9px 0 !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(2) > div > div:first-child { width: 62px !important; font-size: 21px !important; line-height: 25px !important; }
+  .pf > [data-name="Kit copy"] > div:nth-of-type(2) > div > div:last-child { font-size: 15px !important; line-height: 21px !important; min-width: 0; }
+  .pf > [data-name="Sales tools iPads"] { order: 2; overflow: visible !important; perspective: none !important; transform: none !important; scale: none !important; translate: none !important; }
+  .pf [data-name="iPad surface"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; transform: none !important; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .pf [data-name="iPad surface"] > [data-name] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; transform: none !important; min-width: 0; }
+  .pf [data-name="iPad surface"] > [data-name] > img { position: relative !important; width: 100% !important; height: auto !important; aspect-ratio: 384 / 295; object-fit: contain; }
+  .pf [data-name="iPad surface"] > [data-name] > div:first-child { display: none !important; }
+  .pf [data-name="iPad surface"] > [data-name] > div:nth-of-type(n+2) { position: relative !important; left: auto !important; top: auto !important; margin-top: 4px; font-size: 12px !important; line-height: 16px !important; letter-spacing: .06em !important; white-space: normal !important; }
+  .pf [data-name="iPad surface"] > [data-name] > div:nth-of-type(n+2) span { font-size: 13px !important; }
+  /* Coming soon pages */
+  .pf > [data-name="Placeholder"] { flex: 1 0 auto; min-height: 220px; }
+  html.pland .pf > [data-name="Placeholder"] { min-height: 150px; }
+  .pf > [data-name="Placeholder"] > div:last-child { font-size: 18px !important; }
+  /* Job description */
+  .pf > [data-name="Rule"], .pf > [data-name="Hairline"] { display: none !important; }
+  #sec-job-description .pf > [data-name="Lead"] { font-size: 18px !important; line-height: 26px !important; flex: 1 0 100%; }
+  #sec-job-description .pf, #sec-growth .pf, #sec-matts-big-3 .pf, #sec-housing .pf, #sec-amenities .pf, #sec-preseason-projections .pf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-content: start; }
+  :is(#sec-job-description, #sec-growth, #sec-matts-big-3, #sec-housing, #sec-amenities, #sec-preseason-projections) .pf > * { grid-column: 1 / -1; }
+  :is(#sec-job-description, #sec-growth, #sec-matts-big-3, #sec-housing, #sec-amenities, #sec-preseason-projections) .pf :is([data-name="Card"], [data-name="Skill tile"], [data-name="Rule card"], [data-name="Housing card"], [data-name="Amenity tile"], [data-name="Blitz card"], [data-name="Home market card"]) { grid-column: auto; margin-top: 10px !important; box-sizing: border-box; }
+  .pf > [data-name="Card"] { padding: 18px 16px !important; gap: 14px !important; }
+  .pf > [data-name="Card"] > div:last-child > div:first-child { font-size: 21px !important; line-height: 25px !important; }
+  .pf > [data-name="Card"] > div:last-child > div:last-child { font-size: 14.5px !important; line-height: 21px !important; margin-top: 8px !important; }
+  /* 5 keys */
+  .pf > [data-name="Rule card"] { padding: 16px; }
+  .pf > [data-name="Rule card"]:last-of-type { grid-column: 1 / -1 !important; }
+  .pf > [data-name="Rule card"] > div[style*="font-size: 110px"] { font-size: 44px !important; line-height: 44px !important; top: 10px !important; right: 14px !important; }
+  .pf > [data-name="Rule card"] > div:last-child { position: relative !important; left: auto !important; right: auto !important; top: auto !important; width: auto !important; gap: 8px !important; padding-top: 34px; }
+  .pf > [data-name="Rule card"] > div:last-child > div { width: auto !important; }
+  .pf > [data-name="Rule card"] > div:last-child > div:first-child { font-size: 18px !important; line-height: 21px !important; letter-spacing: -.02em !important; }
+  .pf > [data-name="Rule card"] > div:last-child > div:last-child { font-size: 14.5px !important; line-height: 20px !important; }
+  /* Growth: an open skill covers the tiles, its three boxes one under the other */
+  .pf > [data-name="Skill tile"] { padding: 16px !important; }
+  .pf > [data-name="Skill tile"] > div:nth-child(1) { top: 12px !important; right: 12px !important; }
+  .pf > [data-name="Skill tile"] > div:nth-child(2) { width: 42px !important; height: 42px !important; }
+  .pf > [data-name="Skill tile"] > div:nth-child(3) { margin-top: 12px !important; font-size: 18px !important; line-height: 22px !important; }
+  .pf > [data-name="Skill tile"] > div:nth-child(4) { margin-top: 5px !important; font-size: 14.5px !important; line-height: 20px !important; }
+  .pf > [data-name="Skill detail"] { position: absolute !important; left: 16px !important; right: 16px !important; top: calc(var(--pfT) + 96px) !important; bottom: var(--pfB) !important; margin: 0 !important; background: linear-gradient(150deg, rgb(20,30,28), rgb(6,10,9)) !important; z-index: 3; }
+  .pf > [data-name="Skill detail"] > button { top: 12px !important; right: 12px !important; z-index: 2; }
+  .pf > [data-name="Skill detail"] > div { padding: 20px 18px !important; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(1) { font-size: 12.5px !important; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(2) { font-size: 28px !important; line-height: 32px !important; margin-top: 6px !important; padding-right: 40px; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(3) { font-size: 17px !important; line-height: 24px !important; margin-top: 6px !important; letter-spacing: 0 !important; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(4) { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; margin-top: 18px; flex-direction: column; gap: 10px !important; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(4) > div { flex: none !important; padding: 14px 16px !important; }
+  .pf > [data-name="Skill detail"] > div > div:nth-child(4) > div > div:last-child { font-size: 16px !important; line-height: 23px !important; margin-top: 8px !important; }
+  /* Environment: the team photo keeps the top, the words sit at the bottom */
+  #sec-environment .pf > [data-name="Environment intro"] { margin-top: auto !important; padding-top: 60px; font-size: 18px !important; line-height: 27px !important; }
+  #sec-environment .pf > [data-name="Environment tags"] { flex-wrap: wrap; gap: 8px !important; }
+  #sec-environment .pf > [data-name="Environment tags"] > span { height: 36px !important; padding: 0 14px !important; font-size: 14.5px !important; }
+  /* Travel */
+  .pf > :is([data-name="Year mark"], [data-name="Plane"]), #sec-travel .pf > svg { display: none !important; }
+  .pf > [data-name="Travel row"] { gap: 12px !important; }
+  .pf > [data-name="Travel row"] > div:first-child { width: 26px !important; padding-top: 5px; }
+  .pf > [data-name="Travel row"] > div:last-child { min-width: 0; }
+  .pf > [data-name="Travel row"] > div:last-child > div:first-child { font-size: 18px !important; line-height: 24px !important; }
+  .pf > [data-name="Travel row"] > div:last-child > div:last-child { font-size: 15px !important; line-height: 21px !important; margin-top: 2px !important; }
+  #sec-travel .pf > [data-name="Stat"] { display: grid; grid-template-columns: 62px 1fr; align-items: center; column-gap: 14px; }
+  #sec-travel .pf > [data-name="Stat"] > div { width: auto !important; margin: 0 !important; }
+  #sec-travel .pf > [data-name="Stat"] > div:first-child { font-size: 40px !important; line-height: 44px !important; }
+  #sec-travel .pf > [data-name="Stat"] > div:nth-child(2) { display: none; }
+  #sec-travel .pf > [data-name="Stat"] > div:last-child { font-size: 14px !important; letter-spacing: .04em !important; }
+  #sec-travel .pf > [data-name="Section heading"] { margin-top: 34px !important; }
+  #sec-travel .pf > [data-name="Section heading"] > div { font-size: 26px !important; line-height: 31px !important; white-space: normal !important; }
+  .pf > [data-name="Boarding pass"] { width: 554px !important; height: 284px !important; zoom: min(1, calc(var(--pfu) / 554)); margin-top: 28px !important; }
+  .pf > [data-name="Boarding pass"] div:is([style*="font-size: 9px"], [style*="font-size: 10.5px"], [style*="font-size: 11px"], [style*="font-size: 12px"]) { font-size: 20px !important; line-height: 21px !important; letter-spacing: 0 !important; }
+  .pf > [data-name="Boarding pass"] div[style*="font-size: 18px"] { font-size: 23px !important; }
+  .pf > [data-name="Ships points"] > div { gap: 12px !important; padding: 11px 0 !important; }
+  .pf > [data-name="Ships points"] > div > div:first-child { width: 96px !important; font-size: 17px !important; line-height: 22px !important; }
+  .pf > [data-name="Ships points"] > div > div:last-child { font-size: 15px !important; min-width: 0; }
+  #sec-travel .pf > [data-name="Glass card"] { padding: 18px !important; }
+  #sec-travel .pf > [data-name="Glass card"] > div { padding: 0 !important; }
+  #sec-travel .pf > [data-name="Glass card"] > div > div[style*="height: 32px"] { font-size: 16px !important; }
+  /* Housing: photo cards two to a row, their copy up from the bottom */
+  .pf > [data-name="Housing card"] { display: flex !important; flex-direction: column; justify-content: flex-end; min-height: 216px; padding: 60px 12px 14px 14px; }
+  .pf > [data-name="Housing card"] > div:nth-child(2) { background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.86) 100%) !important; }
+  .pf > [data-name="Housing card"] > span { top: 12px !important; right: 12px !important; }
+  .pf > [data-name="Housing card"] > div:nth-child(n+4) { position: relative !important; left: auto !important; top: auto !important; width: auto !important; flex: none; min-width: 0; }
+  .pf > [data-name="Housing card"] > div:nth-child(4) { font-size: 12px !important; letter-spacing: .04em !important; line-height: 15px; }
+  .pf > [data-name="Housing card"] > div:nth-child(5) { margin-top: 3px; font-size: 18px !important; line-height: 21px !important; white-space: normal !important; }
+  .pf > [data-name="Housing card"] > div:nth-child(6) { margin-top: 3px; font-size: 13px !important; line-height: 17px !important; }
+  .pf > [data-name="Housing card"] > div:nth-child(7) { margin-top: 8px; flex-wrap: wrap; max-height: 24px; overflow: hidden; }
+  /* Schedule */
+  .pf > [data-name="Weekly schedule"] { flex-direction: column; gap: 10px !important; }
+  .pf > [data-name="Weekly schedule"] > div:first-child { flex: none !important; gap: 6px !important; padding: 16px 12px !important; }
+  .pf > [data-name="Weekly schedule"] > div:first-child > div:first-child { width: 36px !important; margin-top: 28px !important; flex: none; }
+  .pf > [data-name="Weekly schedule"] > div:first-child > div:first-child > div { font-size: 12px !important; }
+  .pf > [data-name="Weekly schedule"] > div:first-child > div:nth-child(n+2) { min-width: 0; }
+  .pf > [data-name="Weekly schedule"] > div:first-child > div:nth-child(n+2) > div:first-child { font-size: 12px !important; line-height: 16px; letter-spacing: .02em !important; }
+  .pf > [data-name="Weekly schedule"] > div:first-child > div:nth-child(n+2) > div:last-child { font-size: 12px !important; line-height: 16px; text-align: center; }
+  .pf > [data-name="Weekly schedule"] > div:last-child { width: auto !important; flex-direction: row !important; align-items: center; gap: 22px; padding: 14px 18px !important; justify-content: flex-start !important; }
+  .pf > [data-name="Weekly schedule"] > div:last-child > div:first-child > div:last-child { font-size: 46px !important; line-height: 46px !important; }
+  .pf > [data-name="Weekly schedule"] > div:last-child > div:first-child > div:last-child span { font-size: 19px !important; }
+  .pf > [data-name="Weekly schedule"] > div:last-child > div:last-child { font-size: 15px !important; line-height: 22px !important; }
+  .pf > [data-name="Schedule note"] { font-size: 16px !important; line-height: 23px !important; }
+  /* Freedom: the panes share one cell, so the tile is as tall as the open one */
+  .pf > [data-name="Freedom intro"] { font-size: 15.5px !important; line-height: 22px !important; margin-top: 8px !important; }
+  .pf > [data-name="Freedom tabs"] { gap: 0 !important; }
+  .pf > [data-name="Freedom tabs"] button { height: 44px !important; gap: 14px !important; }
+  .pf > [data-name="Freedom tabs"] button > span:nth-child(2) { font-size: 22px !important; line-height: 26px !important; }
+  .pf > [data-name="Freedom panel"], .pf > [data-name="Stream detail"], .pf > [data-name="Position detail"] { display: grid !important; grid-template-columns: minmax(0, 1fr); }
+  .pf > :is([data-name="Freedom panel"], [data-name="Stream detail"], [data-name="Position detail"]) > div { grid-area: 1 / 1; position: relative !important; inset: auto !important; height: auto !important; min-width: 0; box-sizing: border-box; }
+  .pf > :is([data-name="Freedom panel"], [data-name="Stream detail"], [data-name="Position detail"]) > div[style*="visibility: hidden"] { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; }
+  .pf > [data-name="Freedom panel"] > div > div { width: auto !important; height: 100% !important; box-sizing: border-box; padding: 18px !important; }
+  .pf > [data-name="Freedom panel"] > div > div > div:nth-child(2) { font-size: 23px !important; line-height: 28px !important; letter-spacing: -.02em !important; }
+  .pf > [data-name="Freedom panel"] > div > div > div:nth-child(3) { font-size: 15.5px !important; line-height: 22px !important; margin-top: 10px !important; }
+  .pf > [data-name="Freedom panel"] > div > div > div:last-child { padding-top: 14px; }
+  .pf > [data-name="Three rules"] { padding: 16px 18px !important; }
+  /* Campus */
+  #sec-amenities .pf > [data-name="Amenity tile"] { height: 168px !important; margin-top: 10px !important; }
+  #sec-amenities .pf > [data-name="Amenity tile"]:nth-last-child(1 of [data-name="Amenity tile"]) { grid-column: 1 / -1 !important; }
+  #sec-amenities .pf > [data-name="Amenity tile"] > img { top: 0 !important; height: 100% !important; object-fit: cover; }
+  #sec-amenities .pf > [data-name="Amenity tile"] > div:last-child { left: 14px !important; right: 10px; bottom: 12px !important; }
+  #sec-amenities .pf > [data-name="Amenity tile"] > div:last-child > div:last-child { font-size: 19px !important; line-height: 22px !important; margin-top: 2px !important; letter-spacing: -.02em !important; }
+
+  /* US salaries: the bars on top (drawn at 60%), the age list under them */
+  .pf > [data-name="Chart legend"] { justify-content: flex-start !important; gap: 18px !important; font-size: 14px !important; margin-top: 10px !important; }
+  .pf > [data-name="Income chart"] { padding: 336px 10px 12px; margin-top: 10px !important; }
+  .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .59; }
+  .pf > [data-name="Income chart"] > div[style*="font-size: 12.5px"] { font-size: 21px !important; }
+  .pf > [data-name="Income chart"] > div[style*="font-size: 13px"] { font-size: 21px !important; }
+  .pf > [data-name="Income chart"] > div[style*="font-size: 14px"] { font-size: 21px !important; }
+  .pf > [data-name="Income chart"] > div[style*="font-size: 15px"] { font-size: 24px !important; line-height: 32px !important; left: 14px !important; width: 540px !important; }
+  .pf > [data-name="Income chart"] > div[style*="width: 1px; height: 532px"] { display: none !important; }
+  .pf [data-name="Income list"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 300px !important; }
+  html.pland .pf > [data-name="Income chart"] { padding: 14px 10px 12px 352px; min-height: 338px !important; }   /* (sideways: the ages beside the bars) */
+  @media (max-width: 740px) {
+    html.pland .pf > [data-name="Income chart"] { padding-left: 274px; min-height: 280px !important; }
+    html.pland .pf > [data-name="Income chart"] > :not([data-name="Income list"]) { zoom: .46; }
+    html.pland .pf > [data-name="Income chart"] > div:is([style*="font-size: 12.5px"], [style*="font-size: 13px"], [style*="font-size: 14px"], [style*="font-size: 15px"]) { font-size: 25px !important; letter-spacing: 0 !important; }
+    html.pland .pf [data-name="Income list"] { height: 252px !important; }
+    html.pland .pf [data-name="Income list"] :is(button, div) { padding-left: 4px !important; padding-right: 4px !important; }
+    html.pland .pf [data-name="Income list"] button { font-size: 13.5px !important; }
+    html.pland .pf [data-name="Income list"] > div:first-child > span { font-size: 11.5px !important; }
+    html.pland .pf [data-name="Income list"] :is(button, div) > span:first-child { width: 26px !important; }
+  }
+  .pf [data-name="Income list"] > div:first-child > span, .pf [data-name="Income list"] button { letter-spacing: 0 !important; }
+  .pf [data-name="Income list"] button { font-size: 15.5px !important; }
+  .pf [data-name="Income list"] > div:first-child > span:first-child { width: 40px !important; }
+  /* Career comparison: each major over its own bar */
+  .pf > [data-name="Career chart"] > div { position: relative !important; inset: auto !important; padding: 16px !important; }
+  .pf > [data-name="Career chart"] > div > div:first-child { flex-direction: column; gap: 10px; }
+  .pf > [data-name="Career chart"] > div > div:first-child > div:first-child > div:last-child { font-size: 18px !important; line-height: 23px !important; }
+  .pf > [data-name="Career chart"] > div > div:first-child > div:last-child { flex-direction: row !important; flex-wrap: wrap; gap: 6px 16px !important; }
+  .pf > [data-name="Career chart"] > div > div:nth-child(2) { letter-spacing: .04em !important; gap: 12px !important; }
+  .pf > [data-name="Career chart"] > div > div:nth-child(2) > div:first-child { display: none; }
+  .pf > [data-name="Career chart"] > div > div:nth-child(2) > div:last-child { width: 82px !important; text-align: right; }
+  .pf > [data-name="Career chart"] > div > div[style*="height: 20.5px"] { height: auto !important; flex-wrap: wrap; gap: 3px 12px !important; padding-top: 9px; }
+  .pf > [data-name="Career chart"] > div > div[style*="height: 20.5px"] > div:first-child { width: 100% !important; text-align: left !important; font-size: 14.5px !important; line-height: 18px; }
+  .pf > [data-name="Career chart"] > div > div[style*="height: 20.5px"] > div:nth-child(2) { margin-right: 66px; }
+  .pf > [data-name="Career chart"] > div > div[style*="height: 20.5px"] > div:last-child { width: auto !important; min-width: 56px; font-size: 14px !important; text-align: right; margin-left: auto; }
+  .pf > [data-name="Career chart"] > div > div:last-child { padding-top: 14px; line-height: 17px !important; }
+  /* Summer jobs: job | bar and pay */
+  .pf > [data-name="Average callout"] { text-align: left !important; }
+  .pf > [data-name="Average callout"] > div:nth-child(2) { font-size: 38px !important; line-height: 42px !important; margin-top: 2px !important; }
+  .pf > [data-name="Summer chart"] { display: grid !important; grid-template-columns: 128px minmax(0, 1fr); column-gap: 10px; grid-auto-rows: minmax(28px, auto); align-items: center; padding: 12px 12px 14px !important; }
+  .pf > [data-name="Summer chart"] > div { position: relative !important; left: auto !important; top: auto !important; bottom: auto !important; width: auto !important; height: auto !important; min-width: 0; white-space: normal !important; line-height: 16px; }
+  .pf > [data-name="Summer chart"] > div:is(:empty, [style*="width: 60px"], :has(> span)) { display: none !important; }
+  .pf > [data-name="Summer chart"] > div[style*="width: 178px"] { grid-column: 1; text-align: right !important; justify-content: flex-end; }
+  .pf > [data-name="Summer chart"] > div > div[style*="height: 13px"] { zoom: calc((var(--pfu) - 217) / 540); height: calc(14px * 540 / (var(--pfu) - 217)) !important; border-radius: 3px 7px 7px 3px !important; flex: none; }
+  .pf > [data-name="Summer chart"] > div:last-child, .pf > [data-name="Summer chart"] > div[style*="bottom: 8px"] { grid-column: 1 / -1; }
+  /* Hourly comparison */
+  #sec-hourly-comparison .pf > [data-name="Glass card"] > div > div:nth-child(2) { font-size: 20px !important; line-height: 26px !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] > div > div:nth-child(3) { margin-top: 8px !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] > div > div:nth-child(3) > div { gap: 10px; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] > div > div:nth-child(3) > div > div { font-size: 25px !important; line-height: 30px !important; white-space: nowrap; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] > div > div:nth-child(3) > div > div > span { font-size: 13.5px !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] button { width: 146px !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] button span[style*="font-size: 30px"] { font-size: 24px !important; line-height: 28px !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] button span[style*="font-size: 11px"] { letter-spacing: .04em !important; }
+  #sec-hourly-comparison .pf > [data-name="Glass card"] input { width: 58px !important; }
+  /* Rookie scenarios: the 20 weeks span the tile (the chart is drawn at 60%) */
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] button { min-width: 0; font-size: 14.5px !important; }
+  #sec-rookie-scenarios .pf div[style*="height: 190px"] { zoom: calc((var(--pfu) - 36) / 537); height: 210px !important; }
+  #sec-rookie-scenarios .pf div[style*="height: 190px"] span { font-size: 21px !important; line-height: 24px !important; }
+  #sec-rookie-scenarios .pf div[style*="height: 190px"] > div[style*="bottom: 0px"] { font-size: 20px !important; line-height: 20px !important; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; column-gap: 14px; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > :nth-child(-n+3) { grid-column: 1; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > :nth-child(4) { display: none; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > :nth-child(n+5):nth-child(-n+7) { grid-column: 2; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > :nth-child(n+8) { grid-column: 1 / -1; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > div[style*="font-size: 12.5px"] { letter-spacing: .02em !important; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] div[style*="font-size: 52px"] { font-size: 34px !important; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] > div > div[style*="height: 56px"] { height: 44px !important; margin-top: 4px !important; }
+  #sec-rookie-scenarios .pf > [data-name="Glass card"] ~ [data-name="Glass card"] button { width: 128px !important; }
+  /* Preseason projections */
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(2) { font-size: 15.5px !important; line-height: 22px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(1) > div { letter-spacing: .04em !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(3) { margin-top: 8px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(3) > div { height: 52px !important; gap: 8px; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(3) > div > div { gap: 4px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] > div > div:nth-child(3) > div > div > span:first-child { font-size: 25px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] button { width: 152px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] button > span:last-child > span:first-child { zoom: .3; height: 26px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] button > span:last-child > span:nth-child(2) { font-size: 23px !important; width: 42px !important; }
+  #sec-preseason-projections .pf > [data-name="Glass card"] button > span:last-child > span:nth-child(3) { letter-spacing: .04em !important; }
+  .pf > :is([data-name="Blitz card"], [data-name="Home market card"]) > div { padding: 16px 14px !important; }
+  .pf > :is([data-name="Blitz card"], [data-name="Home market card"]) > div > div:first-child { letter-spacing: .02em !important; font-size: 12px !important; }
+  .pf > :is([data-name="Blitz card"], [data-name="Home market card"]) > div > div:last-child { font-size: 14.5px !important; line-height: 20px !important; margin-top: 8px !important; }
+  .pf > [data-name="Home market card"] > div > div:nth-child(2) { font-size: 18px !important; line-height: 22px !important; }
+  .pf > [data-name="Blitz card"] > div > div:nth-child(2) { gap: 8px !important; align-items: center !important; }
+  .pf > [data-name="Blitz card"] > div > div:nth-child(2) > div:first-child { font-size: 48px !important; line-height: 50px !important; }
+  .pf > [data-name="Blitz card"] > div > div:nth-child(2) > div:last-child { font-size: 16px !important; line-height: 20px !important; }
+  /* Averages: two by two */
+  .pf > [data-name="Average cards"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; flex: 1 0 auto; }
+  .pf > [data-name="Average cards"] > div { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; min-width: 0; padding: 16px 14px !important; }
+  .pf > [data-name="Average cards"] > div > div:nth-child(2) { font-size: 31px !important; line-height: 36px !important; margin-top: 4px !important; }
+  .pf > [data-name="Average cards"] > div > div:nth-child(3) { height: auto !important; min-height: 96px; flex: 1 1 auto; margin-top: 12px !important; }
+  .pf > [data-name="Average cards"] > div > div:nth-child(4) { margin-top: 12px !important; }
+  .pf > [data-name="Average cards"] > div > div:nth-child(4) > span:first-child { font-size: 22px !important; }
+  /* Actual earnings */
+  .pf > [data-name="Earnings cards"] { display: flex; flex-direction: column; gap: 10px; }
+  .pf [data-name="Earnings card"] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; padding: 18px !important; }
+  .pf [data-name="Earnings card"] [data-name="Tier"] { min-height: 42px; gap: 12px !important; }
+  .pf [data-name="Earnings card"] [data-name="Tier"] > span:first-child { width: 76px !important; font-size: 23px !important; line-height: 28px !important; }
+  .pf [data-name="Earnings card"] [data-name="Tier"] > span:last-child { width: 72px !important; }
+  .pf [data-name="Earnings card"] [data-name="Rep count"] { font-size: 23px !important; line-height: 28px !important; }
+  /* 5 streams: the five buttons, then the open one under them */
+  #sec-six-streams .pf > div[style*="height: 94px"] { margin-top: 0 !important; height: 46px !important; }
+  #sec-six-streams .pf > [data-name^="Headline"] + div[style*="height: 94px"] { margin-top: 10px !important; }
+  #sec-six-streams .pf > div[style*="height: 94px"] > button { padding-left: 14px !important; gap: 10px !important; }
+  #sec-six-streams .pf > div[style*="height: 94px"] > button > span:first-child { top: 12px !important; }
+  #sec-six-streams .pf > div[style*="height: 94px"] > button > span:first-child[style*="height: 50px"] { height: 22px !important; }
+  #sec-six-streams .pf > div[style*="height: 94px"] > button > span:nth-child(3) { font-size: 21px !important; line-height: 26px !important; letter-spacing: -.02em !important; }
+  #sec-six-streams .pf > div[style*="height: 94px"] > div { left: 14px !important; width: auto !important; right: 0; }
+  .pf > [data-name="Stream detail"] { order: 5; }
+  .pf > [data-name="Stream detail"] > div { padding: 18px !important; }
+  .pf > [data-name="Stream detail"] > div > div:nth-child(1) { width: 44px !important; height: 44px !important; }
+  .pf > [data-name="Stream detail"] > div > div:nth-child(2) { margin-top: 12px !important; }
+  .pf > [data-name="Stream detail"] > div > div:nth-child(3) { font-size: 26px !important; line-height: 31px !important; margin-top: 4px !important; }
+  .pf > [data-name="Stream detail"] > div > div:nth-child(4) { font-size: 16.5px !important; line-height: 24px !important; margin-top: 8px !important; }
+  .pf > [data-name="Stream detail"] > div > div:last-child { padding-top: 14px; }
+  .pf > [data-name="Stream detail"] button { height: 44px !important; }
+
+  /* Calculators */
+  .pf > [data-name="Pay scale toggle"] { align-self: flex-start; }
+  .pf > [data-name="Override toggle"] { align-self: flex-start; zoom: .86; }
+  .pf > [data-name="Override toggle"] > button { font-size: 16px !important; }
+  .pf > button { align-self: flex-start; height: 44px !important; padding: 0 18px !important; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf > [data-name="Glass card"] > div { padding: 18px 16px !important; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf div[style*="padding: 0 14px"], :is(#sec-pay-scales, #sec-override-calculator) .pf div[style*="padding: 0px 14px"] { padding: 0 !important; gap: 4px; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"])[style*="height: 27px"] { height: 34px !important; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span > div { letter-spacing: 0 !important; text-transform: none !important; font-size: 12px !important; line-height: 14px !important; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span { min-width: 0; white-space: nowrap; }
+  #sec-override-calculator .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) { gap: 0 !important; }
+  #sec-override-calculator .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span { font-size: 13.5px !important; letter-spacing: -.02em; }
+  #sec-override-calculator .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span:last-child { flex: 1.45 1 0 !important; }
+  #sec-override-calculator .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span:first-child { flex: 1.5 1 0 !important; }
+  #sec-override-calculator .pf div:is([style*="padding: 0 14px"], [style*="padding: 0px 14px"]) > span > span { padding: 3px 5px !important; }
+  #sec-override-calculator .pf div[style*="margin: 16px 14px 0"] { margin: 16px 0 0 !important; }
+  #sec-override-calculator .pf div[style*="margin: 16px 14px 0"] > div { flex-wrap: wrap; }
+  #sec-override-calculator .pf div[style*="margin: 16px 14px 0"] > div:last-child > div { min-width: 0; padding: 12px !important; }
+  #sec-override-calculator .pf div[style*="margin: 16px 14px 0"] > div:last-child > div:last-child { width: 100% !important; flex-direction: row !important; align-items: baseline; justify-content: flex-start !important; gap: 10px; padding: 2px !important; }
+  :is(#sec-pay-scales, #sec-override-calculator) .pf div[style*="justify-content: space-between; align-items: baseline; padding"] { flex-wrap: wrap; }
+  .pf > :is([data-name="Pay details sheet"], [data-name="Override details sheet"], [data-name="How this works sheet"]) { position: absolute !important; left: 12px !important; right: 12px !important; top: calc(var(--pfT) + 96px) !important; margin: 0 !important; z-index: 5; }
+  .pf > :is([data-name="Pay details sheet"], [data-name="Override details sheet"], [data-name="How this works sheet"]) > div { flex-direction: column; gap: 20px !important; padding: 20px 18px !important; height: auto !important; }
+  .pf > :is([data-name="Pay details sheet"], [data-name="Override details sheet"], [data-name="How this works sheet"]) > div > div { width: auto !important; flex: none !important; }
+  .pf > [data-name="Pay details sheet"] span[style*="width: 110px"] { flex: none; white-space: nowrap !important; }
+  #sec-override-calculator .pf [data-name="Residual row"] { flex-wrap: nowrap !important; gap: 14px; }
+  #sec-override-calculator .pf [data-name="Residual row"] > div:last-child { flex: none; }
+  .pf > :is([data-name="Pay details sheet"], [data-name="Override details sheet"], [data-name="How this works sheet"]) :is([style*="font-size: 30px"], [style*="font-size: 26px"]) { font-size: 23px !important; line-height: 28px !important; padding-right: 36px; }
+  .pf > :is([data-name="Pay details sheet"], [data-name="Override details sheet"], [data-name="How this works sheet"]) :is([style*="font-size: 13px"], [style*="font-size: 13.5px"], [style*="font-size: 14px"]) { font-size: 14.5px !important; line-height: 21px !important; }
+  #sec-wealth-multiplier .pf > [data-name="Retirement calculator"] { order: 1; padding: 16px !important; }
+  #sec-wealth-multiplier .pf > [data-name="Retirement table"] { order: 2; }
+  #sec-wealth-multiplier .pf > [data-name="Source"] { order: 3; }
+  .pf > [data-name="Retirement calculator"] > div[style*="font-size: 56px"] { font-size: 44px !important; line-height: 50px !important; }
+  .pf > [data-name="Retirement calculator"] > div:last-child { padding-top: 12px; }
+  .pf > [data-name="Retirement table"] > div { position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; margin: 0 14px; }
+  .pf > [data-name="Retirement table"] > div:first-child { height: auto !important; padding: 16px 0 8px !important; }
+  .pf > [data-name="Retirement table"] > div:nth-child(2) > div { letter-spacing: 0 !important; text-transform: none !important; line-height: 15px !important; }
+  .pf [data-name="Retirement rows"] { height: 320px; margin-bottom: 12px !important; }
+  .pf [data-name="Retirement rows"] button { font-size: 14px !important; }
+  /* 3 Year Plan: two years across, the rest a swipe away inside the tile */
+  .pf > [data-name="Plan PRMR"] { justify-content: flex-start !important; }
+  .pf > [data-name="Plan note"] { text-align: left !important; line-height: 17px !important; }
+  #sec-three-year-plan .pf > [data-name="Glass card"] > div { padding: 12px 0 !important; }
+  #sec-three-year-plan .pf [data-name="Row labels"] { width: 114px !important; }
+  #sec-three-year-plan .pf :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 40px !important; }
+  #sec-three-year-plan .pf [data-name="Row labels"] > div > div { letter-spacing: 0 !important; text-transform: none !important; font-size: 13px !important; line-height: 15px !important; }
+  #sec-three-year-plan .pf [data-name="Plan year"] { width: 122px !important; letter-spacing: -.02em; }
+  #sec-three-year-plan .pf [data-name="Plan year"] select { font-size: 13px !important; white-space: nowrap !important; text-overflow: ellipsis; padding-right: 22px !important; }
+  html.pland #sec-three-year-plan .pf [data-name="Row labels"] { width: 150px !important; }
+  html.pland #sec-three-year-plan .pf [data-name="Plan year"] { width: 164px !important; }
+  #sec-three-year-plan .pf [data-name="Plan year"] :is(input, select) { height: 32px !important; min-width: 0; max-width: 100%; }
+  .pf > [data-name="Plan disclaimer"] { line-height: 17px !important; }
+  /* Path to progression: the levels down the left, the open one beside them */
+  #sec-positions .pf { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 8px; align-content: start; grid-auto-rows: auto; }
+  #sec-positions .pf > :is([data-name="Section eyebrow"], [data-name^="Headline"]) { grid-column: 1 / -1; }
+  #sec-positions .pf > [data-name="Ladder"] { display: none !important; }
+  #sec-positions .pf > div[style*="height: 56px"] { grid-column: 1; margin-top: 0 !important; min-height: 50px; }
+  #sec-positions .pf > div[style*="height: 56px"] > button { position: relative !important; height: auto !important; min-height: 50px; padding-top: 5px !important; padding-bottom: 5px !important; }
+  #sec-positions .pf > div[style*="height: 56px"] > button { gap: 6px !important; }
+  #sec-positions .pf > div[style*="height: 56px"] > button > span:first-child { width: 20px !important; }
+  #sec-positions .pf > div[style*="height: 56px"] > button > span:first-child > span { left: 2px !important; }
+  #sec-positions .pf > div[style*="height: 56px"] > button > span:last-child { min-width: 0; margin-left: 0 !important; gap: 0 !important; }
+  #sec-positions .pf > div[style*="height: 56px"] > button > span:last-child > span:first-child { letter-spacing: .02em !important; line-height: 14px; }
+  #sec-positions .pf > div[style*="height: 56px"] > button > span:last-child > span:last-child { font-size: 14.5px !important; line-height: 17px !important; white-space: normal !important; letter-spacing: -.01em !important; }
+  #sec-positions .pf > [data-name="Position detail"] { grid-column: 2; grid-row: 4 / span 20; margin-top: 14px !important; align-self: start; }
+  .pf > [data-name="Position detail"] > div { padding: 16px 14px !important; }
+  .pf > [data-name="Position detail"] > div > div:nth-child(2) { font-size: 22px !important; line-height: 26px !important; margin-top: 4px !important; white-space: normal !important; }
+  .pf > [data-name="Position detail"] > div > div:nth-child(3) { flex-wrap: wrap; }
+  .pf > [data-name="Position detail"] > div > div:nth-child(4) { flex-direction: column; gap: 0 !important; }
+  .pf > [data-name="Position detail"] > div > div:nth-child(4) > div { flex: none !important; }
+  .pf > [data-name="Position detail"] > div > div:nth-child(4) span { font-size: 14px !important; min-width: 0; }
+  .pf > [data-name="Position detail"] > div > div:last-child { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; margin-top: 12px; letter-spacing: 0 !important; text-transform: none !important; line-height: 16px; }
+  /* Pro spotlight */
+  .pf > [data-name="Tap hint"] { text-align: left !important; margin-top: 6px !important; }
+  .pf > [data-name="Rep cards"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pf > [data-name="Rep cards"] > button { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 154px !important; min-width: 0; }
+  .pf > [data-name="Rep cards"] > button > div:first-child { height: 94px !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child { padding: 8px 10px 0 !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child > div:first-child { font-size: 16px !important; line-height: 20px !important; }
+  .pf > [data-name="Rep cards"] > button > div:last-child > div:last-child { letter-spacing: .06em !important; }
+  html.pland .pf > [data-name="Rep detail"] > div { flex-direction: column; gap: 14px !important; }
+  .pf > [data-name="Rep detail"] > div { height: auto !important; padding: 18px !important; }
+  .pf > [data-name="Rep detail"] div[style*="font-size: 34px"] { font-size: 24px !important; line-height: 29px !important; }
+  .pf > [data-name="Rep detail"] div[style*="height: 180px"] { height: 190px !important; min-height: 0 !important; flex: none !important; align-items: stretch; }
+  .pf > [data-name="Rep detail"] div[style*="height: 180px"] > div { height: 187px !important; }
+  .pf > [data-name="Rep detail"] div[style*="letter-spacing: 0.12em"] { letter-spacing: .02em !important; white-space: nowrap; }
   /* section buttons (Sales rules, star, Custom flow edit/exit) larger upright; on iPhones the size of the sections button */
   html.pstack:not(.pph) .favw { scale: 1.5; }
   html.pph .favw { scale: calc(var(--isc, 1) * 38 / 36) !important; top: calc(var(--isc, 1) * 64px) !important; }
@@ -709,11 +1038,6 @@
   /* upright iPhone, Housing: the cards are re-cut narrower (two to a row), so their copy stacks up from the bottom inside the
      card: the name wraps onto a second line instead of being cut mid-word, the place shortens with an ellipsis and the
      amenity pills keep to the one row that fits (Dec 13 2026). iPads and phones held sideways keep the designed card. */
-  html.pph #sec-housing [data-name="Housing card"] { display: flex !important; flex-direction: column; justify-content: flex-end; padding: 0 16px 16px 20px; }
-  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(n+4) { position: relative !important; left: auto !important; top: auto !important; width: auto !important; flex: none; min-width: 0; }
-  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(5) { margin-top: 6px; white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(6) { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html.pph #sec-housing [data-name="Housing card"] > div:nth-child(7) { margin-top: 10px; max-height: 26px; overflow: hidden; }
   html.pph #sec-faqs button[aria-expanded] > span:first-child { font-size: 52px !important; line-height: 62px !important; }
   html.pph #sec-faqs button[aria-expanded] > span:last-child { width: 76px !important; height: 76px !important; }
   html.pph #sec-faqs button[aria-expanded] > span:last-child svg { width: 26px !important; height: 26px !important; }
@@ -722,6 +1046,11 @@
   html.pph #sec-faqs button[aria-expanded] + div > div > div { padding-right: 0 !important; }
   html.pph #sec-faqs [style*="font-size: 26px"] { font-size: 46px !important; }
   html.pph #sec-faqs [style*="font-size: 18px"] { font-size: 34px !important; line-height: 46px !important; }
+  /* (the small cards inside an opened answer: one under the other, at reading size) */
+  html:is(.pph, .pland) .board #sec-faqs button[aria-expanded] + div div[style*="gap: 14px"] { flex-direction: column; }
+  html.pph .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 19px"], [style*="font-size: 18px"]) { font-size: 38px !important; line-height: 46px !important; }
+  html.pph .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 16px"], [style*="font-size: 15px"]) { font-size: 34px !important; line-height: 46px !important; }
+  html.pph .board #sec-faqs button[aria-expanded] + div div:is([style*="font-size: 14px"], [style*="font-size: 13px"]) { font-size: 29px !important; line-height: 40px !important; }
   /* iPhone portrait: the page buttons live in a glass pill along the bottom; it shrinks while you scroll and comes back when you land */
   html.pph .layer:not([data-fn="Main.dc.html"]) .board [data-name="Glass arrow pill"], html.pph .layer:not([data-fn="Main.dc.html"]) .board .pdown { display: none !important; }
   /* iPhone upright: the page buttons sit in a frosted white bar along the bottom (Instagram style, no border); five equal
@@ -1400,15 +1729,14 @@
   html.pland .board #sec-guests [data-name="Name marquee"] { visibility: hidden; }   /* (the ghost names behind the cards) */
   html.pland .board #sec-guests div:has(> a[aria-label="Watch the guest highlight video"]) { left: 1194px !important; top: 266px !important; }   /* (the reel pill off the speaker's hand: beside the headline's second line) */
   html.pland .board .pgflow, html.pland .layer[data-fn="Main.dc.html"] .board .pdown > :is(.fx-r, [data-name="Group 6502"]) { scale: 1.3; transform-origin: 100% 50%; }
-  html.pland .board section[id^="sec-"] [data-name="Section eyebrow"] { font-size: 22px !important; line-height: 26px !important; }
+  html.pland .board section[id^="sec-"] > .pcont:not(.pf) [data-name="Section eyebrow"] { font-size: 32px !important; line-height: 26px !important; letter-spacing: .12em !important; }
   /* the welcome / Game of the Game / Snoop Dogg videos fill the screen (no bars) */
   html.pland .board .pmid > .fx-full:has(> video) { top: 0 !important; height: var(--H, 1024px) !important; }
   /* Environment: the headline fits the black half */
-  html.pland .board #sec-environment [data-name="Headline"] { scale: .8; transform-origin: 0 100%; }
   /* coming-soon sections: one centred card on dark glass */
-  html.pland .board section[id^="sec-"] [data-name="Placeholder"] { left: 433px !important; top: 330px !important; width: 600px !important; height: 300px !important; border: 1px solid transparent !important; background: rgba(8,12,11,.84) !important; }
-  html.pland .board [data-name="Placeholder"] > div:nth-child(2) { font-size: 24px !important; line-height: 28px !important; }
-  html.pland .board [data-name="Placeholder"] > div:nth-child(3) { font-size: 40px !important; line-height: 46px !important; color: rgba(255,255,255,.86) !important; }
+  html.pland .board section[id^="sec-"] > :not(.pf) > [data-name="Placeholder"] { left: 433px !important; top: 330px !important; width: 600px !important; height: 300px !important; border: 1px solid transparent !important; background: rgba(8,12,11,.84) !important; }
+  html.pland .board :not(.pf) > [data-name="Placeholder"] > div:nth-child(2) { font-size: 24px !important; line-height: 28px !important; }
+  html.pland .board :not(.pf) > [data-name="Placeholder"] > div:nth-child(3) { font-size: 40px !important; line-height: 46px !important; color: rgba(255,255,255,.86) !important; }
   /* FAQs: the list on 80% of the screen, its intro bigger */
   html.pland .board #sec-faqs > div { width: 1720px !important; margin-left: -127px !important; }
   html.pland .board #sec-faqs div[style*="width: 330px"][style*="font-size: 19px"] { width: 560px !important; font-size: 30px !important; line-height: 40px !important; }
@@ -1563,12 +1891,6 @@
   html:not(.phone) .board .pgflow::after { content: ''; position: absolute; inset: -6px -4px; }
   /* the last lists that scrolled without momentum or let the page rubber-band through them */
   .pmenu .pm-list, .fs-list, .fb-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  /* iPhone portrait awards: a two-line title left no room for a third line of description, which was sliced mid-line */
-  html.phone.port #sec-awards a[aria-label] > div[style*="-webkit-line-clamp: 3"] { -webkit-line-clamp: 2 !important; }
-  /* ...and the award names were cut with "…" at two lines: a smaller badge row makes room for the full name on up to three lines */
-  html.phone.port #sec-awards a[aria-label] > div[style*="height: 80px"] { height: 48px !important; }
-  html.phone.port #sec-awards a[aria-label] > div[style*="height: 80px"] > img { height: 48px !important; width: 96px !important; }
-  html.phone.port #sec-awards a[aria-label] > div[style*="-webkit-line-clamp: 2"] { -webkit-line-clamp: 3 !important; }
 </style>
 <script>
 // Phones: skip the live glass blur (it's what runs the Claude app out of memory, especially when zoomed in).
@@ -2164,12 +2486,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function vScroll(sc, y) { const v = vScroll0(sc, y), m = sc.__fperm; if (!m) return v; const x = m.find(q => v < q.vt + q.h) || m[m.length - 1]; return x.nt + Math.min(x.h, Math.max(0, v - x.vt)); }
   function rScroll(sc, n) { const m = sc.__fperm; if (m) { const x = m.find(q => q.h && n >= q.nt && n < q.nt + q.h) || m.find(q => n <= q.nt) || m[m.length - 1]; n = x.vt + Math.min(x.h, Math.max(0, n - x.nt)); } return rScroll0(sc, n); }
   function vScroll0(sc, y0) {
-    const y = y0 == null ? sc.scrollTop : y0; if (H === 1024 || stk) return y;
+    const y = y0 == null ? sc.scrollTop : y0; if ((H === 1024 && !plandOn()) || stk) return y;
     const m = secMap(sc); if (!m.length) return y;
     return Math.max(0, posP(m, y + H) - 1024);
   }
   function rScroll0(sc, v) {
-    if (H === 1024 || stk) return v;
+    if ((H === 1024 && !plandOn()) || stk) return v;
     const m = secMap(sc); if (!m.length) return v;
     let s = m[0]; m.forEach(x => { if (v >= x.T) s = x; });
     if (v <= s.T + 0.5) return s.R;                            // a section's start = that section at the top
@@ -2330,18 +2652,6 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     box.key = [box.L, box.R, box.T, box.B].map(Math.round).join(','); box.t = performance.now(); return (layer.__plb = box);
   }
   addEventListener('resize', () => setTimeout(() => { const L = current && current.layer; if (!L || !plandOn()) return; L._navc = null; try { navShift(L); } catch (e) {} }, 350));
-  // phone sideways: dense sections laid out again across the free width, their copy about twice as big (11px+ on screen).
-  // grid: tiles spread over the width (as designed rows, or cols to a row), each as tall as its copy needs; an opened detail
-  // panel (ov) takes the grid's place. fill: one panel stretched to the free room. font: copy bigger where it stands.
-  // Rules are html.pland only, so iPads and upright phones never see them.
-  const PRL = {
-    'sec-growth': [{ op: 'grid', t: '[data-name="Skill tile"]', ov: '[data-name="Skill detail"]', f: 1.8 }],
-    'sec-awards': [{ op: 'grid', t: '[data-name="Awards grid"] > a', f: 1.7 }],
-    'sec-matts-big-3': [{ op: 'grid', t: '[data-name="Rule card"]', f: 1.8 }],
-    'sec-housing': [{ op: 'grid', t: '[data-name="Housing card"]', f: 1.6 }],
-    'sec-positions': [{ op: 'fill', t: '[data-name="Position detail"]', f: 1.9 }],
-    'sec-freedom': [{ op: 'fill', t: '[data-name="Freedom panel"]', f: 1.6, inner: 1 }, { op: 'font', t: '[data-name="Three rules"]', f: 1.3, bg: 1 }, { op: 'font', t: '[data-name="Freedom intro"]', f: 1.4 }],
-  };
   let prlSeq = 0; const prlId = e => e.dataset.prl || (e.dataset.prl = 'r' + (++prlSeq));
   // phone sideways, a long section: its first screen ends above the bottom row. What would sit under the row (or between it
   // and the screen's bottom edge) moves down to start on the next screen, as far as the section's spare room at its end allows
@@ -2349,57 +2659,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let st = sec.__prb; if (!st) { st = sec.__prb = document.createElement('style'); document.head.appendChild(st); }
     const key = pk.key + ':' + k.toFixed(3); if (st.dataset.k === key) return; st.dataset.k = key; st.textContent = '';
     const h = +sec.dataset.h || w.offsetHeight, yb = T + (pk.B - T) / k, ye = T + (1024 - T) / k;   // (the row's top and the screen's bottom, in the content's own px)
-    const tiles = PRL[sec.id] ? [...w.querySelectorAll(PRL[sec.id].map(o => o.t).join(', '))] : [], bl = [];
-    [...w.children].forEach(c => { if (!c.offsetHeight || c.offsetWidth >= 1300) return; const ins = tiles.filter(t => c.contains(t)); if (ins.length && !ins.includes(c)) bl.push(...ins); else bl.push(c); });
+    const bl = [...w.children].filter(c => c.offsetHeight && c.offsetWidth < 1300);
     const top = e => { let y = 0, n = e; while (n && n !== w) { y += n.offsetTop; n = n.offsetParent; } return y; };
     const B = bl.map(e => { const t = top(e); return { e, t, b: t + e.offsetHeight }; }), hit = B.filter(x => x.b > yb && x.t < ye && x.t > T + 60 && x.b - x.t < yb - T); if (!hit.length) return;   // (only rows that fit a screen of their own)
     const cut = Math.min(...hit.map(x => x.t)), mv = B.filter(x => x.t >= cut), end = Math.max(...mv.map(x => x.b)), d = Math.min(ye + 24 - cut, h - 16 - end); if (d < 8) return;
     st.textContent = mv.map(x => 'html.pland #' + sec.id + ' [data-prl="' + prlId(x.e) + '"]{translate:0 ' + d.toFixed(1) + 'px !important;}').join('\n');
-  }
-  function plandRelay(sec, w, pk) {
-    const C = PRL[sec.id]; if (!C) return;
-    let st = sec.__prl; if (!st) { st = sec.__prl = document.createElement('style'); document.head.appendChild(st); }
-    if (st.dataset.k === pk.key) return; st.textContent = ''; st.dataset.k = pk.key;
-    const S = 'html.pland #' + sec.id + ' ', sel = e => S + '[data-prl="' + prlId(e) + '"]';
-    const pos = e => { let x = 0, y = 0, n = e; while (n && n !== w) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y }; };   // (design px inside the content)
-    const px = v => /px$/.test(v || '') ? parseFloat(v) : null;
-    // copy: every set size under 34px (with its line height, tracking and the space above it) up to f times; set widths of copy let go
-    const big = (root, f) => { let r = ''; [root, ...root.querySelectorAll('*')].forEach(e => { const s = e.style; if (!s) return; let d = '';
-      const fs = px(s.fontSize), g = fs ? Math.max(1, Math.min(f, 34 / fs)) : 1; if (fs) { d += 'font-size:' + (fs * g).toFixed(1) + 'px !important;'; const lh = px(s.lineHeight); if (lh) d += 'line-height:' + (lh * g).toFixed(1) + 'px !important;'; const ls = px(s.letterSpacing); if (ls) d += 'letter-spacing:' + (ls * g).toFixed(2) + 'px !important;'; }
-      const mt = px(s.marginTop); if (mt && e !== root) d += 'margin-top:' + (mt * Math.sqrt(f)).toFixed(1) + 'px !important;';
-      if (e !== root && px(s.width) && e.textContent.trim() && !e.querySelector('img, svg')) d += s.position !== 'absolute' ? 'width:auto !important;' : px(s.left) != null ? 'width:auto !important;right:' + s.left + ' !important;' : '';
-      if (d) r += sel(e) + '{' + d + '}\n'; }); return r; };
-    let rules = '';
-    C.forEach(o => {
-      const ts = [...w.querySelectorAll(o.t)].filter(e => e.offsetWidth); if (!ts.length) return;
-      // fill: the panel reaches the free room's right and bottom edges, more opaque; each of its pages scrolls inside if long
-      if (o.op === 'fill') { const e = ts[0], q = pos(e);
-        rules += sel(e) + '{width:' + (pk.R - 8 - q.x).toFixed(1) + 'px !important;height:' + (pk.B - 4 - q.y).toFixed(1) + 'px !important;background-color:rgba(14,20,18,.78) !important;}\n'
-          + sel(e) + ' > div{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}\n' + (o.inner ? sel(e) + ' > div > div{height:auto !important;min-height:100%;width:auto !important;padding-right:30px !important;}\n' : '') + big(e, o.f); return; }
-      // (bg: a dark fill behind the copy, and then no outline: never a fill and a ring on one shape. wl: the box also reaches
-      // left to the free room's edge, keeping its right edge, so its lines don't wrap every two or three words)
-      if (o.op === 'font') { ts.forEach(e => { const q = pos(e), l = pk.L + 8 - (q.x - e.offsetLeft), wd = e.offsetLeft + e.offsetWidth - l;
-        rules += big(e, o.f) + (o.bg ? sel(e) + '{height:auto !important;background:rgba(10,14,13,.8);border-color:transparent !important;}\n' : '')
-          + (o.wl && l < e.offsetLeft ? sel(e) + '{left:' + l.toFixed(1) + 'px !important;width:' + wd.toFixed(1) + 'px !important;}\n' : ''); }); return; }
-      const par = ts[0].offsetParent, pp = par === w ? { x: 0, y: 0 } : pos(par), P = ts.map(e => ({ e, x: e.offsetLeft, y: e.offsetTop, h: e.offsetHeight }));
-      // (the grid takes the whole free width; what stands above it — the heading — moves along to keep its left edge)
-      const ox = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), gx = 22, gy = 22, x0 = pk.L + 8 - pp.x, TW = pk.R - pk.L - 16, dx = x0 - ox;
-      [...w.children].forEach(c => { if (c.contains(ts[0]) || (o.ov && c.matches(o.ov)) || !c.offsetHeight || c.offsetTop + c.offsetHeight > pp.y + y0 + 4) return; rules += sel(c) + '{translate:' + dx.toFixed(1) + 'px 0 !important;}\n'; });
-      const rows = []; [...P].sort((a, b) => a.y - b.y || a.x - b.x).forEach(p => { const r = rows[rows.length - 1]; if (o.cols ? r && r.length < o.cols : r && Math.abs(r[0].y - p.y) < 60) r.push(p); else rows.push([p]); });
-      // pass 1: the new widths and bigger copy (heights free), measured; pass 2: rows stacked at those heights
-      rows.forEach(r => { r.sort((a, b) => a.x - b.x); const tw = (TW - gx * (r.length - 1)) / r.length;
-        r.forEach((p, i) => { rules += sel(p.e) + '{left:' + (x0 + i * (tw + gx)).toFixed(1) + 'px !important;width:' + tw.toFixed(1) + 'px !important;' + (o.keepH ? '' : 'height:auto !important;') + '}\n' + big(p.e, o.f); }); });
-      st.textContent = rules;
-      const k0 = w.getBoundingClientRect().height / (w.offsetHeight || 1) || 1;
-      const need = e => { const t = e.getBoundingClientRect().top; let b = 0; e.querySelectorAll('*').forEach(c => { const r = c.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom - t); }); return Math.max(e.offsetHeight, b / k0 + 24); };   // (copy set absolute inside the tile counts too)
-      let y = y0; const nr = rows.map(r => { const h = Math.max(...r.map(p => o.keepH ? p.h : Math.max(p.h * 0.6, need(p.e)))); const t = y; y += h + gy; return { r, t, h }; });
-      const GH = y - gy - y0;
-      nr.forEach(({ r, t, h }) => r.forEach(p => { rules += sel(p.e) + '{top:' + t.toFixed(1) + 'px !important;height:' + h.toFixed(1) + 'px !important;}\n'; }));
-      if (par !== w && px(par.style && par.style.width)) rules += sel(par) + '{width:' + (x0 + TW).toFixed(1) + 'px !important;height:' + (y0 + GH).toFixed(1) + 'px !important;}\n';
-      if (o.ov) w.querySelectorAll(o.ov).forEach(ov => { const q = ov.offsetParent === w ? { x: 0, y: 0 } : pos(ov.offsetParent);
-        rules += sel(ov) + '{left:' + (pp.x + x0 - q.x).toFixed(1) + 'px !important;top:' + (pp.y + y0 - q.y).toFixed(1) + 'px !important;width:' + TW.toFixed(1) + 'px !important;height:' + GH.toFixed(1) + 'px !important;overflow-y:auto;overscroll-behavior:contain;}\n' + big(ov, o.f); });
-    });
-    st.textContent = rules;
   }
   function navShift(layer) {
     const inst = layer._inst, sc = inst && inst.scroller; if (!sc || !inst.sections) return;
@@ -2408,14 +2672,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     (sc.__in || sc).querySelectorAll(':scope > section[id^="sec-"]').forEach(sec => navSec(layer, sec));
   }
   function navSec(layer, sec) {
-    const w = sec.querySelector(':scope > .pcont'); if (!w) return;   // parked sections catch up when they load
+    const w = sec.querySelector(':scope > .pcont'); if (!w || w.classList.contains('pf')) return;   // parked sections catch up when they load (iPhones: phone-size sections are already in place)
     const on = !!layer._navc;
     {
       let pk = plandOn() ? plandBox(layer) : null; const key = pk ? pk.key : 'l';
       if (on && (w.dataset.nx == null || w.dataset.nkk !== key)) {
         const pt = w.style.translate, ps = w.style.scale; w.style.translate = ''; w.style.scale = '';
-        if (pk) plandRelay(sec, w, pk);
-        const ck = (layer._fn || '') + '#' + sec.id + (pk ? ':p' + (PRL[sec.id] ? pk.key : '') : ''); if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w, !!pk));
+        const ck = (layer._fn || '') + '#' + sec.id + (pk ? ':p' : ''); if (!spanCache.has(ck)) spanCache.set(ck, contentSpan(w, !!pk));
         const sp = spanCache.get(ck); let nx = 0, ny = 0, k = 1, ox = 733, oy = 512;
         // phone sideways: the content is drawn as big as the room between the header row, the bottom row and the section dots
         // allows (smaller if it would reach them), centred in that room; long sections keep their size and are only centred
@@ -2548,29 +2811,13 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     'sec-job-description': ph => ({ sel: '[data-name="Card"]', cols: 2 }),
     'sec-growth': ph => ({ lo: 1, hi: 8, fit: true, sel: '[data-name="Skill tile"]', cols: ph ? 2 : 3, span: ph ? null : { 0: 2 }, k: ph ? 0.6 : 0 }),
     'sec-matts-big-3': ph => ph ? { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 }, k: 0.5 } : { lo: 1, hi: 8, sel: '[data-name="Rule card"]', cols: 2, span: { 2: 2 } },
-    'sec-nrg': ph => ph ? { sel: '[data-name="NRG stock card"], [data-name="NRG fact"]', cols: 1 } : null,
     'sec-housing': ph => ({ sel: '[data-name="Housing card"]', cols: ph ? 2 : 3, fit: true }),   // (iPads upright: the two rows of three, as sideways)
-    // (phones: each package is two lines inside its tile, name and price over the equipment; the tiles fill the free height)
-    'sec-package-costs': ph => ph ? { sel: '[data-name="Package rows"] > div', cols: 1, k: 0.42, lo: 1.75, hi: 3 } : null,
   };
   // iPhone upright "fill the screen": the tile(s) take all the height left under the title (kw = width the content is laid
   // out at; vs = rows inside the tile spread out over the extra height; rev = tiles in reverse order)
   const FILL = { lo: 1, hi: 8 };
   Object.assign(PGRID, {
-    'sec-us-annual-salaries': ph => ph ? { ...FILL, sel: '[data-name="Income chart"]', kw: 620, usq: true } : null,
-    'sec-career-comparison': ph => ph ? { ...FILL, sel: '[data-name="Career chart"]', kw: 680 } : null,
-    'sec-summer-jobs': ph => ph ? { ...FILL, sel: '[data-name="Summer chart"]', vs: true } : null,
-    'sec-hourly-comparison': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', vs: true, kw: 470 } : null,
-    'sec-rookie-scenarios': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
-    'sec-preseason-projections': ph => ph ? { ...FILL, sel: '[data-name="Glass card"], [data-name="Blitz card"], [data-name="Home market card"]', cols: 2, span: { 0: 2 }, k: 0.56 } : null,
-    'sec-averages': ph => ph ? { ...FILL, sel: '[data-name="Average cards"] > *' } : null,
-    'sec-actual-earnings': ph => ph ? { ...FILL, sel: '[data-name="Earnings card"]', cols: 1, k: 0.6 } : null,
-    'sec-six-streams': ph => ph ? { ...FILL, gp: 40, sel: '[data-name="Stream detail"], [style*="width: 420px; height: 94px"]', cols: 1, k: 0.62, vs: true, small: { sel: '[style*="width: 420px; height: 94px"]', f: 0.62 } } : null,
-    'sec-pay-scales': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
-    'sec-override-calculator': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', cols: 1, k: 0.6 } : null,
-    'sec-three-year-plan': ph => ph ? { ...FILL, sel: '[data-name="Glass card"]', kw: 700 } : null,
     'sec-pro-highlights': ph => ({ ...FILL, sel: '[data-name="Rep detail"]', kw: ph ? 560 : 820 }),
-    'sec-wealth-multiplier': ph => ph ? { ...FILL, sel: '[data-name="Retirement table"], [data-name="Retirement calculator"]', cols: 1, k: 0.6 } : null,
   });
   // phones: these stay one screen (the body is fitted, not allowed to run on)
   const PFIT = { 'sec-sales-tools': 1, 'sec-travel': 1 };
@@ -2738,15 +2985,6 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
         y += g.h * fitB; return; }
       const X = g.full || g.bleed ? 0 : !PHONE ? PADX : g.lab || g.pic ? (1466 - CW * fitB) / 2 : PADX;   // (body lines up with the title)   // (iPads: body lines up with the title)
       g.its.forEach(o => put(o.it, g.full ? o.it.x : X + o.rx * k, y + o.ry * k, k)); y += g.h * k; });
-    // iPhones, Path to progression: the levels run down the left, the info tile fills the rest of the screen beside them
-    if (PHONE && sec.id === 'sec-positions') { const all = S.rows.flatMap(r => r.cols.flatMap(c => c.items)), tile = all.find(i => i.el && i.el.matches('[data-name="Position detail"]')),
-        lad = all.find(i => i.el && i.el.matches('[data-name="Ladder"]')), lv = all.filter(i => i !== tile && i !== lad && i.y > 340 && i.h < 90 && i.x < 600);
-      if (tile && lv.length) { const y0 = minTop, yB = Math.min(hr, HP) - BOT, aH = yB - y0, WL = CW * 0.34, kL = Math.min(WL / 232, 2.7), ly0 = Math.min(...lv.map(i => i.y)), ly1 = Math.max(...lv.map(i => i.y)),
-          fy = (aH - 56 * kL) / Math.max(1, ly1 - ly0), R = (it, x, y, k, extra) => { if (!it.el.dataset.pst) return; rules += 'html.pstack [data-pst="' + it.id + '"]{transform-origin:0 0 !important;translate:' + (x - it.x).toFixed(1) + 'px ' + (y - it.y).toFixed(1) + 'px !important;scale:' + k.toFixed(4) + ' !important;' + (extra || '') + '}\n'; };
-        lv.forEach(i => R(i, PADX, y0 + (i.y - ly0) * fy, kL));
-        if (lad) R(lad, PADX + (lad.x - 380) * kL, y0 + (lad.y - ly0) * fy, kL, 'height:' + (lad.h * fy / kL).toFixed(1) + 'px !important;');
-        tile.el.querySelectorAll(':scope > div').forEach(d => { d.dataset.vscroll = '1'; d.dataset.vchain = '1'; });   // (the info scrolls inside its tile)
-        const xT = PADX + CW * 0.375 + 14, WT = 1466 - PADX - xT, kT = 2.45 * 0.268 / scale; R(tile, xT, y0, kT, 'width:' + (WT / kT).toFixed(1) + 'px !important;height:' + (aH / kT).toFixed(1) + 'px !important;'); } }
     if (S.kitOT) { const kit = Object.values(S.rows).flatMap(r => r.cols.flatMap(c => c.items)).find(i => i.el && i.el.matches('[data-name="Kit copy"]')), pl = kit && PL[kit.id];
       if (pl) { const y0 = pl.ny + (S.kitOT - 400 + 10) * pl.k, y1 = pl.ny + (S.kitOT - 16) * pl.k, s = PHONE ? (y1 - y0) / 1200 : (y1 - y0) / 1174 * 1.7;   // (iPads: large, and running off the right edge)
         // (upright iPhones: the whole collage fits between the chips and the app list, its right edge on the page margin; its pictures about 1200 tall, 565 of them right of the origin)
@@ -2758,7 +2996,48 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     return fin(hr);
   }
   // portrait v2 section height
+  // ---- iPhones: sections laid out at real phone size (.pcont.pf, see the CSS) ----
+  // The section's content is one column as wide as the phone, measured once per width; the section is as tall as it needs, one
+  // screen at least. Upright and sideways use the same rules. Everything here is in screen px; only __hr is in design px.
+  const PFLOW = new Set('awards nrg marketing products package-costs sales-tools vs-pest-control vs-solar vs-life-insurance job-description matts-big-3 growth environment travel housing schedule freedom swag competitions amenities us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages actual-earnings six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions pro-highlights'.split(' ').map(x => 'sec-' + x));
+  const flowOn = sec => PHONE && PFLOW.has(sec.id) && (pphOn() || plandOn());
+  function flowBox() {
+    const sab = fit.sab || 0, vw = FW * scale, vh = H * scale;
+    if (plandOn()) { const l = (fit.sal || 0) + 56; return { L: l, W: Math.round(vw - l - (fit.sar || 0) - 8), H: Math.round(vh), T: 74, B: 58 }; }   // (right of the section dots, under the header, above the bottom row)
+    return { L: 0, W: Math.round(vw), H: Math.round(vh), T: Math.round(EDT * scale) + 120, B: Math.round(Math.max(8, 4 + 0.42 * sab)) + 76 };
+  }
+  const flowRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { const L = es.map(e => e.target.parentElement); requestAnimationFrame(() => L.forEach(sec => { if (sec && sec.__pfb && !sec.__vout && sec.isConnected && flowOn(sec)) flowSize(sec, true); })); }) : null;
+  // the content's own height at this width (an unloaded section's content is put back for a moment, then put away again)
+  function flowMeasure(sec, b) {
+    const fr = sec.__vout && sec.__frag; if (fr) sec.appendChild(fr);
+    const w = sec.querySelector(':scope > .pcont'); let h = 0;
+    if (w) { flowDress(w, b); w.style.setProperty('--pfH', '0px'); const q = w.getBoundingClientRect(); if (q.width) h = q.height / q.width * b.W; w.style.setProperty('--pfH', b.H + 'px'); }
+    if (fr) { const f2 = document.createDocumentFragment(); while (sec.firstChild) f2.appendChild(sec.firstChild); sec.__frag = f2; }
+    return h;
+  }
+  function flowDress(w, b) {
+    w.classList.add('pf'); w.style.setProperty('--pfu', b.W - 32); const V = { '--pfL': b.L, '--pfW': b.W, '--pfH': b.H, '--pfT': b.T, '--pfB': b.B };
+    Object.keys(V).forEach(k => { if (w.style.getPropertyValue(k) !== V[k] + 'px') w.style.setProperty(k, V[k] + 'px'); });
+  }
+  function flowSize(sec, again) {
+    const b = flowBox(), key = [b.W, b.T, b.B].join(':'), l = sec.closest('.layer'), sc = scrollerOf(l);
+    if (sec.__h0 == null) sec.__h0 = sec.style.height;
+    if (!sec.__pfb || sec.__pfb.key !== key || again) { const h = flowMeasure(sec, b); if (!h) return; sec.__pfb = { key, h }; }
+    else if (!sec.__vout) { const w = sec.querySelector(':scope > .pcont'); if (w) flowDress(w, b); }
+    const hr = Math.max(H, Math.ceil(sec.__pfb.h / scale));
+    if (sec.__hr === hr && sec.style.height === hr + 'px') return;
+    const live = again && sc && sec.isConnected && sec.__hr, d = hr - (sec.__hr || hr), top = live ? sec.offsetTop : 0, y = live ? sc.scrollTop : 0, tgt = live ? sc.__springTgt : null;
+    sec.__hr = hr; sec.style.height = hr + 'px'; if (sc) sc.__map = null;
+    // (a section above the one on screen changed height: what is on screen, or where a gliding jump is headed, stays put)
+    if (live) { if (top + hr - d <= y + 2) sc.scrollTop = y + d; if (tgt != null && sc.__retarget && top < tgt - 2) sc.__retarget(tgt + d); if (l._vupdate) l._vupdate(true); }
+  }
+  function flowOff(sec) {
+    if (!sec.__pfb) return; sec.__pfb = null; const w = (sec.__vout && sec.__frag ? sec.__frag : sec).querySelector('.pcont'); if (!w) return;
+    if (flowRO) flowRO.unobserve(w); w.classList.remove('pf'); ['--pfu', '--pfL', '--pfW', '--pfH', '--pfT', '--pfB'].forEach(k => w.style.removeProperty(k));
+  }
   function applyHr(sec) {
+    if (flowOn(sec)) { flowSize(sec); return; }
+    flowOff(sec);
     const on = pstackOn() && sec.__stk && !sec.__stk.skip, sc = sec.parentElement;
     if (!on) { if (sec.__hr) { sec.style.height = sec.__h0; sec.__hr = 0; if (sc) sc.__map = null; } return; }
     const res = placeStack(sec); if (!res) return;
@@ -2772,6 +3051,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if ((pstackOn() || PHONE) && !sec.__pf && sec.querySelector('[data-name^="Background"]')) { sec.__pf = 1; sec.querySelectorAll('[data-name^="Background"]').forEach(bg => { [...bg.children].forEach(c => { if (c.querySelector(':scope > img.pbgw, :scope > img.pbgimg')) c.dataset.pb = '1'; else if (!c.querySelector('img, video') && /^linear-gradient/.test(getComputedStyle(c).backgroundImage)) c.dataset.pf = 'g'; }); bg.querySelectorAll('*').forEach(el => {
         const g = getComputedStyle(el); if (el.tagName === 'DIV' && /linear-gradient/.test(g.backgroundImage) && !el.querySelector('img') && !el.dataset.name) el.dataset.pf = 'g';
         else if (/gradient/.test(g.webkitMaskImage || g.maskImage || '') && (el.tagName === 'IMG' || el.querySelector('img'))) el.dataset.pf = 'm'; }); }); }
+    if (flowOn(sec)) { wrap.style.transform = wrap.style.top = wrap.style.translate = wrap.style.scale = ''; flowSize(sec); if (flowRO) flowRO.observe(wrap); return; }
     if (pstackOn()) { stackSection(sec); applyHr(sec); if (sec.__hr) { wrap.style.top = '0px'; wrap.style.transformOrigin = '0 0'; wrap.style.transform = 'translate(0px,' + sec.__pty.toFixed(1) + 'px)'; return; } }
     const h = +sec.dataset.h || 1024;
     if (H === 1024 || !upright || stk) { wrap.style.transform = ''; wrap.style.top = ''; return; }   // landscape fill: no rescaling, just centred
@@ -2982,11 +3262,12 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     if (done) layer.__eh = true;
   }
   function sectionTop(fn, i) { if (FLOW && flowTops[fn]) return flowTops[fn][i] || 0; if (!FLOW && phTops[fn]) return phTops[fn][i] || 0; const s = P.boards[fn].sections[i]; return s ? s.top : 0; }
+  // (iPhones: a landed page can rest a screen pixel short of its section's edge, which is several design pixels: it is in that section)
   function currentAid() {
     if (!current) return null;
     const secs = P.boards[current.board].sections, sc = scrollerOf(current.layer);
     const keep = (FLOW || STD) && current.layer && current.layer._keep, ft = keep && (FLOW ? flowTops : phTops)[current.board];
-    const y = sc ? vScroll(sc) + 1 : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
+    const y = sc ? vScroll(sc) + (PHONE ? Math.max(1, 3 / scale) : 1) : 0; let a = ft ? (secs.find(s => keep.has(s.sid)) || secs[0]) : secs[0];
     secs.forEach((s, k) => { if (ft ? (keep.has(s.sid) && y >= ft[k] && ft[k] >= (ft[secs.indexOf(a)] || 0)) : y >= s.top) a = s; });
     return a.aid;
   }
@@ -3077,7 +3358,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       // the new page is built, scrolled and laid out unseen; it is shown once it has settled (see settle)
       layer.classList.add('fr-prep', 'rv-now');
       frame.appendChild(layer);
-      if (pstackOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => { stackParked(x); applyHr(x); });
+      if (pstackOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!flowOn(x)) stackParked(x); applyHr(x); });
+      else if (plandOn()) layer.querySelectorAll('section[id^="sec-"]').forEach(x => applyHr(x));
       if (overlay) frame.appendChild(overlay.layer);
       const sc = scrollerOf(layer);
       if (sc) { sc.style.scrollBehavior = 'auto'; sc.scrollTop = restore ? (restore.v != null ? rScroll(sc, restore.v) : restore.top) : rScroll(sc, sectionTop(t.board, t.section)); requestAnimationFrame(() => { sc.style.scrollBehavior = ''; }); }
@@ -3086,7 +3368,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       layer.querySelectorAll('img[data-ppl]').forEach(im => { try { fitPpl(im); } catch (e) {} });   // (photos cropped around their people before they load, not when they do)
       navFor(layer);
       try { hdrRoom(layer); } catch (e) {} try { homeRight(layer); } catch (e) {} try { fitNavTrack(layer); } catch (e) {} try { alignFlowRow(layer); } catch (e) {}   // (laid out before it shows, not after it lands)
-      if (sc && H !== 1024) sc.dispatchEvent(new Event('scroll'));   // portrait: sync the board with the mapped position
+      if (sc && (H !== 1024 || plandOn())) sc.dispatchEvent(new Event('scroll'));   // portrait: sync the board with the mapped position
       current = { board: t.board, layer };
       try { phdrSync(); } catch (e) {}
       { const AC = { 'Main.dc.html': '5,229,175' };   /* every page green */ document.documentElement.style.setProperty('--acr', AC[t.board] || '5,229,175'); }
@@ -5655,6 +5937,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // and again, a few times a second, for ever)
     const tol = () => Math.max(1, 2.5 / (scale || 1));
     const zoneAt = y => { if (phHold || onPh(y)) return null; build(); const t = tol(); for (const z of Z) if (y > z[0] + t && y < z[1] - t) return z; return null; };
+    let from = null;   // where the page was when the finger went down
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
     let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0, wheelDir = 1; let lastZ = null, relT = 0;
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
@@ -5684,6 +5967,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const decide = (y, v) => {
       const z = zoneAt(y); if (!z) return null;
       const [a, b] = z, L = Math.min(b - a, z[2] || (b - a));   // (a quarter of one screen, even when the gap skips placeholder sections)
+      // iPhones: sections are taller than the screen, so a flick that starts inside one stops at its edge (nothing below the fold is
+      // skipped unseen); the next flick, from the edge, changes sections
+      if (PHONE && from != null && Math.abs(v) > 0.4) { const near = 0.1 * H, at = sc.scrollTop;
+        if (v > 0 && from < a - near && at - a < 0.25 * L) return a;
+        if (v < 0 && from > b + near && b - at < 0.25 * L) return b; }
       // a quick flick changes sections, or dragging about a quarter of the way; anything less springs back
       if (Math.abs(v) > 0.4) return v > 0 ? b : a;
       // (a mouse wheel on a computer: one or two notches are enough, not a quarter screen, and the wheel's own direction counts:
@@ -5741,8 +6029,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
-    sc.addEventListener('wheel', e => { phHold = false; if (springing) stopSpring(); if (!e.ctrlKey && e.deltaY && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { wheelT = performance.now(); wheelDir = Math.sign(e.deltaY); } }, { passive: true });
-    sc.addEventListener('touchstart', () => { phHold = false; landed = null; }, { passive: true });
+    sc.addEventListener('wheel', e => { phHold = false; from = null; if (springing) stopSpring(); if (!e.ctrlKey && e.deltaY && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { wheelT = performance.now(); wheelDir = Math.sign(e.deltaY); } }, { passive: true });
+    sc.addEventListener('touchstart', () => { phHold = false; landed = null; from = sc.scrollTop; }, { passive: true, capture: true });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
     let od = null;
@@ -5751,7 +6039,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const p = e.touches[0]; od = { x: p.clientX, y: p.clientY, on: false }; }, { passive: true });
     layer.addEventListener('touchmove', e => { const p = e.touches[0]; if (!od || !p) return; const dy = p.clientY - od.y, dx = p.clientX - od.x;
       if (!od.on) { if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (Math.abs(dx) > Math.abs(dy) || sc.__scrub || layer.__gone) { od = null; return; }
-        od.on = true; phHold = false; landed = null; touching = true; stopSpring(); clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() }; od.top = sc.scrollTop; od.y = p.clientY; }
+        od.on = true; phHold = false; landed = null; from = sc.scrollTop; touching = true; stopSpring(); clearTimeout(idleT); vel = 0; last = { y: sc.scrollTop, t: performance.now() }; od.top = sc.scrollTop; od.y = p.clientY; }
       e.preventDefault(); sc.scrollTop = od.top - (p.clientY - od.y); }, { passive: false });
     const oEnd = () => { const o = od; od = null; if (o && o.on) release(); };
     layer.addEventListener('touchend', oEnd, { passive: true }); layer.addEventListener('touchcancel', oEnd, { passive: true });
