@@ -3450,11 +3450,15 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
     return None if m == 'no button, no line' else 'with the Dashboard switched off: ' + m
 
 
+# Playwright's own words for a browser page that died (whole message: an error thrown by the app never reads like this)
+DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
     if a.root: sweep.ROOT = Path(a.root).resolve()
-    srv = sweep.serve(); fails = []; n = 0
+    srv = sweep.serve(); fails = []; again = []; n = 0
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         for name, sizes, f in GUARDS:
@@ -3463,18 +3467,29 @@ def main():
                 # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
                 # a fresh browser every 40 checks; every check still runs exactly as before
                 if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
-                w, h, phone = SIZES[s]
-                if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
-                else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
-                page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
-                try: msg = f(page)
-                except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]
+                w, h, phone = SIZES[s]; n += 1
+                # The test browser itself sometimes dies (a WebKit fault in its style matching, Dec 23 2026: 22 crash reports, all at the
+                # same spot, on the live version too). Only then does the check start over, once, in a fresh browser, and the results say
+                # so. A second crash fails, and anything a check finds wrong (or a timeout, or a script error) fails at once
+                for go in (1, 2):
+                    if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+                    else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                    dead = []; ctx.on('page', lambda p, d=dead: p.on('crash', lambda *_: d.append(1))); died = False
+                    try: page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); msg = f(page)
+                    except Exception as e:
+                        why = str(e).split('\n')[0]; msg = 'guard crashed: ' + why
+                        died = bool(dead or DIED.match(why) or not b.is_connected())
+                    if not died: ctx.close(); break
+                    try: b.close()
+                    except Exception: pass
+                    b = pw.webkit.launch()
+                    if go == 1: again.append(f'{name} [{s}]'); print(f'RESTART {name} [{s}]: the test browser crashed ({why}); starting this check over once in a fresh browser')
+                    else: msg = 'the test browser crashed twice: ' + why
                 print(('FAIL ' if msg else 'ok   ') + f'{name} [{s}]' + (f': {msg}' if msg else ''))
                 if msg: fails.append(f'{name} [{s}]: {msg}')
-                ctx.close()
         b.close()
     srv.shutdown()
-    print(f'{n} checks, {len(fails)} failed')
+    print(f'{n} checks, {len(fails)} failed' + (f', {len(again)} started over after a test browser crash: ' + ', '.join(again) if again else ''))
     sys.exit(1 if fails else 0)
 
 
