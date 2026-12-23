@@ -3335,9 +3335,9 @@ def recruit_phone_text_is_readable_without_zooming(page):
     bad = []; seen = 0
     for sec in ' '.join(PAGES.values()).split():
         page.evaluate("h => { location.hash = '#' + h; }", LINK.get(sec, sec)); r = None
-        for _ in range(30):   # (until the section is there with its words, and two looks agree)
+        for _ in range(30):   # (until the section is there with its words, and two looks agree; a bar still growing holds its number off its edge, so a problem counts only if it is still there after 6 s)
             page.wait_for_timeout(200); last = r; r = page.evaluate(CHK, 'sec-' + sec)
-            if r and r[0] > 2 and r == last and page.evaluate("() => FR.snapshot().nav") == 'idle': break
+            if r and r[0] > 2 and not r[1] and r == last and page.evaluate("() => FR.snapshot().nav") == 'idle': break
         if not r or not r[0]: bad.append(sec + ' did not open'); continue
         seen += 1
         if r[1]: bad.append(f'{sec}: {r[1]} texts, {", ".join(r[2])}')
@@ -3382,6 +3382,29 @@ def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
       if (r1.top > -20) return 'the flick sprang back to the top';
       await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();
       return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""")
+
+
+@guard('iphone')
+def recruit_phone_straight_jump_never_lands_on_an_empty_section(page):
+    """2026-12-23: on an iPhone, sections take their own height as they load. The page kept the old places of the sections below, so
+    a jump without the glide loaded the wrong section and left the one on screen empty (only its photo). Found in review before it
+    went live. A straight jump to any section must show that section's words."""
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');
+      s.textContent = '*{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}'; document.head.appendChild(s); });""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
+    bad = []
+    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'swag': 'swag', 'campus': 'amenities'})):
+        page.evaluate("h => { location.hash = '#' + h; }", start); page.wait_for_timeout(3000)
+        page.wait_for_function("() => FR.snapshot().nav === 'idle'"); page.wait_for_timeout(500)   # (a busy machine changes page slowly)
+        for h, sec in links.items():
+            page.evaluate("h => { location.hash = '#' + h; }", h); r = None
+            for _ in range(40):   # (until two looks 400 ms apart agree near its top: a busy machine glides slowly)
+                page.wait_for_timeout(400); last = r
+                r = page.evaluate("i => { const s = document.getElementById(i); return s ? [Math.round(s.getBoundingClientRect().top), s.textContent.trim().length] : null; }", 'sec-' + sec)
+                if r and r == last and abs(r[0]) <= 5: break
+            if not r or abs(r[0]) > 5: bad.append(f'{h} did not land ({r and r[0]}px)')
+            elif r[1] < 20: bad.append(f'{h} came up empty')
+    return '; '.join(bad) or None
 
 
 def main():

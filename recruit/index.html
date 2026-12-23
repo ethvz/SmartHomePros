@@ -5647,7 +5647,8 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
       const mo = new MutationObserver(() => { if (/opacity:\s*1/.test(d.getAttribute('style') || '')) { restoreImgs(d); mo.disconnect(); } });
       mo.observe(d, { attributes: true, attributeFilter: ['style'] }); (layer._off = layer._off || []).push(() => mo.disconnect());
     });
-    const VH = 1024; let tops = null;
+    const VH = 1024; let tops = null, all = 0;
+    const allH = () => PHONE ? (sc.__in || sc).offsetHeight : 0;   // (iPhones: the height of all the sections together)
     // positions follow the sections as they sit on screen: a custom flow can drop sections and put the rest in your own order
     // (measuring in the page's original order loaded the wrong sections and made reordered ones blink in and out)
     const measure = () => { let t = 0; const r = new Map();
@@ -5673,7 +5674,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     };
     let raf = 0, lastY = sc.scrollTop, lastT = performance.now(), idleT = 0;
     const update = () => {
-      raf = 0; if (layer.__gone) return; if (!tops) measure();
+      raf = 0; if (layer.__gone) return; { const h = allH(); if (!tops || h !== all) { measure(); all = h; } }   // (iPhones: a section that changed height moved the ones below it; with the old places a straight jump loaded the wrong section and the one on screen stayed blank)
       // a fast fling: only keep what is actually on screen and let go of the rest; the look-ahead loads once scrolling slows
       // (building and tearing down sections mid-fling is what ran Safari out of memory)
       const now = performance.now(), yy = sc.scrollTop, vel = Math.abs(yy - lastY) / Math.max(1, now - lastT); lastY = yy; lastT = now;
