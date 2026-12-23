@@ -7705,6 +7705,9 @@ html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
 html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
 html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
 html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-moves>h2{top:82px!important}   /* the page label sat on these two titles' capitals (nightly design sweep 2026-12-23) */
+html.ipp #stage:not(.phl) #p-moves>h2{top:max(88px,calc(var(--isT) - 8px))!important}
+html:not(.pp) #stage:not(.phl) #p-videos .vl2-h h2{margin-top:24px!important}
 html:not(.pp):not(.ipp) #p-whatsnew>h2{margin-top:8px!important}   /* a little air under the page label */
 html:not(.pp):not(.ipp) #p-videos .vl2-h h2,html:not(.pp):not(.ipp) #p-playback .pbx>h2,html:not(.pp):not(.ipp) #p-psa .psa-side>h2.t2{margin-left:4px!important}
 html:not(.pp):not(.ipp) #p-reviews .tx h2{margin-left:-9px!important}
@@ -8087,7 +8090,7 @@ html.pp :is(#prScroll,#hbScroll,#thScroll,#ocScroll,#dbScroll) .xw-p img{top:34%
 </style>
 <style id="duoFix">
 /* opened Duo: the sidebar button sat on the first letters of the page label */
-html.shp-duo-in.shpn-hasrail #stage:not(.phl) #gTitle{left:126px!important}
+html.shp-duo-in.shpn-hasrail:not(.shpn-railon) #stage:not(.phl) #gTitle{left:126px!important}   /* (only with the side bar hidden: with it open the button is on the bar, and the label starts on the headline's left edge; nightly design sweep 2026-12-23) */
 /* opened Duo, upright: the show / Back row stays under the status band, as in every other app and on iPads (Dec 11 2026: moved up into
    the band, the show button could not be tapped there and the side bar never opened; iOS keeps taps in the status bar for itself) */
 /* ...so with the side bar hidden the product pages (and Monitoring), which are not stepped down, keep their headlines below that row: their
