@@ -833,7 +833,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph .layer.pnav-open .board nav { translate: var(--nvx, 0px) var(--nvy, 0px); scale: var(--nvs, 1); transform-origin: 0 0 !important; }   /* (--nvs: navFitBox, as big as the screen has room for) */
   /* the names at a size you can read without zooming: 13px on screen on short phones, up to 15.5px on tall ones (they came out at 8.6) */
   html.pph .board nav a[href^="#sec-"] > span:last-child { font-size: 24px !important; line-height: 30px !important; max-width: none !important; }
-  html.pph .layer.pnav-open .board nav::before { left: calc(-1 * var(--nvl, 14px)); top: calc(-1 * var(--nvt, 26px)); }   /* (opens below its button) */
+  html.pph .layer.pnav-open .board nav::before { left: calc(-1 * var(--nvl, 14px)); top: calc(-1 * var(--nvt, 26px)); background: rgba(8,10,9,.97); }   /* (opens below its button; near solid, so the headline behind doesn't show through the names) */
   html.pstack:not(.pph) .layer.pnav-open .board nav { z-index: 40; }
   html.pstack:not(.pph) .layer.pnav-open.at-title .board nav::before { display: none; }   /* (iPad upright, on a page's title screen: the menu sits on the photo without its box) */
   html.pstack .layer.pnav-open .board :has(> nav) { z-index: 500 !important; }   /* (the open menu sits above every section's content) */
