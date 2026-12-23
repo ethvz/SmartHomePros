@@ -367,7 +367,11 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
   with me as (select public.my_role() as role, public.my_division() as div, (now() at time zone 'America/Denver')::date as today),
   v as (select u.* from public.usage_daily u join public.profiles p on p.id = u.user_id, me
         where me.role is not null and u.user_id in (select public.shp_seen_ids())),
-  r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)))
+  r as (select v.* from v, me where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365))),
+  -- sessions and time per app for everyone in one pass each. Never look these up per person inside 'users': that reread the whole
+  -- log for every person and passed the 8 second limit on 2026-12-23 (444 people), so Admin showed no times at all.
+  se as (select v.user_id, sum(v.n) as n from v, me where v.kind = 'sess' and v.day > me.today - 30 group by v.user_id),
+  ap as (select t.user_id, jsonb_object_agg(t.app, t.ms) as apps from (select user_id, app, sum(ms) as ms from v where kind = 'time' group by user_id, app) t group by t.user_id)
   select jsonb_build_object(
     'users', (select coalesce(jsonb_agg(x), '[]') from (select v.user_id as u,
         sum(v.ms) filter (where v.day = me.today) as today,
@@ -377,10 +381,11 @@ create or replace function public.shp_insights(p_days int default 7) returns jso
         count(distinct v.day) filter (where v.day > me.today - greatest(1, least(coalesce(p_days, 7), 365)) and v.ms > 0) as rdays,
         min(v.day) as first,
         count(distinct v.day) filter (where v.day > me.today - 30) as days30,
-        (select coalesce(sum(s.n), 0) from v s where s.user_id = v.user_id and s.kind = 'sess' and s.day > me.today - 30) as sess30,
-        (select jsonb_object_agg(a.app, a.ms) from (select app, sum(ms) ms from v t where t.user_id = v.user_id and t.kind = 'time' group by app) a) as apps,
+        coalesce(max(se.n), 0) as sess30,
+        ap.apps as apps,
         max(v.day) as last
-      from v, me where v.kind = 'time' group by v.user_id, me.today) x),
+      from v cross join me left join se on se.user_id = v.user_id left join ap on ap.user_id = v.user_id
+      where v.kind = 'time' group by v.user_id, me.today, ap.apps) x),
     'apps', (select coalesce(jsonb_agg(x), '[]') from (select app as a, sum(ms) filter (where kind = 'time') as ms, sum(n) filter (where kind = 'open') as opens,
         count(distinct user_id) filter (where kind = 'time') as users from r group by app) x),
     'secs', (select coalesce(jsonb_agg(x), '[]') from (select app as a, k, sum(n) as n, sum(ms) as ms, count(distinct user_id) as users
