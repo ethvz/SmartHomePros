@@ -3307,6 +3307,14 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('ipad')
+def recruit_blitz_card_holds_its_words(page):
+    """Fast Recruit Preseason projections: the Preseason blitzes copy ran onto the card's bottom edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#preseason-projections', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const s = document.querySelector('#sec-preseason-projections'), a = s.querySelector('[data-name="Blitz card"]'), b = s.querySelector('[data-name="Home market card"]');
+      for (const c of [a, b]) { const r = c.getBoundingClientRect(), t = c.firstElementChild.lastElementChild.getBoundingClientRect(); if (r.bottom - t.bottom < 10) return c.dataset.name + ': the words end ' + (r.bottom - t.bottom).toFixed(1) + 'px from the edge'; }
+      return b.getBoundingClientRect().top - a.getBoundingClientRect().bottom < 6 ? 'the two cards touch' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
