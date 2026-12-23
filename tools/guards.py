@@ -3349,7 +3349,8 @@ def recruit_phone_text_is_readable_without_zooming(page):
 def recruit_phone_section_jumps_land_on_their_section(page):
     """2026-12-22: on an iPhone the page rests a pixel short of a section's top, so a jump to the section just above (Averages to
     Preseason projections) thought it was already there and did nothing; and a section that changed height during a glide left
-    the jump part-way into the next one. Every jump, up or down, must end with its section at the top of the screen."""
+    the jump part-way into the next one. Every jump, up or down, must end with its section at the top of the screen.
+    (Both came up while the phone-size sections were being built and never went live.)"""
     page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
     bad = []
     for h, sec in [('averages', 'averages'), ('preseason-projections', 'preseason-projections'), ('rookie-scenarios', 'rookie-scenarios'), ('3-year-plan', 'three-year-plan'),
@@ -3376,7 +3377,7 @@ def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
       const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: 195, clientY: y }]; s.dispatchEvent(e); };
       const flick = async px => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
       const r0 = s.getBoundingClientRect(); if (Math.abs(r0.top) > 4) return 'did not open on Keys (' + Math.round(r0.top) + ')';
-      const H = r0.height - innerHeight; if (H < 120) return null; await flick(H * 0.6);
+      const H = r0.height - innerHeight; if (H < 120) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(H * 0.6);
       const r1 = s.getBoundingClientRect(); if (r1.bottom < innerHeight - 6) return 'one flick skipped the end of the section (its bottom ended ' + Math.round(innerHeight - r1.bottom) + 'px up the screen)';
       if (r1.top > -20) return 'the flick sprang back to the top';
       await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();

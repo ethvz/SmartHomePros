@@ -674,6 +674,7 @@
   #sec-products .pf .frpt:is([data-pk="dbcp"], [data-pk="icp"]) { grid-row: span 2; order: 2; }
   #sec-products .pf .frpt[data-pk="shp2"] { order: 2; }
   #sec-products .pf .frpt .ph { display: block; }
+  #sec-products .pf .frpt[data-pk="ocp"] .pl { top: 7%; bottom: auto; translate: none; }   /* (its bigger name ran over the camera's light mount: the room is above it) */
   #sec-products .pf .frpt:not([data-pk="ocp"], [data-pk="ocspot"], [data-pk="shp2"], [data-pk="dbcp"], [data-pk="icp"]) img.cp { top: 34%; height: 46%; }
   #sec-products .pf .frpt .pl { font-size: 12.5px; line-height: 14px; left: 2px; right: 2px; bottom: 8px; translate: none !important; color: rgba(255,255,255,.8); }
   /* Package costs: name and price over the equipment */
@@ -775,7 +776,7 @@
   .pf > [data-name="Housing card"] > div:nth-child(4) { font-size: 12px !important; letter-spacing: .04em !important; line-height: 15px; }
   .pf > [data-name="Housing card"] > div:nth-child(5) { margin-top: 3px; font-size: 18px !important; line-height: 21px !important; white-space: normal !important; }
   .pf > [data-name="Housing card"] > div:nth-child(6) { margin-top: 3px; font-size: 13px !important; line-height: 17px !important; }
-  .pf > [data-name="Housing card"] > div:nth-child(7) { margin-top: 8px; flex-wrap: wrap; max-height: 24px; overflow: hidden; }
+  .pf > [data-name="Housing card"] > div:nth-child(7) { margin-top: 8px; flex-wrap: wrap; max-height: 54px; overflow: hidden; }
   /* Schedule */
   .pf > [data-name="Weekly schedule"] { flex-direction: column; gap: 10px !important; }
   .pf > [data-name="Weekly schedule"] > div:first-child { flex: none !important; gap: 6px !important; padding: 16px 12px !important; }
@@ -2124,11 +2125,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     // growing/shrinking while you scroll change the height many times a second: then only the sizes above update
     // (sections keep their size in that mode), otherwise the whole page was rebuilt mid-scroll and Safari ran out of memory.
     const relayout = oldH !== H && !(stk && wasStk);
-    frame.querySelectorAll('section[id^="sec-"]').forEach(x => applyHr(x));
+    let hrCh = false; frame.querySelectorAll('section[id^="sec-"]').forEach(x => { const a = x.__hr || 0; applyHr(x); if (a !== (x.__hr || 0)) hrCh = true; });   // (a sideways iPhone keeps H at 1024 when Safari's bars come and go, but its phone-size sections still change height)
     if (relayout) frame.querySelectorAll('section[id^="sec-"]').forEach(x => { if (!x.__vout) fitSection(x); });
     if (relayout) frame.querySelectorAll('.layer').forEach(l => { navFor(l); if (l._sdim) l._sdim(); });
     if (relayout) setTimeout(() => frame.querySelectorAll('.layer').forEach(l => { if (l._pinReset) l._pinReset(); }), 0);   // (a new layout mode: the pinned photos are copied again with its crop)
-    if (relayout) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
+    if (relayout || hrCh) saved.forEach(([l, sc, v, vt]) => { if (sc) { sc.__map = null; sc.style.scrollBehavior = 'auto'; sc.scrollTop = rScroll(sc, v); sc.style.scrollBehavior = ''; if (vt != null && sc.__retarget) sc.__retarget(Math.max(0, Math.min(rScroll(sc, vt), sc.scrollHeight - sc.clientHeight))); sc.dispatchEvent(new Event('scroll')); } if (l._vupdate) l._vupdate(true); });   // (a jump still gliding keeps its section: the side bar coming out with the menu and going away again re-sizes the page mid-glide, and the old pixel target then landed part-way into the next section)
     viewport.style.width = Math.round(FW * scale) + 'px';
     viewport.style.height = Math.round(H * scale) + 'px';
     // The page is designed 1466 wide and shrunk to the screen. Shrunk with zoom it is drawn at its size on screen; shrunk with
@@ -2229,6 +2230,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
   function destroyLayer(layer, keep) {
     if (layer && layer.__ghost) { layer.__ghost = false; layer.remove(); layer.textContent = ''; return; }
     if (!layer || layer.__gone) return; layer.__gone = true;
+    if (flowRO) layer.querySelectorAll('.pcont.pf').forEach(w => flowRO.unobserve(w));
     const ch = keep ? chromeOf(layer) : null;
     (layer._off || []).forEach(f => { try { f(); } catch (e) {} }); layer._off = null;
     layer.querySelectorAll('.stk-w').forEach(x => { if (x.__ro) { x.__ro.disconnect(); x.__ro = null; } });
@@ -3029,7 +3031,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     const live = again && sc && sec.isConnected && sec.__hr, d = hr - (sec.__hr || hr), top = live ? sec.offsetTop : 0, y = live ? sc.scrollTop : 0, tgt = live ? sc.__springTgt : null;
     sec.__hr = hr; sec.style.height = hr + 'px'; if (sc) sc.__map = null;
     // (a section above the one on screen changed height: what is on screen, or where a gliding jump is headed, stays put)
-    if (live) { if (top + hr - d <= y + 2) sc.scrollTop = y + d; if (tgt != null && sc.__retarget && top < tgt - 2) sc.__retarget(tgt + d); if (l._vupdate) l._vupdate(true); }
+    if (live) { if (top + hr - d <= y + 2) { if (sc.__shift) sc.__shift(d); sc.scrollTop = y + d; } if (tgt != null && sc.__retarget && top < tgt - 2) sc.__retarget(tgt + d); if (l._vupdate) l._vupdate(true); }
   }
   function flowOff(sec) {
     if (!sec.__pfb) return; sec.__pfb = null; const w = (sec.__vout && sec.__frag ? sec.__frag : sec).querySelector('.pcont'); if (!w) return;
@@ -5940,6 +5942,7 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     let from = null;   // where the page was when the finger went down
     let landed = null, landT = 0;   // where the last spring landed: the scroll that lands there (rounded to the screen) is not a new move
     let anim = 0, touching = false, last = { y: sc.scrollTop, t: performance.now() }, vel = 0, dir = 1, idleT = 0, springing = false; let wheelT = 0, wheelDir = 1; let lastZ = null, relT = 0;
+    sc.__shift = d => { last.y += d; if (from != null) from += d; if (landed != null) landed += d; };   // (a section above changed height and the page was moved to match: not a finger's move)
     const stopSpring = () => { if (anim) cancelAnimationFrame(anim); anim = 0; springing = false; sc.__springTgt = null; sc.__retarget = null; sc.style.overflowY = ''; }; sc.__stopSpring = stopSpring;
     const spring = (to, v0) => {
       stopSpring(); springing = true;
@@ -6031,6 +6034,11 @@ try { const sim = new URLSearchParams(location.search).get('sim'); if (sim ? sim
     sc.addEventListener('touchcancel', release, { passive: true });
     sc.addEventListener('wheel', e => { phHold = false; from = null; if (springing) stopSpring(); if (!e.ctrlKey && e.deltaY && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { wheelT = performance.now(); wheelDir = Math.sign(e.deltaY); } }, { passive: true });
     sc.addEventListener('touchstart', () => { phHold = false; landed = null; from = sc.scrollTop; }, { passive: true, capture: true });
+    // iPhones: a panel that opens over the top of a long section (Growth's skills, Path to progression's levels) is brought into view
+    sc.addEventListener('click', e => { const w = PHONE && e.target.closest ? e.target.closest('.pf') : null; if (!w) return;
+      setTimeout(() => { const p = w.querySelector(':scope > :is([data-name="Skill detail"], [data-name="Position detail"])'); if (!p || !p.offsetWidth || layer.__gone || springing || touching) return;
+        const pr = p.getBoundingClientRect(), vr = sc.getBoundingClientRect(); if (pr.top >= vr.top + 10) return;
+        const sec = w.parentElement; if (sec && sec.offsetParent) sc.__springTo(Math.max(0, sec.offsetTop - SP())); }, 80); });
     // a swipe that starts outside the scroller (the header, the flow button, the page arrows) moves the page too: left to the
     // browser, iOS panned the whole app (the side bar with it) and the page didn't move
     let od = null;
