@@ -3307,6 +3307,19 @@ def recruit_product_popup_shows_the_whole_smart_hub_upright(page):
       return null; }""")
 
 
+@guard('ipad ipad-portrait duo')
+def pitch_page_label_clear_of_the_title(page):
+    """Fast Pitch Videos / Moving Options: the green page label touched the title, and stood 48px right of it on the Duo (nightly design sweep 2026-12-23)"""
+    for pg, sel in (('videos', '#p-videos .vl2-h h2'), ('moves', '#p-moves>h2')):
+        page.goto(sweep.BASE + 'pitch/index.html?art#go=' + pg, timeout=60000); page.wait_for_timeout(4500)
+        m = page.evaluate(r"""s => { const g = document.querySelector('#gTitle span:not(.out)').getBoundingClientRect(), e = document.querySelector(s), r = document.createRange(); r.selectNodeContents(e);
+          const h = r.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().height / e.offsetHeight), cap = h.top + h.height / 2 - fs * .36;
+          if (cap - g.bottom < 5) return 'the page label is ' + (cap - g.bottom).toFixed(1) + 'px above the title capitals';
+          if (Math.abs(g.left - h.left) > 6) return 'the page label starts ' + (g.left - h.left).toFixed(1) + 'px off the title';
+          return null; }""", sel)
+        if m: return pg + ': ' + m
+
+
 @guard('ipad ipad-portrait')
 def pitch_full_photos_reach_every_edge_with_the_bar_hidden(page):
     """Fast Pitch NRG / Installation: with the side bar hidden the photo sat in a black frame (nightly design sweep 2026-12-23)"""
