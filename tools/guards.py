@@ -3355,6 +3355,14 @@ def pitch_specs_copy_is_whole_on_iphone(page):
         if m: return pg + ': ' + m
 
 
+@guard('ipad iphone-landscape')
+def pitch_social_title_is_real_text(page):
+    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep 2026-12-23)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const h = document.querySelector('#p-social>h2'), i = document.querySelector('#p-social>img'); if (!h.offsetHeight) return 'the real title is hidden';
+      const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
