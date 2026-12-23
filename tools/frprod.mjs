@@ -57,6 +57,7 @@ items.icp.hl = { t: 'list', f: ICM.map(([i, t, h, p, im, c]) => [ic(LI, i[0]), t
 const THP = { duo: 'duo2', save: 'life_half', simple: 'l45', ciq: 'l45', sys: 'sys_end', a_ctrl2: 'ctrl2', a_stay: 'stay', a_zone2: 'zone2', smoke: 'smoke2', only: 'only2' };
 items.therm.hl = { t: 'list', f: THF.map(([i, t, h, p, k]) => [ic(IP, i), t, h, p, `${P}th/${THP[k]}.webp?v=211`, null]) };
 /* Smart Lock and Vivint App: Pitch's own section pictures (1376 x 964), the feature buttons at the same spots */
+items.lock.pos = '80% 50%'; items.lock.up = 1;   /* (upright cards crop the photo's sides: keep the lock, on its right, whole) */
 items.lock.hl = { t: 'stage', img: [0, 1, 2, 3, 4].map(i => `${P}p/l${i}.webp?v=176`), hot: [368, 528, 688, 848, 1006].map(x => [x - 70, 795, 140, 146]) };
 items.app.hl = { t: 'stage', img: APPF.map((_, i) => `${P}p/app_${i}.webp?v=176`), hot: APPF.map((_, i) => [860 + (i % 3) * 160 - 70, 258 + Math.floor(i / 3) * 163 - 70, 140, 140]), lab: APPF };
 /* Smart Hub: the What's New & Improved pictures (stills, no emulator) */
