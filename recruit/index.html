@@ -455,6 +455,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
     background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.1) 76%, rgba(0,0,0,.5) 92%, rgba(0,0,0,.85) 100%) !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] [data-name^="Photo"] { opacity: 1 !important; }
   html.port:not(.pland) #sec-environment [data-name^="Background"] > :is([data-name="Scrim"], [data-name="Fade to black"], [data-name="Blend to black"]) { background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.06) 76%, rgba(0,0,0,.45) 92%, rgba(0,0,0,.85) 100%) !important; }
+  /* upright, Travel: the lines between "New cultures / environments / family" stayed where the sideways page has them, across the words and
+     the boarding pass, while the rows moved. Each row draws its own line now (nightly design sweep 2026-12-24) */
+  html.pstack #sec-travel [data-name="Hairline"] { display: none !important; }
+  html.pstack #sec-travel [data-name="Travel row"]::before { content: ''; position: absolute; left: 0; top: -12px; width: 74%; height: 1px; background: rgba(255,255,255,.16); }
   /* upright, Sales tools: a band is opened in the copy (before "Best-in-class apps") and the iPads sit in it, mid-screen */
   html.pstack #sec-sales-tools [data-name="Kit copy"] > p:nth-of-type(2) { margin-top: 400px !important; }
   /* iPhone upright: background photos fade only at the bottom (no top or side fades) */
