@@ -7716,6 +7716,15 @@ html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
 html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
 html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-social>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
 html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+/* Patents, sideways: four rows 186px apart ran under the footer row (All Products, the Vivint wordmark). They start a little higher and sit
+   closer, so the last one ends above it (nightly design sweep 2026-12-24) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .sc{top:196px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow{height:158px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow .pc{height:158px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(1){top:246px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(2){top:420px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(3){top:594px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(4){top:768px!important}
 /* Social: the picture carries its own title in another font, off the other pages' left edge: that part is cut away and the real title shows */
 html:not(.pp):not(.ipp) #p-social>h2{display:block!important;top:84px!important}
 html:not(.pp):not(.ipp) #p-social>img{-webkit-clip-path:inset(100px 0 0 0);clip-path:inset(100px 0 0 0)}
