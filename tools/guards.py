@@ -3456,6 +3456,14 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('iphone-landscape')
+def phone_sideways_hub_headline_clear_of_the_hub(page):
+    """Fast Pitch Smart Hub on a sideways iPhone: the Hub in the opening video covered the headline (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate(r"""() => { const v = document.querySelector('#hbHv').getBoundingClientRect(), t = document.querySelector('#hbScroll .hbh-top').getBoundingClientRect();
+      const s = Math.max(v.width / 1376, v.height / 1032), top = v.top + (v.height - 1032 * s) / 2 + .2757 * 1032 * s;   // the Hub's top edge in the first frame
+      return top < t.bottom ? 'the Hub starts ' + (t.bottom - top).toFixed(1) + 'px over the headline' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')

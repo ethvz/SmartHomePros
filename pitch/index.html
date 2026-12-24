@@ -626,6 +626,8 @@ button.dbchip:active{transform:scale(.95)}
 #p-hub #hbScroll>.otab[data-t=hero]::before{content:"";position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W);background:#000;z-index:-1;pointer-events:none}   /* full-width black under the overview (the 3D Hub waits behind it) */
 html.phm{--shpn-l:calc(var(--phm) + 4px)} html.phm #vlp .x{right:calc(var(--phm) + 18px)!important}   /* the app menu button clears the side margin too */
 #stage.phl #hbScroll .hbh-vid{left:-112px!important;width:1600px!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%)}   /* iPhone landscape: the iPad framing, edges fading to black */   /* the overview slides up and dissolves into the 3D Hub, already in place behind it */
+/* ...but smaller, so the Hub starts below the headline: at 1600 wide it sat right on it and the words were cut away behind it (nightly design sweep 2026-12-24) */
+#stage.phl #hbScroll .hbh-vid{left:158px!important;top:0!important;width:1060px!important;height:795px!important;bottom:auto!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 74%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 74%,transparent 100%)}
 
 .emuhd{position:absolute;left:64px;top:44px;z-index:2;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .emuhd h2{margin:0;font-size:46px;font-weight:600;color:#fff;letter-spacing:-.02em}
