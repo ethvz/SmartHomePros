@@ -338,6 +338,14 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.phone.fill :has(> .pbgw)::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, #000 0px, #000 var(--X, 0px), rgba(0,0,0,0) calc(var(--X, 0px) + 190px), rgba(0,0,0,0) calc(var(--X, 0px) + 1276px), #000 calc(var(--X, 0px) + 1466px), #000 100%); }
   html.port .pbgimg, html.fill .pbgimg { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; }
+  /* ...except NRG and Incentive trips, whose layers came out as a photo with hard edges and black strips beside it: one photo, edge to edge (nightly design sweep 2026-12-24) */
+  html.phone.pland.fill .board :is(#sec-incentive-trips, .pbsec[data-sid="sec-incentive-trips"]):not(#_) [data-name="Destination backdrop"] .pbgw { left: 0 !important; width: 100% !important; }
+  html.phone.pland.fill .board :is(#sec-incentive-trips, .pbsec[data-sid="sec-incentive-trips"]):not(#_) [data-name="Destination backdrop"] :has(> .pbgw)::after { background: rgba(0,0,0,.35); }
+  html.phone.pland.fill .board :is(#sec-nrg, .pbsec[data-sid="sec-nrg"]):not(#_) [data-name="Backdrop"],
+  html.phone.pland.fill .board :is(#sec-nrg, .pbsec[data-sid="sec-nrg"]):not(#_) [data-name="Backdrop"] > :is([data-name="NRG plant photo"], [data-name="Blend to black"]) { left: 0 !important; right: auto !important; width: 100% !important; margin: 0 !important; translate: none !important; transform: none !important; }
+  html.phone.pland.fill .board :is(#sec-nrg, .pbsec[data-sid="sec-nrg"]):not(#_) [data-name="Backdrop"] > [data-name="NRG plant photo"] .pbgw { left: 0 !important; width: 100% !important; }
+  html.phone.pland.fill .board :is(#sec-nrg, .pbsec[data-sid="sec-nrg"]):not(#_) [data-name="Backdrop"] > [data-name="NRG plant photo"]::after { content: none !important; }
+  html.phone.pland.fill .board :is(#sec-nrg, .pbsec[data-sid="sec-nrg"]):not(#_) [data-name="Backdrop"] > :is([data-name="NRG stadium photo"], [data-name="Seam"]) { display: none !important; }
   .pcont.ptall { top: calc(var(--Et, 0px) / 2) !important; }   /* (iPads sideways: a long section's content starts as low as every other section's; --Et, see tallE) */
   /* upright screens: section photos keep their own shape across the full width at the top of the section, and fade into
      the black below (a gradient drawn over them, not a mask — masks double the photo memory on phones) */
