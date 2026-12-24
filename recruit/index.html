@@ -708,6 +708,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] { flex: 1; display: flex; flex-direction: column; }
   html.pph #sec-hourly-comparison [data-name="Glass card"] > div > div[style*="margin-top: 22px"] > div { flex: 1 1 0; height: auto !important; min-height: 64px; }
+  /* Job description: at small sizes Safari's "pretty" line breaking left the cards' words at half width, so they ran out of the bottom (nightly design sweep 2026-12-24) */
+  #sec-job-description [data-name="Card"] * { text-wrap: wrap !important; }
   /* iPhone upright, Career comparison: the rows share out the tile's height */
   html.pph #sec-career-comparison [data-name="Career chart"] > div > div[style*="height: 20.5px"] { flex: 1 1 0; height: auto !important; min-height: 16px; }
   /* Preseason projections, sideways: "blitz trips every preseason" takes three lines beside the open side bar, which pushed the card's last

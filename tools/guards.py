@@ -3456,6 +3456,13 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('iphone-landscape duo')
+def recruit_job_cards_hold_their_words(page):
+    """Fast Recruit Job description: a card's last line fell out of the bottom of the card (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#job-description', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const c = [...document.querySelectorAll('#sec-job-description [data-name="Card"]')]; if (c.length !== 4) return 'cards missing';
+      const b = c.map(e => e.lastElementChild.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom), m = Math.max(...b); return m > -4 ? 'card words end ' + m.toFixed(1) + 'px past the card' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
