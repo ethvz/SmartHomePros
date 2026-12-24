@@ -1220,7 +1220,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, DIED ? 1 : PHONE ? 1.5 : 2)); 
 /* a lost GL context (iOS frees GPU memory under pressure) made three.js read a null shader log and throw: skip that check, and when
    the context is lost show the still picture, then reload this frame once the context comes back */
 renderer.debug.checkShaderErrors = false;
-{ const cv = renderer.domElement; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.add('lost'); }, false);
+{ const cv = renderer.domElement; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if(window.__freed) return; document.body.classList.add('lost'); }, false);
   cv.addEventListener('webglcontextrestored', () => { location.reload(); }, false); } renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -1524,6 +1524,26 @@ function loop(){
 document.getElementById('load').style.opacity = 0;
 applyMode(0); document.body.classList.add('modes');
 window.__emu = { cam, ctl, scene, rig, stand, hub, C, want, HUBC, P0, Pt, FR, fadeM, rtA, LIV, BOOTH, frame:(p,q)=>setFrame({p,q}), mode:setMode };
+/* (crash report #37, Dec 23 2026) leaving the scene gives its memory back at once. Safari kept a removed 3D frame whole for 30 s and
+   more (measured in the iOS Simulator: ~340 MB still held, and the next 3D scene loaded on top of it): Fast Pitch calls this just before it
+   lets the frame go. Every shape's and picture's memory is handed back without waiting for the browser's clean-up, the graphics
+   side is emptied, and the decoders stop. Nothing draws after this: the frame is on its way out. */
+window.__free = () => { if(window.__freed) return 0; window.__freed = true; let n = 0;
+  const seen = new Set(), buf = a => { try{ const b = a && a.buffer; if(b && b.byteLength && b.transfer && !seen.has(b)){ seen.add(b); n += b.byteLength; b.transfer(0); } }catch(e){} };
+  const tex = t => { if(!t || !t.isTexture || seen.has(t)) return; seen.add(t); try{ let i = null; try{ i = t.image; }catch(e){} t.dispose();
+      for(const m of t.mipmaps || []) if(m) buf(m.data);
+      for(const q of [].concat(i || [])){ if(!q) continue; if(q.close) q.close(); else if(q.tagName === 'CANVAS') q.width = q.height = 0; else if(q.tagName === 'IMG') q.removeAttribute('src'); else if(q.data) buf(q.data); } }catch(e){} };
+  const mat = m => { if(!m || seen.has(m)) return; seen.add(m); try{ for(const k in m) tex(m[k]); for(const k in m.uniforms || {}){ const u = m.uniforms[k]; tex(u && u.value); } m.dispose(); }catch(e){} };
+  const geo = g => { if(!g || !g.isBufferGeometry || seen.has(g)) return; seen.add(g); try{ g.dispose(); for(const k in g.attributes){ const a = g.attributes[k]; buf(a.isInterleavedBufferAttribute ? a.data.array : a.array); }
+      if(g.index) buf(g.index.array); for(const k in g.morphAttributes || {}) for(const a of g.morphAttributes[k]) buf(a.array); }catch(e){} };
+  for(const s of [scene, fadeS]) try{ s.traverse(o => { geo(o.geometry); for(const m of [].concat(o.material || [])) mat(m); }); tex(s.environment); tex(s.background); }catch(e){}
+  try{ run = false; rtA.dispose(); rtB.dispose(); }catch(e){}
+  /* (the drawing surface is NOT given up here by hand: Safari lets go of it properly, graphics side included, the moment the frame leaves, but only
+     while it still counts as alive; forcing a loss first left ~80 MB behind on the graphics side at every visit, measured) */
+  try{ renderer.setAnimationLoop(null); renderer.renderLists.dispose(); renderer.dispose(); }catch(e){}
+  try{ document.querySelectorAll('canvas').forEach(c => { if(c !== renderer.domElement) c.width = c.height = 0; }); }catch(e){}
+  return n; };
+
 loop();
 }
 </script>

@@ -3406,6 +3406,42 @@ def usage_report_counts_everyone_in_one_pass(page):
     return '; '.join(bad) or None
 
 
+@guard('iphone')
+def leaving_a_3d_scene_gives_its_memory_back(page):
+    """2026-12-23, crash report #37 (iPhones closing Fast Pitch in the 3D Home and the Smart Hub): Safari kept a 3D frame whole long
+    after Fast Pitch let go of it (iOS Simulator: ~340 MB still held 30 s later, the next 3D scene loading on top). Each 3D scene now
+    hands its memory back itself (its __free) just before Fast Pitch drops the frame: the biggest shape's memory must be gone the
+    moment the frame is, for the house and for the Smart Hub, and the house must still open again afterwards."""
+    page.add_init_script("try{Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5})}catch(e){}")
+    page.goto(sweep.BASE + 'pitch/index.html?art', timeout=60000); page.wait_for_timeout(3000)
+    hold = """sel => { const w = document.querySelector(sel).contentWindow; let big = null;
+      (w.__tour || w.__emu).scene.traverse(x => { const a = x.geometry && x.geometry.attributes && x.geometry.attributes.position; if (a && a.array && (!big || a.array.byteLength > big.byteLength)) big = a.array; });
+      (window.__g3 = window.__g3 || {})[sel] = big; return big ? big.buffer.byteLength : 0; }"""
+    left = "sel => { const b = window.__g3[sel]; return b ? b.buffer.byteLength : -1; }"
+    page.evaluate("() => document.querySelector('#hmode button[data-hm=\"3d\"]').click()")
+    try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return !!(f && f.contentWindow && f.contentWindow.__booted && f.contentWindow.__tour); }", timeout=90000)
+    except Exception: return 'the 3D Home did not open'
+    page.wait_for_timeout(2500)
+    if page.evaluate(hold, '#tour3d iframe') < 100000: return 'no big shape found in the 3D Home (the check needs one)'
+    page.evaluate("() => go('hub')")
+    try: page.wait_for_function("() => !document.querySelector('#tour3d iframe')", timeout=15000)
+    except Exception: return 'the 3D Home was not let go of when the Smart Hub opened'
+    n = page.evaluate(left, '#tour3d iframe')
+    if n: return 'the 3D Home was dropped still holding its shapes (%d bytes in the biggest one)' % n
+    try: page.wait_for_function("() => { const w = document.getElementById('emuF').contentWindow; return !!(w && w.__emu && w.__free); }", timeout=60000)
+    except Exception: return "the Smart Hub's 3D did not open, or has no way to give its memory back"
+    page.wait_for_timeout(1500)
+    if page.evaluate(hold, '#emuF') < 10000: return 'no big shape found in the Smart Hub 3D (the check needs one)'
+    page.evaluate("() => { stack = ['home']; show('home'); }")
+    try: page.wait_for_function("() => document.getElementById('emuF').getAttribute('src') === 'about:blank'", timeout=15000)
+    except Exception: return "the Smart Hub's 3D was not let go of after leaving its page"
+    n = page.evaluate(left, '#emuF')
+    if n: return "the Smart Hub's 3D was dropped still holding its shapes (%d bytes in the biggest one)" % n
+    try: page.wait_for_function("() => { const f = document.querySelector('#tour3d iframe'); return !!(f && f.contentWindow && f.contentWindow.__booted && !f.contentWindow.__freed); }", timeout=90000)
+    except Exception: return 'the 3D Home did not open again after its memory was given back'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
