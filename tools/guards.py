@@ -3456,6 +3456,14 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('ipad ipad-portrait')
+def recruit_average_line_clear_of_the_numbers(page):
+    """Fast Recruit Summer job comparison: the dashed average line was drawn through the pay numbers (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#summer-job-comparison', timeout=60000); page.wait_for_timeout(7000)
+    return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
+      const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
+      return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
