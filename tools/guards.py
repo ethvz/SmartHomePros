@@ -3456,6 +3456,14 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('ipad')
+def pitch_patents_end_above_the_footer(page):
+    """Fast Pitch Patents, sideways: the last row of cards ran under All Products and the wordmark (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const p = [...document.querySelectorAll('#p-patents .prow')], f = document.querySelector('#prodBtn').getBoundingClientRect();
+      if (p.length !== 4 || !f.height) return 'patent rows or All Products missing';
+      const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
