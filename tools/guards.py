@@ -3456,6 +3456,13 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('ipad ipad-portrait')
+def recruit_environment_words_have_a_shade(page):
+    """Fast Recruit Environment: white and green words sat straight on bright clouds (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board :is(#sec-environment, .pbsec[data-sid="sec-environment"]) > [data-name^="Background"] > [data-name="Sky shade"]')];
+      if (!l.length) return 'no shade found'; return l.some(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }) ? 'the shade over the team photo is off' : null; }""")
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
