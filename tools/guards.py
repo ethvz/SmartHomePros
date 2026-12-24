@@ -3456,6 +3456,13 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+@guard('ipad-portrait iphone')
+def upright_hub_overview_has_no_brown_band(page):
+    """Fast Pitch Smart Hub overview, upright: a brown band ran down the right side of the black page (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(4500)
+    c = page.evaluate("() => getComputedStyle(document.querySelector('#hbScroll [data-t=hero]')).backgroundColor")
+    return None if c == 'rgb(0, 0, 0)' else 'the page behind the Hub is ' + c
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')

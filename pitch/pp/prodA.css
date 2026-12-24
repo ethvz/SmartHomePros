@@ -255,7 +255,7 @@ html.pp #prScroll .ppart.ppx video{pointer-events:none}
 html.pp #prScroll .pplab{position:absolute;z-index:6;text-align:center;font-size:20px;font-weight:500;color:#fff;letter-spacing:-.2px}
 html.pp #prScroll .psec.ppA-tiles>.nxa{display:none!important}
 /* Smart Hub hero: the whole Hub in view over a soft copy of its wall */
-html.pp #hbScroll [data-t=hero]{background:#3b3026}
+html.pp #hbScroll [data-t=hero]{background:#000}   /* (black like the layer over it: brown showed as a band down the right side; nightly design sweep 2026-12-24) */
 html.pp #hbScroll [data-t=hero]::before{content:"";position:absolute;inset:-40px;background:url(../assets/hb/hero_v.jpg?v=73) 50% 50%/cover;filter:blur(28px) brightness(.8);z-index:0}
 html.pp #hbScroll .hbh-vid{left:-100px!important;width:800px!important;height:600px!important;top:calc(var(--H)*.55 - 300px)!important;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
 /* Hub tables: use the height; readable type */
