@@ -628,6 +628,8 @@ button.dbchip:active{transform:scale(.95)}
 #p-hub #hbScroll>.otab[data-t=hero]::before{content:"";position:absolute;top:0;bottom:0;left:calc(-1*var(--gx,0px));width:var(--W);background:#000;z-index:-1;pointer-events:none}   /* full-width black under the overview (the 3D Hub waits behind it) */
 html.phm{--shpn-l:calc(var(--phm) + 4px)} html.phm #vlp .x{right:calc(var(--phm) + 18px)!important}   /* the app menu button clears the side margin too */
 #stage.phl #hbScroll .hbh-vid{left:-112px!important;width:1600px!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%)}   /* iPhone landscape: the iPad framing, edges fading to black */   /* the overview slides up and dissolves into the 3D Hub, already in place behind it */
+/* ...but smaller, so the Hub starts below the headline: at 1600 wide it sat right on it and the words were cut away behind it (nightly design sweep 2026-12-24) */
+#stage.phl #hbScroll .hbh-vid{left:158px!important;top:0!important;width:1060px!important;height:795px!important;bottom:auto!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 74%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26%,#000 74%,transparent 100%)}
 
 .emuhd{position:absolute;left:64px;top:44px;z-index:2;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .emuhd h2{margin:0;font-size:46px;font-weight:600;color:#fff;letter-spacing:-.02em}
@@ -7763,7 +7765,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=32"><script src="pp/shell.js?v=13" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=10"><script src="pp/prodA.js?v=5" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=11"><script src="pp/prodA.js?v=5" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=29"><script src="pp/prodB.js?v=8" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=5"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=5"><script src="pp/protect.js?v=2" defer></script>
@@ -7808,7 +7810,7 @@ html.pp #p-monitoring .ppg[data-k=mon_hero]>.ppc.tx{left:var(--ppLx)!important}
 <!-- iPad portrait layouts (html.ipp), one file per section group -->
 <link rel="stylesheet" href="ipp/shell.css?v=5"><script src="ipp/shell.js?v=6" defer></script>
 <link rel="stylesheet" href="ipp/brand.css?v=5"><script src="ipp/brand.js?v=1" defer></script>
-<link rel="stylesheet" href="ipp/prodA.css?v=4"><script src="ipp/prodA.js?v=3" defer></script>
+<link rel="stylesheet" href="ipp/prodA.css?v=5"><script src="ipp/prodA.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/prodB.css?v=10"><script src="ipp/prodB.js?v=3" defer></script>
 <link rel="stylesheet" href="ipp/protect.css?v=3"><script src="ipp/protect.js?v=1" defer></script>
 <link rel="stylesheet" href="ipp/sales.css?v=5"><script src="ipp/sales.js?v=1" defer></script>
@@ -7866,6 +7868,15 @@ html:not(.pp):not(.ipp) #p-nrg .ng-h h1,
 html:not(.pp):not(.ipp) #p-protection>h2{font-size:72px!important;font-weight:500!important;letter-spacing:-2.2px!important;line-height:1.04!important}
 html:not(.pp):not(.ipp) #p-patents>h2,html:not(.pp):not(.ipp) #p-whatsnew>h2,html:not(.pp):not(.ipp) #p-buyouts>h2,html:not(.pp):not(.ipp) #p-moves>h2,html:not(.pp):not(.ipp) #p-social>h2,html:not(.pp):not(.ipp) #p-comparisons>h2,html:not(.pp):not(.ipp) #p-protection>h2{left:60px!important}
 html:not(.pp):not(.ipp) #p-awards .aw-h h1{margin-left:-1px!important}
+/* Patents, sideways: four rows 186px apart ran under the footer row (All Products, the Vivint wordmark). They start a little higher and sit
+   closer, so the last one ends above it (nightly design sweep 2026-12-24) */
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .sc{top:196px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow{height:158px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow .pc{height:158px}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(1){top:246px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(2){top:420px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(3){top:594px!important}
+html:not(.pp):not(.ipp) #stage:not(.phl) #p-patents .prow:nth-child(4){top:768px!important}
 /* Social: the picture carries its own title in another font, off the other pages' left edge: that part is cut away and the real title shows */
 html:not(.pp):not(.ipp) #p-social>h2{display:block!important;top:84px!important}
 html:not(.pp):not(.ipp) #p-social>img{-webkit-clip-path:inset(100px 0 0 0);clip-path:inset(100px 0 0 0)}

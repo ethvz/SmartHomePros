@@ -3801,6 +3801,79 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
 DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
 
 
+@guard('ipad')
+def pitch_patents_end_above_the_footer(page):
+    """Fast Pitch Patents, sideways: the last row of cards ran under All Products and the wordmark (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const p = [...document.querySelectorAll('#p-patents .prow')], f = document.querySelector('#prodBtn').getBoundingClientRect();
+      if (p.length !== 4 || !f.height) return 'patent rows or All Products missing';
+      const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
+
+
+@guard('iphone-landscape')
+def phone_sideways_hub_headline_clear_of_the_hub(page):
+    """Fast Pitch Smart Hub on a sideways iPhone: the Hub in the opening video covered the headline (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate(r"""() => { const v = document.querySelector('#hbHv').getBoundingClientRect(), t = document.querySelector('#hbScroll .hbh-top').getBoundingClientRect();
+      const s = Math.max(v.width / 1376, v.height / 1032), top = v.top + (v.height - 1032 * s) / 2 + .2757 * 1032 * s;   // the Hub's top edge in the first frame
+      return top < t.bottom ? 'the Hub starts ' + (t.bottom - top).toFixed(1) + 'px over the headline' : null; }""")
+
+
+@guard('ipad-portrait iphone')
+def upright_hub_overview_has_no_brown_band(page):
+    """Fast Pitch Smart Hub overview, upright: a brown band ran down the right side of the black page (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(4500)
+    c = page.evaluate("() => getComputedStyle(document.querySelector('#hbScroll [data-t=hero]')).backgroundColor")
+    return None if c == 'rgb(0, 0, 0)' else 'the page behind the Hub is ' + c
+
+
+@guard('ipad ipad-portrait')
+def recruit_environment_words_have_a_shade(page):
+    """Fast Recruit Environment: white and green words sat straight on bright clouds (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board :is(#sec-environment, .pbsec[data-sid="sec-environment"]) > [data-name^="Background"] > [data-name="Sky shade"]')];
+      if (!l.length) return 'no shade found'; return l.some(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }) ? 'the shade over the team photo is off' : null; }""")
+
+
+@guard('ipad-portrait iphone')
+def recruit_travel_lines_stay_with_their_rows(page):
+    """Fast Recruit Travel, upright: the list's divider lines ran through the paragraph and under the boarding pass (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    if page.evaluate("() => document.documentElement.classList.contains('pph')"):   # iPhones: the phone layout has no divider lines
+        return 'divider lines on the iPhone page' if page.evaluate("""() => [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')].some(x => getComputedStyle(x, '::before').content !== 'none')""") else None
+    return page.evaluate(r"""() => { const v = [...document.querySelectorAll('#sec-travel [data-name="Hairline"]')].filter(e => e.getBoundingClientRect().width), r = [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')];
+      const stray = v.filter(e => { const y = e.getBoundingClientRect().top; return !r.some(x => { const d = x.getBoundingClientRect().top - y; return d > 0 && d < 30; }); }).length;
+      if (stray) return stray + ' divider lines away from their rows';
+      return !v.length && r.some(x => !(parseFloat(getComputedStyle(x, '::before').height) > 0)) ? 'the rows have no divider lines' : null; }""")
+
+
+@guard('iphone-landscape duo')
+def recruit_job_cards_hold_their_words(page):
+    """Fast Recruit Job description: a card's last line fell out of the bottom of the card (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#job-description', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const c = [...document.querySelectorAll('#sec-job-description [data-name="Card"]')]; if (c.length !== 4) return 'cards missing';
+      const b = c.map(e => e.lastElementChild.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom), m = Math.max(...b); return m > -4 ? 'card words end ' + m.toFixed(1) + 'px past the card' : null; }""")
+
+
+@guard('iphone-landscape')
+def phone_sideways_nrg_and_trips_photos_reach_the_edges(page):
+    """Fast Recruit NRG and Incentive trips on a sideways iPhone: the photo stopped in hard lines, black strips beside it (nightly design sweep 2026-12-24)"""
+    for h, s in (('nrg', '[data-name="NRG plant photo"] .pbgw'), ('incentive-trips', '[data-name="Destination backdrop"] .pbgw')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + h, timeout=60000); page.wait_for_timeout(6000)
+        m = page.evaluate(r"""s => { const l = [...document.querySelectorAll('.board ' + s)].map(e => e.getBoundingClientRect()).filter(r => r.width);
+          return !l.length ? 'photo missing' : l.some(r => r.left > 1 || r.right < innerWidth - 1) ? 'the photo stops short of the screen edges' : null; }""", s)
+        if m: return h + ': ' + m
+
+
+@guard('ipad ipad-portrait')
+def recruit_average_line_clear_of_the_numbers(page):
+    """Fast Recruit Summer job comparison: the dashed average line was drawn through the pay numbers (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#summer-job-comparison', timeout=60000); page.wait_for_timeout(7000)
+    return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
+      const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
+      return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
