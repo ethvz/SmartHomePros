@@ -5432,40 +5432,41 @@ IP.tools='<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2
    "no" from the makers' own pages (encrypted or another signal). No DIY system's sensors work (Cove, Ring, SimpliSafe, abode,
    Arlo, Wyze: Ethan 2026-12-27, from the field), nor the ADT+ Base's. Smart Hub Pro 2:
    the same 345 MHz radio plus 900 MHz Z-Wave Long Range (Ethan 2026-12-27; vivint.com lists 345). Translators only take plain signals: no encrypted
-   sensor, no old DSC 900 MHz, no smoke or CO. Our techs use the Alula RE524X
+   sensor, no old DSC 900 MHz, no smoke or CO. The cards never name the translator, its signals or how many: the tech
+   handles that and customers are not charged for it (Ethan 2026-12-27). Our techs use the Alula RE524X
    (Ethan's head tech, 2026-12-27; replaces both): GE / Qolsys 319.5 and DSC 433 to 345, up to 128 sensors, one sensor brand per box (a dial;
    manual 47-0014-00). Qolsys S sensors pass through it unencrypted (Alarm Grid). Never mark a sensor ok without a source. ===== */
 { const ST={ok:'Compatible',tr:'Translator',hw:'Takeover module',no:'Not compatible'};
   const TY=[['d','Door and window','<path d="M6 21V4.5A1.5 1.5 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3 21h18M14.500 12v.6"/>'],['m','Motion','<circle cx="13" cy="4.500" r="1.800"/><path d="M8 21l3-6-2.500-3 1-5 4 1.500 2 3 3 .5M13 15l2.500 6M7 12l1-3.500 1.500-1.500"/>'],['g','Glass break','<rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M12 12l-3-8.500M12 12l8.500-3M12 12l4 8.500M12 12l-8.500 3"/>']];
   /* id: type, name, brand, status, why (optional) */
-  const G='Alula RE524X translator, which turns its 319.5 MHz signal into our 345 MHz.', D='Alula RE524X translator, which turns its 433 MHz signal into our 345 MHz.', E='Encrypted. It only talks to its own panel.', HW='Same Honeywell 345 MHz signal as the 5816.', AR='It only works with Arlo’s own keypad hub.', WZ='It only works with the Wyze Sense Hub.', AP='It only works with an ADT+ Base.';
+  const E='Encrypted. It only talks to its own panel.', HW='Same Honeywell 345 MHz signal as the 5816.', AR='It only works with Arlo’s own keypad hub.', WZ='It only works with the Wyze Sense Hub.', AP='It only works with an ADT+ Base.';
   const S={
     vdw:['d','Door and window','Vivint','ok','Made for our panel.'],vmo:['m','Motion','Vivint','ok','Made for our panel.'],vgb:['g','Glass break','Vivint','ok','Made for our panel.'],
     s_dw10:['d','DW10','2GIG','ok'],s_dw20r:['d','DW20R recessed','2GIG','ok'],s_5816:['d','5816','Honeywell','ok'],
-    s_ws4945:['d','WS4945','DSC','tr',D],s_dw4975:['d','EV-DW4975 slim','DSC','tr',D],s_dw4917:['d','EV-DW4917 recessed','DSC','tr',D],
-    s_60362:['d','60-362N','GE / Interlogix','tr',G],s_txe201:['d','TX-E201','GE / Interlogix','tr',G],
+    s_ws4945:['d','WS4945','DSC','tr'],s_dw4975:['d','EV-DW4975 slim','DSC','tr'],s_dw4917:['d','EV-DW4917 recessed','DSC','tr'],
+    s_60362:['d','60-362N','GE / Interlogix','tr'],s_txe201:['d','TX-E201','GE / Interlogix','tr'],
     s_hwdw:['d','Wired contact','Any brand','hw'],
     s_5811:['d','5811 slim','Honeywell','ok','Same Honeywell 345 MHz signal as the 5816. Enroll it on loop 1.'],s_5800mini:['d','5800MINI','Honeywell','ok',HW],
-    s_iqmini:['d','IQ Mini','Qolsys','tr',G],s_iqdws:['d','IQ Door S','Qolsys','tr',G+' Its encryption turns off.'],
+    s_iqmini:['d','IQ Mini','Qolsys','tr'],s_iqdws:['d','IQ Door S','Qolsys','tr'],
     s_covedw:['d','Door sensor','Cove','no','It only works with a Cove panel.'],
     s_dw10e:['d','DW10e','2GIG eSeries','no',E],s_sixct:['d','SiXCT','Honeywell / ADT','no',E],s_prosixct:['d','ProSiXCT','Honeywell Home','no',E],
     s_pg9303:['d','PG9303','DSC PowerG','no',E],s_pg9945:['d','PG9945','DSC PowerG','no',E],s_ringdw:['d','Contact sensor','Ring','no','It only works with a Ring base station.'],
     s_ssen:['d','Entry sensor','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'],s_xfdw:['d','Door sensor','Xfinity','no','Zigbee signal. Our panel does not use Zigbee.'],s_adtpdw:['d','Door sensor','ADT+','no',AP],s_adtpdwx:['d','Premium door','ADT+','no',AP],s_arlodw:['d','All-in-One','Arlo','no',AR],s_wyzedw:['d','Entry sensor','Wyze','no',WZ],s_abdw:['d','Mini door sensor','abode','no','It uses abode’s own signal.'],
-    s_pir1:['m','PIR1','2GIG','ok'],s_ws4904p:['m','WS4904P','DSC','tr',D],s_wls914:['m','WLS914','DSC','tr',D],
-    s_60807:['m','60-807','GE / Interlogix','tr',G],s_60511:['m','60-511','GE / Interlogix','tr',G],
+    s_pir1:['m','PIR1','2GIG','ok'],s_ws4904p:['m','WS4904P','DSC','tr'],s_wls914:['m','WLS914','DSC','tr'],
+    s_60807:['m','60-807','GE / Interlogix','tr'],s_60511:['m','60-511','GE / Interlogix','tr'],
     s_hwmo:['m','Wired motion','Honeywell','hw'],s_hwmo2:['m','Wired LC-100','DSC','hw'],
-    s_5800pir:['m','5800PIR','Honeywell','ok',HW],s_5898:['m','5898','Honeywell','ok',HW],s_iqmotion:['m','IQ Motion','Qolsys','tr',G],
+    s_5800pir:['m','5800PIR','Honeywell','ok',HW],s_5898:['m','5898','Honeywell','ok',HW],s_iqmotion:['m','IQ Motion','Qolsys','tr'],
     s_covemo:['m','Motion','Cove','no','It only works with a Cove panel.'],
     s_pir1e:['m','PIR1e','2GIG eSeries','no',E],s_sixpir:['m','SiXPIR','Honeywell / ADT','no',E],s_prosixpir:['m','ProSiXPIR','Honeywell Home','no',E],s_pg9914:['m','PG9914','DSC PowerG','no',E],
     s_ringmo:['m','Motion','Ring','no','It only works with a Ring base station.'],s_ssmo:['m','Motion','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'],s_xfmo:['m','Motion','Xfinity','no','Zigbee signal. Our panel does not use Zigbee.'],s_adtpmo:['m','Motion','ADT+','no',AP],s_arlomo:['m','All-in-One','Arlo','no',AR],s_wyzemo:['m','Motion','Wyze','no',WZ],s_abmo:['m','Motion','abode','no','It uses abode’s own signal.'],
-    s_gb1:['g','GB1','2GIG','ok'],s_5853:['g','5853','Honeywell','ok'],s_wls912l:['g','WLS912L','DSC','tr',D],s_60873:['g','ShatterPro 60-873','GE / Interlogix','tr',G],
+    s_gb1:['g','GB1','2GIG','ok'],s_5853:['g','5853','Honeywell','ok'],s_wls912l:['g','WLS912L','DSC','tr'],s_60873:['g','ShatterPro 60-873','GE / Interlogix','tr'],
     s_hwgb:['g','Wired FG1625','Honeywell','hw'],s_hwgb2:['g','Wired AC-100','DSC','hw'],
-    s_iqglass:['g','IQ Glass','Qolsys','tr',G],s_iqglasss:['g','IQ Glass S','Qolsys','tr',G+' Its encryption turns off.'],s_covegb:['g','Glass break','Cove','no','It only works with a Cove panel.'],
+    s_iqglass:['g','IQ Glass','Qolsys','tr'],s_iqglasss:['g','IQ Glass S','Qolsys','tr'],s_covegb:['g','Glass break','Cove','no','It only works with a Cove panel.'],
     s_adtpgb:['g','Glass break','ADT+','no',AP],s_gb1e:['g','GB1e','2GIG eSeries','no',E],s_sixgb:['g','SiXGB','Honeywell / ADT','no',E],s_prosixgb:['g','ProSiXGB','Honeywell Home','no',E],s_pg9922:['g','PG9922','DSC PowerG','no',E],
     s_ringgb:['g','Glass break','Ring','no','It only works with a Ring base station.'],s_ssgb:['g','Glass break','SimpliSafe','no','SimpliSafe says it cannot be used with other systems.'] };
-  const WHY={ok:'Same 345 MHz signal as our Smart Hubs.',tr:'Usually works through the ',hw:'Usually works with the takeover module.',no:''};
+  const WHY={ok:'Same 345 MHz signal as our Smart Hubs.',tr:'Usually works with our translator.',hw:'Usually works with the takeover module.',no:''};
   const NOTE='Compatibility is not guaranteed. Some providers encrypt their sensors, and some sensors may not pair even when they should.';
-  const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):st==='tr'?WHY.tr+w:st==='hw'?WHY.hw:w; };
+  const say=k=>{ const [,,,st,w]=S[k]; return st==='ok'?(w||WHY.ok):WHY[st]||w; };
   const V='vdw vmo vgb', G2='s_dw10 s_dw20r s_pir1 s_gb1', G2E=G2+' s_dw10e s_pir1e s_gb1e', HWH='s_hwdw s_hwmo s_hwgb', HWD='s_hwdw s_hwmo2 s_hwgb2', H58='s_5816 s_5811 s_5800mini s_5800pir s_5898 s_5853',
     D4='s_ws4945 s_dw4975 s_dw4917 s_ws4904p s_wls914 s_wls912l', PG='s_pg9303 s_pg9945 s_pg9914 s_pg9922', SX='s_sixct s_sixpir s_sixgb', IQ='s_iqmini s_iqmotion s_iqglass', IQS='s_iqdws s_iqglasss', GE='s_60362 s_txe201 s_60807 s_60511 s_60873';
   /* brand, columns it takes on an upright iPhone, panels per row there, panels (id, name, the sensors that usually come with it), then its

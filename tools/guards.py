@@ -3615,7 +3615,7 @@ def compat_cards_have_no_black_corner_specks(page):
 def compat_answers_hold_together(page):
     """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,
     every sensor must say why, and nothing without a source may read Compatible (encrypted and other-signal families stay Not compatible,
-    wired stays "not guaranteed"). No DIY system's sensors work with our panel (Ethan 2026-12-27): Cove, Ring, SimpliSafe, abode, Arlo, Wyze, and ADT+."""
+    wired stays "not guaranteed"). The translator is never named (Ethan 2026-12-27: customers do not need it). No DIY system's sensors work with our panel (Ethan 2026-12-27): Cove, Ring, SimpliSafe, abode, Arlo, Wyze, and ADT+."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
     return page.evaluate("""() => { const card = document.getElementById('cmCard'), ids = v => { cm(v); return [...document.querySelectorAll('#cmp .cmp-s [data-cm]')].map(e => e.dataset.cm); };
       const S = ids('s'), P = ids('p'), st = {};
@@ -3627,7 +3627,7 @@ def compat_answers_hold_together(page):
       if (!/not guaranteed.*encrypt.*may not pair/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page has lost its disclaimer';
       for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
       for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss']) if (st[k] !== 'tr') return k + ' should need the translator';
-      for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.querySelector('.cmp-top p').textContent; if (!/Alula RE524X translator, which turns its (319\\.5|433) MHz signal into our 345 MHz/.test(w)) return k + ' does not name our translator: ' + w; closeModals(); }
+      for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.textContent; if (!/Usually works with our translator\./.test(w) || /alula|RE\d{3}|MHz/i.test(w)) return k + ' should only say it works with our translator (no name, model or signal): ' + card.querySelector('.cmp-top p').textContent; closeModals(); }
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
