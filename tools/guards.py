@@ -3519,6 +3519,103 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('iphone-landscape')
+def product_video_card_sits_above_the_bar(page):
+    """Fast Pitch product Videos on a sideways iPhone: the video's title and Tap for sound faded out under the footer (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=therm/videos', timeout=60000); page.wait_for_timeout(5500)
+    g = page.evaluate("() => { const s = document.querySelector('#thScroll .xvid').getBoundingClientRect(), c = document.querySelector('#thScroll .xv-card').getBoundingClientRect(), h = document.querySelector('#thScroll .xvid .xh').getBoundingClientRect(); return [(c.bottom - s.top) / s.height, c.left > h.left + 100]; }")
+    return None if g[0] < .84 and g[1] else f'the video card ends at {g[0]:.0%} of the section'
+
+
+@guard('ipad-portrait iphone')
+def packages_note_clears_the_last_card(page):
+    """Fast Pitch Packages, upright: "Costs assume 60 months" was printed on the last card's edge (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=packages', timeout=60000); page.wait_for_timeout(4500)
+    g = page.evaluate("() => { const w = document.querySelector('#pk2'), c = w.lastElementChild, k = w.getBoundingClientRect().height / w.offsetHeight; return (w.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom) / k - parseFloat(getComputedStyle(w, '::after').height); }")
+    return None if g > 6 else f'only {g:.0f} px between the last card and the note'
+
+
+@guard('ipad')
+def doorbell_history_note_clears_the_wordmark(page):
+    """Fast Pitch Doorbell History, side bar hidden: the footnote sat on the Vivint wordmark (nightly design sweep 2026-12-27)"""
+    page.add_init_script("try { localStorage.setItem('shpc_rail', 'off'); } catch (e) {}")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/hist', timeout=60000); page.wait_for_timeout(5500)
+    g = page.evaluate("() => document.querySelector('#barlogo').getBoundingClientRect().top - document.querySelector('#dbHist .dbhfn').getBoundingClientRect().bottom")
+    return None if g > 10 else f'{g:.0f} px between the note and the wordmark'
+
+
+@guard('ipad ipad-portrait duo')
+def three_year_plan_rows_stay_on_one_line(page):
+    """Fast Recruit 3 Year Plan: the small notes under the amounts ran into the next row and the row titles broke in two (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#3-year-plan', timeout=60000); page.wait_for_timeout(7000)
+    bad = page.evaluate("""() => { const s = document.querySelector('#sec-three-year-plan'); if (!s) return ['no 3 Year Plan']; const o = [];
+      for (const row of s.querySelectorAll('[data-name="Row labels"] > div, [data-name="Plan year"] > div')) { const R = row.getBoundingClientRect(); if (!R.height) continue;
+        const t = [...row.querySelectorAll('div')].filter(e => e.textContent.trim() && !e.children.length).map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(r => r.height);
+        if (t.length && Math.max(...t.map(r => r.bottom)) - Math.min(...t.map(r => r.top)) > R.height * .95) o.push(row.textContent.trim().slice(0, 30)); }
+      return o; }""")
+    return None if not bad else 'rows on two lines: ' + '; '.join(bad[:4])
+
+
+@guard('ipad')
+def camera_spec_lines_start_at_their_text(page):
+    """Fast Pitch Outdoor Camera and Doorbell Specs: lines floated under their text or touched it (nightly design sweep 2026-12-27)"""
+    for k, box in (('ocp', '#ocStrip'), ('dbcp', '#dbScroll [data-t=specs] .strip')):
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art#go={k}/specs', timeout=60000); page.wait_for_timeout(5000)
+        bad = page.evaluate("""b => { const p = document.querySelector(b + ' .fsp-pane'), L = [...p.querySelectorAll('.fsp-ln line')].map(l => l.getBoundingClientRect()), k = p.getBoundingClientRect().width / p.offsetWidth;
+          return [...p.querySelectorAll('.fsp-co.r')].filter(c => { const r = c.getBoundingClientRect(); return !L.some(l => l.top > r.top && l.top < r.bottom && l.left - r.right > 6 * k && l.left - r.right < 40 * k); }).map(c => c.querySelector('b').textContent); }""", box)
+        if bad: return f'{k}: no line starts beside ' + ', '.join(bad)
+
+
+@guard('ipad duo iphone')
+def pale_product_photos_have_a_top_shade(page):
+    """Fast Pitch Chime Extender and Thermostat overviews: Tiles | 3D Home | PreView was white on a cream photo (nightly design sweep 2026-12-27)"""
+    for p, box in (('prod', '#prScroll'), ('therm', '#thScroll')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'pitch/index.html?art#go=' + p, timeout=60000); page.wait_for_timeout(4500)
+        bg = page.evaluate("b => getComputedStyle(document.querySelector(b + ' .lhero .lh-scrim')).backgroundImage", box)
+        a = re.search(r'linear-gradient\((?:180deg, )?rgba\(0, 0, 0, ([.\d]+)\) 0', bg)
+        if not a or float(a.group(1)) < .4: return f'{p}: no shade behind the top row ({bg[:70]})'
+
+
+@guard('ipad-portrait')
+def compat_cards_have_no_black_corner_specks(page):
+    """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
+    bad = page.evaluate("() => { const i = [...document.querySelectorAll('#cmIPP .cmC.hot i')]; return i.length ? i.filter(e => !/^inset\\(([5-9]|\\d\\d)/.test(getComputedStyle(e).clipPath)).length : -1; }")
+    return None if bad == 0 else ('no cards found' if bad < 0 else f'{bad} pictures still show their own card corners')
+
+
+@guard('iphone ipad-portrait')
+def monitoring_next_arrow_sits_at_the_bottom(page):
+    """Fast Pitch Monitoring, upright: the down arrow stood in the top row beside the logo (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=monitoring', timeout=60000); page.wait_for_timeout(5000)
+    y = page.evaluate("() => { const r = document.querySelector('#monScroll > .otab > .nxa i').getBoundingClientRect(); return (r.top + r.height / 2) / innerHeight; }")
+    return None if y > .8 else f'the arrow sits at {y:.0%} of the screen height'
+
+
+@guard('ipad-portrait')
+def dashboard_widgets_and_contacts_hold_their_words(page):
+    """Upright iPad: "Account Creation" was sliced in Who to call, "Compliance" poked out of its tile, Contacts' tabs ran past the cards (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(3500)
+    cut = page.evaluate("""() => { const o = [];
+      for (const b of document.querySelectorAll('#secCalls .cc b')) if (b.scrollHeight > b.clientHeight + 2) o.push(b.textContent);
+      for (const t of document.querySelectorAll('#secRes .rs-wj')) { const r = t.getBoundingClientRect(), b = t.querySelector('b').getBoundingClientRect(); if (b.width && (b.left < r.left || b.right > r.right)) o.push(t.textContent); }
+      return document.querySelectorAll('#secCalls .cc b').length ? o : ['no Who to call widget']; }""")
+    if cut: return 'words cut or outside their tile: ' + ', '.join(cut)
+    page.evaluate("() => shpcGo('shp:calls')"); page.wait_for_timeout(2500)
+    d = page.evaluate("""() => { const p = document.querySelector('.mc-hd'), r = p.getBoundingClientRect().right - parseFloat(getComputedStyle(p).paddingRight);
+      return Math.max(...[...p.querySelectorAll('.mc-bar, .mc-f, .mc-q')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().right)) - r; }""")
+    return None if d < 2 else f'the Contacts tabs run {d:.0f} px past the cards'
+
+
+@guard('ipad')
+def forum_filters_start_under_the_title(page):
+    """Forum card, sideways iPad: Hot | New | Top started 32 px right of the title (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(3000)
+    page.evaluate("() => shpcGo('shp:forum')"); page.wait_for_timeout(2500)
+    d = page.evaluate("() => { const l = s => document.querySelector('.fm-feed ' + s).getBoundingClientRect().left; return l('.fm-seg') - l('h2'); }")
+    return None if abs(d) < 3 else f'the filters start {d:.0f} px off the title'
+
+
 @guard('iphone iphone-landscape')
 def recruit_phone_text_is_readable_without_zooming(page):
     """2026-12-22: Ethan: Fast Recruit on an iPhone needs "bigger text so its legible without the need to zoom in". Sections were the
@@ -3663,6 +3760,40 @@ def side_bar_line_under_dashboard_never_blinks_off(page):
 
 # Playwright's own words for a browser page that died (whole message: an error thrown by the app never reads like this)
 DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
+
+
+@guard('ipad')
+def pitch_patents_end_above_the_footer(page):
+    """Fast Pitch Patents, sideways: the last row of cards ran under All Products and the wordmark (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=patents', timeout=60000); page.wait_for_timeout(4500)
+    return page.evaluate(r"""() => { const p = [...document.querySelectorAll('#p-patents .prow')], f = document.querySelector('#prodBtn').getBoundingClientRect();
+      if (p.length !== 4 || !f.height) return 'patent rows or All Products missing';
+      const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
+
+
+@guard('iphone-landscape')
+def phone_sideways_hub_headline_clear_of_the_hub(page):
+    """Fast Pitch Smart Hub on a sideways iPhone: the Hub in the opening video covered the headline (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate(r"""() => { const v = document.querySelector('#hbHv').getBoundingClientRect(), t = document.querySelector('#hbScroll .hbh-top').getBoundingClientRect();
+      const s = Math.max(v.width / 1376, v.height / 1032), top = v.top + (v.height - 1032 * s) / 2 + .2757 * 1032 * s;   // the Hub's top edge in the first frame
+      return top < t.bottom ? 'the Hub starts ' + (t.bottom - top).toFixed(1) + 'px over the headline' : null; }""")
+
+
+@guard('ipad-portrait iphone')
+def upright_hub_overview_has_no_brown_band(page):
+    """Fast Pitch Smart Hub overview, upright: a brown band ran down the right side of the black page (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(4500)
+    c = page.evaluate("() => getComputedStyle(document.querySelector('#hbScroll [data-t=hero]')).backgroundColor")
+    return None if c == 'rgb(0, 0, 0)' else 'the page behind the Hub is ' + c
+
+
+@guard('ipad ipad-portrait')
+def recruit_environment_words_have_a_shade(page):
+    """Fast Recruit Environment: white and green words sat straight on bright clouds (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#environment', timeout=60000); page.wait_for_timeout(6000)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.board :is(#sec-environment, .pbsec[data-sid="sec-environment"]) > [data-name^="Background"] > [data-name="Sky shade"]')];
+      if (!l.length) return 'no shade found'; return l.some(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }) ? 'the shade over the team photo is off' : null; }""")
 
 
 @guard('ipad-portrait iphone')
