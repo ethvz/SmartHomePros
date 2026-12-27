@@ -245,6 +245,7 @@ html.lt .rs-wj .ic svg { stroke: rgb(14,18,22); }
 html.lt .rs-wf[data-sz="s"] .rs-wj .ic { background: none; }
 html.lt .rs-wj small { color: rgba(14,18,22,.55); } html.lt .rs-wj .cv { stroke: rgba(14,18,22,.45); }
 @container (max-width: 420px) { .rs-wb { gap: 6px; } .rs-wj { padding: 8px 0; } .rs-wj b { font-size: 11px; letter-spacing: -.01em; max-width: none; overflow: visible; text-overflow: clip; } }
+@container (max-width: 420px) { .rs-wf[data-sz="m"] .rs-wb { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); } .rs-wf[data-sz="m"] .rs-wj { padding: 8px 4px; } }   /* ("Compliance" is wider than a fifth of a narrow widget: its tile takes the room it needs, the others share the rest) */
 @container (max-width: 300px) { .rs-wf[data-sz="m"] .rs-wb { gap: 5px; } .rs-wf[data-sz="m"] .rs-wj b { display: none; } .rs-wf[data-sz="m"] .rs-wj .ic { width: 34px; height: 34px; } }
 
 /* ---------- a picture in a pop-up (the Support Coverage Map): tap spots over its drawn buttons ---------- */
