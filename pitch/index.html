@@ -2241,7 +2241,7 @@ body.hasbk #bkPill{opacity:1;pointer-events:auto;transform:none}
 #gTitle{transition:transform .3s var(--ease,ease)}
 body.hasbk #gTitle{transform:translateX(118px)}
 #p-install .lh-scrim{background:linear-gradient(90deg,rgba(0,0,0,.56) 0%,rgba(0,0,0,.32) 30%,rgba(0,0,0,.06) 55%,rgba(0,0,0,0) 66%)!important}
-.otab.th.lhero .lh-scrim{background:linear-gradient(90deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.14) 42%,rgba(0,0,0,0) 64%),linear-gradient(0deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 26%)!important}
+.otab.th.lhero .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.46) 0,rgba(0,0,0,.28) 9%,rgba(0,0,0,0) 24%),linear-gradient(90deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.14) 42%,rgba(0,0,0,0) 64%),linear-gradient(0deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 26%)!important}
 .th-media .thm img{opacity:1;transform:none;right:auto;bottom:auto}
 .thm{position:absolute;inset:0;opacity:0;transform:scale(.97);transition:opacity .45s ease,transform .6s var(--ease);pointer-events:none}
 .thm.on{opacity:1;transform:none}
@@ -5916,7 +5916,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .usm-t span{display:block;font-size:54px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
 
 /* light lock hero: dark text, no dark scrim */
-.lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
+.lhero:has(img[src*="lock3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.24) 9%,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%)}
 .lhero:has(img[src*="lock3"]) .lh-txt{bottom:190px}
 .lhero:has(img[src*="plug3"]) .lh-txt{bottom:96px}
 .lhero:has(img[src*="lock3"]) .lh-txt h1{color:#141414;text-shadow:none}
@@ -5924,10 +5924,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lhero:has(img[src*="lock3"]) .nxa{filter:invert(1)}
 #p-prod:has(img[src*="lock3"]) .ptitle{text-shadow:none}
 
-.lhero:has(img[src*="chime3"]) .lh-scrim{background:none}
+.lhero:has(img[src*="chime3"]) .lh-scrim{background:linear-gradient(180deg,rgba(0,0,0,.56) 0,rgba(0,0,0,.4) 14%,rgba(0,0,0,.24) 26%,rgba(0,0,0,0) 46%)}   /* (cream photo: the page name, Tiles | 3D Home | PreView and the headline sit on a soft top shade, like the upright iPad) */
 .lhero:has(img[src*="chime3"]) .lh-txt{left:690px!important;top:170px;bottom:auto;width:600px}
-.lhero:has(img[src*="chime3"]) .lh-txt h1{color:#141414;text-shadow:none}
-.lhero:has(img[src*="chime3"]) .lh-txt p{color:rgba(20,20,20,.78);text-shadow:none}
 .lhero:has(img[src*="chime3"]) .nxa,.psec:has(.dws) .nxa{filter:invert(1)}
 /* door/window hero slides: live text */
 .strip>.dws{position:relative;width:1376px;height:964px;flex:none;overflow:hidden}
@@ -7608,7 +7606,7 @@ html.pp .cmx-pc b,#stage.phl .cmx-pc b{font-size:26px}html.pp .cmx-pc p,#stage.p
   .cmx-win button.cmx-li:active,button.cmx-fb:active,.cmx-pg button:active{transform:none}.cmx-pc{transform:none}}
 </style>
 <link rel="stylesheet" href="pp/shell.css?v=31"><script src="pp/shell.js?v=13" defer></script>
-<link rel="stylesheet" href="pp/prodA.css?v=9"><script src="pp/prodA.js?v=5" defer></script>
+<link rel="stylesheet" href="pp/prodA.css?v=10"><script src="pp/prodA.js?v=5" defer></script>
 <link rel="stylesheet" href="pp/prodB.css?v=28"><script src="pp/prodB.js?v=7" defer></script>
 <link rel="stylesheet" href="pp/sales.css?v=4"><script src="pp/sales.js?v=1" defer></script>
 <link rel="stylesheet" href="pp/protect.css?v=4"><script src="pp/protect.js?v=2" defer></script>
