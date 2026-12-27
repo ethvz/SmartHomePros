@@ -3529,6 +3529,46 @@ def pale_product_photos_have_a_top_shade(page):
         if not a or float(a.group(1)) < .4: return f'{p}: no shade behind the top row ({bg[:70]})'
 
 
+@guard('ipad-portrait')
+def compat_cards_have_no_black_corner_specks(page):
+    """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
+    bad = page.evaluate("() => { const i = [...document.querySelectorAll('#cmIPP .cmC.hot i')]; return i.length ? i.filter(e => !/^inset\\(([5-9]|\\d\\d)/.test(getComputedStyle(e).clipPath)).length : -1; }")
+    return None if bad == 0 else ('no cards found' if bad < 0 else f'{bad} pictures still show their own card corners')
+
+
+@guard('iphone ipad-portrait')
+def monitoring_next_arrow_sits_at_the_bottom(page):
+    """Fast Pitch Monitoring, upright: the down arrow stood in the top row beside the logo (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=monitoring', timeout=60000); page.wait_for_timeout(5000)
+    y = page.evaluate("() => { const r = document.querySelector('#monScroll > .otab > .nxa i').getBoundingClientRect(); return (r.top + r.height / 2) / innerHeight; }")
+    return None if y > .8 else f'the arrow sits at {y:.0%} of the screen height'
+
+
+@guard('ipad-portrait')
+def dashboard_widgets_and_contacts_hold_their_words(page):
+    """Upright iPad: "Account Creation" was sliced in Who to call, "Compliance" poked out of its tile, Contacts' tabs ran past the cards (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(3500)
+    cut = page.evaluate("""() => { const o = [];
+      for (const b of document.querySelectorAll('#secCalls .cc b')) if (b.scrollHeight > b.clientHeight + 2) o.push(b.textContent);
+      for (const t of document.querySelectorAll('#secRes .rs-wj')) { const r = t.getBoundingClientRect(), b = t.querySelector('b').getBoundingClientRect(); if (b.width && (b.left < r.left || b.right > r.right)) o.push(t.textContent); }
+      return document.querySelectorAll('#secCalls .cc b').length ? o : ['no Who to call widget']; }""")
+    if cut: return 'words cut or outside their tile: ' + ', '.join(cut)
+    page.evaluate("() => shpcGo('shp:calls')"); page.wait_for_timeout(2500)
+    d = page.evaluate("""() => { const p = document.querySelector('.mc-hd'), r = p.getBoundingClientRect().right - parseFloat(getComputedStyle(p).paddingRight);
+      return Math.max(...[...p.querySelectorAll('.mc-bar, .mc-f, .mc-q')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().right)) - r; }""")
+    return None if d < 2 else f'the Contacts tabs run {d:.0f} px past the cards'
+
+
+@guard('ipad')
+def forum_filters_start_under_the_title(page):
+    """Forum card, sideways iPad: Hot | New | Top started 32 px right of the title (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'index.html?pick&art', timeout=60000); page.wait_for_timeout(3000)
+    page.evaluate("() => shpcGo('shp:forum')"); page.wait_for_timeout(2500)
+    d = page.evaluate("() => { const l = s => document.querySelector('.fm-feed ' + s).getBoundingClientRect().left; return l('.fm-seg') - l('h2'); }")
+    return None if abs(d) < 3 else f'the filters start {d:.0f} px off the title'
+
+
 @guard('iphone iphone-landscape')
 def recruit_phone_text_is_readable_without_zooming(page):
     """2026-12-22: Ethan: Fast Recruit on an iPhone needs "bigger text so its legible without the need to zoom in". Sections were the
