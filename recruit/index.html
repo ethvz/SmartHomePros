@@ -610,6 +610,8 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
      bottom row (menu button, wordmark, Create Custom Flow) instead of its last question running under it (as with the bar open) */
   html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs > div[style*="width: 1000px"] > div[style*="margin-top: 64px"] { margin-top: 40px !important; }
   html.shpn-hasrail:not(.shpn-railon):not(.port):not(.pph):not(.pland):not(.phone) .board #sec-faqs button[aria-expanded] { padding: 20px 0 !important; }
+  /* Job description: at small sizes Safari's "pretty" line breaking left the cards' words at half width, so they ran out of the bottom (nightly design sweep 2026-12-24) */
+  #sec-job-description [data-name="Card"] * { text-wrap: wrap !important; }
   /* ================ iPhones: sections at real phone size (Ethan, Dec 22 2026: readable without zooming in) ================
      The design is 1466px wide and drawn at about a quarter of that on an iPhone, so its 13-17px copy came out at 4-7px. On
      iPhones, upright and sideways, each section in PFLOW (script) is laid out at the phone's own width instead (.pcont.pf: its
