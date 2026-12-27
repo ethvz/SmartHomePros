@@ -3780,6 +3780,14 @@ def phone_sideways_hub_headline_clear_of_the_hub(page):
       return top < t.bottom ? 'the Hub starts ' + (t.bottom - top).toFixed(1) + 'px over the headline' : null; }""")
 
 
+@guard('ipad-portrait iphone')
+def upright_hub_overview_has_no_brown_band(page):
+    """Fast Pitch Smart Hub overview, upright: a brown band ran down the right side of the black page (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(4500)
+    c = page.evaluate("() => getComputedStyle(document.querySelector('#hbScroll [data-t=hero]')).backgroundColor")
+    return None if c == 'rgb(0, 0, 0)' else 'the page behind the Hub is ' + c
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
