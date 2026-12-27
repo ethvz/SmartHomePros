@@ -3626,7 +3626,8 @@ def compat_answers_hold_together(page):
       for (const k of S) if (!/^v/.test(k) && st[k] !== 'no') { cm(k); if (!/not guaranteed.*encrypt.*may not pair/i.test(card.textContent)) return k + ' has no disclaimer'; closeModals(); }
       if (!/not guaranteed.*encrypt.*may not pair/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page has lost its disclaimer';
       for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
-      for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss']) if (st[k] !== 'tr') return k + ' should need the GE translator';
+      for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss']) if (st[k] !== 'tr') return k + ' should need the translator';
+      for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.querySelector('.cmp-top p').textContent; if (!/Alula RE524X translator, which turns its (319\\.5|433) MHz signal into our 345 MHz/.test(w)) return k + ' does not name our translator: ' + w; closeModals(); }
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
