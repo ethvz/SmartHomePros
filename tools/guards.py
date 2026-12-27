@@ -3519,6 +3519,14 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('ipad-portrait')
+def compat_cards_have_no_black_corner_specks(page):
+    """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
+    bad = page.evaluate("() => { const i = [...document.querySelectorAll('#cmIPP .cmC.hot i')]; return i.length ? i.filter(e => !/^inset\\(([5-9]|\\d\\d)/.test(getComputedStyle(e).clipPath)).length : -1; }")
+    return None if bad == 0 else ('no cards found' if bad < 0 else f'{bad} pictures still show their own card corners')
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
