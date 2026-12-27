@@ -3626,7 +3626,7 @@ def compat_answers_hold_together(page):
       for (const k of S) if (!/^v/.test(k) && st[k] !== 'no') { cm(k); if (!/not guaranteed.*encrypt.*may not pair/i.test(card.textContent)) return k + ' has no disclaimer'; closeModals(); }
       if (!/not guaranteed.*encrypt.*may not pair/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page has lost its disclaimer';
       for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
-      for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss']) if (st[k] !== 'tr') return k + ' should need the translator';
+      for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss', 's_iqminis', 's_iqrecs', 's_iqmotions', 's_iqdwst', 's_txe231', 's_nx458', 's_txe721', 's_tx2810', 's_nx488']) if (st[k] !== 'tr') return k + ' should need the translator';
       for (const k of S) if (st[k] === 'tr') { cm(k); const w = card.textContent; if (!/Usually works with our translator\./.test(w) || /alula|RE\d{3}|MHz/i.test(w)) return k + ' should only say it works with our translator (no name, model or signal): ' + card.querySelector('.cmp-top p').textContent; closeModals(); }
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
