@@ -1317,7 +1317,7 @@ html:not(.pp):not(.ipp) .xw-pick:has(>button:nth-child(5)){gap:8px}html:not(.pp)
 
 /* ===== History ===== */
 #p-history{background:#000;touch-action:pan-y}
-#p-history .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
+#p-history .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #p-history .sc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.2),rgba(0,0,0,.92) 75%);transform:scale(1.12)}
 /* the photo zooms in from 1.09 (Ken Burns): the shade stays bigger so no unshaded photo edge shows */
 .hy-h{position:absolute;left:72px;top:96px}
@@ -2218,6 +2218,74 @@ body:has(#p-verify.on) #vrBg img{animation:kbz 18s ease-out both}
 #p-history .hy2-h{position:absolute;left:96px;top:118px;z-index:3}
 #p-history .hy2-h h1{margin:0;font-size:72px;line-height:1.04;letter-spacing:-2.3px;font-weight:500;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 #p-history .hy2-h h1 span{color:rgba(255,255,255,.55)}
+/* History scrolls: the timeline is the first screen (.hyT), every product's comparison is under it (.hyC) */
+#p-history>.bg{opacity:calc(.34*var(--hyo,1))}
+.hyS{position:absolute;top:0;left:calc(-1*var(--gx,0px));width:var(--W,1376px);height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}
+/* scrolled: the end fades out above the footer, and the top under a header that floats there (--hyt: upright iPhone, or the side bar hidden) */
+#screen.hyDn .hyS{--m:linear-gradient(transparent var(--hyt,0px),#000 calc(var(--hyt,0px)*1.35),#000 calc(100% - 100px),transparent calc(100% - 40px));-webkit-mask-image:var(--m);mask-image:var(--m)}
+.hyS::-webkit-scrollbar{display:none}
+.hyS.none{overflow:hidden}.hyS.none :is(.hyC,.hyGo){display:none}
+.hyT,.hyC{position:relative;width:1376px;margin-left:var(--gx,0px)}
+.hyT{height:100%}
+.hyC{box-sizing:border-box;padding:96px 62px 170px;color:#fff}
+.hyC h2{margin:0;font-size:72px;line-height:1.04;letter-spacing:-2.3px;font-weight:500}
+.hyP{margin-top:88px}
+.hyC h2+.hyP{margin-top:64px}
+.hyC h3{margin:0;font-size:44px;font-weight:600;letter-spacing:-.8px;line-height:1.1}
+.hyC h4{margin:0;font-size:26px;font-weight:600;letter-spacing:-.4px}
+.hyC p{margin:14px 0 0;font-size:14px;color:#a1a1a6}
+.hyC .hgrid{grid-template-columns:168px repeat(var(--n),minmax(0,1fr));row-gap:10px;margin-top:18px}
+.hyC .hgrid .hd{height:auto;min-height:132px;text-wrap:balance}
+.hyC .hc{min-height:60px;background:#262626!important;box-shadow:none!important;border:0!important;font-size:14px}
+.hyC .hc.p3{background:#3a3a3a!important}
+.hyF{display:flex;align-items:center;gap:22px;min-height:50px;margin-top:40px}
+.hyF .hx{position:static;inset:auto;padding:0}
+.hyC .fgrid{margin-top:16px}
+.hyn{margin:0 0 10px;font-size:15px;font-weight:500;text-align:center}
+.hyC .fnote{background:#1c1c1e!important;border:0!important;font-size:15px;padding:18px 22px;margin-top:22px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:32px}
+.hyC .fnote b{margin:0 0 3px}
+#p-history .hyGo{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:0;border-radius:24px;background:none;color:#fff;font:500 17px/1 inherit;font-family:inherit;letter-spacing:-.2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#p-history .hyGo svg{width:20px;height:20px;color:var(--vg)}
+#gTitle span{transition-property:transform,opacity}
+#screen.hyDn:has(#p-history.on) #gTitle span{opacity:0}
+/* upright iPad / Duo: the page is already the screen's width */
+html:is(.ipp,.pp) .hyS{left:0;width:100%}
+html:is(.ipp,.pp) :is(.hyT,.hyC){width:100%;margin-left:0}
+html.ipp .hyC{padding:96px 56px 220px}
+html.ipp .hyC .hgrid{grid-template-columns:140px repeat(var(--n),minmax(0,1fr))}
+html.ipp .hyC .hc{font-size:16px;line-height:1.3;padding:10px 12px}
+html.ipp #p-history .hyGo{bottom:120px;font-size:20px}
+/* opened Duo: its canvas is shrunk the most, so its text is bigger */
+html.shp-duo .hyC :is(.hc,.hd,.hyn,.fnote){font-size:19px;line-height:1.25}
+html.shp-duo .hyC :is(.rl,p){font-size:20px}
+html.shp-duo .hyC .hc{padding:10px 8px}
+html.shp-duo .hyF .htog button{font-size:20px}
+html.shp-duo #p-history .hyGo{font-size:24px}
+/* upright iPhone: the row names sit over their cells, as in the product pages' tables */
+html.shpn-hasrail:not(.shpn-railon):not(.pp) .hyS{--hyt:54px}
+html.pp .hyS{--hyt:calc(var(--ppNavT,84px) - 12px)}
+html.pp .hyC{padding:calc(var(--ppNavT,84px) + 24px) 24px 200px}
+html.pp .hyC h2{font-size:54px;letter-spacing:-1.6px}
+html.pp .hyC h3{font-size:42px}
+html.pp .hyC p{font-size:16px;line-height:1.35}
+html.pp .hyC .hgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:8px;row-gap:6px}
+html.pp .hyC .hgrid>div:not([class]){display:none}
+html.pp .hyC .hgrid .hd{min-height:0;font-size:15px;line-height:1.2;gap:8px;padding-bottom:4px}
+html.pp .hyC .hgrid .hd img{height:64px}
+html.pp .hyC .rl{grid-column:1/-1;font-size:17px;margin:10px 0 0 4px;color:#a1a1a6}
+html.pp .hyC .hc{min-height:48px;padding:10px 7px;font-size:16px;line-height:1.25;border-radius:14px}
+html.pp .hyC :is(.fgrid,.fgrid.ichf){grid-template-columns:1fr;gap:26px}
+html.pp .hyn{font-size:18px;text-align:left}
+html.pp .hyC .fnote{grid-auto-flow:row;gap:16px;font-size:17px}
+html.pp #p-history .hyGo{bottom:calc(var(--ppFoot,68px) + 40px);font-size:22px;height:64px}
+html.pp #p-history .hyGo svg{width:26px;height:26px}
+/* iPhone on its side: the whole page scrolls */
+#stage.phl .hyS{position:relative;left:0;width:100%;height:auto;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
+#stage.phl .hyT{height:1032px}
+#stage.phl :is(.hyT,.hyC){margin-left:0;width:100%}
+#stage.phl #p-history>:is(.bg,.sc){height:1032px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#stage.lps:has(#p-history.on){--lpH:var(--hyH,1032px)}
+#stage.phl #p-history .hyGo{bottom:6px}
 /* AI orb v2: glassy 3D sphere with gooey colour blobs */
 .ocb[data-go="ai"]::before,.hot[data-go="ai"]::before{display:none!important}
 .ocb[data-go="ai"] .aig,.ocb[data-go="ai"] .aih{inset:0!important}
@@ -4109,6 +4177,13 @@ function hbCell(v,me){ if(v===1) return YES(me); if(v===0) return NO; if(Array.i
 function hbTable(cols,rows,lw){ const n=cols.length;
   return `<div class="hbt" style="grid-template-columns:${lw}px repeat(${n},1fr)"><div></div>`+cols.map(c=>`<div class="hd">${c.img?`<div class="${c.well?'well':''}"><img src="assets/hb/${c.img}.webp${HBV}&r=70" alt=""></div>`:''}${c.n}${c.s?`<small>${c.s}</small>`:''}</div>`).join('')+
    rows.map(([l,...v])=>`<div class="rl">${l}</div>`+v.map((x,i)=>`<div class="c${i?'':' me'}">${hbCell(x,!i)}</div>`).join('')).join('')+`</div>`; }
+/* (shared with the History page's product comparisons) */
+const HBHCOLS=[{img:'h0',n:'Vivint Smart Hub Pro 2'},{img:'h1',n:'Vivint Smart Hub'},{img:'h2',n:'Vivint SkyControl'}];
+const HBHROWS=[
+   ['Screen Size &amp; Resolution','7-inch, 1024×600','7-inch, 1024×600','7-inch, 800×480'],['System Type','Professional Install','Professional Install','Professional Install'],['Camera Support*','Pro Cameras','Pro + Legacy Cameras','Legacy Cameras Only'],['Camera Limits','Up to 12','Up to 12','4'],
+   ['Processor','1.8GHz Quad-Core<br>Up to 4x faster than Smart Hub','1GHz Dual Core','720MHz Single Core'],['Connectivity','WiFi 6 (2.4 &amp; 5 GHz)<br>4x throughput, 75% less latency','WiFi 4 (2.4GHz) and WiFi (5 GHz)','802.11 b/g/n @2.4GHz'],
+   ['Wireless Radios','900MHz long range / 345MHz / Z-Wave','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz'],['Battery Backup','24 hours','24 hours','24 hours'],
+   ['Cellular Backup',1,1,1],['Two-way Talk with Monitoring',1,1,1],['Smart Home Control from Hub',1,1,1],['Wall Mountable',1,1,1],['Table Mountable',1,0,0],['Home Dashboard',1,0,0],['Always-on Display',1,0,0],['Photo Frame',1,0,0],['Seasonal Holiday Backgrounds',1,0,0]];
 function hbBuild(){
   $('#hbModes').innerHTML=HBO.map(i=>`<div class="hbm" data-hbm="${i}"><img src="assets/hb/mi${i}.png${HBV}" alt="">${HBM[i]}</div>`).join('');
   const CO=[['l',62,166,'Battery & Cellular Backup','Smart Hub Pro 2 keeps working even if the power or internet goes out',[362,180,558,180,558,278]],
@@ -4124,11 +4199,7 @@ function hbBuild(){
   const TH=[['wn0','Live Video & Two-Way Talk'],['wn1','Weather Forecasts'],['wn2','Customizable Always-on Touchscreen Display'],['wn3','Photo Frame']];
   const FT=[['Always-Ready Command Center','Control, monitor, and get help from one place.'],['Security Sensor Alerts','Audible notifications for opened doors and windows'],['Install Anywhere','Wall or tabletop mount'],['Most Powerful Security Panel','Up to a 4x faster CPU'],['Always Connected','Cellular and battery backup'],['Quick Emergency Assistance','Connect with 24/7 monitoring support.'],['Future-Proof','Keeps getting new features through software updates']];
   $('#hbNew').innerHTML=`<h2 class="hbH">What’s New &amp; Improved</h2><div class="hbnew"><div style="padding-top:30px">`+TH.map(([i,t])=>`<div class="th"><img src="assets/hb/${i}.webp${HBV}" alt=""><span>${t}</span></div>`).join('')+`</div><div style="padding-top:30px">`+FT.map(([t,d],i)=>`<div class="ft"><img src="assets/hb/wi${i}.png${HBV}" alt=""><div><b>${t}</b><span>${d}</span></div></div>`).join('')+`</div></div>`;
-  $('#hbHist').innerHTML=`<h2 class="hbH">Historical Comparison</h2>`+hbTable([{img:'h0',n:'Vivint Smart Hub Pro 2'},{img:'h1',n:'Vivint Smart Hub'},{img:'h2',n:'Vivint SkyControl'}],[
-   ['Screen Size &amp; Resolution','7-inch, 1024×600','7-inch, 1024×600','7-inch, 800×480'],['System Type','Professional Install','Professional Install','Professional Install'],['Camera Support*','Pro Cameras','Pro + Legacy Cameras','Legacy Cameras Only'],['Camera Limits','Up to 12','Up to 12','4'],
-   ['Processor','1.8GHz Quad-Core<br>Up to 4x faster than Smart Hub','1GHz Dual Core','720MHz Single Core'],['Connectivity','WiFi 6 (2.4 &amp; 5 GHz)<br>4x throughput, 75% less latency','WiFi 4 (2.4GHz) and WiFi (5 GHz)','802.11 b/g/n @2.4GHz'],
-   ['Wireless Radios','900MHz long range / 345MHz / Z-Wave','Z-Wave “Classic” / 345MHz','Z-Wave “Classic” / 345MHz'],['Battery Backup','24 hours','24 hours','24 hours'],
-   ['Cellular Backup',1,1,1],['Two-way Talk with Monitoring',1,1,1],['Smart Home Control from Hub',1,1,1],['Wall Mountable',1,1,1],['Table Mountable',1,0,0],['Home Dashboard',1,0,0],['Always-on Display',1,0,0],['Photo Frame',1,0,0],['Seasonal Holiday Backgrounds',1,0,0]],210)
+  $('#hbHist').innerHTML=`<h2 class="hbH">Historical Comparison</h2>`+hbTable(HBHCOLS,HBHROWS,210)
    .replace('top:190px','top:160px');
   $('#hbOut').innerHTML=`<h2 class="hbH">Internet Outage Behavior</h2><div class="hbsub">Home internet is down, no Air Tower installed</div>`+hbTable([{img:'h0',n:'Vivint Smart Hub Pro 2',s:'What still works'},{img:'h1',n:'Vivint Smart Hub',s:'What still works'}],[
    ['Live video from cameras',1,1],['Sensors',1,1],['Camera live video notifications',1,[0,'Feature not available']],['Previously captured clips',1,1],['Clips captured during outage',[1,'Viewable after connection returns'],[1,'Viewable after connection returns']],['Cell-only install capable*',1,1]],300)
@@ -5783,7 +5854,7 @@ const stripHot=(hot,attr)=>hot.replace(new RegExp('<div class="hot"[^>]*'+attr+'
 
 /* ===== History: Fast Recruit's swipeable timeline wheel, written for customers ===== */
 { const pg=$('#p-history'), N=10, S=9.5;
-  pg.innerHTML=`<img class="bg kb" src="assets/ph/office.webp?v=97" alt=""><div class="sc"></div><div class="hy2-h pv"><h1>Protecting families<br>since 1999.</h1></div><div class="hyx">${$('#hyTpl').innerHTML}</div>`;
+  pg.innerHTML=`<img class="bg kb" src="assets/ph/office.webp?v=97" alt=""><div class="sc"></div><div class="hyS"><div class="hyT"><div class="hy2-h pv"><h1>Protecting families<br>since 1999.</h1></div><div class="hyx">${$('#hyTpl').innerHTML}</div><button type="button" class="hyGo">Compare products<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="hyC"></div></div>`;
   const X=$('.hyx',pg), box=$('[data-hybox]',X), wh=$('[data-hyw]',X), hint=$('[data-hyhint]',X);
   const Y=$$('[data-hyy]',X), L=$$('[data-hyl]',X), D=$$('[data-hyd]',X);
   let p=0, drag=false, used=false, t=null, acc=0;
@@ -5798,10 +5869,31 @@ const stripHot=(hot,attr)=>hot.replace(new RegExp('<div class="hot"[^>]*'+attr+'
   box.addEventListener('pointerdown',e=>{ used=true; t={x:e.clientX,p,moved:false,r:box.getBoundingClientRect()}; try{box.setPointerCapture(e.pointerId);}catch(_){} });
   box.addEventListener('pointermove',e=>{ if(!t) return; const dx=(e.clientX-t.x)*1466/t.r.width; if(Math.abs(dx)>5) t.moved=true; if(!t.moved) return; p=Math.max(-.12,Math.min(N-1+.12,t.p-dx/200)); drag=true; paint(); });
   const up=e=>{ if(!t) return; const o=t; t=null; let q=p; if(!o.moved){ const x=(e.clientX-o.r.left)/o.r.width*1466; q=p+Math.round((x-733)/280); } else { const d=p-o.p; if(Math.abs(d)>=.1) q=o.p+Math.sign(d)*Math.max(1,Math.round(Math.abs(d))); } p=Math.max(0,Math.min(N-1,Math.round(q))); drag=false; paint(); };
-  box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+  box.addEventListener('pointerup',up); box.addEventListener('pointercancel',()=>{ if(!t) return; p=t.p; t=null; drag=false; paint(); });   /* (cancelled = the finger scrolls the page: the wheel stays on its year) */
   box.addEventListener('wheel',e=>{ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:0; if(!d) return; used=true; acc+=d; if(Math.abs(acc)>70){ p=Math.max(0,Math.min(N-1,Math.round(p)+(acc>0?1:-1))); acc=0; drag=false; paint(); } },{passive:true});
   addEventListener('resize',()=>setTimeout(fit,60));
-  const _s=show; show=function(q){ _s(q); if(q==='history'){ fit(); paint(); } };
+  /* Under the timeline: every product's Historical Comparison (the tables of the product pages, from the same data, so the two never
+     differ), then its footage where there is some. A product switched off on Admin > Permissions is left out. */
+  const S0=$('.hyS',pg), C=$('.hyC',pg), H1=k=>`assets/hist/${k}.webp?v=50`, H2=k=>`assets/hist/${k}.webp?v=2`; let day='day';
+  const tbl=(cols,rows)=>`<div class="hgrid" style="--n:${cols.length}"><div></div>`+cols.map(([im,n])=>`<div class="hd"><img src="${im}" alt="" loading="lazy">${n}</div>`).join('')+
+    rows.map(([l,cells])=>`<div class="rl">${l}</div>`+cells.map((x,c)=>`<div class="hc${c?'':' p3'}">${x===1?YES():x||HX}</div>`).join('')).join('')+'</div>';
+  const foot=()=>`<div class="fgrid">`+HCOLS.slice(0,3).map(([k,n],c)=>`<div class="fcol"><div class="hyn">${n}</div><img class="big" src="${H1(day+c+'_a')}" alt="" loading="lazy"><div class="sm"><img src="${H1(day+c+'_b')}" alt="" loading="lazy"><img src="${H1(day+c+'_c')}" alt="" loading="lazy"></div></div>`).join('')+`</div><div class="fnote">${HNOTE[day].split(/(?=<b>)/).map(x=>`<div>${x}</div>`).join('')}</div>`;
+  const sec=(k,n,h)=>window.__fpOff&&__fpOff[k]?'':`<section class="hyP" data-hyp="${k}"><h3>${n}</h3>${h}</section>`;
+  C.innerHTML=`<h2>Every generation,<br>side by side.</h2>`+
+    sec('ocp','Outdoor Camera',tbl(HCOLS.map(([k,n])=>[H1('i_'+k),n]),HROWS)+`<p>*AI Video Search requires the Premium Video subscription.</p><div class="hyF"><h4>Footage</h4><div class="hx">${TOG('hyf',0,0,150,['Day','data-hyf="day"'],['Night','data-hyf="night"'],0)}</div></div><div class="hyFt">${foot()}</div>`)+
+    sec('dbcp','Doorbell Camera',tbl(DBHCOLS.map(([k,n])=>[H2('i_'+k),n]),DBHROWS)+`<p>*Facial recognition and AI Video Search require the Premium Video subscription.</p>`)+
+    sec('icp','Indoor Camera',tbl(ICHCOLS.map(([k,n])=>[H2('i_'+k),n]),ICHROWS)+`<div class="hyF"><h4>Footage</h4></div><div class="fgrid ichf">`+ICHCOLS.map(([k,n])=>`<div class="fcol"><div class="hyn">${n}</div><img class="big" src="${H2('icf'+k.slice(-1))}" alt="" loading="lazy"></div>`).join('')+`</div>`)+
+    sec('hub','Smart Hub',tbl(HBHCOLS.map(c=>[`assets/hb/${c.img}.webp${HBV}&r=70`,c.n]),HBHROWS.map(([l,...v])=>[l.replace('*',''),v])));
+  if(!$('.hyP',C)) S0.classList.add('none');
+  C.addEventListener('click',e=>{ const b=e.target.closest('[data-hyf]'); if(!b||b.dataset.hyf===day) return; day=b.dataset.hyf; $('.hyFt',C).innerHTML=foot();
+    const g=b.parentElement; $$('button',g).forEach(x=>x.classList.toggle('on',x===b)); const n=$('.ind',g); n.dataset.to=day==='night'?1:0; n.style.transform=`translateX(${n.dataset.to*100}%)`; });
+  /* the photo and the page name fade as the timeline scrolls away. An iPhone on its side scrolls the whole page (#stage.lps #screen), the rest scroll .hyS */
+  const scr=$('#screen'), st=$('#stage'), lps=()=>st.classList.contains('lps'), bx=()=>lps()?scr:S0;
+  const dim=()=>{ if(!pg.classList.contains('on')) return; const y=bx().scrollTop; pg.style.setProperty('--hyo',Math.max(0,1-y/((lps()?660:S0.clientHeight)*.6)).toFixed(3)); scr.classList.toggle('hyDn',y>40); };
+  S0.addEventListener('scroll',dim,{passive:true}); scr.addEventListener('scroll',dim,{passive:true});
+  $('.hyGo',pg).addEventListener('click',()=>bx().scrollTo({top:C.offsetTop,behavior:'smooth'}));
+  const tall=()=>{ if(S0.offsetHeight) st.style.setProperty('--hyH',S0.offsetHeight+'px'); }; new ResizeObserver(tall).observe(S0);
+  const _s=show; show=function(q){ _s(q); if(q==='history'){ fit(); paint(); tall(); requestAnimationFrame(dim); } };
   const _g=go; go=function(q){ if(q==='history'){ p=0; used=false; } _g(q); };
   fit(); paint(); }
 

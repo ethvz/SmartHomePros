@@ -3835,6 +3835,35 @@ def recruit_average_line_clear_of_the_numbers(page):
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
 
 
+@guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
+def history_page_scrolls_to_every_product_comparison(page):
+    """Fast Pitch > History: under the timeline, every product's Historical Comparison on one scrolling page (Ethan 2026-12-27). The tables
+    are whole, Compare products brings them up, Night changes the footage, the last row ends above the footer, the timeline still swipes."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4000)
+    m = page.evaluate(r"""() => { const P = [...document.querySelectorAll('#p-history .hyP')], k = P.map(x => x.dataset.hyp).join(' ');
+      if (k !== 'ocp dbcp icp hub') return 'the comparisons are ' + (k || 'missing');
+      const n = P.map(x => x.querySelectorAll('.rl').length), w = [HROWS, DBHROWS, ICHROWS, HBHROWS].map(x => x.length);
+      if (n + '' !== w + '') return 'rows on the page ' + n + ', on the product pages ' + w;
+      const C = document.querySelector('.hyC'), c = C.getBoundingClientRect(), cut = [...C.querySelectorAll('.hc,.rl,.hd,.hyn,h2,h3,img')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1 || (e.tagName !== 'IMG' && e.scrollWidth > e.clientWidth + 1)); });
+      return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""")
+    if m: return m
+    box = page.locator('#p-history [data-hybox]').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .3; vh = page.viewport_size['height']; y = min(y, vh * .8)
+    turn = "document.querySelector('#p-history [data-hyw]').style.transform"; a = page.evaluate(turn)
+    page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x - 60, y, steps=4); page.mouse.move(x - 120, y, steps=4); page.mouse.up(); page.wait_for_timeout(500)
+    if page.evaluate(turn) == a: return 'a sideways swipe no longer turns the timeline'
+    a = page.evaluate(turn)
+    page.evaluate("([x,y]) => { const b = document.querySelector('#p-history [data-hybox]'), o = { bubbles: true, pointerId: 9, isPrimary: true, clientX: x + 90, clientY: y }; b.dispatchEvent(new PointerEvent('pointerdown', o)); b.dispatchEvent(new PointerEvent('pointercancel', o)); }", [x, y])
+    if page.evaluate(turn) != a: return 'scrolling the page changes the year on the timeline'
+    page.evaluate("document.querySelector('#stage.lps') && (document.querySelector('#screen').scrollTop = 500)"); page.wait_for_timeout(300)
+    page.locator('#p-history .hyGo').click(); page.wait_for_timeout(1800)
+    if page.evaluate("Math.abs(document.querySelector('.hyC').getBoundingClientRect().top - document.querySelector('#stage').getBoundingClientRect().top) > innerHeight * .12"): return 'Compare products does not bring the comparisons up'
+    page.locator('#p-history [data-hyf=night]').click(); page.wait_for_timeout(500)
+    if not page.evaluate("/night0_a/.test(document.querySelector('.hyFt .big').src)"): return 'Night does not change the footage'
+    page.evaluate("(document.querySelector('#stage.lps') ? document.querySelector('#screen') : document.querySelector('.hyS')).scrollTop = 1e6"); page.wait_for_timeout(700)
+    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.hyP[data-hyp=hub] .hc')].pop().getBoundingClientRect(), b = document.querySelector('#prodBtn').getBoundingClientRect();
+      return l.bottom > b.top ? 'the last row ends at ' + Math.round(l.bottom) + ', behind the footer (' + Math.round(b.top) + ')' : l.bottom < innerHeight * .3 ? 'the page ends with a big empty gap' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
