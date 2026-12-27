@@ -36,7 +36,9 @@ def files_under(d):
 # (product page Videos sections and the video library show their posters there); connect/ocr stays out too: the artifact
 # can't serve its .gz language file (and is near the 256 MiB cap). 2026-12-12 (Ethan OK'd): the Imagine commercial and the
 # Doorbell page's seasons loop (it shows seasons.jpg) left out too, to make room for the 3D Home's compressed textures (ktx.jpg)
-ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine_loop\.)[a-z0-9_]+\.mp4|pitch/assets/db/seasons\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+)$')
+# 2026-12-27: the 47 contact cards (connect/vcf/*.vcf) stay out: the artifact can't hand over a vCard, so Contacts shows Copy there and never
+# opens them (realHost in connect/contacts.js). That makes room under the 512 files for the Resources app pictures (connect/res/apps)
+ART_SKIP = re.compile(r'^(pitch/assets/oc/(cmp|oc)_[a-z]+(_\d+_\d+)?\.mp4|pitch/assets/db/cmp_[a-z]+\.mp4|connect/site/media/product\.mp4|recruit/social_[^/]+|recruit/vid_(c9b9bf08|304e0cb7|63869346|03648351)[0-9a-f]+\.mp4|pitch/assets/vl/(?!imagine_loop\.)[a-z0-9_]+\.mp4|pitch/assets/db/seasons\.mp4|recruit/vid_bg_[a-z0-9-]+_(?:p|ls)\.mp4|connect/ocr/.+|connect/vcf/.+)$')
 def copy(rel):
     r = rel.replace(os.sep, '/')
     if ART_SKIP.match(r): return
@@ -140,4 +142,4 @@ if __name__ == '__main__':
             copy(f)
     n = sum(1 for _ in files_under(OUT))
     print('artifact files:', n, '(pitch packs %d, recruit packs %d)' % (np, nr))
-    assert n <= 700, 'too many files for one artifact version'   # (publishes go in batches of under 255 files / 64MB; the artifact keeps the rest)
+    assert n <= 512, 'too many files for one artifact version: %d, the cap is 512 (leave some out in ART_SKIP or pack them)' % n   # over the cap a publish is refused
