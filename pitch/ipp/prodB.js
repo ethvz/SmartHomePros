@@ -114,11 +114,12 @@
           return set(c, { width: RW + 'px', height: h + 'px', borderRadius: 34 * sv + 'px', backgroundImage: `url(${CIMG})`, backgroundSize: `${2064 * sv}px ${1446 * sv}px`, backgroundPosition: `${-x0 * sv}px ${-y0 * sv}px` }); }
         const m = CMS[k], cw = r.length > 1 ? (RW - gap * (r.length - 1)) * (m.dv[1] - m.dv[0]) / tot : RW, y0 = m.y[0] + 4, ch = (m.y[1] - m.y[0] - 8) * s;
         set(c, { width: cw + 'px', height: h + 'px', borderRadius: 34 * s + 'px' });
-        const crop = (el, x0, x1, left) => set(el, { left: left + 'px', top: (h - ch) / 2 + 'px', width: (x1 - x0) * s + 'px', height: ch + 'px', backgroundImage: `url(${CIMG})`,
+        /* (clipped a little top and bottom: the picture's own rounded black card corners showed as specks inside our white cards) */
+        const crop = (el, x0, x1, left, clip) => set(el, { clipPath: `inset(${clip * s}px 0)`, left: left + 'px', top: (h - ch) / 2 + 'px', width: (x1 - x0) * s + 'px', height: ch + 'px', backgroundImage: `url(${CIMG})`,
           backgroundSize: `${2064 * s}px ${1446 * s}px`, backgroundPosition: `${-x0 * s}px ${-y0 * s}px` });
         const lg = c.querySelector('.cmL'), L = m.lg ? LG * s : 0;
-        if (lg) crop(lg, m.lg[0], m.lg[1], 24 * s);
-        crop(c.querySelector('.cmD'), m.dv[0], m.dv[1], L + (cw - L - (m.dv[1] - m.dv[0]) * s) / 2);
+        if (lg) crop(lg, m.lg[0], m.lg[1], 24 * s, 16);
+        crop(c.querySelector('.cmD'), m.dv[0], m.dv[1], L + (cw - L - (m.dv[1] - m.dv[0]) * s) / 2, 8);
       });
       y += h + gap; });
   }
