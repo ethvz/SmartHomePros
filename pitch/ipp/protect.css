@@ -63,9 +63,9 @@ html.ipp .ipc.ft{-webkit-mask-image:linear-gradient(180deg,transparent,#000 16px
 html.ipp #p-monitoring.on .ipc.bl{animation:ipBl .7s var(--ipE) backwards}
 html.ipp .ipg.in .ipc.bl{animation:ipBl .7s var(--ipE) backwards}
 /* the next-section arrow sits in its own strip between the sub-tab buttons and the footer */
-html.ipp #monScroll>.mtab>.nxa{top:auto!important;bottom:calc(var(--ipB) + 2px)!important;height:52px!important}
-html.ipp #monScroll>.mtab>.nxa i{top:10px!important}
-html.ipp #monScroll>.mtab>.nxa.ov{display:block}
+html.ipp #monScroll>.otab>.nxa{top:auto!important;bottom:calc(var(--ipB) + 2px)!important;height:52px!important}
+html.ipp #monScroll>.otab>.nxa i{top:10px!important}
+html.ipp #monScroll>.otab>.nxa.ov{display:block}
 
 /* ---------- Military: heading + bullets as live text, the hero photo below; the policy sheet still scrolls up over it ---------- */
 html.ipp #p-military>img.full{display:none!important}
