@@ -3519,6 +3519,18 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('ipad ipad-portrait duo')
+def three_year_plan_rows_stay_on_one_line(page):
+    """Fast Recruit 3 Year Plan: the small notes under the amounts ran into the next row and the row titles broke in two (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#3-year-plan', timeout=60000); page.wait_for_timeout(7000)
+    bad = page.evaluate("""() => { const s = document.querySelector('#sec-three-year-plan'); if (!s) return ['no 3 Year Plan']; const o = [];
+      for (const row of s.querySelectorAll('[data-name="Row labels"] > div, [data-name="Plan year"] > div')) { const R = row.getBoundingClientRect(); if (!R.height) continue;
+        const t = [...row.querySelectorAll('div')].filter(e => e.textContent.trim() && !e.children.length).map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(r => r.height);
+        if (t.length && Math.max(...t.map(r => r.bottom)) - Math.min(...t.map(r => r.top)) > R.height * .95) o.push(row.textContent.trim().slice(0, 30)); }
+      return o; }""")
+    return None if not bad else 'rows on two lines: ' + '; '.join(bad[:4])
+
+
 @guard('ipad')
 def camera_spec_lines_start_at_their_text(page):
     """Fast Pitch Outdoor Camera and Doorbell Specs: lines floated under their text or touched it (nightly design sweep 2026-12-27)"""
