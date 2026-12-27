@@ -3519,6 +3519,23 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('ipad-portrait iphone')
+def packages_note_clears_the_last_card(page):
+    """Fast Pitch Packages, upright: "Costs assume 60 months" was printed on the last card's edge (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=packages', timeout=60000); page.wait_for_timeout(4500)
+    g = page.evaluate("() => { const w = document.querySelector('#pk2'), c = w.lastElementChild, k = w.getBoundingClientRect().height / w.offsetHeight; return (w.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom) / k - parseFloat(getComputedStyle(w, '::after').height); }")
+    return None if g > 6 else f'only {g:.0f} px between the last card and the note'
+
+
+@guard('ipad')
+def doorbell_history_note_clears_the_wordmark(page):
+    """Fast Pitch Doorbell History, side bar hidden: the footnote sat on the Vivint wordmark (nightly design sweep 2026-12-27)"""
+    page.add_init_script("try { localStorage.setItem('shpc_rail', 'off'); } catch (e) {}")
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=dbcp/hist', timeout=60000); page.wait_for_timeout(5500)
+    g = page.evaluate("() => document.querySelector('#barlogo').getBoundingClientRect().top - document.querySelector('#dbHist .dbhfn').getBoundingClientRect().bottom")
+    return None if g > 10 else f'{g:.0f} px between the note and the wordmark'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
