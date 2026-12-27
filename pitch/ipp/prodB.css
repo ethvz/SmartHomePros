@@ -191,30 +191,6 @@ html.ipp :is(#ocScroll,#dbScroll) .xw-foot{left:calc(var(--gx) + 48px)!important
 html.ipp :is(#ocScroll,#dbScroll) .xf-src{left:calc(var(--gx) + 48px)!important;top:calc(var(--bT) + 222px)!important}
 html.ipp :is(#ocScroll,#dbScroll) .xf-list{left:calc(var(--gx) + 30px)!important;right:36px!important;top:calc(var(--bT) + 282px)!important;bottom:calc(var(--bF) + 24px)!important}
 
-/* ===================== AI wheel (#p-ai): the landscape wheel, centred in the upright screen (prodB.js sets --aik / --aix / --aiy) ===================== */
-html.ipp #p-ai{background:#000}
-html.ipp #p-ai>img.full,html.ipp #p-ai>#aiHot{left:0!important;top:0!important;width:1376px!important;height:964px!important;right:auto;bottom:auto;transform-origin:0 0;transform:translate(var(--aix,-171px),var(--aiy,260px)) scale(var(--aik,1))}
-html.ipp #p-ai>#aiHot{position:absolute}
-/* the topband rules in index.html stretch every page's img.full to the page height (100% + --tbY) with stronger selectors: the wheel
-   artwork then drew 1376x1637 instead of 1376x964 and, cover-cropped, its bubbles ran off both sides and under All Products. Keep its own shape. */
-html.ipp #stage #screen>#p-ai#p-ai>img.full{top:0!important;height:964px!important;object-fit:fill}
-/* the artwork's bottom edge drew a faint line: fade it out */
-html.ipp #p-ai>img.full{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 98.5%);mask-image:linear-gradient(180deg,#000 88%,transparent 98.5%)}
-html.ipp #p-ai #aiHot .hot{transition:transform .15s cubic-bezier(.2,.8,.2,1)}
-html.ipp #p-ai.on>img.full{animation:ippAiIn .8s cubic-bezier(.22,1,.36,1) backwards}
-@keyframes ippAiIn{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
-@media (prefers-reduced-motion:reduce){html.ipp #p-ai.on>img.full{animation:none}}
-
-/* AI detail modal: the landscape card (picture + products on the left, story on the right), narrowed and centred */
-html.ipp #m-ai{bottom:var(--bF)!important}
-html.ipp .aibox{left:26px;right:26px;width:auto;top:50%;height:auto;max-height:calc(var(--H) - var(--bF) - var(--bT));transform:translateY(-50%);box-sizing:border-box;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:40px;padding:54px 44px 50px 46px;overflow:hidden}
-html.ipp .aibox>*{position:relative!important;left:auto!important;top:auto!important}
-html.ipp .aibox .img{grid-column:1;grid-row:1/4;width:100%!important;height:620px!important;align-self:stretch}
-html.ipp .aibox .prods{grid-column:1;grid-row:4;width:auto!important;height:auto!important;min-height:150px;box-sizing:border-box}
-html.ipp .aibox h2{grid-column:2;grid-row:1;width:auto!important;font-size:54px;line-height:56px;margin:0 50px 0 0}
-html.ipp .aibody{grid-column:2;grid-row:2/5;width:auto!important;margin-top:26px}
-html.ipp .aix{position:absolute!important;right:24px!important;left:auto!important;top:22px!important;width:52px!important;height:52px!important}
-
 /* ===================== Compatibility (#p-compat): brand cards cut from the grid artwork, stacked, devices at one scale (prodB.js) ===================== */
 html.ipp #p-compat>img.full,html.ipp #p-compat>.hot{display:none}
 html.ipp #p-compat{background:#000}

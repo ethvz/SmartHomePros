@@ -72,14 +72,6 @@
   }
 
 
-  /* ---------- AI wheel: the landscape artwork + its hotspots, scaled so the wheel spans the width, centred in the free height ---------- */
-  function aiFit() {
-    const sec = Q('#p-ai'); if (!sec) return;
-    const H = window.SH || 1485, T = top0(), F = foot(), k = .95;           /* wheel + labels span x 208..1220 of the 1376-wide artwork (centre 714) */
-    const cx = 516, cy = T + (H - T - F) / 2 - 10;
-    setP(sec, '--aik', String(k)); setP(sec, '--aix', (cx - 714 * k).toFixed(1) + 'px'); setP(sec, '--aiy', (cy - 488 * k).toFixed(1) + 'px');
-  }
-
   /* ---------- Compatibility: the landscape grid image cut into brand cards and stacked (artwork px, 2064x1446) ---------- */
   const CMV = [45, 210, 1975, 477];
   const CMS = { gig: { y: [715, 931], lg: [56, 186], dv: [186, 1112], cm: '2gig' }, dsc: { y: [960, 1180], lg: [56, 186], dv: [186, 1115], cm: 'dsc' },
@@ -128,7 +120,7 @@
     const ph = Q('#dbmPhone'); if (ph && ph.style.getPropertyValue('left') === '140px') ph.style.removeProperty('left');
     const c = Q('#dbmCap'); if (c && c.style.getPropertyValue('transform') === 'none') c.style.removeProperty('transform');
   }
-  function layout() { galFocus(); if (!isIPP()) { featClear(); return; } spinFit(); featLayout(); aiFit(); cmLayout(); }
+  function layout() { galFocus(); if (!isIPP()) { featClear(); return; } spinFit(); featLayout(); cmLayout(); }
   function galEager(sec) { sec.querySelectorAll('.hgl img[loading=lazy]').forEach(im => { im.loading = 'eager'; }); }
   function secWatch() { ['#p-ocp', '#p-dbcp'].forEach(q => { const el = Q(q); if (!el || el.__ippo) return; el.__ippo = 1;
     /* writes only to children / other elements, never to the observed page's class */

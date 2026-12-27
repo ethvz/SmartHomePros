@@ -2299,6 +2299,18 @@ def _pitch_via_home(page, where):
     page.evaluate("w => { location.hash = '#go=' + w; }", where); page.wait_for_timeout(3500)
 
 
+def _rb_fits(page, sel):
+    """the parts matching sel sit inside the screen (right of the side bar) and above the wordmark / All Products; None when they do"""
+    return page.evaluate(r"""sel => { const E = [...document.querySelectorAll(sel)].filter(e => e.offsetHeight); if (!E.length) return 'nothing on the page (' + sel + ')';
+      const V = e => e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null;
+      const F = [document.getElementById('barlogo'), ...[...document.querySelectorAll('button, a, div')].filter(e => /^\s*All Products\s*$/.test(e.textContent) && e.offsetWidth < 400)].map(V).filter(r => r && r.top > innerHeight / 2);
+      const rail = V(document.querySelector('.shpn-rail')), x0 = rail && rail.right < innerWidth / 3 ? rail.right : 0;
+      for (const e of E) { const r = e.getBoundingClientRect(), n = (e.textContent || e.className).trim().slice(0, 24);
+        if (r.left < x0 - 1 || r.right > innerWidth + 1 || r.top < 0) return '"' + n + '" runs off the side or top of the page';
+        if (F.some(f => f.right > r.left && f.left < r.right && f.top < r.bottom - 1)) return '"' + n + '" runs under the wordmark or All Products'; }
+      return null; }""", sel)
+
+
 def _compat_check(page):
     _pitch_via_home(page, 'compat')
     page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
@@ -2317,21 +2329,19 @@ def _compat_check(page):
         return null; }""")
 
 
-@guard('ipad')
+@guard('ipad ipad-portrait iphone')
 def gives_back_picture_ends_above_the_vivint_wordmark(page):
-    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back on a landscape iPad with the side bar hidden stretched its picture
-    (cream panel + white "at a glance" card) to the bottom edge, so the white Vivint wordmark sat on the cream panel against the card's
-    bottom edge, nearly invisible. The picture must keep its 1376x964 shape and end above the wordmark (side bar hidden)."""
-    page.evaluate("() => localStorage.setItem('shpc_rail', 'off')")
-    _pitch_via_home(page, 'gives')
-    page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
-    return page.evaluate(r"""() => { const pg = document.getElementById('p-gives'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Gives Back picture';
-        const r = im.getBoundingClientRect();
-        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Gives Back picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
-        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
-        if (!lr || !lr.width) return 'no Vivint wordmark beside the menu button';
-        if (lr.right > r.left && lr.left < r.right && lr.top < r.bottom - 1) return 'the Vivint wordmark sits on the Gives Back picture (wordmark top ' + Math.round(lr.top) + ', picture bottom ' + Math.round(r.bottom) + ')';
-        return null; }""")
+    """2026-12-17 (design sweep): Fast Pitch > Vivint Gives Back with the side bar hidden ran its picture and its white "at a glance" card
+    under the white Vivint wordmark. Rebuilt from live pieces 2026-12-27: the photo and the four number tiles must still end above the
+    wordmark and All Products, side bar shown and hidden, and the photo must fill its frame."""
+    for rail in ('off', 'on'):
+        page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
+        _pitch_via_home(page, 'gives')
+        page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
+        r = page.evaluate("() => { const pg = document.getElementById('p-gives'), im = pg.querySelector('.gvb-ph img'); if (!im || !im.naturalWidth) return 'no Gives Back photo';"
+            " if (pg.querySelectorAll('.gvb-g section').length !== 4) return 'the four numbers are not all there'; return null; }") or _rb_fits(page, '#p-gives .gvb-ph, #p-gives .gvb-g section')
+        if r: return r + ', side bar ' + rail
+    return None
 
 
 @guard('ipad ipad-portrait')
@@ -3044,27 +3054,28 @@ def duo_calendar_header_fits(page):
       return null; }""")
 
 
-@guard('ipad-portrait')
+@guard('ipad ipad-portrait duo')
 def ai_wheel_fits_the_upright_ipad(page):
-    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges
-    ("Smok...", "Th..."), a big empty band on top, the bottom bubbles under All Products. The topband rules stretched its artwork to the
-    page height (1376x1637), so it no longer matched its own shape or its tap spots. It must keep 1376x964, sit inside the page and
-    above the footer, with the tap spots on it, side bar shown and hidden (pitch/ipp/prodB.css)."""
+    """2026-12-15: on the upright iPad the Vivint AI Technologies wheel (#go=ai) was drawn far too big: bubbles cut at both side edges, the
+    bottom ones under All Products. The wheel is twelve live tiles since 2026-12-27: all twelve must sit inside the page and above the
+    footer, side bar shown and hidden, no name cut off, and each must open its own pop-up, whole on the screen, that the X closes."""
     for rail in ('on', 'off'):
         page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
-        pitch(page, 'ai', 5000)
-        r = page.evaluate("""() => { const s = document.querySelector('#p-ai'), im = s && s.querySelector(':scope>img.full'), h = s && s.querySelector('#aiHot');
-          if (!im || !h) return null; const a = im.getBoundingClientRect(), b = h.getBoundingClientRect(), p = s.getBoundingClientRect();
-          const k = a.width / 1376, hb = Math.max(...[...h.querySelectorAll('.hot')].map(e => e.getBoundingClientRect().bottom), 0);
-          /* the wheel and its labels span x 208..1220 of the 1376-wide artwork (prodB.js aiFit); the rest is black margin */
-          return { ar: a.height / a.width, l: a.left + 208 * k - p.left, r: p.right - (a.left + 1220 * k), hb: hb, al: Math.abs(a.top - b.top) + Math.abs(a.height - b.height) }; }""")
-        if not r: return 'the AI wheel page has no artwork or tap spots'
-        if abs(r['ar'] - 964 / 1376) > .01: return 'the AI wheel artwork is stretched (height/width %.2f, should be 0.70), side bar %s' % (r['ar'], rail)
-        if r['al'] > 3: return 'the AI wheel tap spots do not sit on the artwork, side bar %s' % rail
-        if r['l'] < -2 or r['r'] < -2: return 'the AI wheel runs off the side of the page, side bar %s' % rail
-        if r['hb'] > page.viewport_size['height'] - 110: return 'the AI wheel bubbles run down under All Products, side bar %s' % rail
+        pitch(page, 'ai', 4000)
+        if page.locator('#p-ai [data-ai]').count() != 12: return 'the AI page does not show its twelve features'
+        r = _rb_fits(page, '#p-ai .ait')
+        if r: return r + ', side bar ' + rail
+        cut = page.evaluate("() => [...document.querySelectorAll('#p-ai .ait b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
+        if cut: return 'names cut off: ' + ', '.join(cut)
+    r = page.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), m = document.getElementById('m-ai');
+      for (const t of document.querySelectorAll('#p-ai [data-ai]')) { const n = t.querySelector('b').textContent; t.click(); await W(420);
+        const c = m.querySelector('.aic'); if (!m.classList.contains('on') || !c) return n + ' opens nothing';
+        if (!c.querySelector('h2').textContent || c.querySelectorAll('h6').length !== 3 || !c.querySelector('.aic-p span')) return n + ': its pop-up is missing words or products';
+        const a = c.getBoundingClientRect(); if (a.left < -1 || a.top < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) return n + ': its pop-up runs off the screen';
+        c.querySelector('.rb-x').click(); await W(60); if (m.classList.contains('on')) return n + ': the X does not close its pop-up'; }
+      return null; }""")
     page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
-    return None
+    return r
 
 
 @guard('ipad iphone')
@@ -3356,12 +3367,14 @@ def pitch_specs_copy_is_whole_on_iphone(page):
         if m: return pg + ': ' + m
 
 
-@guard('ipad iphone-landscape')
+@guard('ipad ipad-portrait iphone iphone-landscape')
 def pitch_social_title_is_real_text(page):
-    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep 2026-12-23)"""
+    """Fast Pitch Social: its title was part of the picture, in another font and off the other pages' left edge (nightly design sweep
+    2026-12-23). The whole page is live since 2026-12-27: a real title and four network tiles, none cut off at the sides."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=social', timeout=60000); page.wait_for_timeout(4500)
-    return page.evaluate(r"""() => { const h = document.querySelector('#p-social>h2'), i = document.querySelector('#p-social>img'); if (!h.offsetHeight) return 'the real title is hidden';
-      const m = /inset\(([\d.]+)px/.exec(getComputedStyle(i).clipPath); return !m || +m[1] < 90 ? 'the title baked into the picture shows too' : null; }""")
+    return page.evaluate(r"""() => { const h = document.querySelector('#p-social h2'), t = [...document.querySelectorAll('#p-social .sot')]; if (!h || !h.offsetHeight) return 'the real title is hidden';
+      if (t.length !== 4) return 'the four networks are not all there'; const b = t.find(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; });
+      if (b) return b.dataset.toast + ' runs off the side of the screen'; const o = t.find(e => e.scrollHeight > e.clientHeight + 2); return o ? o.dataset.toast + ': its posts are cut off at the bottom' : null; }""")
 
 
 @guard('ipad ipad-portrait')
@@ -3833,6 +3846,34 @@ def recruit_average_line_clear_of_the_numbers(page):
     return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
       const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
+@guard('ipad ipad-portrait iphone iphone-landscape')
+def pitch_rebuilt_pages_stay_live_pieces(page):
+    """2026-12-27 (Ethan): "I want every page that's still a screenshot to be rebuilt with individual components". Smart Lock (Highlights,
+    Colors), myQ Garage (Garage, App) and Vivint App Highlights are built from live pieces (pitch/rb/): no full-page picture under them, every
+    tile switches the headline and the picture, tiles and headline never touch the picture, and the lock really locks. Military keeps its policy."""
+    want = {'lock': ('lock', 4), 'app': ('phone', 12), 'garage': ('gphone', 3)}
+    for pr, (t, n) in want.items():
+        pitch(page, pr + '/' + t, 3200)
+        r = page.evaluate(r"""async ([pr, t, n]) => { const W = ms => new Promise(r => setTimeout(r, ms)), s = document.querySelector('#prScroll [data-t="' + t + '"]');
+          if (!s || !s.classList.contains('rb')) return pr + ' ' + t + ' is not the live section';
+          if (document.querySelector('#prScroll .rb img.full')) return pr + ' has a full-page picture again';
+          const B = [...s.querySelectorAll('.rb-list button')]; if (B.length !== n) return pr + ': ' + B.length + ' tiles, should be ' + n;
+          const seen = new Set(), R = e => e.getBoundingClientRect(), hit = (a, b) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1;
+          for (let i = 0; i < n; i++) { B[i].click(); await W(420); const h = s.querySelector('.rb-h'); seen.add(h.textContent);
+            if (!B[i].classList.contains('on') || s.querySelectorAll('.rb-list .on').length !== 1) return pr + ': tile ' + (i + 1) + ' does not light';
+            const M = pr === 'lock' ? [...s.querySelectorAll(i === 3 ? '.lka' : '.lkd > *')].filter(e => e.offsetWidth) : [s.querySelector('.rb-ph')];
+            for (const m of M) { const a = R(m); if (a.left < -1 || a.right > innerWidth + 1 || a.top < -1) return pr + ' ' + h.textContent + ': the picture runs off the screen';
+              if (hit(a, R(s.querySelector('.rb-list')))) return pr + ' ' + h.textContent + ': the picture runs into the tiles';
+              const g = document.createRange(); g.selectNodeContents(h); if (hit(a, g.getBoundingClientRect())) return pr + ' ' + h.textContent + ': the picture runs into the headline'; }
+            if (pr !== 'lock') { const o = s.querySelectorAll('.iph-st.on'); if (o.length !== 1 || +o[0].dataset.i !== i) return pr + ': tile ' + (i + 1) + ' shows the wrong screen'; } }
+          if (seen.size !== n) return pr + ': the headline does not follow the tiles';
+          if (pr === 'lock') { B[0].click(); const d = s.querySelector('.lkd'); let ok = 0; for (let k = 0; k < 60 && !ok; k++) { await W(100); ok = d.classList.contains('lkd-l') && !d.classList.contains('lkd-b'); } if (!ok) return 'One Touch Lock never locks'; }
+          return null; }""", [pr, t, n])
+        if r: return r
+    pitch(page, 'military', 2500)
+    return page.evaluate("() => { const p = document.getElementById('p-military'); return p.querySelector('img.full') ? 'Military is a full-page picture again' : p.querySelectorAll('.mlt').length !== 13 ? 'Military policy or questions are missing' : null; }")
 
 
 def main():

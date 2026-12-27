@@ -4,53 +4,6 @@
   const isPP = () => D.documentElement.classList.contains('pp');
   const avail = () => { const st = Q('#stage'), f = st ? parseFloat(getComputedStyle(st).getPropertyValue('--ppFoot')) : NaN; return (window.SH || 1230) - (isFinite(f) ? f : 76); };          /* stage px between the top safe edge and the footer */
 
-  /* ---------- AI wheel: the landscape wheel re-drawn as a tall ellipse of bubbles cut from the same artwork ---------- */
-  const AIK = ['vprotect', 'comfort', 'sound', 'package', 'vehicle', 'aivideo', 'holiday', 'homehighlights', 'person', 'faces', 'spotlight', 'deter'];
-  const AIXY = { person: [348, 632], homehighlights: [470, 780], holiday: [660, 846], aivideo: [844, 814], vehicle: [990, 694], package: [1052, 518],
-    sound: [1022, 330], comfort: [894, 184], vprotect: [718, 116], deter: [534, 154], spotlight: [386, 270], faces: [320, 444] };
-  const AICOL = { comfort: '#d0213f', sound: '#e24bb8', package: '#f07a38', vehicle: '#f07a38' };
-  const IMG = 'assets/ai_wheel.webp?v=176';
-  function aiBuild() {
-    const sec = Q('#p-ai'); if (!sec || Q('#aiPP')) return;
-    /* the real bubble centres come from the hotspot layer the page builds (AI table), so they stay in sync */
-    D.querySelectorAll('#aiHot [data-ai]').forEach(h => { AIXY[h.dataset.ai] = [parseFloat(h.style.left) + 66, parseFloat(h.style.top) + 66]; });
-    const w = D.createElement('div'); w.id = 'aiPP';
-    w.innerHTML = '<svg class="aiRing"></svg><div class="aiC"></div>' +
-      AIK.filter(k => AIXY[k]).map((k, i) => `<div class="aiB" data-ai="${k}" style="--i:${i}"><i></i></div>`).join('');
-    sec.appendChild(w);
-  }
-  function aiLayout() {
-    const w = Q('#aiPP'); if (!w || !isPP()) return;
-    /* T: the ellipse's top edge sits below the top corner band (burger + logo, --ppNavT 84), so no bubble runs under it */
-    const H = avail(), W = 600, R = H < 1080 ? 62 : 68, T = 84, cx = W / 2, cy = (T + H - 22) / 2;
-    const rx = W / 2 - R - 14, ry = (H - 22 - T) / 2 - R;
-    w.style.height = H + 'px';
-    /* equal arc-length spacing round the ellipse, clockwise from the top */
-    const N = 720, pts = []; let L = 0, prev = null;
-    for (let j = 0; j <= N; j++) { const t = -Math.PI / 2 + j / N * 2 * Math.PI, p = [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
-      if (prev) L += Math.hypot(p[0] - prev[0], p[1] - prev[1]); pts.push([p[0], p[1], L]); prev = p; }
-    const bs = [...w.querySelectorAll('.aiB')], n = bs.length, at = s => { s = ((s % L) + L) % L; let j = 0; while (j < N && pts[j + 1][2] < s) j++; return pts[j]; };
-    const pos = bs.map((b, i) => at((i + .5) / n * L - L / n / 2 + L / n * .5));
-    bs.forEach((b, i) => { const [x, y] = pos[i], [ox, oy] = AIXY[b.dataset.ai], k = R / 66;
-      Object.assign(b.style, { left: (x - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
-      Object.assign(b.firstChild.style, { backgroundImage: `url(${IMG})`, backgroundSize: `${1376 * k}px ${964 * k}px`,
-        backgroundPosition: `${-(ox - 66) * k}px ${-(oy - 66) * k}px` }); });
-    /* ring: one arc per gap, blending the two neighbours' colours */
-    const col = k => AICOL[k] || '#2fd9a0';
-    let defs = '', paths = '';
-    for (let i = 0; i < n; i++) { const a = bs[i].dataset.ai, b = bs[(i + 1) % n].dataset.ai, s0 = (i + .5) / n * L, s1 = (i + 1.5) / n * L;
-      let d = ''; for (let s = s0; s <= s1 + .1; s += 6) { const p = at(s); d += (d ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
-      const p0 = at(s0), p1 = at(s1);
-      defs += `<linearGradient id="aiG${i}" gradientUnits="userSpaceOnUse" x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}"><stop offset=".3" stop-color="${col(a)}"/><stop offset=".7" stop-color="${col(b)}"/></linearGradient>`;
-      paths += `<path d="${d}" stroke="url(#aiG${i})"/>`; }
-    const svg = w.querySelector('.aiRing'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = `<defs>${defs}</defs><g fill="none" stroke-width="5" stroke-linecap="round">${paths}</g>`;
-    /* centre: the "Vivint AI Technologies" swirl, cut from the artwork (centre 687,480, radius ~275) */
-    /* sized so the "Vivint AI Technologies" words sit between the two side columns of bubbles, never under them */
-    const Dc = Math.min(2 * (rx - R) + 40, 2 * ry - 2 * R), kc = Dc / 550, c = w.querySelector('.aiC');
-    Object.assign(c.style, { left: (cx - Dc / 2) + 'px', top: (cy - Dc / 2) + 'px', width: Dc + 'px', height: Dc + 'px', backgroundImage: `url(${IMG})`,
-      backgroundSize: `${1376 * kc}px ${964 * kc}px`, backgroundPosition: `${-(687 - 275) * kc}px ${-(480 - 275) * kc}px` });
-  }
-
   /* ---------- Compatibility: the landscape grid image cut into brand cards, stacked, every device drawn at ONE scale ---------- */
   /* the Vivint card is cut whole; each other card is cut into its logo and its row of devices (artwork px, 2064x1446),
      re-centred on a white card as wide as the screen, so a panel is the same size whichever brand card it sits in */
@@ -223,13 +176,13 @@
 
   function spinFit() { const v = (avail() / 1032).toFixed(4); ['#ocScroll', '#dbScroll'].forEach(q => { const b = Q(q); if (b && b.style.getPropertyValue('--spk') !== v) b.style.setProperty('--spk', v); }); }
 
-  function layout() { stripMode(); histWatch(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } aiLayout(); cmLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
+  function layout() { stripMode(); histWatch(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } cmLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
   /* the gallery photos are lazy: once their product page is open, fetch them all so a dot-jump never shows a black slide */
   function galEager(sec) { sec.querySelectorAll('.hgl img[loading=lazy]').forEach(im => { im.loading = 'eager'; }); }
   function secWatch() { ['#p-ocp', '#p-dbcp'].forEach(q => { const el = Q(q); if (!el || el.__ppo) return; el.__ppo = 1;
     /* the wells only have a size once their page is shown: re-fit then (writes only to the images, never to the observed page) */
     new MutationObserver(() => { if (isPP() && el.classList.contains('on')) { requestAnimationFrame(() => { wellFit(); featLayout(); }); galEager(el); } }).observe(el, { attributes: true, attributeFilter: ['class'] }); }); }
-  function boot() { aiBuild(); cmBuild(); actBleed(); secWatch(); if (isPP()) D.querySelectorAll('#p-ocp.on,#p-dbcp.on').forEach(galEager); featWatch(); histWatch(); stripDrag(Q('#ocScroll')); stripDrag(Q('#dbScroll')); layout(); }
+  function boot() { cmBuild(); actBleed(); secWatch(); if (isPP()) D.querySelectorAll('#p-ocp.on,#p-dbcp.on').forEach(galEager); featWatch(); histWatch(); stripDrag(Q('#ocScroll')); stripDrag(Q('#dbScroll')); layout(); }
   let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => requestAnimationFrame(layout)); };
   addEventListener('resize', later); addEventListener('orientationchange', () => setTimeout(later, 300));
   if (window.visualViewport) visualViewport.addEventListener('resize', later);
