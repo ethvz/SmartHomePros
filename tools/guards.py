@@ -3835,17 +3835,27 @@ def recruit_average_line_clear_of_the_numbers(page):
       return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
 
 
+@guard('ipad')
+def preview_loader_leaves_waiting_pictures_alone(page):
+    """The packed preview (tools/pack_loader.js): markup copied out of a <template> already carries data-pk-src; the loader rewrote it again
+    and the timeline's product pictures never came (Ethan 2026-12-27)."""
+    js = (sweep.ROOT / 'tools/pack_loader.js').read_text()
+    page.goto(sweep.BASE + 'nav/ver.js'); page.evaluate("window.PK_MAP = {'assets/x/a.webp': 'x'}; window.PK_FIRST = []; window.PK_PREFIX = 'assets/'"); page.evaluate(js)
+    h = page.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = '<img data-pk-src="assets/x/a.webp" data-pk-o-src="assets/x/a.webp"><img src="assets/x/a.webp">'; return [...d.children].map(x => x.outerHTML).join(''); }""")
+    return None if 'data-pk-data' not in h and h.count('data-pk-src="assets/x/a.webp"') == 2 else 'the loader spoils waiting pictures: ' + h[:200]
+
+
 @guard('ipad ipad-portrait iphone iphone-landscape duo duo-up')
 def history_page_scrolls_to_every_product_comparison(page):
-    """Fast Pitch > History: under the timeline, every product's Historical Comparison on one scrolling page (Ethan 2026-12-27). The tables
-    are whole, Compare products brings them up, Night changes the footage, the last row ends above the footer, the timeline still swipes."""
+    """Fast Pitch > History: under the timeline, every product's Historical Comparison on one scrolling page, Smart Hub first (Ethan 2026-12-27).
+    As on the product pages: the section pill (it jumps, and follows the scroll), the spring that settles on a section, footage behind Features |
+    Footage, the hub's Historical | What's New | Internet Outage. Every pane is whole, the last row clears the footer, the timeline still swipes."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=history', timeout=60000); page.wait_for_timeout(4000)
     m = page.evaluate(r"""() => { const P = [...document.querySelectorAll('#p-history .hyP')], k = P.map(x => x.dataset.hyp).join(' ');
-      if (k !== 'ocp dbcp icp hub') return 'the comparisons are ' + (k || 'missing');
-      const n = P.map(x => x.querySelectorAll('.rl').length), w = [HROWS, DBHROWS, ICHROWS, HBHROWS].map(x => x.length);
+      if (k !== 'hub ocp dbcp icp') return 'the comparisons are ' + (k || 'missing');
+      const n = P.map(x => x.querySelector('.hxp').querySelectorAll('.rl').length), w = [HBHROWS, HROWS, DBHROWS, ICHROWS].map(x => x.length);
       if (n + '' !== w + '') return 'rows on the page ' + n + ', on the product pages ' + w;
-      const C = document.querySelector('.hyC'), c = C.getBoundingClientRect(), cut = [...C.querySelectorAll('.hc,.rl,.hd,.hyn,h2,h3,img')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1 || (e.tagName !== 'IMG' && e.scrollWidth > e.clientWidth + 1)); });
-      return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""")
+      const N = [...document.querySelectorAll('#barRight.pnav [data-hytab]')].map(x => x.dataset.hytab).join(' '); return N === 'top ' + k ? null : 'the section pill has ' + (N || 'nothing'); }""")
     if m: return m
     box = page.locator('#p-history [data-hybox]').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .3; vh = page.viewport_size['height']; y = min(y, vh * .8)
     w = page.evaluate("[...document.querySelectorAll('#p-history [data-hyw] img')].filter(i => !(i.complete && i.naturalWidth)).length + ' ' + ['hyy','hyl','hyd'].map(k => document.querySelectorAll('#p-history [data-' + k + ']').length).join(' ')")
@@ -3856,14 +3866,36 @@ def history_page_scrolls_to_every_product_comparison(page):
     a = page.evaluate(turn)
     page.evaluate("([x,y]) => { const b = document.querySelector('#p-history [data-hybox]'), o = { bubbles: true, pointerId: 9, isPrimary: true, clientX: x + 90, clientY: y }; b.dispatchEvent(new PointerEvent('pointerdown', o)); b.dispatchEvent(new PointerEvent('pointercancel', o)); }", [x, y])
     if page.evaluate(turn) != a: return 'scrolling the page changes the year on the timeline'
-    page.evaluate("document.querySelector('#stage.lps') && (document.querySelector('#screen').scrollTop = 500)"); page.wait_for_timeout(300)
+    page.locator('#p-history .hyGo').scroll_into_view_if_needed(); page.wait_for_timeout(1500)   # (iPhone sideways: it is further down, and the spring settles first)
     page.locator('#p-history .hyGo').click(); page.wait_for_timeout(1800)
-    if page.evaluate("Math.abs(document.querySelector('.hyC').getBoundingClientRect().top - document.querySelector('#stage').getBoundingClientRect().top) > innerHeight * .12"): return 'Compare products does not bring the comparisons up'
-    page.locator('#p-history [data-hyf=night]').click(); page.wait_for_timeout(500)
+    at = "t => { const s = document.querySelector('.hyP[data-t=' + t + ']').getBoundingClientRect(), b = document.querySelector('.hyS').getBoundingClientRect(), on = document.querySelector('#barRight .bbtn.on'); return Math.abs(s.top - b.top) > 3 ? t + ' does not settle at the top of the screen (' + Math.round(s.top - b.top) + ')' : on && on.dataset.hytab === t ? null : 'the section pill does not light ' + t; }"
+    m = page.evaluate(at, 'hub')
+    if m: return 'Compare products: ' + m
+    for t, k in (('hub', 3), ('ocp', 2), ('dbcp', 1), ('icp', 2)):
+        page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", t); page.wait_for_timeout(1500)
+        m = page.evaluate(at, t)
+        if m: return m
+        for i in range(k):
+            if i: page.locator(f'.hyP[data-t={t}] [data-hyi="{i}"]').click(); page.wait_for_timeout(800)
+            m = page.evaluate(r"""([t, i]) => { const S = document.querySelector('.hyP[data-t=' + t + ']'), c = S.getBoundingClientRect(), x = S.querySelectorAll('.hxp')[i], r0 = x.getBoundingClientRect();
+              if (r0.left < c.left - 1 || r0.right > c.right + 1) return 'the switch does not bring it in';
+              if (!x.children.length || r0.height < 60) return 'it is empty';
+              if (r0.bottom > c.bottom + 1) return 'it runs into the next section';
+              const cut = [...S.querySelectorAll('h2'), ...x.querySelectorAll('.hc,.rl,.hd,.hyn,.ft,.th,img')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1 || (e.tagName !== 'IMG' && e.scrollWidth > e.clientWidth + 1)); });
+              return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""", [t, i])
+            if m: return f'{t}, pane {i + 1}: {m}'
+    page.locator('#p-history [data-hyf=night]').evaluate("b => b.click()"); page.wait_for_timeout(500)
     if not page.evaluate("/night0_a/.test(document.querySelector('.hyFt .big').src)"): return 'Night does not change the footage'
-    page.evaluate("(document.querySelector('#stage.lps') ? document.querySelector('#screen') : document.querySelector('.hyS')).scrollTop = 1e6"); page.wait_for_timeout(700)
-    return page.evaluate(r"""() => { const l = [...document.querySelectorAll('.hyP[data-hyp=hub] .hc')].pop().getBoundingClientRect(), b = document.querySelector('#prodBtn').getBoundingClientRect();
-      return l.bottom > b.top ? 'the last row ends at ' + Math.round(l.bottom) + ', behind the footer (' + Math.round(b.top) + ')' : l.bottom < innerHeight * .3 ? 'the page ends with a big empty gap' : null; }""")
+    page.locator('.hyP[data-t=icp] [data-hyi="0"]').click(); page.wait_for_timeout(700)
+    page.evaluate("document.querySelector('.hyS').scrollTop = 1e6"); page.wait_for_timeout(1500)
+    m = page.evaluate(r"""() => { const l = [...document.querySelectorAll('.hyP[data-hyp=icp] .hc')].pop().getBoundingClientRect(), b = ['#prodBtn', '#barRight'].map(q => document.querySelector(q).getBoundingClientRect()).filter(r => r.width && r.top > innerHeight * .6 && r.left < l.right && r.right > l.left).map(r => r.top);
+      return b.some(y => l.bottom > y) ? 'the last row ends at ' + Math.round(l.bottom) + ', behind the footer (' + Math.round(Math.min(...b)) + ')' : null; }""")
+    if m: return m
+    # the spring: let go a little short of a section and it settles on it, as on the product pages
+    page.evaluate("t => document.querySelector('#barRight [data-hytab=' + t + ']').click()", 'dbcp'); page.wait_for_timeout(1500)
+    page.evaluate("document.querySelector('.hyS').scrollTop -= 60"); page.wait_for_timeout(1800)
+    m = page.evaluate(at, 'dbcp')
+    return m and 'the spring: ' + m
 
 
 def main():
