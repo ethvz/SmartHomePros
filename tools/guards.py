@@ -3796,6 +3796,18 @@ def recruit_environment_words_have_a_shade(page):
       if (!l.length) return 'no shade found'; return l.some(e => { const c = getComputedStyle(e); return c.display === 'none' || !/0\.45/.test(c.backgroundColor); }) ? 'the shade over the team photo is off' : null; }""")
 
 
+@guard('ipad-portrait iphone')
+def recruit_travel_lines_stay_with_their_rows(page):
+    """Fast Recruit Travel, upright: the list's divider lines ran through the paragraph and under the boarding pass (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#travel', timeout=60000); page.wait_for_timeout(6000)
+    if page.evaluate("() => document.documentElement.classList.contains('pph')"):   # iPhones: the phone layout has no divider lines
+        return 'divider lines on the iPhone page' if page.evaluate("""() => [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')].some(x => getComputedStyle(x, '::before').content !== 'none')""") else None
+    return page.evaluate(r"""() => { const v = [...document.querySelectorAll('#sec-travel [data-name="Hairline"]')].filter(e => e.getBoundingClientRect().width), r = [...document.querySelectorAll('#sec-travel [data-name="Travel row"]')];
+      const stray = v.filter(e => { const y = e.getBoundingClientRect().top; return !r.some(x => { const d = x.getBoundingClientRect().top - y; return d > 0 && d < 30; }); }).length;
+      if (stray) return stray + ' divider lines away from their rows';
+      return !v.length && r.some(x => !(parseFloat(getComputedStyle(x, '::before').height) > 0)) ? 'the rows have no divider lines' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
