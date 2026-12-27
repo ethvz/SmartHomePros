@@ -3826,6 +3826,15 @@ def phone_sideways_nrg_and_trips_photos_reach_the_edges(page):
         if m: return h + ': ' + m
 
 
+@guard('ipad ipad-portrait')
+def recruit_average_line_clear_of_the_numbers(page):
+    """Fast Recruit Summer job comparison: the dashed average line was drawn through the pay numbers (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art#summer-job-comparison', timeout=60000); page.wait_for_timeout(7000)
+    return page.evaluate(r"""() => { const c = document.querySelector('#sec-summer-jobs [data-name="Summer chart"]'), l = c.querySelector(':scope > div[style*="2px dashed"]'), x = l.getBoundingClientRect().left;
+      const n = [...c.querySelectorAll(':scope > div[style*="left: 214px"][style*="display: flex"] > div:last-child')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left < x + 1 && r.right > x; }).length;
+      return n ? 'the average line crosses ' + n + ' numbers' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
