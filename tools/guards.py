@@ -3063,9 +3063,9 @@ def ai_wheel_fits_the_upright_ipad(page):
         page.evaluate("(r) => localStorage.setItem('shpc_rail', r)", rail)
         pitch(page, 'ai', 4000)
         if page.locator('#p-ai [data-ai]').count() != 12: return 'the AI page does not show its twelve features'
-        r = _rb_fits(page, '#p-ai .ait')
+        r = _rb_fits(page, '#p-ai .aitl')
         if r: return r + ', side bar ' + rail
-        cut = page.evaluate("() => [...document.querySelectorAll('#p-ai .ait b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
+        cut = page.evaluate("() => [...document.querySelectorAll('#p-ai .aitl b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
         if cut: return 'names cut off: ' + ', '.join(cut)
     r = page.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), m = document.getElementById('m-ai');
       for (const t of document.querySelectorAll('#p-ai [data-ai]')) { const n = t.querySelector('b').textContent; t.click(); await W(420);

@@ -17,7 +17,7 @@ window.RB = (() => {
   const AIY = { person: '66%', faces: '24%', spotlight: '16%', deter: '50%', vprotect: '46%', homehighlights: '40%', holiday: '20%', aivideo: '52%', vehicle: '88%', package: '52%', sound: '74%', comfort: '28%' };
   const aiImg = k => `assets/ai_${k}.webp?v=${k === 'vehicle' ? 177 : 176}`;
   function aiPage() { let i = 0;
-    q('#aiTiles').innerHTML = '<h2>Vivint AI Technologies</h2>' + AIG.map(([g, c, ks]) => ks.map(k => `<button class="ait" data-ai="${k}" style="--i:${i++};--c:${c}"><span class="ait-im"><img src="${aiImg(k)}" alt="" style="object-position:50% ${AIY[k]}"></span><b>${AIN[k]}</b><small>${g}</small></button>`).join('')).join(''); }
+    q('#aiTiles').innerHTML = '<h2>Vivint AI Technologies</h2>' + AIG.map(([g, c, ks]) => ks.map(k => `<button class="aitl" data-ai="${k}" style="--i:${i++};--c:${c}"><span class="aitl-im"><img src="${aiImg(k)}" alt="" style="object-position:50% ${AIY[k]}"></span><b>${AIN[k]}</b><small>${g}</small></button>`).join('')).join(''); }
   /* the pop-up: photo and products on one side, the words on the other */
   const PIC = p => /Spotlight/.test(p) ? 'ocspot' : /Outdoor/.test(p) ? 'ocp' : /Doorbell/.test(p) ? 'dbcp' : /Indoor/.test(p) ? 'icp' : 'therm';
   const aiCard = (k, v) => `<div class="aic" role="dialog" aria-label="${v.t}"><div class="aic-s"><div class="aic-l"><img class="aic-im${k === 'faces' ? ' top' : ''}" src="${aiImg(k)}" alt=""><div class="aic-p"><h6>${v.p.length > 1 ? 'Products' : 'Product'}</h6><div>${
@@ -70,8 +70,8 @@ window.RB = (() => {
   const door = n => `<div class="lkr"><span><b>${n}</b><small><i class="u">Unlocked</i><i class="l">Locked</i></small></span><em><i class="u">${svg(LKI.open)}</i><i class="l">${svg(LKI.shut)}</i><i class="sp"></i></em></div>`;
   const LKPH = `<div class="lkd-ph iph"><div class="dch lkp"><div class="lkp-s"><b>9:41</b><i></i></div><img src="${A}k_cam.webp${V}" alt=""><div class="lkp-e"><span>2m ago</span><b>Events</b></div>
     <h4>Locks</h4><div class="lkp-r">${door('Front door')}${door('Back door')}</div><h4>Garage</h4><div class="lkp-r"><div class="lkr g"><span><b>Garage</b><small>Closed</small></span><em>${svg(LKI.gar)}</em></div></div>
-    <div class="lkp-t">${[['home', 'My Home'], ['clock', 'Activity'], ['bolt', 'Energy'], ['bag', 'Shop']].map(([i, t], n) => `<span${n ? '' : ' class="on"'}>${svg(LKI[i])}${t}</span>`).join('')}</div><u class="dot"></u></div>${IPH}</div>`;
-  const LKD = `<div class="lkd"><div class="lkd-k"><img src="${A}k_off.webp${V}" alt=""><img class="lit" src="${A}k_on.webp${V}" alt=""><u class="dot"></u></div>
+    <div class="lkp-t">${[['home', 'My Home'], ['clock', 'Activity'], ['bolt', 'Energy'], ['bag', 'Shop']].map(([i, t], n) => `<span${n ? '' : ' class="on"'}>${svg(LKI[i])}${t}</span>`).join('')}</div><u class="lkdot"></u></div>${IPH}</div>`;
+  const LKD = `<div class="lkd"><div class="lkd-k"><img src="${A}k_off.webp${V}" alt=""><img class="lit" src="${A}k_on.webp${V}" alt=""><u class="lkdot"></u></div>
     <div class="lkd-i"><img src="${A}k_in.webp${V}" alt=""><img class="red" src="${A}k_red.webp${V}" alt=""><span><img src="${A}k_lever.webp${V}" alt=""></span></div>${LKPH}</div>
     <div class="lka iph"><div class="dch"><video muted playsinline loop preload="none"></video></div>${IPH}</div>`;
   const COL = [['bronze', 'Bronze'], ['nickel', 'Nickel'], ['brass', 'Brass'], ['black', 'Matte Black']];
@@ -95,7 +95,7 @@ window.RB = (() => {
   const stopLock = () => { clearTimeout(LT); LT = 0; LK = null; };
   function lockRun(sec, m) { const d = q('.lkd', sec); if (!d) return; const key = m + ':' + (live(sec) ? 1 : 0); if (LK && LK.d === d && LK.key === key) return; stopLock(); LK = { d, key };
     d.dataset.m = m; const start = m === 1, set = (l, b) => { d.classList.toggle('lkd-l', l); d.classList.toggle('lkd-b', !!b); };
-    const kd = q('.lkd-k .dot', d), pd = q('.lkp .dot', d), hide = () => { kd.classList.remove('on', 'tap'); pd.classList.remove('on', 'tap'); };
+    const kd = q('.lkd-k .lkdot', d), pd = q('.lkp .lkdot', d), hide = () => { kd.classList.remove('on', 'tap'); pd.classList.remove('on', 'tap'); };
     hide(); set(start); d.classList.toggle('lkd-k1', m === 0); if (m > 2 || !live(sec)) return; if (still()) { set(!start); return; }
     const at = (el, x, y) => { el.style.left = x + '%'; el.style.top = y + '%'; el.classList.add('on'); }, tap = el => { el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); };
     const S = []; const step = (ms, f) => S.push([ms, f]);
