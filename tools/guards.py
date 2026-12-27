@@ -3771,6 +3771,15 @@ def pitch_patents_end_above_the_footer(page):
       const b = p[3].getBoundingClientRect().bottom; return b > f.top - 4 ? 'the last row ends ' + (b - f.top).toFixed(1) + 'px into the footer row' : null; }""")
 
 
+@guard('iphone-landscape')
+def phone_sideways_hub_headline_clear_of_the_hub(page):
+    """Fast Pitch Smart Hub on a sideways iPhone: the Hub in the opening video covered the headline (nightly design sweep 2026-12-24)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=hub', timeout=60000); page.wait_for_timeout(5000)
+    return page.evaluate(r"""() => { const v = document.querySelector('#hbHv').getBoundingClientRect(), t = document.querySelector('#hbScroll .hbh-top').getBoundingClientRect();
+      const s = Math.max(v.width / 1376, v.height / 1032), top = v.top + (v.height - 1032 * s) / 2 + .2757 * 1032 * s;   // the Hub's top edge in the first frame
+      return top < t.bottom ? 'the Hub starts ' + (t.bottom - top).toFixed(1) + 'px over the headline' : null; }""")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
