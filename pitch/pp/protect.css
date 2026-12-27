@@ -221,9 +221,9 @@ html.pp #p-nrg .ppw>.ng-src{font-size:13px;line-height:1.4}
 html.pp #p-monitoring.on .ppc.bl{animation:ppBl .7s cubic-bezier(.22,1,.36,1) backwards}
 @media (prefers-reduced-motion:reduce){html.pp #p-monitoring.on .ppc.bl{animation:none}}
 /* monitoring: the next-section arrow sits in its own strip between the sub-tab buttons and the footer */
-html.pp #monScroll>.mtab>.nxa{top:auto!important;bottom:calc(var(--ppFoot,76px) + 4px)!important;left:50%!important;width:180px!important;height:48px!important;margin-left:-90px!important}
-html.pp #monScroll>.mtab>.nxa i{top:8px!important}
-html.pp #monScroll>.mtab>.nxa.ov{display:block}
+html.pp #monScroll>.otab>.nxa{top:auto!important;bottom:calc(var(--ppFoot,76px) + 4px)!important;left:50%!important;width:180px!important;height:48px!important;margin-left:-90px!important}
+html.pp #monScroll>.otab>.nxa i{top:8px!important}
+html.pp #monScroll>.otab>.nxa.ov{display:block}
 
 /* ---------- round 2: Protection "more protection" card: copy on the left, an oversized camera bleeding off the right edge ---------- */
 .ppBleed{display:none}
