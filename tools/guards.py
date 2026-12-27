@@ -3456,6 +3456,33 @@ def usage_report_counts_everyone_in_one_pass(page):
         if re.search(r'where\s+\w+\.user_id\s*=\s*v\.user_id', body): bad.append(f + ' rereads the usage log for each person')
     return '; '.join(bad) or None
 
+
+@guard('iphone')
+def preview_opens_after_the_graphics_chip_drops_out(page):
+    """2026-12-26, crash report #154 (an iPhone in the 3D Home): the phone dropped the graphics surface at the moment PreView was making
+    its own. PreView stopped half made and stayed dead, and when the surface came back three.js woke that half-made drawing engine and
+    threw "undefined is not an object (evaluating 'se.autoReset')". With the first surface lost and then given back, PreView must
+    still open on its product, with no script error."""
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
+    pitch(page, '3d', 9000)
+    fr = next((f for f in page.frames if '/assets/tour/' in f.url), None)
+    if not fr: return 'the 3D Home did not load'
+    fr.wait_for_function("() => window.__tour && window.__tour.MODELS", timeout=40000)
+    fr.evaluate("""() => { const P = HTMLCanvasElement.prototype, get = P.getContext; window.__lost = 0;
+      P.getContext = function (t, a) { const c = get.call(this, t, a);
+        if (c && this.id === 'pvC' && /webgl/.test(t) && !window.__lost) { window.__lost = 1; const x = c.getExtension('WEBGL_lose_context'); x.loseContext();
+          setTimeout(() => { x.restoreContext(); window.__lost = 2; }, 1500); }
+        return c; };
+      window.postMessage({ fpTourCtl: 'pv', on: true, k: 'ocp' }, '*'); }""")
+    try: fr.wait_for_function("() => window.__lost === 2", timeout=30000)
+    except Exception: return 'PreView never asked for a drawing surface (the check needs one)'
+    page.wait_for_timeout(1500)
+    if errs: return 'script error when the graphics came back: ' + errs[0]
+    try: fr.wait_for_function("() => window.__tour.pv && window.__tour.pv.state.on && window.__tour.pv.state.P.model", timeout=30000)
+    except Exception: return 'PreView stayed dead after the graphics came back'
+    return 'script error: ' + errs[0] if errs else None
+
+
 @guard('ipad ipad-portrait')
 def recruit_average_line_clear_of_the_numbers(page):
     """Fast Recruit Summer job comparison: the dashed average line was drawn through the pay numbers (nightly design sweep 2026-12-24)"""

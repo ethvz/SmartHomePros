@@ -74,10 +74,23 @@ document.body.appendChild(root);
 const shot = document.createElement('div'); shot.id = 'pvShot';
 shot.innerHTML = `<img alt="PreView snapshot"><div class="fl"></div><div class="bt"><button type="button" data-s="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button><button type="button" data-s="share" class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/></svg><span>Share</span></button></div>`;
 document.body.appendChild(shot);
-const $ = s => root.querySelector(s), video = $('#pvV'), cv = $('#pvC');
+const $ = s => root.querySelector(s), video = $('#pvV'); let cv = $('#pvC');
 
 /* ---------- three.js: its own small renderer with a see-through background ---------- */
-const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
+/* (crash report #154) an iPhone short of memory can drop the graphics surface while three.js is still setting up on it. The setup then
+   throws, but three's own "surface is back" listener stays on the canvas and later wakes that half-made renderer, which throws again. So
+   a renderer that never finished never hears it, and PreView tries again on a fresh canvas (every .7 s, 6 times) instead of staying dead. */
+async function makeRenderer() {
+  for (let n = 1; ; n++) {
+    let made = false;
+    cv.addEventListener('webglcontextrestored', e => { if (!made) e.stopImmediatePropagation(); }, true);
+    try { const r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' }); made = true; return r; }
+    catch (e) { if (n >= 6) { root.remove(); shot.remove(); throw e; } console.warn('pv renderer', n, e); }
+    await new Promise(res => setTimeout(res, 700));
+    const c = cv.cloneNode(false); cv.replaceWith(c); cv = c;
+  }
+}
+const R = await makeRenderer();
 R.setClearColor(0x000000, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .01, 200);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f44, 1.4));
