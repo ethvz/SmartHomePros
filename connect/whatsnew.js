@@ -10,7 +10,7 @@
    since they decide who gets each entry on the lock screen.
    lv (optional): lowest role that sees it (1 manager, 2 admin, 3 owner). div (optional): only that division sees it (e.g. 'evolution'; admins and up see all). */
 window.SHP_WN = [
-  { d: '2026-12-27', t: 'Every product, then and now', s: 'Fast Pitch > History now scrolls: under the timeline, every generation of our cameras, doorbells and Smart Hub is compared side by side, with footage.', go: 'pitch:history' },
+  { d: '2026-12-27', t: 'Every product, then and now', s: 'Fast Pitch > History now scrolls: under the timeline, every generation of our cameras, doorbells and Smart Hub is compared side by side, with footage. The timeline also has six new product milestones.', go: 'pitch:history' },
   { d: '2026-12-23', t: 'Fast Recruit, easier to read on iPhone', s: 'Text in every Fast Recruit section is bigger on iPhone, upright and sideways, so there is no need to zoom in. Longer sections scroll, and the menu row slides away while you read.', go: 'recruit:recruiting-home' },
   { d: '2026-12-18', t: 'Fast Recruit products, Fast Pitch style', s: 'Fast Recruit > Products is now one screen of product tiles, laid out like Fast Pitch. Tap a product to see its Fast Pitch Overview and Highlights in a pop-up.', go: 'recruit:products' },
   { d: '2026-12-17', t: 'No more passwords', s: 'Sign in with your Vivint email and a 6-digit code we email you. You stay signed in on that device.', go: 'shp:account' },

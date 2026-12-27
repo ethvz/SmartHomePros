@@ -3848,6 +3848,8 @@ def history_page_scrolls_to_every_product_comparison(page):
       return cut.length ? cut.length + ' parts are cut off sideways, e.g. ' + cut[0].textContent.slice(0, 40) : null; }""")
     if m: return m
     box = page.locator('#p-history [data-hybox]').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .3; vh = page.viewport_size['height']; y = min(y, vh * .8)
+    w = page.evaluate("[...document.querySelectorAll('#p-history [data-hyw] img')].filter(i => !(i.complete && i.naturalWidth)).length + ' ' + ['hyy','hyl','hyd'].map(k => document.querySelectorAll('#p-history [data-' + k + ']').length).join(' ')")
+    if w != '0 16 16 16': return f'timeline: missing photos, or stops without a year, picture or line ({w}, want 0 16 16 16)'
     turn = "document.querySelector('#p-history [data-hyw]').style.transform"; a = page.evaluate(turn)
     page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x - 60, y, steps=4); page.mouse.move(x - 120, y, steps=4); page.mouse.up(); page.wait_for_timeout(500)
     if page.evaluate(turn) == a: return 'a sideways swipe no longer turns the timeline'
