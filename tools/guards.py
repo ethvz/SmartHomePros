@@ -3519,6 +3519,14 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('iphone ipad-portrait')
+def monitoring_next_arrow_sits_at_the_bottom(page):
+    """Fast Pitch Monitoring, upright: the down arrow stood in the top row beside the logo (nightly design sweep 2026-12-27)"""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=monitoring', timeout=60000); page.wait_for_timeout(5000)
+    y = page.evaluate("() => { const r = document.querySelector('#monScroll > .otab > .nxa i').getBoundingClientRect(); return (r.top + r.height / 2) / innerHeight; }")
+    return None if y > .8 else f'the arrow sits at {y:.0%} of the screen height'
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
