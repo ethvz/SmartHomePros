@@ -3816,6 +3816,16 @@ def recruit_job_cards_hold_their_words(page):
       const b = c.map(e => e.lastElementChild.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom), m = Math.max(...b); return m > -4 ? 'card words end ' + m.toFixed(1) + 'px past the card' : null; }""")
 
 
+@guard('iphone-landscape')
+def phone_sideways_nrg_and_trips_photos_reach_the_edges(page):
+    """Fast Recruit NRG and Incentive trips on a sideways iPhone: the photo stopped in hard lines, black strips beside it (nightly design sweep 2026-12-24)"""
+    for h, s in (('nrg', '[data-name="NRG plant photo"] .pbgw'), ('incentive-trips', '[data-name="Destination backdrop"] .pbgw')):
+        page.goto('about:blank'); page.goto(sweep.BASE + 'recruit/index.html?art#' + h, timeout=60000); page.wait_for_timeout(6000)
+        m = page.evaluate(r"""s => { const l = [...document.querySelectorAll('.board ' + s)].map(e => e.getBoundingClientRect()).filter(r => r.width);
+          return !l.length ? 'photo missing' : l.some(r => r.left > 1 || r.right < innerWidth - 1) ? 'the photo stops short of the screen edges' : null; }""", s)
+        if m: return h + ': ' + m
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
