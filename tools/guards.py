@@ -3615,16 +3615,18 @@ def compat_cards_have_no_black_corner_specks(page):
 def compat_answers_hold_together(page):
     """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,
     every sensor must say why, and nothing without a source may read Compatible (encrypted and other-signal families stay Not compatible,
-    wired stays "not guaranteed")."""
+    wired stays "not guaranteed"). No DIY system's sensors work with our panel (Ethan 2026-12-27): Cove, Ring, SimpliSafe, abode, Arlo, Wyze, and ADT+."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
     return page.evaluate("""() => { const card = document.getElementById('cmCard'), ids = v => { cm(v); return [...document.querySelectorAll('#cmp .cmp-s [data-cm]')].map(e => e.dataset.cm); };
       const S = ids('s'), P = ids('p'), st = {};
       for (const k of S) { cm(k); const e = card.querySelector('.cmp-top'); st[k] = e.dataset.c; if (e.querySelector('p').textContent.trim().length < 12) return k + ' gives no reason'; closeModals(); }
       for (const k of P) { cm(k); if (!card.querySelectorAll('.cmp-t').length) return k + ' lists no sensors'; closeModals(); }
-      const ok = S.filter(k => st[k] === 'ok').sort().join(), want = 's_5816,s_5853,s_dw10,s_dw20r,s_gb1,s_pir1,vdw,vgb,vmo'; if (ok !== want) return 'Compatible list changed: ' + ok;
-      for (const k of S) if (/^s_(pg|six|prosix|ring|ss|xf|ab)|e$/.test(k) && st[k] !== 'no') return k + ' should be Not compatible';
-      for (const k of S) if (!/^v/.test(k) && st[k] !== 'no') { cm(k); if (!/not confirmed for Smart Hub Pro 2/i.test(card.textContent)) return k + ' does not say it is unconfirmed for Smart Hub Pro 2'; closeModals(); }
-      if (!/not confirmed for Smart Hub Pro 2/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page no longer says Smart Hub Pro 2 is unconfirmed';
+      const ok = S.filter(k => st[k] === 'ok').sort().join(), want = 's_5800mini,s_5800pir,s_5811,s_5816,s_5853,s_5898,s_dw10,s_dw20r,s_gb1,s_pir1,vdw,vgb,vmo'; if (ok !== want) return 'Compatible list changed: ' + ok;
+      for (const k of S) if (/^s_(pg|six|prosix|ring|ss|xf|ab|cove|arlo|wyze|adtp)|e$/.test(k) && st[k] !== 'no') return k + ' should be Not compatible';
+      for (const k of S) if (!/^v/.test(k) && st[k] !== 'no') { cm(k); if (!/test each sensor before you promise/i.test(card.textContent)) return k + ' does not say to test it first'; closeModals(); }
+      if (!/test each sensor before you promise/i.test(document.querySelector('#cmp .cmp-key').textContent)) return 'the page no longer says to test first';
+      for (const k of ['s_arlodw', 's_arlomo', 's_wyzedw', 's_wyzemo', 's_adtpdw', 's_adtpdwx', 's_adtpmo', 's_adtpgb']) if (!S.includes(k)) return k + ' is gone';
+      for (const k of ['s_iqmini', 's_iqmotion', 's_iqglass', 's_iqdws', 's_iqglasss']) if (st[k] !== 'tr') return k + ' should need the GE translator';
       cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
