@@ -51,52 +51,6 @@
       backgroundSize: `${1376 * kc}px ${964 * kc}px`, backgroundPosition: `${-(687 - 275) * kc}px ${-(480 - 275) * kc}px` });
   }
 
-  /* ---------- Compatibility: the landscape grid image cut into brand cards, stacked, every device drawn at ONE scale ---------- */
-  /* the Vivint card is cut whole; each other card is cut into its logo and its row of devices (artwork px, 2064x1446),
-     re-centred on a white card as wide as the screen, so a panel is the same size whichever brand card it sits in */
-  const CMV = [45, 210, 1975, 477];
-  const CMS = { gig: { y: [715, 931], lg: [56, 186], dv: [186, 1112], cm: '2gig' }, dsc: { y: [960, 1180], lg: [56, 186], dv: [186, 1115], cm: 'dsc' },
-    hon: { y: [1204, 1420], lg: [56, 186], dv: [186, 1106], cm: 'honeywell' }, adt: { y: [715, 931], lg: [1184, 1314], dv: [1322, 1910], cm: 'adt' },
-    ring: { y: [965, 1180], lg: [1184, 1314], dv: [1375, 1915], cm: 'ring' }, ss: { y: [1206, 1420], dv: [1190, 1495], cm: 'simplisafe' },
-    xf: { y: [1206, 1420], dv: [1550, 2004], cm: 'simplisafe' } };
-  const ROWS = [['vivint'], ['gig'], ['dsc'], ['hon'], ['adt'], ['ring'], ['ss', 'xf']];
-  const CIMG = 'assets/compat_grid.webp?v=176';
-  function cmBuild() {
-    const sec = Q('#p-compat'); if (!sec || Q('#cmPP')) return;
-    const w = D.createElement('div'); w.id = 'cmPP';
-    w.innerHTML = '<h2>Compatibility</h2>' + ROWS.map((r, i) => `<div class="cmR" style="--i:${i}">` + r.map(k => k === 'vivint' ? '<div class="cmC cmV" data-k="vivint"></div>'
-      : `<div class="cmC hot" data-k="${k}" data-cm="${CMS[k].cm}">${CMS[k].lg ? '<i class="cmL"></i>' : ''}<i class="cmD"></i></div>`).join('') + '</div>').join('');
-    sec.appendChild(w);
-  }
-  function cmLayout() {
-    const w = Q('#cmPP'); if (!w || !isPP()) return;
-    const H = avail(), top = H < 1080 ? 112 : 138, maxW = 568, LG = 140, PAD = 14;
-    w.style.height = H + 'px';
-    /* one device scale for every small card, set by the widest card (logo column + devices) */
-    let s = maxW / (LG + Math.max(...['gig', 'dsc', 'hon', 'adt', 'ring'].map(k => CMS[k].dv[1] - CMS[k].dv[0])) + PAD), sv = maxW / CMV[2];
-    const hs = () => 208 * s, gap0 = H < 1080 ? 10 : 14;
-    const need = CMV[3] * sv + 6 * hs() + 6 * gap0, room = H - top - 20, g = Math.min(1, room / need);
-    s *= g; sv *= g; const RW = maxW * g, gap = Math.min(gap0 + (g === 1 ? (room - need) / 7 : 0), 24), set = (el, o) => Object.assign(el.style, o);
-    let y = top + (g === 1 ? Math.max(0, room - need - 6 * (gap - gap0)) / 3 : 0);
-    w.querySelectorAll('.cmR').forEach((row, i) => {
-      const r = ROWS[i], h = r[0] === 'vivint' ? CMV[3] * sv : hs();
-      set(row, { top: y + 'px', left: (600 - RW) / 2 + 'px', width: RW + 'px', height: h + 'px', gap: gap + 'px' });
-      const tot = r.reduce((a, k) => a + (k === 'vivint' ? 1 : CMS[k].dv[1] - CMS[k].dv[0]), 0);
-      row.querySelectorAll('.cmC').forEach(c => {
-        const k = c.dataset.k;
-        if (k === 'vivint') { const [x0, y0] = CMV;
-          return set(c, { width: RW + 'px', height: h + 'px', borderRadius: 34 * sv + 'px', backgroundImage: `url(${CIMG})`, backgroundSize: `${2064 * sv}px ${1446 * sv}px`, backgroundPosition: `${-x0 * sv}px ${-y0 * sv}px` }); }
-        const m = CMS[k], cw = r.length > 1 ? (RW - gap * (r.length - 1)) * (m.dv[1] - m.dv[0]) / tot : RW, y0 = m.y[0] + 4, ch = (m.y[1] - m.y[0] - 8) * s;
-        set(c, { width: cw + 'px', height: h + 'px', borderRadius: 34 * s + 'px' });
-        const crop = (el, x0, x1, left) => set(el, { left: left + 'px', top: (h - ch) / 2 + 'px', width: (x1 - x0) * s + 'px', height: ch + 'px', backgroundImage: `url(${CIMG})`,
-          backgroundSize: `${2064 * s}px ${1446 * s}px`, backgroundPosition: `${-x0 * s}px ${-y0 * s}px` });
-        const lg = c.querySelector(".cmL"), L = m.lg ? LG * s : 0;
-        if (lg) crop(lg, m.lg[0], m.lg[1], 10 * s);
-        crop(c.querySelector(".cmD"), m.dv[0], m.dv[1], L + (cw - L - (m.dv[1] - m.dv[0]) * s) / 2);
-      });
-      y += h + gap; });
-  }
-
   /* ---------- OCP / DBCP Highlights: media band between the title and the 2-column list ---------- */
   function featLayout() {
     [['#ocScroll', '#ocmPhone', '#ocmList', 920, 454], ['#dbScroll', '#dbmPhone', '#dbmList', 372, 748]].forEach(([bq, pq, lq, pw, phh0]) => {
@@ -223,13 +177,13 @@
 
   function spinFit() { const v = (avail() / 1032).toFixed(4); ['#ocScroll', '#dbScroll'].forEach(q => { const b = Q(q); if (b && b.style.getPropertyValue('--spk') !== v) b.style.setProperty('--spk', v); }); }
 
-  function layout() { stripMode(); histWatch(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } aiLayout(); cmLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
+  function layout() { stripMode(); histWatch(); if (!isPP()) { featClear(); histFit(); arloTwin(); galFocus(); wellFit(); return; } aiLayout(); featLayout(); spinFit(); histFit(); arloTwin(); galFocus(); wellFit(); }
   /* the gallery photos are lazy: once their product page is open, fetch them all so a dot-jump never shows a black slide */
   function galEager(sec) { sec.querySelectorAll('.hgl img[loading=lazy]').forEach(im => { im.loading = 'eager'; }); }
   function secWatch() { ['#p-ocp', '#p-dbcp'].forEach(q => { const el = Q(q); if (!el || el.__ppo) return; el.__ppo = 1;
     /* the wells only have a size once their page is shown: re-fit then (writes only to the images, never to the observed page) */
     new MutationObserver(() => { if (isPP() && el.classList.contains('on')) { requestAnimationFrame(() => { wellFit(); featLayout(); }); galEager(el); } }).observe(el, { attributes: true, attributeFilter: ['class'] }); }); }
-  function boot() { aiBuild(); cmBuild(); actBleed(); secWatch(); if (isPP()) D.querySelectorAll('#p-ocp.on,#p-dbcp.on').forEach(galEager); featWatch(); histWatch(); stripDrag(Q('#ocScroll')); stripDrag(Q('#dbScroll')); layout(); }
+  function boot() { aiBuild(); actBleed(); secWatch(); if (isPP()) D.querySelectorAll('#p-ocp.on,#p-dbcp.on').forEach(galEager); featWatch(); histWatch(); stripDrag(Q('#ocScroll')); stripDrag(Q('#dbScroll')); layout(); }
   let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => requestAnimationFrame(layout)); };
   addEventListener('resize', later); addEventListener('orientationchange', () => setTimeout(later, 300));
   if (window.visualViewport) visualViewport.addEventListener('resize', later);
