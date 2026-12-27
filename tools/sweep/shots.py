@@ -16,12 +16,18 @@ import sweep
 from playwright.sync_api import sync_playwright
 
 
+# where the big visible pieces sit and how faded they are: the same answer three times running = the page has settled
+SIG = """() => { let o = ''; for (const e of document.querySelectorAll('h1,h2,h3,p,button,[data-layer],section,img')) { const r = e.getBoundingClientRect();
+  if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) { o += Math.round(r.left / 2) + ',' + Math.round(r.top / 2) + ',' + (+getComputedStyle(e).opacity).toFixed(1) + ';'; if (o.length > 6000) break; } } return o; }"""
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('size'); ap.add_argument('--only', choices=['dash', 'pitch', 'recruit'])
     ap.add_argument('--match', default=''); ap.add_argument('--scale', type=float, default=1)
     ap.add_argument('--rail', choices=['on', 'off'], default='on'); ap.add_argument('--dom', action='store_true')
     ap.add_argument('--phone', action='store_true', help='iPhone user agent at any size (the opened iPhone Duo)')
     ap.add_argument('--settle', type=float, default=0, help='extra seconds before each picture (to rule out timing noise)')
+    ap.add_argument('--stable', action='store_true', help='wait until nothing on screen moves or fades before each picture (up to 14 s)')
     a = ap.parse_args(); w, h = map(int, a.size.lower().split('x')); phone = min(w, h) < 600 or a.phone
     out = sweep.OUT / 'shots' / (f'{w}x{h}' + ('-phone' if a.phone and min(w, h) >= 600 else '') + ('-railoff' if a.rail == 'off' else '')); out.mkdir(parents=True, exist_ok=True)
     dom = (Path(__file__).parent / 'domcheck.js').read_text() if a.dom else None
@@ -31,6 +37,14 @@ def main():
     want = lambda s: a.match.lower() in s.lower() and s not in skip
     def snap(page, name):
         nonlocal n
+        if a.stable:
+            last = None; same = 0
+            for _ in range(20):
+                try: sig = page.evaluate(SIG)
+                except Exception: sig = None
+                same = same + 1 if sig and sig == last else 0; last = sig
+                if same >= 2: break
+                page.wait_for_timeout(700)
         if a.settle: page.wait_for_timeout(int(a.settle * 1000))
         f = re.sub(r'[^\w.-]+', '_', name)
         if dom:
