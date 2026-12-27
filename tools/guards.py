@@ -3519,6 +3519,16 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('ipad')
+def camera_spec_lines_start_at_their_text(page):
+    """Fast Pitch Outdoor Camera and Doorbell Specs: lines floated under their text or touched it (nightly design sweep 2026-12-27)"""
+    for k, box in (('ocp', '#ocStrip'), ('dbcp', '#dbScroll [data-t=specs] .strip')):
+        page.goto('about:blank'); page.goto(sweep.BASE + f'pitch/index.html?art#go={k}/specs', timeout=60000); page.wait_for_timeout(5000)
+        bad = page.evaluate("""b => { const p = document.querySelector(b + ' .fsp-pane'), L = [...p.querySelectorAll('.fsp-ln line')].map(l => l.getBoundingClientRect()), k = p.getBoundingClientRect().width / p.offsetWidth;
+          return [...p.querySelectorAll('.fsp-co.r')].filter(c => { const r = c.getBoundingClientRect(); return !L.some(l => l.top > r.top && l.top < r.bottom && l.left - r.right > 6 * k && l.left - r.right < 40 * k); }).map(c => c.querySelector('b').textContent); }""", box)
+        if bad: return f'{k}: no line starts beside ' + ', '.join(bad)
+
+
 @guard('ipad duo iphone')
 def pale_product_photos_have_a_top_shade(page):
     """Fast Pitch Chime Extender and Thermostat overviews: Tiles | 3D Home | PreView was white on a cream photo (nightly design sweep 2026-12-27)"""
