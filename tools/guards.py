@@ -2904,7 +2904,7 @@ def smart_hub_tab_headlines_pin_to_the_top_on_upright_ipad(page):
     """2026-12-15: on the upright iPad the Smart Hub's Smart Actions / Works With / Videos put their headline far lower (about 300 px
     down) than the same tab on Doorbell Camera Pro (about 130 px): product pages keep the headline in one spot per size. The Smart
     Hub's tabs pin to the top like the camera pages (pitch/ipp/prodA.css #hbScroll)."""
-    y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => x.offsetParent); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
+    y = "() => { const e = [...document.querySelectorAll('.page.on .otab.in .xh')].find(x => { const t = x.getBoundingClientRect().top; return x.offsetParent && t >= 0 && t < innerHeight; }); return e ? Math.round(e.getBoundingClientRect().top) : null; }"
     # (the camera pages pin every tab's headline at one spot, so Doorbell Smart Actions is the yardstick; a fresh load per tab, since a
     #  hash change mid-scroll reads the wrong spot, and Doorbell Works With alone takes minutes to load headless)
     at = lambda p, t: (page.goto(sweep.BASE + 'pitch/index.html?art&g=%s%s#go=%s/%s' % (p, t, p, t)), page.wait_for_timeout(5000), page.evaluate(y))[2]
@@ -3519,6 +3519,152 @@ def preview_opens_after_the_graphics_chip_drops_out(page):
     return 'script error: ' + errs[0] if errs else None
 
 
+@guard('iphone iphone-landscape')
+def recruit_phone_text_is_readable_without_zooming(page):
+    """2026-12-22: Ethan: Fast Recruit on an iPhone needs "bigger text so its legible without the need to zoom in". Sections were the
+    iPad design shrunk to the phone: body copy came out at 5-8px, labels and table cells at 3-6px. On an iPhone, upright and sideways,
+    every text in every section must show at 11px or more, and none may run off the side of the screen. (Not counted: the cards
+    and years beside the middle one in Trips, Guests and History, which shrink away on purpose.)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
+    CHK = r"""sid => { const s = document.getElementById(sid); if (!s) return null; const out = [], w = document.createTreeWalker(s, 4); let n, c = 0;
+      while (n = w.nextNode()) { const t = n.textContent.trim(), e = n.parentElement; if (!t || /STYLE|SCRIPT/.test(e.tagName) || e.closest('.favpin, .tlw, [data-cfst]')) continue;
+        const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue; let o = 1, slides = false;
+        for (let q = e; q && q !== s; q = q.parentElement) { const k = getComputedStyle(q); o *= +k.opacity; if (/auto|scroll/.test(k.overflowX) || /marquee/i.test(q.dataset.name || '')) slides = true; } if (o < .05) continue;
+        const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue; let k = 1;
+        if (e.closest('svg')) { const m = e.getScreenCTM && e.getScreenCTM(); k = m ? Math.hypot(m.a, m.b) : 1; }
+        else { let h = e; while (h && (!h.offsetWidth || getComputedStyle(h).display === 'inline')) h = h.parentElement; k = h ? h.getBoundingClientRect().width / h.offsetWidth : 1; }
+        const px = parseFloat(cs.fontSize) * k; c++;
+        if (px < 10.9) out.push('"' + t.slice(0, 22) + '" is ' + px.toFixed(1) + 'px');
+        else if (!slides && (b.left < -1 || b.right > innerWidth + 1)) out.push('"' + t.slice(0, 22) + '" runs off the side'); }
+      return [c, out.length, out.slice(0, 2)]; }"""
+    PAGES = {'why-vivint': 'history awards nrg marketing products package-costs sales-tools vs-pest-control vs-solar vs-life-insurance',
+             'experience': 'job-description matts-big-3 growth environment travel housing schedule freedom swag competitions incentive-trips guests amenities',
+             'opportunity': 'us-annual-salaries career-comparison summer-jobs hourly-comparison rookie-scenarios preseason-projections averages actual-earnings six-streams pay-scales override-calculator wealth-multiplier three-year-plan positions pro-highlights',
+             'faqs': 'faqs'}
+    LINK = {'matts-big-3': 'keys-to-success', 'amenities': 'campus', 'us-annual-salaries': 'us-salaries-by-age', 'summer-jobs': 'summer-job-comparison', 'six-streams': '5-streams-of-income',
+            'pay-scales': 'commission-calculator', 'wealth-multiplier': 'retirement-calculator', 'three-year-plan': '3-year-plan', 'positions': 'path-to-progression', 'pro-highlights': 'pro-spotlight'}
+    bad = []; seen = 0
+    for sec in ' '.join(PAGES.values()).split():
+        page.evaluate("h => { location.hash = '#' + h; }", LINK.get(sec, sec)); r = None
+        for _ in range(30):   # (until the section is there with its words, and two looks agree; a bar still growing holds its number off its edge, so a problem counts only if it is still there after 6 s)
+            page.wait_for_timeout(200); last = r; r = page.evaluate(CHK, 'sec-' + sec)
+            if r and r[0] > 2 and not r[1] and r == last and page.evaluate("() => FR.snapshot().nav") == 'idle': break
+        if not r or not r[0]: bad.append(sec + ' did not open'); continue
+        seen += 1
+        if r[1]: bad.append(f'{sec}: {r[1]} texts, {", ".join(r[2])}')
+    if seen < 38: return f'only {seen} sections could be checked: ' + '; '.join(bad[:3])
+    return f'{len(bad)} sections with text too small or off screen: ' + '; '.join(bad[:4]) if bad else None
+
+
+@guard('iphone iphone-landscape')
+def recruit_phone_section_jumps_land_on_their_section(page):
+    """2026-12-22: on an iPhone the page rests a pixel short of a section's top, so a jump to the section just above (Averages to
+    Preseason projections) thought it was already there and did nothing; and a section that changed height during a glide left
+    the jump part-way into the next one. Every jump, up or down, must end with its section at the top of the screen.
+    (Both came up while the phone-size sections were being built and never went live.)"""
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
+    bad = []
+    for h, sec in [('averages', 'averages'), ('preseason-projections', 'preseason-projections'), ('rookie-scenarios', 'rookie-scenarios'), ('3-year-plan', 'three-year-plan'),
+                   ('products', 'products'), ('marketing', 'marketing'), ('nrg', 'nrg')]:
+        page.evaluate("h => { location.hash = '#' + h; }", h); y = None
+        for _ in range(16):
+            page.wait_for_timeout(250); y = page.evaluate("i => { const s = document.getElementById(i); return s ? Math.round(s.getBoundingClientRect().top) : null; }", 'sec-' + sec)
+            if _ > 5 and y is not None and abs(y) <= 3 and page.evaluate("() => FR.snapshot().nav") == 'idle': break
+        page.wait_for_timeout(700); y = page.evaluate("i => { const s = document.getElementById(i); return s ? Math.round(s.getBoundingClientRect().top) : null; }", 'sec-' + sec)
+        if y is None or abs(y) > 3: bad.append(f'{h} ended {y}px from the top')
+    return '; '.join(bad) or None
+
+
+@guard('iphone')
+def recruit_phone_flick_stops_at_the_end_of_a_long_section(page):
+    """2026-12-22: with text at a readable size, iPhone sections are taller than the screen. One flick inside Keys to success went
+    straight to Growth, so its last card was never seen. A flick that starts inside a long section must stop at that section's end
+    (its bottom at the bottom of the screen); the next flick, from the end, must go on to the next section."""
+    page.set_viewport_size({'width': 390, 'height': 660})   # (an iPhone in Safari, its bars showing)
+    page.goto(sweep.BASE + 'recruit/index.html?art#keys-to-success'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    return page.evaluate("""async () => { const s = document.getElementById('sec-matts-big-3'); if (!s) return 'no Keys section';
+      let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
+      const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms));
+      const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: 195, clientY: y }]; s.dispatchEvent(e); };
+      const flick = async px => { touch('touchstart', 600); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } touch('touchend', 0); await wait(1800); };
+      const r0 = s.getBoundingClientRect(); if (Math.abs(r0.top) > 4) return 'did not open on Keys (' + Math.round(r0.top) + ')';
+      const H = r0.height - innerHeight; if (H < 120) return 'Keys to success is no longer taller than the screen: point this guard at a longer section'; await flick(H * 0.6);
+      const r1 = s.getBoundingClientRect(); if (r1.bottom < innerHeight - 6) return 'one flick skipped the end of the section (its bottom ended ' + Math.round(innerHeight - r1.bottom) + 'px up the screen)';
+      if (r1.top > -20) return 'the flick sprang back to the top';
+      await flick(150); const n = document.getElementById('sec-growth').getBoundingClientRect();
+      return Math.abs(n.top) > 6 ? 'a flick from the end of the section did not go on to the next one (' + Math.round(n.top) + 'px)' : null; }""")
+
+
+@guard('iphone')
+def recruit_phone_straight_jump_never_lands_on_an_empty_section(page):
+    """2026-12-23: on an iPhone, sections take their own height as they load. The page kept the old places of the sections below, so
+    a jump without the glide loaded the wrong section and left the one on screen empty (only its photo). Found in review before it
+    went live. A straight jump to any section must show that section's words."""
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');
+      s.textContent = '*{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}'; document.head.appendChild(s); });""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(800)
+    bad = []
+    for start, links in (('opportunity', {'averages': 'averages', 'commission-calculator': 'pay-scales', '3-year-plan': 'three-year-plan'}), ('experience', {'swag': 'swag', 'campus': 'amenities'})):
+        page.evaluate("h => { location.hash = '#' + h; }", start); page.wait_for_timeout(3000)
+        page.wait_for_function("() => FR.snapshot().nav === 'idle'"); page.wait_for_timeout(500)   # (a busy machine changes page slowly)
+        for h, sec in links.items():
+            page.evaluate("h => { location.hash = '#' + h; }", h); r = None
+            for _ in range(40):   # (until two looks 400 ms apart agree near its top: a busy machine glides slowly)
+                page.wait_for_timeout(400); last = r
+                r = page.evaluate("i => { const s = document.getElementById(i); return s ? [Math.round(s.getBoundingClientRect().top), s.textContent.trim().length] : null; }", 'sec-' + sec)
+                if r and r == last and abs(r[0]) <= 5: break
+            if not r or abs(r[0]) > 5: bad.append(f'{h} did not land ({r and r[0]}px)')
+            elif r[1] < 20: bad.append(f'{h} came up empty')
+    return '; '.join(bad) or None
+
+
+@guard('iphone iphone-landscape')
+def recruit_phone_header_slides_away_while_reading_a_long_section(page):
+    """2026-12-23: with text at a readable size, iPhone sections scroll, and their text ran behind the menu button, logo, dots and round
+    buttons. Scrolling down inside a long section hides them (and they take no taps); a scroll up, and arriving at a section, show them."""
+    page.goto(sweep.BASE + 'recruit/index.html?art#commission-calculator'); page.wait_for_function("() => window.FR && FR.snapshot().boot === 'ready'"); page.wait_for_timeout(3500)
+    return page.evaluate("""async () => { const s = document.getElementById('sec-pay-scales'); if (!s || Math.abs(s.getBoundingClientRect().top) > 5) return 'did not open on the Commission calculator';
+      let q = s.parentElement; while (q && !/auto|scroll/.test(getComputedStyle(q).overflowY)) q = q.parentElement; if (!q) return 'no scroller';
+      const k = q.getBoundingClientRect().height / q.clientHeight, wait = ms => new Promise(r => setTimeout(r, ms)), side = innerWidth > innerHeight;
+      if (s.getBoundingClientRect().height < innerHeight + 200) return 'the Commission calculator is no longer a long section: point this guard at another';
+      const touch = (t, y) => { const e = new Event(t, { bubbles: true, cancelable: true }); e.touches = t === 'touchend' ? [] : [{ clientX: innerWidth / 2, clientY: y }]; s.dispatchEvent(e); };
+      const drag = async px => { touch('touchstart', 200); const y0 = q.scrollTop; for (let i = 1; i <= 8; i++) { q.scrollTop = y0 + px / k * i / 8; await new Promise(r => requestAnimationFrame(r)); } await wait(150); touch('touchend', 0); await wait(900); };
+      const parts = () => [document.querySelector('.shpn-corner .shpn-burger'), side ? [...document.querySelectorAll('.board [data-name="Header"]')].pop() : document.querySelector('#phdr .ph-sec')];
+      const seen = e => { if (!e) return null; let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return getComputedStyle(e).visibility !== 'hidden' && o > .5; };
+      const all = want => { const v = parts().map(seen); return v.includes(null) ? 'a header part was not found' : v.every(x => x === want) ? null : (want ? 'not back' : 'still showing') + ' (menu button, header: ' + v + ')'; };
+      let m = all(true); if (m) return 'before scrolling, the header is ' + m;
+      await drag(110); if ((m = all(false))) return 'scrolling down a long section, the header is ' + m;
+      await drag(-40); if ((m = all(true))) return 'scrolling up, the header is ' + m;
+      await drag(80); if ((m = all(false))) return 'scrolling down again, the header is ' + m;
+      location.hash = '#career-comparison'; await wait(3500); if ((m = all(true))) return 'arriving at another section, the header is ' + m;
+      return null; }""")
+
+
+@guard('ipad ipad-portrait duo-up')
+def side_bar_line_under_dashboard_never_blinks_off(page):
+    """2026-12-23: now and then, switching apps, the thin line under the side bar's Dashboard button vanished for a moment and every
+    button moved 5px (railcheck: Dashboard at 441 instead of 436). The rule that hides it when someone has no Dashboard asked with a
+    :has(), which WebKit sometimes answers wrong while the bar is being swapped in. The line shows in every app that has the button, is
+    gone without it, and no rule for it may use :has()."""
+    LINE = """() => { const r = document.querySelector('body > .shpn-rail'), a = r && r.querySelector('.shpn-rapps'); if (!a) return 'no side bar';
+      const c = getComputedStyle(a, '::after'), on = c.display !== 'none' && c.content !== 'none', h = a.querySelector(':scope > .shpn-rhome');
+      const bad = []; const walk = l => { for (const x of l) { if (x.selectorText && /shpn-rapps[^,]*::after/.test(x.selectorText) && /:has\\(/.test(x.selectorText)) bad.push(x.selectorText); if (x.cssRules) walk(x.cssRules); } };
+      for (const s of document.styleSheets) { try { walk(s.cssRules); } catch (e) {} }
+      if (bad.length) return 'the line under Dashboard hangs on a :has() rule: ' + bad[0];
+      return (h ? 'button' : 'no button') + ', ' + (on ? 'line' : 'no line'); }"""
+    page.evaluate("() => localStorage.setItem('shpc_rail', 'on')")
+    for u in ('index.html?pick&art', 'pitch/index.html?art', 'recruit/index.html?art'):
+        page.goto(sweep.BASE + u); page.wait_for_timeout(3000); m = page.evaluate(LINE)
+        if m != 'button, line': return u.split('?')[0] + ': ' + m
+    page.add_init_script("""try { const g = JSON.parse(localStorage.getItem('shp_gate') || 'null'); if (g && g.u) { g.apps = Object.assign({}, g.apps, { home: false }); localStorage.setItem('shp_gate', JSON.stringify(g)); } } catch (e) {}""")
+    page.goto(sweep.BASE + 'recruit/index.html?art'); page.wait_for_timeout(3000); m = page.evaluate(LINE)
+    return None if m == 'no button, no line' else 'with the Dashboard switched off: ' + m
+
+
+# Playwright's own words for a browser page that died (whole message: an error thrown by the app never reads like this)
+DIED = re.compile(r'^(\w+\.\w+: )?((Page|Target) crashed|Navigation failed because page crashed!)$')
+
+
 @guard('ipad ipad-portrait')
 def recruit_average_line_clear_of_the_numbers(page):
     """Fast Recruit Summer job comparison: the dashed average line was drawn through the pay numbers (nightly design sweep 2026-12-24)"""
@@ -3532,7 +3678,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default=''); ap.add_argument('--root')
     a = ap.parse_args()
     if a.root: sweep.ROOT = Path(a.root).resolve()
-    srv = sweep.serve(); fails = []; n = 0
+    srv = sweep.serve(); fails = []; again = []; n = 0
     with sync_playwright() as pw:
         b = pw.webkit.launch()
         for name, sizes, f in GUARDS:
@@ -3541,18 +3687,29 @@ def main():
                 # one WebKit stops opening pages after 63 contexts (the 64th never sends its request, Dec 12 2026):
                 # a fresh browser every 40 checks; every check still runs exactly as before
                 if n and n % 40 == 0: b.close(); b = pw.webkit.launch()
-                w, h, phone = SIZES[s]
-                if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
-                else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
-                page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); n += 1
-                try: msg = f(page)
-                except Exception as e: msg = 'guard crashed: ' + str(e).split('\n')[0]
+                w, h, phone = SIZES[s]; n += 1
+                # The test browser itself sometimes dies (a WebKit fault in its style matching, Dec 23 2026: 22 crash reports, all at the
+                # same spot, on the live version too). Only then does the check start over, once, in a fresh browser, and the results say
+                # so. A second crash fails, and anything a check finds wrong (or a timeout, or a script error) fails at once
+                for go in (1, 2):
+                    if s.startswith('desktop'): ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+                    else: ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, device_scale_factor=1, user_agent=sweep.UA_PHONE if phone else sweep.UA_IPAD)
+                    dead = []; ctx.on('page', lambda p, d=dead: p.on('crash', lambda *_: d.append(1))); died = False
+                    try: page = ctx.new_page(); page.set_default_timeout(20000); sweep.sign_in(page); msg = f(page)
+                    except Exception as e:
+                        why = str(e).split('\n')[0]; msg = 'guard crashed: ' + why
+                        died = bool(dead or DIED.match(why) or not b.is_connected())
+                    if not died: ctx.close(); break
+                    try: b.close()
+                    except Exception: pass
+                    b = pw.webkit.launch()
+                    if go == 1: again.append(f'{name} [{s}]'); print(f'RESTART {name} [{s}]: the test browser crashed ({why}); starting this check over once in a fresh browser')
+                    else: msg = 'the test browser crashed twice: ' + why
                 print(('FAIL ' if msg else 'ok   ') + f'{name} [{s}]' + (f': {msg}' if msg else ''))
                 if msg: fails.append(f'{name} [{s}]: {msg}')
-                ctx.close()
         b.close()
     srv.shutdown()
-    print(f'{n} checks, {len(fails)} failed')
+    print(f'{n} checks, {len(fails)} failed' + (f', {len(again)} started over after a test browser crash: ' + ', '.join(again) if again else ''))
     sys.exit(1 if fails else 0)
 
 
