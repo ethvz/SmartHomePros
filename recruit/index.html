@@ -563,6 +563,17 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   /* 3 Year Plan with the Recruiter override row (html.frrc): one more row, so on iPads every row is 1px shorter and the table starts 4px higher */
   html.frrc:not(.pph) #sec-three-year-plan :is([data-name="Row labels"], [data-name="Plan year"]) > div { height: 28px !important; }
   html.frrc:not(.pph) #sec-three-year-plan [data-name="Glass card"] > div:first-child { top: 16px !important; bottom: 16px !important; }
+  /* iPads and the Duo, 3 Year Plan: a row is one line. The small note stands beside its amount (under it, it ran into the next row)
+     and the row titles are a touch smaller so they no longer break in two */
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) { flex-direction: row !important; align-items: baseline; align-content: center; justify-content: flex-start !important; gap: 7px; line-height: 28px; }
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div > div[style*="font-size: 10px"] { white-space: nowrap; }
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div:has(> div + div[style*="font-size: 10px"]) > div { line-height: 28px !important; }
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; vertical-align: baseline; overflow: visible !important; }
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; white-space: nowrap; }
+  html:not(.pph) #sec-three-year-plan [data-name="Plan year"] > div > div:has(> div + div[style*="font-size: 10px"]) { white-space: nowrap; }
+  html:not(.pph) #sec-three-year-plan [data-name="Recruiter override row"] > div > div > div:has(+ div[style*="font-size: 10px"]), html:not(.pph) #sec-three-year-plan [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { display: inline-block; overflow: visible !important; }
+  html:not(.pph) #sec-three-year-plan [data-name="Recruiter override row"] > div > div > div + div[style*="font-size: 10px"] { margin-left: 7px; }
+  html:not(.pph) #sec-three-year-plan [data-name="Row labels"] > div > div { font-size: 11px !important; letter-spacing: .08em !important; white-space: nowrap; }
   /* iPhone upright, 3 Year Plan: the table fills its tile — slim row titles that stay put, three years across with no gap at
      the right, more years scroll sideways inside the tile; the rows share out the height */
   html.pph #sec-three-year-plan [data-name="Row labels"] { width: 150px !important; padding-left: 10px !important; display: flex; flex-direction: column; }
