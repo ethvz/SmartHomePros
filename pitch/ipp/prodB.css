@@ -1,7 +1,7 @@
 /* iPad portrait (html.ipp) layout: prodB group. Every rule is scoped to html.ipp.
    Sections are pulled back to the stage's left edge (left:-gx, 1032 wide). Inside the product scrollers (#ocScroll, #dbScroll) every tab
    is one upright screen (1032 x --H); var(--gx) there is the left rail's clearance (--gxl). Content stays below --ippT and above --ippFoot. */
-#aiIPP,#cmIPP{display:none}
+#aiIPP{display:none}
 html.ipp #stage{--bT:var(--ippT,96px);--bF:var(--ippFoot,84px)}
 html.ipp :is(#p-ocp,#p-dbcp,#p-ai,#p-compat,#p-whatsnew,#p-preview,#p-birdseye){left:calc(-1*var(--gx,0px))!important;right:auto!important;width:1032px!important}
 
@@ -214,24 +214,6 @@ html.ipp .aibox .prods{grid-column:1;grid-row:4;width:auto!important;height:auto
 html.ipp .aibox h2{grid-column:2;grid-row:1;width:auto!important;font-size:54px;line-height:56px;margin:0 50px 0 0}
 html.ipp .aibody{grid-column:2;grid-row:2/5;width:auto!important;margin-top:26px}
 html.ipp .aix{position:absolute!important;right:24px!important;left:auto!important;top:22px!important;width:52px!important;height:52px!important}
-
-/* ===================== Compatibility (#p-compat): brand cards cut from the grid artwork, stacked, devices at one scale (prodB.js) ===================== */
-html.ipp #p-compat>img.full,html.ipp #p-compat>.hot{display:none}
-html.ipp #p-compat{background:#000}
-html.ipp #cmIPP{display:block;position:absolute;left:0;top:0;width:1032px}
-html.ipp #cmIPP h2{position:absolute;left:60px;top:calc(var(--bT) + 6px);font-size:62px;font-weight:500;letter-spacing:-1.5px;color:#fff;line-height:1;margin:0}
-html.ipp #cmIPP .cmR{position:absolute;display:flex}
-html.ipp #cmIPP .cmC{flex:none;background-repeat:no-repeat;position:relative;transition:transform .15s cubic-bezier(.2,.8,.2,1),filter .15s}
-html.ipp #cmIPP .cmC.hot{background:#fff;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.ipp #cmIPP .cmC i{position:absolute;background-repeat:no-repeat;pointer-events:none}
-html.ipp #cmIPP .cmC.hot:active{transform:scale(.98);filter:brightness(.93)}
-html.ipp #p-compat.on #cmIPP .cmR,html.ipp #p-compat.on #cmIPP h2{animation:ippUp .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*50ms + .05s)}
-@keyframes ippUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){html.ipp #p-compat.on #cmIPP .cmR,html.ipp #p-compat.on #cmIPP h2{animation:none}}
-/* detail modal: the wide picture across the width, centred above the footer */
-html.ipp #m-compat{bottom:var(--bF)}
-html.ipp #cmImg{left:20px!important;width:992px!important;height:auto!important;top:50%!important;transform:translateY(-50%)}
-html.ipp #m-compat .mclose{left:auto!important;right:28px;top:calc(var(--bT) - 20px)!important}
 
 /* ===================== What's New: months stack down the upright screen with landscape type sizes ===================== */
 html.ipp #p-whatsnew h2{left:60px;top:calc(var(--bT) + 6px)}

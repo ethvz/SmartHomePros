@@ -2278,14 +2278,13 @@ def yard_sign_photo_fills_the_screen_and_clears_the_switch(page):
 
 
 
-@guard('ipad duo')
+@guard('ipad ipad-portrait duo duo-up iphone iphone-landscape')
 def compatibility_grid_is_whole_and_clear_of_the_footer(page):
-    """2026-12-14 (design sweep): Fast Pitch > Compatibility on the opened iPhone Duo held sideways (and on iPads beside the side bar)
-    stretched its grid picture to cover a taller page, so both sides were cut off (Sky Control Panel, Xfinity), the grid sat flush
-    against the side bar and All Products covered the Xfinity keypads. The picture must keep its shape (1376x964), sit wholly on
-    screen right of the side bar, and end above the All Products pill; its tap spots must sit on their brand cards.
-    2026-12-16: also with the side bar hidden on iPads (the rail-hidden photo rule outranked it and the grid ran under the Vivint
-    wordmark and All Products)."""
+    """2026-12-14 (design sweep): Fast Pitch > Compatibility ran past the sides of the opened iPhone Duo and iPads, sat against the side
+    bar and under All Products and the Vivint wordmark (2026-12-16: also with the side bar hidden). Since the 2026-12-27 redesign the
+    page is live gray tiles, not a picture. In both views (By panel, By sensor), side bar shown and hidden: everything wholly on screen
+    right of the side bar, ending above All Products and the wordmark, the heading clear of the Back button, every picture loaded, no
+    name cut; and the first tile's tap opens its own card."""
     for rail in ('on', 'off'):
         page.evaluate("r => localStorage.setItem('shpc_rail', r)", rail)
         r = _compat_check(page)
@@ -2302,19 +2301,39 @@ def _pitch_via_home(page, where):
 def _compat_check(page):
     _pitch_via_home(page, 'compat')
     page.evaluate("() => { try { window.__ptDone && __ptDone(); } catch (e) {} }"); page.wait_for_timeout(1200)
-    return page.evaluate(r"""() => { const pg = document.getElementById('p-compat'), im = pg && pg.querySelector('img.full'); if (!im) return 'no Compatibility picture';
-        const r = im.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth;
-        if (Math.abs(r.width / r.height - 1376 / 964) > 0.02) return 'the Compatibility picture is stretched to ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (cropped by cover)';
-        const rail = document.querySelector('.shpn-rail'), rr = rail ? rail.getBoundingClientRect().right : 0;
-        if (r.left < rr - 1 || r.right > innerWidth + 1) return 'the Compatibility picture runs past the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ')';
-        const cardsBottom = r.top + 946 * r.height / 964;
-        const pill = [...document.querySelectorAll('button, a, div')].find(e => /^\s*All Products\s*$/.test(e.textContent) && e.getBoundingClientRect().width > 40 && e.getBoundingClientRect().width < 300);
-        if (pill && pill.getBoundingClientRect().top < cardsBottom - 1) return 'All Products sits on the panel grid';
-        const lg = document.getElementById('barlogo'), lr = lg && lg.getBoundingClientRect();
-        if (lr && lr.width > 0 && lr.right > r.left && lr.top < cardsBottom - 1) return 'the Vivint wordmark sits on the panel grid';
-        const h = pg.querySelector('.hot[data-cm="2gig"]').getBoundingClientRect(), x = r.left + 30 * r.width / 1376;
-        if (Math.abs(h.left - x) > 3) return 'the tap spots are off their cards (2GIG at ' + Math.round(h.left) + ', card at ' + Math.round(x) + ')';
-        return null; }""")
+    for view in ('p', 's'):
+        page.evaluate("v => { const b = document.querySelector('#cmp .pk-tog [data-cm=\"' + v + '\"]'); b && b.click(); }", view); page.wait_for_timeout(900)
+        r = page.evaluate(r"""v => { const c = document.getElementById('cmp'), B = e => e.getBoundingClientRect(); if (!c || !c.firstChild) return 'the Compatibility page is empty';
+          const list = c.querySelector('.cmp-s'), tiles = [...c.querySelectorAll(v === 'p' ? '.cmp-b' : '.cmp-t')]; if (tiles.length < (v === 'p' ? 10 : 40)) return 'only ' + tiles.length + ' tiles';
+          const on = [...c.querySelectorAll('.pk-tog button')].find(b => b.classList.contains('on')); if (!on || on.dataset.cm !== v) return 'the By panel | By sensor switch did not move';
+          const rail = document.querySelector('.shpn-rail'), rr = rail && B(rail).width ? B(rail).right : 0, box = B(c), lr = B(list);
+          for (const e of [...tiles, ...c.querySelectorAll('.cmp-h > *, .cmp-key span')]) { const r = B(e); if (r.left < rr - 1 || r.right > innerWidth + 1) return 'runs past the screen or under the side bar: ' + e.textContent.trim().slice(0, 30); }
+          if (B(c.querySelector('h2')).top < 0 || lr.bottom > innerHeight + 1) return 'the page is taller than the screen';
+          const pill = [...document.querySelectorAll('button, a, div')].find(e => /^\s*All Products\s*$/.test(e.textContent) && B(e).width > 40 && B(e).width < 300);
+          if (pill && B(pill).top < lr.bottom - 1 && B(pill).left < lr.right) return 'All Products sits on the tiles';
+          const lg = document.getElementById('barlogo'), g = lg && B(lg); if (g && g.width > 0 && g.top > innerHeight / 2 && g.right > lr.left && g.top < lr.bottom - 1) return 'the Vivint wordmark sits on the tiles';
+          const h = B(c.querySelector('h2')); for (const b of document.querySelectorAll('.shpn-back, .shpn-rbk, .shpn-rsp, .shpn-rmn')) { const r = B(b), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (r.width && hit && b.contains(hit) && r.left < h.right && r.right > h.left && r.top < h.bottom - 4 && r.bottom > h.top + 4) return 'a corner button sits on the heading'; }
+          const bad = [...c.querySelectorAll('img')].filter(i => i.complete && !i.naturalWidth); if (bad.length) return 'missing pictures: ' + bad.map(i => i.getAttribute('src')).slice(0, 3).join(', ');
+          const cut = [...c.querySelectorAll('.cmp-t b, .cmp-t small, .cmp-t em, .cmp-c b')].filter(e => { const r = B(e), q = B(e.closest('.cmp-t, .cmp-c')); return r.left < q.left - 1 || r.right > q.right + 1 || r.bottom > q.bottom + 1; }); if (cut.length) return 'names cut or outside their tile: ' + cut.map(e => e.textContent).slice(0, 3).join(', ');
+          if (list.scrollHeight > list.clientHeight + 4 && !/gradient/.test(getComputedStyle(list).maskImage || getComputedStyle(list).webkitMaskImage || '')) return 'the list scrolls with no fade';
+          return null; }""", view)
+        if r: return r + (' (By panel)' if view == 'p' else ' (By sensor)')
+        b = page.evaluate("() => { const e = document.querySelector('#cmp .cmp-s [data-cm]'), r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, e.querySelector('b').textContent]; }")
+        page.mouse.click(b[0], b[1]); page.wait_for_timeout(900)
+        d = page.evaluate("""() => { const m = document.querySelector('#m-compat.on'); if (!m) return null; const r = document.getElementById('cmCard').getBoundingClientRect(), x = m.querySelector('.cmp-x').getBoundingClientRect();
+          const l = document.querySelector('.shpn-rail'), rr = l && l.getBoundingClientRect().width ? l.getBoundingClientRect().right : 0;
+          return { n: m.querySelector('h2').textContent, ok: r.left >= rr - 1 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1, t: m.querySelectorAll('.cmp-t').length, x: [x.x + x.width / 2, x.y + x.height / 2] }; }""")
+        if not d or d['n'] != b[2] or not d['t']: return f'tapping {b[2]} did not open its card'
+        if not d['ok']: return f'the {b[2]} card runs off the screen'
+        page.mouse.click(*d['x']); page.wait_for_timeout(500)
+        if page.evaluate("() => !!document.querySelector('#m-compat.on')"): return 'the X did not close the card'
+        if view == 'p':
+            page.mouse.click(b[0], b[1]); page.wait_for_timeout(700)
+            q = page.evaluate("""() => { const r = document.getElementById('cmCard').getBoundingClientRect(); for (const y of [r.top - 12, r.bottom + 12]) for (const f of [.5, .3, .7]) { const x = r.left + r.width * f, e = document.elementFromPoint(x, y); if (e && e.id === 'm-compat') return [x, y]; } return null; }""")
+            if not q: return 'no dim area to tap around the card'
+            page.touchscreen.tap(*q); page.wait_for_timeout(500)
+            if page.evaluate("() => !!document.querySelector('#m-compat.on')"): return 'tapping outside the card did not close it'
+    return None
 
 
 @guard('ipad')
@@ -3578,10 +3597,30 @@ def pale_product_photos_have_a_top_shade(page):
 
 @guard('ipad-portrait')
 def compat_cards_have_no_black_corner_specks(page):
-    """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep 2026-12-27)"""
+    """Fast Pitch Compatibility, upright iPad: the cut-out pictures brought black corner specks into the white cards (nightly design sweep
+    2026-12-27). The pictures are separate cut-outs now: every one must have see-through corners (no box of its own on the gray tile)."""
     page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
-    bad = page.evaluate("() => { const i = [...document.querySelectorAll('#cmIPP .cmC.hot i')]; return i.length ? i.filter(e => !/^inset\\(([5-9]|\\d\\d)/.test(getComputedStyle(e).clipPath)).length : -1; }")
-    return None if bad == 0 else ('no cards found' if bad < 0 else f'{bad} pictures still show their own card corners')
+    return page.evaluate("""async () => { const seen = new Set(), bad = []; for (const v of ['p', 's']) { cm(v); document.querySelectorAll('#cmp .cmp-s img').forEach(i => seen.add(i.getAttribute('src'))); }
+      if (seen.size < 70) return 'only ' + seen.size + ' pictures';
+      for (const u of seen) { const im = new Image(); im.src = u; try { await im.decode(); } catch (e) { bad.push(u); continue; }
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const a = (p, q) => x.getImageData(p, q, 1, 1).data[3], W = c.width - 1, H = c.height - 1; if ([a(0, 0), a(W, 0), a(0, H), a(W, H)].filter(n => n > 200).length > 1) bad.push(u); }
+      return bad.length ? 'pictures with a box behind them: ' + bad.join(', ') : null; }""")
+
+
+@guard('ipad')
+def compat_answers_hold_together(page):
+    """2026-12-27 (Ethan: reps use this at the door to tell if a customer's sensors work with our panel): every panel must list sensors,
+    every sensor must say why, and nothing without a source may read Compatible (encrypted and other-signal families stay Not compatible,
+    wired stays "not guaranteed")."""
+    page.goto(sweep.BASE + 'pitch/index.html?art#go=compat', timeout=60000); page.wait_for_timeout(4000)
+    return page.evaluate("""() => { const card = document.getElementById('cmCard'), ids = v => { cm(v); return [...document.querySelectorAll('#cmp .cmp-s [data-cm]')].map(e => e.dataset.cm); };
+      const S = ids('s'), P = ids('p'), st = {};
+      for (const k of S) { cm(k); const e = card.querySelector('.cmp-top'); st[k] = e.dataset.c; if (e.querySelector('p').textContent.trim().length < 12) return k + ' gives no reason'; closeModals(); }
+      for (const k of P) { cm(k); if (!card.querySelectorAll('.cmp-t').length) return k + ' lists no sensors'; closeModals(); }
+      const ok = S.filter(k => st[k] === 'ok').sort().join(), want = 's_5816,s_5853,s_dw10,s_dw20r,s_gb1,s_pir1,vdw,vgb,vmo'; if (ok !== want) return 'Compatible list changed: ' + ok;
+      for (const k of S) if (/^s_(pg|six|prosix|ring|ss|xf|ab)|e$/.test(k) && st[k] !== 'no') return k + ' should be Not compatible';
+      cm('s_hwdw'); const t = card.textContent; closeModals(); return /not guaranteed/i.test(t) ? null : 'wired sensors no longer say not guaranteed'; }""")
 
 
 @guard('iphone ipad-portrait')
